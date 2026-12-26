@@ -1,0 +1,21 @@
+{
+  "sha256": "98d02ce5d577877d9c331015585b8fa8e46380932737d856996eb81c2abd45bc",
+  "commands": 176,
+  "hashes": 158,
+  "crates": 140,
+  "versions": {
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+    "rustup": "rustup 1.29.4 (373310ae7 2026-12-15)",
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "ar": "GNU ar (GNU Binutils for Debian) 2.44",
+    "ld": "GNU ld (GNU Binutils for Debian) 2.44",
+    "objcopy": "GNU objcopy (GNU Binutils for Debian) 2.44",
+    "sha256sum": "sha256sum (GNU coreutils) 9.7",
+    "sha512sum": "sha512sum (GNU coreutils) 9.7",
+    "dotnet": "8.0.428",
+    "boogie": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  },
+  "elapsed_ns": 4947729567
+}

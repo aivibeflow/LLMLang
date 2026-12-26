@@ -1,0 +1,309 @@
+{
+  "new": {
+    "manifest": {
+      "dependencies": {},
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "2.5.8.1.1"
+    },
+    "name": "checked_replace",
+    "selection": {
+      "entry_point": null,
+      "version": null
+    },
+    "tables": {
+      "bindings": {
+        "22216cdcae2f49452acc9bfcef723d2dad4ed7f4e04297dd1b630c887f8dfde3:7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7::": {
+          "arch": "",
+          "impl_hash": "1f1ab7d2af1b54ffacdf62e3e7f3c99cec89fe512aea3dae9846081d62c2fca8",
+          "interface_hash": "7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7",
+          "os": "",
+          "version_hash": "22216cdcae2f49452acc9bfcef723d2dad4ed7f4e04297dd1b630c887f8dfde3"
+        }
+      },
+      "contract_rules": {
+        "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838:6405d8111ad19b87523b7daea80c8fcc81a0a7688e356862962e6f63bca762d7": {
+          "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+          "error_label": "ArithmeticOverflow",
+          "kind": "error_guard",
+          "predicate": "n == 9223372036854775807",
+          "rule_hash": "6405d8111ad19b87523b7daea80c8fcc81a0a7688e356862962e6f63bca762d7"
+        },
+        "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838:a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e": {
+          "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+          "kind": "ensures",
+          "predicate": "result == n + 1",
+          "rule_hash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+        },
+        "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838:f9df16f2f3219c7e85ebe879ce6d06a4591384fc408ac770476d0a678df851b3": {
+          "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+          "error_label": "ArithmeticOverflow",
+          "kind": "error_declaration",
+          "rule_hash": "f9df16f2f3219c7e85ebe879ce6d06a4591384fc408ac770476d0a678df851b3"
+        }
+      },
+      "contracts": {
+        "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838": {
+          "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+          "contract_kind": "function",
+          "review_records": [],
+          "user_request_texts": []
+        }
+      },
+      "function_signatures": {
+        "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069": {
+          "function_signature_content": "(n: I64) -> I64",
+          "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069"
+        }
+      },
+      "functions": {
+        "1f1ab7d2af1b54ffacdf62e3e7f3c99cec89fe512aea3dae9846081d62c2fca8": {
+          "arch": "",
+          "body_hash": "9a70eff98079d0593b146484f9544cce49115aed6048316763e11437ae4a6af6",
+          "canonical_body": {
+            "body": {
+              "parameters": [
+                "i64"
+              ],
+              "result": "i64",
+              "statements": [
+                {
+                  "kind": "return",
+                  "value": {
+                    "kind": "checked_arithmetic",
+                    "left": {
+                      "id": 0,
+                      "kind": "binding"
+                    },
+                    "operator": "add",
+                    "right": {
+                      "kind": "i64",
+                      "value": 1
+                    }
+                  }
+                }
+              ]
+            },
+            "encoding_version": 1
+          },
+          "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+          "impl_hash": "1f1ab7d2af1b54ffacdf62e3e7f3c99cec89fe512aea3dae9846081d62c2fca8",
+          "named_text": {
+            "scalar_signature": "(n: I64) -> I64",
+            "text": "{ return (n + 1); }",
+            "version": 1
+          },
+          "os": "",
+          "provided_contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838"
+        }
+      },
+      "imports": {},
+      "interfaces": {
+        "7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7": {
+          "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+          "interface_hash": "7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7",
+          "name": "checked_replace.f",
+          "public_contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838"
+        }
+      },
+      "static_variables": {},
+      "structure_bindings": {},
+      "structure_layouts": {},
+      "structure_types": {},
+      "structures": {},
+      "versions": {
+        "22216cdcae2f49452acc9bfcef723d2dad4ed7f4e04297dd1b630c887f8dfde3": {
+          "selected_manifest": {
+            "bindings": [
+              {
+                "arch": "",
+                "impl_hash": "1f1ab7d2af1b54ffacdf62e3e7f3c99cec89fe512aea3dae9846081d62c2fca8",
+                "interface_hash": "7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7",
+                "os": ""
+              }
+            ],
+            "constants": [],
+            "contract_requests": [
+              {
+                "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+                "user_request_texts": []
+              }
+            ],
+            "exports": [],
+            "implementations": [
+              "1f1ab7d2af1b54ffacdf62e3e7f3c99cec89fe512aea3dae9846081d62c2fca8"
+            ],
+            "imports": [],
+            "interfaces": [
+              "7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7"
+            ],
+            "profile": "2.5.8.1.1",
+            "roots": [],
+            "static_variables": [],
+            "structure_bindings": [],
+            "structures": []
+          },
+          "version_hash": "22216cdcae2f49452acc9bfcef723d2dad4ed7f4e04297dd1b630c887f8dfde3"
+        }
+      }
+    },
+    "unified": true
+  },
+  "old": {
+    "manifest": {
+      "dependencies": {},
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "2.5.8.1.1"
+    },
+    "name": "checked_replace",
+    "selection": {
+      "entry_point": null,
+      "version": null
+    },
+    "tables": {
+      "bindings": {
+        "d8f1c292d495a4bed37fc852ce8a790e25b8fce462fd02331e567eb814b3945e:7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7::": {
+          "arch": "",
+          "impl_hash": "61591658228102deb8d711781eaf599aa8d7b4d68d066edf7cc51cc1dfcf1a2b",
+          "interface_hash": "7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7",
+          "os": "",
+          "version_hash": "d8f1c292d495a4bed37fc852ce8a790e25b8fce462fd02331e567eb814b3945e"
+        }
+      },
+      "contract_rules": {
+        "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838:6405d8111ad19b87523b7daea80c8fcc81a0a7688e356862962e6f63bca762d7": {
+          "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+          "error_label": "ArithmeticOverflow",
+          "kind": "error_guard",
+          "predicate": "n == 9223372036854775807",
+          "rule_hash": "6405d8111ad19b87523b7daea80c8fcc81a0a7688e356862962e6f63bca762d7"
+        },
+        "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838:a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e": {
+          "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+          "kind": "ensures",
+          "predicate": "result == n + 1",
+          "rule_hash": "a4f75fe1a9ab54bd9c05be5375c1f1bf8a38b0598d75971cc19e6be4ea8b468e"
+        },
+        "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838:f9df16f2f3219c7e85ebe879ce6d06a4591384fc408ac770476d0a678df851b3": {
+          "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+          "error_label": "ArithmeticOverflow",
+          "kind": "error_declaration",
+          "rule_hash": "f9df16f2f3219c7e85ebe879ce6d06a4591384fc408ac770476d0a678df851b3"
+        }
+      },
+      "contracts": {
+        "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838": {
+          "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+          "contract_kind": "function",
+          "review_records": [],
+          "user_request_texts": []
+        }
+      },
+      "function_signatures": {
+        "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069": {
+          "function_signature_content": "(n: I64) -> I64",
+          "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069"
+        }
+      },
+      "functions": {
+        "61591658228102deb8d711781eaf599aa8d7b4d68d066edf7cc51cc1dfcf1a2b": {
+          "arch": "",
+          "body_hash": "f969bae94b75999ef684086bdc718fd1189d37af733951433bef3ac5096c86b7",
+          "canonical_body": {
+            "body": {
+              "parameters": [
+                "i64"
+              ],
+              "result": "i64",
+              "statements": [
+                {
+                  "id": 1,
+                  "initializer": {
+                    "kind": "checked_arithmetic",
+                    "left": {
+                      "id": 0,
+                      "kind": "binding"
+                    },
+                    "operator": "add",
+                    "right": {
+                      "kind": "i64",
+                      "value": 1
+                    }
+                  },
+                  "kind": "let",
+                  "ty": "i64"
+                },
+                {
+                  "kind": "return",
+                  "value": {
+                    "id": 1,
+                    "kind": "binding"
+                  }
+                }
+              ]
+            },
+            "encoding_version": 1
+          },
+          "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+          "impl_hash": "61591658228102deb8d711781eaf599aa8d7b4d68d066edf7cc51cc1dfcf1a2b",
+          "named_text": {
+            "scalar_signature": "(n: I64) -> I64",
+            "text": "{ let value = (n + 1); return value; }",
+            "version": 1
+          },
+          "os": "",
+          "provided_contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838"
+        }
+      },
+      "imports": {},
+      "interfaces": {
+        "7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7": {
+          "function_signature_hash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+          "interface_hash": "7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7",
+          "name": "checked_replace.f",
+          "public_contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838"
+        }
+      },
+      "static_variables": {},
+      "structure_bindings": {},
+      "structure_layouts": {},
+      "structure_types": {},
+      "structures": {},
+      "versions": {
+        "d8f1c292d495a4bed37fc852ce8a790e25b8fce462fd02331e567eb814b3945e": {
+          "selected_manifest": {
+            "bindings": [
+              {
+                "arch": "",
+                "impl_hash": "61591658228102deb8d711781eaf599aa8d7b4d68d066edf7cc51cc1dfcf1a2b",
+                "interface_hash": "7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7",
+                "os": ""
+              }
+            ],
+            "constants": [],
+            "contract_requests": [
+              {
+                "contract_hash": "bed742efff4d08cdb95de8b210b568a4f075bc375b638275ac566a3625b26838",
+                "user_request_texts": []
+              }
+            ],
+            "exports": [],
+            "implementations": [
+              "61591658228102deb8d711781eaf599aa8d7b4d68d066edf7cc51cc1dfcf1a2b"
+            ],
+            "imports": [],
+            "interfaces": [
+              "7b984e24cc2e5af54d6ed0946aec4bc5d27372dc8389779c0b888409bc02a4d7"
+            ],
+            "profile": "2.5.8.1.1",
+            "roots": [],
+            "static_variables": [],
+            "structure_bindings": [],
+            "structures": []
+          },
+          "version_hash": "d8f1c292d495a4bed37fc852ce8a790e25b8fce462fd02331e567eb814b3945e"
+        }
+      }
+    },
+    "unified": true
+  }
+}

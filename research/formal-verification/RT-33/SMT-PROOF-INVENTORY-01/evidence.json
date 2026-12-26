@@ -1,0 +1,511 @@
+{
+  "base_revision": "ca8f2243f7519af6b1f34f962d67063a6f1e3084",
+  "local_research": {
+    "alethe": {
+      "path": "research/formal-verification/RT-33/ALETHE-CERTIFICATE-SCOPE-01/evidence.json",
+      "sha256": "bc8388e1730b7d05064ba0d2740e886b1d754fd934b8a969c27431b823add3e3"
+    },
+    "cpc": {
+      "path": "research/formal-verification/RT-33/CPC-SCALAR-CLOSURE-01/evidence.json",
+      "sha256": "7aaa6e3c032506c872e0eb4f174d3037238c696bd800ee4c34f9daa7b2ebc2bf"
+    },
+    "direct": {
+      "path": "research/formal-verification/RT-33/NATIVE-VCG-DIRECT-SMT-01/evidence.json",
+      "sha256": "197cd9f5afc315ed95afacfc87ca820a71af42801fb00d30abf4d7fa85e83482"
+    },
+    "lrat": {
+      "path": "research/formal-verification/RT-33/LRAT-CHECKER-BASELINE-01/evidence.json",
+      "sha256": "06603e0dab14c816f401df303a402cf95200c1f3b1c01f98e28871470aa23577"
+    }
+  },
+  "python": "3.12.14",
+  "sources": {
+    "alethe": {
+      "anchors": {
+        "Carcara": [
+          [
+            14,
+            "for Alethe: Carcara, available `here"
+          ],
+          [
+            17,
+            "download and install the Carcara checker's version with full support for cvc5"
+          ],
+          [
+            19,
+            "them with Carcara."
+          ]
+        ],
+        "veriT": [
+          [
+            10,
+            "implemented in the veriT solver :cite:`Bouton2009`.  Alethe proofs can be"
+          ]
+        ]
+      },
+      "commit": "282d5e0c84baf49c780704c532f87ba66d8b513d",
+      "git_blob": "60c7c7a4eeaec4fa20927d49c2aef0b72a7571ed",
+      "path": "docs/proofs/output_alethe.rst",
+      "repo": "cvc5/cvc5",
+      "sha256": "de840fa65e947c327720d989c91d9ba3a2ded46b071dc9f62336450be6fc19ea",
+      "source_url": "https://raw.githubusercontent.com/cvc5/cvc5/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_alethe.rst"
+    },
+    "cadical-license": {
+      "anchors": {
+        "Permission is hereby granted, free of charge": [
+          [
+            12,
+            "Permission is hereby granted, free of charge, to any person obtaining a copy"
+          ]
+        ]
+      },
+      "commit": "3ff42f04384489916f017acd6d5e7cbfa7257be7",
+      "git_blob": "ead29d7a34956a9668d3f3e3c69a50c7017543c5",
+      "path": "LICENSE",
+      "repo": "arminbiere/cadical",
+      "sha256": "faf8e28f930684e3fbaf50a03c0c0b6b2373977cd74988efec19144241f0667c",
+      "source_url": "https://raw.githubusercontent.com/arminbiere/cadical/3ff42f04384489916f017acd6d5e7cbfa7257be7/LICENSE"
+    },
+    "carcara-license": {
+      "anchors": {
+        "Apache License": [
+          [
+            1,
+            "Apache License"
+          ]
+        ],
+        "Version 2.0": [
+          [
+            2,
+            "Version 2.0, January 2004"
+          ]
+        ]
+      },
+      "commit": "5cf6733639f1e80d5192d574da5b259548a01544",
+      "git_blob": "1b5ec8b78e237b5c3b3d812a7c0a6589d0f7161d",
+      "path": "LICENSE",
+      "repo": "ufmg-smite/carcara",
+      "sha256": "62c7a1e35f56406896d7aa7ca52d0cc0d272ac022b5d2796e7d6905db8a3636a",
+      "source_url": "https://raw.githubusercontent.com/ufmg-smite/carcara/5cf6733639f1e80d5192d574da5b259548a01544/LICENSE"
+    },
+    "carcara-readme": {
+      "anchors": {
+        "Alethe": [
+          [
+            2,
+            "Carcara is a proof checker and elaborator for SMT proofs in the [Alethe"
+          ]
+        ],
+        "checker": [
+          [
+            2,
+            "Carcara is a proof checker and elaborator for SMT proofs in the [Alethe"
+          ]
+        ],
+        "elaborator": [
+          [
+            2,
+            "Carcara is a proof checker and elaborator for SMT proofs in the [Alethe"
+          ]
+        ]
+      },
+      "commit": "5cf6733639f1e80d5192d574da5b259548a01544",
+      "git_blob": "51d82ee11f61a8dce4d34b2a328e724cca66daff",
+      "path": "README.md",
+      "repo": "ufmg-smite/carcara",
+      "sha256": "27f666b1fe8df9d2fe723d0e7ce3723ffc2ed3bc2e0f473f37ba3746cb1af07c",
+      "source_url": "https://raw.githubusercontent.com/ufmg-smite/carcara/5cf6733639f1e80d5192d574da5b259548a01544/README.md"
+    },
+    "cpc": {
+      "anchors": {
+        "Ethos": [
+          [
+            15,
+            "`Ethos <https://github.com/cvc5/ethos>`_ is an efficient proof checker written"
+          ],
+          [
+            19,
+            "the Ethos checker, and create scripts for generating proofs with cvc5 and"
+          ],
+          [
+            20,
+            "checking them with the Ethos proof checker."
+          ]
+        ],
+        "Eunoia": [
+          [
+            12,
+            "A comprehensive list of these differences can be found in the Eunoia definition"
+          ],
+          [
+            22,
+            "The Ethos checker is based on the logical framework Eunoia."
+          ],
+          [
+            23,
+            "The Cooperating Proof Calculus has been formalized in a Eunoia signature, which"
+          ]
+        ],
+        "no provided justification": [
+          [
+            35,
+            "A trust step proves an arbitrary formula with no provided justification."
+          ]
+        ],
+        "trust": [
+          [
+            34,
+            "Steps that use such rules are printed as `trust` steps in the proof."
+          ],
+          [
+            35,
+            "A trust step proves an arbitrary formula with no provided justification."
+          ],
+          [
+            36,
+            "The resulting proof contains warnings for trust steps that indicate which"
+          ]
+        ]
+      },
+      "commit": "282d5e0c84baf49c780704c532f87ba66d8b513d",
+      "git_blob": "e96cb5c39bd1c3532fcfb4b882cf65c5c3e6677f",
+      "path": "docs/proofs/output_cpc.rst",
+      "repo": "cvc5/cvc5",
+      "sha256": "ab578d85886a15e64efbf6049a7dc2203b7b017bbe1dfea77b8d6bde5b948de6",
+      "source_url": "https://raw.githubusercontent.com/cvc5/cvc5/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/output_cpc.rst"
+    },
+    "cvc5-license": {
+      "anchors": {
+        "BSD license": [
+          [
+            7,
+            "BSD license (reproduced below).  Please note that cvc5 can be configured"
+          ],
+          [
+            57,
+            "GMP) may (and do) remain under the more permissive modified BSD license."
+          ],
+          [
+            66,
+            "MPFR), to remain under the more permissive modified BSD license."
+          ]
+        ],
+        "GPLed libraries": [
+          [
+            8,
+            "(however, by default it is not) to link against some GPLed libraries, and"
+          ],
+          [
+            12,
+            "a build that doesn't link against GPLed libraries."
+          ],
+          [
+            114,
+            "sure you build a version of cvc5 that uses no GPLed libraries, configure cvc5"
+          ]
+        ],
+        "modified": [
+          [
+            6,
+            "original or modified versions; distribution is under the terms of the modified"
+          ],
+          [
+            57,
+            "GMP) may (and do) remain under the more permissive modified BSD license."
+          ],
+          [
+            66,
+            "MPFR), to remain under the more permissive modified BSD license."
+          ]
+        ]
+      },
+      "commit": "282d5e0c84baf49c780704c532f87ba66d8b513d",
+      "git_blob": "efbf9a75fa89653a6f4c6617ccbf5b4b78d0897c",
+      "path": "COPYING",
+      "repo": "cvc5/cvc5",
+      "sha256": "74541a329605b0b949ccb6a4deb3cc22ab3efae773e46d1cb6b252bf797620ed",
+      "source_url": "https://raw.githubusercontent.com/cvc5/cvc5/282d5e0c84baf49c780704c532f87ba66d8b513d/COPYING"
+    },
+    "cvc5-proofs": {
+      "anchors": {
+        "external formats": [
+          [
+            42,
+            "following external formats."
+          ]
+        ],
+        "retrieving a proof object via the API": [
+          [
+            6,
+            "cvc5 supports retrieving a proof object via the API"
+          ]
+        ]
+      },
+      "commit": "282d5e0c84baf49c780704c532f87ba66d8b513d",
+      "git_blob": "27f2aa01901ef764cba33ced8205389f4f160a3b",
+      "path": "docs/proofs/proofs.rst",
+      "repo": "cvc5/cvc5",
+      "sha256": "257f7c9ffc08ce11554fe1d3d78a0b64bf57efd36747eaaa10f25344686fa252",
+      "source_url": "https://raw.githubusercontent.com/cvc5/cvc5/282d5e0c84baf49c780704c532f87ba66d8b513d/docs/proofs/proofs.rst"
+    },
+    "drat-license": {
+      "anchors": {
+        "Permission is hereby granted, free of charge": [
+          [
+            4,
+            "Permission is hereby granted, free of charge, to any person obtaining a copy of this software and"
+          ]
+        ]
+      },
+      "commit": "2e3b2dc0ecf938addbd779d42877b6ed69d9a985",
+      "git_blob": "9859ca161d5c7d1e2959621b9b3860c3148b05c0",
+      "path": "LICENSE",
+      "repo": "marijnheule/drat-trim",
+      "sha256": "71ab2a9dc5a294ad8fba4ccb8c45aaa8a439596d314a2a046ac9b62266872a18",
+      "source_url": "https://raw.githubusercontent.com/marijnheule/drat-trim/2e3b2dc0ecf938addbd779d42877b6ed69d9a985/LICENSE"
+    },
+    "drat-trim": {
+      "anchors": {
+        "DIMACS format and a clausal proof in the DRAT format": [
+          [
+            59,
+            "DIMACS format and a clausal proof in the DRAT format. Both formats"
+          ]
+        ]
+      },
+      "commit": "2e3b2dc0ecf938addbd779d42877b6ed69d9a985",
+      "git_blob": "eb6ffcc4a85ff1c74a5995b6caae4372381dcd47",
+      "path": "README.md",
+      "repo": "marijnheule/drat-trim",
+      "sha256": "fa0b7c5b81b332aad990a1980c5d7a5fda41b153159cf331982bf36d87483054",
+      "source_url": "https://raw.githubusercontent.com/marijnheule/drat-trim/2e3b2dc0ecf938addbd779d42877b6ed69d9a985/README.md"
+    },
+    "ethos-license": {
+      "anchors": {
+        "Redistribution and use in source and binary forms": [
+          [
+            4,
+            "Redistribution and use in source and binary forms, with or without"
+          ]
+        ]
+      },
+      "commit": "ea487f3da6424b92acd068e5611fc6e10c732962",
+      "git_blob": "eb39f62c386a84f18cf63aa2d1cfaeb9191b08c5",
+      "path": "COPYING",
+      "repo": "cvc5/ethos",
+      "sha256": "8f0549bf141a050820fe7ca0948c2ea7e9e07fabca5748c41c2512bcfe0acbbf",
+      "source_url": "https://raw.githubusercontent.com/cvc5/ethos/ea487f3da6424b92acd068e5611fc6e10c732962/COPYING"
+    },
+    "lean-lrat": {
+      "anchors": {
+        "def check": [
+          [
+            26,
+            "def check (lratProof : Array IntAction) (cnf : CNF Nat) : Bool :="
+          ]
+        ],
+        "theorem check_sound": [
+          [
+            32,
+            "theorem check_sound (lratProof : Array IntAction) (cnf : CNF Nat) :"
+          ]
+        ]
+      },
+      "commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+      "git_blob": "206afbdf22db848cfd29a33e0f0c3f581c5762fe",
+      "path": "src/Std/Tactic/BVDecide/LRAT/Checker.lean",
+      "repo": "leanprover/lean4",
+      "sha256": "7aea1fe3901a9b2a2c93abf3f8867d6e9045183ff01a4c8a7c3378b3720ae702",
+      "source_url": "https://raw.githubusercontent.com/leanprover/lean4/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/Std/Tactic/BVDecide/LRAT/Checker.lean"
+    },
+    "lfsc-license": {
+      "anchors": {
+        "BSD license": [
+          [
+            5,
+            "BSD license."
+          ]
+        ]
+      },
+      "commit": "5a127dbbcf9a0f822768e783dbf892ee90c435d5",
+      "git_blob": "b220a31475726f1add2293471a48b6bc3af37a63",
+      "path": "COPYING",
+      "repo": "cvc5/LFSC",
+      "sha256": "e3ad9951e16cc07f5c84c3485a84a414afb9f3ad69f1aa246c4e77556af18469",
+      "source_url": "https://raw.githubusercontent.com/cvc5/LFSC/5a127dbbcf9a0f822768e783dbf892ee90c435d5/COPYING"
+    },
+    "lfsc-readme": {
+      "anchors": {
+        "LFSC Proof Checker": [
+          [
+            2,
+            "## A High-Performance LFSC Proof Checker"
+          ]
+        ]
+      },
+      "commit": "5a127dbbcf9a0f822768e783dbf892ee90c435d5",
+      "git_blob": "51599a92e43b94346843b86301302c04cc9e82ea",
+      "path": "README.md",
+      "repo": "cvc5/LFSC",
+      "sha256": "ee2c15a766ef36dbf818660611b48c288ee8db7877f9b9dc77b85afd725e2de1",
+      "source_url": "https://raw.githubusercontent.com/cvc5/LFSC/5a127dbbcf9a0f822768e783dbf892ee90c435d5/README.md"
+    },
+    "logos-readme": {
+      "anchors": {
+        "correctness theorem does not apply to it": [
+          [
+            81,
+            "| `incomplete`  | 2      | Logos accepts the proof, but it mentions something the specification of SMT-LIB semantics does not model, so the correctness theorem does not apply to it |"
+          ]
+        ],
+        "verified proof checker": [
+          [
+            5,
+            "Logos is a verified proof checker for SMT written in Lean."
+          ]
+        ]
+      },
+      "commit": "cf18742973861b3718d04c5f25775448098ff474",
+      "git_blob": "79a93f14ac54c238581d031372cb454f799000b8",
+      "path": "README.md",
+      "repo": "cvc5/logos",
+      "sha256": "be038695195fe66f24aa0d52c002e5e1b32a7d11ad638cf3ea9b1d6a6e033886",
+      "source_url": "https://raw.githubusercontent.com/cvc5/logos/cf18742973861b3718d04c5f25775448098ff474/README.md"
+    },
+    "smtcoq-license": {
+      "anchors": {
+        "CeCILL-C FREE SOFTWARE LICENSE AGREEMENT": [
+          [
+            2,
+            "CeCILL-C FREE SOFTWARE LICENSE AGREEMENT"
+          ]
+        ]
+      },
+      "commit": "53608432daeae58cf1b7e8dfb17c14671b3e47b9",
+      "git_blob": "3d2a819144cbf55ff0e88d6f43c9000c0c0fc747",
+      "path": "LICENSE",
+      "repo": "smtcoq/smtcoq",
+      "sha256": "b48f5dc16f144cd79ddaadce3cc8ef183778a0b4f75ab4362e134b347ca20f3d",
+      "source_url": "https://raw.githubusercontent.com/smtcoq/smtcoq/53608432daeae58cf1b7e8dfb17c14671b3e47b9/LICENSE"
+    },
+    "smtcoq-readme": {
+      "anchors": {
+        "CVC4": [
+          [
+            5,
+            "* a certified checker for proof witnesses coming from the SAT solver [ZChaff](https://www.princeton.edu/~chaff/zchaff.html) and the SMT solvers [veriT](https://www.verit-solver.org/) and [CVC4](https://cvc4.github.io/). This checker increases the confidence in these tools by checking their answers a posteriori and allows to import new theroems proved by these solvers in Rocq;"
+          ],
+          [
+            6,
+            "* decision procedures through new tactics that discharge some Coq goals to ZChaff, veriT, CVC4, and their combination."
+          ]
+        ],
+        "certified checker for proof witnesses": [
+          [
+            5,
+            "* a certified checker for proof witnesses coming from the SAT solver [ZChaff](https://www.princeton.edu/~chaff/zchaff.html) and the SMT solvers [veriT](https://www.verit-solver.org/) and [CVC4](https://cvc4.github.io/). This checker increases the confidence in these tools by checking their answers a posteriori and allows to import new theroems proved by these solvers in Rocq;"
+          ]
+        ],
+        "veriT": [
+          [
+            5,
+            "* a certified checker for proof witnesses coming from the SAT solver [ZChaff](https://www.princeton.edu/~chaff/zchaff.html) and the SMT solvers [veriT](https://www.verit-solver.org/) and [CVC4](https://cvc4.github.io/). This checker increases the confidence in these tools by checking their answers a posteriori and allows to import new theroems proved by these solvers in Rocq;"
+          ],
+          [
+            6,
+            "* decision procedures through new tactics that discharge some Coq goals to ZChaff, veriT, CVC4, and their combination."
+          ]
+        ]
+      },
+      "commit": "53608432daeae58cf1b7e8dfb17c14671b3e47b9",
+      "git_blob": "c52d43dc077eae29fbfe943cb226127b99b04a23",
+      "path": "README.md",
+      "repo": "smtcoq/smtcoq",
+      "sha256": "ed245c0bbffc6ac583b02d5d25440a5a0eaaf349e2ba471763ba1c61c3b7f526",
+      "source_url": "https://raw.githubusercontent.com/smtcoq/smtcoq/53608432daeae58cf1b7e8dfb17c14671b3e47b9/README.md"
+    },
+    "verit-builder": {
+      "anchors": {
+        "LICENSE": [
+          [
+            79,
+            "Isabelle_System.copy_file(source_dir + Path.explode(\"LICENSE\"), component_dir.path)"
+          ]
+        ],
+        "verit-2026.05.tar.gz": [
+          [
+            12,
+            "\"https://www.verit-solver.org/download/2026.05/verit-2026.05.tar.gz\""
+          ]
+        ]
+      },
+      "commit": "832915b8f33b2f0f7f9e42da16735068a75e99dc",
+      "git_blob": "1733ee7d8c3d511023201d23574031315ff9e0b0",
+      "path": "src/Pure/Admin/component_verit.scala",
+      "repo": "isabelle-prover/mirror-isabelle",
+      "sha256": "d02a794d4e5650eaccb2c4d6a3614cdd5b41e1e61d915e5785770de839e57ade",
+      "source_url": "https://raw.githubusercontent.com/isabelle-prover/mirror-isabelle/832915b8f33b2f0f7f9e42da16735068a75e99dc/src/Pure/Admin/component_verit.scala"
+    },
+    "verit-component": {
+      "anchors": {
+        "verit-2026.05": [
+          [
+            44,
+            "verit-2026.05"
+          ]
+        ]
+      },
+      "commit": "832915b8f33b2f0f7f9e42da16735068a75e99dc",
+      "git_blob": "c82620f6b8b0bfb04e61fb5eb40ddf10a9bf3018",
+      "path": "Admin/components/main",
+      "repo": "isabelle-prover/mirror-isabelle",
+      "sha256": "1903ee034f298afc0a1b22185aea398fedeba9b457d28d79eb1cdcf1ff5faea7",
+      "source_url": "https://raw.githubusercontent.com/isabelle-prover/mirror-isabelle/832915b8f33b2f0f7f9e42da16735068a75e99dc/Admin/components/main"
+    },
+    "z3-license": {
+      "anchors": {
+        "MIT License": [
+          [
+            4,
+            "MIT License"
+          ]
+        ]
+      },
+      "commit": "54d30f26f72ce62f5dcb5a5258f632f84858714f",
+      "git_blob": "cc90bed7477d0809f4309b718e920d411e1f3da8",
+      "path": "LICENSE.txt",
+      "repo": "Z3Prover/z3",
+      "sha256": "e617cad2ab9347e3129c2b171e87909332174e17961c5c3412d0799469111337",
+      "source_url": "https://raw.githubusercontent.com/Z3Prover/z3/54d30f26f72ce62f5dcb5a5258f632f84858714f/LICENSE.txt"
+    }
+  },
+  "tools": {
+    "cvc5_binary_copyright": "Copyright (c) 2009-2026 by the authors and their institutional\naffiliations listed at https://cvc5.github.io/people.html\n\ncvc5 is open-source and is covered by the BSD license (modified).\n\nTHIS SOFTWARE IS PROVIDED AS-IS, WITHOUT ANY WARRANTIES.\nUSE AT YOUR OWN RISK.\n\nThis version of cvc5 is linked against the following non-(L)GPL'ed\nthird party libraries.\n\n  CaDiCaL - Simplified Satisfiability Solver\n  See https://github.com/arminbiere/cadical for copyright information.\n\n  Editline Library\n  See https://thrysoee.dk/editline\n  for copyright information.\n\n  SymFPU - The Symbolic Floating Point Unit\n  See https://github.com/martin-cs/symfpu/tree/main for copyright information.\n\nThis version of cvc5 is linked against the following third party\nlibraries covered by the LGPLv3 license.\nSee licenses/lgpl-3.0.txt for more information.\n\n  GMP - Gnu Multi Precision Arithmetic Library\n  See http://gmplib.org for copyright information.\n\n  LibPoly polynomial library\n  See https://github.com/SRI-CSL/libpoly for copyright and\n  licensing information.\n\ncvc5 is statically linked against these libraries. To recompile\nthis version of cvc5 with different versions of these libraries\nfollow the instructions on https://github.com/cvc5/cvc5/blob/main/INSTALL.md\n\nSee the file COPYING (distributed with the source code, and with\nall binaries) for the full cvc5 copyright, licensing, and (lack of)\nwarranty information.\n\n",
+    "cvc5_format_help": "\n  Proof format modes.\nAvailable modes for --proof-format-mode are:\n+ none\n  Do not translate proof output\n+ dot\n  Output DOT proof\n+ alethe\n  Output Alethe proof\n+ cpc (default)\n  Output Cooperating Proof Calculus proof\n",
+    "cvc5_format_help_exit": 1,
+    "cvc5_formats": [
+      "none",
+      "dot",
+      "alethe",
+      "cpc"
+    ],
+    "versions": {
+      "cadical": {
+        "sha256": "2a0137451efde370d67b88aec26f1e902870f095b1204b07049a103bc6bbd647",
+        "version": "2.1.2"
+      },
+      "carcara": {
+        "sha256": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+        "version": "carcara 1.2.0 [git carcara-1.2.0 main]"
+      },
+      "cvc5": {
+        "sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+        "version": "cvc5 1.4.2 [git 282d5e0 on branch HEAD]"
+      },
+      "z3": {
+        "sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+        "version": "Z3 version 4.13.3 - 64 bit"
+      }
+    }
+  }
+}

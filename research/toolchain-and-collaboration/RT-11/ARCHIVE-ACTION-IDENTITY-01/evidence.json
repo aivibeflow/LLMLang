@@ -1,0 +1,546 @@
+{
+  "baseline": "6b5302ce55425fd1a172938040e2d907486f6428",
+  "bodies": {
+    "bytes": 94,
+    "sha256": "4b996a1fcafd9e2cd2ac4b82703aeda33b66fd6b44f1a747c04bc1d1c728a031"
+  },
+  "compiler_calls": 6,
+  "input_c_sources": {
+    "A": "int classify(int value) { return value < 0 ? 17 : 11; }\n",
+    "B": "int classify(int value) { return value < 0 ? 17 : 29; }\n"
+  },
+  "inputs": [
+    -53,
+    0,
+    61
+  ],
+  "projected_alias": true,
+  "proof": {
+    "foreign_assumption": {
+      "calls": [
+        {
+          "callee_impl_hash": "47c65515c13d5287dc51be9817f4241a309e18390f3fccdd451f53909e398b5d",
+          "caller_impl_hash": "03a4adaf0706c6757a3f5499d51a04cba3bd74d7c9810e38c963b2fd6fd2d9e6",
+          "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligation_hash": "396c6d87b84c2d8f3b1cf2c291e44a09ccde8e6e0e17aeeacc2e855d5303f6aa",
+          "verification_context_hash": "728a39c65c50bb14db03994c05960b75d640430b4629f1572241d18f1c9f4cc7"
+        }
+      ],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "47c65515c13d5287dc51be9817f4241a309e18390f3fccdd451f53909e398b5d",
+      "kind": "primitive_conformance",
+      "primitive": "c_import",
+      "primitive_contract": {
+        "correspondence": "requires provider prototype and behavioral assumptions",
+        "declaration": {
+          "abi": "linux-x86_64-sysv",
+          "library": "archive_choice",
+          "linkage": "static_archive",
+          "symbol": "classify"
+        }
+      },
+      "primitive_contract_hash": "sha256:ccd9de92387d71161967cf212a2daa7380a078aed07ddc239166c17c1b04db9a",
+      "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    "status": "ASSUMPTIONS_RECORDED"
+  },
+  "protocol": {
+    "bytes": 1758,
+    "sha256": "63ac04f70b1445b3cf5837fe78b919919900a95b916b527115d1d9f9454fa211"
+  },
+  "provider_snapshot": "91acc5d7475219eeeebcbfc5cbc22f7e1b245e7faf412eb7d07349736544bf6b",
+  "request": {
+    "artifact_kind": "c_shared",
+    "optimize": true,
+    "runtime_profile": "auto",
+    "snapshot_id": "c55a0cdfc5b108e71fdc44221f4f04f76c908c782ddbd8468a6a5081d457ff62",
+    "target": "linux-x86_64"
+  },
+  "rows": {
+    "A_initial": {
+      "archive_bound_action_sha256": "ebedbaed5b7bebabd6bde1f457341dfe9344c5e066434c76aff8c4dc900a5019",
+      "compiler": {
+        "arguments": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-L",
+          "$STATIC_LIBRARIES",
+          "-l",
+          "static=llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2",
+          "-C",
+          "link-arg=-Wl,-z,defs",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "linked_static_archives": {
+          "llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2": {
+            "bytes": 1668,
+            "sha256": "32bd8a67b9079ea36b968d0b51587a8552ebcc4175601eca2da25e58652833ba"
+          }
+        },
+        "source": {
+          "bytes": 26317,
+          "sha256": "4b05d389a07737ba8206d1a3aa1de5a5d411c4a3c1a1ddcedc0658a30cb3bd91"
+        }
+      },
+      "input_archive": {
+        "bytes": 1328,
+        "sha256": "b9111ef9b2a235462a898bd89081051f906064f9da752fbc51b57c4edc32c056"
+      },
+      "native_import": {
+        "abi": "linux-x86_64-sysv",
+        "library": "archive_choice",
+        "linkage": "static_archive",
+        "symbol": "classify"
+      },
+      "optimizer": true,
+      "output": {
+        "elf": {
+          "bytes": 3550416,
+          "sha256": "2cf9c2ab960cdd11269b8fa15aad1c0c3ed7b45726df9a56178eb3a7c6d32887"
+        },
+        "header": {
+          "bytes": 159,
+          "sha256": "f02f31bcb14eaca29659ba3ec6d2de73c1f31f54a6ae73151898617cc7e498c7"
+        }
+      },
+      "projected_action_sha256": "6cee18ae2d9508ff360f3481eb281c9a3b6082437b783334dfcf811e758be45e",
+      "values": [
+        17,
+        11,
+        11
+      ],
+      "verification": "unchecked"
+    },
+    "A_repeat": {
+      "archive_bound_action_sha256": "ebedbaed5b7bebabd6bde1f457341dfe9344c5e066434c76aff8c4dc900a5019",
+      "compiler": {
+        "arguments": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-L",
+          "$STATIC_LIBRARIES",
+          "-l",
+          "static=llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2",
+          "-C",
+          "link-arg=-Wl,-z,defs",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "linked_static_archives": {
+          "llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2": {
+            "bytes": 1668,
+            "sha256": "32bd8a67b9079ea36b968d0b51587a8552ebcc4175601eca2da25e58652833ba"
+          }
+        },
+        "source": {
+          "bytes": 26317,
+          "sha256": "4b05d389a07737ba8206d1a3aa1de5a5d411c4a3c1a1ddcedc0658a30cb3bd91"
+        }
+      },
+      "input_archive": {
+        "bytes": 1328,
+        "sha256": "b9111ef9b2a235462a898bd89081051f906064f9da752fbc51b57c4edc32c056"
+      },
+      "native_import": {
+        "abi": "linux-x86_64-sysv",
+        "library": "archive_choice",
+        "linkage": "static_archive",
+        "symbol": "classify"
+      },
+      "optimizer": true,
+      "output": {
+        "elf": {
+          "bytes": 3550416,
+          "sha256": "2cf9c2ab960cdd11269b8fa15aad1c0c3ed7b45726df9a56178eb3a7c6d32887"
+        },
+        "header": {
+          "bytes": 159,
+          "sha256": "f02f31bcb14eaca29659ba3ec6d2de73c1f31f54a6ae73151898617cc7e498c7"
+        }
+      },
+      "projected_action_sha256": "6cee18ae2d9508ff360f3481eb281c9a3b6082437b783334dfcf811e758be45e",
+      "values": [
+        17,
+        11,
+        11
+      ],
+      "verification": "unchecked"
+    },
+    "A_restored": {
+      "archive_bound_action_sha256": "ebedbaed5b7bebabd6bde1f457341dfe9344c5e066434c76aff8c4dc900a5019",
+      "compiler": {
+        "arguments": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-L",
+          "$STATIC_LIBRARIES",
+          "-l",
+          "static=llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2",
+          "-C",
+          "link-arg=-Wl,-z,defs",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "linked_static_archives": {
+          "llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2": {
+            "bytes": 1668,
+            "sha256": "32bd8a67b9079ea36b968d0b51587a8552ebcc4175601eca2da25e58652833ba"
+          }
+        },
+        "source": {
+          "bytes": 26317,
+          "sha256": "4b05d389a07737ba8206d1a3aa1de5a5d411c4a3c1a1ddcedc0658a30cb3bd91"
+        }
+      },
+      "input_archive": {
+        "bytes": 1328,
+        "sha256": "b9111ef9b2a235462a898bd89081051f906064f9da752fbc51b57c4edc32c056"
+      },
+      "native_import": {
+        "abi": "linux-x86_64-sysv",
+        "library": "archive_choice",
+        "linkage": "static_archive",
+        "symbol": "classify"
+      },
+      "optimizer": true,
+      "output": {
+        "elf": {
+          "bytes": 3550416,
+          "sha256": "2cf9c2ab960cdd11269b8fa15aad1c0c3ed7b45726df9a56178eb3a7c6d32887"
+        },
+        "header": {
+          "bytes": 159,
+          "sha256": "f02f31bcb14eaca29659ba3ec6d2de73c1f31f54a6ae73151898617cc7e498c7"
+        }
+      },
+      "projected_action_sha256": "6cee18ae2d9508ff360f3481eb281c9a3b6082437b783334dfcf811e758be45e",
+      "values": [
+        17,
+        11,
+        11
+      ],
+      "verification": "unchecked"
+    },
+    "A_unselected_archive": {
+      "archive_bound_action_sha256": "ebedbaed5b7bebabd6bde1f457341dfe9344c5e066434c76aff8c4dc900a5019",
+      "compiler": {
+        "arguments": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-L",
+          "$STATIC_LIBRARIES",
+          "-l",
+          "static=llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2",
+          "-C",
+          "link-arg=-Wl,-z,defs",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "linked_static_archives": {
+          "llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2": {
+            "bytes": 1668,
+            "sha256": "32bd8a67b9079ea36b968d0b51587a8552ebcc4175601eca2da25e58652833ba"
+          }
+        },
+        "source": {
+          "bytes": 26317,
+          "sha256": "4b05d389a07737ba8206d1a3aa1de5a5d411c4a3c1a1ddcedc0658a30cb3bd91"
+        }
+      },
+      "input_archive": {
+        "bytes": 1328,
+        "sha256": "b9111ef9b2a235462a898bd89081051f906064f9da752fbc51b57c4edc32c056"
+      },
+      "native_import": {
+        "abi": "linux-x86_64-sysv",
+        "library": "archive_choice",
+        "linkage": "static_archive",
+        "symbol": "classify"
+      },
+      "optimizer": true,
+      "output": {
+        "elf": {
+          "bytes": 3550416,
+          "sha256": "2cf9c2ab960cdd11269b8fa15aad1c0c3ed7b45726df9a56178eb3a7c6d32887"
+        },
+        "header": {
+          "bytes": 159,
+          "sha256": "f02f31bcb14eaca29659ba3ec6d2de73c1f31f54a6ae73151898617cc7e498c7"
+        }
+      },
+      "projected_action_sha256": "6cee18ae2d9508ff360f3481eb281c9a3b6082437b783334dfcf811e758be45e",
+      "values": [
+        17,
+        11,
+        11
+      ],
+      "verification": "unchecked"
+    },
+    "B_clean": {
+      "archive_bound_action_sha256": "0a650b08948e93b8308bf974779871d5f59915fc17b6d8d705c7e8bdc7f15d42",
+      "compiler": {
+        "arguments": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-L",
+          "$STATIC_LIBRARIES",
+          "-l",
+          "static=llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2",
+          "-C",
+          "link-arg=-Wl,-z,defs",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "linked_static_archives": {
+          "llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2": {
+            "bytes": 1668,
+            "sha256": "68ab08d68ced011ad62037112f5e88f1124f2f691d8ca25eb95f1b182fd94f5c"
+          }
+        },
+        "source": {
+          "bytes": 26317,
+          "sha256": "4b05d389a07737ba8206d1a3aa1de5a5d411c4a3c1a1ddcedc0658a30cb3bd91"
+        }
+      },
+      "input_archive": {
+        "bytes": 1328,
+        "sha256": "d50207848d4750a185d4fb01fcf1b4527c6d5983831093592f2f17810af3c8ae"
+      },
+      "native_import": {
+        "abi": "linux-x86_64-sysv",
+        "library": "archive_choice",
+        "linkage": "static_archive",
+        "symbol": "classify"
+      },
+      "optimizer": true,
+      "output": {
+        "elf": {
+          "bytes": 3550416,
+          "sha256": "85f617c5fb8f810352e2a889e1b823b701cfbb8620b18e782b6d61523b3fd6b5"
+        },
+        "header": {
+          "bytes": 159,
+          "sha256": "f02f31bcb14eaca29659ba3ec6d2de73c1f31f54a6ae73151898617cc7e498c7"
+        }
+      },
+      "projected_action_sha256": "6cee18ae2d9508ff360f3481eb281c9a3b6082437b783334dfcf811e758be45e",
+      "values": [
+        17,
+        29,
+        29
+      ],
+      "verification": "unchecked"
+    },
+    "B_warm": {
+      "archive_bound_action_sha256": "0a650b08948e93b8308bf974779871d5f59915fc17b6d8d705c7e8bdc7f15d42",
+      "compiler": {
+        "arguments": [
+          "--edition=2021",
+          "--target",
+          "x86_64-unknown-linux-gnu",
+          "--crate-name",
+          "llmlang_native",
+          "--crate-type",
+          "cdylib",
+          "-C",
+          "overflow-checks=yes",
+          "-C",
+          "target-cpu=x86-64",
+          "-L",
+          "$STATIC_LIBRARIES",
+          "-l",
+          "static=llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2",
+          "-C",
+          "link-arg=-Wl,-z,defs",
+          "-C",
+          "panic=abort",
+          "-C",
+          "relocation-model=pic",
+          "-C",
+          "opt-level=3",
+          "-o",
+          "$OUTPUT/program",
+          "$SOURCE/package.rs"
+        ],
+        "linked_static_archives": {
+          "llmlang_import_b3e2b9e72910dc3f91636c60ffc665a4e9701f7838f1eff0e42a5f4ab94e73f2": {
+            "bytes": 1668,
+            "sha256": "68ab08d68ced011ad62037112f5e88f1124f2f691d8ca25eb95f1b182fd94f5c"
+          }
+        },
+        "source": {
+          "bytes": 26317,
+          "sha256": "4b05d389a07737ba8206d1a3aa1de5a5d411c4a3c1a1ddcedc0658a30cb3bd91"
+        }
+      },
+      "input_archive": {
+        "bytes": 1328,
+        "sha256": "d50207848d4750a185d4fb01fcf1b4527c6d5983831093592f2f17810af3c8ae"
+      },
+      "native_import": {
+        "abi": "linux-x86_64-sysv",
+        "library": "archive_choice",
+        "linkage": "static_archive",
+        "symbol": "classify"
+      },
+      "optimizer": true,
+      "output": {
+        "elf": {
+          "bytes": 3550416,
+          "sha256": "85f617c5fb8f810352e2a889e1b823b701cfbb8620b18e782b6d61523b3fd6b5"
+        },
+        "header": {
+          "bytes": 159,
+          "sha256": "f02f31bcb14eaca29659ba3ec6d2de73c1f31f54a6ae73151898617cc7e498c7"
+        }
+      },
+      "projected_action_sha256": "6cee18ae2d9508ff360f3481eb281c9a3b6082437b783334dfcf811e758be45e",
+      "values": [
+        17,
+        29,
+        29
+      ],
+      "verification": "unchecked"
+    },
+    "missing": {
+      "code": "BuildFailed",
+      "compiler_started": false,
+      "message": "missing C import archive libarchive_choice.a for linux-x86_64",
+      "output_created": false
+    }
+  },
+  "runner": {
+    "bytes": 12757,
+    "sha256": "7fe0a1486f3e15b7581d1c2c0fe15f8e178e6feb0344f179dc021b03d1ff76b2"
+  },
+  "source_digests": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/run_timing.py": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/c_abi.rs": "7ab7744d90ceb2326106db1c1ce4907499cbfae090bcfb1c23acf75f575cd2ba",
+    "draft/src/server/lib.rs": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead",
+    "draft/src/server/native.rs": "7d242999092766c1c88e2270b6b981685ff9b477a619a246473491263c4de579"
+  },
+  "tools": {
+    "boogie": {
+      "bytes": 72568,
+      "sha256": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82"
+    },
+    "rustc": {
+      "bytes": 643384,
+      "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+    },
+    "server": {
+      "bytes": 212418440,
+      "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+    },
+    "z3": {
+      "bytes": 27735528,
+      "sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+    }
+  },
+  "trace_wrapper": {
+    "bytes": 1329,
+    "sha256": "e14250f64f88b49bb4145fb8915c82e577aaa4bcb35e91f77b6e17886753f4c1"
+  },
+  "unselected_archive": {
+    "bytes": 1318,
+    "sha256": "8404206fc024006bc0017700ad92cf880da551f2b39bc008d9dc8fe2c5a4b524"
+  },
+  "versions": {
+    "ar": "GNU ar (GNU Binutils for Debian) 2.44",
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "kernel": "6.18.64",
+    "python": "3.12.14",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)"
+  }
+}

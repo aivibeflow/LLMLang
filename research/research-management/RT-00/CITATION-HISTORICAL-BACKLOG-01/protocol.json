@@ -1,0 +1,30 @@
+{
+  "experiment": "RT-00-CITATION-HISTORICAL-BACKLOG-01",
+  "study": "corpus-reconciliation",
+  "criterion": "c5",
+  "current_revision": "e021792caf17a37c5006d9309cae531a00cdcd77",
+  "question": "Which historical citation acquisition gaps still affect rendered evidence at the current revision, and which current citation targets have no observation in the four existing ledgers?",
+  "scope": "All rendered HTTP(S) citation requests in the current research Markdown and MDX corpus, joined by exact request URL to dated historical observations. Keep changed and unchanged containing revisions distinguishable. Retain historical gaps even if their particular URL was removed. Treat later evidence from an exact alternative resource as a separate provenance claim.",
+  "ledger_directories": [
+    "CORPUS-CITATION-REACHABILITY-01",
+    "CITATION-CONTINUATION-01",
+    "CITATION-VERIFICATION-DELTA-01",
+    "CURRENT-CITATION-BACKLOG-01"
+  ],
+  "checks": [
+    {
+      "target": "Verify each existing acquisition against its exact input catalog digest and Git artifact provenance, and recompute a mutually exclusive disposition for every current request from the latest available exact observation or absence.",
+      "falsifier": "A missing or duplicate observation, mismatched catalog, ambiguous ledger ordering or unaccounted current URL."
+    },
+    {
+      "target": "Preserve every current citation occurrence affected by a historical acquisition gap against current revision, affected source path and blob, including unchanged and moved source coordinates.",
+      "falsifier": "An affected occurrence is missing, its recorded source path or blob differs from the Git tree, or historical and current coordinates are conflated."
+    },
+    {
+      "target": "Use a second aggregation of current and archived Git sets and reject a changed containing blob or removed archived result. Re-run mapping with two hash seeds.",
+      "falsifier": "The substitution controls pass, archive and current independent counts disagree, provenance cannot be reproduced, or a network outcome is reused for a different exact URL."
+    }
+  ],
+  "limits": "This is a reconciliation of dated transport evidence, not a fresh network measurement or assessment of the correctness of cited text. Missing official corpus membership, untested body and fragment availability, translations, unreviewed semantic discrepancies and other upstream coverage remain separate.",
+  "execution": "Pinned Git objects, Python 3.12.14, historical markdown-it-py 4.0.0 and linkify-it-py 2.0.3. Offline replays use PYTHONHASHSEED 37 and 91."
+}

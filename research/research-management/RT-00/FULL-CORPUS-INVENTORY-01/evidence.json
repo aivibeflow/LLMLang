@@ -1,0 +1,43 @@
+{
+  "area_counts": {
+    "COMPARISON-DAFNY-LLMLANG.md": 1,
+    "DAFNY-TRANSFER-ANALYSIS.md": 1,
+    "PROTOTYPES": 276,
+    "README.md": 1,
+    "compiler-and-translation": 686,
+    "formal-verification": 1077,
+    "language-design": 1121,
+    "packages-and-ecosystem": 187,
+    "preparation": 9,
+    "quality-audit": 10,
+    "references": 15,
+    "research-management": 603,
+    "runtime-and-systems": 666,
+    "security": 36,
+    "semantic-representation": 447,
+    "templates": 2,
+    "toolchain-and-collaboration": 790
+  },
+  "checkpoint": "a8e39b3b93aea8b4dde7aded2c316946b741ad01",
+  "compressed_export_sha256": "d68fd36fd45d6894509d60db36f6b2465d8f437d128c55ef9bbebc61e2800603",
+  "controls": {
+    "extra-path": "roster row differs",
+    "stale-payload": "roster row differs",
+    "truncated": "roster truncated"
+  },
+  "documents": 1570,
+  "helper_sha256": "0930f55a1bc00bee1e85981ec39be1c1316f7a04c2d1ad958fc7a1bd2f289fb5",
+  "historical_identity_by_path": {
+    "changed": 93,
+    "historical-manifest-self": 1,
+    "same": 860,
+    "unlisted": 4974
+  },
+  "historical_manifest_sha256": "6af2a41b19e2ff88022419bf8579818731584258707837408ba8e51f2f13ceb5",
+  "historical_records_absent_from_tree": [],
+  "paths": 5928,
+  "total_path_bytes": 105275570,
+  "tsv_sha256": "5edf7d22d1ed0e84dc85bc8d8281dbcb4bb43f772839ebbe623740c556479b9a",
+  "unique_blobs": 5907,
+  "unique_payload_bytes": 105227957
+}

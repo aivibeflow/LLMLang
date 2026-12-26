@@ -1,0 +1,7539 @@
+{
+  "bindings": {
+    "credit": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "baseline",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "name": "quantity",
+                        "op": "variable",
+                        "type": "Int"
+                      }
+                    ],
+                    "op": "+",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "4"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "baseline",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "name": "quantity",
+                        "op": "variable",
+                        "type": "Int"
+                      }
+                    ],
+                    "op": "+",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "4"
+                  }
+                ],
+                "op": ">",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "baseline",
+            "type": "I64"
+          },
+          {
+            "name": "quantity",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "baseline",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "baseline",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "4"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  },
+                  {
+                    "name": "quantity",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "quantity",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "3"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "3cbad03acde5aff1b4e999f5b5537f23144c2b157a43b45818e8cbb87f09d17b",
+        "function": "26fd78640d2fa20974e7cb151bdd80455389f3cd1829f825ec7bac4c7ad96c71",
+        "interface": "f5118ac4234e7a9c7cddaa49d2a6d3b998802ac1f74059bfa09f811865fa6410"
+      },
+      "status": "VERIFIED"
+    },
+    "hold": {
+      "contract_ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "available",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "quantity",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "available",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "quantity",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": ">=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "available",
+            "type": "I64"
+          },
+          {
+            "name": "quantity",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "available",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "available",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "3"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  },
+                  {
+                    "name": "quantity",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "quantity",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "3"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "identities": {
+        "contract": "c32e8832fa3bb68e34797f4d9b7e10cbb35f409a48f84f5b90a5e8b8fe4c7d2b",
+        "function": "5260759682e856b8095fb085e13a59e445fc126f04cbd4ce8ba726e42c9b1aab",
+        "interface": "5961f9a84180a222b27de2eabb1323e820b99c80bce69f57318baecbc0eea412"
+      },
+      "status": "VERIFIED"
+    }
+  },
+  "graph": {
+    "by_action": {
+      "Cancel": 456,
+      "DeliverInstruction": 336,
+      "DeliverReply": 288,
+      "Dispatch": 24,
+      "Lose": 624,
+      "SendInstruction": 288,
+      "SendReply": 384,
+      "Start": 48
+    },
+    "edge_rows": 3408,
+    "edges": 2448,
+    "states": 960
+  },
+  "guard_matrix_per_build": {
+    "credit": 15,
+    "hold": 12
+  },
+  "local_proof_axioms": [
+    "'PaymentSettlement.debit_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'PaymentSettlement.refund_preserves' depends on axioms: [propext, Quot.sound]",
+    "'PaymentSettlement.credit_preserves' depends on axioms: [propext]",
+    "'PaymentSettlement.credit_replay' depends on axioms: [propext]",
+    "'PaymentSettlement.paid_after_credit' depends on axioms: [propext]",
+    "'PaymentSettlement.immutable_bank_verdict' depends on axioms: [propext]",
+    "'PaymentSettlement.duplicate_refund_fails' depends on axioms: [propext, Quot.sound]",
+    "'PaymentSettlement.examples' does not depend on any axioms"
+  ],
+  "model_sha256": "9a699a0c9a1f899a101657576618d8c940a1f197e22c99f2518f30644b70cafd",
+  "native": {
+    "O0": {
+      "cancel_before_dispatch": {
+        "final": {
+          "histories": [
+            [
+              [
+                "Hold",
+                -2,
+                2
+              ],
+              [
+                "Cancelled",
+                2,
+                -2
+              ]
+            ],
+            []
+          ],
+          "state": [
+            3,
+            2,
+            2,
+            3,
+            2,
+            0,
+            4,
+            0,
+            1,
+            false,
+            [],
+            false
+          ],
+          "visible": "Cancelled"
+        },
+        "steps": [
+          {
+            "action": "Start",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "cut": null
+          },
+          {
+            "action": "Cancel",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "before"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "Cancel",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Cancelled",
+                    2,
+                    -2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                4,
+                0,
+                1,
+                false,
+                [],
+                false
+              ],
+              "visible": "Cancelled"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Cancelled",
+                    2,
+                    -2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                4,
+                0,
+                1,
+                false,
+                [],
+                false
+              ],
+              "visible": "Cancelled"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Cancelled",
+                    2,
+                    -2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                4,
+                0,
+                1,
+                false,
+                [],
+                false
+              ],
+              "visible": "Cancelled"
+            },
+            "cut": null
+          }
+        ]
+      },
+      "durable_credit_lost_reply": {
+        "final": {
+          "histories": [
+            [
+              [
+                "Hold",
+                -2,
+                2
+              ],
+              [
+                "Dispatch",
+                0,
+                0
+              ],
+              [
+                "TooLate",
+                0,
+                0
+              ],
+              [
+                "Paid",
+                0,
+                -2
+              ]
+            ],
+            [
+              [
+                "Credit",
+                2,
+                0
+              ]
+            ]
+          ],
+          "state": [
+            3,
+            2,
+            2,
+            1,
+            4,
+            0,
+            5,
+            1,
+            2,
+            true,
+            [],
+            false
+          ],
+          "visible": "Paid"
+        },
+        "steps": [
+          {
+            "action": "Start",
+            "after": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "before": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "cut": "before"
+          },
+          {
+            "action": "Start",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "Dispatch",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "before"
+          },
+          {
+            "action": "Dispatch",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "Cancel",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "before"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "LoseReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "before"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Paid",
+                    0,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                0,
+                5,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Paid"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Paid",
+                    0,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                0,
+                5,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Paid"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Paid",
+                    0,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                0,
+                5,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Paid"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Paid",
+                    0,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                0,
+                5,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Paid"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Paid",
+                    0,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                0,
+                5,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Paid"
+            },
+            "cut": null
+          }
+        ]
+      },
+      "durable_refusal_lost_reply": {
+        "final": {
+          "histories": [
+            [
+              [
+                "Hold",
+                -2,
+                2
+              ],
+              [
+                "Dispatch",
+                0,
+                0
+              ],
+              [
+                "TooLate",
+                0,
+                0
+              ],
+              [
+                "Rejected",
+                2,
+                -2
+              ]
+            ],
+            [
+              [
+                "Refuse",
+                0,
+                0
+              ]
+            ]
+          ],
+          "state": [
+            3,
+            3,
+            2,
+            3,
+            3,
+            0,
+            6,
+            2,
+            2,
+            true,
+            [],
+            false
+          ],
+          "visible": "Rejected"
+        },
+        "steps": [
+          {
+            "action": "Start",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "cut": null
+          },
+          {
+            "action": "Dispatch",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "LoseInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "LoseReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "Cancel",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Rejected",
+                    2,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                6,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Rejected"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Rejected",
+                    2,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                6,
+                2,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Rejected"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Rejected",
+                    2,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                6,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Rejected"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Rejected",
+                    2,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                6,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Rejected"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Rejected",
+                    2,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                6,
+                2,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Rejected"
+            },
+            "cut": null
+          }
+        ]
+      },
+      "insufficient": {
+        "final": {
+          "histories": [
+            [
+              [
+                "Insufficient",
+                0,
+                0
+              ],
+              [
+                "TooLate",
+                0,
+                0
+              ]
+            ],
+            []
+          ],
+          "state": [
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            3,
+            0,
+            2,
+            false,
+            [],
+            false
+          ],
+          "visible": "Insufficient"
+        },
+        "steps": [
+          {
+            "action": "Start",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Insufficient",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                3,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Insufficient"
+            },
+            "before": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Insufficient",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                3,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Insufficient"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Insufficient",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                3,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Insufficient"
+            },
+            "cut": null
+          },
+          {
+            "action": "Cancel",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Insufficient",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                3,
+                0,
+                2,
+                false,
+                [],
+                false
+              ],
+              "visible": "Insufficient"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Insufficient",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                3,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Insufficient"
+            },
+            "cut": null
+          }
+        ]
+      }
+    },
+    "O3": {
+      "cancel_before_dispatch": {
+        "final": {
+          "histories": [
+            [
+              [
+                "Hold",
+                -2,
+                2
+              ],
+              [
+                "Cancelled",
+                2,
+                -2
+              ]
+            ],
+            []
+          ],
+          "state": [
+            3,
+            2,
+            2,
+            3,
+            2,
+            0,
+            4,
+            0,
+            1,
+            false,
+            [],
+            false
+          ],
+          "visible": "Cancelled"
+        },
+        "steps": [
+          {
+            "action": "Start",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "cut": null
+          },
+          {
+            "action": "Cancel",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "before"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "Cancel",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Cancelled",
+                    2,
+                    -2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                4,
+                0,
+                1,
+                false,
+                [],
+                false
+              ],
+              "visible": "Cancelled"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Cancelled",
+                    2,
+                    -2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                4,
+                0,
+                1,
+                false,
+                [],
+                false
+              ],
+              "visible": "Cancelled"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Cancelled",
+                    2,
+                    -2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                4,
+                0,
+                1,
+                false,
+                [],
+                false
+              ],
+              "visible": "Cancelled"
+            },
+            "cut": null
+          }
+        ]
+      },
+      "durable_credit_lost_reply": {
+        "final": {
+          "histories": [
+            [
+              [
+                "Hold",
+                -2,
+                2
+              ],
+              [
+                "Dispatch",
+                0,
+                0
+              ],
+              [
+                "TooLate",
+                0,
+                0
+              ],
+              [
+                "Paid",
+                0,
+                -2
+              ]
+            ],
+            [
+              [
+                "Credit",
+                2,
+                0
+              ]
+            ]
+          ],
+          "state": [
+            3,
+            2,
+            2,
+            1,
+            4,
+            0,
+            5,
+            1,
+            2,
+            true,
+            [],
+            false
+          ],
+          "visible": "Paid"
+        },
+        "steps": [
+          {
+            "action": "Start",
+            "after": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "before": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "cut": "before"
+          },
+          {
+            "action": "Start",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                3,
+                2,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "Dispatch",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "before"
+          },
+          {
+            "action": "Dispatch",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "Cancel",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "before"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                2,
+                2,
+                2,
+                0,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "LoseReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "before"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Paid",
+                    0,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                0,
+                5,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Paid"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                2,
+                2,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Paid",
+                    0,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                0,
+                5,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Paid"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Paid",
+                    0,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                0,
+                5,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Paid"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Paid",
+                    0,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                0,
+                5,
+                1,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Paid"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Paid",
+                    0,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Credit",
+                    2,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                2,
+                2,
+                1,
+                4,
+                0,
+                5,
+                1,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Paid"
+            },
+            "cut": null
+          }
+        ]
+      },
+      "durable_refusal_lost_reply": {
+        "final": {
+          "histories": [
+            [
+              [
+                "Hold",
+                -2,
+                2
+              ],
+              [
+                "Dispatch",
+                0,
+                0
+              ],
+              [
+                "TooLate",
+                0,
+                0
+              ],
+              [
+                "Rejected",
+                2,
+                -2
+              ]
+            ],
+            [
+              [
+                "Refuse",
+                0,
+                0
+              ]
+            ]
+          ],
+          "state": [
+            3,
+            3,
+            2,
+            3,
+            3,
+            0,
+            6,
+            2,
+            2,
+            true,
+            [],
+            false
+          ],
+          "visible": "Rejected"
+        },
+        "steps": [
+          {
+            "action": "Start",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "cut": null
+          },
+          {
+            "action": "Dispatch",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                1,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "LoseInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverInstruction",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                0,
+                0,
+                true,
+                [
+                  1
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "LoseReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "Cancel",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                0,
+                true,
+                [],
+                true
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Rejected",
+                    2,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                6,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Rejected"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                1,
+                3,
+                2,
+                2,
+                2,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Pending"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "SendReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Rejected",
+                    2,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                6,
+                2,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Rejected"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Rejected",
+                    2,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                6,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Rejected"
+            },
+            "cut": null
+          },
+          {
+            "action": "DeliverReply",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Rejected",
+                    2,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                6,
+                2,
+                2,
+                true,
+                [],
+                false
+              ],
+              "visible": "Rejected"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Hold",
+                    -2,
+                    2
+                  ],
+                  [
+                    "Dispatch",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ],
+                  [
+                    "Rejected",
+                    2,
+                    -2
+                  ]
+                ],
+                [
+                  [
+                    "Refuse",
+                    0,
+                    0
+                  ]
+                ]
+              ],
+              "state": [
+                3,
+                3,
+                2,
+                3,
+                3,
+                0,
+                6,
+                2,
+                2,
+                true,
+                [
+                  2
+                ],
+                false
+              ],
+              "visible": "Rejected"
+            },
+            "cut": null
+          }
+        ]
+      },
+      "insufficient": {
+        "final": {
+          "histories": [
+            [
+              [
+                "Insufficient",
+                0,
+                0
+              ],
+              [
+                "TooLate",
+                0,
+                0
+              ]
+            ],
+            []
+          ],
+          "state": [
+            1,
+            0,
+            2,
+            1,
+            0,
+            0,
+            3,
+            0,
+            2,
+            false,
+            [],
+            false
+          ],
+          "visible": "Insufficient"
+        },
+        "steps": [
+          {
+            "action": "Start",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Insufficient",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                3,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Insufficient"
+            },
+            "before": {
+              "histories": [
+                [],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                0,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Missing"
+            },
+            "cut": "after"
+          },
+          {
+            "action": "Restart",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Insufficient",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                3,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Insufficient"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Insufficient",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                3,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Insufficient"
+            },
+            "cut": null
+          },
+          {
+            "action": "Cancel",
+            "after": {
+              "histories": [
+                [
+                  [
+                    "Insufficient",
+                    0,
+                    0
+                  ],
+                  [
+                    "TooLate",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                3,
+                0,
+                2,
+                false,
+                [],
+                false
+              ],
+              "visible": "Insufficient"
+            },
+            "before": {
+              "histories": [
+                [
+                  [
+                    "Insufficient",
+                    0,
+                    0
+                  ]
+                ],
+                []
+              ],
+              "state": [
+                1,
+                0,
+                2,
+                1,
+                0,
+                0,
+                3,
+                0,
+                0,
+                false,
+                [],
+                false
+              ],
+              "visible": "Insufficient"
+            },
+            "cut": null
+          }
+        ]
+      }
+    }
+  },
+  "python": "3.12.14",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T54-distributed-payments.md": "4420385134de68daa69a12b36a570170625ba8edb99b2d8374ec28be6bbd1310",
+    "research/language-design/RT-01/T31-FIFO-MUTEX-01/run.py": "19cdee0645158f5f2a128987e9acbefec2b421dd58d99008a42cb88d72b663e0",
+    "research/language-design/RT-01/T54-DISTRIBUTED-PAYMENT-01/Payment.template.tla": "6903efe317545dbcff08a97ae3f5050a043d691e1b222490002444ea563e325c",
+    "research/language-design/RT-01/T54-DISTRIBUTED-PAYMENT-01/Settlement.lean": "45f113d5524ee297ce845a8324e5536ca78bc9f7a11359e1b30244f63561c9d0",
+    "research/language-design/RT-01/T54-DISTRIBUTED-PAYMENT-01/durable.py": "f925729f99122bd0cbcc430aab77fbc17d55b448f7ae23d32312f02416b3cfd4",
+    "research/language-design/RT-01/T54-DISTRIBUTED-PAYMENT-01/run.py": "17164acba93b70591a3cb7a30e7237dab2669e19f286ca0d9060a7b41ce2f3cb"
+  },
+  "sqlite": "3.53.1",
+  "tlc": {
+    "no_reply": {
+      "exit": 13,
+      "states": 960,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Temporal properties were violated.",
+        "",
+        "Error: The following behavior constitutes a counter-example:",
+        "",
+        "State 1: <Initial predicate>",
+        "/\\ cancel = 0",
+        "/\\ verdict = 0",
+        "/\\ wallet = 1",
+        "/\\ channel = {}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = FALSE",
+        "/\\ escrow = 0",
+        "/\\ amount = 1",
+        "/\\ bank = 0",
+        "/\\ stage = 0",
+        "",
+        "State 2: <Start line 17, col 5 to line 22, col 88 of module Payment>",
+        "/\\ cancel = 0",
+        "/\\ verdict = 0",
+        "/\\ wallet = 0",
+        "/\\ channel = {}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = FALSE",
+        "/\\ escrow = 1",
+        "/\\ amount = 1",
+        "/\\ bank = 0",
+        "/\\ stage = 1",
+        "",
+        "State 3: <Dispatch line 33, col 5 to line 36, col 91 of module Payment>",
+        "/\\ cancel = 0",
+        "/\\ verdict = 0",
+        "/\\ wallet = 0",
+        "/\\ channel = {}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = TRUE",
+        "/\\ escrow = 1",
+        "/\\ amount = 1",
+        "/\\ bank = 0",
+        "/\\ stage = 2",
+        "",
+        "State 4: <SendInstruction line 39, col 5 to line 42, col 100 of module Payment>",
+        "/\\ cancel = 0",
+        "/\\ verdict = 0",
+        "/\\ wallet = 0",
+        "/\\ channel = {1}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = TRUE",
+        "/\\ escrow = 1",
+        "/\\ amount = 1",
+        "/\\ bank = 0",
+        "/\\ stage = 2",
+        "",
+        "State 5: <Cancel line 25, col 5 to line 30, col 81 of module Payment>",
+        "/\\ cancel = 2",
+        "/\\ verdict = 0",
+        "/\\ wallet = 0",
+        "/\\ channel = {1}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = TRUE",
+        "/\\ escrow = 1",
+        "/\\ amount = 1",
+        "/\\ bank = 0",
+        "/\\ stage = 2",
+        "",
+        "State 6: <DeliverInstruction line 45, col 5 to line 52, col 87 of module Payment>",
+        "/\\ cancel = 2",
+        "/\\ verdict = 1",
+        "/\\ wallet = 0",
+        "/\\ channel = {}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = TRUE",
+        "/\\ escrow = 1",
+        "/\\ amount = 1",
+        "/\\ bank = 1",
+        "/\\ stage = 2",
+        "",
+        "State 7: <SendReply line 55, col 5 to line 58, col 100 of module Payment>",
+        "/\\ cancel = 2",
+        "/\\ verdict = 1",
+        "/\\ wallet = 0",
+        "/\\ channel = {2}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = TRUE",
+        "/\\ escrow = 1",
+        "/\\ amount = 1",
+        "/\\ bank = 1",
+        "/\\ stage = 2",
+        "",
+        "State 8: <SendInstruction line 39, col 5 to line 42, col 100 of module Payment>",
+        "/\\ cancel = 2",
+        "/\\ verdict = 1",
+        "/\\ wallet = 0",
+        "/\\ channel = {1, 2}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = TRUE",
+        "/\\ escrow = 1",
+        "/\\ amount = 1",
+        "/\\ bank = 1",
+        "/\\ stage = 2",
+        "",
+        "Back to state 7: <DeliverInstruction line 45, col 5 to line 52, col 87 of module Payment>",
+        ""
+      ]
+    },
+    "progress": {
+      "exit": 0,
+      "states": 960,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    },
+    "refund": {
+      "exit": 12,
+      "states": 289,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Invariant Safety is violated.",
+        "Error: The behavior up to this point is:",
+        "State 1: <Initial predicate>",
+        "/\\ cancel = 0",
+        "/\\ verdict = 0",
+        "/\\ wallet = 1",
+        "/\\ channel = {}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = FALSE",
+        "/\\ escrow = 0",
+        "/\\ amount = 1",
+        "/\\ bank = 0",
+        "/\\ stage = 0",
+        "",
+        "State 2: <Start line 17, col 5 to line 22, col 88 of module Payment>",
+        "/\\ cancel = 0",
+        "/\\ verdict = 0",
+        "/\\ wallet = 0",
+        "/\\ channel = {}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = FALSE",
+        "/\\ escrow = 1",
+        "/\\ amount = 1",
+        "/\\ bank = 0",
+        "/\\ stage = 1",
+        "",
+        "State 3: <Dispatch line 33, col 5 to line 36, col 91 of module Payment>",
+        "/\\ cancel = 0",
+        "/\\ verdict = 0",
+        "/\\ wallet = 0",
+        "/\\ channel = {}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = TRUE",
+        "/\\ escrow = 1",
+        "/\\ amount = 1",
+        "/\\ bank = 0",
+        "/\\ stage = 2",
+        "",
+        "State 4: <SendInstruction line 39, col 5 to line 42, col 100 of module Payment>",
+        "/\\ cancel = 0",
+        "/\\ verdict = 0",
+        "/\\ wallet = 0",
+        "/\\ channel = {1}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = TRUE",
+        "/\\ escrow = 1",
+        "/\\ amount = 1",
+        "/\\ bank = 0",
+        "/\\ stage = 2",
+        "",
+        "State 5: <Cancel line 25, col 5 to line 30, col 81 of module Payment>",
+        "/\\ cancel = 1",
+        "/\\ verdict = 0",
+        "/\\ wallet = 1",
+        "/\\ channel = {1}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = TRUE",
+        "/\\ escrow = 0",
+        "/\\ amount = 1",
+        "/\\ bank = 0",
+        "/\\ stage = 4",
+        "",
+        "State 6: <DeliverInstruction line 45, col 5 to line 52, col 87 of module Payment>",
+        "/\\ cancel = 1",
+        "/\\ verdict = 1",
+        "/\\ wallet = 1",
+        "/\\ channel = {}",
+        "/\\ last_loss = FALSE",
+        "/\\ original_b = 0",
+        "/\\ original_s = 1",
+        "/\\ dispatched = TRUE",
+        "/\\ escrow = 0",
+        "/\\ amount = 1",
+        "/\\ bank = 1",
+        "/\\ stage = 4",
+        ""
+      ]
+    },
+    "safety": {
+      "exit": 0,
+      "states": 960,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    }
+  },
+  "tools": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "tlc": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+  }
+}

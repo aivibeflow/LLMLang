@@ -1,0 +1,179 @@
+{
+  "binary_sha256": {
+    "carcara": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "leanexport": "8298d4412a1f8986b5dbfd1d9925211778d8d320fc47b72040c8fdfdd5b603d5",
+    "nanoda_bin": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8",
+    "z3": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+  },
+  "cases": {
+    "escaped_inner_step": {
+      "checker": {
+        "exit": 1,
+        "stderr": "error: step id 'localAudit' is not defined\n  --> in file contract.alethe:10:54\n\n",
+        "stdout": "invalid\n"
+      },
+      "fixed_profile": "checker_refusal",
+      "proof": "(assume policy (or (not granted) audited))\n(assume grant granted)\n(assume noAudit (not audited))\n(step orClause (cl (not granted) audited) :rule or :premises (policy))\n(anchor :step withGrant)\n(assume localGrant granted)\n(step localAudit (cl audited) :rule resolution :premises (localGrant orClause) :args (granted true))\n(step withGrant (cl (not granted) audited) :rule subproof :discharge (localGrant))\n(step audit (cl audited) :rule resolution :premises (grant withGrant) :args (granted true))\n(step contradiction (cl) :rule resolution :premises (localAudit noAudit) :args (audited true))\n",
+      "proof_sha256": "6d07fa175ff3eaf71c2ff2b89badb99890f388dd82a9daada4b028251b44e227",
+      "query": "(set-logic QF_UF)\n(declare-const granted Bool)\n(declare-const audited Bool)\n(assert (or (not granted) audited))\n(assert granted)\n(assert (not audited))\n(check-sat)\n(exit)\n",
+      "query_sha256": "b7dc4fbd3cbf28b9a6384a8de3d75d3bf7a7d9270ff6fc4c325581bcb6d77fda"
+    },
+    "missing_global_premise": {
+      "checker": {
+        "exit": 1,
+        "stderr": "error: could not match term to any of the original problem premises: granted\n  --> in file contract.alethe\n  note: checking failed on step grant with rule assume\n\n",
+        "stdout": "invalid\n"
+      },
+      "fixed_profile": "checker_refusal",
+      "proof": "(assume policy (or (not granted) audited))\n(assume grant granted)\n(assume noAudit (not audited))\n(step orClause (cl (not granted) audited) :rule or :premises (policy))\n(anchor :step withGrant)\n(assume localGrant granted)\n(step localAudit (cl audited) :rule resolution :premises (localGrant orClause) :args (granted true))\n(step withGrant (cl (not granted) audited) :rule subproof :discharge (localGrant))\n(step audit (cl audited) :rule resolution :premises (grant withGrant) :args (granted true))\n(step contradiction (cl) :rule resolution :premises (audit noAudit) :args (audited true))\n",
+      "proof_sha256": "5b2b48d1aff02892921afe6be13060c01382484c3af4f57df616b93a35f78b32",
+      "query": "(set-logic QF_UF)\n(declare-const granted Bool)\n(declare-const audited Bool)\n(assert (or (not granted) audited))\n(assert (not audited))\n(check-sat)\n(exit)\n",
+      "query_sha256": "7ee64743d89561bc40b7582cb76bbc3249e2ed226be4aa8f0f31d0082c97c804",
+      "z3": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "sat\n"
+      }
+    },
+    "omitted_annotation": {
+      "checker": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "valid\n"
+      },
+      "fixed_profile": "named_discharge_mismatch",
+      "proof": "(assume policy (or (not granted) audited))\n(assume grant granted)\n(assume noAudit (not audited))\n(step orClause (cl (not granted) audited) :rule or :premises (policy))\n(anchor :step withGrant)\n(assume localGrant granted)\n(step localAudit (cl audited) :rule resolution :premises (localGrant orClause) :args (granted true))\n(step withGrant (cl (not granted) audited) :rule subproof)\n(step audit (cl audited) :rule resolution :premises (grant withGrant) :args (granted true))\n(step contradiction (cl) :rule resolution :premises (audit noAudit) :args (audited true))\n",
+      "proof_sha256": "377724f606e632552b86e68a35a8b4694edb872f347684cd7bee1add96883c3b",
+      "query": "(set-logic QF_UF)\n(declare-const granted Bool)\n(declare-const audited Bool)\n(assert (or (not granted) audited))\n(assert granted)\n(assert (not audited))\n(check-sat)\n(exit)\n",
+      "query_sha256": "b7dc4fbd3cbf28b9a6384a8de3d75d3bf7a7d9270ff6fc4c325581bcb6d77fda"
+    },
+    "omitted_guard_literal": {
+      "checker": {
+        "exit": 1,
+        "stderr": "error: expected 2 terms in clause, got 1\n  --> in file contract.alethe\n  note: checking failed on step withGrant with rule subproof\n\n",
+        "stdout": "invalid\n"
+      },
+      "fixed_profile": "checker_refusal",
+      "proof": "(assume policy (or (not granted) audited))\n(assume grant granted)\n(assume noAudit (not audited))\n(step orClause (cl (not granted) audited) :rule or :premises (policy))\n(anchor :step withGrant)\n(assume localGrant granted)\n(step localAudit (cl audited) :rule resolution :premises (localGrant orClause) :args (granted true))\n(step withGrant (cl audited) :rule subproof :discharge (localGrant))\n(step audit (cl audited) :rule resolution :premises (grant withGrant) :args (granted true))\n(step contradiction (cl) :rule resolution :premises (audit noAudit) :args (audited true))\n",
+      "proof_sha256": "760715c59a460a2de6a26ec0fdb99f75c1b635bd7c69f9f9bd0a88bef91f5fcd",
+      "query": "(set-logic QF_UF)\n(declare-const granted Bool)\n(declare-const audited Bool)\n(assert (or (not granted) audited))\n(assert granted)\n(assert (not audited))\n(check-sat)\n(exit)\n",
+      "query_sha256": "b7dc4fbd3cbf28b9a6384a8de3d75d3bf7a7d9270ff6fc4c325581bcb6d77fda"
+    },
+    "original": {
+      "checker": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "valid\n"
+      },
+      "fixed_profile": "checked_with_named_discharge",
+      "proof": "(assume policy (or (not granted) audited))\n(assume grant granted)\n(assume noAudit (not audited))\n(step orClause (cl (not granted) audited) :rule or :premises (policy))\n(anchor :step withGrant)\n(assume localGrant granted)\n(step localAudit (cl audited) :rule resolution :premises (localGrant orClause) :args (granted true))\n(step withGrant (cl (not granted) audited) :rule subproof :discharge (localGrant))\n(step audit (cl audited) :rule resolution :premises (grant withGrant) :args (granted true))\n(step contradiction (cl) :rule resolution :premises (audit noAudit) :args (audited true))\n",
+      "proof_sha256": "5b2b48d1aff02892921afe6be13060c01382484c3af4f57df616b93a35f78b32",
+      "query": "(set-logic QF_UF)\n(declare-const granted Bool)\n(declare-const audited Bool)\n(assert (or (not granted) audited))\n(assert granted)\n(assert (not audited))\n(check-sat)\n(exit)\n",
+      "query_sha256": "b7dc4fbd3cbf28b9a6384a8de3d75d3bf7a7d9270ff6fc4c325581bcb6d77fda",
+      "z3": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "unsat\n"
+      }
+    },
+    "renamed_local": {
+      "checker": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "valid\n"
+      },
+      "fixed_profile": "checked_with_named_discharge",
+      "proof": "(assume policy (or (not granted) audited))\n(assume grant granted)\n(assume noAudit (not audited))\n(step orClause (cl (not granted) audited) :rule or :premises (policy))\n(anchor :step withGrant)\n(assume grantedHere granted)\n(step localAudit (cl audited) :rule resolution :premises (grantedHere orClause) :args (granted true))\n(step withGrant (cl (not granted) audited) :rule subproof :discharge (grantedHere))\n(step audit (cl audited) :rule resolution :premises (grant withGrant) :args (granted true))\n(step contradiction (cl) :rule resolution :premises (audit noAudit) :args (audited true))\n",
+      "proof_sha256": "e90db037e41cfe0a402ea184da450990c7957c71404f249ea6a3a0068523cfb2",
+      "query": "(set-logic QF_UF)\n(declare-const granted Bool)\n(declare-const audited Bool)\n(assert (or (not granted) audited))\n(assert granted)\n(assert (not audited))\n(check-sat)\n(exit)\n",
+      "query_sha256": "b7dc4fbd3cbf28b9a6384a8de3d75d3bf7a7d9270ff6fc4c325581bcb6d77fda"
+    },
+    "wrong_named_discharge": {
+      "checker": {
+        "exit": 0,
+        "stderr": "",
+        "stdout": "valid\n"
+      },
+      "fixed_profile": "named_discharge_mismatch",
+      "proof": "(assume policy (or (not granted) audited))\n(assume grant granted)\n(assume noAudit (not audited))\n(step orClause (cl (not granted) audited) :rule or :premises (policy))\n(anchor :step withGrant)\n(assume localGrant granted)\n(step localAudit (cl audited) :rule resolution :premises (localGrant orClause) :args (granted true))\n(step withGrant (cl (not granted) audited) :rule subproof :discharge (grant))\n(step audit (cl audited) :rule resolution :premises (grant withGrant) :args (granted true))\n(step contradiction (cl) :rule resolution :premises (audit noAudit) :args (audited true))\n",
+      "proof_sha256": "87733ad8bad3c2cf5e423ce767580eb3d20f8350af303426fc017220da7bc08b",
+      "query": "(set-logic QF_UF)\n(declare-const granted Bool)\n(declare-const audited Bool)\n(assert (or (not granted) audited))\n(assert granted)\n(assert (not audited))\n(check-sat)\n(exit)\n",
+      "query_sha256": "b7dc4fbd3cbf28b9a6384a8de3d75d3bf7a7d9270ff6fc4c325581bcb6d77fda"
+    }
+  },
+  "lean": {
+    "build": {
+      "exit": 0,
+      "stderr": "",
+      "stdout": "'AletheScope.local_audit' depends on axioms: [propext]\n'AletheScope.discharged' depends on axioms: [propext]\n'AletheScope.exact_query' depends on axioms: [propext]\n'AletheScope.dropped_global_grant' does not depend on any axioms\n"
+    },
+    "exports": {
+      "AletheScope.dropped_global_grant": {
+        "bytes": 13772,
+        "metadata": {
+          "exporter": {
+            "name": "lean4export",
+            "version": "3.1.0"
+          },
+          "format": {
+            "version": "3.1.0"
+          },
+          "lean": {
+            "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+            "version": "4.36.0"
+          }
+        },
+        "nanoda": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "Checked 17 declarations with no typechecker errors, 1 pretty printer errors: [\n    \"Unable to print axioms\",\n]\n"
+        },
+        "sha256": "293a1aa8a2a2cb8d86540dca1f65b8c92bdf761fb2fdc0f38df5c196f0f78dbe"
+      },
+      "AletheScope.exact_query": {
+        "bytes": 80652,
+        "metadata": {
+          "exporter": {
+            "name": "lean4export",
+            "version": "3.1.0"
+          },
+          "format": {
+            "version": "3.1.0"
+          },
+          "lean": {
+            "githash": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+            "version": "4.36.0"
+          }
+        },
+        "nanoda": {
+          "exit": 0,
+          "stderr": "",
+          "stdout": "Checked 68 declarations with no typechecker errors, 1 pretty printer errors: [\n    \"Unable to print axioms\",\n]\n"
+        },
+        "sha256": "36c869c951636d6aacd32cdc1d702ec0414c34e31fe35e03f352a1368a5e46ff"
+      }
+    },
+    "olean_sha256": "933619385afacaee5d269d429b45daccb3d4ccc1094fe4446581d070baff9126",
+    "source_sha256": "af246b06e4c4e3c562bb8509695af1a07775050917dfd23c8f10f70850bb2fa5"
+  },
+  "nanoda_config": {
+    "nat_extension": true,
+    "permitted_axioms": [
+      "Classical.choice",
+      "Quot.sound",
+      "propext"
+    ],
+    "print_success_message": true,
+    "string_extension": true,
+    "unpermitted_axiom_hard_error": true,
+    "use_stdin": true
+  },
+  "python": "3.12.14",
+  "versions": {
+    "carcara": "carcara 1.2.0 [git carcara-1.2.0 main]",
+    "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+    "nanoda_bin": "nanoda_bin 0.4.17",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  }
+}

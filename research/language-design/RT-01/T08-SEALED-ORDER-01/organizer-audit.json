@@ -1,0 +1,34 @@
+{
+  "baseline": "010724e976153ef454fc5ba687a252983eac7222",
+  "coverage": {
+    "actual_mixed_terminal_starters": 5,
+    "base_prefix_commands": 20,
+    "changed_stage_commands": 54,
+    "distinguished_policy_omissions": 10,
+    "terminal_quote_preservations": 26,
+    "unchanged_result_frames": 20
+  },
+  "host_order_contract": "FINITE_EXECUTION_ONLY",
+  "inputs_sha256": {
+    "case_storage.py": "d546be2c05d6f336350790716a741b38d29e138296a8eeb7632aa6984e40e5b7",
+    "check.py": "3ae4b0e9a6ba14a30e05921bca3db0d5440c623174ee62989ac7bbd7f48b53bd",
+    "drive.rs": "f2e97995ee86010c58308633ad3f18c008918c0458e8803d905786de14683d75",
+    "oracle.py": "034aecfe4587c33774b1d8b2b44900c6d4f9f5d986c1f2754e6968581678bab5",
+    "protocol.json": "c08e49862879c5a02ca59faffc57ff96912a308738c8a43b528da1d7c5fc3a56"
+  },
+  "matched_optimizations": [
+    "O0",
+    "O3"
+  ],
+  "matching_hash_seed_executions": 2,
+  "native_rows_per_variant_and_optimization": 74,
+  "participant_trials": 0,
+  "published_dependency_check": {
+    "checkout_status": "VERIFIED",
+    "exact_stock_and_pricing_pins": true
+  },
+  "python": "3.12.14",
+  "reference_divergences": 0,
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

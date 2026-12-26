@@ -1,0 +1,6 @@
+{
+  "policies": ["journal", "standby", "migration"],
+  "cuts": ["before", "after", "replied"],
+  "requests": ["01:A", "02:B", "03:C"],
+  "conflict": "03:X"
+}

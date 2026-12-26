@@ -1,0 +1,252 @@
+{
+  "decision_sources": {
+    "014": {
+      "accepted": {
+        "revision": "7bfb1d878fafc70600222c45443b1b8ebe990eb0",
+        "sha256": "29e2c608eb825be62dbc834fb247a6b422e7a88d6bbec5e4ee29c8457a660334",
+        "source": "draft/adr/014-git-semantic-merge.md",
+        "status": "Accepted"
+      },
+      "branch": {
+        "revision": "9a50eb5afed59317d10cd53b2171aff0f9b0e69b",
+        "sha256": "4530a402d0f3e2a56d7a634e8e446c64f47976c3b99fbf5c7f5aaf7fe50e3e50",
+        "source": "draft/adr/014-git-semantic-merge.md",
+        "status": "Accepted"
+      },
+      "pre_acceptance": {
+        "revision": "f796e3c5e13783924367f4662848ca0a69a36182",
+        "sha256": "d265bdbce23cf41d1068235702d7d003f6ffe798f9f68b3a8a4a12caac42ca23",
+        "source": "draft/adr/014-git-semantic-merge.md",
+        "status": "Proposed"
+      },
+      "research_baseline": {
+        "revision": "8c672288cbb7c9f34b59f7a5d347625683e2e40e",
+        "sha256": "d265bdbce23cf41d1068235702d7d003f6ffe798f9f68b3a8a4a12caac42ca23",
+        "source": "docs/adr/014-git-semantic-merge.md",
+        "status": "Proposed"
+      }
+    },
+    "015": {
+      "accepted": {
+        "revision": "7bfb1d878fafc70600222c45443b1b8ebe990eb0",
+        "sha256": "0b0916d742b7c45700fb93458cea363adeebd96e159f777d24676bdcd4cb0eaa",
+        "source": "draft/adr/015-toolchain-server-semantic-api.md",
+        "status": "Accepted"
+      },
+      "branch": {
+        "revision": "9a50eb5afed59317d10cd53b2171aff0f9b0e69b",
+        "sha256": "0b0916d742b7c45700fb93458cea363adeebd96e159f777d24676bdcd4cb0eaa",
+        "source": "draft/adr/015-toolchain-server-semantic-api.md",
+        "status": "Accepted"
+      },
+      "pre_acceptance": {
+        "revision": "f796e3c5e13783924367f4662848ca0a69a36182",
+        "sha256": "1d631f18842eb62c46cc38479a1c018aed618f61c473517db1ae44d0e0f55f4f",
+        "source": "draft/adr/015-toolchain-server-semantic-api.md",
+        "status": "Proposed; validation required before acceptance"
+      },
+      "research_baseline": {
+        "revision": "e7d5181f72601f6c5e446beeb3b397bc90241fbc",
+        "sha256": "1d631f18842eb62c46cc38479a1c018aed618f61c473517db1ae44d0e0f55f4f",
+        "source": "docs/adr/015-toolchain-server-semantic-api.md",
+        "status": "Proposed; validation required before acceptance"
+      }
+    },
+    "017": {
+      "research_baseline": {
+        "revision": "e7d5181f72601f6c5e446beeb3b397bc90241fbc",
+        "sha256": "a469b9b54c6cc97c2373f767369ad51617b99af763be1d687c92f4830e5feb97",
+        "source": "docs/adr/017-mcp-agent-object-format.md",
+        "status": "Accepted"
+      }
+    }
+  },
+  "python": "3.12.14",
+  "recovered_baseline": {
+    "printed_reference": "4b253db6f1a098d0f249ec6481a7f68a5b0b4dd6",
+    "publication": "4da3fea5f21b851e385286ecbedd7d8ce378166f",
+    "publication_parent": "4b253db7152d58d3859e159fbc3f868fbfd28a77",
+    "suites": {
+      "test_content_store.py": {
+        "passed": 9,
+        "sha256": "9dad06f160b5107a7cde08b5b0cb22b2e4140b80dcfc2defd25484c87f7df4db",
+        "source": "research/packages-and-ecosystem/PROTOTYPES/PACKAGE-INDEX-01/test_content_store.py",
+        "tests": [
+          "test_closed_snapshot_rejects_new_reads (test_content_store.SQLiteContentStoreTests.test_closed_snapshot_rejects_new_reads)",
+          "test_conflicting_kind_or_dependency_set_is_rejected (test_content_store.SQLiteContentStoreTests.test_conflicting_kind_or_dependency_set_is_rejected)",
+          "test_dependency_rows_are_typed_and_conditions_round_trip (test_content_store.SQLiteContentStoreTests.test_dependency_rows_are_typed_and_conditions_round_trip)",
+          "test_dependency_set_must_be_explicit (test_content_store.SQLiteContentStoreTests.test_dependency_set_must_be_explicit)",
+          "test_exact_object_metadata_and_streaming_payload (test_content_store.SQLiteContentStoreTests.test_exact_object_metadata_and_streaming_payload)",
+          "test_missing_dependency_metadata_and_missing_objects_are_distinct (test_content_store.SQLiteContentStoreTests.test_missing_dependency_metadata_and_missing_objects_are_distinct)",
+          "test_package_provider_consumes_pinned_sqlite_snapshot (test_content_store.SQLiteContentStoreTests.test_package_provider_consumes_pinned_sqlite_snapshot)",
+          "test_read_transaction_is_pinned_across_concurrent_writer (test_content_store.SQLiteContentStoreTests.test_read_transaction_is_pinned_across_concurrent_writer)",
+          "test_repeated_identical_insert_is_idempotent (test_content_store.SQLiteContentStoreTests.test_repeated_identical_insert_is_idempotent)"
+        ]
+      },
+      "test_toolchain.py": {
+        "passed": 9,
+        "sha256": "7ee891533410acf66316f3c2c72565d8da8754b0c17c29a94ab7f162e45f7ae8",
+        "source": "research/toolchain-and-collaboration/PROTOTYPES/TOOLCHAIN-SERVER-01/test_toolchain.py",
+        "tests": [
+          "test_add_update_accept_export_import_round_trip (test_toolchain.ToolchainWorkspaceTests.test_add_update_accept_export_import_round_trip)",
+          "test_change_set_is_atomic_when_later_precondition_is_stale (test_toolchain.ToolchainWorkspaceTests.test_change_set_is_atomic_when_later_precondition_is_stale)",
+          "test_duplicate_target_in_changeset_is_rejected (test_toolchain.ToolchainWorkspaceTests.test_duplicate_target_in_changeset_is_rejected)",
+          "test_entity_payload_must_be_object (test_toolchain.ToolchainWorkspaceTests.test_entity_payload_must_be_object)",
+          "test_export_refuses_external_file_edits (test_toolchain.ToolchainWorkspaceTests.test_export_refuses_external_file_edits)",
+          "test_export_requires_accepted_snapshot (test_toolchain.ToolchainWorkspaceTests.test_export_requires_accepted_snapshot)",
+          "test_import_rejects_tampered_entity_hash (test_toolchain.ToolchainWorkspaceTests.test_import_rejects_tampered_entity_hash)",
+          "test_stale_workspace_revision_is_rejected (test_toolchain.ToolchainWorkspaceTests.test_stale_workspace_revision_is_rejected)",
+          "test_workspaces_are_isolated (test_toolchain.ToolchainWorkspaceTests.test_workspaces_are_isolated)"
+        ]
+      }
+    }
+  },
+  "reference_scan": {
+    "dispositions": {
+      "explicit-historical-and-current-context": 1,
+      "live-integration-boundary": 1,
+      "live-invariant": 1,
+      "live-related-decision": 1,
+      "moving-link-in-baseline-label": 2,
+      "preserved-dated-source": 12,
+      "recover-edition-and-clarify": 1
+    },
+    "findings": [
+      {
+        "disposition": "preserved-dated-source",
+        "line": 80,
+        "sha256": "a2ad2e57e3b7cda21ee6ece9544f5bb06ac1a3f18dabf79bb2b97e5c6ec8644d",
+        "source": "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md",
+        "text": "- The embedded ADR-0001 external-KV-authoritative proposal in `GIT-SEMANTIC-REPOSITORY.md` is historical and superseded by Proposed ADR-014 and `GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md`; the surrounding research remains background."
+      },
+      {
+        "disposition": "preserved-dated-source",
+        "line": 58,
+        "sha256": "8cbfcda8b0253b104c4d87ac81c2401551173bb4972af318548c4e3094f87c08",
+        "source": "research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md",
+        "text": "RT-24 remains a proposal. The taxonomy and dependency map describe its candidate scope; the plan records the candidate technical contract as non-normative. ADR-014 remains Proposed. The historical embedded ADR-0001 proposal is superseded as a proposal by ADR-014 and the Git representation/semantic merge research, but this does not accept ADR-014 or settle the canonical semantic representation."
+      },
+      {
+        "disposition": "preserved-dated-source",
+        "line": 103,
+        "sha256": "8cbfcda8b0253b104c4d87ac81c2401551173bb4972af318548c4e3094f87c08",
+        "source": "research/research-management/RESEARCH-CORPUS-CROSS-CUTTING-ALIGNMENT-REVIEW-2026-11-20.md",
+        "text": "The candidate/non-normative status conclusions remain unchanged: the option matrix has not selected a vector; the Semantic Dependency Index and Draft Glossary remain proposals; RT-24 remains non-normative; ADR-014 remains Proposed; and ImpHash/ImplHash remains unresolved. No architecture decision is made by this refresh."
+      },
+      {
+        "disposition": "preserved-dated-source",
+        "line": 60,
+        "sha256": "7530881e19ea75a38e30a56c740ece64426d7d368cfb26b47442f8bd4a59666b",
+        "source": "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md",
+        "text": "| `GIT-SEMANTIC-REPOSITORY.md` | Embedded ADR-0001 proposal making external KV the authoritative semantic store | Proposed ADR-014 and `GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md` | The broader historical research, alternatives, and Git integration analysis remain useful |"
+      },
+      {
+        "disposition": "preserved-dated-source",
+        "line": 62,
+        "sha256": "7530881e19ea75a38e30a56c740ece64426d7d368cfb26b47442f8bd4a59666b",
+        "source": "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md",
+        "text": "No entire scenario or research document is classified as superseded by these cases. Proposed ADR-014 remains proposed; this review does not promote it to an accepted architecture decision."
+      },
+      {
+        "disposition": "preserved-dated-source",
+        "line": 267,
+        "sha256": "694ceafbcf2ee6b45abcddc1bddce33e4a57d99435c8c9b1e6fa04639b7a27c8",
+        "source": "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md",
+        "text": "3. **GIT-SEMANTIC-REPOSITORY:** the embedded ADR-0001 proposal that made external KV the authoritative semantic store is historical and superseded by Proposed ADR-014 plus `GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md`. The surrounding research and alternatives remain useful background."
+      },
+      {
+        "disposition": "preserved-dated-source",
+        "line": 634,
+        "sha256": "694ceafbcf2ee6b45abcddc1bddce33e4a57d99435c8c9b1e6fa04639b7a27c8",
+        "source": "research/research-management/RESEARCH-CORPUS-SEMANTIC-TRACEABILITY-2026-11-20.md",
+        "text": "The glossary's `ImplHash` and PLAN.md's `ImpHash` spellings remain explicitly unresolved; no normalization or hash-design decision is made. The glossary and semantic dependency index remain proposals, the option matrix remains comparative rather than a selection, and ADR-014 remains Proposed. The duplicate \u00a79 numbering in the semantic dependency index was corrected to \u00a713/\u00a714 without changing its claims."
+      },
+      {
+        "disposition": "preserved-dated-source",
+        "line": 92,
+        "sha256": "04f0965d910b0b53815101630799fb171b295edbbe8e1a961d95ed815259faa1",
+        "source": "research/research-management/RT-00/RT-00-B-03-CURRENT-MAIN-DELTA-REVIEW-2026-11-23.md",
+        "text": "ADR-015 remains Proposed. RT-19's general Toolchain Server architecture and broader wire contract remain research proposals; its current text correctly distinguishes the accepted MCP-facing format from unresolved repository serialization."
+      },
+      {
+        "disposition": "preserved-dated-source",
+        "line": 93,
+        "sha256": "51ecb9b1577006daefb953fce015965d84ad2f77124c25122b0d05f60c821e5a",
+        "source": "research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md",
+        "text": "| B6-S01 | Git semantic repository proposal \u2192 current Git representation/merge and ADR-014 | Only the external-KV-authoritative proposal/current direction is superseded; preserve broader historical research |"
+      },
+      {
+        "disposition": "preserved-dated-source",
+        "line": 104,
+        "sha256": "dd88d9dcfbb4912e8e211bd3cf7f2de4d3a1cca9316c95a0e421fbde30ad2413",
+        "source": "research/research-management/RT-00/RT-00-G-CURRENT-STATUS-AND-EXIT-REPORT-2026-11-21.md",
+        "text": "The Research Option Matrix still says no vector is selected. The Semantic Dependency Index remains a proposal, the Draft Glossary remains a terminology proposal, RT-24 remains non-normative, and ADR-014 remains Proposed. The `ImpHash`/`ImplHash` discrepancy remains unresolved."
+      },
+      {
+        "disposition": "explicit-historical-and-current-context",
+        "line": 38,
+        "sha256": "bbc378cafc574641c59a2620403a2a51b7217b49293b09b208a57eb5d68c5780",
+        "source": "research/research-management/RT-00/RT-00-HANDOFF-TECHNICAL-AUDIT-2026-12-18.md",
+        "text": "| Q285-C2-02-1 | Candidate technical contract | P / P / P / P / P | The report defines repository semantic state as the unit of correctness. ADR-014 at the handoff baseline is proposed. The later accepted [ADR-014](../../../draft/adr/014-git-semantic-merge.md) makes the scoped representation and validation decision. It supplies neither a universal semantic merge theorem nor automatic acceptance of the archived report's remaining schema choices. |"
+      },
+      {
+        "disposition": "preserved-dated-source",
+        "line": 78,
+        "sha256": "ef499ed6b8fad3a0187c92b9135e4157bf0c29f2d252d1b78533d01b9bc601a4",
+        "source": "research/toolchain-and-collaboration/RT-17/RESEARCH-SCENARIO-95-EXECUTION-2026-11-20.md",
+        "text": "A high applicability label cannot prove the user's intent, hidden-test success, scope discipline, or authorization. In LLMLang, proposed edits should be applied to an isolated Change Set or test copy, validated against explicit preconditions, and checked before any accepted snapshot or repository state changes. This is consistent with ADR-015's proposed separation of Change Sets, immutable snapshots, validation, acceptance, and publication; ADR-015 remains Proposed."
+      },
+      {
+        "disposition": "moving-link-in-baseline-label",
+        "line": 6,
+        "sha256": "3450e12c33299d288ff6a454999174675105eac1bd5f7a8529583a4bc8525de2",
+        "source": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
+        "text": "**Decisions** \u2014 Proposed [ADR-015](../../../draft/adr/015-toolchain-server-semantic-api.md) and accepted [ADR-017](../../../draft/adr/017-mcp-agent-object-format.md)."
+      },
+      {
+        "disposition": "live-invariant",
+        "line": 55,
+        "sha256": "b2ae01d5274f161b0ff5ac2db1843a62712ddbb733e86b5f33e84afa83bb36d9",
+        "source": "research/toolchain-and-collaboration/RT-19/RT-19-TOOLCHAIN-SERVER-AND-SEMANTIC-DEVELOPMENT-API.md",
+        "text": "These invariants are consistent with ADR-014's proposed Git-authoritative repository direction. ADR-014 remains Proposed and is not changed by this research."
+      },
+      {
+        "disposition": "recover-edition-and-clarify",
+        "line": 16,
+        "sha256": "9d7e0fd7c34ecf0fe95b7045a5b74ee4e4d8503f8d33a8f105b7b0acc97ea439",
+        "source": "research/toolchain-and-collaboration/RT-19/RT-19-TRANSACTION-RECOVERY-PROTOCOL-COMPARISON-2026-11-24.md",
+        "text": "The repository boundary in proposed ADR-014/015 requires accepted program meaning to be reconstructible from Git-visible canonical inputs and declared pins. A local database can coordinate acceptance and pending work, but cannot be the only durable authority. A Git commit can make a synchronized tree explicit, but it cannot atomically commit a SQLite transaction or provide a persistent pre-commit workspace by itself."
+      },
+      {
+        "disposition": "preserved-dated-source",
+        "line": 28,
+        "sha256": "96f5d19497172448cef076bacd861ac3d3361d1cc3d1eea829f247bf6627c382",
+        "source": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERSISTENCE-TRANSACTION-BOUNDARY-RECHECK-2026-11-23.md",
+        "text": "ADR-014 and Proposed ADR-015 state that Git-visible repository input remains sufficient to reconstruct accepted program meaning; local stores, indexes, and caches are derived/reconstructible. Therefore an external database as the only authority is not a candidate for this comparison. The unresolved choice is the **transaction coordinator and journal** used by a local Toolchain while preserving Git as the reconstruction authority."
+      },
+      {
+        "disposition": "live-integration-boundary",
+        "line": 20,
+        "sha256": "90f2ec3019d22213b96a79edf5ec5be77d9ef95f622a875aa57df3b56db37c25",
+        "source": "research/toolchain-and-collaboration/RT-22/RT-22-LLMLANG-GIT-REPOSITORY-AND-WORKTREE-MCP.md",
+        "text": "RT-19 remains the broader Toolchain architecture proposal. RT-22 narrows the repository integration question and adds an explicit external-orchestrator boundary. [RT-23 \u2014 Single-Instance Toolchain with Shared Semantic State and Incremental Multi-Worktree File Views](../RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md) is authoritative for the detailed runtime model: shared immutable semantic objects, versioned interface mappings, one server instance, and incremental per-worktree file views. ADR-015 remains Proposed; neither research document accepts it."
+      },
+      {
+        "disposition": "live-related-decision",
+        "line": 456,
+        "sha256": "7477b8445d564d1e463fa896433f04818744c0e90aafaa712433daee29d1c364",
+        "source": "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md",
+        "text": "- [ADR-014](../../../draft/adr/014-git-semantic-merge.md) \u2014 records the proposed architecture direction; it remains Proposed until explicitly accepted."
+      },
+      {
+        "disposition": "moving-link-in-baseline-label",
+        "line": 5,
+        "sha256": "31247cc427bf02c42c0c92f5fe97ffd996770c5f84526e654ad34de330b6f634",
+        "source": "research/toolchain-and-collaboration/RT-24/RT-24-MULTI-COMMIT-REPLAY-PREFIXES-2026-11-24.md",
+        "text": "- **Tracking** \u2014 [PLAN \u00a74.5](../../../PLAN.md#45-end-to-end-semantic-merge-and-synchronized-commit-lifecycle) \u00b7 [Proposed ADR-014](../../../draft/adr/014-git-semantic-merge.md)."
+      }
+    ],
+    "markdown_documents": 1346
+  },
+  "tree": "9a50eb5afed59317d10cd53b2171aff0f9b0e69b"
+}

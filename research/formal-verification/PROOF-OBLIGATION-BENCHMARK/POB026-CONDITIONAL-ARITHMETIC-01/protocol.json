@@ -1,0 +1,11 @@
+{
+  "id": "POB026-CONDITIONAL-ARITHMETIC-01",
+  "baseline": "4e70cf996ef4598521c62f59b98af55f22967a6c",
+  "case_sha256": "4dcd4b6202a1b3bc01d3b16dfb41db25fcbd6e363ca1bc478af3c5b6dbadf13d",
+  "scope": "Unsigned two-bit values modeled as bounded I64 operands a,b in 0..3, with a+b<=3 as the exact-result precondition of POB-026.",
+  "oracle": "Independent Python integer exact sum and modulo-four computation over all 16 pairs. Outside-assumption modulo results are observations and never count as failures of the conditional contract.",
+  "cases": ["Widened-add reference with reduction after overflow", "Repeated unit increments modulo four", "Return a instead of the sum while retaining bounds and both obligations", "Same drop-operand body under O1 range-only", "Original reference with full provider contract but widened public admission"],
+  "criteria": ["Exact provided/public contract boundaries and submitted body/refinement Boogie instances match the frozen obligations.", "Reference and alternative verify and share one ordinary hosted O3 artifact. The artifact matches ten admitted sums and six outside-domain modulo observations for each.", "Drop-operand fails O2 but verifies under O1 alone. Confirmed source witness is in the admitted domain and disagrees with exact sum.", "Widening only the public domain fails refinement independently of body conformance. Its domain witness has inputs in machine range and exceeds conditional admission."],
+  "falsifiers": ["Proof accepts a result mutation on a valid input under both obligations.", "Public refinement admits any input that violates provider admission.", "Reported exact equality conflates outside-assumption observation with contract violation.", "Exact inputs, emission or executed artifact identity cannot be linked."],
+  "limits": "Legacy proof outcomes and finite execution are recorded separately. No independent proof certificate, language U2 type, full source-to-native theorem, or wider corpus routing closure is implied."
+}

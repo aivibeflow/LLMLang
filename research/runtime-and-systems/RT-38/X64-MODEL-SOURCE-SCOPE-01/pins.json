@@ -1,0 +1,86 @@
+{
+  "acl2-cpuid": {
+    "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+    "git_blob": "afbc281344de64ce2feaa15c1ba5fe1c110e6951",
+    "path": "books/projects/x86isa/machine/cpuid.lisp",
+    "repo": "acl2/acl2"
+  },
+  "acl2-interrupt": {
+    "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+    "git_blob": "52005e9d3d607e99451c91cb8ef67fb2e5a1669d",
+    "path": "books/projects/x86isa/machine/interrupt-servicing.lisp",
+    "repo": "acl2/acl2"
+  },
+  "acl2-paging": {
+    "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+    "git_blob": "54a03318593e1a2a941756d46061410e68368a0e",
+    "path": "books/projects/x86isa/machine/paging.lisp",
+    "repo": "acl2/acl2"
+  },
+  "acl2-readme": {
+    "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+    "git_blob": "83f1414361d8b7d181356d12d6bd816466d93498",
+    "path": "books/projects/x86isa/README",
+    "repo": "acl2/acl2"
+  },
+  "acl2-state": {
+    "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+    "git_blob": "0337697f7891b7be2dc624c7836811997a464246",
+    "path": "books/projects/x86isa/machine/state.lisp",
+    "repo": "acl2/acl2"
+  },
+  "acl2-step": {
+    "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+    "git_blob": "3787268a3ef05ce8aa79bee58f4a31a1af1ca63d",
+    "path": "books/projects/x86isa/machine/x86.lisp",
+    "repo": "acl2/acl2"
+  },
+  "acl2-tlb": {
+    "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+    "git_blob": "2c619b55524d889fd01cbc06f8fd7794128527d8",
+    "path": "books/projects/x86isa/machine/tlb.lisp",
+    "repo": "acl2/acl2"
+  },
+  "acl2-top-proof": {
+    "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+    "git_blob": "22b63ba86906766f6f39619934758d6c0365d882",
+    "path": "books/projects/x86isa/proofs/top.lisp",
+    "repo": "acl2/acl2"
+  },
+  "sail-license": {
+    "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+    "git_blob": "5300da8d013cd690e7498ef61bc2b3d713463e38",
+    "path": "LICENCE",
+    "repo": "rems-project/sail-x86-from-acl2"
+  },
+  "sail-model-license": {
+    "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+    "git_blob": "53866717736de6fdbf80fac74f77486f27f1684a",
+    "path": "model/LICENSE",
+    "repo": "rems-project/sail-x86-from-acl2"
+  },
+  "sail-paging": {
+    "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+    "git_blob": "877841d191997c35e2e65139db0d2aef8c942394",
+    "path": "model/paging.sail",
+    "repo": "rems-project/sail-x86-from-acl2"
+  },
+  "sail-readme": {
+    "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+    "git_blob": "737830c30e401face5455b5a41e99c1c299e164c",
+    "path": "README.md",
+    "repo": "rems-project/sail-x86-from-acl2"
+  },
+  "sail-top": {
+    "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+    "git_blob": "eaf48c0e375a2cf387402aec9442f45eca8c00a0",
+    "path": "model/top.sail",
+    "repo": "rems-project/sail-x86-from-acl2"
+  },
+  "sail-validation": {
+    "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+    "git_blob": "bc457999407986a63b87eff4d22297a5d6a82974",
+    "path": "translator/validation/Readme.md",
+    "repo": "rems-project/sail-x86-from-acl2"
+  }
+}

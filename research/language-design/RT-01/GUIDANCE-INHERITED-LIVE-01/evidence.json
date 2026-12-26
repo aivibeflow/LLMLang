@@ -1,0 +1,58 @@
+{
+  "call_identities": [
+    {
+      "kind": "whole",
+      "prompt_sha256": "21a12b01681661c054dc106c65939b873bc118473c9183ea2a9da3a45074d52f",
+      "reply_sha256": "5983478d3b54473f2a6c8f184d41465a3b2cc42eafa853e3316baeed640e8f30"
+    },
+    {
+      "kind": "stage_operation",
+      "prompt_sha256": "9554c3220dc6151615794438ca972d5241663d26462eb46bdc4776105bbb0c62",
+      "reply_sha256": "f26eaecafdeb85d5d2c8e61ca255bd33e49bae2d7ffcbd052c31b23c364b36a2"
+    },
+    {
+      "kind": "stage_fields",
+      "prompt_sha256": "c971562073207013aa102fd5ee166cd93a2759216d9345e630044ec2be59e9d6",
+      "reply_sha256": "fd459c6472eb6fda272c2f05f2365913907c4bb1a300b68ff44713c123cdcbc0"
+    }
+  ],
+  "capture_deviations": [],
+  "independent_reader_controls": {
+    "legal_wrong_edit": "wrong-edit",
+    "stale_revision": "stale-revision",
+    "wrong_domain": "dependent-field-refusal"
+  },
+  "routes": {
+    "staged": {
+      "accepted": 4,
+      "calls_per_accepted_edit": 0.5,
+      "cases": 4,
+      "inconsistent_fields": 0,
+      "live_calls": 2,
+      "response_bytes_per_accepted_edit": 111.75,
+      "response_utf8_bytes": 447,
+      "verdicts": {
+        "fern": "accepted",
+        "kite": "accepted",
+        "quill": "accepted",
+        "reed": "accepted"
+      }
+    },
+    "whole": {
+      "accepted": 4,
+      "calls_per_accepted_edit": 0.25,
+      "cases": 4,
+      "inconsistent_fields": 0,
+      "live_calls": 1,
+      "response_bytes_per_accepted_edit": 92.0,
+      "response_utf8_bytes": 368,
+      "verdicts": {
+        "fern": "accepted",
+        "kite": "accepted",
+        "quill": "accepted",
+        "reed": "accepted"
+      }
+    }
+  },
+  "same_rows": true
+}

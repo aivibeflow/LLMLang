@@ -1,0 +1,13 @@
+{
+  "experiment": "POB008-SEQUENTIAL-FIFO-01",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "615f369de38f4919b191ffd00b6828c0b21e1a6b",
+  "scope": "All 121 original sequential histories up to four commands, exact integer packing of up to four binary items, ordinary I64 source proof and one Linux C ABI, no atomicity/concurrency claims.",
+  "state_encoding": "Queue items are decimal digits 1 or 2 for values 0 or 1, oldest least significant; zero represents the empty queue. Return code is four times the next queue plus response tag 0 (enqueue), 1 (empty dequeue), 2/3 (dequeue 0/1).",
+  "criteria": [
+    "Generate an explicit valid state/operation relation from a separate list oracle, publish the ordinary FIFO step under that exact contract and capture body/refinement proving the relation. A full queue permits only dequeue.",
+    "Run actual native step for all 121 input histories, check each observed state, ordered dequeue result and final queue. Run the independent sequential input oracle without the packing-based algorithm.",
+    "Offer the actual newest-first operation under the unchanged relation. Ordinary verification must produce a source-confirmed mismatch and refuse publication. Independently derive its affected finite histories and first source-level dequeue divergence."
+  ]
+}

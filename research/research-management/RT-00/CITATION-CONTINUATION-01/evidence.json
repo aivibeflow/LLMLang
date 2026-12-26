@@ -1,0 +1,128 @@
+{
+  "base": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "current_occurrences": 2503,
+  "current_urls": 1232,
+  "documents": 1392,
+  "head_counts": {
+    "reachable": 30,
+    "transport_error": 1
+  },
+  "head_observations_sha256": "d59772f7ad7ee436f3978fd3580133beea0156f03e1c46a5ab64e5db331e4a10",
+  "new_occurrences": 32,
+  "new_urls": 31,
+  "pin": "3b05328c8a0157028a78e123fb681674af010fce",
+  "removed_urls": 4,
+  "replacements": [
+    {
+      "archived_locations": [
+        {
+          "blob": "43530df72bb1399ebbc1c85fe54b3cba326b11d4",
+          "block_start_line": 36,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md"
+        }
+      ],
+      "current_locations": [
+        {
+          "blob": "84f7f71896d292db475178c6d31bf4c197c1b6d7",
+          "block_start_line": 36,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md"
+        }
+      ],
+      "removed": "https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/lean/Lean/Elab/Tactic/BVDecide.lean",
+      "replacement": "https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/Lean/Elab/Tactic/BVDecide.lean"
+    },
+    {
+      "archived_locations": [
+        {
+          "blob": "ff5294b162deb0272deb61e3a0dca15554fedf4d",
+          "block_start_line": 161,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/README.md"
+        }
+      ],
+      "current_locations": [
+        {
+          "blob": "f75cfb7aa8c6479caca02111876792178cff9e00",
+          "block_start_line": 161,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/runtime-and-systems/RT-38/README.md"
+        }
+      ],
+      "removed": "https://github.com/seL4/verification-manifest/blob/master/17.0.0.xml",
+      "replacement": "https://github.com/seL4/verification-manifest/blob/769124de60692b1ad9f52596a1db439f4fccd8f6/17.0.0.xml"
+    },
+    {
+      "archived_locations": [
+        {
+          "blob": "91ad88bf1964cf0cb2441865b65edf8f1da4bc5f",
+          "block_start_line": 226,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md"
+        }
+      ],
+      "current_locations": [
+        {
+          "blob": "558d01c282020502216e1f824302bf4cd6b7377d",
+          "block_start_line": 226,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md"
+        }
+      ],
+      "removed": "https://github.com/ziglang/zig/blob/master/lib/std/fs/Dir.zig",
+      "replacement": "https://github.com/ziglang/zig/blob/e4cbd752c8c05f131051f8c873cff7823177d7d3/lib/std/fs/Dir.zig"
+    },
+    {
+      "archived_locations": [
+        {
+          "blob": "91ad88bf1964cf0cb2441865b65edf8f1da4bc5f",
+          "block_start_line": 226,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md"
+        }
+      ],
+      "current_locations": [
+        {
+          "blob": "558d01c282020502216e1f824302bf4cd6b7377d",
+          "block_start_line": 226,
+          "fragment": "",
+          "kind": "link",
+          "path": "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md"
+        }
+      ],
+      "removed": "https://github.com/ziglang/zig/blob/master/lib/std/posix.zig",
+      "replacement": "https://github.com/ziglang/zig/blob/e4cbd752c8c05f131051f8c873cff7823177d7d3/lib/std/posix.zig"
+    }
+  ],
+  "verified_source_blobs": {
+    "https://github.com/leanprover/lean4/blob/611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9/src/Lean/Elab/Tactic/BVDecide.lean": {
+      "bytes": 12601,
+      "git_blob": "5c37540acdfb37e2df35dbe665dbe33f321d2833",
+      "sha256": "353a86ba106ab2919f017e9350a2c0f1e7b54d87747ccf7943559078e0a8d6cd"
+    },
+    "https://github.com/seL4/verification-manifest/blob/769124de60692b1ad9f52596a1db439f4fccd8f6/17.0.0.xml": {
+      "bytes": 886,
+      "git_blob": "f8e6053a6440ed5157131c97f128a2f5892ed78e",
+      "sha256": "18d3c99282878462b2c863c79f1dad9bb5bb86666329d411f468deb3d7302f3a"
+    },
+    "https://github.com/ziglang/zig/blob/e4cbd752c8c05f131051f8c873cff7823177d7d3/lib/std/fs/Dir.zig": {
+      "bytes": 115037,
+      "git_blob": "768efdeff5389af98a3482e8875583e251b167ae",
+      "sha256": "46ccade4f81b6bd772459d801a955a7cf417d77d2052fb38ddacfc65b3ed25f6"
+    },
+    "https://github.com/ziglang/zig/blob/e4cbd752c8c05f131051f8c873cff7823177d7d3/lib/std/posix.zig": {
+      "bytes": 290949,
+      "git_blob": "0b5a0e62b6e7046b4783dec2ef9bf5a7d8057cd7",
+      "sha256": "668d5a0d8332d10777a1a59bb9a45a4b01dcb2a5fd9e4a25fed9ab9caef9d6c3"
+    }
+  },
+  "vllm_tag_commit": "01efc7ef781391e744ed08c3292817a773d654e6"
+}

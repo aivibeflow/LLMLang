@@ -1,0 +1,21 @@
+docker.io/makarius/isabelle@sha256:9bd33b183c399327c5d554fc8cde27c29b5d2b20cdc6fe7a604caa3f951018fc: Pulling from makarius/isabelle
+a3629ac5b9f4: Pulling fs layer
+3f265aa4c228: Pulling fs layer
+deac8678d9c5: Pulling fs layer
+4f4fb700ef54: Pulling fs layer
+938800551b48: Pulling fs layer
+f7469e3dcdb6: Pulling fs layer
+4f4fb700ef54: Waiting
+938800551b48: Waiting
+f7469e3dcdb6: Waiting
+deac8678d9c5: Verifying Checksum
+deac8678d9c5: Download complete
+4f4fb700ef54: Verifying Checksum
+4f4fb700ef54: Download complete
+a3629ac5b9f4: Download complete
+a3629ac5b9f4: Pull complete
+3f265aa4c228: Verifying Checksum
+3f265aa4c228: Download complete
+3f265aa4c228: Pull complete
+deac8678d9c5: Pull complete
+4f4fb700ef54: Pull complete

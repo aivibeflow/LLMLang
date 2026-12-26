@@ -1,0 +1,70 @@
+{
+  "public_receipts": {
+    "release.xml": {
+      "url": "https://raw.githubusercontent.com/seL4/verification-manifest/f412116c93f43eb4d0726e3ddc06a5b42f2bb952/17.0.0.xml",
+      "sha256": "18d3c99282878462b2c863c79f1dad9bb5bb86666329d411f468deb3d7302f3a"
+    },
+    "github-runners.txt": {
+      "url": "https://raw.githubusercontent.com/github/docs/524f421d14fc15d40a57ac74b084f83a2a790d96/data/reusables/actions/supported-github-runners.txt",
+      "sha256": "490b43920c5ee7f0284a0cc80b1570dc7e6eb9717641d2308e3be608a5a437dd"
+    },
+    "github-limits.txt": {
+      "url": "https://raw.githubusercontent.com/github/docs/6946b3e28545f43dcd54d528966bcea34b17da63/content/actions/reference/limits.md",
+      "sha256": "46084b06ba6090116e09b1826197b313f4f999989724e3e1ffafce7dfaf5530a"
+    },
+    "proof-tests.xml": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/proof/tests.xml",
+      "sha256": "f970a3f2e3627c7124d887bda0f5e33a887a686f6f1cd4b93255a0501abffe6c"
+    }
+  },
+  "recipe_references": {
+    "run_tests": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/run_tests",
+      "sha256": "762122e2535275899d71604c13dea8ebb40ba44bf444d90907e472479fc1fa8c"
+    },
+    "docs/setup.md": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/docs/setup.md",
+      "sha256": "32726adb3afff052cefcb55823dd8b954481fab5c9c3ef530e3ecc92106f1605"
+    },
+    "misc/isa-common.mk": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/misc/isa-common.mk",
+      "sha256": "3fdee437a504f60265fa4ca02fe4f9519036632ad7dc98a78077997f05addc66"
+    },
+    "spec/design/Makefile": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/design/Makefile",
+      "sha256": "2957f93327e9e42b87a049917628937b1e980cee3ca58d4bb4749a3e97eac9e6"
+    },
+    "spec/cspec/c/kernel.mk": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/spec/cspec/c/kernel.mk",
+      "sha256": "5754508e7f45a6f450f2b7197d4d6f8409863fa6184edb022551681348218cdb"
+    },
+    "tools/c-parser/Makefile": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/tools/c-parser/Makefile",
+      "sha256": "8a608631a3bcfe9c6ac2af419a448835a9e1d992db3178acc364548e0f0f77f1"
+    },
+    "tools/c-parser/globalmakevars": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/tools/c-parser/globalmakevars",
+      "sha256": "14956b230c47a728764fd60adec93de6451ef7f530880638932d0ffbca7b4485"
+    },
+    "tools/c-parser/tools/mllex/Makefile": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/tools/c-parser/tools/mllex/Makefile",
+      "sha256": "6c4f133fecc9d0ef8705806e87f93e6fcb8d3a032c8a6603a4266e7c62cfe33e"
+    },
+    "tools/c-parser/tools/mlyacc/Makefile": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/tools/c-parser/tools/mlyacc/Makefile",
+      "sha256": "19aa20c66182fee16611f65d589cbd4e7f21ff08c8ce4e1cbada63ba4a57b11e"
+    },
+    "tools/haskell-translator/make_spec.sh": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/tools/haskell-translator/make_spec.sh",
+      "sha256": "bdec4b80b58e431194bb68ad11dc1ef6215ff6ce2a5b851be7ae9130a3feae96"
+    },
+    "misc/regression/run_tests.py": {
+      "url": "https://raw.githubusercontent.com/seL4/l4v/12c300e75bb0ca0c82f76496fafacd7e614c0aba/misc/regression/run_tests.py",
+      "sha256": "0307b0fbc5fb6fa6c7b285ed74347e4ae7d0586b093d2d5d0c5ae1704e88646f"
+    },
+    "Isabelle/src/Pure/System/options.scala": {
+      "url": "https://raw.githubusercontent.com/seL4/isabelle/e64f55a6b7d0e803f73f13e346e7630f3f021dc8/src/Pure/System/options.scala",
+      "sha256": "5a05d3fcf8bfc82f398d0826455318143b598cea000494dad94bb05eed94519c"
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "package": "checker_stock",
+  "languageVersion": "2.5.8.1.1",
+  "record": "Tray",
+  "function": "stock",
+  "signature": "(items: U8) -> Structure<checker_stock.Tray>",
+  "canonicalBody": "{ record::checker_stock::Tray { items: items, reserved: 0u8 } }",
+  "fields": [{"name": "items", "type": "U8"}, {"name": "reserved", "type": "U8"}],
+  "positive": {"boundary": "operation_exit", "predicate": "items >= reserved", "operator": "ge", "status": "VERIFIED"},
+  "negative": {"boundary": "operation_exit", "predicate": "items > reserved", "operator": "gt", "status": "REJECTED"}
+}

@@ -1,0 +1,17 @@
+{
+  "experiment": "POB-027-CONDITIONAL-REASSOCIATION",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "baseline": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "case": "cases/POB-027.json",
+  "question": "Does the ordinary Toolchain distinguish the grouping law O1 from the candidate result O2, and enforce add-only applicability separately for body conformance and public refinement?",
+  "domain": "x,y,z each 0..2. Operator I64 tag zero is addition, one is subtraction. The exact benchmark domain comprises 54 points, 27 admitted addition tuples and 27 outside-assumption subtraction probes. All arithmetic intermediates are safe on that carrier.",
+  "variants": "Reference computes the right grouping for either operator. Mutant returns that same result plus one. Alternative computes the left grouping for addition and uses the right grouping for subtraction.",
+  "predicates": "O1 explicitly states equality of the left and right grouping under the selected operator. O2 explicitly compares the returned value with the original left grouping. A program may preserve O1 on admitted inputs while violating O2.",
+  "ordinary_controls": "Reference and alternative publish with O1/O2 and provider/public operation zero. Strong mutant is refused in body conformance under both clauses; identical mutant body publishes under truthful O1 only. Widen the reference provided and public operation domain to include subtraction with O1 only, exposing a body failure without changing that source. Also widen only the public operation admission for reference with O1/O2, exposing a distinct public-refinement refusal while unchanged provider body conformance passes.",
+  "native": "One ordinary admitted package exports the same reference, alternative and O1-only mutant. Execute all 54 tuples for each variant at O0 and O3 with one artifact resident at a time. Keep subtraction outside admission. Bind native and proof subjects by exact canonical body, provided contract and selected interface.",
+  "audit": "Independently evaluate selected exact submitted Boogie preconditions, result clauses and bodies against mathematical left/right values. Check all 54 points, preserve precise procedure and role identity, and verify confirmed-source versus confirmed-contract witnesses. Expect 27 O2 mutant violations in admitted addition and 18 group disagreements outside addition. Repeat semantic outputs and submitted bytes at two hash seeds.",
+  "falsifiers": "Wrong ordinary role attribution, missing or stale operator admission, strong mutant publication, broadened grouping-law or public-domain publication, any discrepancy from independent admitted or outside values, or treating subtraction as a failure of the original admitted claim.",
+  "limits": "Exact I64 carrier and finite operand bounds. No general unchecked-I64, overflow, typed algebra or compiler-correspondence guarantee."
+}

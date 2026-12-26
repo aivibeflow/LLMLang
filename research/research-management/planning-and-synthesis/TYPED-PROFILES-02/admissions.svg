@@ -1,0 +1,162 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="770" height="605" viewBox="0 0 770 605">
+<title>Admission outcomes for all registered sources</title>
+<rect width="770" height="605" fill="white"/><g font-family="sans-serif" font-size="15" fill="#1d3649">
+<text x="15" y="25">Each cell covers 16 programs. Refusals show the failed obligation.</text>
+<text x="232" y="58">C1</text>
+<text x="15" y="89">base</text>
+<rect x="180" y="70" width="140" height="28" fill="#ccecdf"/>
+<text x="250" y="89" text-anchor="middle">admit</text>
+<text x="15" y="120">immediate</text>
+<rect x="180" y="101" width="140" height="28" fill="#fce4cd"/>
+<text x="250" y="120" text-anchor="middle">impure</text>
+<text x="15" y="151">foreign</text>
+<rect x="180" y="132" width="140" height="28" fill="#fce4cd"/>
+<text x="250" y="151" text-anchor="middle">capability</text>
+<text x="15" y="182">hidden</text>
+<rect x="180" y="163" width="140" height="28" fill="#fce4cd"/>
+<text x="250" y="182" text-anchor="middle">effect</text>
+<text x="15" y="213">live</text>
+<rect x="180" y="194" width="140" height="28" fill="#ccecdf"/>
+<text x="250" y="213" text-anchor="middle">admit</text>
+<text x="15" y="244">moved</text>
+<rect x="180" y="225" width="140" height="28" fill="#ccecdf"/>
+<text x="250" y="244" text-anchor="middle">admit</text>
+<text x="15" y="275">leak</text>
+<rect x="180" y="256" width="140" height="28" fill="#ccecdf"/>
+<text x="250" y="275" text-anchor="middle">admit</text>
+<text x="15" y="306">expired</text>
+<rect x="180" y="287" width="140" height="28" fill="#fce4cd"/>
+<text x="250" y="306" text-anchor="middle">expired</text>
+<text x="15" y="337">alias</text>
+<rect x="180" y="318" width="140" height="28" fill="#ccecdf"/>
+<text x="250" y="337" text-anchor="middle">admit</text>
+<text x="15" y="368">sender</text>
+<rect x="180" y="349" width="140" height="28" fill="#ccecdf"/>
+<text x="250" y="368" text-anchor="middle">admit</text>
+<text x="15" y="399">unhandled</text>
+<rect x="180" y="380" width="140" height="28" fill="#ccecdf"/>
+<text x="250" y="399" text-anchor="middle">admit</text>
+<text x="15" y="430">resumption</text>
+<rect x="180" y="411" width="140" height="28" fill="#ccecdf"/>
+<text x="250" y="430" text-anchor="middle">admit</text>
+<text x="15" y="461">result</text>
+<rect x="180" y="442" width="140" height="28" fill="#ccecdf"/>
+<text x="250" y="461" text-anchor="middle">admit</text>
+<text x="15" y="492">wrong_type</text>
+<rect x="180" y="473" width="140" height="28" fill="#fce4cd"/>
+<text x="250" y="492" text-anchor="middle">payload</text>
+<text x="15" y="523">duplicate</text>
+<rect x="180" y="504" width="140" height="28" fill="#fce4cd"/>
+<text x="250" y="523" text-anchor="middle">duplicate</text>
+<text x="15" y="554">positive_nested</text>
+<rect x="180" y="535" width="140" height="28" fill="#ccecdf"/>
+<text x="250" y="554" text-anchor="middle">admit</text>
+<text x="15" y="585">two_reads</text>
+<rect x="180" y="566" width="140" height="28" fill="#ccecdf"/>
+<text x="250" y="585" text-anchor="middle">admit</text>
+<text x="377" y="58">C2</text>
+<rect x="325" y="70" width="140" height="28" fill="#ccecdf"/>
+<text x="395" y="89" text-anchor="middle">admit</text>
+<rect x="325" y="101" width="140" height="28" fill="#ccecdf"/>
+<text x="395" y="120" text-anchor="middle">admit</text>
+<rect x="325" y="132" width="140" height="28" fill="#ccecdf"/>
+<text x="395" y="151" text-anchor="middle">admit</text>
+<rect x="325" y="163" width="140" height="28" fill="#ccecdf"/>
+<text x="395" y="182" text-anchor="middle">admit</text>
+<rect x="325" y="194" width="140" height="28" fill="#fce4cd"/>
+<text x="395" y="213" text-anchor="middle">loan</text>
+<rect x="325" y="225" width="140" height="28" fill="#fce4cd"/>
+<text x="395" y="244" text-anchor="middle">moved</text>
+<rect x="325" y="256" width="140" height="28" fill="#fce4cd"/>
+<text x="395" y="275" text-anchor="middle">unsettled</text>
+<rect x="325" y="287" width="140" height="28" fill="#fce4cd"/>
+<text x="395" y="306" text-anchor="middle">expired</text>
+<rect x="325" y="318" width="140" height="28" fill="#ccecdf"/>
+<text x="395" y="337" text-anchor="middle">admit</text>
+<rect x="325" y="349" width="140" height="28" fill="#ccecdf"/>
+<text x="395" y="368" text-anchor="middle">admit</text>
+<rect x="325" y="380" width="140" height="28" fill="#ccecdf"/>
+<text x="395" y="399" text-anchor="middle">admit</text>
+<rect x="325" y="411" width="140" height="28" fill="#ccecdf"/>
+<text x="395" y="430" text-anchor="middle">admit</text>
+<rect x="325" y="442" width="140" height="28" fill="#ccecdf"/>
+<text x="395" y="461" text-anchor="middle">admit</text>
+<rect x="325" y="473" width="140" height="28" fill="#fce4cd"/>
+<text x="395" y="492" text-anchor="middle">payload</text>
+<rect x="325" y="504" width="140" height="28" fill="#fce4cd"/>
+<text x="395" y="523" text-anchor="middle">duplicate</text>
+<rect x="325" y="535" width="140" height="28" fill="#ccecdf"/>
+<text x="395" y="554" text-anchor="middle">admit</text>
+<rect x="325" y="566" width="140" height="28" fill="#ccecdf"/>
+<text x="395" y="585" text-anchor="middle">admit</text>
+<text x="522" y="58">C3</text>
+<rect x="470" y="70" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="89" text-anchor="middle">admit</text>
+<rect x="470" y="101" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="120" text-anchor="middle">admit</text>
+<rect x="470" y="132" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="151" text-anchor="middle">admit</text>
+<rect x="470" y="163" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="182" text-anchor="middle">admit</text>
+<rect x="470" y="194" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="213" text-anchor="middle">admit</text>
+<rect x="470" y="225" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="244" text-anchor="middle">admit</text>
+<rect x="470" y="256" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="275" text-anchor="middle">admit</text>
+<rect x="470" y="287" width="140" height="28" fill="#fce4cd"/>
+<text x="540" y="306" text-anchor="middle">expired</text>
+<rect x="470" y="318" width="140" height="28" fill="#fce4cd"/>
+<text x="540" y="337" text-anchor="middle">isolation</text>
+<rect x="470" y="349" width="140" height="28" fill="#fce4cd"/>
+<text x="540" y="368" text-anchor="middle">session</text>
+<rect x="470" y="380" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="399" text-anchor="middle">admit</text>
+<rect x="470" y="411" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="430" text-anchor="middle">admit</text>
+<rect x="470" y="442" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="461" text-anchor="middle">admit</text>
+<rect x="470" y="473" width="140" height="28" fill="#fce4cd"/>
+<text x="540" y="492" text-anchor="middle">payload</text>
+<rect x="470" y="504" width="140" height="28" fill="#fce4cd"/>
+<text x="540" y="523" text-anchor="middle">duplicate</text>
+<rect x="470" y="535" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="554" text-anchor="middle">admit</text>
+<rect x="470" y="566" width="140" height="28" fill="#ccecdf"/>
+<text x="540" y="585" text-anchor="middle">admit</text>
+<text x="667" y="58">C4</text>
+<rect x="615" y="70" width="140" height="28" fill="#ccecdf"/>
+<text x="685" y="89" text-anchor="middle">admit</text>
+<rect x="615" y="101" width="140" height="28" fill="#ccecdf"/>
+<text x="685" y="120" text-anchor="middle">admit</text>
+<rect x="615" y="132" width="140" height="28" fill="#fce4cd"/>
+<text x="685" y="151" text-anchor="middle">capability</text>
+<rect x="615" y="163" width="140" height="28" fill="#fce4cd"/>
+<text x="685" y="182" text-anchor="middle">effect</text>
+<rect x="615" y="194" width="140" height="28" fill="#ccecdf"/>
+<text x="685" y="213" text-anchor="middle">admit</text>
+<rect x="615" y="225" width="140" height="28" fill="#ccecdf"/>
+<text x="685" y="244" text-anchor="middle">admit</text>
+<rect x="615" y="256" width="140" height="28" fill="#ccecdf"/>
+<text x="685" y="275" text-anchor="middle">admit</text>
+<rect x="615" y="287" width="140" height="28" fill="#fce4cd"/>
+<text x="685" y="306" text-anchor="middle">expired</text>
+<rect x="615" y="318" width="140" height="28" fill="#ccecdf"/>
+<text x="685" y="337" text-anchor="middle">admit</text>
+<rect x="615" y="349" width="140" height="28" fill="#ccecdf"/>
+<text x="685" y="368" text-anchor="middle">admit</text>
+<rect x="615" y="380" width="140" height="28" fill="#fce4cd"/>
+<text x="685" y="399" text-anchor="middle">unhandled</text>
+<rect x="615" y="411" width="140" height="28" fill="#fce4cd"/>
+<text x="685" y="430" text-anchor="middle">resumption</text>
+<rect x="615" y="442" width="140" height="28" fill="#fce4cd"/>
+<text x="685" y="461" text-anchor="middle">result</text>
+<rect x="615" y="473" width="140" height="28" fill="#fce4cd"/>
+<text x="685" y="492" text-anchor="middle">payload</text>
+<rect x="615" y="504" width="140" height="28" fill="#fce4cd"/>
+<text x="685" y="523" text-anchor="middle">duplicate</text>
+<rect x="615" y="535" width="140" height="28" fill="#ccecdf"/>
+<text x="685" y="554" text-anchor="middle">admit</text>
+<rect x="615" y="566" width="140" height="28" fill="#ccecdf"/>
+<text x="685" y="585" text-anchor="middle">admit</text>
+</g></svg>

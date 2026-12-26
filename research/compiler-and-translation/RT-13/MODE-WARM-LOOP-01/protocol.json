@@ -1,0 +1,30 @@
+{
+  "experiment": "RT13-MODE-WARM-LOOP-01",
+  "study": "backend-mode-alternatives",
+  "criterion": "c3",
+  "baseline": "341e984f3976185cbcd00f98bedc462025aeb7d9",
+  "question": "What changes in steady-state cost when LLVM Debug AOT, Release AOT and Release ORC use one exact host driver after preparation, with no per-call I/O?",
+  "scope": "A single native x86-64 Linux host, two LLVM AOT optimization profiles and an LLVM ORC JIT using the same bounded checked-add source and exact 4,596-input corpus as RT13-MATCHED-BACKEND-MODES-01. The same compiled C driver checks full untimed status, slot and ordered effects independently before measuring a warm call loop.",
+  "checks": [
+    {
+      "observable": "Each optimized or unoptimized entry reproduces the complete independent finite oracle. Reversing the effect call order must reject with the same match floor before timing.",
+      "falsifier": "A missing callback, slot mismatch, reordered reference effect, or ordinary semantic discrepancy."
+    },
+    {
+      "observable": "The prepared entry runs the same fixed corpus and repetition count under the same shared host driver and selected CPU. Materialization, warm call loop and whole-process costs have separate clocks and raw receipts. No input or output is performed inside the warm timer.",
+      "falsifier": "Any profile times different calls, includes validation or source parsing during the warm timer, or silently compares the cumulative materialization clock to the warm execution timer."
+    },
+    {
+      "observable": "Capture two independently prepared sets, process samples per mode, exact artifact identities, observable checksums and all raw wall samples. Derive comparison table and chart directly from retained samples.",
+      "falsifier": "The shared observable checksum differs, a mode cannot reproduce the native fixture, or a summary count, unit or extrema fail independent recomputation."
+    }
+  ],
+  "measurement": {
+    "warm_repetitions": 500,
+    "timed_repetitions": 1000,
+    "batches_per_seed": 7,
+    "order_seeds": [37, 91],
+    "clock": "CLOCK_MONOTONIC_RAW for the shared warm loop; steady_clock for ORC preparation; perf_counter_ns for whole launches"
+  },
+  "limits": "This experiment compares prepared LLVM mode profiles on one host, not developer maintenance, alternative JIT engines, a complete production backend, performance portability, a source debugger or an unbounded semantic proof. No project verification gate is changed."
+}

@@ -1,0 +1,200 @@
+   Compiling unicode-ident v1.0.27
+   Compiling quote v1.0.47
+   Compiling proc-macro2 v1.0.107
+   Compiling libc v0.2.191
+   Compiling version_check v0.9.5
+   Compiling cfg-if v1.0.5
+   Compiling syn v3.0.10
+   Compiling itoa v1.0.19
+   Compiling anyhow v1.0.105
+   Compiling shlex v2.0.1
+   Compiling find-msvc-tools v0.1.15
+   Compiling cc v1.11.3
+   Compiling syn v2.0.119
+   Compiling bitflags v2.13.2
+   Compiling either v1.19.0
+   Compiling bytes v1.12.2
+   Compiling itertools v0.14.0
+   Compiling pin-project-lite v0.2.18
+   Compiling generic-array v0.14.7
+   Compiling futures-core v0.3.34
+   Compiling serde_core v1.0.229
+   Compiling rustix v0.38.44
+   Compiling prost-derive v0.13.5
+   Compiling http v1.5.0
+   Compiling errno v0.3.15
+   Compiling regex-syntax v0.8.12
+   Compiling once_cell v1.21.4
+   Compiling typenum v1.20.1
+   Compiling prettyplease v0.2.37
+   Compiling fastrand v2.5.0
+   Compiling zerocopy v0.8.66
+   Compiling hashbrown v0.17.2
+   Compiling equivalent v1.0.3
+   Compiling memchr v2.8.3
+   Compiling linux-raw-sys v0.4.15
+   Compiling prost v0.13.5
+   Compiling indexmap v2.14.2
+   Compiling regex-automata v0.4.19
+   Compiling signal-hook-registry v1.4.8
+   Compiling http-body v1.1.0
+   Compiling getrandom v0.2.17
+   Compiling tokio-macros v2.7.2
+   Compiling mio v1.2.5
+   Compiling socket2 v0.6.5
+   Compiling ahash v0.8.16
+   Compiling httparse v1.10.1
+   Compiling fixedbitset v0.5.9
+   Compiling autocfg v1.5.1
+   Compiling zmij v1.0.23
+   Compiling tempfile v3.15.0
+   Compiling num-traits v0.2.19
+   Compiling petgraph v0.7.1
+   Compiling tokio v1.54.1
+   Compiling regex v1.13.2
+   Compiling prost-types v0.13.5
+   Compiling lz4-sys v1.11.1+lz4-1.10.0
+   Compiling protoc-bin-vendored-linux-s390_64 v3.3.0
+   Compiling protoc-bin-vendored-linux-x86_64 v3.3.0
+   Compiling tower-service v0.3.3
+   Compiling vcpkg v0.2.15
+   Compiling protoc-bin-vendored-macos-aarch_64 v3.3.0
+   Compiling serde_json v1.0.154
+   Compiling protoc-bin-vendored-linux-ppcle_64 v3.3.0
+   Compiling protoc-bin-vendored-linux-aarch_64 v3.3.0
+   Compiling protoc-bin-vendored-linux-x86_32 v3.3.0
+   Compiling pkg-config v0.3.34
+   Compiling log v0.4.35
+   Compiling protoc-bin-vendored-macos-x86_64 v3.3.0
+   Compiling heck v0.5.0
+   Compiling smallvec v1.16.6
+   Compiling multimap v0.10.1
+   Compiling protoc-bin-vendored-win32 v3.3.0
+   Compiling prost-build v0.13.5
+   Compiling protoc-bin-vendored v3.3.0
+   Compiling libsqlite3-sys v0.30.1
+   Compiling crypto-common v0.1.7
+   Compiling block-buffer v0.10.4
+   Compiling futures-task v0.3.34
+   Compiling tower-layer v0.3.3
+   Compiling serde v1.0.229
+   Compiling atomic-waker v1.1.2
+   Compiling sync_wrapper v1.0.2
+   Compiling httpdate v1.0.3
+   Compiling thiserror v2.0.21
+   Compiling slab v0.4.12
+   Compiling futures-util v0.3.34
+   Compiling hyper v1.13.0
+   Compiling digest v0.10.7
+   Compiling llmlang-spg v0.1.0 (src/draft/build/library)
+   Compiling hashbrown v0.14.5
+   Compiling http-body-util v0.1.5
+   Compiling aho-corasick v1.1.5
+   Compiling thiserror-impl v2.0.21
+   Compiling serde_derive v1.0.229
+   Compiling cpufeatures v0.2.17
+   Compiling mime v0.3.18
+   Compiling axum-core v0.5.6
+   Compiling sha2 v0.10.9
+   Compiling hashlink v0.9.1
+   Compiling lz4 v1.28.1
+   Compiling num-integer v0.1.47
+   Compiling hyper-util v0.1.21
+   Compiling tower v0.5.3
+   Compiling serde_path_to_error v0.1.20
+   Compiling hex v0.4.3
+   Compiling matchit v0.8.4
+   Compiling percent-encoding v2.3.2
+   Compiling fallible-streaming-iterator v0.1.9
+   Compiling base64 v0.22.1
+   Compiling fallible-iterator v0.3.0
+   Compiling rusqlite v0.32.1
+   Compiling axum v0.8.9
+   Compiling num-bigint v0.4.8
+   Compiling fs2 v0.4.3
+   Compiling subtle v2.6.1
+   Compiling llmlang-server v0.1.0 (src/draft/build/server)
+warning: variants `Loan` and `Moved` are never constructed
+  --> ../../src/server/native_resource/affine.rs:35:5
+   |
+33 | enum Binding {
+   |      ------- variants in this enum
+34 |     Owner(Resource),
+35 |     Loan(Resource, ReceiverMode),
+   |     ^^^^
+...
+38 |     Moved,
+   |     ^^^^^
+   |
+   = note: `Binding` has a derived impl for the trait `Clone`, but this is intentionally ignored during dead code analysis
+   = note: `#[warn(dead_code)]` on by default
+
+warning: field `identity` is never read
+  --> ../../src/server/native_resource/affine.rs:47:5
+   |
+46 | struct Scope<'a> {
+   |        ----- field in this struct
+47 |     identity: Rc<()>,
+   |     ^^^^^^^^
+   |
+   = note: `Scope` has derived impls for the traits `Default` and `Clone`, but these are intentionally ignored during dead code analysis
+
+warning: variants `InvalidLoanMode` and `MismatchedBranchScopes` are never constructed
+  --> ../../src/server/native_resource/affine.rs:57:5
+   |
+52 | enum Error {
+   |      ----- variants in this enum
+...
+57 |     InvalidLoanMode,
+   |     ^^^^^^^^^^^^^^^
+...
+63 |     MismatchedBranchScopes,
+   |     ^^^^^^^^^^^^^^^^^^^^^^
+   |
+   = note: `Error` has a derived impl for the trait `Debug`, but this is intentionally ignored during dead code analysis
+
+warning: methods `join`, `move_to`, `borrow`, and `use_binding` are never used
+   --> ../../src/server/native_resource/affine.rs:106:8
+    |
+76  | impl<'a> Checker<'a> {
+    | -------------------- methods in this implementation
+...
+106 |     fn join<T>(
+    |        ^^^^
+...
+149 |     fn move_to(&mut self, source: &str, destination: &'a str) -> Result<(), Error> {
+    |        ^^^^^^^
+...
+157 |     fn borrow(
+    |        ^^^^^^
+...
+174 |     fn use_binding(&self, name: &str) -> Result<Resource, Error> {
+    |        ^^^^^^^^^^^
+
+warning: method `merge` is never used
+   --> ../../src/server/native_resource/affine.rs:259:8
+    |
+254 | impl Scope<'_> {
+    | -------------- method in this implementation
+...
+259 |     fn merge(&mut self, mut incoming: Self) {
+    |        ^^^^^
+
+warning: constant `CANVAS` is never used
+   --> ../../src/server/native_resource/affine.rs:277:7
+    |
+277 | const CANVAS: AdmittedAcquisition = AdmittedAcquisition { kind: "CanvasHandle" };
+    |       ^^^^^^
+
+warning: function `canvas` is never used
+   --> ../../src/server/native_resource/affine.rs:279:4
+    |
+279 | fn canvas<'a>(checker: &mut Checker<'a>, name: &'a str, displayed: u32) -> (u32, Resource) {
+    |    ^^^^^^
+
+warning: `llmlang-server` (lib) generated 7 warnings
+    Finished `dev` profile [unoptimized] target(s) in 2m 22s
+
+real	2m22.165s
+user	3m36.892s
+sys	0m29.732s

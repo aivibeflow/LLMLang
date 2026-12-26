@@ -1,0 +1,24 @@
+{"label": "first", "pairs": 2, "elapsed_ns": 16613297}
+{"label": "clean", "pairs": 2, "elapsed_ns": 17667130}
+{"control": "omit", "rejected": "coverage"}
+{"control": "duplicate", "rejected": "order"}
+{"control": "swap-content", "rejected": "order"}
+{"control": "stale", "rejected": "source"}
+{"control": "tool", "rejected": "build"}
+{"control": "changed-elf", "rejected": "image"}
+{"control": "altered-input", "rejected": "store"}
+{"control": "wrong-exit", "rejected": "exit"}
+{"control": "short", "rejected": "length"}
+{"control": "errno", "rejected": "wire"}
+{"control": "read", "rejected": "payload"}
+{"control": "write", "rejected": "write"}
+{"control": "text", "rejected": "layout"}
+{"control": "missing-call", "rejected": "calls"}
+{"control": "instruction", "rejected": "pc"}
+{"control": "position", "rejected": "register"}
+{"control": "verdict", "rejected": "return"}
+{"control": "separate", "rejected": "offset"}
+{"control": "advancing", "rejected": "offset"}
+{"control": "leak", "rejected": "offset"}
+{"control": "time", "rejected": "clock"}
+{"control": "cleanup", "rejected": "cleanup"}

@@ -2,9 +2,111 @@
 
 These repository-wide instructions apply to agents working on LLMLang. Follow existing repository contribution requirements and applicable scoped instructions. The research documentation and evidence rules do not adopt any candidate language semantics or research conclusion.
 
+## Universal mechanisms, not case-specific implementations
+
+Implement general semantic mechanisms rather than solutions tailored to the current examples, package catalog or regression suite. This rule applies to the entire Toolchain: parsing and typed AST/IR, compilation and lowering, ABI/layout, verification and obligation generation, ownership, effects, runtime, persistence and admission.
+
+- Implement each supported semantic operation or rule once, parameterized by actual typed input, declared constraints, resolved identities and the applicable target/profile. The same implementation MUST work for every valid instance of the supported rule, including previously unseen functions and packages.
+- Do not add production dispatch, special acceptance, proof shortcuts, refusal exceptions, source or emitted-code templates, or hand-written per-function verification logic keyed to a particular function, body, hash, package, example, syscall or test in place of the general mechanism. Exact identities may bind dependencies or evidence; they must not substitute for implementing general semantics.
+- ABI and lowering MUST derive argument placement, representation, layout, address/borrow validity and applicable effects from typed IR, target ABI rules and declarative operation contracts. A new syscall or equivalent primitive using existing semantics must require only its declaration and explicit contract/assumptions, not a new checker or an expected Rust/C/LLVM function template. Target-specific semantic rules and primitive implementations are legitimate; arbitrary per-caller exceptions are not.
+- Individual examples, fixed inputs, expected emission and negative controls belong in tests or explicitly isolated research, never as the production mechanism or evidence of general coverage. Exercise the same generic path on structurally different and previously unseen inputs, plus invalid variants. A successful case does not demonstrate completeness.
+- If an encountered case cannot be expressed by existing general mechanisms, identify the missing semantic rule and implement that rule for its complete admitted scope. If that cannot be completed safely, keep the unsupported scope explicitly refused and open. Do not add a temporary production special case to make a test or migration pass.
+- When replacing existing specialized production paths, preserve existing correctness gates until the general mechanism supplies equivalent or stronger evidence. Keep historical test/research evidence with its original scope; do not claim that removed or legacy special cases establish general verification. Reviewers MUST reject new case-specific production mechanisms and require an explanation of the general rule and its coverage before claiming completion.
+
+## Do not duplicate formal proofs with tests
+
+Do not write or maintain tests whose only purpose is to recheck a property already established by an applicable formal proof. A universally quantified proof over the admitted input domain is stronger than sampling inputs in a unit, property-based, exhaustive bounded or integration test. Reuse the applicable proof evidence rather than repeatedly testing the proven property.
+
+- Identify the exact property, subject, input domain, assumptions, target/profile and evidence policy. A proof discharges only what it actually establishes. A weaker, partial, conditional, bounded, stale or unverified result is not a reason to drop tests for the uncovered scope.
+- Tests remain necessary for unproved properties and boundaries: correctness of the compiler and verifier themselves (including obligation completeness, lowering and negative admission controls), source-to-executable correspondence until proved, external systems and trusted assumptions, integration behavior and non-functional requirements not covered by formal verification. Tests must have an explicit purpose distinct from rechecking a proven property.
+- For a function whose behavior is already formally verified, prefer verifying its contract and reusing its valid evidence. Do not add a separate suite of input/output examples merely to repeat that contract. For example, a proof of sorting and permutation for every admissible array obviates sampling the same properties on many arrays; a compiler conformance test or independent external ABI test checks a different claim.
+- When reviewing existing tests, remove redundant coverage only after establishing matching proof scope and valid evidence for the actual implementation. Preserve all necessary correctness gates and independent positive/negative controls. Do not replace missing proof with testing or remove an existing required check simply because a related property was proved.
+
 ## Research review before changes
 
 Before making any project change, including adding or modifying functionality, read the relevant materials in `research/`. Start with the [research index](research/README.md) and follow the relevant studies, prototypes, and evidence. Use what applies to the proposed change and distinguish accepted decisions from research proposals and experimental results.
+
+## Research execution priorities
+
+Apply the [practical research execution plan](research/research-management/registry/PRACTICAL-EXECUTION.md) before proposing, scheduling, or continuing any research, including previously published protocols. A study MUST identify a concrete reusable implementation, integrated acceptance test, independently checked theorem tied to actual semantics, or a decision that materially affects a planned product deliverable. State the unresolved question, prior evidence, consuming code or decision, required artifacts, independent controls and bounded cost before measurement. Prefer real compiler, verifier, package, runtime, kernel and toolchain routes over stand-alone simulations. A minimal model or fixture is justified only as a necessary and reusable step tied to that route, a checked abstraction, or a discriminating regression. Do not repeatedly expand toy models, disconnected microbenchmarks, synthetic trials or proxy observations to consume quota or close checklist rows. If a prerequisite is unavailable, implement it when authorized and feasible, or record the blocker and defer; keep all original criteria and evidence intact. No research status, available quota or prior protocol authorizes a new run after the owner has stopped work. These execution priorities do not change language decisions or grant permission to release artifacts.
+
+## Research handoff and completion
+
+Before running a study, read [the completion rules](PLAN.md#autonomous-research)
+and the [registry guide](research/research-management/registry/README.md).
+Use the [report template](research/templates/REPORT-TEMPLATE.md). Work from
+a named commit and check the current plan, research register, applicable ADRs
+and other agents' recent changes. On a shared branch use an isolated worktree,
+stage only your files and fetch again before publishing. Integrate concurrent
+changes and rerun the affected checks. Never force-push or discard someone
+else's work. Keep updates local to your study.
+
+Do not create plan snapshots, replay old checklists or audit the history of
+checkbox counts. Work on the scientific question. Review the live registry
+for lost criteria and keep experimental inputs reproducible independently
+of the evolving plan, registry, indexes and branch history.
+
+1. Give each study a stable ID, a question, scope, independently checkable
+   completion criteria and a falsifying outcome **before** measuring it.
+   Preserve these when moving or splitting a task. Keep the original ID and
+   explicitly track any remaining obligation. Reuse a parent study for a
+   follow-up only when its criteria cover the new question.
+   Publish the protocol, fixtures, budgets, controls and decision rule in a
+   separate, reachable commit before collecting observations. Record its full
+   SHA and input paths. Verify it on the shared branch. Preserve the commit
+   when integrating parallel work. A local-only SHA or a protocol first
+   published with results cannot establish prior registration. Disclose any
+   protocol change and repeat the affected cases after publishing it.
+2. For each criterion record the result, exact supporting report or section,
+   input versions, independent check and remaining limitations. Separate
+   observations, negative findings, unavailable evidence and decisions.
+   A passing parser, mock, emulator, finite proof or historical replay only
+   covers the tested scope. Keep missing integration, live evaluation or
+   broader coverage visible as open work with a concrete next test.
+   Freeze a selection on development data before any held-out evaluation.
+   Keep held-out answers outside the producer context. Prove one accepted
+   control fits each actual prompt, grammar, token and time budget. Account
+   for malformed responses, refusals, missing attempts and retries. Compare
+   matched cases with paired uncertainty at the independent task level.
+   State denominators, total cost including failures and unavailable units.
+   Attribute human observations only to documented human participation.
+3. Recompute numerical claims from raw evidence, including denominators,
+   direction, units and extrema. Check prose, tables and figures against the
+   same data. Pin all inputs of historical replays. Check current applicability
+   separately after changes to the architecture, source or assumptions.
+   Recompute verdicts from raw attempts using a separate oracle. Bind the
+   actual request, response, revision, inputs and tool result. Check the
+   exact roster and order where relevant. Test omission, duplicate, stale
+   and wrong-subject evidence as well as a changed verdict with identical
+   inputs. Comparing two copies of a producer summary cannot establish
+   correctness. Exercise the documented command in a clean checkout.
+4. Publish the report in its research direction. Link it from the study,
+   the research index and [RESEARCH.md](RESEARCH.md). Keep the machine-readable
+   study record, checklist and report synchronized. Preserve evidence for
+   partial results. Leave the checkbox open while any required check remains.
+   A negative answer can complete a question if the planned test was performed.
+   Reopen unsupported criteria, retaining prior reports and specifying the
+   smallest discriminating rerun. Record the independent check, evidence
+   and remaining limits in the report when changing a criterion to met.
+   For each newly met criterion put one
+   [research-verdict block](research/research-management/registry/README.md#closing-a-criterion)
+   in a cited report. Preserve the original test. Cite a fresh observation
+   and a distinct independent check. Keep selection and held-out work separate.
+5. Run `python3 -B tools/check_research_registry.py --write-index` after
+   updating the JSON. Keep manual text outside the generated block. Stage
+   new reports and run `python3 -B tools/check_research_registry.py --base
+   "$(git rev-parse origin/main)"` and `python3 -B tools/check_research_transitions.py
+   --base "$(git rev-parse origin/main)"` against the PR base. After integrating
+   parallel changes, regenerate from both sets of records. Run the study's
+   own reproduction and applicable repository checks. Describe blocked checks and what remains.
+   Review the evidence behind each verdict separately from document structure.
+   Count checklist rows only as tracking data. Report work added, reopened
+   and completed separately, including the scope and revision of any totals.
+
+Keep experimental body templates in JSON records with a `canonicalBody`
+field. Preserve the exact text and line endings used for the experiment.
+Never commit standalone `.llmlang` files. Store package sources in SPG records
+as specified by [the source storage rule](CONTRIBUTING.md#package-source-storage).
 
 ## Project language
 

@@ -1,0 +1,9 @@
+{
+  "experiment": "REPRODUCIBLE-LINKED-EDIT-01",
+  "amends": "ed2a0f88",
+  "first_observation": "The stock packed mode emitted consumer.dwp. Reading it in isolation prints compilation units and the packed index but warns that indexed addresses need .debug_addr. The delivered release image was already observed byte-equal after the exact edit.",
+  "checks_before_next_run": [
+    "Use readelf in no-follow-links mode on the exact emitted executable to extract raw skeleton DWO IDs and retain its .debug_addr section identity. Compare with the DWP compile unit IDs and exact index members, carrying diagnostic multisets and original raw stream digests.",
+    "An exact debug pair needs matching nonempty skeleton, unit and index ID sets. Standalone DWP readelf output and presence of .debug_addr do not establish debugger address resolution or stepping. Preserve those limitations."
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "heldout_runs": 0,
+  "incorrect_exit_rejected": 4,
+  "incorrect_stderr_rejected": 4,
+  "incorrect_stdout_rejected": 4,
+  "model_calls": 0,
+  "positive_explicit_status": 4
+}

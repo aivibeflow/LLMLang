@@ -19,7 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          fetch-depth: 2
+          # Research transitions use the history between the base and the candidate.
+          fetch-depth: 0
           persist-credentials: false
       - name: Classify the checked-out merge candidate
         id: classify
@@ -43,6 +44,17 @@ jobs:
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: python3 tools/check_architecture.py --base "$PR_BASE"
+      - name: Check research registry and plan evidence
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+        run: python3 -B tools/check_research_registry.py --base "$PR_BASE"
+      - name: Check research transitions against the PR base and previous PR head
+        env:
+          PR_BASE: ${{ github.event.pull_request.base.sha }}
+          PREVIOUS_HEAD: ${{ github.event.pull_request && github.event.before || '' }}
+        run: python3 -B tools/check_research_transitions.py --base "$PR_BASE" --previous "$PREVIOUS_HEAD"
+      - name: Exercise research checks
+        run: python3 -B -m unittest discover -s tools -p 'test_*research*.py'
       - name: Test agent assignments, contract controls and trial accounting
         run: python3 -B -m unittest discover -s agent-test-tasks -p 'test_*.py'
       - name: Check tracked Markdown in the documentation fast path

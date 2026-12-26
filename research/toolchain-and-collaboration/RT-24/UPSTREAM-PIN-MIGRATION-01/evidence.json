@@ -1,0 +1,477 @@
+{
+  "baseline": "24ba4ca6322aafd5c279ce49121eb0be12edcd33",
+  "cases": [
+    {
+      "case": "resolve",
+      "conflict": {
+        "replayed_original_commit": "3e7542eec21cf3cca0bd97cef186c316926ab617",
+        "stages": [
+          {
+            "blob_oid": "4ae4f28e70ce574b4d2058d046caa1d9978c7de8",
+            "bytes": "window_minutes=20\n",
+            "path": "routing.conf",
+            "stage": 1
+          },
+          {
+            "blob_oid": "bcea5c748705cfd78469ef03cee5e0f09deb8e24",
+            "bytes": "window_seconds=1200\n",
+            "path": "routing.conf",
+            "stage": 2
+          },
+          {
+            "blob_oid": "3468b653addb4b778c11b73921754e869efbf511",
+            "bytes": "window_minutes=30\n",
+            "path": "routing.conf",
+            "stage": 3
+          }
+        ],
+        "unmerged_paths": [
+          "routing.conf"
+        ]
+      },
+      "conflict_count": 1,
+      "history_differences": [],
+      "history_matches_declared_migration": true,
+      "lost_edit_count": 0,
+      "lost_edit_ids": [],
+      "observed_history": [
+        {
+          "message": "Old upstream",
+          "oid": "03dc1db7441bb6c7df56e0b90b32fc7f676e675e",
+          "parents": [],
+          "tree": {
+            "handoff.md": "Record arrival.\n",
+            "notes.txt": "Check relay.\n",
+            "provider.txt": "relay-1\n",
+            "routing.conf": "window_minutes=20\n"
+          },
+          "tree_oid": "ff7aedb0ca7f1f741abf13894ecfb4ec60f82914"
+        },
+        {
+          "message": "Migrate routing units and provider",
+          "oid": "e21f480e5eae2b34256d4be8b681c31a937aafaa",
+          "parents": [
+            "03dc1db7441bb6c7df56e0b90b32fc7f676e675e"
+          ],
+          "tree": {
+            "handoff.md": "Record arrival.\n",
+            "notes.txt": "Check relay.\n",
+            "provider.txt": "relay-2\n",
+            "routing.conf": "window_seconds=1200\n"
+          },
+          "tree_oid": "6df1780b0a44ccbb7820c26a2a4cb8a90dc69a72"
+        },
+        {
+          "message": "Add handoff instruction",
+          "oid": "781ab23894adfe3d6fd821d7c8483cc31d8a469b",
+          "parents": [
+            "e21f480e5eae2b34256d4be8b681c31a937aafaa"
+          ],
+          "tree": {
+            "handoff.md": "Record arrival.\nConfirm handoff.\n",
+            "notes.txt": "Check relay.\n",
+            "provider.txt": "relay-2\n",
+            "routing.conf": "window_seconds=1200\n"
+          },
+          "tree_oid": "11d65cd8a70ac060d1590881dd2e4fb1f9f042ef"
+        },
+        {
+          "message": "Increase window to thirty minutes",
+          "oid": "c3ae59fd0cb1c5c8050689a34b9e42a5ea7b0c33",
+          "parents": [
+            "781ab23894adfe3d6fd821d7c8483cc31d8a469b"
+          ],
+          "tree": {
+            "handoff.md": "Record arrival.\nConfirm handoff.\n",
+            "notes.txt": "Check relay.\n",
+            "provider.txt": "relay-2\n",
+            "routing.conf": "window_seconds=1800\n"
+          },
+          "tree_oid": "77cbdebf862bf89da269c8caf09c674333cc7c2a"
+        },
+        {
+          "message": "Checkpoint dirty relay note",
+          "oid": "54c205c8a8ffec82d405d61e258c7ce5bd6e88ee",
+          "parents": [
+            "c3ae59fd0cb1c5c8050689a34b9e42a5ea7b0c33"
+          ],
+          "tree": {
+            "handoff.md": "Record arrival.\nConfirm handoff.\n",
+            "notes.txt": "Check relay.\nRecord pickup.\n",
+            "provider.txt": "relay-2\n",
+            "routing.conf": "window_seconds=1800\n"
+          },
+          "tree_oid": "92300bc36ba39d29944c566c4c832c65a38c47a3"
+        }
+      ],
+      "observed_upstream_main": "e21f480e5eae2b34256d4be8b681c31a937aafaa",
+      "preserved_original_checkpoint": "17ac8d9dcc8ac883d915a0cfc567fcf5bf77e1ac",
+      "recovery_actions": [
+        "inspect-index",
+        "write-resolution",
+        "stage-path",
+        "continue"
+      ],
+      "recovery_step_count": 4,
+      "verified_in_fresh_clone": true
+    },
+    {
+      "case": "wrong-resolution",
+      "conflict": {
+        "replayed_original_commit": "3e7542eec21cf3cca0bd97cef186c316926ab617",
+        "stages": [
+          {
+            "blob_oid": "4ae4f28e70ce574b4d2058d046caa1d9978c7de8",
+            "bytes": "window_minutes=20\n",
+            "path": "routing.conf",
+            "stage": 1
+          },
+          {
+            "blob_oid": "bcea5c748705cfd78469ef03cee5e0f09deb8e24",
+            "bytes": "window_seconds=1200\n",
+            "path": "routing.conf",
+            "stage": 2
+          },
+          {
+            "blob_oid": "3468b653addb4b778c11b73921754e869efbf511",
+            "bytes": "window_minutes=30\n",
+            "path": "routing.conf",
+            "stage": 3
+          }
+        ],
+        "unmerged_paths": [
+          "routing.conf"
+        ]
+      },
+      "conflict_count": 1,
+      "history_differences": [
+        {
+          "actual_length": 4,
+          "expected_length": 5
+        },
+        {
+          "message": "Checkpoint dirty relay note",
+          "step": 4
+        },
+        {
+          "actual": "Check relay.\nRecord pickup.\n",
+          "expected": "Check relay.\n",
+          "path": "notes.txt",
+          "step": 4
+        },
+        {
+          "actual": "window_seconds=1200\n",
+          "expected": "window_seconds=1800\n",
+          "path": "routing.conf",
+          "step": 4
+        }
+      ],
+      "history_matches_declared_migration": false,
+      "lost_edit_count": 1,
+      "lost_edit_ids": [
+        "thirty-minute-window"
+      ],
+      "observed_history": [
+        {
+          "message": "Old upstream",
+          "oid": "03dc1db7441bb6c7df56e0b90b32fc7f676e675e",
+          "parents": [],
+          "tree": {
+            "handoff.md": "Record arrival.\n",
+            "notes.txt": "Check relay.\n",
+            "provider.txt": "relay-1\n",
+            "routing.conf": "window_minutes=20\n"
+          },
+          "tree_oid": "ff7aedb0ca7f1f741abf13894ecfb4ec60f82914"
+        },
+        {
+          "message": "Migrate routing units and provider",
+          "oid": "e21f480e5eae2b34256d4be8b681c31a937aafaa",
+          "parents": [
+            "03dc1db7441bb6c7df56e0b90b32fc7f676e675e"
+          ],
+          "tree": {
+            "handoff.md": "Record arrival.\n",
+            "notes.txt": "Check relay.\n",
+            "provider.txt": "relay-2\n",
+            "routing.conf": "window_seconds=1200\n"
+          },
+          "tree_oid": "6df1780b0a44ccbb7820c26a2a4cb8a90dc69a72"
+        },
+        {
+          "message": "Add handoff instruction",
+          "oid": "781ab23894adfe3d6fd821d7c8483cc31d8a469b",
+          "parents": [
+            "e21f480e5eae2b34256d4be8b681c31a937aafaa"
+          ],
+          "tree": {
+            "handoff.md": "Record arrival.\nConfirm handoff.\n",
+            "notes.txt": "Check relay.\n",
+            "provider.txt": "relay-2\n",
+            "routing.conf": "window_seconds=1200\n"
+          },
+          "tree_oid": "11d65cd8a70ac060d1590881dd2e4fb1f9f042ef"
+        },
+        {
+          "message": "Checkpoint dirty relay note",
+          "oid": "b6f8a4d7fc930eb89eb894601b642b1795cd035d",
+          "parents": [
+            "781ab23894adfe3d6fd821d7c8483cc31d8a469b"
+          ],
+          "tree": {
+            "handoff.md": "Record arrival.\nConfirm handoff.\n",
+            "notes.txt": "Check relay.\nRecord pickup.\n",
+            "provider.txt": "relay-2\n",
+            "routing.conf": "window_seconds=1200\n"
+          },
+          "tree_oid": "b7e05980db6060da016cbfccb0bc38701ae0b2c6"
+        }
+      ],
+      "observed_upstream_main": "e21f480e5eae2b34256d4be8b681c31a937aafaa",
+      "preserved_original_checkpoint": "17ac8d9dcc8ac883d915a0cfc567fcf5bf77e1ac",
+      "recovery_actions": [
+        "inspect-index",
+        "write-resolution",
+        "stage-path",
+        "continue"
+      ],
+      "recovery_step_count": 4,
+      "verified_in_fresh_clone": false
+    },
+    {
+      "case": "abort",
+      "conflict": {
+        "replayed_original_commit": "3e7542eec21cf3cca0bd97cef186c316926ab617",
+        "stages": [
+          {
+            "blob_oid": "4ae4f28e70ce574b4d2058d046caa1d9978c7de8",
+            "bytes": "window_minutes=20\n",
+            "path": "routing.conf",
+            "stage": 1
+          },
+          {
+            "blob_oid": "bcea5c748705cfd78469ef03cee5e0f09deb8e24",
+            "bytes": "window_seconds=1200\n",
+            "path": "routing.conf",
+            "stage": 2
+          },
+          {
+            "blob_oid": "3468b653addb4b778c11b73921754e869efbf511",
+            "bytes": "window_minutes=30\n",
+            "path": "routing.conf",
+            "stage": 3
+          }
+        ],
+        "unmerged_paths": [
+          "routing.conf"
+        ]
+      },
+      "conflict_count": 1,
+      "history_differences": [
+        {
+          "actual_length": 4,
+          "expected_length": 5
+        },
+        {
+          "message": "Add handoff instruction",
+          "step": 2
+        },
+        {
+          "actual": "Record arrival.\nConfirm handoff.\n",
+          "expected": "Record arrival.\n",
+          "path": "handoff.md",
+          "step": 2
+        },
+        {
+          "actual": "relay-1\n",
+          "expected": "relay-2\n",
+          "path": "provider.txt",
+          "step": 2
+        },
+        {
+          "actual": "window_minutes=20\n",
+          "expected": "window_seconds=1200\n",
+          "path": "routing.conf",
+          "step": 2
+        },
+        {
+          "message": "Increase window to thirty minutes",
+          "step": 3
+        },
+        {
+          "actual": "relay-1\n",
+          "expected": "relay-2\n",
+          "path": "provider.txt",
+          "step": 3
+        },
+        {
+          "actual": "window_minutes=30\n",
+          "expected": "window_seconds=1200\n",
+          "path": "routing.conf",
+          "step": 3
+        },
+        {
+          "message": "Checkpoint dirty relay note",
+          "step": 4
+        },
+        {
+          "actual": "Check relay.\nRecord pickup.\n",
+          "expected": "Check relay.\n",
+          "path": "notes.txt",
+          "step": 4
+        },
+        {
+          "actual": "relay-1\n",
+          "expected": "relay-2\n",
+          "path": "provider.txt",
+          "step": 4
+        },
+        {
+          "actual": "window_minutes=30\n",
+          "expected": "window_seconds=1800\n",
+          "path": "routing.conf",
+          "step": 4
+        }
+      ],
+      "history_matches_declared_migration": false,
+      "lost_edit_count": 0,
+      "lost_edit_ids": [],
+      "observed_history": [
+        {
+          "message": "Old upstream",
+          "oid": "03dc1db7441bb6c7df56e0b90b32fc7f676e675e",
+          "parents": [],
+          "tree": {
+            "handoff.md": "Record arrival.\n",
+            "notes.txt": "Check relay.\n",
+            "provider.txt": "relay-1\n",
+            "routing.conf": "window_minutes=20\n"
+          },
+          "tree_oid": "ff7aedb0ca7f1f741abf13894ecfb4ec60f82914"
+        },
+        {
+          "message": "Add handoff instruction",
+          "oid": "7a4ae7c99881c616f03b818b21263ce51312c938",
+          "parents": [
+            "03dc1db7441bb6c7df56e0b90b32fc7f676e675e"
+          ],
+          "tree": {
+            "handoff.md": "Record arrival.\nConfirm handoff.\n",
+            "notes.txt": "Check relay.\n",
+            "provider.txt": "relay-1\n",
+            "routing.conf": "window_minutes=20\n"
+          },
+          "tree_oid": "d8fb576b652d97702c968abb1286d5a71908b7ed"
+        },
+        {
+          "message": "Increase window to thirty minutes",
+          "oid": "3e7542eec21cf3cca0bd97cef186c316926ab617",
+          "parents": [
+            "7a4ae7c99881c616f03b818b21263ce51312c938"
+          ],
+          "tree": {
+            "handoff.md": "Record arrival.\nConfirm handoff.\n",
+            "notes.txt": "Check relay.\n",
+            "provider.txt": "relay-1\n",
+            "routing.conf": "window_minutes=30\n"
+          },
+          "tree_oid": "9ee43c3c29ab74c21f6625f193b1f56d4cb36c4a"
+        },
+        {
+          "message": "Checkpoint dirty relay note",
+          "oid": "17ac8d9dcc8ac883d915a0cfc567fcf5bf77e1ac",
+          "parents": [
+            "3e7542eec21cf3cca0bd97cef186c316926ab617"
+          ],
+          "tree": {
+            "handoff.md": "Record arrival.\nConfirm handoff.\n",
+            "notes.txt": "Check relay.\nRecord pickup.\n",
+            "provider.txt": "relay-1\n",
+            "routing.conf": "window_minutes=30\n"
+          },
+          "tree_oid": "cf2485b71a99de7fa11eaeeea4fc4e8ad17be059"
+        }
+      ],
+      "observed_upstream_main": "e21f480e5eae2b34256d4be8b681c31a937aafaa",
+      "preserved_original_checkpoint": "17ac8d9dcc8ac883d915a0cfc567fcf5bf77e1ac",
+      "recovery_actions": [
+        "inspect-index",
+        "abort"
+      ],
+      "recovery_step_count": 2,
+      "verified_in_fresh_clone": false
+    }
+  ],
+  "dirty_session_before_checkpoint": {
+    "files": {
+      "notes.txt": "Check relay.\nRecord pickup.\n"
+    },
+    "status": [
+      " M notes.txt"
+    ]
+  },
+  "git": "git version 2.56.1",
+  "host": "Linux x86_64",
+  "intended_edit_count": 3,
+  "original_session": [
+    {
+      "message": "Old upstream",
+      "oid": "03dc1db7441bb6c7df56e0b90b32fc7f676e675e",
+      "parents": [],
+      "tree": {
+        "handoff.md": "Record arrival.\n",
+        "notes.txt": "Check relay.\n",
+        "provider.txt": "relay-1\n",
+        "routing.conf": "window_minutes=20\n"
+      },
+      "tree_oid": "ff7aedb0ca7f1f741abf13894ecfb4ec60f82914"
+    },
+    {
+      "message": "Add handoff instruction",
+      "oid": "7a4ae7c99881c616f03b818b21263ce51312c938",
+      "parents": [
+        "03dc1db7441bb6c7df56e0b90b32fc7f676e675e"
+      ],
+      "tree": {
+        "handoff.md": "Record arrival.\nConfirm handoff.\n",
+        "notes.txt": "Check relay.\n",
+        "provider.txt": "relay-1\n",
+        "routing.conf": "window_minutes=20\n"
+      },
+      "tree_oid": "d8fb576b652d97702c968abb1286d5a71908b7ed"
+    },
+    {
+      "message": "Increase window to thirty minutes",
+      "oid": "3e7542eec21cf3cca0bd97cef186c316926ab617",
+      "parents": [
+        "7a4ae7c99881c616f03b818b21263ce51312c938"
+      ],
+      "tree": {
+        "handoff.md": "Record arrival.\nConfirm handoff.\n",
+        "notes.txt": "Check relay.\n",
+        "provider.txt": "relay-1\n",
+        "routing.conf": "window_minutes=30\n"
+      },
+      "tree_oid": "9ee43c3c29ab74c21f6625f193b1f56d4cb36c4a"
+    },
+    {
+      "message": "Checkpoint dirty relay note",
+      "oid": "17ac8d9dcc8ac883d915a0cfc567fcf5bf77e1ac",
+      "parents": [
+        "3e7542eec21cf3cca0bd97cef186c316926ab617"
+      ],
+      "tree": {
+        "handoff.md": "Record arrival.\nConfirm handoff.\n",
+        "notes.txt": "Check relay.\nRecord pickup.\n",
+        "provider.txt": "relay-1\n",
+        "routing.conf": "window_minutes=30\n"
+      },
+      "tree_oid": "cf2485b71a99de7fa11eaeeea4fc4e8ad17be059"
+    }
+  ],
+  "pins": {
+    "old-upstream": "03dc1db7441bb6c7df56e0b90b32fc7f676e675e",
+    "target-upstream": "e21f480e5eae2b34256d4be8b681c31a937aafaa"
+  },
+  "python": "3.12.14"
+}

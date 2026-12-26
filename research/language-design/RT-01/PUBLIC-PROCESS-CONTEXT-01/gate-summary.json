@@ -1,0 +1,89 @@
+{
+  "controls": {
+    "0001-hello-world/baseline": {
+      "candidate_snapshot": null,
+      "native_cases": 6,
+      "passed": true,
+      "process_cases": 5,
+      "refused_process_cases": [],
+      "status": "TESTED_WITH_ASSUMPTIONS"
+    },
+    "0001-hello-world/body-only": {
+      "candidate_snapshot": null,
+      "native_cases": 0,
+      "passed": true,
+      "process_cases": 5,
+      "refused_process_cases": [
+        "T-0001-01",
+        "T-0001-02",
+        "hello-ignored-input"
+      ],
+      "status": "REJECTED"
+    },
+    "0001-hello-world/contract-only": {
+      "candidate_snapshot": null,
+      "native_cases": 0,
+      "passed": true,
+      "process_cases": 5,
+      "refused_process_cases": [
+        "T-0001-01",
+        "T-0001-02",
+        "hello-ignored-input"
+      ],
+      "status": "REJECTED"
+    },
+    "0001-hello-world/positive": {
+      "candidate_snapshot": "0955d8eeb0fb03f3a792b0b8c1b0f08093de12e11cde6825a3e99dcb8f9a468a",
+      "native_cases": 6,
+      "passed": true,
+      "process_cases": 5,
+      "refused_process_cases": [],
+      "status": "TESTED_WITH_ASSUMPTIONS"
+    },
+    "0002-echo/baseline": {
+      "candidate_snapshot": null,
+      "native_cases": 10,
+      "passed": true,
+      "process_cases": 9,
+      "refused_process_cases": [],
+      "status": "PARTIALLY_VERIFIED_AND_TESTED"
+    },
+    "0002-echo/body-only": {
+      "candidate_snapshot": null,
+      "native_cases": 0,
+      "passed": true,
+      "process_cases": 9,
+      "refused_process_cases": [
+        "RT-01-echo-utf8",
+        "T-0002-03",
+        "T-0002-04",
+        "T-0002-05",
+        "echo-opaque-bytes"
+      ],
+      "status": "REJECTED"
+    },
+    "0002-echo/contract-only": {
+      "candidate_snapshot": null,
+      "native_cases": 0,
+      "passed": true,
+      "process_cases": 9,
+      "refused_process_cases": [
+        "RT-01-echo-utf8",
+        "T-0002-03",
+        "T-0002-04",
+        "T-0002-05",
+        "echo-opaque-bytes"
+      ],
+      "status": "REJECTED"
+    },
+    "0002-echo/positive": {
+      "candidate_snapshot": "2b1c7a76b899c76a59c4f59f522960e2b80e5aefd9368c774a4946672bb8e745",
+      "native_cases": 10,
+      "passed": true,
+      "process_cases": 9,
+      "refused_process_cases": [],
+      "status": "PARTIALLY_VERIFIED_AND_TESTED"
+    }
+  },
+  "qualified": true
+}

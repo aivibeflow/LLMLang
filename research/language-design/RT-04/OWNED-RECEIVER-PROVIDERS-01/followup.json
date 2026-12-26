@@ -1,0 +1,13 @@
+{
+  "trigger": "Both originally preregistered composed applications author successfully but are unsupported at normal verification and commit; keep both as separate full-candidate refusals.",
+  "isolation_controls": [
+    "New flat receiver-only package retains the exact invariant and monotone transition, omits the separate unsettled handoff operation, and verifies two ordinary providers plus the rewind at explicit rebind. Run positive native receiver and implicit move tests at O0 and O3. This is not an alternate admission route for the original composed package.",
+    "Two new typed-handoff packages retain both state types, their copy policies, and the exact native make/advance/settle behavior and record shapes; they declare no structure state proof. Try the normal typed boundary at O0 and O3, plus wrong-receiver and use-after-move Rust type controls. Treat any refusal as negative evidence."
+  ],
+  "falsifiers": [
+    "An isolated accepted receiver implementation violates the reference phase/payload observations.",
+    "The isolated ordinary provider rebind loses the exact alternate effect footprint, or the rewind publishes.",
+    "A typed handoff with an admitted generated export makes the moved owner or wrong receiver usable.",
+    "A typed-only handoff is reported as satisfying the unsupported contracted by-value handoff."
+  ]
+}

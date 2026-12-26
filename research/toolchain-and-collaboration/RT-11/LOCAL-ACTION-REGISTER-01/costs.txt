@@ -1,0 +1,28 @@
+first.json.gz elapsed ms 22939.04
+prime 104.27 1844.63 4517.3
+contract 76.77 1985.64 3425.87
+header 72.1 1750.33 3329.06
+tool 71.97 1750.52 3571.77
+locale 72.99 1949.82 3509.8
+lookup us 3163.68 2.46 1.87 1.58 1.83 1.65 3.52 2.25 1.15 2514.77 2842.39 3491.35 2973.8 2.56 2863.39
+external files per action 56
+RPC pair totals, one # per 100 ms (nearest)
+prime     ##################
+contract  ####################
+header    ##################
+tool      ##################
+locale    ###################
+clean.json.gz elapsed ms 18860.42
+prime 71.53 1692.1 3230.51
+contract 76.05 1774.33 3352.03
+header 72.89 1830.83 3535.35
+tool 72.41 1718.2 3317.89
+locale 79.04 2085.36 3822.87
+lookup us 3124.69 2.4 1.39 1.32 1.75 1.69 3.74 2.24 1.31 3055.48 2911.54 2616.96 2909.69 70.07 2979.2
+external files per action 56
+RPC pair totals, one # per 100 ms (nearest)
+prime     #################
+contract  ##################
+header    ##################
+tool      #################
+locale    #####################

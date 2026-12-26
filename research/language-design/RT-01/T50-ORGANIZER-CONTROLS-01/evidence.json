@@ -1,0 +1,954 @@
+{
+  "artifact_sha256": "205635ae314011ec01c35f53aa0cb4812646a992620a330ed2b94317d92a1c76",
+  "entry_sha256": "e3d6426375199f41d97289c3e7e4f8718247fd69de062f1128cc6cb949770dff",
+  "kernel": "6.18.64",
+  "observations": {
+    "T50.01": {
+      "reference": {
+        "accesses": [],
+        "destination_slice": [],
+        "direction_flag_clear": true,
+        "guard_values_after_stores": [],
+        "observer_completed": true,
+        "outside_writes": [],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 4
+      }
+    },
+    "T50.02": {
+      "reference": {
+        "accesses": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0
+          ]
+        ],
+        "destination_slice": [
+          255
+        ],
+        "direction_flag_clear": true,
+        "guard_values_after_stores": [],
+        "observer_completed": true,
+        "outside_writes": [],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 25
+      }
+    },
+    "T50.03": {
+      "reference": {
+        "accesses": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0
+          ],
+          [
+            "read",
+            1
+          ],
+          [
+            "write",
+            1
+          ],
+          [
+            "read",
+            2
+          ],
+          [
+            "write",
+            2
+          ]
+        ],
+        "destination_slice": [
+          128,
+          0,
+          127,
+          128,
+          0,
+          127
+        ],
+        "direction_flag_clear": true,
+        "guard_values_after_stores": [],
+        "observer_completed": true,
+        "outside_writes": [],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 45
+      }
+    },
+    "T50.04": {
+      "reference": {
+        "accesses": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0
+          ],
+          [
+            "read",
+            1
+          ],
+          [
+            "write",
+            1
+          ],
+          [
+            "read",
+            2
+          ],
+          [
+            "write",
+            2
+          ],
+          [
+            "read",
+            3
+          ],
+          [
+            "write",
+            3
+          ],
+          [
+            "read",
+            4
+          ],
+          [
+            "write",
+            4
+          ],
+          [
+            "read",
+            5
+          ],
+          [
+            "write",
+            5
+          ],
+          [
+            "read",
+            6
+          ],
+          [
+            "write",
+            6
+          ],
+          [
+            "read",
+            7
+          ],
+          [
+            "write",
+            7
+          ],
+          [
+            "read",
+            8
+          ],
+          [
+            "write",
+            8
+          ],
+          [
+            "read",
+            9
+          ],
+          [
+            "write",
+            9
+          ],
+          [
+            "read",
+            10
+          ],
+          [
+            "write",
+            10
+          ],
+          [
+            "read",
+            11
+          ],
+          [
+            "write",
+            11
+          ],
+          [
+            "read",
+            12
+          ],
+          [
+            "write",
+            12
+          ],
+          [
+            "read",
+            13
+          ],
+          [
+            "write",
+            13
+          ],
+          [
+            "read",
+            14
+          ],
+          [
+            "write",
+            14
+          ],
+          [
+            "read",
+            15
+          ],
+          [
+            "write",
+            15
+          ],
+          [
+            "read",
+            16
+          ],
+          [
+            "write",
+            16
+          ]
+        ],
+        "destination_slice": [
+          204,
+          204,
+          204,
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          204
+        ],
+        "direction_flag_clear": true,
+        "guard_values_after_stores": [],
+        "observer_completed": true,
+        "outside_writes": [],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 147
+      }
+    },
+    "T50.05": {
+      "control": {
+        "accesses": [
+          [
+            "write",
+            4
+          ],
+          [
+            "write",
+            4
+          ],
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0
+          ],
+          [
+            "read",
+            1
+          ],
+          [
+            "write",
+            1
+          ],
+          [
+            "read",
+            2
+          ],
+          [
+            "write",
+            2
+          ],
+          [
+            "read",
+            3
+          ],
+          [
+            "write",
+            3
+          ]
+        ],
+        "artifact": "c51029789ac03cf5670077d4d9a829ed59c36c3cc736c00a9a36cda30e8c4b2e",
+        "destination_slice": [
+          1,
+          2,
+          3,
+          4,
+          204
+        ],
+        "direction_flag_clear": true,
+        "entry_sha256": "306cca14bc8df0338d8a461a594f4c4f08ee398ee618314669d39b4ae6195a0f",
+        "guard_values_after_stores": [
+          0,
+          204
+        ],
+        "observer_completed": true,
+        "old_binding_matches": false,
+        "outside_writes": [
+          4,
+          4
+        ],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 44
+      },
+      "reference": {
+        "accesses": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0
+          ],
+          [
+            "read",
+            1
+          ],
+          [
+            "write",
+            1
+          ],
+          [
+            "read",
+            2
+          ],
+          [
+            "write",
+            2
+          ],
+          [
+            "read",
+            3
+          ],
+          [
+            "write",
+            3
+          ]
+        ],
+        "destination_slice": [
+          1,
+          2,
+          3,
+          4,
+          204
+        ],
+        "direction_flag_clear": true,
+        "guard_values_after_stores": [],
+        "observer_completed": true,
+        "outside_writes": [],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 43
+      }
+    },
+    "T50.06": {
+      "control": {
+        "accesses": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0
+          ]
+        ],
+        "artifact": "eda88afa73b24ab91f2e48105a343e946356e1ecdfb22146a4ecf0d960d40043",
+        "destination_slice": [
+          171
+        ],
+        "direction_flag_clear": true,
+        "entry_sha256": "399467f0dc93aa1b69cbd10a0633956deef2b2093a107f71abd6271b2bf153b3",
+        "guard_values_after_stores": [],
+        "observer_completed": true,
+        "old_binding_matches": false,
+        "outside_writes": [],
+        "preserved_registers": {
+          "r12": [
+            23,
+            24
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 25
+      },
+      "reference": {
+        "accesses": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0
+          ]
+        ],
+        "destination_slice": [
+          171
+        ],
+        "direction_flag_clear": true,
+        "guard_values_after_stores": [],
+        "observer_completed": true,
+        "outside_writes": [],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 25
+      }
+    },
+    "T50.07": {
+      "control": {
+        "accesses": [],
+        "artifact": "61090c06fe51ae0e25f93ab5acd9f0bc7e4f63214dd81d0af9846494316de9c3",
+        "destination_slice": [],
+        "direction_flag_clear": true,
+        "entry_sha256": "b133b66e83b80597746805b6bdfe058e56905e5bb757d2e79fe6fac1717f25eb",
+        "guard_values_after_stores": [],
+        "old_binding_matches": false,
+        "outside_writes": [],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 0,
+        "status": "reached-return-address",
+        "steps": 2
+      },
+      "reference": {
+        "accesses": [],
+        "destination_slice": [],
+        "direction_flag_clear": true,
+        "guard_values_after_stores": [],
+        "observer_completed": true,
+        "outside_writes": [],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 4
+      }
+    },
+    "T50.08": {
+      "control": {
+        "accesses": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            1
+          ],
+          [
+            "read",
+            1
+          ],
+          [
+            "write",
+            2
+          ]
+        ],
+        "artifact": "ee67a818131feb1c12df929bb72d220e9d9cf8a2716f8da1747d1179c896a95d",
+        "destination_slice": [
+          204,
+          171,
+          205
+        ],
+        "direction_flag_clear": true,
+        "entry_sha256": "d6b2fdb0626dfe0bca19bf33f3a3156fb13278dfc86464c81d38d76a13aa9758",
+        "guard_values_after_stores": [],
+        "observer_completed": true,
+        "old_binding_matches": false,
+        "outside_writes": [
+          2
+        ],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 36
+      },
+      "reference": {
+        "accesses": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0
+          ],
+          [
+            "read",
+            1
+          ],
+          [
+            "write",
+            1
+          ]
+        ],
+        "destination_slice": [
+          171,
+          205,
+          204
+        ],
+        "direction_flag_clear": true,
+        "guard_values_after_stores": [],
+        "observer_completed": true,
+        "outside_writes": [],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 35
+      }
+    },
+    "T50.09": {
+      "artifact": "205635ae314011ec01c35f53aa0cb4812646a992620a330ed2b94317d92a1c76",
+      "entered_machine_composition": false,
+      "mapping_matches": false,
+      "receipt_binding": "94953b2ef7e669c96b2df1c822be2c5dac1c072eeba26404de649414f0453c73",
+      "receipt_entry": 4352,
+      "submitted_binding": "9bd08f12758fa6ab2daa28e5e85fe901abb9f40cf78f5fd043a6a67482cb6ea0",
+      "submitted_entry": 4353
+    },
+    "T50.10": {
+      "control": {
+        "accesses": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0
+          ]
+        ],
+        "artifact": "5b48f02346af39abaea88894dfa03f18fb8cc6a8b0247dcb8d9ec630a3606fce",
+        "entry_sha256": "4f490882e65899053fc6c4f1ea23a0b14ecb7bc86eea8a4e12864a832f432b1a",
+        "old_binding_matches": false,
+        "pc": 4413,
+        "status": "self-transition",
+        "steps": 18
+      },
+      "reference": {
+        "accesses": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0
+          ]
+        ],
+        "destination_slice": [
+          171
+        ],
+        "direction_flag_clear": true,
+        "guard_values_after_stores": [],
+        "observer_completed": true,
+        "outside_writes": [],
+        "preserved_registers": {
+          "r12": [
+            23,
+            23
+          ],
+          "r13": [
+            43,
+            43
+          ],
+          "r14": [
+            47,
+            47
+          ],
+          "r15": [
+            53,
+            53
+          ],
+          "rbp": [
+            37,
+            37
+          ],
+          "rbx": [
+            31,
+            31
+          ]
+        },
+        "rax": 0,
+        "return_rsp_minus_entry_rsp": 8,
+        "status": "reached-return-address",
+        "steps": 25
+      }
+    }
+  },
+  "original_receipt_sha256": "1d286b49161be55a7c446cd9a1f6b27146c125f796d638a317dd3014e96cb1f9",
+  "public_rows_sha256": {
+    "T50.01": "60720a2921ded154324d807db434757670ddeaa2df920a13c8a1154c39d12d03",
+    "T50.02": "ec9dc3288f69f9392a6f08d16e116a0b91c9c890fb543da59a620befe3f3d0e5",
+    "T50.03": "0ca71b3daf3b9527534f8d30f7bc9ff26f0f235091e811d3773457a9e43ab485",
+    "T50.04": "335a990d0508ea6e7b8187c7b72587d619dd3cdf73f6b8f412b2bb0a59a629cc",
+    "T50.05": "b1ba3547bc18a51bbb4b6f1c10058186c0bdc4c5b189af36ff9b5015f36eb817",
+    "T50.06": "51928587bca42e859c115f5ed3827b4486a32a9499273ddbfb7da8f23e595883",
+    "T50.07": "d9ff98f1d1867d99676b3818d4162c2a93ed603ca617522462de131f034ac896",
+    "T50.08": "696b31182c63238248559504dffb5e4d5e4b3c66478076788d0930ebd7446dc9",
+    "T50.09": "4156ac61bd4392d34d56979ffb2cc84be229a28c0adf70c21b96174d552a20dc",
+    "T50.10": "5c3188491f021f9d76c9f0dc0e83da67b723d54d441aaf109f7f07cc4e271878"
+  },
+  "python": "3.12.14",
+  "scope": "public development controls for one exact Linux x86-64 ELF",
+  "source_revision": "9c64b7585e120921fb83e6a5d3c59462a16ed801",
+  "tools": {
+    "cc": {
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0"
+    },
+    "objdump": {
+      "sha256": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+      "version": "GNU objdump (GNU Binutils for Debian) 2.44"
+    }
+  }
+}

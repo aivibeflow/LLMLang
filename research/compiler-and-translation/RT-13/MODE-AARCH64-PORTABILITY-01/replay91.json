@@ -1,0 +1,78 @@
+{
+  "baseline": "f26265f06552d5b84cd64d3db69ffda442ce066d",
+  "case_sha256": "eb68e48fe8535cdc50b82982eafc4079ed80e125c3254df2336e438fa8efed5d",
+  "common_driver_sha256": "0aaec771f0bb2aca0ddeb21b1b9166e6e6ed361bb5d8324bd77eb73ad3a17107",
+  "emulated_abi": "aarch64-unknown-linux-gnu",
+  "guest_llvm_sha256": "deedb2db087ef76313adb278f2f720ee8ddd163ec0ba2e06ab4f69227534664f",
+  "guest_loader_sha256": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+  "qemu_version": "qemu-aarch64 version 10.0.13 (Debian 1:10.0.13+ds-0+deb13u1)",
+  "reference_sha256": "bfbb7639091a981c977c8cdf5a7753346964d78b13568051ab0fb484f57e7e7f",
+  "runtimes": {
+    "aot_O0": {
+      "binary_sha256": "e444be944af7e65b68295da9347deb06f16011c6cb633e79bcd6b53f4f1c560b",
+      "dependencies": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e"
+      }
+    },
+    "aot_O3": {
+      "binary_sha256": "e34fbf4a7feb67c13e800224e0f895630203925e0ec958eeacd732bbaa9e9b42",
+      "dependencies": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e"
+      }
+    },
+    "orc_O3": {
+      "binary_sha256": "db9bd4ce875014e1511bfc50de5c5d404875f724cbf0cfc92ddfd88a14752f03",
+      "dependencies": {
+        "/lib/ld-linux-aarch64.so.1": "8839358cf3489b3399256c8ad6daff5147e61023cc3dd584966dfb3eb1928035",
+        "libLLVM.so.19.1": "deedb2db087ef76313adb278f2f720ee8ddd163ec0ba2e06ab4f69227534664f",
+        "libbsd.so.0": "9b1bb9f8b294e61b41312193ccb77176f4068215ed27e8039fbc592fa179798c",
+        "libc.so.6": "8ca3645e66bacafe8f1f0d3a1919ec2b1f3931ec99015beec432a88ec5a4704e",
+        "libedit.so.2": "56c942f60e73457d043be43dea3513fdaf47c8933c9bd04e238c4f22e13c230a",
+        "libffi.so.8": "f0527ef7efeaf85fc2f5855d68fddb63bf7b3b90f1228c6b49fb6020b0dca490",
+        "libgcc_s.so.1": "9a146967dc38c3820c5dc21c3209812655f66b6551264072b187bd0e787947e0",
+        "liblzma.so.5": "abc92a2b9322d612f7a7f418b25965361098d0a534c5527fc692f2f0c33d0f9f",
+        "libm.so.6": "a8afb2d1f4a0c5e14c0fc82f794ec839eafe29738907aa92895410f57630bbe2",
+        "libmd.so.0": "f38fb5100db99d717c0d09b093e2207ce7bc826abea6b05d1342b80865a449f2",
+        "libstdc++.so.6": "fff1f0050a33ddf29c44634c7639ac16e2573a61e3daab4fcc4c007b432ccf19",
+        "libtinfo.so.6": "57cda9469aa613f8ab25b21af56867d5a01d19c0a91fda6965aa6501ea98cfcf",
+        "libxml2.so.2": "1729c2e360adc7a56b1358758234bca7395c2b990bb8cf5acb4218d06839602d",
+        "libz.so.1": "ac4b7f163145ca73ddba8e657cc35c5b5380ce01f75cbf3b65f8deeebd9c1e72",
+        "libz3.so.4": "cb5320742a56e44ed0d86e14acc4b44a8862ca2a9a1af894dc0ad1862ff7fb6e",
+        "libzstd.so.1": "1279c4edfbfb08878b5b7fb40d392c1bdc9b30100d9b7a019d4aefaf10d2046c"
+      }
+    }
+  },
+  "samples": {
+    "aot_O0": {
+      "retained_reference_cases": 4596,
+      "reversed_effect_mismatches": 3661,
+      "timed_checksum": 165448370733903000,
+      "warm_checksum": 82724185366951500,
+      "warm_elapsed_ns": 503121231
+    },
+    "aot_O3": {
+      "retained_reference_cases": 4596,
+      "reversed_effect_mismatches": 3661,
+      "timed_checksum": 165448370733903000,
+      "warm_checksum": 82724185366951500,
+      "warm_elapsed_ns": 490873819
+    },
+    "orc_O3": {
+      "materialization_ns": 812492799,
+      "retained_reference_cases": 4596,
+      "reversed_effect_mismatches": 3661,
+      "timed_checksum": 165448370733903000,
+      "warm_checksum": 82724185366951500,
+      "warm_elapsed_ns": 551616365
+    }
+  },
+  "tool_hashes": {
+    "clang": "0a3c55936ac43954fbe4914e6e73b577ca9e35e75d89ef13d3e28c187f41ca1a",
+    "ld.lld": "7a2fd87d82662beac4371a1a21067b37cd4b7d43777aa61c089d85c45f772f6e",
+    "llc": "757877e6d5dd8bd9607a1515284e8ff39c8acb784b5f0ed789187531129cd790",
+    "opt": "6d32545b2590f82c9b2d5021b8c13236225b1241728ffb123f77956940f9f87a",
+    "qemu-aarch64": "73cc2584f119f9e74c85c0a8549dbb6fd104ae3897a06a7500797f9e5b4d0943"
+  }
+}

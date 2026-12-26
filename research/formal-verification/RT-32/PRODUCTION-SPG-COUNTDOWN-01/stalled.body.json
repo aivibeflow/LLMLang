@@ -1,0 +1,1 @@
+{"canonicalBody":"{ let mut remaining = n; while remaining > 0u64 { remaining = remaining - 0u64; } remaining }"}

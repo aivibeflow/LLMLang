@@ -1,0 +1,201 @@
+{
+  "baseline": "ff1295c1769bfe8546c4b63590c9f607349215ee",
+  "handoff_input_at_plan_baseline": "9176a0144c43833b77511af6c1c71bdcea6d6797",
+  "inputs": {
+    "Q285-C2-01-1": {
+      "report_path": "research/RT-07-OBSERVABLE-REWRITE-CORRECTNESS.md",
+      "report_blob": "d80414e9b6a9290f752749a21f7ff33a86ca5aef",
+      "reference_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/ObservableRewrite.lean",
+      "reference_blob": "98bd38f297e91840c56664ef00fbd5f28c3a81b8"
+    },
+    "Q285-C2-02-1": {
+      "report_path": "research/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md",
+      "report_blob": "2be7ddb8c530127e3c20a2bd383236afdc70e8df",
+      "reference_path": "docs/adr/014-git-semantic-merge.md",
+      "reference_blob": "8ae09e015bb42ccf49dadc1bc989b14b01f434d4"
+    },
+    "Q285-C2-03-2": {
+      "report_path": "research/RT-05-IDENTITY-LIFECYCLE-EXPERIMENT.md",
+      "report_blob": "4877f578d9d3cf7e928b930a90f9f2e91c0701b1",
+      "reference_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_identity_lifecycle.py",
+      "reference_blob": "348a8178068f67b18dced675cbf7942f13b9465a"
+    },
+    "Q285-C2-04-2": {
+      "report_path": "research/RESEARCH-SCENARIO-101-SOLVER-VS-TRUTH-TABLE-PATHS.md",
+      "report_blob": "fa86c666ab123d91073f1738beea44f15e47f3aa",
+      "reference_path": "research/PROTOTYPES/RT-04-01/benchmark_rt03_predicate_paths.py",
+      "reference_blob": "f847934ff4dea63d4dee748175e82f1a60466cd1"
+    },
+    "Q285-C2-05-2": {
+      "report_path": "research/RESEARCH-SCENARIO-110-WIRE-SCHEMA-EVOLUTION-AND-DEFAULTS.md",
+      "report_blob": "a95ce68d89c2b73d381699618c338e2884e03c5f",
+      "reference_path": "research/PROTOTYPES/RT-04-01/test_schema_evolution_model.py",
+      "reference_blob": "bb5f5bdf3ea0ed71d6ef7a565263740f6febb944"
+    },
+    "Q285-C2-06-1": {
+      "report_path": "research/RESEARCH-SCENARIO-112-WEAK-STRONG-AND-BOUNDED-FAIRNESS.md",
+      "report_blob": "f5bb48d349ba90818d743d8f15da5d881a3db0f0",
+      "reference_path": "research/PROTOTYPES/RT-04-01/test_scheduler_fairness_model.py",
+      "reference_blob": "f0770463ee0a13e363394f058a563ff51b9cddca"
+    },
+    "Q285-C2-09-2": {
+      "report_path": "research/RESEARCH-SCENARIO-130-DURABLE-INVOCATION-RESULTS.md",
+      "report_blob": "9fdb7298597965299ab9add721e46650c798492c",
+      "reference_path": "research/PROTOTYPES/RT-04-01/sqlite_durable_receipts_probe.py",
+      "reference_blob": "13b7cc7924e190778bcc4f2db8c95acf5e8b0a3c"
+    },
+    "Q285-C2-11-1": {
+      "report_path": "research/RT-24-MERGED-TREE-SOURCE-COMPLETENESS.md",
+      "report_blob": "847bd2036d36b7a2e58cc22fea62b7e19fe24c84",
+      "reference_path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_rt24_merge_tree_gate.py",
+      "reference_blob": "b78452a9c86d7ae7e078c5fcd3b11b77a37513c3"
+    }
+  },
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.14",
+  "git": "git version 2.56.1",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "local_sqlite_source_id": "2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9",
+  "environment": {
+    "LC_ALL": "C",
+    "PYTHONHASHSEED": "1"
+  },
+  "case_timeout_seconds": 180,
+  "runs": {
+    "rewrite": {
+      "command": [
+        "lean",
+        "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/ObservableRewrite.lean"
+      ],
+      "cwd": ".",
+      "exit": 0,
+      "stdout": "'ObservableRewrite.rewrite_preserves' depends on axioms: [propext, Classical.choice, Quot.sound]\n'ObservableRewrite.swapping_addends_changes_trace' depends on axioms: [propext, Classical.choice, Quot.sound]\n'ObservableRewrite.discarding_equal_branch_guard_hides_failure' depends on axioms: [propext,\n Classical.choice,\n Quot.sound]\n",
+      "stderr": ""
+    },
+    "lifecycle-selected": {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_identity_lifecycle",
+        "tests.test_semantic_graph"
+      ],
+      "cwd": "research/PROTOTYPES/DEPENDENCY-GRAPH-01",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "test_context_edit_changes_occurrence_address_without_changing_the_managed_slot (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_context_edit_changes_occurrence_address_without_changing_the_managed_slot) ... ok\ntest_cross_scope_move_requires_continuity_evidence_in_two_models (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_cross_scope_move_requires_continuity_evidence_in_two_models) ... ok\ntest_deletion_and_exact_recreation_expose_the_cost_of_slot_reuse (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_deletion_and_exact_recreation_expose_the_cost_of_slot_reuse) ... ok\ntest_display_alias_and_external_name_have_different_identity_effects (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_display_alias_and_external_name_have_different_identity_effects) ... ok\ntest_equal_values_support_independent_edits_only_with_distinct_selectors (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_equal_values_support_independent_edits_only_with_distinct_selectors) ... ok\ntest_existing_selection_merge_distinguishes_disjoint_and_competing_edits (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_existing_selection_merge_distinguishes_disjoint_and_competing_edits) ... ok\ntest_explicit_split_and_merge_do_not_guess_a_single_successor (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_explicit_split_and_merge_do_not_guess_a_single_successor) ... ok\ntest_ordinal_call_site_keys_misidentify_two_equal_reordered_sites (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_ordinal_call_site_keys_misidentify_two_equal_reordered_sites) ... ok\ntest_stale_conflicting_and_invalid_lineage_fail_closed (tests.test_identity_lifecycle.IdentityLifecycleExperiment.test_stale_conflicting_and_invalid_lineage_fail_closed) ... ok\ntest_disjoint_snapshot_changes_merge (tests.test_semantic_graph.SemanticGraphTests.test_disjoint_snapshot_changes_merge) ... ok\ntest_hash_relevant_dependency_changes_dependent_hash (tests.test_semantic_graph.SemanticGraphTests.test_hash_relevant_dependency_changes_dependent_hash) ... ok\ntest_identical_values_deduplicate (tests.test_semantic_graph.SemanticGraphTests.test_identical_values_deduplicate) ... ok\ntest_non_hash_relevant_provenance_does_not_change_value_hash (tests.test_semantic_graph.SemanticGraphTests.test_non_hash_relevant_provenance_does_not_change_value_hash) ... ok\ntest_only_three_of_one_hundred_callers_change (tests.test_semantic_graph.SemanticGraphTests.test_only_three_of_one_hundred_callers_change) ... ok\ntest_rebuilt_dependency_chain_gets_new_hashes (tests.test_semantic_graph.SemanticGraphTests.test_rebuilt_dependency_chain_gets_new_hashes) ... ok\ntest_same_selection_key_conflicts (tests.test_semantic_graph.SemanticGraphTests.test_same_selection_key_conflicts) ... ok\ntest_stored_payload_cannot_be_mutated_through_read (tests.test_semantic_graph.SemanticGraphTests.test_stored_payload_cannot_be_mutated_through_read) ... ok\ntest_transitive_reverse_impact (tests.test_semantic_graph.SemanticGraphTests.test_transitive_reverse_impact) ... ok\ntest_verification_key_changes_with_closure_or_verifier (tests.test_semantic_graph.SemanticGraphTests.test_verification_key_changes_with_closure_or_verifier) ... ok\n\n----------------------------------------------------------------------\nRan 19 tests in 0.009s\n\nOK\n",
+      "tests": 19
+    },
+    "wire-and-fairness-models": {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "test_schema_evolution_model",
+        "test_scheduler_fairness_model"
+      ],
+      "cwd": "research/PROTOTYPES/RT-04-01",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "test_adding_defaulted_field_changes_old_wire_semantics_when_default_changes (test_schema_evolution_model.SchemaEvolutionTests.test_adding_defaulted_field_changes_old_wire_semantics_when_default_changes) ... ok\ntest_explicit_false_is_not_affected_by_default_change (test_schema_evolution_model.SchemaEvolutionTests.test_explicit_false_is_not_affected_by_default_change) ... ok\ntest_finite_producer_consumer_policy_product (test_schema_evolution_model.SchemaEvolutionTests.test_finite_producer_consumer_policy_product) ... ok\ntest_four_version_pairs_under_strict_and_permissive_unknown_policy (test_schema_evolution_model.SchemaEvolutionTests.test_four_version_pairs_under_strict_and_permissive_unknown_policy) ... ok\ntest_null_policy_is_independent_of_absent_default (test_schema_evolution_model.SchemaEvolutionTests.test_null_policy_is_independent_of_absent_default) ... ok\ntest_unknown_field_is_not_the_same_as_absent_known_field (test_schema_evolution_model.SchemaEvolutionTests.test_unknown_field_is_not_the_same_as_absent_known_field) ... ok\ntest_continuously_enabled_task_starvation_violates_weak_and_strong (test_scheduler_fairness_model.SchedulerFairnessTests.test_continuously_enabled_task_starvation_violates_weak_and_strong) ... ok\ntest_intermittently_enabled_starvation_satisfies_weak_not_strong (test_scheduler_fairness_model.SchedulerFairnessTests.test_intermittently_enabled_starvation_satisfies_weak_not_strong) ... ok\ntest_rejects_noncycle_and_illegal_transition (test_scheduler_fairness_model.SchedulerFairnessTests.test_rejects_noncycle_and_illegal_transition) ... ok\ntest_round_robin_bound_for_two_always_runnable_tasks (test_scheduler_fairness_model.SchedulerFairnessTests.test_round_robin_bound_for_two_always_runnable_tasks) ... ok\ntest_starvation_cycles_never_schedule_b (test_scheduler_fairness_model.SchedulerFairnessTests.test_starvation_cycles_never_schedule_b) ... ok\n\n----------------------------------------------------------------------\nRan 11 tests in 0.001s\n\nOK\n",
+      "tests": 11
+    },
+    "merge": {
+      "command": [
+        "python3",
+        "-B",
+        "-m",
+        "unittest",
+        "-v",
+        "tests.test_rt24_merge_tree_gate"
+      ],
+      "cwd": "research/PROTOTYPES/DEPENDENCY-GRAPH-01",
+      "exit": 0,
+      "stdout": "",
+      "stderr": "test_clean_git_merge_can_be_invalid_and_warm_store_masks_the_missing_target (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_clean_git_merge_can_be_invalid_and_warm_store_masks_the_missing_target) ... ok\ntest_clone_reconstruction_and_evidence_replay_at_same_semantics_different_tree (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_clone_reconstruction_and_evidence_replay_at_same_semantics_different_tree) ... ok\ntest_duplicate_value_preserves_two_source_slots_in_the_completeness_comparison (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_duplicate_value_preserves_two_source_slots_in_the_completeness_comparison) ... ok\ntest_explicitly_retaining_the_old_version_reconstructs_the_exact_call (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_explicitly_retaining_the_old_version_reconstructs_the_exact_call) ... ok\ntest_inventory_disagreement_cannot_be_interpreted_as_deletion (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_inventory_disagreement_cannot_be_interpreted_as_deletion) ... ok\ntest_source_comparison_detects_an_omission_shared_by_index_and_payload_audit (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_source_comparison_detects_an_omission_shared_by_index_and_payload_audit) ... ok\ntest_wrong_value_in_a_known_slot_is_detected_even_with_the_same_reverse_edges (tests.test_rt24_merge_tree_gate.MergeTreeGateExperiment.test_wrong_value_in_a_known_slot_is_detected_even_with_the_same_reverse_edges) ... ok\n\n----------------------------------------------------------------------\nRan 7 tests in 1.057s\n\nOK\n",
+      "tests": 7
+    }
+  },
+  "controls": {
+    "schema_controls": [
+      {
+        "input": "{\"count\":1}",
+        "case": "absent",
+        "default": false,
+        "result": false
+      },
+      {
+        "input": "{\"count\":1}",
+        "case": "absent",
+        "default": true,
+        "result": true
+      },
+      {
+        "input": "{\"count\":1,\"enabled\":false}",
+        "case": "explicit_false",
+        "default": false,
+        "result": false
+      },
+      {
+        "input": "{\"count\":1,\"enabled\":false}",
+        "case": "explicit_false",
+        "default": true,
+        "result": false
+      },
+      {
+        "input": "{\"count\":1,\"enabled\":null}",
+        "case": "null",
+        "default": false,
+        "result": "refused"
+      },
+      {
+        "input": "{\"count\":1,\"enabled\":null}",
+        "case": "null",
+        "default": true,
+        "result": "refused"
+      },
+      {
+        "input": "{\"count\":1,\"enabled\":true,\"enabled\":false}",
+        "case": "duplicate",
+        "default": false,
+        "result": false
+      },
+      {
+        "input": "{\"count\":1,\"enabled\":true,\"enabled\":false}",
+        "case": "duplicate",
+        "default": true,
+        "result": false
+      }
+    ],
+    "fairness_controls": {
+      "continuous": {
+        "enabled": [
+          true
+        ],
+        "weak_fair": false,
+        "strong_fair": false
+      },
+      "intermittent": {
+        "enabled": [
+          false,
+          true,
+          true
+        ],
+        "weak_fair": true,
+        "strong_fair": false
+      },
+      "never-enabled": {
+        "enabled": [
+          false
+        ],
+        "weak_fair": true,
+        "strong_fair": true
+      }
+    }
+  }
+}

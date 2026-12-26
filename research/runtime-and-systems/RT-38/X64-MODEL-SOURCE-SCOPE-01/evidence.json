@@ -1,0 +1,330 @@
+{
+  "base_revision": "84408d1ba352c50711621acf5f824c53344c01f2",
+  "python": "3.12.14",
+  "replayed_simulation_or_theorems": 0,
+  "source_lineage": "Sail model snapshot translated from ACL2 X86ISA",
+  "sources": {
+    "acl2-cpuid": {
+      "anchors": {
+        "(defsection cpuid": [
+          {
+            "line": 53,
+            "text": "(defsection cpuid"
+          }
+        ],
+        "(include-book \"cpuid-constants\")": [
+          {
+            "line": 42,
+            "text": "(include-book \"cpuid-constants\")"
+          }
+        ]
+      },
+      "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+      "git_blob": "afbc281344de64ce2feaa15c1ba5fe1c110e6951",
+      "path": "books/projects/x86isa/machine/cpuid.lisp",
+      "repo": "acl2/acl2",
+      "sha256": "18ce764602e17e3a18d8708d87c03028c4ad892c2648bd3a89fea0aaa79e2abb",
+      "url": "https://raw.githubusercontent.com/acl2/acl2/bc6f4f49e81a0711214a8d91f0d06e0e084d2204/books/projects/x86isa/machine/cpuid.lisp"
+    },
+    "acl2-interrupt": {
+      "anchors": {
+        "(define setup-interrupt-handler1": [
+          {
+            "line": 96,
+            "text": "(define setup-interrupt-handler1 ((int-vec :type (unsigned-byte 8))"
+          }
+        ],
+        "(include-book \"state\")": [
+          {
+            "line": 53,
+            "text": "(include-book \"state\")"
+          }
+        ]
+      },
+      "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+      "git_blob": "52005e9d3d607e99451c91cb8ef67fb2e5a1669d",
+      "path": "books/projects/x86isa/machine/interrupt-servicing.lisp",
+      "repo": "acl2/acl2",
+      "sha256": "7cd2b7f069593f197e9572103cb5bcfe129dff9b109bb808613097eff3741780",
+      "url": "https://raw.githubusercontent.com/acl2/acl2/bc6f4f49e81a0711214a8d91f0d06e0e084d2204/books/projects/x86isa/machine/interrupt-servicing.lisp"
+    },
+    "acl2-paging": {
+      "anchors": {
+        "(defsection paging": [
+          {
+            "line": 58,
+            "text": "(defsection paging"
+          }
+        ],
+        "(include-book \"physical-memory\")": [
+          {
+            "line": 48,
+            "text": "(include-book \"physical-memory\")"
+          }
+        ]
+      },
+      "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+      "git_blob": "54a03318593e1a2a941756d46061410e68368a0e",
+      "path": "books/projects/x86isa/machine/paging.lisp",
+      "repo": "acl2/acl2",
+      "sha256": "b1f702f54316d8211051ec21d4e7086cfdd04054272e8a90f8eca3f3235d08c1",
+      "url": "https://raw.githubusercontent.com/acl2/acl2/bc6f4f49e81a0711214a8d91f0d06e0e084d2204/books/projects/x86isa/machine/paging.lisp"
+    },
+    "acl2-readme": {
+      "anchors": {
+        "instruction fetch, decode, and execute": [
+          {
+            "line": 11,
+            "text": "the instruction fetch, decode, and execute process using the ACL2"
+          }
+        ],
+        "some x86 machine-code programs": [
+          {
+            "line": 13,
+            "text": "some x86 machine-code programs."
+          }
+        ]
+      },
+      "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+      "git_blob": "83f1414361d8b7d181356d12d6bd816466d93498",
+      "path": "books/projects/x86isa/README",
+      "repo": "acl2/acl2",
+      "sha256": "aa46c3ff7f21b161d694157c06a03e2784f0c3389485b5d7f322eb8b04fbdc08",
+      "url": "https://raw.githubusercontent.com/acl2/acl2/bc6f4f49e81a0711214a8d91f0d06e0e084d2204/books/projects/x86isa/README"
+    },
+    "acl2-state": {
+      "anchors": {
+        "model is in @('sys-view')": [
+          {
+            "line": 250,
+            "text": "absent.  When its value is @('nil'), the model is in @('sys-view')"
+          },
+          {
+            "line": 261,
+            "text": "switch is meaningful only in when the model is in @('sys-view').<br/>\")"
+          },
+          {
+            "line": 282,
+            "text": "only applies when the model is in @('sys-view'). Note: The timer"
+          }
+        ],
+        "support for system features like paging is": [
+          {
+            "line": 249,
+            "text": "value is @('t'), support for system features like paging is"
+          }
+        ]
+      },
+      "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+      "git_blob": "0337697f7891b7be2dc624c7836811997a464246",
+      "path": "books/projects/x86isa/machine/state.lisp",
+      "repo": "acl2/acl2",
+      "sha256": "257fa2d41f051a1d3bb4b4c74747a70472c6f4d9c82823bb83278d08d65728cd",
+      "url": "https://raw.githubusercontent.com/acl2/acl2/bc6f4f49e81a0711214a8d91f0d06e0e084d2204/books/projects/x86isa/machine/state.lisp"
+    },
+    "acl2-step": {
+      "anchors": {
+        "(include-book \"instructions/top\"": [
+          {
+            "line": 47,
+            "text": "(include-book \"instructions/top\" :ttags (:syscall-exec))"
+          }
+        ],
+        "(include-book \"vex-opcodes-dispatch\"": [
+          {
+            "line": 50,
+            "text": "(include-book \"vex-opcodes-dispatch\")"
+          }
+        ]
+      },
+      "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+      "git_blob": "3787268a3ef05ce8aa79bee58f4a31a1af1ca63d",
+      "path": "books/projects/x86isa/machine/x86.lisp",
+      "repo": "acl2/acl2",
+      "sha256": "e73251b5ea07fdb524d3530006ed268be9ebe1756d9e85abb29d34d08c006f85",
+      "url": "https://raw.githubusercontent.com/acl2/acl2/bc6f4f49e81a0711214a8d91f0d06e0e084d2204/books/projects/x86isa/machine/x86.lisp"
+    },
+    "acl2-tlb": {
+      "anchors": {
+        "(define good-tlb-key-fix": [
+          {
+            "line": 251,
+            "text": "(define good-tlb-key-fix (key)"
+          }
+        ],
+        "(define good-tlb-key-p": [
+          {
+            "line": 237,
+            "text": "(define good-tlb-key-p (key)"
+          }
+        ]
+      },
+      "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+      "git_blob": "2c619b55524d889fd01cbc06f8fd7794128527d8",
+      "path": "books/projects/x86isa/machine/tlb.lisp",
+      "repo": "acl2/acl2",
+      "sha256": "5744c876abcad569f270594c828683a22cbb5ebfb5fc0b6d22efecd2803cc346",
+      "url": "https://raw.githubusercontent.com/acl2/acl2/bc6f4f49e81a0711214a8d91f0d06e0e084d2204/books/projects/x86isa/machine/tlb.lisp"
+    },
+    "acl2-top-proof": {
+      "anchors": {
+        "(include-book \"utilities/top\"": [
+          {
+            "line": 41,
+            "text": "(include-book \"utilities/top\" :ttags :all)"
+          }
+        ],
+        "clc-stc-system-level-marking-view": [
+          {
+            "line": 142,
+            "text": "(local (include-book \"dissertation-examples/clc-stc-system-level-marking-view\" :ttags :all))))"
+          }
+        ]
+      },
+      "commit": "bc6f4f49e81a0711214a8d91f0d06e0e084d2204",
+      "git_blob": "22b63ba86906766f6f39619934758d6c0365d882",
+      "path": "books/projects/x86isa/proofs/top.lisp",
+      "repo": "acl2/acl2",
+      "sha256": "ac98ae3b0c193c51e36f932a632af7521a4eb8a9dc745c30ba7d2206fd7e7891",
+      "url": "https://raw.githubusercontent.com/acl2/acl2/bc6f4f49e81a0711214a8d91f0d06e0e084d2204/books/projects/x86isa/proofs/top.lisp"
+    },
+    "sail-license": {
+      "anchors": {
+        "BSD three-clause licence": [
+          {
+            "line": 3,
+            "text": "directory, which are subject to the terms of a BSD three-clause licence"
+          }
+        ],
+        "BSD two-clause licence": [
+          {
+            "line": 1,
+            "text": "All files and directories are subject to the BSD two-clause licence"
+          }
+        ]
+      },
+      "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+      "git_blob": "5300da8d013cd690e7498ef61bc2b3d713463e38",
+      "path": "LICENCE",
+      "repo": "rems-project/sail-x86-from-acl2",
+      "sha256": "0d3b38d888099279e9f15482122d37ca994ec368837ad276028bf8a122d09b38",
+      "url": "https://raw.githubusercontent.com/rems-project/sail-x86-from-acl2/0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf/LICENCE"
+    },
+    "sail-model-license": {
+      "anchors": {
+        "BSD three-clause licences": [
+          {
+            "line": 2,
+            "text": "terms of the following two BSD three-clause licences, where the latter is the"
+          }
+        ],
+        "original ACL2 x86 model": [
+          {
+            "line": 3,
+            "text": "licence of the original ACL2 x86 model from which this Sail model is derived."
+          }
+        ]
+      },
+      "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+      "git_blob": "53866717736de6fdbf80fac74f77486f27f1684a",
+      "path": "model/LICENSE",
+      "repo": "rems-project/sail-x86-from-acl2",
+      "sha256": "b683c3f63ee3cb0740a59bd111611f34eb32b8629f4cefbcdeafa31639c43d00",
+      "url": "https://raw.githubusercontent.com/rems-project/sail-x86-from-acl2/0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf/model/LICENSE"
+    },
+    "sail-paging": {
+      "anchors": {
+        "$include \"./paging_structures.sail\"": [
+          {
+            "line": 1,
+            "text": "$include \"./paging_structures.sail\""
+          }
+        ],
+        "function page_fault_exception": [
+          {
+            "line": 12,
+            "text": "function page_fault_exception (addr, err_no) = {"
+          }
+        ]
+      },
+      "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+      "git_blob": "877841d191997c35e2e65139db0d2aef8c942394",
+      "path": "model/paging.sail",
+      "repo": "rems-project/sail-x86-from-acl2",
+      "sha256": "3cd1af83bc3d141192b043e88e3f08b527b4942d0d70333dc60719a10cac3c20",
+      "url": "https://raw.githubusercontent.com/rems-project/sail-x86-from-acl2/0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf/model/paging.sail"
+    },
+    "sail-readme": {
+      "anchors": {
+        "This project translates the": [
+          {
+            "line": 7,
+            "text": "This project translates the [X86isa](https://www.cs.utexas.edu/~moore/acl2/v8-5/combined-manual/index.html?topic=ACL2____X86ISA) formal model of the x86 ISA, written in ACL2 by Shilpi Goel, Warren A. Hunt, Jr., and Matt Kaufmann, into [Sail](https://www.cl.cam.ac.uk/~pes20/sail/popl2019.html), a language designed for modelling ISA semantics."
+          }
+        ],
+        "handwritten functions": [
+          {
+            "line": 51,
+            "text": "* `handwritten_tokens.py` contains the names and types of the handwritten functions contained in `handwritten.sail`."
+          }
+        ],
+        "snapshot of the Sail model generated by the translator": [
+          {
+            "line": 15,
+            "text": "* `model/` contains a snapshot of the Sail model generated by the translator."
+          }
+        ]
+      },
+      "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+      "git_blob": "737830c30e401face5455b5a41e99c1c299e164c",
+      "path": "README.md",
+      "repo": "rems-project/sail-x86-from-acl2",
+      "sha256": "5e44846278a06d9ace245fbefd232ee6c1d499ababaabd5769eff9ae8b77d03d",
+      "url": "https://raw.githubusercontent.com/rems-project/sail-x86-from-acl2/0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf/README.md"
+    },
+    "sail-top": {
+      "anchors": {
+        "$include \"./arith_and_logic.sail\"": [
+          {
+            "line": 1,
+            "text": "$include \"./arith_and_logic.sail\""
+          }
+        ],
+        "$include \"./syscall.sail\"": [
+          {
+            "line": 14,
+            "text": "$include \"./syscall.sail\""
+          }
+        ]
+      },
+      "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+      "git_blob": "eaf48c0e375a2cf387402aec9442f45eca8c00a0",
+      "path": "model/top.sail",
+      "repo": "rems-project/sail-x86-from-acl2",
+      "sha256": "920e6a5ac62a52c91f1632319e1b2acf434ea42d666a9c4d4731396d6fdc1a91",
+      "url": "https://raw.githubusercontent.com/rems-project/sail-x86-from-acl2/0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf/model/top.sail"
+    },
+    "sail-validation": {
+      "anchors": {
+        "last tested with Sail git revision `4f8532ae`": [
+          {
+            "line": 22,
+            "text": "Install [Sail](https://github.com/rems-project/sail), if necessary, as described [here](https://github.com/rems-project/sail/blob/sail2/INSTALL.md).  These instructions were last tested with Sail git revision `4f8532ae`, built from source."
+          }
+        ],
+        "use the application-level view of the model;  we currently choose the latter": [
+          {
+            "line": 60,
+            "text": "8. Finally, we need to either initialise the address translation tables, or tell the simulator to use the application-level view of the model;  we currently choose the latter."
+          }
+        ]
+      },
+      "commit": "0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf",
+      "git_blob": "bc457999407986a63b87eff4d22297a5d6a82974",
+      "path": "translator/validation/Readme.md",
+      "repo": "rems-project/sail-x86-from-acl2",
+      "sha256": "7c0fe5153cbec6fa2e203e6da488911ebd5f78c282ab00f9ab8c76911ce3eb67",
+      "url": "https://raw.githubusercontent.com/rems-project/sail-x86-from-acl2/0c6c023dccc7c20d8d9dbfc481f01d9bb49d62bf/translator/validation/Readme.md"
+    }
+  }
+}

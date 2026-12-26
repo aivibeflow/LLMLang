@@ -1,0 +1,17 @@
+{
+  "study": "baml-client-parsing",
+  "criterion": "c2",
+  "experiment": "BAML-INHERITED-LIVE-01",
+  "baseline": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+  "question": "Do the generated BAML client and strict JSON parser accept and preserve the same staged edits when presented identical assistant output from live isolated Codex calls?",
+  "producer": "Fresh collaboration child for each initial reply, fork_turns=none, inherited model and reasoning, no override. Ask for final response text only and no tools. No external endpoint, exposed deployment digest, stochastic seed, token accounting or billing information. Timing if recorded is submit-to-observed-response wall time only.",
+  "fixture": "Three new numeric, binding and effect task variants of the existing infix/1 staged language. Fresh producer receives one exact prompt for bare JSON or one JSON Markdown fence. Same six initial response texts go to both parser paths. Preserve delivered assistant text without manually repairing formatting or altering source. The external Qwen local-weight protocol is a separate unavailable route.",
+  "attempts": "One initial attempt per task and output form. If either route fails the independent edit gate, both receive the same single follow-up to the original child: Recheck the two required stages and preserve the chosen binding, scope and effect order. Return the corrected object as bare JSON without Markdown or commentary. Record first-pass and cumulative dispositions separately. Never request private reasoning.",
+  "checks": [
+    "Freeze all prompts and exact task sources before sending any. Check disjoint task states versus the published staged fixture and test oracle/reference acceptance and wrong-binding/order controls before evaluating live replies.",
+    "For the same delivered replies compare both closed-schema projections and scope, binding, ordered effects and the changed selection slots on each stage. Count failures by originating stage and by client. Preserve whether BAML accepted presentation a strict client refused and check any normalization differences.",
+    "Record total calls and retries, delivered UTF-8 bytes, per-call observation time if available and cost per independently accepted edit for each factual resource. Never infer token, compute or billed cost from text sizes."
+  ],
+  "falsifiers": "One method sees different reply bytes, an unissued scope or extra graph mutation passes, a preserved-value wrong event order passes, or format handling is mistaken for verification admission.",
+  "limits": "Genuine hosted inherited assistant generation on synthetic held-out numeric and stage variants, but opaque model build and cost. Finite SPG and independent typed trace acceptance, not a production publication, participant evaluation or all-tool comparison."
+}

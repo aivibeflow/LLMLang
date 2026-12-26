@@ -1,0 +1,66 @@
+{
+  "per_engine_per_seed": {
+    "cvc5": {
+      "committed_current": 2,
+      "detached_refusals_or_misses": 4,
+      "parallel_matches": 2,
+      "solver_calls": 8,
+      "stale_refusals": 1,
+      "warm_revalidations": 3
+    },
+    "z3": {
+      "committed_current": 2,
+      "detached_refusals_or_misses": 4,
+      "parallel_matches": 2,
+      "solver_calls": 8,
+      "stale_refusals": 1,
+      "warm_revalidations": 3
+    }
+  },
+  "timing_ns": {
+    "cvc5": {
+      "current_isolated_ns": [
+        6019507,
+        14551458
+      ],
+      "parallel_total_ns": [
+        14191378,
+        8687128
+      ],
+      "race_total_ns": [
+        14582377,
+        13722517
+      ],
+      "serial_total_ns": [
+        24828242,
+        26165380
+      ],
+      "warm_total_ns": [
+        14861562,
+        17178913
+      ]
+    },
+    "z3": {
+      "current_isolated_ns": [
+        14280481,
+        14636634
+      ],
+      "parallel_total_ns": [
+        18075667,
+        31387829
+      ],
+      "race_total_ns": [
+        38260294,
+        28156497
+      ],
+      "serial_total_ns": [
+        53175266,
+        55348472
+      ],
+      "warm_total_ns": [
+        13618732,
+        14796028
+      ]
+    }
+  }
+}

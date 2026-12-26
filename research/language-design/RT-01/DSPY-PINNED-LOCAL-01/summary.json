@@ -1,0 +1,132 @@
+{
+  "development_scores": {
+    "alternative": {
+      "accepted": 0,
+      "sampled_tokens": 192
+    },
+    "original": {
+      "accepted": 0,
+      "sampled_tokens": 192
+    }
+  },
+  "local_costs": {
+    "37": {
+      "baseline": {
+        "calls": 12,
+        "child_cpu_ns": 35525368000,
+        "forward_calls": 1728,
+        "prompt_tokens": 972,
+        "sampled_positions": 768,
+        "wall_ns": 35744418586
+      },
+      "optimization": {
+        "calls": 6,
+        "child_cpu_ns": 17344709000,
+        "forward_calls": 796,
+        "prompt_tokens": 418,
+        "sampled_positions": 384,
+        "wall_ns": 17417941563
+      },
+      "selected": {
+        "calls": 12,
+        "child_cpu_ns": 35863766000,
+        "forward_calls": 1728,
+        "prompt_tokens": 972,
+        "sampled_positions": 768,
+        "wall_ns": 36163168195
+      },
+      "selected_including_optimization": {
+        "calls": 18,
+        "child_cpu_ns": 53208475000,
+        "forward_calls": 2524,
+        "prompt_tokens": 1390,
+        "sampled_positions": 1152,
+        "wall_ns": 53581109758
+      },
+      "separate_setup_wall_ns": [
+        1400884223,
+        1377581775
+      ]
+    },
+    "91": {
+      "baseline": {
+        "calls": 12,
+        "child_cpu_ns": 35311483000,
+        "forward_calls": 1728,
+        "prompt_tokens": 972,
+        "sampled_positions": 768,
+        "wall_ns": 35464611519
+      },
+      "optimization": {
+        "calls": 6,
+        "child_cpu_ns": 16416374000,
+        "forward_calls": 796,
+        "prompt_tokens": 418,
+        "sampled_positions": 384,
+        "wall_ns": 16473597179
+      },
+      "selected": {
+        "calls": 12,
+        "child_cpu_ns": 35571956000,
+        "forward_calls": 1728,
+        "prompt_tokens": 972,
+        "sampled_positions": 768,
+        "wall_ns": 35756112555
+      },
+      "selected_including_optimization": {
+        "calls": 18,
+        "child_cpu_ns": 51988330000,
+        "forward_calls": 2524,
+        "prompt_tokens": 1390,
+        "sampled_positions": 1152,
+        "wall_ns": 52229709734
+      },
+      "separate_setup_wall_ns": [
+        1471001739,
+        1574578493
+      ]
+    }
+  },
+  "paired_outcomes": {
+    "after_repair": {
+      "cases_per_arm": 6,
+      "counts": {
+        "baseline": 0,
+        "selected": 0
+      },
+      "empirical_paired_resamples": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "family_differences": {
+        "branch": 0.0,
+        "precedence": 0.0
+      },
+      "improvements": [],
+      "regressions": []
+    },
+    "first": {
+      "cases_per_arm": 6,
+      "counts": {
+        "baseline": 0,
+        "selected": 0
+      },
+      "empirical_paired_resamples": [
+        0.0,
+        0.0,
+        0.0,
+        0.0
+      ],
+      "family_differences": {
+        "branch": 0.0,
+        "precedence": 0.0
+      },
+      "improvements": [],
+      "regressions": []
+    }
+  },
+  "same_heldout_instruction": true,
+  "selected": "original"
+}

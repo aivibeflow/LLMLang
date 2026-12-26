@@ -1,0 +1,11 @@
+{
+  "reference": {
+    "canonicalBody": "{\n        if member == false {\n            if gross >= 1000 { return 100; }\n            return 0;\n        }\n        if gross >= 3000 { return 250; }\n        let offer = gross / 12;\n        if gross >= 1000 { if offer < 100 { return 100; } }\n        return offer;\n    }"
+  },
+  "nearest_half_up": {
+    "canonicalBody": "{\n        if member == false {\n            if gross >= 1000 { return 100; }\n            return 0;\n        }\n        if gross >= 3000 { return 250; }\n        let offer = (gross + 6) / 12;\n        if gross >= 1000 { if offer < 100 { return 100; } }\n        return offer;\n    }"
+  },
+  "early_cap": {
+    "canonicalBody": "{\n        if member == false {\n            if gross >= 1000 { return 100; }\n            return 0;\n        }\n        if gross >= 2999 { return 250; }\n        let offer = gross / 12;\n        if gross >= 1000 { if offer < 100 { return 100; } }\n        return offer;\n    }"
+  }
+}

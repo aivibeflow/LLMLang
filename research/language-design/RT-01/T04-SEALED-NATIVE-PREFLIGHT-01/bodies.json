@@ -1,0 +1,8 @@
+{
+  "legacy_helper": {"canonicalBody": "{ if gross >= @threshold@ { return @amount@; } return 0; }"},
+  "legacy_quote": {"canonicalBody": "{ let gross = unit * quantity; return gross - call(\"@helper@\", \"@contract@\", gross); }"},
+  "tagged_helper": {"canonicalBody": "{ @omission@if member == false { if gross >= @threshold@ { return @ordinary_code@; } return 0; } let offer = (gross + @rounding@) / @divisor@; if offer >= @cap@ { return @member_cap_code@; } if gross >= @threshold@ { if offer @comparison@ @amount@ { return offer * 4 + 2; } return @ordinary_code@; } if offer > 0 { return offer * 4 + 2; } return 0; }"},
+  "omission": {"canonicalBody": "if gross == @gross@ { if member == @member@ { return @code@; } } "},
+  "tagged_quote": {"canonicalBody": "{ let gross = unit * quantity; let offer = call(\"@helper@\", \"@contract@\", gross, member); let rebate = offer / 4; return (gross - rebate) * 4 + (offer - rebate * 4); }"},
+  "tagged_probe": {"canonicalBody": "{ return call(\"@helper@\", \"@contract@\", gross, member); }"}
+}

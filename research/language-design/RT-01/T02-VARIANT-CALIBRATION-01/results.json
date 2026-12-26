@@ -1,0 +1,438 @@
+{
+  "protocol_sha256": "63b4cc17b33faa2a9668d74bf3537796081eb526cb846621c11604b14c59a1d3",
+  "python": "3.12.14",
+  "rows": {
+    "inclusivity/neighbor_revision": {
+      "baseline": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1020
+      },
+      "candidate": {
+        "inclusive": false,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1020
+      },
+      "observations": {
+        "first_witness": [
+          51,
+          20,
+          1020,
+          920
+        ],
+        "inputs_per_arm": 40020,
+        "omission_mismatches": 11,
+        "ordered_witnesses_sha256": "c6e0f88d956e274b77a64acbeb706480dc975c76156562618161c6da687b6bda",
+        "reference_mismatches": 0
+      },
+      "subjects": {
+        "omission": {
+          "body_sha256": "97d75af521070e3c405371b19936d67982a7a719640b61c1944a247284a44b40",
+          "implementation": "9ee17f1e5f252c5e3fc1b3adc41460e79f733f9643dbd3943bdbea410b10d1d3"
+        },
+        "predecessor": {
+          "body_sha256": "97d75af521070e3c405371b19936d67982a7a719640b61c1944a247284a44b40",
+          "implementation": "9ee17f1e5f252c5e3fc1b3adc41460e79f733f9643dbd3943bdbea410b10d1d3"
+        },
+        "reference": {
+          "body_sha256": "d1c8249a597a7948edc42c077e1a6768cb2ab2848dab71c3d22e88d33eacdce6",
+          "implementation": "734057e1f4c22473f8bf70d6abea421f612d1408cb6b190ddb1751fcc967515f"
+        }
+      },
+      "verification_scope": "VERIFIED"
+    },
+    "inclusivity/new_rule": {
+      "baseline": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1000
+      },
+      "candidate": {
+        "inclusive": false,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1000
+      },
+      "observations": {
+        "first_witness": [
+          50,
+          20,
+          1000,
+          900
+        ],
+        "inputs_per_arm": 40020,
+        "omission_mismatches": 7,
+        "ordered_witnesses_sha256": "86b55d59baa084fef9ad10e8ffa514f1d0ee999cfeda58edacd0ace55ca2123d",
+        "reference_mismatches": 0
+      },
+      "subjects": {
+        "omission": {
+          "body_sha256": "e6920d9ec55ad3521c679d84007570a071998aa631fa61c76be02d80c8a7b261",
+          "implementation": "ce77ac25976b6c23c07db4d5058fad29ac45310c827cc1bdbd16162f3e0d3be9"
+        },
+        "predecessor": {
+          "body_sha256": "98d572a86cd636790b8cc1c5761aac1f081516d79ea8b1956f8b84a4b8a24479",
+          "implementation": "3e23e0c1837d2fd4f4563a15d96aeed8321d91f4ccba9ccd0e225cfc40ae5f2d"
+        },
+        "reference": {
+          "body_sha256": "392dc4627dde086a37429a90c445a2ca7ea84628ed1f953a6df60f05ae577c97",
+          "implementation": "151a834a7563487467a4b41acaff7fb37652b0c79b673cf4da5726c177228044"
+        }
+      },
+      "verification_scope": "VERIFIED"
+    },
+    "minimum_payable/neighbor_revision": {
+      "baseline": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1020
+      },
+      "candidate": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 961,
+        "reduction": 100,
+        "threshold": 1020
+      },
+      "observations": {
+        "first_witness": [
+          51,
+          20,
+          961,
+          920
+        ],
+        "inputs_per_arm": 40020,
+        "omission_mismatches": 153,
+        "ordered_witnesses_sha256": "d42f8eeea72ff618b8237220f97780a3ed104b0046e977bc4033d9b55680e4df",
+        "reference_mismatches": 0
+      },
+      "subjects": {
+        "omission": {
+          "body_sha256": "97d75af521070e3c405371b19936d67982a7a719640b61c1944a247284a44b40",
+          "implementation": "9ee17f1e5f252c5e3fc1b3adc41460e79f733f9643dbd3943bdbea410b10d1d3"
+        },
+        "predecessor": {
+          "body_sha256": "97d75af521070e3c405371b19936d67982a7a719640b61c1944a247284a44b40",
+          "implementation": "9ee17f1e5f252c5e3fc1b3adc41460e79f733f9643dbd3943bdbea410b10d1d3"
+        },
+        "reference": {
+          "body_sha256": "b80ae4746acda7a0d7460c57969f2ed683c4f897478c6f20d64fa914f381e75c",
+          "implementation": "b9541f1235b9b1f7f3f4fc999dcbd45b498df2d4055b276e24f7fd6df05a579e"
+        }
+      },
+      "verification_scope": "VERIFIED"
+    },
+    "minimum_payable/new_rule": {
+      "baseline": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1000
+      },
+      "candidate": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 961,
+        "reduction": 100,
+        "threshold": 1000
+      },
+      "observations": {
+        "first_witness": [
+          50,
+          20,
+          961,
+          900
+        ],
+        "inputs_per_arm": 40020,
+        "omission_mismatches": 223,
+        "ordered_witnesses_sha256": "275070df55462383b558bc0140d2981853c4bde6aad51786fee1a35d79a9d5ef",
+        "reference_mismatches": 0
+      },
+      "subjects": {
+        "omission": {
+          "body_sha256": "e6920d9ec55ad3521c679d84007570a071998aa631fa61c76be02d80c8a7b261",
+          "implementation": "ce77ac25976b6c23c07db4d5058fad29ac45310c827cc1bdbd16162f3e0d3be9"
+        },
+        "predecessor": {
+          "body_sha256": "98d572a86cd636790b8cc1c5761aac1f081516d79ea8b1956f8b84a4b8a24479",
+          "implementation": "3e23e0c1837d2fd4f4563a15d96aeed8321d91f4ccba9ccd0e225cfc40ae5f2d"
+        },
+        "reference": {
+          "body_sha256": "16041ba44e426340e161dd0d5fbaae8d51f062c255af11220d298bde6d22b592",
+          "implementation": "c7c6a77cc2f2c649cb8bfc8f4c8abf188363d559ece5a7efa90b3e5a41698dc9"
+        }
+      },
+      "verification_scope": "VERIFIED"
+    },
+    "quantity_exception/neighbor_revision": {
+      "baseline": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1020
+      },
+      "candidate": {
+        "inclusive": true,
+        "max_discount_quantity": 12,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1020
+      },
+      "observations": {
+        "first_witness": [
+          51,
+          20,
+          1020,
+          920
+        ],
+        "inputs_per_arm": 40020,
+        "omission_mismatches": 15502,
+        "ordered_witnesses_sha256": "66adf3ac1f1121448201405dc3fb6a52c63cde6c3fe9e64b2bcb6e39df96c1de",
+        "reference_mismatches": 0
+      },
+      "subjects": {
+        "omission": {
+          "body_sha256": "97d75af521070e3c405371b19936d67982a7a719640b61c1944a247284a44b40",
+          "implementation": "9ee17f1e5f252c5e3fc1b3adc41460e79f733f9643dbd3943bdbea410b10d1d3"
+        },
+        "predecessor": {
+          "body_sha256": "97d75af521070e3c405371b19936d67982a7a719640b61c1944a247284a44b40",
+          "implementation": "9ee17f1e5f252c5e3fc1b3adc41460e79f733f9643dbd3943bdbea410b10d1d3"
+        },
+        "reference": {
+          "body_sha256": "522a37e9c3a3f7cfaed6487ef39b11fff4779afd58f4fb3accfe75716b9e3405",
+          "implementation": "95455f92de12ec3a4cdb896aa7bce717835239c33f14ff05e64da8011d715926"
+        }
+      },
+      "verification_scope": "VERIFIED"
+    },
+    "quantity_exception/new_rule": {
+      "baseline": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1000
+      },
+      "candidate": {
+        "inclusive": true,
+        "max_discount_quantity": 12,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1000
+      },
+      "observations": {
+        "first_witness": [
+          50,
+          20,
+          1000,
+          900
+        ],
+        "inputs_per_arm": 40020,
+        "omission_mismatches": 15511,
+        "ordered_witnesses_sha256": "ee80cc5598e2c75fb26141dd3cd206f308b2799409902784e488acfb04a2ad2d",
+        "reference_mismatches": 0
+      },
+      "subjects": {
+        "omission": {
+          "body_sha256": "e6920d9ec55ad3521c679d84007570a071998aa631fa61c76be02d80c8a7b261",
+          "implementation": "ce77ac25976b6c23c07db4d5058fad29ac45310c827cc1bdbd16162f3e0d3be9"
+        },
+        "predecessor": {
+          "body_sha256": "98d572a86cd636790b8cc1c5761aac1f081516d79ea8b1956f8b84a4b8a24479",
+          "implementation": "3e23e0c1837d2fd4f4563a15d96aeed8321d91f4ccba9ccd0e225cfc40ae5f2d"
+        },
+        "reference": {
+          "body_sha256": "2167abf0e12bb694113821f2be8ad0b820f5004890b5bca1b0b268d0dc7d4cb5",
+          "implementation": "b0683d22ae796c99aebdde8769d715167bb1bff1bd88c64a6648e4154826bd19"
+        }
+      },
+      "verification_scope": "VERIFIED"
+    },
+    "reduction_amount/neighbor_revision": {
+      "baseline": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1020
+      },
+      "candidate": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 137,
+        "threshold": 1020
+      },
+      "observations": {
+        "first_witness": [
+          51,
+          20,
+          883,
+          920
+        ],
+        "inputs_per_arm": 40020,
+        "omission_mismatches": 36347,
+        "ordered_witnesses_sha256": "9ea542ab2839dcd65e27cc9e11932a302f917725625008b70bb051cea9764649",
+        "reference_mismatches": 0
+      },
+      "subjects": {
+        "omission": {
+          "body_sha256": "97d75af521070e3c405371b19936d67982a7a719640b61c1944a247284a44b40",
+          "implementation": "9ee17f1e5f252c5e3fc1b3adc41460e79f733f9643dbd3943bdbea410b10d1d3"
+        },
+        "predecessor": {
+          "body_sha256": "97d75af521070e3c405371b19936d67982a7a719640b61c1944a247284a44b40",
+          "implementation": "9ee17f1e5f252c5e3fc1b3adc41460e79f733f9643dbd3943bdbea410b10d1d3"
+        },
+        "reference": {
+          "body_sha256": "7bf14688d44045d7bd6056664c15e1c7593287d5f35fcba8d542483e335c6575",
+          "implementation": "52507ff66fea7e873b14b2b746c098cd0b10188e587bf081566bc6296119f831"
+        }
+      },
+      "verification_scope": "VERIFIED"
+    },
+    "reduction_amount/new_rule": {
+      "baseline": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1000
+      },
+      "candidate": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 137,
+        "threshold": 1000
+      },
+      "observations": {
+        "first_witness": [
+          50,
+          20,
+          863,
+          900
+        ],
+        "inputs_per_arm": 40020,
+        "omission_mismatches": 36417,
+        "ordered_witnesses_sha256": "16e79f83bf6654f65c4b2372f23d0e8a05ef33ec7e0701ff977a473656b5224a",
+        "reference_mismatches": 0
+      },
+      "subjects": {
+        "omission": {
+          "body_sha256": "e6920d9ec55ad3521c679d84007570a071998aa631fa61c76be02d80c8a7b261",
+          "implementation": "ce77ac25976b6c23c07db4d5058fad29ac45310c827cc1bdbd16162f3e0d3be9"
+        },
+        "predecessor": {
+          "body_sha256": "98d572a86cd636790b8cc1c5761aac1f081516d79ea8b1956f8b84a4b8a24479",
+          "implementation": "3e23e0c1837d2fd4f4563a15d96aeed8321d91f4ccba9ccd0e225cfc40ae5f2d"
+        },
+        "reference": {
+          "body_sha256": "4bc84e19c5da0d4cc9666905f696e93aa39c14fc47de2b9a2a48d220b4310a8f",
+          "implementation": "8458a336f70431b902c853632e684617a33b2b03015acbee09d7552027bc2feb"
+        }
+      },
+      "verification_scope": "VERIFIED"
+    },
+    "threshold/neighbor_revision": {
+      "baseline": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1020
+      },
+      "candidate": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1047
+      },
+      "observations": {
+        "first_witness": [
+          51,
+          20,
+          1020,
+          920
+        ],
+        "inputs_per_arm": 40020,
+        "omission_mismatches": 103,
+        "ordered_witnesses_sha256": "ee47cd6a4a2a53e6c1ac0ac4c772abaf364b0d72df50e7f6adaa5a7c181d8b74",
+        "reference_mismatches": 0
+      },
+      "subjects": {
+        "omission": {
+          "body_sha256": "97d75af521070e3c405371b19936d67982a7a719640b61c1944a247284a44b40",
+          "implementation": "9ee17f1e5f252c5e3fc1b3adc41460e79f733f9643dbd3943bdbea410b10d1d3"
+        },
+        "predecessor": {
+          "body_sha256": "97d75af521070e3c405371b19936d67982a7a719640b61c1944a247284a44b40",
+          "implementation": "9ee17f1e5f252c5e3fc1b3adc41460e79f733f9643dbd3943bdbea410b10d1d3"
+        },
+        "reference": {
+          "body_sha256": "af1abac566319b17d2824c67ea36b4f5f258d89df26f599bf91e88a4277ef71f",
+          "implementation": "1041ea345901ac64d360be5daa69d5eebc066c51bde4fecacadbe12e0caada9c"
+        }
+      },
+      "verification_scope": "VERIFIED"
+    },
+    "threshold/new_rule": {
+      "baseline": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1000
+      },
+      "candidate": {
+        "inclusive": true,
+        "max_discount_quantity": 20,
+        "minimum": 0,
+        "reduction": 100,
+        "threshold": 1027
+      },
+      "observations": {
+        "first_witness": [
+          50,
+          20,
+          1000,
+          900
+        ],
+        "inputs_per_arm": 40020,
+        "omission_mismatches": 103,
+        "ordered_witnesses_sha256": "fc89af98c08cddde44e674cb21322899e7ddb05f1d614645052bcefb5b743d08",
+        "reference_mismatches": 0
+      },
+      "subjects": {
+        "omission": {
+          "body_sha256": "e6920d9ec55ad3521c679d84007570a071998aa631fa61c76be02d80c8a7b261",
+          "implementation": "ce77ac25976b6c23c07db4d5058fad29ac45310c827cc1bdbd16162f3e0d3be9"
+        },
+        "predecessor": {
+          "body_sha256": "98d572a86cd636790b8cc1c5761aac1f081516d79ea8b1956f8b84a4b8a24479",
+          "implementation": "3e23e0c1837d2fd4f4563a15d96aeed8321d91f4ccba9ccd0e225cfc40ae5f2d"
+        },
+        "reference": {
+          "body_sha256": "e09a1c08e035b3abd29e40dbff7ce6ea6f2e5364019caafd6739d7c7e717f809",
+          "implementation": "c838405e1d5354e3b84b78e39f384583a4ec00ee039d07285ef5203b07218208"
+        }
+      },
+      "verification_scope": "VERIFIED"
+    }
+  },
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

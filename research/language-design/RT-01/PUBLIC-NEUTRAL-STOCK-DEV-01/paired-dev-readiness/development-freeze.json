@@ -1,0 +1,74 @@
+{
+  "context_positions": 6144,
+  "corrected_native_result": "0fd80c035887b43f5d559bb09280a6748820b972",
+  "hard_stop": "At least one actual accepted two-unit change per development release after both paired arms complete and independent receipts frozen. No reruns/replacement/tuning. This freeze never enables holdout inference.",
+  "heldout_operations": 0,
+  "heldout_readiness": {
+    "exact_independent_attestation_found": false,
+    "generation_authorized": false,
+    "metadata_only": true,
+    "metadata_search": "#1098 changed-file index covering original neutral-route and both stock-dev result directories; available local research filenames/custody inventory. No holdout inputs opened.",
+    "nomination": "separate, prospectively declared public holdout, not the prior stopped case; excluded from the staged source/projections",
+    "ordinary_qualified": false,
+    "preexisting_evidence_scope": "structure-only grammar masks without model forwards; does not replace ordinary control qualification before any heldout rollout",
+    "requirement": "Original protocol requires independent held-out readiness frozen before real model replies compared; grammar-only evidence or source exclusion is insufficient.",
+    "values_read": false
+  },
+  "launch_authorized": false,
+  "launch_scope": "blocked readiness preflight; never launch from these materials. Separate independently reviewed prospective clearance must preserve the original exact held-out readiness requirement.",
+  "maximum_replies_per_arm": 2,
+  "model_forward_calls": 0,
+  "model_loaded": false,
+  "operational_watchdog_per_split_seconds": 1200,
+  "ordinary_server_sha256": "54c44787f1867483036717251693a39d325849f6870aa89d5b8fac0329865d3a",
+  "original_protocol": "158babab9b27c7ea7e8c5805ef7f7320119bfb4e",
+  "pinned_ordinary_source": "848245533bd2979ae7fc65f5af3157510a13f7b8",
+  "prompt_contexts": [
+    [
+      "focused",
+      "expanded"
+    ],
+    [
+      "expanded",
+      "focused"
+    ]
+  ],
+  "public_model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "raw_receipts": "Append/fsync generation immediately afterwards and ordinary candidate/action/judge receipt afterwards; orphan generation or timeout remains incomplete, not dropped, zero, or scored.",
+  "release_order": [
+    "balance-release-success-marker",
+    "balance-release-refusal-marker"
+  ],
+  "report_inputs_sha256": {
+    "DEV-PROMPT-DIFF.md": "890131768b0ec3c93daddea1a3f12f57dc6498388e2be67245ea431231b25269",
+    "audit_live_dev.py": "d12c3ab1950e27df85f07764da04af4c5bc60d03d5c59004ff26354928331556",
+    "audit_live_original_dormant.py": "1e5d39b25300095b4cc66a3a0d0dd0e975bc29204ab23c4a94ea45577e1dacee",
+    "compare_readbacks.py": "e79b73e42d34fbfe368803479844abe928bf5a09d88f1f5fff59e877abdeb5a8",
+    "live_amended.py": "7a1928e93bfa85a4200f009234d73cada026e20559f10f9a68859be4568e34b2",
+    "live_frozen.py": "f3740888dd97f20efe48742e89203021db0ce6d63cd134e1cbf6d20fdab976f1",
+    "prepare_readiness.py": "1704172c4ad98757f5c7061c3cec3743bd05ded2a6ca7d3f4a2525b456f7f6e3",
+    "prompt-comparison.json": "be5b34b594a842d446650c543f3d89a3dbfa8c1e87a7d0e3b2f6003003646e7c",
+    "readback-amended.json": "a87acb62d24274cf69f03cedb0aedb1626924d6f00a3bb9baa42e73821a219ae",
+    "readback-original.json": "92f67822ab76de97ab694e58c011a32313a4284921b74f153cebe7d08a34267b",
+    "run_dev_only.py": "0e712b7b2b3d03a4baf520acefc9b605c0a34af507f0097001215ccc641b635e"
+  },
+  "retry_instruction_sha256": "42cb0e72ebe29cfdfc62099a29509e4bccaaefdd8dfdf5f39974c0e5873112b5",
+  "runtime_stage_file_sha256": {
+    "audit_gate.py": "917ae3377a64fca041de814efd0776e6d99eed9f47f493e8ebf733eea2ff8308",
+    "audit_live.py": "d12c3ab1950e27df85f07764da04af4c5bc60d03d5c59004ff26354928331556",
+    "baseline-cases.json": "19c9f096f420dae001c1461af9fea36a5fc39c6a570c62dee26467ef1d1a218a",
+    "gate.py": "7aaf2577758fa4147279b204f175b626d84df5c030dba1c95cbc3986dda19f23",
+    "grammar-controls.json": "8382cefe77bdcef953e818a1c38283e6d38ad5b1e5ea93ed94369e5a3102bb38",
+    "grammar_native.py": "8658c576a8315b160b81ad8969d0486def9bb67819f76caccc624d09b65787d2",
+    "live.py": "7a1928e93bfa85a4200f009234d73cada026e20559f10f9a68859be4568e34b2",
+    "model-lock.json": "0784c5680f9b3fdd9a171b2f3e51e9a8825a1cb066510757e56ad2d99489968a",
+    "native_judge.py": "a21d5a5c150bcff7e7b04d2890806b7baaeb0c68f94c999cdffd6ae1f794bbc1",
+    "pins.json": "a58141bfceec4bf550726531d9330be74b643f5d93cb97115f23be4758d356bc",
+    "projects.json": "f3dfe7eafde9f40e69771dac3ebf08828ece344174024c2cb304b8e56ee44222",
+    "record.gbnf": "f85d5a7d8e4ef4373bf24413cfcc25cfb8480a0bb46b99e173c981869edc28ce"
+  },
+  "sampled_position_cap_per_reply_including_stop": 384,
+  "sampler_sha256": "138047e76ed7d6f0777146edb7ba73dd4d9b88af3bdc2024a44a016d724cd8ef",
+  "stage_boundary": "Neutral structural grammar -> restricted ordinary edit adapter -> independent Toolchain process/native verification and exact scope oracle. Known answer is used only for tokenizer round-trip/grammar/cap assertion; it is never put in the prompt or logits.",
+  "study": "paired development-only readiness amendment; no model run"
+}

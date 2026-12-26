@@ -1,0 +1,11 @@
+{
+  "reference": {
+    "canonicalBody": "{ record::pob005::Rotated { key: c, left: record::pob005::Demoted { key: b, left: record::pob005::Leaf { key: a, present: 1i64 } }, from_left: a, from_root: b, from_right: c } }"
+  },
+  "drop_left": {
+    "canonicalBody": "{ record::pob005::Rotated { key: c, left: record::pob005::Demoted { key: b, left: record::pob005::Leaf { key: a, present: 0i64 } }, from_left: a, from_root: b, from_right: c } }"
+  },
+  "wrong_root": {
+    "canonicalBody": "{ record::pob005::Rotated { key: b, left: record::pob005::Demoted { key: b, left: record::pob005::Leaf { key: a, present: 1i64 } }, from_left: a, from_root: b, from_right: c } }"
+  }
+}

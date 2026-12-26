@@ -1,0 +1,4686 @@
+{
+  "cases": {
+    "node_only": [
+      {
+        "input": [
+          0,
+          0,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 640,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          0,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 21760,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          0,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 697600,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 640,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          1,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 21840,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          1,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 699648,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          2,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 640,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          2,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 21920,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          2,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 701696,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          0,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 725,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          0,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 23813,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          0,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 763221,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 725,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 23893,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 765269,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          2,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 725,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          2,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 23973,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          2,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 767317,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          0,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 810,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          0,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 25866,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          0,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 828842,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          1,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 810,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          1,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 25946,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          1,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 830890,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          2,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 810,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          2,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 26026,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          2,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 18
+          }
+        ],
+        "packed": 832938,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 65
+          }
+        ]
+      }
+    ],
+    "preserving": [
+      {
+        "input": [
+          0,
+          0,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 21120,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          0,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 696960,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          0,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 22323840,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 21120,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          1,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 699089,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          1,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 22389376,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          2,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 21120,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          2,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 701218,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          2,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 22454912,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          0,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 23253,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          0,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 762500,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          0,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 24423125,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 23253,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 764629,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 24488661,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          2,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 23253,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          2,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 766758,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          2,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 24554197,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          0,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 25386,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          0,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 828040,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          0,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 26522410,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          1,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 25386,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          1,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 830169,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          1,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 26587946,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          2,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 25386,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          2,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 832298,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          2,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 9
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 14
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 18
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 19
+          }
+        ],
+        "packed": 26653482,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 23
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 43
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 57
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 65
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 75
+          }
+        ]
+      }
+    ],
+    "value_key": [
+      {
+        "input": [
+          0,
+          0,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 640,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          0,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 21760,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          0,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 697600,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 63
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          1,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 640,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          1,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 24
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 699089,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 90
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          1,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 699648,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 63
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          2,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 640,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          2,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 24
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 701218,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 90
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          0,
+          2,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 701696,
+        "x86_calls": [
+          {
+            "arg": 0,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 63
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          0,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 725,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          0,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 24
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 762500,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 90
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          0,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 763221,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 63
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 725,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 23893,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          1,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 765269,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 63
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          2,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 725,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          2,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 24
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 766758,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 90
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          1,
+          2,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 767317,
+        "x86_calls": [
+          {
+            "arg": 1,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 63
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          0,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 810,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          0,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 24
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 828040,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 90
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          0,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 828842,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 63
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          1,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 810,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          1,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 24
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 830169,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 90
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          1,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 830890,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 1,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 63
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          2,
+          0
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 810,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          2,
+          1
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 26026,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      },
+      {
+        "input": [
+          2,
+          2,
+          2
+        ],
+        "llvm_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 2
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 3
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 10
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 15
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 29
+          }
+        ],
+        "packed": 832938,
+        "x86_calls": [
+          {
+            "arg": 2,
+            "operation": "reset",
+            "site": 17
+          },
+          {
+            "arg": 0,
+            "operation": "read",
+            "site": 25
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 48
+          },
+          {
+            "arg": 2,
+            "operation": "write",
+            "site": 63
+          },
+          {
+            "arg": 0,
+            "operation": "finish",
+            "site": 100
+          }
+        ]
+      }
+    ]
+  },
+  "generated_rust": {
+    "bytes": 30418,
+    "sha256": "c59451439a7b62bd93d7308fd55b48ad23f9ac97ef3d88a509668965cb5d15e4"
+  },
+  "graph": {
+    "node_only": {
+      "binding": {
+        "arch": "",
+        "implHash": "60457e4226bdb4b8a6b473805fcc2c96da6afa0bab6763e0a3f9c2161dfb97aa",
+        "interfaceHash": "16421c146fbfac1544973de854a274c60215d2c565c51d79caea1858dac2eb7c",
+        "os": "",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "c_export": {
+        "declaration": {
+          "abi": "linux-x86_64-sysv",
+          "symbol": "llmlang_c_node_only"
+        },
+        "interfaceHash": "16421c146fbfac1544973de854a274c60215d2c565c51d79caea1858dac2eb7c",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "callees": [
+        "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+        "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+        "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+        "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9"
+      ],
+      "canonicalBody": "{\n    let _ = cell_occurrences::reset_cell(before);\n    let first = cell_occurrences::read_cell(0i32);\n    if mode == 1i32 || mode == 2i32 {\n        let _ = cell_occurrences::write_cell(after);\n    }\n    if mode == 2i32 {\n        let _ = cell_occurrences::write_cell(before);\n    }\n    let second = first;\n    let frame = cell_occurrences::finish(0i32);\n    frame * 16i32 + first * 4i32 + second\n}",
+      "read_occurrence_offsets": [
+        68
+      ]
+    },
+    "preserving": {
+      "binding": {
+        "arch": "",
+        "implHash": "08fc197d044e0891c23f388f92ca4a821fcfcfc006868497e8a0e0933464e0bf",
+        "interfaceHash": "e61c1dec4b6fb7f7100873930a4d37f7c39fa5e6b921f9e7dd56572763c49feb",
+        "os": "",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "c_export": {
+        "declaration": {
+          "abi": "linux-x86_64-sysv",
+          "symbol": "llmlang_c_preserving"
+        },
+        "interfaceHash": "e61c1dec4b6fb7f7100873930a4d37f7c39fa5e6b921f9e7dd56572763c49feb",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "callees": [
+        "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+        "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+        "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+        "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9"
+      ],
+      "canonicalBody": "{\n    let _ = cell_occurrences::reset_cell(before);\n    let first = cell_occurrences::read_cell(0i32);\n    if mode == 1i32 || mode == 2i32 {\n        let _ = cell_occurrences::write_cell(after);\n    }\n    if mode == 2i32 {\n        let _ = cell_occurrences::write_cell(before);\n    }\n    let second = cell_occurrences::read_cell(0i32);\n    let frame = cell_occurrences::finish(0i32);\n    frame * 16i32 + first * 4i32 + second\n}",
+      "read_occurrence_offsets": [
+        68,
+        299
+      ]
+    },
+    "value_key": {
+      "binding": {
+        "arch": "",
+        "implHash": "730fde842f0b472ab499a70db4144cb3e03ea6bface855d1717c7f4620ff0fd0",
+        "interfaceHash": "9a842af3928597e389adef78c9f2b71d3c6ec2ab00ade885dcb9204a4743fbc4",
+        "os": "",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "c_export": {
+        "declaration": {
+          "abi": "linux-x86_64-sysv",
+          "symbol": "llmlang_c_value_key"
+        },
+        "interfaceHash": "9a842af3928597e389adef78c9f2b71d3c6ec2ab00ade885dcb9204a4743fbc4",
+        "versionHash": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+      },
+      "callees": [
+        "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+        "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+        "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+        "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9"
+      ],
+      "canonicalBody": "{\n    let _ = cell_occurrences::reset_cell(before);\n    let first = cell_occurrences::read_cell(0i32);\n    if mode == 1i32 || mode == 2i32 {\n        let _ = cell_occurrences::write_cell(after);\n    }\n    if mode == 2i32 {\n        let _ = cell_occurrences::write_cell(before);\n    }\n    let second = if mode == 1i32 && before != after { cell_occurrences::read_cell(0i32) } else { first };\n    let frame = cell_occurrences::finish(0i32);\n    frame * 16i32 + first * 4i32 + second\n}",
+      "read_occurrence_offsets": [
+        68,
+        336
+      ]
+    }
+  },
+  "linked_cases_per_export": 27,
+  "outcomes": {
+    "node_only": {
+      "ordered_observation_mismatches": 27,
+      "scalar_mismatches": 6
+    },
+    "preserving": {
+      "ordered_observation_mismatches": 0,
+      "scalar_mismatches": 0
+    },
+    "value_key": {
+      "ordered_observation_mismatches": 21,
+      "scalar_mismatches": 0
+    }
+  },
+  "providers": {
+    "finish": "a9a172b98aa83cb3deb2eccd002406ef3859a235efc28c04398ab78fa517e715",
+    "read_cell": "7580b8909a70596ca8b545506bdbf5762f83cf8700166f1e2eefd937d073d5c9",
+    "reset_cell": "2cb88b9dd4f8e5c778fff8f4614a6ee0ad16f687697347eef58e7c1c0b389cdf",
+    "write_cell": "ded7b5de45d8272b5ff61d0f0ad105ba5fff2a72f23df6905b01a8d45ff5bfa9"
+  },
+  "source_export_addresses": {
+    "node_only": 25440,
+    "preserving": 25616,
+    "value_key": 25792
+  },
+  "tool_pins": {
+    "objdump": {
+      "bytes": 396336,
+      "sha256": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f"
+    },
+    "readelf": {
+      "bytes": 777864,
+      "sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+    },
+    "rustc": {
+      "bytes": 643384,
+      "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed"
+    },
+    "rustc_version": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7\n",
+    "server": {
+      "bytes": 212418440,
+      "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+    }
+  }
+}

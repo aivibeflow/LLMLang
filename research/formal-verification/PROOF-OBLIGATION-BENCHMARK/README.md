@@ -2,6 +2,64 @@
 
 **Status:** proposed, non-normative experimental corpus; not independently adjudicated. Tracks [LL-029 / #393](https://github.com/aivibeflow/LLMLang/issues/393) and [RT-33 / #390](https://github.com/aivibeflow/LLMLang/issues/390). Design: [taxonomy and evaluation plan](../RT-33/PROOF-OBLIGATION-BENCHMARK.md).
 
+The [ordinary Toolchain routing replay](TOOLCHAIN-ROUTING.md) matches two exact case routes and tests native source-confirmed witnesses and unsupported admission.
+
+The [frozen case and route index](CASE-ROUTE-INDEX.md) independently audits 13 of the 40 case families. The [POB-039 replay](POB-039-FINITE-JOINT-DISTRIBUTION.md) separates pointwise decisions, joint law and marginal counts.
+
+The [POB-025 index replay](POB025-GUARDED-INDEX.md) checks admitted slice accesses and exact verifier refusals. The [POB-026 arithmetic replay](POB026-CONDITIONAL-ARITHMETIC.md) separates range from exact value. The [POB-028 frame replay](POB-028-MANAGED-FRAME/README.md) checks neighboring state and role separation in the managed region. The [POB-033 journal replay](POB033-JOURNAL-RECOVERY.md) checks persisted state after process exit and recovery.
+
+The [POB-036 strict F64 replay](POB-036-STRICT-F64.md) compares identity, two bitcasts and arithmetic on seven special values.
+
+The [POB-037 commit marker](POB-037-COMMIT-MARKER.md) compares committed and prepared observations across exact SQLite restart cuts.
+The [POB-038 inert-generation replay](POB-038-INERT-GENERATION.md) compares full and weakened contracts against all 36 pairs of numeric descriptor states.
+[POB-040 logical work replay](POB-040-LOGICAL-WORK.md) separates work from outer item count using native observer traces and a checked scalar refusal.
+The [40-case route census](CURRENT-ROUTE-CENSUS.md) distinguishes 25 ordinary anchors including the separately checked POB-040 supplement from 15 gaps.
+[40-case obligation-level audit](C3-OBLIGATION-AUDIT.md) distinguishes 34 exact and 14 conditional bounded obligations from eight strict projections at the audit checkpoint.
+The [residual review](C3-RESIDUAL-REVIEW.md) checks each of the eight strict projections against later exact inputs and leaves three open. The [POB-006 symbolic cleanup replay](POB006-SYMBOLIC-CLEANUP.md) qualifies the one-resource ordinary profile and leaves the original general symbolic order obligation open. The [typed copy address replay](POB025-COPY-ADDRESS.md) exercises separate address and value checks while direct slice obligations remain unsupported. The [emitted MIR replay](POB006-EMITTED-MIR.md) independently reconstructs the exact native cleanup observations from generated control flow while preserving the missing formal O1 role.
+[POB-001 bounded sum replay](POB-001-BOUNDED-SUM.md) records scalar proof and refusal across the 40-list cohort and separates native typed behavior from unsupported typed proof.
+[POB-002 first-match replay](POB-002-FIRST-MATCH.md) checks the ordinary typed first-match route and distinguishes an explicit modeled failure from the unsupported last-match route.
+[POB-003 bounded sort replay](POB-003-BOUNDED-SORT.md) checks ascending ordering and multiplicity separately across the finite roster and retains the unsupported typed proof outcome.
+[POB-004 reversal frame replay](POB-004-REVERSAL-FRAME.md) admits the bounded scalar and fixed-state frame and rejects an isolated outside write while preserving native slice observations.
+[POB-005 tree rotation replay](POB-005-TREE-ROTATION.md) checks all ten finite typed tree constructions, rejects both structural faults and retains the symbolic proof boundary.
+[POB-006 ordered process replay](POB006-ORDERED-PROCESS.md) exercises required process-case admission on real descriptor closure at both boundaries and preserves the symbolic primitive assumption.
+[POB-020 sequentially consistent counter replay](POB-020-SC-COUNTER.md) checks both atomic increment placements under their assumptions and matches the split-update counterexample against the independent schedule oracle.
+[POB-011 inert public output replay](POB-011-PUBLIC-OUTPUT.md) checks equal public results and distinct fidelity and precondition refusals.
+[POB-022 abstract trace replay](POB-022-ABSTRACT-TRACE.md) distinguishes public value from encoded abstract step count across two exact calls.
+[POB-023 linked countdown replay](POB-023-LINKED-COUNTDOWN.md) checks all complete six-step traces through ordinary pinned calls and preserves the unsupported original while monitor.
+[POB-025 direct-source model](POB025-DIRECT-SOURCE-MODEL.md) checks the guarded direct template and a repeated-byte counterexample with separate modeled O1 and O2.
+[POB-025 typed index witnesses](POB-025-TYPED-INDEX-WITNESSES.md) checks the exact shifted selected address and returned byte, including equal bytes at different safe positions.
+[POB-027 conditional reassociation replay](POB-027-CONDITIONAL-REASSOCIATION.md) checks grouping and exact result independently and confirms distinct effects of widening body and public domains.
+The [POB-029 owned budget replay](POB-029-OWNED-BUDGET.md) checks scalar budget and cleanup obligations alongside real bounded descriptor closure.
+[POB-031 periodic progress replay](POB-031-PERIODIC-PROGRESS.md) checks local scheduler transitions and independent bounded completion on all admitted recurring periods.
+[POB-032 publication visibility replay](POB-032-PUBLICATION-VISIBILITY.md) checks twelve exact finite rows and records actual initialized publication and earlier-flag controls on the hosted route.
+[POB-033 ordinary journal replay](POB-033-ORDINARY-JOURNAL.md) checks prior capture and rollback obligations and joins 30 archived persistent histories.
+[POB-034 public tag replay](POB-034-PUBLIC-TAG.md) compares exact finite allow and refusal policy outcomes on inert public labels.
+[POB-035 overlapping queue replay](POB-035-OVERLAPPING-QUEUE.md) tests FIFO behavior and admissibility of a proposed order separately in the ordinary scalar proof route.
+[POB-039 ordinary joint gate replay](POB-039-ORDINARY-JOINT-GATE.md) checks joint histogram and finite product comparison in actual ordinary source over all 256 rosters.
+[POB-040 exact source scanner replay](POB-040-SOURCE-SCANNER.md) binds count and budget proofs to the same executable finite scanner and retains the original unsupported while boundary.
+
+The [POB-030 quorum replay](POB030-QUORUM-AGREEMENT.md) compares exact majority and agreement scope across all 64 three-voter mask pairs.
+
+The [POB-010 arithmetic route](POB010-ARITHMETIC-ROUTING.md) checks the complete bounded reassociation inputs and source-confirmed subtraction refusal.
+
+The [POB-009 bounded progress replay](POB009-BOUNDED-PROGRESS.md) checks both deadline completion and its service event.
+
+The [POB-008 sequential FIFO route](POB008-SEQUENTIAL-FIFO.md) exercises all original queue histories. The [POB-023 countdown trace](POB-023-BOUNDED-COUNTDOWN-TRACE.md) distinguishes verified local step behavior, bounded stutter and unsupported linked proof.
+
+The [POB-012 four-bit route](POB012-FOUR-BIT-ROUTING.md) checks the complete finite signed domain and real wrapped-overflow refusal.
+
+The [POB-014 option route](POB014-OPTION-ROUTING.md) compares ordinary typed presence and a scalar verified tag, including the present-zero mutation.
+
+The [POB-015 rational route](POB015-DEFINED-DIVISION.md) checks the defined division representation, and the [POB-018 rounding route](POB018-NEAREST-EVEN.md) checks nearest-even on its exact half-grid.
+
+The [POB-016 call precondition route](POB016-CALL-PRECONDITION.md) separates legal source calls from equal scalar outcomes after an illegal negative argument.
+
+The [POB-017 durable retry replay](POB017-DURABLE-RETRY.md) separates repeat responses from the effect on persisted credit.
+
+The [POB-019 exact mass route](POB019-EXACT-MASS.md) checks four actual caller occurrences and an explicit uniform measure.
+
+The [POB-021 wire default replay](POB021-WIRE-DEFAULT.md) follows real immutable reader revisions. The [POB-006 ownership replay](POB006-NATIVE-OWNERSHIP-CLEANUP.md) observes owner release before and after the checked scope. The [POB-007 transfer composition replay](POB-007-TRANSFER-COMPOSITION.md) compares exact rollback and frame checks across three proof routes.
+
 ## Reproduce
 
 From the repository root, Python 3.11+ (standard library only):

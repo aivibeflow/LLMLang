@@ -1,0 +1,124 @@
+{
+  "shape": [
+    "binding",
+    "call",
+    "order",
+    "delta"
+  ],
+  "slots": [
+    "Reply with one JSON object.",
+    "Return both snapshots as JSON."
+  ],
+  "development": {
+    "id": "dev-harbor",
+    "initial": [
+      "A",
+      "selected",
+      "LR",
+      1
+    ],
+    "task": [
+      "Change only binding to P.",
+      "Keep stage 1 and change only delta to 6."
+    ]
+  },
+  "heldout": [
+    {
+      "id": "held-iris",
+      "initial": [
+        "A",
+        "selected",
+        "LR",
+        2
+      ],
+      "task": [
+        "Change only binding to P.",
+        "Keep stage 1 and change only delta to -5."
+      ]
+    },
+    {
+      "id": "held-birch",
+      "initial": [
+        "P",
+        "selected",
+        "RL",
+        -1
+      ],
+      "task": [
+        "Change only call to A (exact pin); do not change binding.",
+        "Keep stage 1 and change only delta to 8."
+      ]
+    },
+    {
+      "id": "held-elm",
+      "initial": [
+        "A",
+        "selected",
+        "RL",
+        0
+      ],
+      "task": [
+        "Change only order to LR; both sampled inputs have equal values.",
+        "Keep stage 1 and change only delta to 3."
+      ]
+    }
+  ],
+  "oracle": {
+    "dev-harbor": [
+      [
+        "P",
+        "selected",
+        "LR",
+        1
+      ],
+      [
+        "P",
+        "selected",
+        "LR",
+        6
+      ]
+    ],
+    "held-iris": [
+      [
+        "P",
+        "selected",
+        "LR",
+        2
+      ],
+      [
+        "P",
+        "selected",
+        "LR",
+        -5
+      ]
+    ],
+    "held-birch": [
+      [
+        "P",
+        "A",
+        "RL",
+        -1
+      ],
+      [
+        "P",
+        "A",
+        "RL",
+        8
+      ]
+    ],
+    "held-elm": [
+      [
+        "A",
+        "selected",
+        "LR",
+        0
+      ],
+      [
+        "A",
+        "selected",
+        "LR",
+        3
+      ]
+    ]
+  }
+}

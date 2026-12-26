@@ -123,6 +123,120 @@ python3 -B draft/build/server/tests/package_certificates_target.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
+### Requiring first-event evidence at preview and commit
+
+For a dependency-free first-event package, add `"event_inventory":"inspect"`
+to a normal verify_workspace request. Pass the returned
+`event_inventory.digest` as the `event_inventory` field of commit_workspace
+at that same workspace and revision. Both calls rebuild the inventory
+before storing results. A preview can also supply a previous digest to
+check applicability. A commit cannot use `inspect`. Omission preserves
+ordinary behavior. This is a request-level requirement, so a client
+requiring it must send the digest on every publication request.
+
+The versioned profile `first-event-inventory/v1` requires a nonempty
+roster of up to 64 local functions and 64 bindings, no entry point, no
+process execution, no other solver route or platform premise and no
+uncovered check. Each function must use the supported first iterator
+event signature with parameter `value`, a single
+`ensures first_iterator_event(value)` and a direct loop returning
+`Some(item)`, returning `None` or continuing, then `None` on exhaustion.
+A public binding must use the same contract. Every local function
+contributes a body obligation, including unexported functions. Each
+binding contributes a public refinement. Unknown or mixed profiles fail
+with UnsupportedProfile. Ordinary verifier and issuer checks still apply.
+
+The response binds the source, revision, exact manifest and ordered
+obligations. Each item includes the original counterexample wire, its
+query key, source identities, polarity, empty assumption list and either
+a false assertion index for both possible input events or a checked
+countermodel. EventCounterexample carries the rejected inventory under
+`verification`. StaleEvidence means that the recomputed inventory differed
+from the supplied digest. Neither error authorizes publication. Digests
+identify content and do not authenticate the requester.
+
+Build with the optional issuer-admission feature for the combined
+development check, then run
+`python3 -B draft/build/server/tests/event_inventory_target.py "$SERVER"`.
+The issuer policy remains independently configured by the state owner.
+
+### Guarding a provider at publication
+
+For a workspace opened from a published snapshot, optionally pass
+`provider_selection` to `commit_workspace`. Read the qualified free interface
+from the base snapshot and the current draft through `inspect_spg`. Use
+`find_functions_by_parameter_types` on the base with the same target to
+obtain its selected implementation and public contract. Supply all fields
+in the advertised schema. The outer revision must still be current.
+
+| Field | Required meaning |
+|---|---|
+| base_snapshot | Exact workspace parent snapshot |
+| interface_name, target | Qualified free interface, registered build target such as linux-x86_64 |
+| base_impl_hash, base_contract_hash | Original target winner and public contract |
+| interface_hash, contract_hash | Expected current interface and its public contract |
+| policy | fresh, candidate or retained |
+
+All modes resolve normal binding priority on the base and draft, require
+an unchanged function signature hash and run ordinary commit verification.
+Fresh accepts the resolved draft implementation. Candidate additionally
+requires the original implementation to win. Retained also requires the
+original interface revision. To prioritize an eligible lower row the
+author must explicitly bind it in a separate change set first. No mode
+adds rows, resolves a tie by order or substitutes for failed verification.
+A stale revision, conflicting identity or ambiguous binding prevents
+publication. An omitted guard preserves ordinary behavior. A null guard
+is invalid. The optional response field of the same name identifies the
+request, scoped revision, version hash, selected axes, implementation,
+signature and provided contract. It is a response to this commit only.
+
+### Requiring a Boolean replay during preview
+
+An optional `required_boolean_replay` object on `verify_workspace` requires
+a specific rechecked Boolean history entry before the server records a
+preview. Supply the format `llmlang-bool-enumeration/v1` in `format` and
+four lowercase 64-digit hexadecimal fields. Pin `implementation_hash`
+and `obligation_hash` from the intended obligation, `run_id` from its
+verification run and `query_digest` from the first 64 ASCII bytes of the
+decoded certificate payload. Use an independently reviewed source for
+these pins. The server still checks the requested workspace and revision.
+
+A successful gated preview needs an otherwise successful verification
+and exactly one matching verified sequence body check with a replayed
+certificate. An ordinary solver result or regenerated certificate cannot
+satisfy this requirement. Failure returns `RequiredEvidenceMissing`
+before recording the preview. Normal verification and cache operations
+can run before that check. Unknown formats and malformed pins are errors.
+The gate applies only to that request, without changing commit policy or
+the proof requirements for other obligations. Omit the field for the
+ordinary preview behavior.
+
+Run the [development target](tests/required_boolean_replay_target.py)
+with the server executable as its argument, using the tools listed above.
+
+### Exact obligation review
+
+Pass `review_obligations` to `verify_workspace` for a stricter optional
+commit. Use `state` for projected state mutation checks, or `remaining`
+or `double_remaining` for finite `first_byte` traversals. The latter
+profiles separately check the natural-number domain and strict decrease
+of length minus cursor or twice that difference, in mathematical integers.
+The original combined query still applies. At most 64 split goals share
+a ten-second solver deadline. Unsupported shapes can fail the review.
+
+Inspect `obligation_review.goals` for exact solver inputs and outcomes.
+When `obligation_review.verified` is true, pass the returned
+`required_obligations` object unchanged to `commit_workspace` with the
+same workspace, revision and process-case setting. The pin covers the
+stored program, report, runs and ordered review. A new preview can replace
+it. Commit requires an intact preview, a VERIFIED ordinary report and a
+matching regenerated roster. A mismatch raises `ObligationReviewFailed`.
+Successful guarded commits return the regenerated review. Existing issuer
+checks remain applicable. This local guard grants no proof authority and
+does not change unguarded calls. Run
+[the development test](tests/obligation_review_target.py) with the server
+executable as its argument.
+
 ### Whole-CI cache statistics
 
 Set `LLMLANG_CI_CACHE_JOURNAL` to an output file to record one
@@ -297,6 +411,106 @@ with connect_http("http://127.0.0.1:8765/mcp") as client:
         "name": "demo", "language_version": "0.1.0.0.0",
     })
 ```
+
+### Bounded Boolean sessions in the daemon
+
+The `boolean_session` tool checks explicit Boolean clauses in memory.
+This diagnostic has no authority to verify or publish a workspace. Use the
+same running daemon for every call. Discover the profile first.
+
+```sh
+python3 -B draft/build/server/mcp_client.py --state-dir "$STATE" --server "$SERVER" tools/call \
+  '{"name":"boolean_session","arguments":{"action":"capabilities"}}'
+python3 -B draft/build/server/mcp_client.py --state-dir "$STATE" --server "$SERVER" tools/call \
+  '{"name":"boolean_session","arguments":{"action":"start","profile":"bool-clause/v1","evidence":"model-or-false-indices/v1","rows":8,"commands":[{"declare":1},{"declare":2},{"declare":3},{"assert":[3]},{"check":[-3]}]}}'
+```
+
+In the same tool, submit `{"action":"resume","cursor":"…"}` or
+`{"action":"cancel","cursor":"…"}` using the latest pending cursor.
+A successful resume consumes it, even when the next slice is pending.
+All connections share a single-principal daemon. Keep cursors local.
+At most eight jobs can be pending. They expire 60 seconds from creation
+and are discarded on restart. Each call searches at most four valuations.
+Cancellation is cooperative between calls. Zero through 256 rows are
+available for the whole job. Exhaustion returns `limit` without a verdict.
+
+The [Rust API](../../src/server/boolean_session.rs) exposes
+`llmlang_server::boolean_session::{Jobs, Request, Command}`.
+A caller can keep a default Jobs instance and pass typed requests to
+execute. MCP decodes the same request types. Provide exactly one of
+`commands` or `wire`. A valid start echoes both forms and a digest of the
+profile, evidence, ordered commands and total row budget. Wire is canonical
+ASCII, one command per line separated by LF, without a final newline.
+
+| Command | SMT-LIB fragment |
+| --- | --- |
+| `{"declare":1}` | `(declare-const b1 Bool)` |
+| `{"assert":[1]}` | `(assert b1)` |
+| `{"assert":[-1,2]}` | `(assert (or (not b1) b2))` |
+| `"push"` or `"pop"` | `(push 1)` or `(pop 1)` |
+| `{"check":[]}` | `(check-sat)` |
+| `{"check":[1,-2]}` | `(check-sat-assuming (b1 (not b2)))` |
+
+Declare b1 through bN in order first. Use at most eight variables, eight
+signed literals per nonempty clause or assumption list, 64 commands and
+8192 wire bytes. End with exactly one check. At least one assertion or
+assumption must be active. Unsupported profiles, grammar or evidence
+produce no verdict. Malformed requests can return an MCP tool error.
+SAT returns a Boolean array in declaration order. UNSAT returns a
+zero-based false clause index per valuation, b1 as the low bit. Number
+active assertions first, then assumptions as unit clauses. The daemon
+rechecks these witnesses with the existing Boolean certificate decoder.
+The returned indices are specific to this diagnostic.
+
+### Offline Boolean evidence inspection
+
+Use Python 3.10+ from the repository root. The client reads one JSON object
+from standard input and never contacts a daemon in this mode.
+
+```sh
+python3 -B draft/build/server/mcp_client.py --boolean-evidence capabilities
+python3 -B draft/build/server/mcp_client.py --boolean-evidence check - < request.json
+```
+
+Supply exactly these fields.
+
+* `profile` is `sequence-bool/v1`. The `wire` is the original ASCII sequence
+  assertion stream with Boolean declarations before assertions, using
+  true, false, names, not, binary equality and implication, and n-ary and/or
+  with at least two arguments. Use the server's generated symbol names.
+  Extra commands, options, comments and assumptions are unsupported.
+  Both original and canonical streams must fit 8192 bytes.
+* `expected` and `subject` each contain language_version,
+  language_component_registry_digest, run_id, obligation_hash,
+  verification_context_hash and implementation. Pin expected independently.
+  Their equality cannot authenticate the supplied wire or prove source lowering.
+* For `evidence` equal to `llmlang-bool-enumeration/v1`, supply `payload`
+  as the decoded byte array of the shipped certificate. For
+  `bool-assignment/v1`, supply a complete object of Boolean variable values.
+  Set `rows` to a valuation budget from 0 through 256.
+
+Exit zero means the proof refutes the assertions or the model satisfies them.
+The key always identifies the original wire under the server's enumeration
+format. Canonical text in the reply can have a different key. No result
+grants verification, changes a workspace or authenticates package metadata.
+
+The [typed Python API](boolean_evidence.py) also accepts a Query constructed
+from a tuple of names and a tuple of assertion trees. For example, with
+`draft/build/server` on the Python import path and an independently pinned
+Subject named `pin`, use the following call.
+
+```python
+from boolean_evidence import Query, inspect, MODEL
+from threading import Event
+
+stop = Event()
+q = Query(("x",), (("not", "x"),))
+result = inspect(q, pin, pin, MODEL, {"x": False}, cancelled=stop.is_set)
+```
+
+Omitting wire uses the canonical export for identity. Supply the original
+wire for an existing certificate. The API checks its typed correspondence.
+Cancellation is cooperative at row boundaries and before returning success.
 
 ## Stdio bridge
 
@@ -1865,3 +2079,194 @@ python3 -B draft/build/server/tests/mcp_upgrade_e2e.py \
   draft/build/server/target/debug/llmlang-server \
   draft/build/server/target/debug/llmlang-server draft
 ```
+
+## Local publication of conditional claims
+
+The optional Python [premise authority](premise_authority.py) lets a local
+operator publish and withdraw endorsements of a server-verified scalar
+snapshot. Use Python 3.11+ with cryptography 41+ and a private directory.
+Use an initialized [MCP client](mcp_client.py) connected to your trusted
+server. The following calls run **commit_workspace**, which publishes
+the ordinary package before any endorsements. The authority only controls
+the additional claim ledger. It cannot block or revoke an SPG package.
+
+```python
+import premise_authority as a
+
+a.initialize(path, trusted_public_keys, quorum=2)  # once per policy
+events = a.capture(client, workspace_id, revision)
+claim, roles = a.register(path, events)
+# Each independent issuer reviews the full events and recomputes a.subjects(events).
+# For each approved obligation it returns the hex signature of a.ballot(claim, oid, True).
+for oid, public_key, approve, signature in incoming_votes:
+    a.submit(path, claim, oid, public_key, approve, signature)
+preview = a.decide(path, claim)
+publication = a.decide(path, claim, publish=True)
+a.revoke(path, retired_public_key)
+current = a.decide(path, claim)
+```
+
+The operator owns the database, trusted connection, event capture and
+registration. Never ingest user-supplied events or databases. Protect
+against rollback and unauthorized writes at the OS level. Use raw Ed25519
+public keys in lowercase hex. Each ballot covers the complete transcript
+digest and exact obligation. Every call and every non-root body needs the
+configured number of distinct active approvals. Any active signed objection
+vetoes publication. An issuer can object after granting. Removal of that
+issuer permanently excludes both votes. Operations serialize in SQLite.
+Treat errors and absent receipts as refusal. Check the exact receipt ID in
+`current["history"]` and require `active` at use time. A later quorum may
+issue another receipt but cannot reactivate a withdrawn signature.
+
+This profile requires one binding, an acyclic connected graph of ordinary
+portable scalar calls within one package, and a successful legacy solver
+report whose preview runs survive in the committed snapshot. The local
+verdict trusts the server and its solver. No independent theorem checking,
+strict certificate admission, external revocation distribution or guarantee
+about votes withheld from this local store is provided. Run the integration
+test from the repository root with the server dependencies above and
+`SERVER=/absolute/path/to/llmlang-server python3 -B draft/build/server/tests/test_premise_authority.py`.
+
+### Local Linux shared-library reuse
+
+Set `LLMLANG_FIXED_TOOLCHAIN_CACHE=1` at daemon startup only on a trusted
+fixed build image. Keep rustc, its sysroot, system libraries, linker,
+compiler wrappers, flags supplied through the environment and search
+paths immutable until restart. Use the default (off) for mutable hosts,
+path-sensitive tools or tools with required per-launch side effects.
+Restart to flush entries before any environment change.
+
+For Linux x86-64 C shared builds without a separate runtime provider,
+the server still validates the snapshot, lowers calls and stages the
+currently installed archives on every request. After this step it can
+reuse the generated ELF in memory, scoped by state directory, emitted
+source, compiler program and flags and ordered staged library names and
+bytes. The enabled compiler runs in the staging directory with relative
+source name `package.rs` so temporary paths do not enter panic locations.
+The default route still passes the absolute source path. The two most recent
+insertions are retained in FIFO order, at most 16 MiB
+per artifact. Concurrent misses may compile twice. Published files are
+never cache inputs. Header generation and the normal publication path
+still run. Timing journal category `native-action` reports key computation
+and either hit (restore) or miss (including rustc) with the action digest. This gives no proof
+credit and leaves verification status unchanged.
+
+### Private Linux native action exchange
+
+The optional [RUSTC adapter](native_action_exchange.py) shares one backend
+action between trusted local daemons on a fixed Linux x86-64 build image.
+It recognizes the optimized single-static-import C shared command emitted
+by this server. All other commands use the configured compiler directly.
+Keep the process-local cache off so a local hit cannot skip authorization.
+The server still checks packages, resolves archives, generates the header
+and publishes the build. Only the complete compiler ELF crosses the
+exchange. No proof or caller authority is transferred.
+
+Start the adapter with `--serve DIRECTORY` in a new owner-only directory.
+It listens on IPv4 loopback and writes its ephemeral port to `port`.
+Give each daemon a distinct private file of 32 random bytes and place a
+copy under `DIRECTORY/peers/<id>`, where id is the lowercase SHA-256 hex
+digest of those bytes. Keep the directory private to the trusted operator.
+Supply `policy.json` with arrays `readers` and `publishers` containing
+admitted ids. Replace that file atomically. A producer needs both roles
+to populate a miss. Each authenticated lookup checks the current reader
+and the original publisher. Removing a role denies reuse, and restoring
+the role explicitly reauthorizes existing entries. Restart to clear all
+eight FIFO slots. Concurrent offers preserve the first complete entry.
+
+Set these environment variables separately for each server.
+
+| Setting | Value |
+| --- | --- |
+| RUSTC | Absolute path of the executable adapter |
+| LLMLANG_ACTION_DIR | Absolute exchange directory |
+| LLMLANG_ACTION_KEY | The daemon's private file |
+| LLMLANG_ACTION_COMPILER | Absolute backend executable path |
+| LLMLANG_ACTION_IMAGE | Lowercase SHA-256 of the operator's fixed build image inventory |
+| LLMLANG_ACTION_REGISTRY | Optional ordered registry TOML to compare against the checkout |
+| LLMLANG_ACTION_JOURNAL | Optional private append-only diagnostic path |
+
+Use an immutable checkout and a fixed PATH, sysroot, loader, linker,
+compiler dependencies and startup files. The adapter hashes the server,
+launcher, compiler, emitted Rust, command and staged library inputs and
+binds the operator-supplied image digest. It does not enforce image
+immutability. Eligible compiles run with only PATH and LC_ALL=C and a
+relative source name. Registry mismatch, role denial and revoked entries
+compile locally without publication. Transport or integrity errors fail
+the build. Artifacts larger than 16 MiB stay local.
+
+The exchange uses standard-library HMAC-SHA256 with fresh challenges for
+both directions. Transport is local and unencrypted. Use only on a
+trusted single-user machine with private storage and trusted publishers.
+A publisher can supply executable bytes. This profile supplies no isolation
+against hostile local processes, no distributed trust service and no
+multi-host transport. See the [controlled trial](../../../research/toolchain-and-collaboration/RT-11/PRIVATE-ACTION-EXCHANGE-01/protocol.md)
+for the scope and executable test setup.
+
+## Optional issuer review at package commit and build
+
+The experimental `issuer-admission` Cargo feature adds an owner-configured
+review step to the ordinary MCP server. It is disabled by default. It uses
+[the Rust consumer](../../src/server/issuer_admission.rs) and [the owner
+API](issuer_admission.py). It does not change the language or adopt a new
+proof policy. It requires a private, new state directory, one binding, a
+connected acyclic graph of local scalar calls, a verified solver report
+and no package dependencies. Other profiles cannot be committed in that
+state. Keep unrelated work in ordinary state directories.
+
+Build and test from the repository root with the usual verifier tools
+and Python 3.11+ with cryptography 41+ for the administration client.
+
+~~~sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml --features issuer-admission --bin llmlang-server
+ISSUER_SERVER="$PWD/draft/build/server/target/debug/llmlang-server" python3 -B draft/build/server/tests/test_issuer_admission.py
+~~~
+
+With `draft/build/server` on the Python module path, the owner provisions
+the **new** directory before starting any server.
+
+~~~python
+import issuer_admission as gate
+
+policy = gate.initialize(state, public_keys, quorum=2)
+~~~
+
+Use distinct lowercase hexadecimal Ed25519 public keys. Preserve both
+`issuer-policy` and `issuers.sqlite3` with the state. Use a persistent
+JSON or SQLite state store to retain local approvals through restarts.
+A build without the feature refuses provisioned state. A build with the
+feature checks for provisioning when opening the state. Missing both files
+means ordinary mode. The owner must prevent removal, substitution and
+rollback of these files and protect daemon access.
+
+After `verify_workspace`, send the full returned subject and local verifier
+report to each authorized reviewer. Independently check the source,
+obligations, workspace, revision, query, toolchain and pinned policy before
+signing. A reviewer's detached signature is the lowercase hex encoding of
+an Ed25519 signature over `gate.ballot(subject, role, approve)`. Approvals
+and objections are separate permanent votes. The owner records them locally.
+
+~~~python
+subject = preview["issuer_admission"]["subject"]
+for role, issuer, approve, signature in reviewed_votes:
+    gate.submit(state, subject, role, issuer, approve, signature)
+~~~
+
+Call `commit_workspace` on the same workspace and revision. The server
+runs verification again. It requires a quorum on every distinct call pin
+and every non-root body, with no active signed objection. Each vote covers
+the entire subject. Run timestamps are excluded so a fresh proof with the
+same scope can match. Consult `issuer_admission.closed` and `allowed`
+separately. A refusal can carry a successful local `verification` report.
+Treat errors and missing evidence as refusal. The server holds an immediate
+SQLite transaction through package publication. A competing owner write
+can time out. Confirm the write succeeded before relying on withdrawal.
+
+The owner calls `gate.revoke(state, issuer)` to permanently withdraw the
+issuer's approvals and objections. Future `build_package` requests must
+still have an active quorum from the original publication votes. Historical
+packages and existing artifacts remain visible. Import alone supplies no
+local approval. This feature provides no revocation of files already in
+circulation, remote trust federation, proof of native artifact correctness
+or new verification verdict. The separate post-publication claim ledger
+above cannot grant authority in this mode.

@@ -1,0 +1,1328 @@
+{
+  "disposition_counts": {
+    "chronological-extension": 1,
+    "compatible": 19,
+    "navigation": 10,
+    "supersession-with-provenance-gap": 2
+  },
+  "dispositions": {
+    "38": {
+      "cue_blocks": [
+        {
+          "id": 558,
+          "lines": [
+            3,
+            3
+          ],
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+          "sha256": "8752300391c1ff498f35c42957fdf63a34bca83c90f4b145f8d74f13860dbf08"
+        },
+        {
+          "id": 575,
+          "lines": [
+            3,
+            3
+          ],
+          "path": "research/research-management/RT-00/RT-00-TEXT-OVERLAP.md",
+          "sha256": "e6dad2ac81204cc462d984908adc01cc93c8a8e956550702f054f8172c7d76d8"
+        }
+      ],
+      "disposition": "navigation",
+      "endpoints": [
+        {
+          "line": 78,
+          "line_sha256": "e7e92ab17723e6a2c083bfea7bc74bf3c58a0b5eeacfa3c12b4f54c3d2741dcf",
+          "path": "PLAN.md"
+        },
+        {
+          "line": 5,
+          "line_sha256": "2cf2fe48fdfd955d3ea4b14090871a15ed042b58ec53ba96c9f46849ed17afde",
+          "path": "research/research-management/RT-00/RT-00-CURRENT-CORPUS-RELATIONSHIPS-2026-11-25.md"
+        }
+      ]
+    },
+    "41": {
+      "cue_blocks": [
+        {
+          "id": 528,
+          "lines": [
+            3,
+            3
+          ],
+          "path": "research/research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md",
+          "sha256": "f47ab6b9810024572d7e65ea90f60722653c579c9b08fcebdc4581c8ea8387ad"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 78,
+          "line_sha256": "e7e92ab17723e6a2c083bfea7bc74bf3c58a0b5eeacfa3c12b4f54c3d2741dcf",
+          "path": "PLAN.md"
+        },
+        {
+          "line": 37,
+          "line_sha256": "d7d3d3cbcf2f367df1f70acb3f95949956c1b640d8e0370d345ae2d7058f0750",
+          "path": "research/research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md"
+        }
+      ]
+    },
+    "50": {
+      "cue_blocks": [
+        {
+          "id": 554,
+          "lines": [
+            3,
+            3
+          ],
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md",
+          "sha256": "ea7fd92e91d096c423353e7e6b3c4039e504c7aebae41d43aadc62ba6fd9fc40"
+        }
+      ],
+      "disposition": "navigation",
+      "endpoints": [
+        {
+          "line": 78,
+          "line_sha256": "e7e92ab17723e6a2c083bfea7bc74bf3c58a0b5eeacfa3c12b4f54c3d2741dcf",
+          "path": "PLAN.md"
+        },
+        {
+          "line": 32,
+          "line_sha256": "da9595d42511f420b797c95d424c1f19a1946579bc67252c81f2216d5da48052",
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md"
+        }
+      ]
+    },
+    "52": {
+      "cue_blocks": [
+        {
+          "id": 554,
+          "lines": [
+            3,
+            3
+          ],
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md",
+          "sha256": "ea7fd92e91d096c423353e7e6b3c4039e504c7aebae41d43aadc62ba6fd9fc40"
+        },
+        {
+          "id": 558,
+          "lines": [
+            3,
+            3
+          ],
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+          "sha256": "8752300391c1ff498f35c42957fdf63a34bca83c90f4b145f8d74f13860dbf08"
+        }
+      ],
+      "disposition": "navigation",
+      "endpoints": [
+        {
+          "line": 78,
+          "line_sha256": "e7e92ab17723e6a2c083bfea7bc74bf3c58a0b5eeacfa3c12b4f54c3d2741dcf",
+          "path": "PLAN.md"
+        },
+        {
+          "line": 23,
+          "line_sha256": "2987b79fa20c7a648fb58586c067d30a7a8c14c663f183ea807d76ff5586b298",
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md"
+        }
+      ]
+    },
+    "53": {
+      "cue_blocks": [
+        {
+          "id": 572,
+          "lines": [
+            46,
+            46
+          ],
+          "path": "research/research-management/RT-00/RT-00-RT19-RT23-RECOVERY-RELATIONSHIPS-2026-11-25.md",
+          "sha256": "2dccafd28ae8386db694e5de2e695deb47eef8a1491765d1540302e6f338d15f"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 78,
+          "line_sha256": "e7e92ab17723e6a2c083bfea7bc74bf3c58a0b5eeacfa3c12b4f54c3d2741dcf",
+          "path": "PLAN.md"
+        },
+        {
+          "line": 5,
+          "line_sha256": "c58f408a65d15c4d8511b31a196b5ae1ecec84e0bcf6c9a5fb7a4e44eb5aba8c",
+          "path": "research/research-management/RT-00/RT-00-RT19-RT23-RECOVERY-RELATIONSHIPS-2026-11-25.md"
+        }
+      ]
+    },
+    "55": {
+      "cue_blocks": [
+        {
+          "id": 575,
+          "lines": [
+            3,
+            3
+          ],
+          "path": "research/research-management/RT-00/RT-00-TEXT-OVERLAP.md",
+          "sha256": "e6dad2ac81204cc462d984908adc01cc93c8a8e956550702f054f8172c7d76d8"
+        }
+      ],
+      "disposition": "navigation",
+      "endpoints": [
+        {
+          "line": 78,
+          "line_sha256": "e7e92ab17723e6a2c083bfea7bc74bf3c58a0b5eeacfa3c12b4f54c3d2741dcf",
+          "path": "PLAN.md"
+        },
+        {
+          "line": 15,
+          "line_sha256": "ef2ad87c4bcd1c2d22a2a53eeb6023dcbf81aabf49d991b9022b54f4895d2e1f",
+          "path": "research/research-management/RT-00/RT-00-TEXT-OVERLAP.md"
+        }
+      ]
+    },
+    "156": {
+      "cue_blocks": [
+        {
+          "id": 18,
+          "lines": [
+            272,
+            272
+          ],
+          "path": "research/README.md",
+          "sha256": "c8c3ac22a83538ec5c483361588b6174d7a84ec9382889da4b230e337b4961cb"
+        },
+        {
+          "id": 20,
+          "lines": [
+            298,
+            298
+          ],
+          "path": "research/README.md",
+          "sha256": "70d2f582f3e0bd7999c21942b37abcda80b479f697d5c9ba7fa764b11365b99f"
+        }
+      ],
+      "disposition": "navigation",
+      "endpoints": [
+        {
+          "line": 5,
+          "line_sha256": "8ae76c1fc2aac9507c9a2ad197e5a98d566ab2309b52e273f8d1fe72950728b6",
+          "path": "research/README.md"
+        },
+        {
+          "line": 11,
+          "line_sha256": "9216fef5eef183caae685095fbb23d3bcac1d14ed722cdd505b54460cafc8f95",
+          "path": "research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md"
+        }
+      ]
+    },
+    "173": {
+      "cue_blocks": [
+        {
+          "id": 345,
+          "lines": [
+            72,
+            72
+          ],
+          "path": "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md",
+          "sha256": "53888f06119fdebfae8859b650b26bb2590098e521a6b8d19fbe73477b9cc20f"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 9,
+          "line_sha256": "c533e9c126a66fdbdde98e4d253a68d2a36dc5fd20683f18677504f4a5a88ce6",
+          "path": "research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md"
+        },
+        {
+          "line": 10,
+          "line_sha256": "336c147c6a84c9d44f3fa87ee1b5956804b43d67ecc9fb08ca88fa5f8dcd2276",
+          "path": "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md"
+        }
+      ]
+    },
+    "355": {
+      "cue_blocks": [
+        {
+          "id": 168,
+          "lines": [
+            44,
+            44
+          ],
+          "path": "research/language-design/README.md",
+          "sha256": "9b7f5a6b7f87134411e57e9822a8bcb31396cf5d7afba7b087e5e49843c9549b"
+        }
+      ],
+      "disposition": "navigation",
+      "endpoints": [
+        {
+          "line": 44,
+          "line_sha256": "9b7f5a6b7f87134411e57e9822a8bcb31396cf5d7afba7b087e5e49843c9549b",
+          "path": "research/language-design/README.md"
+        },
+        {
+          "line": 7,
+          "line_sha256": "480edabc8ac7b4fba1aa2c0805709e6d304335726c603aab7e66047b147484c4",
+          "path": "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md"
+        }
+      ]
+    },
+    "367": {
+      "cue_blocks": [
+        {
+          "id": 538,
+          "lines": [
+            21,
+            21
+          ],
+          "path": "research/research-management/RT-00/RT-00-PUBLIC-POLICY-CLAIM-AUDIT.md",
+          "sha256": "dae6731ecbdd4579896072bcfcd5f34785ec7171d6b7dd9a13a15122d2ae1352"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 7,
+          "line_sha256": "608c50ff69994c4ae5df3bac6303da083f14fa810d5c61bdadd2bb2eb06000c6",
+          "path": "research/language-design/RT-01/RT-01-T16-PARTIAL-REFUND.md"
+        },
+        {
+          "line": 15,
+          "line_sha256": "3b4bf5794544689ec73447d5453cf6b55da1c397f7c4a83c341b09569e88abd8",
+          "path": "research/research-management/RT-00/RT-00-PUBLIC-POLICY-CLAIM-AUDIT.md"
+        }
+      ]
+    },
+    "388": {
+      "cue_blocks": [
+        {
+          "id": 489,
+          "lines": [
+            23,
+            23
+          ],
+          "path": "research/research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md",
+          "sha256": "e657d83c79de9058eb783d92a21e9bf644119fc022ef2d4b9d386e672e642183"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 7,
+          "line_sha256": "7fa79a39ecd9fb4bbb994bd5eda99b7115a8855a9a2d4c3f2f9be7e1898d6a57",
+          "path": "research/language-design/RT-01/RT-01-T51-OVERLAPPING-WRITERS.md"
+        },
+        {
+          "line": 23,
+          "line_sha256": "e657d83c79de9058eb783d92a21e9bf644119fc022ef2d4b9d386e672e642183",
+          "path": "research/research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md"
+        }
+      ]
+    },
+    "469": {
+      "cue_blocks": [
+        {
+          "id": 331,
+          "lines": [
+            549,
+            549
+          ],
+          "path": "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md",
+          "sha256": "a6ead16cf42baad3a0f6e60c7958fcb0f57f0512d78b5f58200e5246d01293ca"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 9,
+          "line_sha256": "ea017856ec294e0a1edede3a593d09dabf3e868dd220adbab43a6347bbb51355",
+          "path": "research/packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-134-WIRE-SCHEMA-EVOLUTION-INTEROPERABILITY.md"
+        },
+        {
+          "line": 4,
+          "line_sha256": "634a034eb631f4bb6f0f22966afdd6bd4ffaf23d06b223cc64ff766c6c20fd13",
+          "path": "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md"
+        }
+      ]
+    },
+    "475": {
+      "cue_blocks": [
+        {
+          "id": 498,
+          "lines": [
+            98,
+            98
+          ],
+          "path": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+          "sha256": "b09f6ce617e96ae3bdf6ed7f87dad2ea2d1c0d52fc4f6adbd7d65bc9194ba42b"
+        }
+      ],
+      "disposition": "navigation",
+      "endpoints": [
+        {
+          "line": 38,
+          "line_sha256": "084ab90530b9c5f406cff628f597be6fbd3e4a4378dc655780a377ef314ecc9a",
+          "path": "research/research-management/README.md"
+        },
+        {
+          "line": 4,
+          "line_sha256": "38abe65407814d059d925027e19791665a909490b8e43af280bbb3598415c5ac",
+          "path": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md"
+        }
+      ]
+    },
+    "476": {
+      "cue_blocks": [
+        {
+          "id": 498,
+          "lines": [
+            98,
+            98
+          ],
+          "path": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+          "sha256": "b09f6ce617e96ae3bdf6ed7f87dad2ea2d1c0d52fc4f6adbd7d65bc9194ba42b"
+        }
+      ],
+      "disposition": "navigation",
+      "endpoints": [
+        {
+          "line": 39,
+          "line_sha256": "dfb6381e8fd2a69e5a7738611063623915fdaf13d68291e8f7d26e2e0e1f08dd",
+          "path": "research/research-management/README.md"
+        },
+        {
+          "line": 4,
+          "line_sha256": "043b64804f916136b0cb8c72c54235b843cf56e4dcf2ed902c2799c8603f8268",
+          "path": "research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md"
+        }
+      ]
+    },
+    "479": {
+      "cue_blocks": [
+        {
+          "id": 567,
+          "lines": [
+            26,
+            26
+          ],
+          "path": "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md",
+          "sha256": "afb3a5aac129c27d87c5fe9e6b860e4533e9176bddea5db0769f758e437757ec"
+        }
+      ],
+      "disposition": "supersession-with-provenance-gap",
+      "endpoints": [
+        {
+          "line": 596,
+          "line_sha256": "7dc7073360f903d8504852feb8ebba73c659defb2b1d8494dee0f4398770ca6a",
+          "path": "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md"
+        },
+        {
+          "line": 26,
+          "line_sha256": "afb3a5aac129c27d87c5fe9e6b860e4533e9176bddea5db0769f758e437757ec",
+          "path": "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md"
+        }
+      ]
+    },
+    "480": {
+      "cue_blocks": [
+        {
+          "id": 331,
+          "lines": [
+            549,
+            549
+          ],
+          "path": "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md",
+          "sha256": "a6ead16cf42baad3a0f6e60c7958fcb0f57f0512d78b5f58200e5246d01293ca"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 134,
+          "line_sha256": "90b07a221bce81fb4650741ec709fc0a3b1c35b7ad318cc81d7b73d3268b3fc0",
+          "path": "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md"
+        },
+        {
+          "line": 11,
+          "line_sha256": "11d38e9fac23aba2244ad0b96def454d7454e9c0eb4a6cd9468bd568081110da",
+          "path": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-102-SOLVER-UNKNOWN-AND-SOUND-PATH-PRUNING.md"
+        }
+      ]
+    },
+    "518": {
+      "cue_blocks": [
+        {
+          "id": 374,
+          "lines": [
+            101,
+            101
+          ],
+          "path": "research/research-management/RESEARCH-STATE-2026-11-19.md",
+          "sha256": "17ccfc22238c75a0e2b4fde4113ab3542827e787b1448fcc857f1b68c2762ae5"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 101,
+          "line_sha256": "17ccfc22238c75a0e2b4fde4113ab3542827e787b1448fcc857f1b68c2762ae5",
+          "path": "research/research-management/RESEARCH-STATE-2026-11-19.md"
+        },
+        {
+          "line": 9,
+          "line_sha256": "d3b054bfd0f607427757bc46da451ba8fb76d0e841321dd0e2a6b1b18cf6463c",
+          "path": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-101-SOLVER-VS-TRUTH-TABLE-PATHS.md"
+        }
+      ]
+    },
+    "519": {
+      "cue_blocks": [
+        {
+          "id": 374,
+          "lines": [
+            101,
+            101
+          ],
+          "path": "research/research-management/RESEARCH-STATE-2026-11-19.md",
+          "sha256": "17ccfc22238c75a0e2b4fde4113ab3542827e787b1448fcc857f1b68c2762ae5"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 103,
+          "line_sha256": "27b370a7047148b522fccc1397264022574232bcd78c08d0d8a4318fbe8cd9f4",
+          "path": "research/research-management/RESEARCH-STATE-2026-11-19.md"
+        },
+        {
+          "line": 11,
+          "line_sha256": "11d38e9fac23aba2244ad0b96def454d7454e9c0eb4a6cd9468bd568081110da",
+          "path": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-102-SOLVER-UNKNOWN-AND-SOUND-PATH-PRUNING.md"
+        }
+      ]
+    },
+    "520": {
+      "cue_blocks": [
+        {
+          "id": 373,
+          "lines": [
+            97,
+            97
+          ],
+          "path": "research/research-management/RESEARCH-STATE-2026-11-19.md",
+          "sha256": "b78a3374f0be0cb384e3ac42b45e48a8b68f12ff97cb9c4c4f81b98c28d86ea8"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 97,
+          "line_sha256": "b78a3374f0be0cb384e3ac42b45e48a8b68f12ff97cb9c4c4f81b98c28d86ea8",
+          "path": "research/research-management/RESEARCH-STATE-2026-11-19.md"
+        },
+        {
+          "line": 13,
+          "line_sha256": "ec4aa6f2808a0b86fca84e90c1c2f6dbe35e425fcc8dbfaf314bf190a02b2e38",
+          "path": "research/semantic-representation/RT-06/RESEARCH-SCENARIO-99-REPEATED-PATH-PREDICATES.md"
+        }
+      ]
+    },
+    "535": {
+      "cue_blocks": [
+        {
+          "id": 560,
+          "lines": [
+            35,
+            35
+          ],
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+          "sha256": "9e4530b230e028d07750383d22d65dbdabcd87cc05b3b183b7a40103e50da976"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 14,
+          "line_sha256": "be7ac3995891e756c1c5a8aa850c6eeb54e85e3d3eff4a9be4ee9409a0871e1b",
+          "path": "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md"
+        },
+        {
+          "line": 35,
+          "line_sha256": "9e4530b230e028d07750383d22d65dbdabcd87cc05b3b183b7a40103e50da976",
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md"
+        }
+      ]
+    },
+    "536": {
+      "cue_blocks": [
+        {
+          "id": 566,
+          "lines": [
+            25,
+            25
+          ],
+          "path": "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md",
+          "sha256": "2248d9f419a1ea483da31fac886f0e6524abf6a3b17f8915038f4e1415a79bf4"
+        },
+        {
+          "id": 568,
+          "lines": [
+            27,
+            27
+          ],
+          "path": "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md",
+          "sha256": "285ca558e7ef7dc11e74f30726c61891d1517560bd42e233ac779afc4c7779ec"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 3,
+          "line_sha256": "471b42d9374da741ca8af56e29224dd586836797932ecd86fed6ddc304fee95a",
+          "path": "research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md"
+        },
+        {
+          "line": 11,
+          "line_sha256": "24e236679ba665ffd64c3be19fe3745f4c2832e91daec2410a91e1fb2528e1cb",
+          "path": "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md"
+        }
+      ]
+    },
+    "542": {
+      "cue_blocks": [
+        {
+          "id": 562,
+          "lines": [
+            53,
+            53
+          ],
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+          "sha256": "4a21fde4e3735023c76a667ba9a3d8432b360cf816d62e795e11b1e3fdbe77e8"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 5,
+          "line_sha256": "c376044af76b4640221bea90a52df82dd2c872616b0c6453a86e4febdf73b008",
+          "path": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md"
+        },
+        {
+          "line": 14,
+          "line_sha256": "446faddefac3b1658791f7ea034f7e5544cc9a931544d2d3ab878714b6c5d7a1",
+          "path": "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md"
+        }
+      ]
+    },
+    "543": {
+      "cue_blocks": [
+        {
+          "id": 562,
+          "lines": [
+            53,
+            53
+          ],
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+          "sha256": "4a21fde4e3735023c76a667ba9a3d8432b360cf816d62e795e11b1e3fdbe77e8"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 5,
+          "line_sha256": "c376044af76b4640221bea90a52df82dd2c872616b0c6453a86e4febdf73b008",
+          "path": "research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md"
+        },
+        {
+          "line": 34,
+          "line_sha256": "b205f8dc9520316396af551dc28c7f49336f54a5822768368f101b77930b4f70",
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md"
+        }
+      ]
+    },
+    "557": {
+      "cue_blocks": [
+        {
+          "id": 562,
+          "lines": [
+            53,
+            53
+          ],
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+          "sha256": "4a21fde4e3735023c76a667ba9a3d8432b360cf816d62e795e11b1e3fdbe77e8"
+        },
+        {
+          "id": 588,
+          "lines": [
+            20,
+            20
+          ],
+          "path": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+          "sha256": "25ba28eeec0ec60f86dbb74830a86276c0a47dd67e1ba7a1e404915aaf62a07b"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 14,
+          "line_sha256": "446faddefac3b1658791f7ea034f7e5544cc9a931544d2d3ab878714b6c5d7a1",
+          "path": "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md"
+        },
+        {
+          "line": 23,
+          "line_sha256": "2987b79fa20c7a648fb58586c067d30a7a8c14c663f183ea807d76ff5586b298",
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md"
+        }
+      ]
+    },
+    "558": {
+      "cue_blocks": [
+        {
+          "id": 588,
+          "lines": [
+            20,
+            20
+          ],
+          "path": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+          "sha256": "25ba28eeec0ec60f86dbb74830a86276c0a47dd67e1ba7a1e404915aaf62a07b"
+        }
+      ],
+      "disposition": "navigation",
+      "endpoints": [
+        {
+          "line": 14,
+          "line_sha256": "446faddefac3b1658791f7ea034f7e5544cc9a931544d2d3ab878714b6c5d7a1",
+          "path": "research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md"
+        },
+        {
+          "line": 20,
+          "line_sha256": "25ba28eeec0ec60f86dbb74830a86276c0a47dd67e1ba7a1e404915aaf62a07b",
+          "path": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md"
+        }
+      ]
+    },
+    "559": {
+      "cue_blocks": [
+        {
+          "id": 558,
+          "lines": [
+            3,
+            3
+          ],
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md",
+          "sha256": "8752300391c1ff498f35c42957fdf63a34bca83c90f4b145f8d74f13860dbf08"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 5,
+          "line_sha256": "2cf2fe48fdfd955d3ea4b14090871a15ed042b58ec53ba96c9f46849ed17afde",
+          "path": "research/research-management/RT-00/RT-00-CURRENT-CORPUS-RELATIONSHIPS-2026-11-25.md"
+        },
+        {
+          "line": 23,
+          "line_sha256": "2987b79fa20c7a648fb58586c067d30a7a8c14c663f183ea807d76ff5586b298",
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md"
+        }
+      ]
+    },
+    "560": {
+      "cue_blocks": [
+        {
+          "id": 563,
+          "lines": [
+            7,
+            7
+          ],
+          "path": "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md",
+          "sha256": "7037ad58c36c2d6d563778c65a890797149ea1b40d1ab6e313dd1b8a3fc55c62"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 5,
+          "line_sha256": "2cf2fe48fdfd955d3ea4b14090871a15ed042b58ec53ba96c9f46849ed17afde",
+          "path": "research/research-management/RT-00/RT-00-CURRENT-CORPUS-RELATIONSHIPS-2026-11-25.md"
+        },
+        {
+          "line": 7,
+          "line_sha256": "7037ad58c36c2d6d563778c65a890797149ea1b40d1ab6e313dd1b8a3fc55c62",
+          "path": "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md"
+        }
+      ]
+    },
+    "561": {
+      "cue_blocks": [
+        {
+          "id": 575,
+          "lines": [
+            3,
+            3
+          ],
+          "path": "research/research-management/RT-00/RT-00-TEXT-OVERLAP.md",
+          "sha256": "e6dad2ac81204cc462d984908adc01cc93c8a8e956550702f054f8172c7d76d8"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 5,
+          "line_sha256": "2cf2fe48fdfd955d3ea4b14090871a15ed042b58ec53ba96c9f46849ed17afde",
+          "path": "research/research-management/RT-00/RT-00-CURRENT-CORPUS-RELATIONSHIPS-2026-11-25.md"
+        },
+        {
+          "line": 15,
+          "line_sha256": "ef2ad87c4bcd1c2d22a2a53eeb6023dcbf81aabf49d991b9022b54f4895d2e1f",
+          "path": "research/research-management/RT-00/RT-00-TEXT-OVERLAP.md"
+        }
+      ]
+    },
+    "562": {
+      "cue_blocks": [
+        {
+          "id": 498,
+          "lines": [
+            98,
+            98
+          ],
+          "path": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md",
+          "sha256": "b09f6ce617e96ae3bdf6ed7f87dad2ea2d1c0d52fc4f6adbd7d65bc9194ba42b"
+        }
+      ],
+      "disposition": "compatible",
+      "endpoints": [
+        {
+          "line": 4,
+          "line_sha256": "38abe65407814d059d925027e19791665a909490b8e43af280bbb3598415c5ac",
+          "path": "research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md"
+        },
+        {
+          "line": 11,
+          "line_sha256": "ca0ed2f23a449eea98c540435f358e487bead662059b97b340ffb6b5f49f9b18",
+          "path": "research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md"
+        }
+      ]
+    },
+    "567": {
+      "cue_blocks": [
+        {
+          "id": 567,
+          "lines": [
+            26,
+            26
+          ],
+          "path": "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md",
+          "sha256": "afb3a5aac129c27d87c5fe9e6b860e4533e9176bddea5db0769f758e437757ec"
+        }
+      ],
+      "disposition": "supersession-with-provenance-gap",
+      "endpoints": [
+        {
+          "line": 80,
+          "line_sha256": "53e4cce38a93231429ebb6286486b927e37c02cf952031c2b8a02bfc3662a860",
+          "path": "research/research-management/RT-00/RT-00-E-GLOBAL-LINK-AND-ANCHOR-AUDIT-2026-11-21.md"
+        },
+        {
+          "line": 26,
+          "line_sha256": "afb3a5aac129c27d87c5fe9e6b860e4533e9176bddea5db0769f758e437757ec",
+          "path": "research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md"
+        }
+      ]
+    },
+    "580": {
+      "cue_blocks": [
+        {
+          "id": 554,
+          "lines": [
+            3,
+            3
+          ],
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md",
+          "sha256": "ea7fd92e91d096c423353e7e6b3c4039e504c7aebae41d43aadc62ba6fd9fc40"
+        }
+      ],
+      "disposition": "chronological-extension",
+      "endpoints": [
+        {
+          "line": 19,
+          "line_sha256": "f71e87c8fd2c40c22a0c320bc7ca56326d55877aab4da982c39d2c8ecdf0710c",
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md"
+        },
+        {
+          "line": 23,
+          "line_sha256": "2987b79fa20c7a648fb58586c067d30a7a8c14c663f183ea807d76ff5586b298",
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md"
+        }
+      ]
+    },
+    "581": {
+      "cue_blocks": [
+        {
+          "id": 588,
+          "lines": [
+            20,
+            20
+          ],
+          "path": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md",
+          "sha256": "25ba28eeec0ec60f86dbb74830a86276c0a47dd67e1ba7a1e404915aaf62a07b"
+        }
+      ],
+      "disposition": "navigation",
+      "endpoints": [
+        {
+          "line": 23,
+          "line_sha256": "2987b79fa20c7a648fb58586c067d30a7a8c14c663f183ea807d76ff5586b298",
+          "path": "research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md"
+        },
+        {
+          "line": 20,
+          "line_sha256": "25ba28eeec0ec60f86dbb74830a86276c0a47dd67e1ba7a1e404915aaf62a07b",
+          "path": "research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md"
+        }
+      ]
+    }
+  },
+  "exact_inputs": {
+    "b808c3a8f984bbc5c175ecf45d61e0e8db7a00bb:research/PROTOTYPES/RT-04-01/rt03_feasibility_outcomes.py": {
+      "blob": "2c7ef593cd034f2cb4210c471adcb209cb4eb4e0",
+      "bytes": 3017,
+      "sha256": "8a385428324a59fd35c7600c980acfe716d00968c277ddcbe36eea260ed5366b"
+    },
+    "b808c3a8f984bbc5c175ecf45d61e0e8db7a00bb:research/PROTOTYPES/RT-04-01/test_rt03_feasibility_outcomes.py": {
+      "blob": "7f18c604051076b86974adfd96ed79ea718075d4",
+      "bytes": 3475,
+      "sha256": "cd0a698be53ad7aa3eecf95411730761d9af226d9448b1b4e23919d3e63307e0"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/README.md": {
+      "blob": "3f41061acc873e859b26b77e550f19403ae48e97",
+      "bytes": 67079,
+      "sha256": "0961185006b708a8d9dbdbbb1b653adff1476e6dba85f93ad6ed77cf189945e1"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/language-design/README.md": {
+      "blob": "060b4e757e0a519473ccf71ae64b4ba964a92fcd",
+      "bytes": 23360,
+      "sha256": "7e7edae166e612a70e66699ab1b336a71e636e97114ba40ceefaed67c04f7e24"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md": {
+      "blob": "f973caa835ef835fbbe47d16f9387af723c60c3a",
+      "bytes": 115794,
+      "sha256": "a2ad2e57e3b7cda21ee6ece9544f5bb06ac1a3f18dabf79bb2b97e5c6ec8644d"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md": {
+      "blob": "17bc5e1db448627c28a20db0c182d9dbc2444912",
+      "bytes": 21302,
+      "sha256": "7530881e19ea75a38e30a56c740ece64426d7d368cfb26b47442f8bd4a59666b"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RESEARCH-STATE-2026-11-19.md": {
+      "blob": "ef732717fa76af832a083d2e923b252918b4aacd",
+      "bytes": 57150,
+      "sha256": "12fa86e7ce382796e89c7b4b763c04472680b785ed2b57acfb6206894eefa931"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md": {
+      "blob": "08c00de0c1e48b818c1873e2ead0e4c88adfbedf",
+      "bytes": 5931,
+      "sha256": "e52f881c14e2aebbed3828ed6c2c68fd71dd52e6936d2ed087977d7c27484eb3"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md": {
+      "blob": "2363f490b850ec6550535638eb6d2b65b7b501b2",
+      "bytes": 12842,
+      "sha256": "daf2a8e4901c53349c9fd4081fc89ba3c514342744c2aafa1dfcdec281e39b80"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md": {
+      "blob": "c08909b89256f2b8c92b0228b60c523b55bcd50e",
+      "bytes": 7002,
+      "sha256": "22af87cfae12b089bc22665879649c8627593246cc735cb7293b8177b6cce149"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-PUBLIC-POLICY-CLAIM-AUDIT.md": {
+      "blob": "4cac8cb2a76ef4e046f7e6e57fc41b215289406f",
+      "bytes": 4546,
+      "sha256": "346d7434b01c4e077f149d88904ca78c94be5a6b1a557670289c2f46c48ff9b9"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md": {
+      "blob": "be78c380a3891cdb2d4535c26e8ebf072d94e7d1",
+      "bytes": 6164,
+      "sha256": "5fe71900666395a550d180d75feb7ecfc5be04e1817cff77e9a265a2ae25aeda"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md": {
+      "blob": "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006",
+      "bytes": 7512,
+      "sha256": "971edb7faa441980b4edda244987718a76a74e986f8a0aa0a53ab48f8ddfb00b"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md": {
+      "blob": "a5c2a2cfcf83c1c107607224bbdadd5449ed321f",
+      "bytes": 5660,
+      "sha256": "af9b8ad87709864568cba9393a03b24b7cda69153f75b42821913d4608c99cd7"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-RT19-RT23-RECOVERY-RELATIONSHIPS-2026-11-25.md": {
+      "blob": "da53e5de1d9e0a03023ac3b4bba3b59420ecbc7a",
+      "bytes": 8813,
+      "sha256": "ae4b8304e3a91e9d0fc564b7bab180ea6b9129ef46bc5882f7e76f3fbeae0224"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/RT-00/RT-00-TEXT-OVERLAP.md": {
+      "blob": "366a3d357eae3f354fe365ea5d47aba7cc5a5700",
+      "bytes": 7835,
+      "sha256": "0444e0dad979f13f8916a2cd35fcdc0cc38772108f7a5b4bc6aeefa0fdb91b41"
+    },
+    "c85c8a892d035670601ee456259013083dc5a555:research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md": {
+      "blob": "8f43ab5784f1e4ff5414d3c6b2f78a3b15f982d9",
+      "bytes": 31218,
+      "sha256": "d65456a8655ad33442148a07ba21908e75ebcaf51f19d3d24b274a9296c6dd57"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:PLAN.md": {
+      "blob": "58f2ae304d4a9c03b2ea516f13bc94e7b230697f",
+      "bytes": 281401,
+      "sha256": "da25654211952c60e79fefd7d4eb9f216cafbee2b859f210f37472f80c962e41"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/PROTOTYPES/RT-04-01/rt03_feasibility_outcomes.py": {
+      "blob": "2c7ef593cd034f2cb4210c471adcb209cb4eb4e0",
+      "bytes": 3017,
+      "sha256": "8a385428324a59fd35c7600c980acfe716d00968c277ddcbe36eea260ed5366b"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/PROTOTYPES/RT-04-01/test_rt03_feasibility_outcomes.py": {
+      "blob": "7f18c604051076b86974adfd96ed79ea718075d4",
+      "bytes": 3475,
+      "sha256": "cd0a698be53ad7aa3eecf95411730761d9af226d9448b1b4e23919d3e63307e0"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/README.md": {
+      "blob": "c1b9c958ebed0f2bd2a57c5054f9510105558a33",
+      "bytes": 67748,
+      "sha256": "121dd22a17c57b224ce26c53c24e4e84c34d1b4a4fd3eaa0fd1ed80c37071dcd"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md": {
+      "blob": "4a018f63a8fa8765dada9bd9679f3e6eb5b7264c",
+      "bytes": 13113,
+      "sha256": "f364ac3a6b611dbef5c10dc29e577c3bf63088a31ec2cc56868d4dca6ea7bd20"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/language-design/README.md": {
+      "blob": "060b4e757e0a519473ccf71ae64b4ba964a92fcd",
+      "bytes": 23360,
+      "sha256": "7e7edae166e612a70e66699ab1b336a71e636e97114ba40ceefaed67c04f7e24"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/language-design/RT-01/RT-01-T16-PARTIAL-REFUND.md": {
+      "blob": "8ab76c6b2230e9acee25ef6bda47c8e320957250",
+      "bytes": 6326,
+      "sha256": "f19c9a03bbbae8a18b573cabbf1a05be050a7b59752c2d2bdea24f6d724c38ca"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md": {
+      "blob": "edeee70b31c2e75940cc713eb37f4e45958338eb",
+      "bytes": 4736,
+      "sha256": "00042576608b8e19ad5bcf3a3958335108372a583eb37efd53a9093b220d6df8"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/language-design/RT-01/RT-01-T51-OVERLAPPING-WRITERS.md": {
+      "blob": "1215d631b831ca94267b6ffcad1c04df4cc3a353",
+      "bytes": 5633,
+      "sha256": "46073ac49deb8c68f52d6e98458541cf81dea5738c21d4c03698a93f758a6f52"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/language-design/RT-01/T16-PARTIAL-REFUND-01/evidence.json": {
+      "blob": "40f6b42920db0917377e58743e4c0d59d5fa142d",
+      "bytes": 30012,
+      "sha256": "c2dfccfeaf88441429cb13ef954f7886e69d6a4b83b2870ddf333a138dbb2447"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/per_call_rounding.jsonl.gz": {
+      "blob": "4ea5bc302c8a314ddc446f39b4da5b2fac326ed1",
+      "bytes": 131832,
+      "sha256": "2931427ef8ee6ee53c1ea3afc9ef5ac319b05a69dc7ac5d35a30bf0c784c7947"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/reference.jsonl.gz": {
+      "blob": "91cd81e35d407f806bbe97463cabc3a831992a7b",
+      "bytes": 151442,
+      "sha256": "b131acc1c789f38845f79c70867dfd86e2d561335625229d68ae72ef9c63da86"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/language-design/RT-01/T16-PARTIAL-REFUND-01/generated/remaining_balance.jsonl.gz": {
+      "blob": "19954c3a1d8f3d59ee83d5b9e8cee5c22592b5f7",
+      "bytes": 152895,
+      "sha256": "633a5750a8f6db82dceb62f8df4c64231b6e46cd0ae0cb2586941f4887ea806d"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/language-design/RT-01/T51-OVERLAPPING-WRITERS-01/evidence.json": {
+      "blob": "972483f2366aba7dde9ecb2ecb455ed005fabe40",
+      "bytes": 3956,
+      "sha256": "03ffc8bb8ace108ebed9686388163f239edc0fd61f7ac744f231d2920ee0bdfb"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/language-design/RT-01/T51-OVERLAPPING-WRITERS-01/observations.json.gz": {
+      "blob": "edd8ef0fd7be53e773a81f70f509447eb959b739",
+      "bytes": 17007,
+      "sha256": "3602036d41cce2967023aaf83d57f966d787611944f28cc1eea86b3c0e78e180"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-134-WIRE-SCHEMA-EVOLUTION-INTEROPERABILITY.md": {
+      "blob": "3f332faa4cd8e6ec1a01c11d5c0474527ae9d8ab",
+      "bytes": 23846,
+      "sha256": "3c0b73436da44b0fceefcc57144e550b542173dcabb21b27ff20f18e5b4cccef"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/README.md": {
+      "blob": "91c7ee6297d502f49db4d830c113af99404e7e7c",
+      "bytes": 14307,
+      "sha256": "5d784c41366c600cf73e8784b303bc168d24206d106e373c04acb3e4f80f39f9"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md": {
+      "blob": "f973caa835ef835fbbe47d16f9387af723c60c3a",
+      "bytes": 115794,
+      "sha256": "a2ad2e57e3b7cda21ee6ece9544f5bb06ac1a3f18dabf79bb2b97e5c6ec8644d"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md": {
+      "blob": "17bc5e1db448627c28a20db0c182d9dbc2444912",
+      "bytes": 21302,
+      "sha256": "7530881e19ea75a38e30a56c740ece64426d7d368cfb26b47442f8bd4a59666b"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RESEARCH-STATE-2026-11-19.md": {
+      "blob": "ef732717fa76af832a083d2e923b252918b4aacd",
+      "bytes": 57150,
+      "sha256": "12fa86e7ce382796e89c7b4b763c04472680b785ed2b57acfb6206894eefa931"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/CURRENT-CORPUS-RELATIONSHIPS-01/evidence.json": {
+      "blob": "66c5ef1412624b1a176c8d01d4074ff711b9dc2a",
+      "bytes": 405581,
+      "sha256": "50e0716c0da8f16c3ed973250d61f43261f460351d7f0199923a5ccb17c8e34f"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/PLAN-AUTHORITY-RELATIONSHIPS-01/evidence.json": {
+      "blob": "e4c560cf98743e6203122bf2ec669fcb68d1b449",
+      "bytes": 32711,
+      "sha256": "4198f6b7a7bc4086bb9d1cbe984970acf75803900d2aa4e2a9704e3ea9c6d3f7"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RELATIONSHIP-CONTINUATION-01/evidence.json": {
+      "blob": "bff37343585d329488b491fdb2a8f3ce50dfa32c",
+      "bytes": 55027,
+      "sha256": "62ef01f19adc7e440ff9a558c8f6f31a959654557af3e19397dcb5494de18081"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RELATIONSHIP-DELTA-01/evidence.json": {
+      "blob": "8c1f4f18dc867b09048a7ed5bf5664358b201333",
+      "bytes": 59832,
+      "sha256": "d1be23a89b0c3a47d7d8e0ed2d893162bae05075ade8d0580ab5f5fe384da061"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-B-06-UNIFIED-CONTRADICTIONS-AND-UNRESOLVED-REGISTER-2026-11-21.md": {
+      "blob": "65a2f50c7dcd09e5905e2e7e211729bc0e93e6a1",
+      "bytes": 34232,
+      "sha256": "51ecb9b1577006daefb953fce015965d84ad2f77124c25122b0d05f60c821e5a"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-B-13-KNOWN-RELATIONSHIP-CONTROLS-2026-11-25.md": {
+      "blob": "559a8d2a70bd56aceb6db4a3e76afa4dc1c650dc",
+      "bytes": 6049,
+      "sha256": "9bbf77caf725909f11d67488a3f302dcd98bd7fa550b7c892b82faa9f7a282c3"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-BILINGUAL-COMPANION-PARITY-2026-12-18.md": {
+      "blob": "4902c6c6b38d31eba24d578df26cca7839b01296",
+      "bytes": 6687,
+      "sha256": "f26deca596de80ca2f35be30fae903282c7022deba495314798d2eb7eec4e66e"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-CONTINUATION-CORRESPONDENCE-CLAIMS.md": {
+      "blob": "08c00de0c1e48b818c1873e2ead0e4c88adfbedf",
+      "bytes": 5931,
+      "sha256": "e52f881c14e2aebbed3828ed6c2c68fd71dd52e6936d2ed087977d7c27484eb3"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md": {
+      "blob": "cb4cb3ac68c021d15b1ccfef9b28ff90709d2e3a",
+      "bytes": 5557,
+      "sha256": "e60046fdc6bb1f64ccdd05f09d49251882e2aa279cbb4d648ab86765dbbe9f6f"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-CURRENT-CORPUS-RELATIONSHIPS-2026-11-25.md": {
+      "blob": "d1c42709bc083b7e68f5f51b03497b629e425546",
+      "bytes": 7570,
+      "sha256": "4b837313da01badbacd2cb9a818045c0aa404f7b5a9d50df1639a0cb948a271e"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-CURRENT-PLAN-BASELINE.md": {
+      "blob": "2363f490b850ec6550535638eb6d2b65b7b501b2",
+      "bytes": 12842,
+      "sha256": "daf2a8e4901c53349c9fd4081fc89ba3c514342744c2aafa1dfcdec281e39b80"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-E-GLOBAL-LINK-AND-ANCHOR-AUDIT-2026-11-21.md": {
+      "blob": "dad6ef8ca2a20bf3deda410b52cc43a7effc92bd",
+      "bytes": 6496,
+      "sha256": "4a31d84da126227fa63e5735551ee5a7dfb576312480863b147d73f41c78be39"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-IDENTITY-CORPUS-BOUNDARY.md": {
+      "blob": "c08909b89256f2b8c92b0228b60c523b55bcd50e",
+      "bytes": 7002,
+      "sha256": "22af87cfae12b089bc22665879649c8627593246cc735cb7293b8177b6cce149"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-PLAN-BASELINE-REPLAYS.md": {
+      "blob": "9ef31000ed76968e46cc0e051c426aaeaf1f51fb",
+      "bytes": 7943,
+      "sha256": "63933567a0197dc748932705bc02002eacba13f598685d6ac69bdbb30a4bc242"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-PUBLIC-POLICY-CLAIM-AUDIT.md": {
+      "blob": "4cac8cb2a76ef4e046f7e6e57fc41b215289406f",
+      "bytes": 4546,
+      "sha256": "346d7434b01c4e077f149d88904ca78c94be5a6b1a557670289c2f46c48ff9b9"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-RELATIONSHIP-CONTINUATION-REVIEW.md": {
+      "blob": "be78c380a3891cdb2d4535c26e8ebf072d94e7d1",
+      "bytes": 6164,
+      "sha256": "5fe71900666395a550d180d75feb7ecfc5be04e1817cff77e9a265a2ae25aeda"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-RELATIONSHIP-DELTA-REVIEW.md": {
+      "blob": "00b280eaa4116d9ae87f7d3c3c15a4fcd60cc006",
+      "bytes": 7512,
+      "sha256": "971edb7faa441980b4edda244987718a76a74e986f8a0aa0a53ab48f8ddfb00b"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-REPLACEMENT-AND-CONFLICT-CUE-REVIEW-2026-11-25.md": {
+      "blob": "a5c2a2cfcf83c1c107607224bbdadd5449ed321f",
+      "bytes": 5660,
+      "sha256": "af9b8ad87709864568cba9393a03b24b7cda69153f75b42821913d4608c99cd7"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-RT19-RT23-RECOVERY-RELATIONSHIPS-2026-11-25.md": {
+      "blob": "da53e5de1d9e0a03023ac3b4bba3b59420ecbc7a",
+      "bytes": 8813,
+      "sha256": "ae4b8304e3a91e9d0fc564b7bab180ea6b9129ef46bc5882f7e76f3fbeae0224"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RT-00-TEXT-OVERLAP.md": {
+      "blob": "366a3d357eae3f354fe365ea5d47aba7cc5a5700",
+      "bytes": 7835,
+      "sha256": "0444e0dad979f13f8916a2cd35fcdc0cc38772108f7a5b4bc6aeefa0fdb91b41"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/RUNTIME-GATE-RELATIONSHIPS-01/evidence.json": {
+      "blob": "29f53c793103290042aa27755515b45d3380ec53",
+      "bytes": 41946,
+      "sha256": "83ec3e2f291f4f03b51d77369fbe9912c08dd870c401111af3078ef8b7bc8fc8"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/SUPERSESSION-CONTRADICTION-01/evidence.json": {
+      "blob": "f70bc6363732656a67f96d63d134e948ed6a65c4",
+      "bytes": 45305,
+      "sha256": "6aa91679bf4440be35a2bac743d27f11f1bf41fc4c65940278a68edc93343651"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/SUPERSESSION-CONTRADICTION-01/occurrences.jsonl": {
+      "blob": "2bdb9452464e6b311f83a5cece9aeeed21404982",
+      "bytes": 363613,
+      "sha256": "807fe937839a948d504376fe867b32721ac8a9884ba00e39d54d9dd6968ac38f"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/SUPERSESSION-CONTRADICTION-01/pairs.jsonl": {
+      "blob": "d10fe1e74f4f226ee244398c00c664a5a64a512f",
+      "bytes": 182412,
+      "sha256": "8bcd5a49177d7bd32b844ac5c617f542dbf914ae833f4fc6bcfc2e6243e89415"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/RT-00/VERIFICATION-BOUNDARY-RELATIONSHIPS-01/evidence.json": {
+      "blob": "ed45ab8ff625fcb40d38ce6e6bfe38b6da0c28a6",
+      "bytes": 65788,
+      "sha256": "31a6a123906a6c9f238f750e6000dfaa4893a7dd49bcff7a81ce5c3466ca05af"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md": {
+      "blob": "57a5033a364f763188635afe9b7f5c55814e69f1",
+      "bytes": 33469,
+      "sha256": "cca08f915deb042c10f4ee4ed5c50b5d4fdb56a8ebc139884d8044d644fe7c4a"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/semantic-representation/RT-06/RESEARCH-SCENARIO-101-SOLVER-VS-TRUTH-TABLE-PATHS.md": {
+      "blob": "fa86c666ab123d91073f1738beea44f15e47f3aa",
+      "bytes": 4530,
+      "sha256": "e1f61edf730cfd53b9719dc887cbb76ee5c3300041cd701a3294f6a1b65abb9b"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/semantic-representation/RT-06/RESEARCH-SCENARIO-102-SOLVER-UNKNOWN-AND-SOUND-PATH-PRUNING.md": {
+      "blob": "614e9f01a63aca9975ab0e55e2a2f229c0402802",
+      "bytes": 9434,
+      "sha256": "981ca78264f253a0e24daee48bfbe11ed4fa31564ee4375605ed15d81592773f"
+    },
+    "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af:research/semantic-representation/RT-06/RESEARCH-SCENARIO-99-REPEATED-PATH-PREDICATES.md": {
+      "blob": "ab54f3ede1875fd68d35fedfe0723c1984f0ccbd",
+      "bytes": 3959,
+      "sha256": "631494e16e848a2bca823aeddf813dde6e1928d792eabbdbd23f90ecf35c0f1e"
+    }
+  },
+  "git": "git version 2.56.1",
+  "original_checkpoint": "c85c8a892d035670601ee456259013083dc5a555",
+  "populations": {
+    "adjacency_only_pending_pairs": 494,
+    "blocks_containing_unresolved_endpoints": [
+      315,
+      316
+    ],
+    "final_strong_tranche": 32,
+    "original_candidate_pairs": 671,
+    "original_cue_blocks": 767,
+    "original_pair_states": {
+      "earlier_review_same_endpoint_blobs": 26,
+      "pending": 632,
+      "scoped_disposition_this_pass": 13
+    },
+    "original_pending_strong_pairs": 138,
+    "prior_strong_tranches": {
+      "PLAN-AUTHORITY": 26,
+      "RUNTIME-GATE": 29,
+      "VERIFICATION-BOUNDARY": 51
+    },
+    "strong_blocks_without_targets": 379,
+    "strong_pending_after_review": 0,
+    "unresolved_endpoint_occurrences": 3
+  },
+  "python": "3.12.14",
+  "review_tsv_sha256": "5f092edc31fa18a4638dd4d79aa1e1a01e4136906d7ff03f9c781f9ef79af4e3",
+  "reviewed_checkpoint": "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af",
+  "schema": "llmlang.rt00.strong-cue-queue-closure.v1",
+  "selected_rechecks": {
+    "historical_counts": {
+      "continuation_candidates": 780,
+      "continuation_manually_reviewed": 7,
+      "continuation_new_candidates": 97,
+      "delta_nomination_populations": [
+        623,
+        683
+      ],
+      "older_nomination_population": 535
+    },
+    "rt00e_link_archive": {
+      "differing_link_totals_for_256": [
+        2891,
+        2890
+      ],
+      "latest_reported_link_total": 3142,
+      "original_run_attribution": "conflicting report fields; raw run was not replayed",
+      "reported_checkouts": {
+        "header_256": "94f459d4facfde50ca0eae62d5b801e1d1f6ff96",
+        "later_288": "1e20da507308bccdb5780ad4834e939d0f3bb8eb",
+        "method_256": "9b780f67b3e4a33cee32e3e0c0200ea395be1848"
+      },
+      "reported_document_totals": [
+        256,
+        288
+      ]
+    },
+    "scenario_paths": {
+      "scenario_101_vectors": [
+        "FF",
+        "FT",
+        "TT"
+      ],
+      "scenario_102": {
+        "b808c3a8f984bbc5c175ecf45d61e0e8db7a00bb": {
+          "passing_tests": 8
+        },
+        "ed47c9fde55b0fa52cc119adaf37ef195a5fb6af": {
+          "passing_tests": 8
+        }
+      },
+      "scenario_102_source_blobs_match": true,
+      "scenario_99_vectors": [
+        "FF",
+        "TT"
+      ]
+    },
+    "t16": {
+      "mismatches": {
+        "per_call_rounding": {
+          "partitions": 27035,
+          "steps": 58732
+        },
+        "reference": {},
+        "remaining_balance": {
+          "partitions": 11888,
+          "steps": 25294
+        }
+      },
+      "partitions_per_variant": 32193,
+      "steps_per_variant": 145152
+    },
+    "t51": {
+      "histories": 4608,
+      "outcomes": {
+        "Full then Full": 624,
+        "Full then Insufficient": 96,
+        "Full then Posted": 240,
+        "Insufficient then Full": 96,
+        "Insufficient then Insufficient": 1120,
+        "Insufficient then Posted": 704,
+        "Posted then Full": 240,
+        "Posted then Insufficient": 704,
+        "Posted then Posted": 784
+      },
+      "receipts": 9216
+    }
+  }
+}

@@ -1,0 +1,593 @@
+{
+  "schema": "llmlang-dafny-acceptance/1",
+  "baseline": "1e8a41d298b7e4a1d50a118007d559d8570b8b7e",
+  "python": "3.12.14",
+  "machine": "x86_64",
+  "system": "Linux",
+  "sources": {
+    "Cases.dfy": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+    "run.py": "26b24def442cb3f6cccc73a3afa2be7dec71f32fd61ff52f99429ba559ee70d6"
+  },
+  "dafny": {
+    "version": "4.11.0+fcb2042d6d043a2634f0854338c08feeaaaf4ae2",
+    "sha256": "e540b4826363afb87c326446239a682d45086905425fa6299c103eca9693846d",
+    "assemblies": {
+      "Dafny.dll": "3551e32edc4ad7669e2af48e2985bbfd988d20ef75ab4f1f254a16414e43b957",
+      "DafnyCore.dll": "6911a615966a3cfbcf81a43c3b8e9706cc1509fe64880dd5ba24307492d5c2ea",
+      "Boogie.Core.dll": "51b260f8f0b8983d258dbb339eadc367b81014b764f4b52e8c910caecec9239b",
+      "Boogie.ExecutionEngine.dll": "9a9ad82d4e5a7a1052a11e549a6a721d9e9b7cab683c813650e87e04d8f48ab0"
+    }
+  },
+  "solvers": [
+    {
+      "version": "Z3 version 4.12.1 - 64 bit",
+      "sha256": "22214e518eed9eec867d18b485e7b2570d09cbf1d94a47c8eec6ec4de0287eff"
+    },
+    {
+      "version": "Z3 version 4.14.1 - 64 bit",
+      "sha256": "5a4f295b2e64abd2e2463a321d33f8054585083230203a55fa57982a1843d559"
+    }
+  ],
+  "options": [
+    "--cores",
+    "1",
+    "--verification-time-limit",
+    "20"
+  ],
+  "manual_source_witnesses": {
+    "P01": {
+      "input": {
+        "a": [
+          8,
+          1,
+          0
+        ],
+        "src": 0,
+        "dst": 1,
+        "len": 1
+      },
+      "correct": [
+        8,
+        8,
+        0
+      ],
+      "fault": [
+        8,
+        1,
+        8
+      ]
+    },
+    "P02": {
+      "input": {
+        "a": [
+          1
+        ],
+        "key": 2
+      },
+      "initial_bounds": [
+        0,
+        1
+      ],
+      "correct_next_bounds": [
+        1,
+        1
+      ],
+      "fault_next_bounds": [
+        0,
+        1
+      ]
+    },
+    "P03": {
+      "input": {
+        "a": [
+          2,
+          1
+        ],
+        "start": 0,
+        "len": 2
+      },
+      "correct": [
+        1,
+        2
+      ],
+      "fault": [
+        1,
+        1
+      ]
+    },
+    "P04": {
+      "input": {
+        "a.next": null,
+        "b.prev": null
+      },
+      "correct": {
+        "a.next": "b",
+        "b.prev": "a"
+      },
+      "fault": {
+        "a.next": "b",
+        "b.prev": null
+      }
+    },
+    "P05": {
+      "input": {
+        "root": {
+          "left": "Empty",
+          "right": {
+            "left": "Empty",
+            "right": "Empty"
+          }
+        }
+      },
+      "correct": 2,
+      "fault": 1
+    }
+  },
+  "fault_definitions": {
+    "P01": [
+      "Copy",
+      "a[dst + i] := saved[i];",
+      "a[dst + i + 1] := saved[i];"
+    ],
+    "P02": [
+      "Search",
+      "lo := mid + 1;",
+      "lo := mid;"
+    ],
+    "P03": [
+      "Sort",
+      "a[head], a[best] := right, left;",
+      "a[head], a[best] := right, right;"
+    ],
+    "P04": [
+      "Link",
+      "b.prev := a;",
+      ""
+    ],
+    "P05": [
+      "CountNodes",
+      "var r := CountNodes(right);",
+      "var r := CountNodes(left);"
+    ]
+  },
+  "removed_guidance": {
+    "P01": [],
+    "P02": [
+      "assert forall j :: lo <= j <= mid ==> a[j] <= a[mid];",
+      "assert forall j :: mid <= j < hi ==> a[mid] <= a[j];"
+    ],
+    "P03": [
+      "assert multiset(a[start..end]) == multiset(before[start..end]);"
+    ],
+    "P04": [],
+    "P05": []
+  },
+  "observations": [
+    {
+      "solver": "4.12.1",
+      "case": "all",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 149,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 149 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P01",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 2,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 2 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P01",
+      "variant": "fault",
+      "exit": 4,
+      "verified": 1,
+      "errors": 3,
+      "source_sha256": "07c8ffc1d5c02cf321d50acf894bc8f25556f16d6279023e1047f36c9b8b3999",
+      "diagnostics": [
+        "Cases.dfy(13,30): Error: this invariant could not be proved to be maintained by the loop",
+        " Related message: loop invariant violation",
+        "   |",
+        "13 |     invariant a[dst..dst + i] == saved[..i]",
+        "   |                               ^^",
+        "",
+        "Cases.dfy(14,58): Error: this invariant could not be proved to be maintained by the loop",
+        " Related message: loop invariant violation",
+        "   |",
+        "14 |     invariant a[..dst] == before[..dst] && a[dst + len..] == before[dst + len..]",
+        "   |                                                           ^^",
+        "",
+        "Cases.dfy(17,5): Error: index out of range",
+        "   |",
+        "17 |     a[dst + i + 1] := saved[i]; // P01 write",
+        "   |      ^",
+        "",
+        "",
+        "Dafny program verifier finished with 1 verified, 3 errors"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P02",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 2,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 2 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P02",
+      "variant": "fault",
+      "exit": 4,
+      "verified": 1,
+      "errors": 1,
+      "source_sha256": "68df6c22fea4822eee198fa1cd959aa11d3b06ee1e1add732d0001963dea65d2",
+      "diagnostics": [
+        "Cases.dfy(34,2): Error: decreases expression might not decrease",
+        "   |",
+        "34 |   while lo < hi",
+        "   |   ^^^^^",
+        "",
+        "",
+        "Dafny program verifier finished with 1 verified, 1 error"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P02",
+      "variant": "reduced-guidance",
+      "exit": 0,
+      "verified": 2,
+      "errors": 0,
+      "source_sha256": "5a7cff427871e946e289967742e50c85ce401ad09e77cf3484d3399c98dccb71",
+      "diagnostics": [
+        "Dafny program verifier finished with 2 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P03",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 138,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 138 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P03",
+      "variant": "fault",
+      "exit": 4,
+      "verified": 137,
+      "errors": 1,
+      "source_sha256": "d90dee1a4030e5e8261aceaa65f0bb12ce97bb54c4b32e31e454f3fa1d528b48",
+      "diagnostics": [
+        "Cases.dfy(90,6): Error: assertion might not hold",
+        "   |",
+        "90 |       assert multiset(a[start..end]) == multiset(before[start..end]); // P03 multiset guidance",
+        "   |       ^^^^^^",
+        "",
+        "",
+        "Dafny program verifier finished with 137 verified, 1 error"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P03",
+      "variant": "reduced-guidance",
+      "exit": 0,
+      "verified": 132,
+      "errors": 0,
+      "source_sha256": "a920835d0b291f397e11e361816bc019a4a78967d420f390a9be8c793858a9f7",
+      "diagnostics": [
+        "Dafny program verifier finished with 132 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P04",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 2,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 2 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P04",
+      "variant": "fault",
+      "exit": 4,
+      "verified": 1,
+      "errors": 1,
+      "source_sha256": "d3c0664d87cf9fe08df026cf93c834021e43b0b3037a4616e206e46857709094",
+      "diagnostics": [
+        "Cases.dfy(118,0): Error: a postcondition could not be proved on this return path",
+        "    |",
+        "118 | {",
+        "    | ^",
+        "",
+        "Cases.dfy(114,32): Related location: this is the postcondition that could not be proved",
+        "    |",
+        "114 |   ensures a.next == b && b.prev == a",
+        "    |                                 ^^",
+        "",
+        "",
+        "Dafny program verifier finished with 1 verified, 1 error"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P05",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 1,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 1 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.12.1",
+      "case": "P05",
+      "variant": "fault",
+      "exit": 4,
+      "verified": 0,
+      "errors": 2,
+      "source_sha256": "6341c8d62541622b4e8fe2ae8df4848b2a18a4a7bf1144b29c8f88f5c5b60cd9",
+      "diagnostics": [
+        "Cases.dfy(138,0): Error: a postcondition could not be proved on this return path",
+        "    |",
+        "138 | {",
+        "    | ^",
+        "",
+        "Cases.dfy(136,23): Related location: this is the postcondition that could not be proved",
+        "    |",
+        "136 |   ensures count as int == Nodes(t)",
+        "    |                        ^^",
+        "",
+        "Cases.dfy(145,43): Error: result of operation might violate newtype constraint for 'Count'",
+        "    |",
+        "145 |     count := (1 + (l as int) + (r as int)) as Count;",
+        "    |                                            ^^",
+        "",
+        "",
+        "Dafny program verifier finished with 0 verified, 2 errors"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "all",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 149,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 149 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P01",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 2,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 2 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P01",
+      "variant": "fault",
+      "exit": 4,
+      "verified": 1,
+      "errors": 3,
+      "source_sha256": "07c8ffc1d5c02cf321d50acf894bc8f25556f16d6279023e1047f36c9b8b3999",
+      "diagnostics": [
+        "Cases.dfy(13,30): Error: this invariant could not be proved to be maintained by the loop",
+        " Related message: loop invariant violation",
+        "   |",
+        "13 |     invariant a[dst..dst + i] == saved[..i]",
+        "   |                               ^^",
+        "",
+        "Cases.dfy(14,58): Error: this invariant could not be proved to be maintained by the loop",
+        " Related message: loop invariant violation",
+        "   |",
+        "14 |     invariant a[..dst] == before[..dst] && a[dst + len..] == before[dst + len..]",
+        "   |                                                           ^^",
+        "",
+        "Cases.dfy(17,5): Error: index out of range",
+        "   |",
+        "17 |     a[dst + i + 1] := saved[i]; // P01 write",
+        "   |      ^",
+        "",
+        "",
+        "Dafny program verifier finished with 1 verified, 3 errors"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P02",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 2,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 2 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P02",
+      "variant": "fault",
+      "exit": 4,
+      "verified": 1,
+      "errors": 1,
+      "source_sha256": "68df6c22fea4822eee198fa1cd959aa11d3b06ee1e1add732d0001963dea65d2",
+      "diagnostics": [
+        "Cases.dfy(34,2): Error: decreases expression might not decrease",
+        "   |",
+        "34 |   while lo < hi",
+        "   |   ^^^^^",
+        "",
+        "",
+        "Dafny program verifier finished with 1 verified, 1 error"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P02",
+      "variant": "reduced-guidance",
+      "exit": 0,
+      "verified": 2,
+      "errors": 0,
+      "source_sha256": "5a7cff427871e946e289967742e50c85ce401ad09e77cf3484d3399c98dccb71",
+      "diagnostics": [
+        "Dafny program verifier finished with 2 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P03",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 138,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 138 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P03",
+      "variant": "fault",
+      "exit": 4,
+      "verified": 137,
+      "errors": 1,
+      "source_sha256": "d90dee1a4030e5e8261aceaa65f0bb12ce97bb54c4b32e31e454f3fa1d528b48",
+      "diagnostics": [
+        "Cases.dfy(90,6): Error: assertion might not hold",
+        "   |",
+        "90 |       assert multiset(a[start..end]) == multiset(before[start..end]); // P03 multiset guidance",
+        "   |       ^^^^^^",
+        "",
+        "",
+        "Dafny program verifier finished with 137 verified, 1 error"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P03",
+      "variant": "reduced-guidance",
+      "exit": 0,
+      "verified": 132,
+      "errors": 0,
+      "source_sha256": "a920835d0b291f397e11e361816bc019a4a78967d420f390a9be8c793858a9f7",
+      "diagnostics": [
+        "Dafny program verifier finished with 132 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P04",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 2,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 2 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P04",
+      "variant": "fault",
+      "exit": 4,
+      "verified": 1,
+      "errors": 1,
+      "source_sha256": "d3c0664d87cf9fe08df026cf93c834021e43b0b3037a4616e206e46857709094",
+      "diagnostics": [
+        "Cases.dfy(118,0): Error: a postcondition could not be proved on this return path",
+        "    |",
+        "118 | {",
+        "    | ^",
+        "",
+        "Cases.dfy(114,32): Related location: this is the postcondition that could not be proved",
+        "    |",
+        "114 |   ensures a.next == b && b.prev == a",
+        "    |                                 ^^",
+        "",
+        "",
+        "Dafny program verifier finished with 1 verified, 1 error"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P05",
+      "variant": "reference",
+      "exit": 0,
+      "verified": 1,
+      "errors": 0,
+      "source_sha256": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+      "diagnostics": [
+        "Dafny program verifier finished with 1 verified, 0 errors"
+      ]
+    },
+    {
+      "solver": "4.14.1",
+      "case": "P05",
+      "variant": "fault",
+      "exit": 4,
+      "verified": 0,
+      "errors": 2,
+      "source_sha256": "6341c8d62541622b4e8fe2ae8df4848b2a18a4a7bf1144b29c8f88f5c5b60cd9",
+      "diagnostics": [
+        "Cases.dfy(138,0): Error: a postcondition could not be proved on this return path",
+        "    |",
+        "138 | {",
+        "    | ^",
+        "",
+        "Cases.dfy(136,23): Related location: this is the postcondition that could not be proved",
+        "    |",
+        "136 |   ensures count as int == Nodes(t)",
+        "    |                        ^^",
+        "",
+        "Cases.dfy(145,43): Error: result of operation might violate newtype constraint for 'Count'",
+        "    |",
+        "145 |     count := (1 + (l as int) + (r as int)) as Count;",
+        "    |                                            ^^",
+        "",
+        "",
+        "Dafny program verifier finished with 0 verified, 2 errors"
+      ]
+    }
+  ]
+}

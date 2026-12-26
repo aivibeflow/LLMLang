@@ -1,0 +1,730 @@
+{
+  "binding": "94953b2ef7e669c96b2df1c822be2c5dac1c072eeba26404de649414f0453c73",
+  "controls": {
+    "frame": {
+      "artifact": "bbbe598b7f9313a54f36ef6093236d4b3b5a690d8b97603ce4052e99c0d62ac4",
+      "binding_rejected": true,
+      "entry_hash": "90b779311736d733e1064d7bfb8420f814ff517029b09483716b1897854b9d0c",
+      "observation": {
+        "address_relative_to_source": 0,
+        "events_before": [
+          [
+            "read",
+            0
+          ]
+        ],
+        "instruction": 4388,
+        "operation": "write",
+        "status": "outside-write"
+      }
+    },
+    "load_mapping": {
+      "artifact": "905e937e4d2569a44289255a729f788697e820f868bf792bc919ea024f6ef703",
+      "binding_rejected": true,
+      "entry_hash": "e3d6426375199f41d97289c3e7e4f8718247fd69de062f1128cc6cb949770dff",
+      "observation": null
+    },
+    "stall": {
+      "artifact": "5fc77ba2787e41a42eb0462ec974d3b58fb66601b7a90b8ff94f8fc19c9829e5",
+      "binding_rejected": true,
+      "entry_hash": "72b6bb943958a9c96eefdb12176f6b23201c2de96b4fa6417eeca0334907fc8a",
+      "observation": {
+        "events_before": [
+          [
+            "read",
+            0
+          ],
+          [
+            "write",
+            0
+          ],
+          [
+            "read",
+            1
+          ],
+          [
+            "write",
+            1
+          ],
+          [
+            "read",
+            2
+          ],
+          [
+            "write",
+            2
+          ],
+          [
+            "read",
+            3
+          ],
+          [
+            "write",
+            3
+          ]
+        ],
+        "instruction": 4545,
+        "status": "unchanged-instruction-state"
+      }
+    }
+  },
+  "exact_source": {
+    "primitive": "sha256:f1d576c975da4180528da6ed6b879d51e2fab2e38be6762c72cdadcfbb556029",
+    "subject": {
+      "content_hash": "247a53196c871f2ccd4b142415ea2c46d23a37686f3942003e0415230e1e46e8",
+      "impl_hash": "bfb066d499bb9e37e46b9a60b1f406fa4eacf08d3fd47854a02e4392b289e848",
+      "ordered_source": "{\n    let mut remaining = n;\n    let mut out = dst;\n    let mut input = src;\n    while remaining > 0u64 {\n        unsafe { *out = *input; }\n        remaining -= 1u64;\n        if remaining > 0u64 {\n            unsafe {\n                out = c_offset(out, 1i64);\n                input = c_offset(input, 1i64);\n            }\n        }\n    }\n}",
+      "profile": {
+        "dependencies": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "2.5.8.1.1",
+        "profile": "llmlang.spg.tables.v15"
+      },
+      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "scope": {
+        "observations": [
+          "read-next-source",
+          "write-next-destination",
+          "borrowed-frame",
+          "termination"
+        ],
+        "profile": "linux-x86_64",
+        "requires": [
+          "nonwrapping-end-addresses",
+          "valid-stable-readable-range",
+          "exclusive-writable-disjoint-range"
+        ],
+        "version": "llmlang-t42-pointer-walk/1"
+      },
+      "signature": {
+        "function_signature_content": "(dst: CMutPtr<U8>, src: CConstPtr<U8>, n: U64) -> Unit",
+        "function_signature_hash": "fe00a9c23eec61dd6c86eee2e3f99784a58bb9ba0b98f281f40493fec95d8387"
+      },
+      "signature_hash": "fe00a9c23eec61dd6c86eee2e3f99784a58bb9ba0b98f281f40493fec95d8387",
+      "write_displacement": 0
+    }
+  },
+  "kernel": "6.18.64",
+  "linked_subject": {
+    "artifact": "205635ae314011ec01c35f53aa0cb4812646a992620a330ed2b94317d92a1c76",
+    "entry": 4352,
+    "entry_bytes": "4885d20f84ba0000004889d04883e003743b4c8d42ff31c90f1f840000000000440fb60e44880f4531c94939c8410f95c14c01ce4c01cf48ffc14839c875e14989d04929c84883fa04730beb764989d04883fa04726db8020000004c29c066900fb60e880f31c94883f8010f95c1488d140f440fb6040e4801ce4488040f31c94885c00f95c14c8d040a0fb63c314801ce40883c1131c94883f8ff0f95c10fb614314288140131ff4883f8fe400f95c74801cf4801fe4c01c74883c0044883f802759d31c0c3",
+    "entry_sha256": "e3d6426375199f41d97289c3e7e4f8718247fd69de062f1128cc6cb949770dff",
+    "extent": 198,
+    "load_library_sha256": {
+      "ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+      "libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+      "libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af"
+    },
+    "load_segments": [
+      [
+        1,
+        4,
+        0,
+        0,
+        0,
+        1192,
+        1192,
+        4096
+      ],
+      [
+        1,
+        5,
+        4096,
+        4096,
+        4096,
+        497,
+        497,
+        4096
+      ],
+      [
+        1,
+        4,
+        8192,
+        8192,
+        8192,
+        164,
+        164,
+        4096
+      ],
+      [
+        1,
+        6,
+        11744,
+        15840,
+        15840,
+        552,
+        576,
+        4096
+      ]
+    ],
+    "offset": 4352,
+    "relocations": [
+      [
+        ".rela.dyn",
+        15840,
+        8,
+        0,
+        4560,
+        1000
+      ],
+      [
+        ".rela.dyn",
+        15848,
+        8,
+        0,
+        4336,
+        1024
+      ],
+      [
+        ".rela.dyn",
+        15856,
+        8,
+        0,
+        4272,
+        1048
+      ],
+      [
+        ".rela.dyn",
+        16384,
+        8,
+        0,
+        16384,
+        1072
+      ],
+      [
+        ".rela.dyn",
+        16352,
+        6,
+        1,
+        0,
+        1096
+      ],
+      [
+        ".rela.dyn",
+        16360,
+        6,
+        2,
+        0,
+        1120
+      ],
+      [
+        ".rela.dyn",
+        16368,
+        6,
+        3,
+        0,
+        1144
+      ],
+      [
+        ".rela.dyn",
+        16376,
+        6,
+        4,
+        0,
+        1168
+      ]
+    ]
+  },
+  "machine_model": "f5f6a9466db5af5e3859119e5955e4c885a4dd074c569c77dbe54ede3893babc",
+  "observation_matrix": {
+    "buffer_accesses": 4224,
+    "cases": 63,
+    "instructions": 17004,
+    "stream_sha256": "7529350807a006e54b1a2e8bfdbbe01595dc4882174d476cd286d5c10f1f113e"
+  },
+  "observations": {
+    "0-0": {
+      "accesses": [],
+      "callee_saved_preserved": [
+        "rbx",
+        "rbp",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ],
+      "direction_flag_clear": true,
+      "entry_stack_alignment": 8,
+      "flow": [
+        4352,
+        4355,
+        4547,
+        4549
+      ],
+      "loaded_entry_verified": true,
+      "return_slot_reads": 1,
+      "return_stack_restored": true,
+      "status": "returned",
+      "steps": 4
+    },
+    "17-2": {
+      "accesses": [
+        [
+          "read",
+          0
+        ],
+        [
+          "write",
+          0
+        ],
+        [
+          "read",
+          1
+        ],
+        [
+          "write",
+          1
+        ],
+        [
+          "read",
+          2
+        ],
+        [
+          "write",
+          2
+        ],
+        [
+          "read",
+          3
+        ],
+        [
+          "write",
+          3
+        ],
+        [
+          "read",
+          4
+        ],
+        [
+          "write",
+          4
+        ],
+        [
+          "read",
+          5
+        ],
+        [
+          "write",
+          5
+        ],
+        [
+          "read",
+          6
+        ],
+        [
+          "write",
+          6
+        ],
+        [
+          "read",
+          7
+        ],
+        [
+          "write",
+          7
+        ],
+        [
+          "read",
+          8
+        ],
+        [
+          "write",
+          8
+        ],
+        [
+          "read",
+          9
+        ],
+        [
+          "write",
+          9
+        ],
+        [
+          "read",
+          10
+        ],
+        [
+          "write",
+          10
+        ],
+        [
+          "read",
+          11
+        ],
+        [
+          "write",
+          11
+        ],
+        [
+          "read",
+          12
+        ],
+        [
+          "write",
+          12
+        ],
+        [
+          "read",
+          13
+        ],
+        [
+          "write",
+          13
+        ],
+        [
+          "read",
+          14
+        ],
+        [
+          "write",
+          14
+        ],
+        [
+          "read",
+          15
+        ],
+        [
+          "write",
+          15
+        ],
+        [
+          "read",
+          16
+        ],
+        [
+          "write",
+          16
+        ]
+      ],
+      "callee_saved_preserved": [
+        "rbx",
+        "rbp",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ],
+      "direction_flag_clear": true,
+      "entry_stack_alignment": 8,
+      "flow": [
+        4352,
+        4355,
+        4361,
+        4364,
+        4368,
+        4370,
+        4374,
+        4376,
+        4384,
+        4388,
+        4391,
+        4394,
+        4397,
+        4401,
+        4404,
+        4407,
+        4410,
+        4413,
+        4415,
+        4418,
+        4421,
+        4425,
+        4438,
+        4443,
+        4446,
+        4448,
+        4451,
+        4453,
+        4455,
+        4459,
+        4462,
+        4466,
+        4471,
+        4474,
+        4478,
+        4480,
+        4483,
+        4486,
+        4490,
+        4494,
+        4497,
+        4501,
+        4503,
+        4507,
+        4510,
+        4514,
+        4518,
+        4520,
+        4524,
+        4528,
+        4531,
+        4534,
+        4537,
+        4541,
+        4545,
+        4448,
+        4451,
+        4453,
+        4455,
+        4459,
+        4462,
+        4466,
+        4471,
+        4474,
+        4478,
+        4480,
+        4483,
+        4486,
+        4490,
+        4494,
+        4497,
+        4501,
+        4503,
+        4507,
+        4510,
+        4514,
+        4518,
+        4520,
+        4524,
+        4528,
+        4531,
+        4534,
+        4537,
+        4541,
+        4545,
+        4448,
+        4451,
+        4453,
+        4455,
+        4459,
+        4462,
+        4466,
+        4471,
+        4474,
+        4478,
+        4480,
+        4483,
+        4486,
+        4490,
+        4494,
+        4497,
+        4501,
+        4503,
+        4507,
+        4510,
+        4514,
+        4518,
+        4520,
+        4524,
+        4528,
+        4531,
+        4534,
+        4537,
+        4541,
+        4545,
+        4448,
+        4451,
+        4453,
+        4455,
+        4459,
+        4462,
+        4466,
+        4471,
+        4474,
+        4478,
+        4480,
+        4483,
+        4486,
+        4490,
+        4494,
+        4497,
+        4501,
+        4503,
+        4507,
+        4510,
+        4514,
+        4518,
+        4520,
+        4524,
+        4528,
+        4531,
+        4534,
+        4537,
+        4541,
+        4545,
+        4547,
+        4549
+      ],
+      "loaded_entry_verified": true,
+      "return_slot_reads": 1,
+      "return_stack_restored": true,
+      "status": "returned",
+      "steps": 147
+    },
+    "4-1": {
+      "accesses": [
+        [
+          "read",
+          0
+        ],
+        [
+          "write",
+          0
+        ],
+        [
+          "read",
+          1
+        ],
+        [
+          "write",
+          1
+        ],
+        [
+          "read",
+          2
+        ],
+        [
+          "write",
+          2
+        ],
+        [
+          "read",
+          3
+        ],
+        [
+          "write",
+          3
+        ]
+      ],
+      "callee_saved_preserved": [
+        "rbx",
+        "rbp",
+        "r12",
+        "r13",
+        "r14",
+        "r15"
+      ],
+      "direction_flag_clear": true,
+      "entry_stack_alignment": 8,
+      "flow": [
+        4352,
+        4355,
+        4361,
+        4364,
+        4368,
+        4429,
+        4432,
+        4436,
+        4438,
+        4443,
+        4446,
+        4448,
+        4451,
+        4453,
+        4455,
+        4459,
+        4462,
+        4466,
+        4471,
+        4474,
+        4478,
+        4480,
+        4483,
+        4486,
+        4490,
+        4494,
+        4497,
+        4501,
+        4503,
+        4507,
+        4510,
+        4514,
+        4518,
+        4520,
+        4524,
+        4528,
+        4531,
+        4534,
+        4537,
+        4541,
+        4545,
+        4547,
+        4549
+      ],
+      "loaded_entry_verified": true,
+      "return_slot_reads": 1,
+      "return_stack_restored": true,
+      "status": "returned",
+      "steps": 43
+    }
+  },
+  "proof": {
+    "machine_axioms": [
+      "'LinkedCopy.bulk_flags' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LinkedCopy.front_flags' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LinkedCopy.loaded_program_progress' depends on axioms: [propext, Quot.sound]",
+      "'LinkedCopy.linked_composition' depends on axioms: [propext, Quot.sound]",
+      "'LinkedCopy.block_frame' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'LinkedCopy.zero_example' does not depend on any axioms",
+      "'LinkedCopy.unaligned_example' depends on axioms: [propext]",
+      "'LinkedCopy.register_frame' depends on axioms: [propext]"
+    ],
+    "source_receipt": "7b4a5af94e050681b8b787367e2fd18d2359b8d420350e16449364de46722363",
+    "source_subjects": {
+      "reference": {
+        "body_sha256": "a408cb116a7035ef6b71335879017823ecc9a3dcaa46571663708a890cf95ec1",
+        "content_hash": "247a53196c871f2ccd4b142415ea2c46d23a37686f3942003e0415230e1e46e8",
+        "impl_hash": "bfb066d499bb9e37e46b9a60b1f406fa4eacf08d3fd47854a02e4392b289e848",
+        "language_version": "2.5.8.1.1",
+        "production_premise": "sha256:f1d576c975da4180528da6ed6b879d51e2fab2e38be6762c72cdadcfbb556029",
+        "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature_hash": "fe00a9c23eec61dd6c86eee2e3f99784a58bb9ba0b98f281f40493fec95d8387",
+        "write_displacement": 0
+      },
+      "shifted": {
+        "body_sha256": "7a8c5c32eba1f805ad9beb4c0849fc5e67c58f0885a48d7df8d1bcaeff3090a3",
+        "content_hash": "c7ddb211d57b2132e0cee2190ee81ff1c610fa8d9d1d809334d1616829fc6b04",
+        "impl_hash": "f2019e2781c5311a6f630988e0565d1b44c35ff99541900644107185357cd197",
+        "language_version": "2.5.8.1.1",
+        "production_premise": "sha256:d78605931a9ab5ce604564f60a3c1fbe3ed906cfdf732b198039102bbdf20d87",
+        "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature_hash": "fe00a9c23eec61dd6c86eee2e3f99784a58bb9ba0b98f281f40493fec95d8387",
+        "write_displacement": 1
+      }
+    }
+  },
+  "python": "3.12.14",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T50-linked-range-copy.md": "c1b092ce98733272b97f61b6f867d95f5853d03d2119527d5ff21b18d62e58ba",
+    "research/language-design/RT-01/T42-OPERATIONAL-COPY-01/Operational.lean": "bae4aef3acb49b977ac1cbfea30d359c27bd6c932ce2146e4f3992f8430f6953",
+    "research/language-design/RT-01/T42-OPERATIONAL-COPY-01/evidence.json": "7b4a5af94e050681b8b787367e2fd18d2359b8d420350e16449364de46722363",
+    "research/language-design/RT-01/T42-RANGE-COPY-QUALIFICATION-01/Copy.lean": "6028711260c5caaf3c6deca7be60b803db130ab5667c3053beb089c9ecb4ed1c",
+    "research/language-design/RT-01/T42-TYPED-COPY-REPLAY-01/copy.llmlang": "a9420b1a67e66f4976a9219938e0ddf527999553a92243eb2e7ebf1e993de654",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/Machine.lean": "f5f6a9466db5af5e3859119e5955e4c885a4dd074c569c77dbe54ede3893babc",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/elf.py": "de90f2492de9a77e9616ac8cc86b4c102e8a1a9c104e07beddee9ae37ad30460",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/observer.S": "64a920cdd7f2f6ae793b8d1df7eae098ab6b68ed1cb4a798235e27e2475c92da",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/observer.c": "0c33976df429629c06337ab94a5374acf1e06506b8902fd152a337b0f72e3f4e",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/run.py": "2befae64af9401acf9656451e05ca103d3de8432c76d410b6acd56e247e2dea5",
+    "research/language-design/RT-01/T50-LINKED-COPY-01/trace.py": "d6bc78509fac20cff079c76bea504265131360c0bb2b51339ecec7c20af14848"
+  },
+  "static": {
+    "bulk_entry": 4448,
+    "entry_relocations": [],
+    "external_calls": [],
+    "instruction_count": 61,
+    "loop_instructions": {
+      "4384": 10,
+      "4448": 30
+    },
+    "return_instruction": 4549,
+    "scalar_remainder_entry": 4384
+  },
+  "tools": {
+    "cc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  }
+}

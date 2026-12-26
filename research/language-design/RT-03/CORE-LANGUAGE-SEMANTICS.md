@@ -240,7 +240,7 @@ No profile dominates all criteria. The ratings should be revisited with represen
 
 SPG must represent every distinction that changes observable semantics. Depending on the selected profile, these may include evaluation order, state reads/writes, effect declarations, error paths, resource operations, message protocols, and environment inputs.
 
-`OpHash` should commit to the immutable operation semantics and its declared contract-relevant behavior. `ImpHash` should commit to the concrete implementation and all semantics-relevant implementation inputs. The exact payloads and dependency closure remain RT-05 decisions; this research does not settle them.
+`OpHash` should commit to the immutable operation semantics and its declared contract-relevant behavior. Concrete implementation identity is now called `ImplHash` in [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md). Earlier discussion used `ImpHash` for that proposed identity. The exact payloads and dependency closure remain RT-05 decisions; this research does not settle them.
 
 ### 7.2 Dependency analysis and incremental computation
 

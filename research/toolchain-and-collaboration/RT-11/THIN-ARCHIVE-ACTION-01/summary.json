@@ -1,0 +1,214 @@
+{
+  "archive": {
+    "sha256": "bd42cd5b94140dc00c2dd81a406f95b41d34936b4750e584312086092134221d",
+    "size": 324
+  },
+  "cases": {
+    "baseline": {
+      "candidate_keys": {
+        "container_only": "44258d1c5863671f9f757500029fee0b78c3d37c90089dcc95147cbc4d01adee",
+        "full": "4cc44a7d091ee17bf3de005e67822b2cfbe7102368cdd5e7069952445438052a",
+        "selected_only": "f0e06417746bf0ef643f1c84d871cf82498227b9807b483f388f23c0283bb841"
+      },
+      "exit": 0,
+      "opened": [
+        {
+          "opened": true,
+          "path": "libarchive_choice.a"
+        },
+        {
+          "opened": true,
+          "path": "members/selected.o"
+        }
+      ],
+      "output": {
+        "sha256": "a9f39c1afa11fda647bc3fb687efb5151673ff44b54282110d5c789136c3fbe5",
+        "size": 1504
+      },
+      "probe": [
+        17,
+        17,
+        11,
+        11,
+        11
+      ]
+    },
+    "missing-selected": {
+      "candidate_keys": {
+        "container_only": "44258d1c5863671f9f757500029fee0b78c3d37c90089dcc95147cbc4d01adee"
+      },
+      "exit": 1,
+      "opened": [
+        {
+          "opened": true,
+          "path": "libarchive_choice.a"
+        },
+        {
+          "opened": false,
+          "path": "members/selected.o"
+        },
+        {
+          "opened": false,
+          "path": "members/selected.o"
+        }
+      ],
+      "output": null,
+      "probe": null
+    },
+    "missing-unused": {
+      "candidate_keys": {
+        "container_only": "44258d1c5863671f9f757500029fee0b78c3d37c90089dcc95147cbc4d01adee",
+        "selected_only": "f0e06417746bf0ef643f1c84d871cf82498227b9807b483f388f23c0283bb841"
+      },
+      "exit": 0,
+      "opened": [
+        {
+          "opened": true,
+          "path": "libarchive_choice.a"
+        },
+        {
+          "opened": true,
+          "path": "members/selected.o"
+        }
+      ],
+      "output": {
+        "sha256": "a9f39c1afa11fda647bc3fb687efb5151673ff44b54282110d5c789136c3fbe5",
+        "size": 1504
+      },
+      "probe": [
+        17,
+        17,
+        11,
+        11,
+        11
+      ]
+    },
+    "selected-change": {
+      "candidate_keys": {
+        "container_only": "44258d1c5863671f9f757500029fee0b78c3d37c90089dcc95147cbc4d01adee",
+        "full": "fa36740915aeb796e7d7dd8dde9cc094a5040c21aaf7349b7fef1f7ae5ddc6c4",
+        "selected_only": "0a58910ce6242cf6aedce63580f049fb29b791c126c732e6038bda9d196f1c09"
+      },
+      "exit": 0,
+      "opened": [
+        {
+          "opened": true,
+          "path": "libarchive_choice.a"
+        },
+        {
+          "opened": true,
+          "path": "members/selected.o"
+        }
+      ],
+      "output": {
+        "sha256": "8c97d6d05edc8ddf2085f128874568c53a23c87f8aa4d3bb176f1c49afb44e3d",
+        "size": 1504
+      },
+      "probe": [
+        17,
+        17,
+        29,
+        29,
+        29
+      ]
+    },
+    "unused-change": {
+      "candidate_keys": {
+        "container_only": "44258d1c5863671f9f757500029fee0b78c3d37c90089dcc95147cbc4d01adee",
+        "full": "81fc5ebff65ea65aebc3f21b8b3146253592228d2e2cc4f21d3fca310cf03b44",
+        "selected_only": "f0e06417746bf0ef643f1c84d871cf82498227b9807b483f388f23c0283bb841"
+      },
+      "exit": 0,
+      "opened": [
+        {
+          "opened": true,
+          "path": "libarchive_choice.a"
+        },
+        {
+          "opened": true,
+          "path": "members/selected.o"
+        }
+      ],
+      "output": {
+        "sha256": "a9f39c1afa11fda647bc3fb687efb5151673ff44b54282110d5c789136c3fbe5",
+        "size": 1504
+      },
+      "probe": [
+        17,
+        17,
+        11,
+        11,
+        11
+      ]
+    }
+  },
+  "encoding_classes": {
+    "container_only": {
+      "encoded_cases": 5,
+      "equivalence_class_sizes": [
+        5
+      ]
+    },
+    "full": {
+      "encoded_cases": 3,
+      "equivalence_class_sizes": [
+        1,
+        1,
+        1
+      ]
+    },
+    "selected_only": {
+      "encoded_cases": 4,
+      "equivalence_class_sizes": [
+        1,
+        3
+      ]
+    }
+  },
+  "ordinary": {
+    "compatible_member_files_present_during_thin_refusal": true,
+    "preview": "ASSUMPTIONS_RECORDED",
+    "regular_builds": {
+      "baseline": {
+        "artifact": {
+          "sha256": "f39420501781367097d21edbd8d7d78178c679e1248cd93e3621c7c8c7fd4c4e",
+          "size": 3550408
+        },
+        "build_verification": "unchecked",
+        "installed": {
+          "sha256": "415566c61b0d6fbade99d074b52720b431bfa9646c226353e014c804d0f021a0",
+          "size": 2418
+        },
+        "native": [
+          17,
+          11,
+          11
+        ]
+      },
+      "selected-change": {
+        "artifact": {
+          "sha256": "b1c3da3997501253c5f1a82abc1f86b29c48c627ec4a7d04f2ae31da54a52bcf",
+          "size": 3550408
+        },
+        "build_verification": "unchecked",
+        "installed": {
+          "sha256": "9c3c42688ccafee84a6e7f510ff2513711e6666fce7f0ccd21e3fb1dbd47857b",
+          "size": 2418
+        },
+        "native": [
+          17,
+          29,
+          29
+        ]
+      }
+    },
+    "thin_refusal": {
+      "code": "BuildFailed",
+      "message": "C import requires a regular static archive"
+    }
+  },
+  "reapi": {
+    "schema_sha256": "bc61888df6c46ff651e221d50b049540219722da32e4e213c1e4590d0e819b02",
+    "upstream_revision": "e0c0554bfc8a37abf336c3e78070684367738e1d"
+  }
+}

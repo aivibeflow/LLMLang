@@ -1,0 +1,69 @@
+{
+  "fields": {
+    "signature": {
+      "semantic_class": "type-domain-conflict",
+      "caller_obligation": "Check the type of every actual argument and result, preserve all previously admitted inputs and check the call ABI before rebinding.",
+      "finite_status": "DISPROVEN",
+      "witness": {"input_value": "-1", "implementation_trace": null}
+    },
+    "body": {
+      "semantic_class": "body-refinement-unresolved",
+      "caller_obligation": "Verify the new implementation under the exact unchanged required Contract and re-establish any implementation-scoped evidence.",
+      "finite_status": "UNKNOWN"
+    },
+    "effect_order": {
+      "semantic_class": "effect-order-conflict",
+      "caller_obligation": "Compare ordered observations and resource state across normal and error exits, including the order relied on by the caller.",
+      "finite_status": "DISPROVEN",
+      "witness": {"input_value": "resource", "implementation_trace": ["close", "read", "release"]}
+    },
+    "ownership": {
+      "semantic_class": "ownership-conflict",
+      "caller_obligation": "Recheck transfer authority, lifetime, aliasing and the exactly-once cleanup obligation on every exit before using the new callee.",
+      "finite_status": "DISPROVEN",
+      "witness": {"input_value": "resource", "implementation_trace": ["read", "close", "transfer"]}
+    },
+    "public_contract": {
+      "semantic_class": "public-contract-refinement-unresolved",
+      "caller_obligation": "Compare the new public contract with the caller's existing required contract and bind candidate implementation evidence to both claims.",
+      "finite_status": "UNKNOWN"
+    },
+    "required_contract": {
+      "semantic_class": "callee-required-contract-unresolved",
+      "caller_obligation": "Recheck the candidate's outgoing dependency against its changed requirement and independently retain the current caller's own required Contract.",
+      "finite_status": "UNKNOWN"
+    },
+    "repr": {
+      "semantic_class": "representation-adapter-unresolved",
+      "caller_obligation": "Check any changed ABI or representation boundary and prove that a conversion preserves the caller-observable value and behavior.",
+      "finite_status": "UNKNOWN"
+    }
+  },
+  "profiles": {
+    "C1-pure": "Pin the pure projection and establish applicability before claiming resource behavior.",
+    "C2-mutable": "Account for state, aliasing and resource cleanup in the caller context.",
+    "C3-actor": "Account for actor and message order, and authority across the process boundary.",
+    "C4-handler": "Account for handler observations, resumption and cleanup at the declared boundary."
+  },
+  "lineage": {
+    "stable_entity": {"continuation": [0], "split": [], "recreated_slot": []},
+    "explicit_lineage": {"continuation": [0], "split": [0, 1], "recreated_slot": []},
+    "scoped_slot": {"continuation": [0], "split": [], "recreated_slot": [0]}
+  },
+  "merge": {
+    "retain_old": "structural-candidate",
+    "drop_old": "dependency",
+    "divergent_callee": "update-update",
+    "divergent_caller": "retarget"
+  },
+  "caller": {
+    "retain_old": true,
+    "old_removed": false,
+    "pending_migration": false,
+    "unauthenticated_proven_label": true,
+    "stale_required_contract": false,
+    "ambiguous_successor": false,
+    "recreated_lifetime": false,
+    "preserve_to_different_hash": false
+  }
+}

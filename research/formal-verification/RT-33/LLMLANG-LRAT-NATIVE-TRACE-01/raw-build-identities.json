@@ -1,0 +1,15 @@
+{
+  "37": {
+    "O0": "4ea68f14e4bda632ed8c2db34814ea701f3a6071e8ab5f10b3a1d38cd5b685c3",
+    "O3": "d767de22936356dc45eeb37a2e059692aa210111ad308a88b055a84123b8d0fc"
+  },
+  "91": {
+    "O0": "592f1f873fd0665dabb30b2bd702eed61508dd9adf4e35146991013e813be9b1",
+    "O3": "d767de22936356dc45eeb37a2e059692aa210111ad308a88b055a84123b8d0fc"
+  },
+  "artifact_profile": {
+    "kind": "c_shared",
+    "target": "linux-x86_64"
+  },
+  "notes": "Observed unnormalized ELF SHA-256 of each loaded build variant."
+}

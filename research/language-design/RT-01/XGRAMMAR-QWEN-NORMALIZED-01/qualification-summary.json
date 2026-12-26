@@ -1,0 +1,107 @@
+{
+  "both_accepted": [
+    "cal_a",
+    "cal_b",
+    "cal_c",
+    "cal_d"
+  ],
+  "controls_ns": 73145968,
+  "family_resample_empirical_range_95": [
+    0.0,
+    0.0
+  ],
+  "grammar_compile_ns": 9098623,
+  "paired_task_mean": 0,
+  "pairs": [
+    {
+      "case": "cal_a",
+      "family": "gain",
+      "paired_delta": 0,
+      "unconstrained": "accepted",
+      "unconstrained_grammar": false,
+      "xgrammar": "accepted",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "cal_b",
+      "family": "bias",
+      "paired_delta": 0,
+      "unconstrained": "accepted",
+      "unconstrained_grammar": false,
+      "xgrammar": "accepted",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "cal_c",
+      "family": "gain",
+      "paired_delta": 0,
+      "unconstrained": "accepted",
+      "unconstrained_grammar": false,
+      "xgrammar": "accepted",
+      "xgrammar_grammar": true
+    },
+    {
+      "case": "cal_d",
+      "family": "bias",
+      "paired_delta": 0,
+      "unconstrained": "accepted",
+      "unconstrained_grammar": false,
+      "xgrammar": "accepted",
+      "xgrammar_grammar": true
+    }
+  ],
+  "qualified": true,
+  "receipt_negatives_refused": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "routes": {
+    "unconstrained": {
+      "accepted": 4,
+      "cases": 4,
+      "common_secondary_decoder_agrees": 4,
+      "evaluation_ns": 675814,
+      "generated_positions_with_stop": 280,
+      "grammar_admitted": 0,
+      "input_positions": 787,
+      "mask_replacements": 0,
+      "matcher_ns": 0,
+      "model_forward_ns": 35306908485,
+      "normalization_ns": 68632,
+      "normalized_wrapper_count": 4,
+      "per_accepted_wall_ns": 8915835893.5,
+      "process_cpu_ns": 138926963148,
+      "raw_strict_accepted": 0,
+      "statuses": {
+        "accepted": 4
+      },
+      "wall_ns": 35663343574
+    },
+    "xgrammar": {
+      "accepted": 4,
+      "cases": 4,
+      "common_secondary_decoder_agrees": 4,
+      "evaluation_ns": 597058,
+      "generated_positions_with_stop": 264,
+      "grammar_admitted": 4,
+      "input_positions": 787,
+      "mask_replacements": 4,
+      "matcher_ns": 333641520,
+      "model_forward_ns": 33634369814,
+      "normalization_ns": 19751,
+      "normalized_wrapper_count": 0,
+      "per_accepted_wall_ns": 8575399136.25,
+      "process_cpu_ns": 132764752675,
+      "raw_strict_accepted": 4,
+      "statuses": {
+        "accepted": 4
+      },
+      "wall_ns": 34301596545
+    }
+  },
+  "setup_ns": 5658614641
+}

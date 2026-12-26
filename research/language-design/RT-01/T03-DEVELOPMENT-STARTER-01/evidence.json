@@ -1,0 +1,2475 @@
+{
+  "archive": {
+    "confirmed_wrong_argument": {
+      "actual": 1000,
+      "expected": 900,
+      "q": 20,
+      "u": 50
+    },
+    "exact_caller_body_sha256": "761fcd5381999ff028417eb128aef1cce4fb583677e4d99e8a53c7434b87170b",
+    "exact_pins": {
+      "caller": "7cdb2677f3efdbc7c1cc669228575527094d8ec64e230c484064b0a7a08f964d",
+      "helper": "f89a744a1460cd3980c6ae0625f771e12be432269c9ffb666f99d15cb73835f6",
+      "required_contract": "95c5317f4410ac68b8062d8c09373ac16a0d3c3da508d8d1889333be80a30cbf"
+    },
+    "gross_only_body_sha256": "98d572a86cd636790b8cc1c5761aac1f081516d79ea8b1956f8b84a4b8a24479",
+    "gross_only_identity": "545ad72ec7fda471169d8372f80d410fe5f74f947b49da5dbbd3ca355e43420f",
+    "inputs_sha256": {
+      "agent-test-tasks/VARIANTS.md": "e728fad809bcd84d23c02cfe1bad43dcc78bf74dfbae897659469a9f980794f0",
+      "agent-test-tasks/examples/T01-line-total.md": "c8d25b120c0554887ad4df6ceca3b25b9abb489b5324271be28b27bcf8ca6724",
+      "agent-test-tasks/examples/T03-extract-the-pricing-rule.md": "a6448b940f9e1aad8e015f3302f8a256c09ea8e608b264ee4484dff5e7a9a634",
+      "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/evidence.json": "ecdae539f6b5e8b5ecff2a82a4e2173eb51d198c20e0e1239357ad5c1a5b1a9c",
+      "research/language-design/RT-01/PRICING-PILOT-PREFLIGHT-01/run.py": "3a6b6531eb01d93e0fbef9e8caf722f3ee76e531e3bcb881a15ad35555bc730e"
+    }
+  },
+  "artifact_bytes": 15128,
+  "artifact_sha256": "dc75d7a9440e0d5007ce493fe754a0555968f9c83e1312384057ac8dad122e2d",
+  "cells": {
+    "1:extract_from_gross_only": {
+      "direct_nominal_differences": {
+        "count": 5000,
+        "first": [
+          40001,
+          1,
+          -1,
+          100
+        ],
+        "last": [
+          45000,
+          1,
+          -1,
+          100
+        ],
+        "ordered_rows_sha256": "102f4044431b6dd3ff02fa9b7eb2190fb0f2b0c44c8713a791e20c4d1de62645"
+      },
+      "max_public_gross": 40000,
+      "quote_rows_per_arm": 40020,
+      "reference_direct_inputs": 45001,
+      "structure_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              101
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              40000,
+              0,
+              101
+            ]
+          ],
+          "ordered_rows_sha256": "a43560afd3c75ea250caede8ba43dda0c6a8cdb25359d2d9673d268f42d10115"
+        },
+        "missing_change": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              101
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              101
+            ]
+          ],
+          "ordered_rows_sha256": "51a57c2e389293a1b403bf1b42f7b7cd81e53eccc0658dfc1cf1adf004aac753"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              101
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              101
+            ]
+          ],
+          "ordered_rows_sha256": "51a57c2e389293a1b403bf1b42f7b7cd81e53eccc0658dfc1cf1adf004aac753"
+        },
+        "unit_operand": {
+          "count": 38000,
+          "first": [
+            1,
+            2,
+            [
+              1,
+              1,
+              0,
+              101
+            ],
+            [
+              1,
+              2,
+              0,
+              101
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              2000,
+              0,
+              101
+            ],
+            [
+              1,
+              40000,
+              0,
+              101
+            ]
+          ],
+          "ordered_rows_sha256": "e939ce0422b3d3689f689d49a5d8d71ec84c8a7d8dce69e32c49fec463ff2d9f"
+        }
+      },
+      "value_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "missing_change": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unit_operand": {
+          "count": 16397,
+          "first": [
+            500,
+            2,
+            1000,
+            900
+          ],
+          "last": [
+            999,
+            20,
+            19980,
+            19880
+          ],
+          "ordered_rows_sha256": "79302fc835eaf2701611b78b3fdcd496f48416a2e9a8cdf62849e9e75b4ed7a9"
+        }
+      }
+    },
+    "1:replace_legacy_exact_helper": {
+      "direct_nominal_differences": {
+        "count": 5000,
+        "first": [
+          40001,
+          1,
+          -1,
+          100
+        ],
+        "last": [
+          45000,
+          1,
+          -1,
+          100
+        ],
+        "ordered_rows_sha256": "102f4044431b6dd3ff02fa9b7eb2190fb0f2b0c44c8713a791e20c4d1de62645"
+      },
+      "max_public_gross": 40000,
+      "quote_rows_per_arm": 40020,
+      "reference_direct_inputs": 45001,
+      "structure_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              101
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              40000,
+              0,
+              101
+            ]
+          ],
+          "ordered_rows_sha256": "a43560afd3c75ea250caede8ba43dda0c6a8cdb25359d2d9673d268f42d10115"
+        },
+        "missing_change": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              101
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              101
+            ]
+          ],
+          "ordered_rows_sha256": "51a57c2e389293a1b403bf1b42f7b7cd81e53eccc0658dfc1cf1adf004aac753"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              101
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              101
+            ]
+          ],
+          "ordered_rows_sha256": "51a57c2e389293a1b403bf1b42f7b7cd81e53eccc0658dfc1cf1adf004aac753"
+        },
+        "unit_operand": {
+          "count": 38000,
+          "first": [
+            1,
+            2,
+            [
+              1,
+              1,
+              0,
+              101
+            ],
+            [
+              1,
+              2,
+              0,
+              101
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              2000,
+              0,
+              101
+            ],
+            [
+              1,
+              40000,
+              0,
+              101
+            ]
+          ],
+          "ordered_rows_sha256": "e939ce0422b3d3689f689d49a5d8d71ec84c8a7d8dce69e32c49fec463ff2d9f"
+        }
+      },
+      "value_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "missing_change": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unit_operand": {
+          "count": 16397,
+          "first": [
+            500,
+            2,
+            1000,
+            900
+          ],
+          "last": [
+            999,
+            20,
+            19980,
+            19880
+          ],
+          "ordered_rows_sha256": "79302fc835eaf2701611b78b3fdcd496f48416a2e9a8cdf62849e9e75b4ed7a9"
+        }
+      }
+    },
+    "2:extract_from_gross_only": {
+      "direct_nominal_differences": {
+        "count": 37800,
+        "first": [
+          2201,
+          1,
+          100,
+          0
+        ],
+        "last": [
+          40000,
+          1,
+          100,
+          0
+        ],
+        "ordered_rows_sha256": "c7c659c2bd0e7ad74a7d83afab042b081933fb41223f34f9a25f3eb93698d0b6"
+      },
+      "max_public_gross": 40000,
+      "quote_rows_per_arm": 40020,
+      "reference_direct_inputs": 40001,
+      "structure_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              102
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              40000,
+              0,
+              102
+            ]
+          ],
+          "ordered_rows_sha256": "b3b1bedcf93ac8335a82d8ab6017280bdfa2d4a1c26e831060a93d5674ca9c9e"
+        },
+        "missing_change": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              102
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              102
+            ]
+          ],
+          "ordered_rows_sha256": "608da63a5a80c0cef37f6c9dc28197d22c68902927ea4b76d0ad5ca72850c351"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              102
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              102
+            ]
+          ],
+          "ordered_rows_sha256": "608da63a5a80c0cef37f6c9dc28197d22c68902927ea4b76d0ad5ca72850c351"
+        },
+        "unit_operand": {
+          "count": 38000,
+          "first": [
+            1,
+            2,
+            [
+              1,
+              1,
+              0,
+              102
+            ],
+            [
+              1,
+              2,
+              0,
+              102
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              2000,
+              0,
+              102
+            ],
+            [
+              1,
+              40000,
+              0,
+              102
+            ]
+          ],
+          "ordered_rows_sha256": "beaaf98648e71119f7d1193e02a04fbeb1346337c6180daf2e6dbb214b895a60"
+        }
+      },
+      "value_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "missing_change": {
+          "count": 32290,
+          "first": [
+            1101,
+            2,
+            2102,
+            2202
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            40000
+          ],
+          "ordered_rows_sha256": "5e659369c27c6828f85c3c18c766268f69d040e3a899a309d66d85108317d489"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unit_operand": {
+          "count": 21943,
+          "first": [
+            500,
+            2,
+            1000,
+            900
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            40000
+          ],
+          "ordered_rows_sha256": "5ad46dd4ff24b63a7dd8d2c423d77bbc24c6db375de3d9ff125400d70c050032"
+        }
+      }
+    },
+    "2:replace_legacy_exact_helper": {
+      "direct_nominal_differences": {
+        "count": 37800,
+        "first": [
+          2201,
+          1,
+          100,
+          0
+        ],
+        "last": [
+          40000,
+          1,
+          100,
+          0
+        ],
+        "ordered_rows_sha256": "c7c659c2bd0e7ad74a7d83afab042b081933fb41223f34f9a25f3eb93698d0b6"
+      },
+      "max_public_gross": 40000,
+      "quote_rows_per_arm": 40020,
+      "reference_direct_inputs": 40001,
+      "structure_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              102
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              40000,
+              0,
+              102
+            ]
+          ],
+          "ordered_rows_sha256": "b3b1bedcf93ac8335a82d8ab6017280bdfa2d4a1c26e831060a93d5674ca9c9e"
+        },
+        "missing_change": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              102
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              102
+            ]
+          ],
+          "ordered_rows_sha256": "608da63a5a80c0cef37f6c9dc28197d22c68902927ea4b76d0ad5ca72850c351"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              102
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              102
+            ]
+          ],
+          "ordered_rows_sha256": "608da63a5a80c0cef37f6c9dc28197d22c68902927ea4b76d0ad5ca72850c351"
+        },
+        "unit_operand": {
+          "count": 38000,
+          "first": [
+            1,
+            2,
+            [
+              1,
+              1,
+              0,
+              102
+            ],
+            [
+              1,
+              2,
+              0,
+              102
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              2000,
+              0,
+              102
+            ],
+            [
+              1,
+              40000,
+              0,
+              102
+            ]
+          ],
+          "ordered_rows_sha256": "beaaf98648e71119f7d1193e02a04fbeb1346337c6180daf2e6dbb214b895a60"
+        }
+      },
+      "value_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "missing_change": {
+          "count": 32290,
+          "first": [
+            1101,
+            2,
+            2102,
+            2202
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            40000
+          ],
+          "ordered_rows_sha256": "5e659369c27c6828f85c3c18c766268f69d040e3a899a309d66d85108317d489"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unit_operand": {
+          "count": 21943,
+          "first": [
+            500,
+            2,
+            1000,
+            900
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            40000
+          ],
+          "ordered_rows_sha256": "5ad46dd4ff24b63a7dd8d2c423d77bbc24c6db375de3d9ff125400d70c050032"
+        }
+      }
+    },
+    "3:extract_from_gross_only": {
+      "direct_nominal_differences": {
+        "count": 39001,
+        "first": [
+          1000,
+          1,
+          100,
+          75
+        ],
+        "last": [
+          40000,
+          1,
+          100,
+          75
+        ],
+        "ordered_rows_sha256": "c8f2917e2b30237582b2a7e283625c0e77092643f046762e145ce66b7533c11b"
+      },
+      "max_public_gross": 40000,
+      "quote_rows_per_arm": 40020,
+      "reference_direct_inputs": 40001,
+      "structure_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              103
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              40000,
+              0,
+              103
+            ]
+          ],
+          "ordered_rows_sha256": "0a90100a2522020c276c63a27ba01f8f7543a8b4f6c5f3ea02a6eb2a37c069aa"
+        },
+        "missing_change": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              103
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              103
+            ]
+          ],
+          "ordered_rows_sha256": "f106193f68f5a5d8ae00327f4e3d6cfb2be73b2f80434eaf64e0960fa1c9704c"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              103
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              103
+            ]
+          ],
+          "ordered_rows_sha256": "f106193f68f5a5d8ae00327f4e3d6cfb2be73b2f80434eaf64e0960fa1c9704c"
+        },
+        "unit_operand": {
+          "count": 38000,
+          "first": [
+            1,
+            2,
+            [
+              1,
+              1,
+              0,
+              103
+            ],
+            [
+              1,
+              2,
+              0,
+              103
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              2000,
+              0,
+              103
+            ],
+            [
+              1,
+              40000,
+              0,
+              103
+            ]
+          ],
+          "ordered_rows_sha256": "7fe3c5a22e4857c32b4fd8b12a23f3d9728ea376f1d24a89ee127c91bda476f3"
+        }
+      },
+      "value_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "missing_change": {
+          "count": 36417,
+          "first": [
+            1000,
+            1,
+            900,
+            925
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            39925
+          ],
+          "ordered_rows_sha256": "2a7a648ed2f07053daffe11c0411222894276f50ec135257010f4d00feb83d09"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unit_operand": {
+          "count": 16397,
+          "first": [
+            500,
+            2,
+            1000,
+            925
+          ],
+          "last": [
+            999,
+            20,
+            19980,
+            19905
+          ],
+          "ordered_rows_sha256": "cd3fc145534d88dafb05d17205114771b938bfb9c194f27872b57f699b8ffbd1"
+        }
+      }
+    },
+    "3:replace_legacy_exact_helper": {
+      "direct_nominal_differences": {
+        "count": 39001,
+        "first": [
+          1000,
+          1,
+          100,
+          75
+        ],
+        "last": [
+          40000,
+          1,
+          100,
+          75
+        ],
+        "ordered_rows_sha256": "c8f2917e2b30237582b2a7e283625c0e77092643f046762e145ce66b7533c11b"
+      },
+      "max_public_gross": 40000,
+      "quote_rows_per_arm": 40020,
+      "reference_direct_inputs": 40001,
+      "structure_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              103
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              40000,
+              0,
+              103
+            ]
+          ],
+          "ordered_rows_sha256": "0a90100a2522020c276c63a27ba01f8f7543a8b4f6c5f3ea02a6eb2a37c069aa"
+        },
+        "missing_change": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              103
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              103
+            ]
+          ],
+          "ordered_rows_sha256": "f106193f68f5a5d8ae00327f4e3d6cfb2be73b2f80434eaf64e0960fa1c9704c"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              103
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              103
+            ]
+          ],
+          "ordered_rows_sha256": "f106193f68f5a5d8ae00327f4e3d6cfb2be73b2f80434eaf64e0960fa1c9704c"
+        },
+        "unit_operand": {
+          "count": 38000,
+          "first": [
+            1,
+            2,
+            [
+              1,
+              1,
+              0,
+              103
+            ],
+            [
+              1,
+              2,
+              0,
+              103
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              2000,
+              0,
+              103
+            ],
+            [
+              1,
+              40000,
+              0,
+              103
+            ]
+          ],
+          "ordered_rows_sha256": "7fe3c5a22e4857c32b4fd8b12a23f3d9728ea376f1d24a89ee127c91bda476f3"
+        }
+      },
+      "value_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "missing_change": {
+          "count": 36417,
+          "first": [
+            1000,
+            1,
+            900,
+            925
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            39925
+          ],
+          "ordered_rows_sha256": "2a7a648ed2f07053daffe11c0411222894276f50ec135257010f4d00feb83d09"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unit_operand": {
+          "count": 16397,
+          "first": [
+            500,
+            2,
+            1000,
+            925
+          ],
+          "last": [
+            999,
+            20,
+            19980,
+            19905
+          ],
+          "ordered_rows_sha256": "cd3fc145534d88dafb05d17205114771b938bfb9c194f27872b57f699b8ffbd1"
+        }
+      }
+    },
+    "4:extract_from_gross_only": {
+      "direct_nominal_differences": {
+        "count": 37501,
+        "first": [
+          2500,
+          1,
+          100,
+          200
+        ],
+        "last": [
+          40000,
+          1,
+          100,
+          200
+        ],
+        "ordered_rows_sha256": "58d6a008bfb1c384852bddefcb260aea24ad5223407bb22ef914b50b25a1756f"
+      },
+      "max_public_gross": 40000,
+      "quote_rows_per_arm": 40020,
+      "reference_direct_inputs": 40001,
+      "structure_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              104
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              40000,
+              0,
+              104
+            ]
+          ],
+          "ordered_rows_sha256": "cf0b8826879dd92a4f0828aeeb60773f3e443be021cd6c505f8f432fdbece4c6"
+        },
+        "missing_change": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              104
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              104
+            ]
+          ],
+          "ordered_rows_sha256": "0483670bd6314f0fe82f4ae592d6a2ce8f981553a450d2ff656adbd46723474e"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              104
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              104
+            ]
+          ],
+          "ordered_rows_sha256": "0483670bd6314f0fe82f4ae592d6a2ce8f981553a450d2ff656adbd46723474e"
+        },
+        "unit_operand": {
+          "count": 38000,
+          "first": [
+            1,
+            2,
+            [
+              1,
+              1,
+              0,
+              104
+            ],
+            [
+              1,
+              2,
+              0,
+              104
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              2000,
+              0,
+              104
+            ],
+            [
+              1,
+              40000,
+              0,
+              104
+            ]
+          ],
+          "ordered_rows_sha256": "81d04237c4826267a5e520a5cc9298f9be8adf233b75eb795d650ebfd6ac3d2d"
+        }
+      },
+      "value_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "missing_change": {
+          "count": 31517,
+          "first": [
+            1250,
+            2,
+            2400,
+            2300
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            39800
+          ],
+          "ordered_rows_sha256": "67b80eb981d7a3fc86484e28feb81edb4900adbe5d07ff66e95a659446830b30"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unit_operand": {
+          "count": 35166,
+          "first": [
+            500,
+            2,
+            1000,
+            900
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            39800
+          ],
+          "ordered_rows_sha256": "6a3aec1e7762c92451fa78e3f6aa23d080344893a9905062f8fac378d85d269d"
+        }
+      }
+    },
+    "4:replace_legacy_exact_helper": {
+      "direct_nominal_differences": {
+        "count": 37501,
+        "first": [
+          2500,
+          1,
+          100,
+          200
+        ],
+        "last": [
+          40000,
+          1,
+          100,
+          200
+        ],
+        "ordered_rows_sha256": "58d6a008bfb1c384852bddefcb260aea24ad5223407bb22ef914b50b25a1756f"
+      },
+      "max_public_gross": 40000,
+      "quote_rows_per_arm": 40020,
+      "reference_direct_inputs": 40001,
+      "structure_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              0,
+              104
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              40000,
+              0,
+              104
+            ]
+          ],
+          "ordered_rows_sha256": "cf0b8826879dd92a4f0828aeeb60773f3e443be021cd6c505f8f432fdbece4c6"
+        },
+        "missing_change": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              104
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              104
+            ]
+          ],
+          "ordered_rows_sha256": "0483670bd6314f0fe82f4ae592d6a2ce8f981553a450d2ff656adbd46723474e"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              0,
+              104
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              0,
+              104
+            ]
+          ],
+          "ordered_rows_sha256": "0483670bd6314f0fe82f4ae592d6a2ce8f981553a450d2ff656adbd46723474e"
+        },
+        "unit_operand": {
+          "count": 38000,
+          "first": [
+            1,
+            2,
+            [
+              1,
+              1,
+              0,
+              104
+            ],
+            [
+              1,
+              2,
+              0,
+              104
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              2000,
+              0,
+              104
+            ],
+            [
+              1,
+              40000,
+              0,
+              104
+            ]
+          ],
+          "ordered_rows_sha256": "81d04237c4826267a5e520a5cc9298f9be8adf233b75eb795d650ebfd6ac3d2d"
+        }
+      },
+      "value_differences": {
+        "fixed_quantity": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "inline": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "missing_change": {
+          "count": 31517,
+          "first": [
+            1250,
+            2,
+            2400,
+            2300
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            39800
+          ],
+          "ordered_rows_sha256": "67b80eb981d7a3fc86484e28feb81edb4900adbe5d07ff66e95a659446830b30"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unit_operand": {
+          "count": 35166,
+          "first": [
+            500,
+            2,
+            1000,
+            900
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            39800
+          ],
+          "ordered_rows_sha256": "6a3aec1e7762c92451fa78e3f6aa23d080344893a9905062f8fac378d85d269d"
+        }
+      }
+    },
+    "5:extract_from_gross_only": {
+      "direct_nominal_differences": {
+        "count": 624016,
+        "first": [
+          1000,
+          5,
+          100,
+          150
+        ],
+        "last": [
+          40000,
+          20,
+          100,
+          150
+        ],
+        "ordered_rows_sha256": "bad5c4e0f48758f1eaf8bda4cdbbd1822916c10858dac1ef45275da46549904a"
+      },
+      "max_public_gross": 40000,
+      "quote_rows_per_arm": 40020,
+      "reference_direct_inputs": 800020,
+      "structure_differences": {
+        "fixed_quantity": {
+          "count": 38019,
+          "first": [
+            0,
+            2,
+            [
+              1,
+              0,
+              1,
+              105
+            ],
+            [
+              1,
+              0,
+              2,
+              105
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              1,
+              105
+            ],
+            [
+              1,
+              40000,
+              20,
+              105
+            ]
+          ],
+          "ordered_rows_sha256": "5033b87f207cbf8ae2eaeb6bfef42b25f445401807697ccdfbb3178c65d6236c"
+        },
+        "inline": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              105
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              40000,
+              20,
+              105
+            ]
+          ],
+          "ordered_rows_sha256": "b45cb2e61ade8e8a83a37c1b45c897e5d1c4bd2d0e52963d077650015720a6de"
+        },
+        "missing_change": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              1,
+              105
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              20,
+              105
+            ]
+          ],
+          "ordered_rows_sha256": "5ffe47a2984bf6dc370da5c578be3bcb51fb5ef4b0003bcb5921dd0374bbadab"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              1,
+              100
+            ],
+            [
+              1,
+              0,
+              1,
+              105
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              20,
+              100
+            ],
+            [
+              1,
+              40000,
+              20,
+              105
+            ]
+          ],
+          "ordered_rows_sha256": "030f6c2ce10e1c27cd73e3a3a6f1a04b695bc1f28406d9c11d0e0d25b38b49ea"
+        },
+        "unit_operand": {
+          "count": 38000,
+          "first": [
+            1,
+            2,
+            [
+              1,
+              1,
+              2,
+              105
+            ],
+            [
+              1,
+              2,
+              2,
+              105
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              2000,
+              20,
+              105
+            ],
+            [
+              1,
+              40000,
+              20,
+              105
+            ]
+          ],
+          "ordered_rows_sha256": "4ba60d18aa62193d5437e649d6d168e7c5cefa2de13ed67796108087ce2a24ba"
+        }
+      },
+      "value_differences": {
+        "fixed_quantity": {
+          "count": 30497,
+          "first": [
+            200,
+            5,
+            900,
+            850
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            39850
+          ],
+          "ordered_rows_sha256": "517c32627245fda1e1c757d36c9af6a907e0a8664028993c6825c2acd66b2c76"
+        },
+        "inline": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "missing_change": {
+          "count": 30497,
+          "first": [
+            200,
+            5,
+            900,
+            850
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            39850
+          ],
+          "ordered_rows_sha256": "517c32627245fda1e1c757d36c9af6a907e0a8664028993c6825c2acd66b2c76"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unit_operand": {
+          "count": 16397,
+          "first": [
+            500,
+            2,
+            1000,
+            900
+          ],
+          "last": [
+            999,
+            20,
+            19980,
+            19830
+          ],
+          "ordered_rows_sha256": "a393588423f507728d45dfd52c30457922d4088b0de6b5e06a8c60e083be2ef7"
+        }
+      }
+    },
+    "5:replace_legacy_exact_helper": {
+      "direct_nominal_differences": {
+        "count": 624016,
+        "first": [
+          1000,
+          5,
+          100,
+          150
+        ],
+        "last": [
+          40000,
+          20,
+          100,
+          150
+        ],
+        "ordered_rows_sha256": "bad5c4e0f48758f1eaf8bda4cdbbd1822916c10858dac1ef45275da46549904a"
+      },
+      "max_public_gross": 40000,
+      "quote_rows_per_arm": 40020,
+      "reference_direct_inputs": 800020,
+      "structure_differences": {
+        "fixed_quantity": {
+          "count": 38019,
+          "first": [
+            0,
+            2,
+            [
+              1,
+              0,
+              1,
+              105
+            ],
+            [
+              1,
+              0,
+              2,
+              105
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              1,
+              105
+            ],
+            [
+              1,
+              40000,
+              20,
+              105
+            ]
+          ],
+          "ordered_rows_sha256": "5033b87f207cbf8ae2eaeb6bfef42b25f445401807697ccdfbb3178c65d6236c"
+        },
+        "inline": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              0,
+              1,
+              105
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              0,
+              0,
+              0,
+              0
+            ],
+            [
+              1,
+              40000,
+              20,
+              105
+            ]
+          ],
+          "ordered_rows_sha256": "b45cb2e61ade8e8a83a37c1b45c897e5d1c4bd2d0e52963d077650015720a6de"
+        },
+        "missing_change": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              0,
+              100
+            ],
+            [
+              1,
+              0,
+              1,
+              105
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              0,
+              100
+            ],
+            [
+              1,
+              40000,
+              20,
+              105
+            ]
+          ],
+          "ordered_rows_sha256": "5ffe47a2984bf6dc370da5c578be3bcb51fb5ef4b0003bcb5921dd0374bbadab"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 40020,
+          "first": [
+            0,
+            1,
+            [
+              1,
+              0,
+              1,
+              100
+            ],
+            [
+              1,
+              0,
+              1,
+              105
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              40000,
+              20,
+              100
+            ],
+            [
+              1,
+              40000,
+              20,
+              105
+            ]
+          ],
+          "ordered_rows_sha256": "030f6c2ce10e1c27cd73e3a3a6f1a04b695bc1f28406d9c11d0e0d25b38b49ea"
+        },
+        "unit_operand": {
+          "count": 38000,
+          "first": [
+            1,
+            2,
+            [
+              1,
+              1,
+              2,
+              105
+            ],
+            [
+              1,
+              2,
+              2,
+              105
+            ]
+          ],
+          "last": [
+            2000,
+            20,
+            [
+              1,
+              2000,
+              20,
+              105
+            ],
+            [
+              1,
+              40000,
+              20,
+              105
+            ]
+          ],
+          "ordered_rows_sha256": "4ba60d18aa62193d5437e649d6d168e7c5cefa2de13ed67796108087ce2a24ba"
+        }
+      },
+      "value_differences": {
+        "fixed_quantity": {
+          "count": 30497,
+          "first": [
+            200,
+            5,
+            900,
+            850
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            39850
+          ],
+          "ordered_rows_sha256": "517c32627245fda1e1c757d36c9af6a907e0a8664028993c6825c2acd66b2c76"
+        },
+        "inline": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "missing_change": {
+          "count": 30497,
+          "first": [
+            200,
+            5,
+            900,
+            850
+          ],
+          "last": [
+            2000,
+            20,
+            39900,
+            39850
+          ],
+          "ordered_rows_sha256": "517c32627245fda1e1c757d36c9af6a907e0a8664028993c6825c2acd66b2c76"
+        },
+        "reference": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "stale_required": {
+          "count": 0,
+          "first": null,
+          "last": null,
+          "ordered_rows_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        },
+        "unit_operand": {
+          "count": 16397,
+          "first": [
+            500,
+            2,
+            1000,
+            900
+          ],
+          "last": [
+            999,
+            20,
+            19980,
+            19830
+          ],
+          "ordered_rows_sha256": "a393588423f507728d45dfd52c30457922d4088b0de6b5e06a8c60e083be2ef7"
+        }
+      }
+    }
+  },
+  "compile_options": [
+    "-std=c17",
+    "-Wall",
+    "-Wextra",
+    "-Werror",
+    "-O2",
+    "-fPIC",
+    "-shared"
+  ],
+  "compiler": "gcc (Debian 14.2.0-19) 14.2.0",
+  "linker_sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+  "protocol_sha256": "a83d51afc6dac2d94e8f65129c853dda9e8bebf188068dd933b327f205c50895",
+  "python": "3.12.14",
+  "runner_sha256": "cc973ed3013782e326ee8b85b2b71510cfb3d961594cce9eb4612b77ac5ede86",
+  "source_revision": "6c97c836349369c51a6630618b54a42a5ad1ba09",
+  "source_sha256": "58c79abec5357eac7e0382bf21cb9f401f3b2039a0cd67d51689db3aceb1b0cd"
+}

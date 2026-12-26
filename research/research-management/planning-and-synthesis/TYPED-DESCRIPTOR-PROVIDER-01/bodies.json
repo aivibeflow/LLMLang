@@ -1,0 +1,17 @@
+{
+  "dispose": {
+    "canonicalBody": "{ if self.fd != -1i32 { let fd = self.fd; self.fd = -1i32; let ignored = unsafe { typed_descriptor::tracked_close(fd) }; } }"
+  },
+  "consume": {
+    "canonicalBody": "{ let fd = self.fd; self.fd = -1i32; unsafe { typed_descriptor::tracked_close(fd) } }"
+  },
+  "transfer": {
+    "canonicalBody": "{ let status = unsafe { typed_descriptor::duplicate(source, destination) }; if status != 0i32 || mode == 0i32 || source == destination { return status; } let owner = record::typed_descriptor::Descriptor { fd: source }; let moved = owner; moved.consume() }"
+  },
+  "event_count": {
+    "canonicalBody": "{ typed_descriptor::observer(operation) }"
+  },
+  "double_consume_refused": {
+    "canonicalBody": "{ let owner = record::typed_descriptor::Descriptor { fd: source }; let moved = owner; let dropped = moved.consume(); owner.consume() }"
+  }
+}

@@ -1,0 +1,165 @@
+{
+  "pilots": {
+    "T33": {
+      "graph_states": 10152,
+      "lost_wake_missing_edges": 2112,
+      "no_dispatch_fairness": "Temporal properties were violated",
+      "qualification": "finite reference and scoped observations; arbitrary runtime refinement unproved",
+      "recorded_cancellation_histories": 176,
+      "reference_edges": 24836,
+      "requests_per_optimization": 1543104,
+      "single_handoff_histories": 36,
+      "witnessed_cancelled": 944,
+      "witnessed_completed": 1888
+    },
+    "T42": {
+      "qualification": "conditional operational source semantics; no certified machine-access correspondence",
+      "stale_evidence_controls": {
+        "different_contract": true,
+        "different_profile": true,
+        "different_signature": true,
+        "order_erased": true,
+        "shifted_body": true
+      },
+      "subjects": {
+        "reference": {
+          "guard_process": "success",
+          "implementation": "bfb066d499bb9e37e46b9a60b1f406fa4eacf08d3fd47854a02e4392b289e848",
+          "matching_final_arrays_per_optimization": 90,
+          "premise": "sha256:f1d576c975da4180528da6ed6b879d51e2fab2e38be6762c72cdadcfbb556029"
+        },
+        "shifted": {
+          "guard_process": "SIGSEGV",
+          "implementation": "f2019e2781c5311a6f630988e0565d1b44c35ff99541900644107185357cd197",
+          "matching_final_arrays_per_optimization": 54,
+          "premise": "sha256:d78605931a9ab5ce604564f60a3c1fbe3ed906cfdf732b198039102bbdf20d87"
+        }
+      }
+    },
+    "T51": {
+      "actual_stale_commit": {
+        "code": "StaleRevision",
+        "message": "current revision is 1"
+      },
+      "decision_impl": "e1f44cda55d0ca635bd4a760dc04fb82229d3728593d65e04c70ed78b3dfad38",
+      "edges": 32256,
+      "finite_decisions": 288,
+      "fresh_balances": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          0
+        ],
+        [
+          0,
+          1
+        ]
+      ],
+      "overlap_histories": 4608,
+      "qualification": "finite composed decision and database observations; no general transactional refinement"
+    }
+  },
+  "replays": {
+    "t33": {
+      "path": "research/language-design/RT-01/T33-SCHEDULER-QUALIFICATION-01/evidence.json",
+      "rerun_sha256": "bf7ab571e3649619e5f065d51fb3bdd1ac2d83f1e1ed343b172dc7a27ea603c5",
+      "sha256": "5443fde140d3aed9afe12901d399785e3a3d5bd8916a891923cdd9b3dbac4d68",
+      "volatile_differences": {
+        "tlc.no_dispatch.distinct": {
+          "baseline": 10152,
+          "rerun": 6142
+        },
+        "tlc.no_dispatch.generated": {
+          "baseline": 25429,
+          "rerun": 15198
+        },
+        "tlc.no_dispatch.pending": {
+          "baseline": 0,
+          "rerun": 954
+        }
+      }
+    },
+    "t33-handoff": {
+      "path": "research/language-design/RT-01/T33-COOPERATIVE-HANDOFF-01/evidence.json",
+      "sha256": "c3a20b091571fae0e18066245b96f86347feb2cdac89fea3880304253e745390"
+    },
+    "t33-native": {
+      "path": "research/language-design/RT-01/T33-NATIVE-TRANSITIONS-01/evidence.json",
+      "rerun_sha256": "2b57efc44be4964b451fb277d1420cfe87395ca38f467b40da9b87f086e67054",
+      "sha256": "8a4250310506d981874eaf6aca1ce79af3db33af8e9f7d2aaaa52dd54073f12f",
+      "volatile_differences": {
+        "artifacts.0": {
+          "baseline": "804f3cffd2d04bada2303c8a14df309c21d9f712c92d0344b45331497df5f90b",
+          "rerun": "2ecce58f83ed7ec5dfda329b9f3459060c5ef0b6d3ea7671eff605bcfce14f68"
+        },
+        "artifacts.3": {
+          "baseline": "dcee045cf46c7ca0ebc83ae1cc5d571bbb05ee7c45d83e6a8dff235b5f216f19",
+          "rerun": "62bcd3f99b6fbe830dbda627051b0635aa8a41ff1fc3ac2aa0b5ac30200b114d"
+        }
+      }
+    },
+    "t33-races": {
+      "path": "research/language-design/RT-01/T33-CANCELLATION-HISTORIES-01/evidence.json",
+      "sha256": "55848cb5be707055b289875159188e86aab364df5f66a9240ed67f3260f47483"
+    },
+    "t42": {
+      "path": "research/language-design/RT-01/T42-OPERATIONAL-COPY-01/evidence.json",
+      "rerun_sha256": "7b4a5af94e050681b8b787367e2fd18d2359b8d420350e16449364de46722363",
+      "sha256": "7b4a5af94e050681b8b787367e2fd18d2359b8d420350e16449364de46722363",
+      "volatile_differences": {}
+    },
+    "t42-native": {
+      "path": "research/language-design/RT-01/T42-TYPED-COPY-REPLAY-01/evidence.json",
+      "rerun_sha256": "47cd437b3341cf5551c4138c312d31a9519325a8c9d846c2d643c4e236c77e88",
+      "sha256": "3e471ae47d2e3fb8bbf8e14b8dc2ca9cf1a14d79ba2428ea2fb04730eb88b09a",
+      "volatile_differences": {
+        "observations.reference.builds.false.elf_sha256": {
+          "baseline": "b622a1ac1d9a2dfc0e6fca896a2c53881acc47c79299b4bc0484becfc585ea68",
+          "rerun": "85973de6a5f9649d77eff5c98f7d4f1eb0b0294d1c13739e6275f7651e87df52"
+        },
+        "observations.shifted.builds.false.elf_sha256": {
+          "baseline": "8c8f38ee085bb491d48a243866c42bfa0448ec1ddaffdc0fb55f7fb67db0a27e",
+          "rerun": "873cc14f503b00cd4d3a326633804e1ee4ed550b15479914bd794cbd56af47db"
+        }
+      }
+    },
+    "t51-joint": {
+      "path": "research/language-design/RT-01/T51-JOINT-LEDGER-01/evidence.json",
+      "rerun_sha256": "c65a1d3bb0659eb31831c163e10dc7e85e276317177628e5a09a688dedc6bdf7",
+      "sha256": "d1dc0624325e34f542ff47e9271c0273a9082745bff5f80889643d93aa975f3b",
+      "volatile_differences": {
+        "typed_subject.elf_sha256": {
+          "baseline": "fd365962fbf4948297ecf3079174045a940ba9e35f9be676487d224d68253f93",
+          "rerun": "d5b87518407cd634914104c6801ff3604e7edc19188726010b3a669a2a41dc60"
+        }
+      }
+    },
+    "t51-overlap": {
+      "path": "research/language-design/RT-01/T51-OVERLAPPING-WRITERS-01/evidence.json",
+      "sha256": "03ffc8bb8ace108ebed9686388163f239edc0fd61f7ac744f231d2920ee0bdfb"
+    },
+    "t51-publication": {
+      "path": "research/language-design/RT-01/T51-PUBLICATION-QUALIFICATION-01/evidence.json",
+      "rerun_sha256": "1511b76636f8b0832d223adcfde238b46778e7e7632f881792b72a806b4e0804",
+      "sha256": "632a608086af7b47f623a3bd95b5f8b239775f284910de7e718b09acedf48e82",
+      "volatile_differences": {
+        "results.fresh_import_history.0.snapshot": {
+          "baseline": "0ee2b7d61bf3a0c03534f0287c846cd7a0294b2b6ea289fe569131efeab4a936",
+          "rerun": "bdfb262725462d51246cfadf62a08df4bd0c988379bb33cebee21c66f9d16a78"
+        },
+        "results.fresh_import_history.1.snapshot": {
+          "baseline": "4a5deb631aaff1974c854640534762cd2d0be100ad2a35d83758a5c70c11cdf4",
+          "rerun": "39cfd5bc674b160ba9c645e26449535263089bc09f7878e64ff26b2ab234e6bf"
+        },
+        "results.fresh_import_history.2.snapshot": {
+          "baseline": "787b35c53a3e4930a56cc908bc89caab62392205ac3998058b5692b2428dcea3",
+          "rerun": "b233019d8929b1b5bac83b920a7c140a44ec7d2546beb398af2c17cae2ab7721"
+        }
+      }
+    }
+  },
+  "revision": "eec34e695f5723b2f34fe593889e51beb55d8131"
+}

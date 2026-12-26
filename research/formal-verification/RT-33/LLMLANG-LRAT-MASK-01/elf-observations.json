@@ -1,0 +1,25 @@
+{
+  "O0": {
+    "observed_artifact_digest_by_seed": {
+      "37": "9b6ffc922c78746413f1d726bd962b26ad7ce5ff175ef489595a09764222f6a0",
+      "91": "e2212fe3338bf062db077a1f2f9744fedad6aabe0d61fd13fa9a4354b3791790"
+    },
+    "raw_changed_byte_ranges_half_open": [
+      [
+        584,
+        604
+      ],
+      [
+        16409,
+        16415
+      ]
+    ]
+  },
+  "O3": {
+    "observed_artifact_digest_by_seed": {
+      "37": "9d9d63f561f9c3b418f3c9e31f44af75248e879af140729ec29e983812778aae",
+      "91": "9d9d63f561f9c3b418f3c9e31f44af75248e879af140729ec29e983812778aae"
+    },
+    "raw_changed_byte_ranges_half_open": []
+  }
+}

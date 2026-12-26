@@ -1,0 +1,36 @@
+{
+  "study": "dspy-instruction-optimization",
+  "criterion": "c2",
+  "experiment": "DSPY-COPRO-NATIVE-QWEN-01",
+  "base": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "Can a distinct actual instruction proposed and selected entirely on development by released DSPy COPRO change first-pass or repaired independent semantic acceptance or total cost on untouched staged edits?",
+  "baseline_instruction": "Produce the requested two-stage quota change.",
+  "producer": "Public Qwen2.5-Coder-1.5B-Instruct-GGUF Q4_K_M revision f86cb2c1fa58255f8052cc32aeede1b7482d4361 compiled native local CPU, exact tokenizer inventory, greedy restricted by real fixed Outlines Core index for output shape. Exact structural scope checked by an independent finite grader. No external API, hidden data, cached generation or DummyLM. Both program arms share an identical wire format, field prefix, model, and raw constraints. Optimizer proposal has its own fixed structural template and one local model call; it gets only the basic instruction and domain description, no case/answer data.",
+  "runtime": {
+    "context": 2048,
+    "edit_cap": 128,
+    "propose_cap": 112,
+    "selected_eos": 151645,
+    "threads": 4,
+    "seed": 42,
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "tokenizer": {
+      "vocab_size": 151936,
+      "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+      "stops": [
+        128247,
+        151643,
+        151645,
+        151662,
+        151663,
+        151664
+      ],
+      "nonordinary": 526
+    }
+  },
+  "development": "Use actual DSPy 3.5.1 COPRO with breadth=2 (one live local Qwen-proposed instruction plus original), depth=1, initial temperature 0, single-thread score, and real local edit calls in the released optimizer's order. One inference call per exact instruction per four fresh development tasks, no dev repairs. Score exact native-terminal independent semantic success first and lower emitted positions second: each success weight 1+4*128, score mean percent using released Evaluate; no ties are claimed as improvement. Accept the unmodified winner emitted by actual COPRO's stable descending candidate order, including a genuine equal-score tie under native candidate-first stable order, only when visibly different instructions and at least 2/4 correct independent development completions. If original/nonpositive/duplicate wins, no held-out release. Set only one prefix literal (Edit:) in both arms. Record actual proposal JSON, every live scored reply, optimizer candidate ranking, exact inference spawns, and selected instruction in reachable freeze.",
+  "heldout": "Only after reachable positive selection and exact dev transcript freeze, create new eight public attributed toy cases, two from each of four family labels, disjoint IDs/briefs/states. Use fixed baseline versus the selected distinct instruction on actual cold Qwen, alternate arm order by case, one call each and a single identical generic repair prompt per route if its own first proposal fails. Previous bytes quoted; no correct outcome, judge-specific labels, hindsight response repairs or framework prompt modifications. No held-out adaptation.",
+  "checks": "Exact production-token known completion fit for every actual prompt and optimizer proposal including native EOS. Independent formal state checks (issued ticket/current revision, selected pool, exact changed scope/final amount, ordered effects). Both syntactically admissible wrong binding and changed scope, wrong quota and same-state reversed effect must be refused. Archive every native input/output token/stop and raw suffix with actual matcher transitions, preserve deviation/calls even if optimizer fails; independent scorer and ledger audit with mutators.",
+  "analysis": "Paired first-pass and repaired pairs, per-case improvements/regressions, matched family-level descriptive 4^4 bootstrap, graph semantic failure types, full inference wall and CPU/positions/retries per edit, optimization proposal and development costs separable and additive for selected program. No provider usage or population precision claim.",
+  "limits": "One native quantized instruction tuned model, structural output constraints and finite public quota graph, not a production LLMLang contract test or general optimizer evaluation."
+}

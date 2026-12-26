@@ -10,6 +10,7 @@ use super::{
     obligations::{CallsByCaller, ResolvedCall},
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
+mod shared_action;
 mod direct_await;
 mod hosted_main;
 #[cfg(test)]
@@ -3937,7 +3938,7 @@ impl CleanupBindingForm {
     }
 }
 
-fn cleanup_provider(
+pub(super) fn cleanup_provider(
     package: &Package,
     bindings: &CallBindings,
     owners: &BTreeMap<String, Option<String>>,
@@ -4631,7 +4632,7 @@ pub(super) fn compile(
     }
     if !link_inputs.static_libraries.is_empty() {
         compiler.arg("-L").arg(directory.path());
-        for archive in link_inputs.static_libraries {
+        for archive in &link_inputs.static_libraries {
             compiler.arg("-l").arg(format!("static={archive}"));
         }
         if c_shared {
@@ -4693,7 +4694,19 @@ pub(super) fn compile(
     } else {
         None
     };
-    run_build_tool(compiler.arg("-o").arg(artifact).arg(&source))?;
+    // Always lower and resolve imports before considering a backend hit.
+    if c_shared && target == LINUX_X86_64 && provider.is_none()
+        && !output.executable && !output.freestanding && state_root.is_some()
+        && std::env::var_os("LLMLANG_FIXED_TOOLCHAIN_CACHE").as_deref()
+            == Some(std::ffi::OsStr::new("1"))
+    {
+        shared_action::compile(
+            &mut compiler, directory.path(), &link_inputs.static_libraries,
+            state_root.unwrap(), &source, artifact,
+        )?;
+    } else {
+        run_build_tool(compiler.arg("-o").arg(artifact).arg(&source))?;
+    }
     Ok(provider)
 }
 

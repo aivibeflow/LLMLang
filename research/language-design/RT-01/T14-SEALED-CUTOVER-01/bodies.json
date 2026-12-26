@@ -1,0 +1,8 @@
+{
+  "parameterized_rebate": {
+    "canonicalBody": "{ if member == false { if gross >= @THRESHOLD@ { return 150; } return 0; } if gross >= @CAP_GROSS@ { return 250; } let offer = gross / @DIVISOR@; if gross >= @THRESHOLD@ { if offer < 150 { return 150; } } return offer; }"
+  },
+  "fee_checkout": {
+    "canonicalBody": "{ let gross = unit * quantity; let rebate = pricing::rebate(gross, member); return gross + @FEE@ - rebate; }"
+  }
+}

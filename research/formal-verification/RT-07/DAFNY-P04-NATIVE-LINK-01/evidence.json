@@ -1,0 +1,313 @@
+{
+  "machine": "x86_64",
+  "proof": [
+    "'LLMLang.DafnyP04.attachLocal' depends on axioms: [propext]",
+    "'LLMLang.DafnyP04.attachReciprocal' depends on axioms: [propext]",
+    "'LLMLang.DafnyP04.attachEndpoints' depends on axioms: [propext]",
+    "'LLMLang.DafnyP04.attachFrame' depends on axioms: [propext]",
+    "'LLMLang.DafnyP04.unilateralInvalid' depends on axioms: [propext]",
+    "'LLMLang.DafnyP04.arenaCells' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "python": "3.12.14",
+  "source_sha256": {
+    "draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "draft/build/server/tests/c_pointer_target.py": "f8474b864c91605d0d0f759daebab8b497a94502929830430c46c1e0232886c1",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "research/formal-verification/RT-07/DAFNY-ACCEPTANCE-01/Cases.dfy": "c3a431ec3431ef3459dc000c12e4e8b08ddb0dc7edc0ad6c396f4c572d7d4afb",
+    "research/formal-verification/RT-07/DAFNY-P04-NATIVE-LINK-01/Links.lean": "dd93b06925b4bd213151345973d0d1a4f0be4500dea0fe6cf6d1fb88f0c19a3f",
+    "research/formal-verification/RT-07/DAFNY-P04-NATIVE-LINK-01/connect.llmlang": "38c21a2826767034771788fdfe451437332fdb62ed2bdbdb401abd0699c2d6c2",
+    "research/formal-verification/RT-07/DAFNY-P04-NATIVE-LINK-01/run.py": "749900dc16772293b0eb1164cd1289b0735a9916c4f93931fe21b8315229d201"
+  },
+  "tools_sha256": {
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "variants": {
+    "delete_unrelated": {
+      "native": {
+        "0": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 0,
+            "exact_result_failures": 8688,
+            "frame_failures": 8688,
+            "reciprocity_failures": 0
+          },
+          "first_failure": {
+            "expected": [
+              2,
+              1,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            "initial": [
+              2,
+              -1,
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            "left": 0,
+            "observed": [
+              -1,
+              1,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "right": 1,
+            "unrelated": 2
+          },
+          "result_words_sha256": "2b6eea234e03b173c4ddcba2f5e22ff849869608b3de4aadca73f4dedefeee4f"
+        },
+        "3": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 0,
+            "exact_result_failures": 8688,
+            "frame_failures": 8688,
+            "reciprocity_failures": 0
+          },
+          "first_failure": {
+            "expected": [
+              2,
+              1,
+              0,
+              -1,
+              -1,
+              0
+            ],
+            "initial": [
+              2,
+              -1,
+              -1,
+              -1,
+              -1,
+              0
+            ],
+            "left": 0,
+            "observed": [
+              -1,
+              1,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "right": 1,
+            "unrelated": 2
+          },
+          "result_words_sha256": "2b6eea234e03b173c4ddcba2f5e22ff849869608b3de4aadca73f4dedefeee4f"
+        }
+      },
+      "subject": {
+        "boundary": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "04d83b728f071b86f1510ccb581b5c510431f55ac17644efe61e18f89ef9160e",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:a6bd78ff789a26e9971b39816c6f051aff7798fc36099e4e3f54c519b197a153",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "identities": {
+          "connect": "04d83b728f071b86f1510ccb581b5c510431f55ac17644efe61e18f89ef9160e",
+          "connect_api": "8dba28008f50215a9906c974840125c9cd407eb49ade17c8b3303d8b75c7c7ca",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "source_sha256": "314360b9fca74ed5ac1f37cb6f5422bce12ef9bba3f6f51a087b55c85f408429",
+        "status": "ASSUMPTIONS_RECORDED"
+      }
+    },
+    "reference": {
+      "native": {
+        "0": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 0,
+            "exact_result_failures": 0,
+            "frame_failures": 0,
+            "reciprocity_failures": 0
+          },
+          "first_failure": null,
+          "result_words_sha256": "a5f5009b5170c1550090115f90d02313f84e09266a7ff71018e6f67525d718b2"
+        },
+        "3": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 0,
+            "exact_result_failures": 0,
+            "frame_failures": 0,
+            "reciprocity_failures": 0
+          },
+          "first_failure": null,
+          "result_words_sha256": "a5f5009b5170c1550090115f90d02313f84e09266a7ff71018e6f67525d718b2"
+        }
+      },
+      "subject": {
+        "boundary": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "21156a52248e00139c9204def9b4c90b30eddfea974516cc2d8367fa648123b0",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:835eeff59ebf26242c838f85fb4a9f991f3f61fab5470af858429af95753df1a",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "identities": {
+          "connect": "21156a52248e00139c9204def9b4c90b30eddfea974516cc2d8367fa648123b0",
+          "connect_api": "8dba28008f50215a9906c974840125c9cd407eb49ade17c8b3303d8b75c7c7ca",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "source_sha256": "04bc8f5c8f06aed3f1476f1566efe503debdc351149072fc8a33385934618fd8",
+        "status": "ASSUMPTIONS_RECORDED"
+      }
+    },
+    "unilateral": {
+      "native": {
+        "0": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 13398,
+            "exact_result_failures": 13398,
+            "frame_failures": 0,
+            "reciprocity_failures": 13398
+          },
+          "first_failure": {
+            "expected": [
+              -1,
+              1,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "initial": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "left": 0,
+            "observed": [
+              -1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "right": 1,
+            "unrelated": 2
+          },
+          "result_words_sha256": "3d9d10f43feb0e43528c5cf77a8187330b85b9cc4e4f2c020e12637c930b35f8"
+        },
+        "3": {
+          "counts": {
+            "cases": 13398,
+            "cases_len_3": 42,
+            "cases_len_4": 816,
+            "cases_len_5": 12540,
+            "endpoint_failures": 13398,
+            "exact_result_failures": 13398,
+            "frame_failures": 0,
+            "reciprocity_failures": 13398
+          },
+          "first_failure": {
+            "expected": [
+              -1,
+              1,
+              0,
+              -1,
+              -1,
+              -1
+            ],
+            "initial": [
+              -1,
+              -1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "left": 0,
+            "observed": [
+              -1,
+              1,
+              -1,
+              -1,
+              -1,
+              -1
+            ],
+            "right": 1,
+            "unrelated": 2
+          },
+          "result_words_sha256": "3d9d10f43feb0e43528c5cf77a8187330b85b9cc4e4f2c020e12637c930b35f8"
+        }
+      },
+      "subject": {
+        "boundary": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "03bc2206e0e6078c83c191625eaffaf484ea43a6c75ab413b8cf1d9f207e4b32",
+          "kind": "primitive_conformance",
+          "primitive": "unsafe_source",
+          "primitive_contract": {
+            "correspondence": "requires valid memory access and, for indirect calls, a live function with the declared C ABI"
+          },
+          "primitive_contract_hash": "sha256:04645723144755476a5c8af256032fc3302a8108676401d01518f380aa4d3949",
+          "primitive_runtime_digest": "sha256:819f2b2c070d431556676a3aaefc98dbb61abb8a55e703b33e2754b1bf652e97",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "identities": {
+          "connect": "03bc2206e0e6078c83c191625eaffaf484ea43a6c75ab413b8cf1d9f207e4b32",
+          "connect_api": "8dba28008f50215a9906c974840125c9cd407eb49ade17c8b3303d8b75c7c7ca",
+          "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "source_sha256": "3f92b1ad946e2ecc3e17e4f1392f688c758fd21b363a8f105d7a0e07fcbe539c",
+        "status": "ASSUMPTIONS_RECORDED"
+      }
+    }
+  }
+}

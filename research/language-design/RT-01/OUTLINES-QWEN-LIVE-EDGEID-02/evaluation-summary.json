@@ -1,0 +1,294 @@
+{
+  "altered_ledger_controls_refused": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "case_count": 8,
+  "compile_ns": {
+    "handwritten": 1199006674,
+    "typed": 1133089082
+  },
+  "costs": {
+    "handwritten": {
+      "accepted": 8,
+      "constraint_ns": 6568480447,
+      "cpu_ns": 189635253083,
+      "decode_ns": 18970843170,
+      "grammar_complete": 8,
+      "input_positions": 1522,
+      "judge_ns": 755603,
+      "masked_selections": 8,
+      "output_positions_including_stop": 293,
+      "prefill_ns": 27435916202,
+      "raw_bytes": 1132,
+      "reader_parsed": 8,
+      "requests": 8,
+      "wall_ns": 53094398564
+    },
+    "typed": {
+      "accepted": 8,
+      "constraint_ns": 5572740111,
+      "cpu_ns": 176030323024,
+      "decode_ns": 15969603575,
+      "grammar_complete": 8,
+      "input_positions": 1522,
+      "judge_ns": 1216850,
+      "masked_selections": 8,
+      "output_positions_including_stop": 293,
+      "prefill_ns": 27271443638,
+      "raw_bytes": 1132,
+      "reader_parsed": 8,
+      "requests": 8,
+      "wall_ns": 48917264827
+    }
+  },
+  "inference_wall_ns_per_accept": {
+    "handwritten": 6636799820.5,
+    "typed": 6114658103.375
+  },
+  "joint_accepts": 8,
+  "max_known_positions_with_stop": 38,
+  "pairs": [
+    {
+      "delta": 0,
+      "family": "power",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "supply"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "test_brook",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "supply"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "audio",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "receive"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "test_apple",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "receive"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "routing",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "path"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "test_nimbus",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "path"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "storage",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "shadow"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "test_canyon",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "shadow"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "power",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "neutral"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "test_haze",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "neutral"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "audio",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "main"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "test_knoll",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "main"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "routing",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "bypass"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "test_silk",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "bypass"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    },
+    {
+      "delta": 0,
+      "family": "storage",
+      "field_agreement": {
+        "binding_equal": true,
+        "ordered_effects_equal": true,
+        "scope_equal": true
+      },
+      "handwritten": {
+        "accepted": true,
+        "changed": [
+          "active"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      },
+      "job": "test_spark",
+      "raw_equal": true,
+      "typed": {
+        "accepted": true,
+        "changed": [
+          "active"
+        ],
+        "defects": [],
+        "grammar": true,
+        "parsed": true
+      }
+    }
+  ],
+  "qualified": null,
+  "raw_equal_pairs": 8,
+  "receipt_sha256": "c4a9bea09057349d755686d5a2d29a860d2c500e01759d65c4cff9108335c8f6",
+  "regex_equal": true,
+  "setup_ns": 3512275022
+}

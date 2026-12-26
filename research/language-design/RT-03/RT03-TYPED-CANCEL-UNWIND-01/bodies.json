@@ -1,0 +1,46 @@
+{
+  "dispose": {
+    "signature": "safe (self: @EXCLUSIVE@) -> Unit",
+    "canonicalBody": "{\n    if self.fd == -2i32 { settlement::event(69i32); }\n    if self.fd >= 0i32 {\n        let witness = record::settlement::Owner { fd: -2i32, steps: 0i32 };\n        settlement::event(60i32);\n        settlement::finish(self.fd, self.steps);\n    }\n}"
+  },
+  "release": {
+    "signature": "(owner: @OWNER@, input: @SHARED@, retain: I32) -> Result<I32,@OWNER@>",
+    "canonicalBody": "{ let mut owner = owner; let status = settlement::attempt(owner.fd, retain, input.payload as I32); if status != -7i32 { return Err(owner); } if retain == 1i32 { Err(owner) } else { owner.fd = -1i32; Ok(status) } }"
+  },
+  "worker": {
+    "signature": "async () -> I64",
+    "canonicalBody": "{\n    let fd = settlement::sync_acquire(0i32);\n    if fd < 0i32 { return -10i64; }\n    let owner = record::settlement::Owner { fd: fd, steps: @STEPS@i32 };\n    let separate = record::settlement::Buffer { payload: 7i64 };\n    let loan = &separate;\n    let result = settlement::release(owner, loan, 1i32);\n    @AFTER@\n    let returned = match result { Err(value) => value, _ => return -11i64, };\n    if returned.fd != fd || settlement::sync_alive(returned.fd) != 1i32 { return -12i64; }\n    settlement::sync_event(71i32);\n    settlement::sync_event(20i32);\n    while settlement::sync_ready(0i32) == 1i32 { builtin::task_yield().await; }\n    returned.fd as I64\n}"
+  },
+  "peer": {
+    "signature": "async (control: TaskCancelRef) -> I64",
+    "canonicalBody": "{ let completion = match builtin::task_completion(control) { Some(completion) => completion, None => return -1i64, }; while settlement::sync_ready(0i32) == 0i32 { builtin::task_yield().await; } if builtin::task_completion_is_ready(&completion) { return -2i64; } settlement::sync_event(30i32); if !builtin::task_cancel(control) { return -3i64; } builtin::task_completion_wait(&completion).await; if !builtin::task_completion_is_ready(&completion) || settlement::sync_closed(0i32) != 1i32 { return -4i64; } settlement::sync_event(80i32); 17i64 }"
+  },
+  "cancel_main": {
+    "signature": "() -> ExitStatus",
+    "canonicalBody": "{ let control = builtin::task_cancel_new(); let observer = builtin::task_cancel_new(); match builtin::task_run_cancellable_pair_i64(&control, settlement::worker(), &observer, settlement::peer(&control)) { Some(pair) => match (pair.first, pair.second) { (None, Some(17i64)) => { settlement::event(90i32); settlement::dump(0i32); 0 }, _ => 4 }, _ => 4, } }"
+  },
+  "sync_acquire": {
+    "signature": "(input: I32) -> I32",
+    "canonicalBody": "{ settlement::acquire(input) }"
+  },
+  "sync_event": {
+    "signature": "(input: I32) -> I32",
+    "canonicalBody": "{ settlement::event(input) }"
+  },
+  "sync_ready": {
+    "signature": "(input: I32) -> I32",
+    "canonicalBody": "{ settlement::ready(input) }"
+  },
+  "sync_closed": {
+    "signature": "(input: I32) -> I32",
+    "canonicalBody": "{ settlement::closed(input) }"
+  },
+  "sync_alive": {
+    "signature": "(input: I32) -> I32",
+    "canonicalBody": "{ settlement::alive(input) }"
+  },
+  "finish": {
+    "signature": "safe (fd: I32, steps: I32) -> Unit",
+    "canonicalBody": "{\n    let mut count = steps;\n    while count > 0i32 {\n        settlement::event(61i32);\n        count = count - 1i32;\n    }\n    let mode = settlement::event(1i32);\n    if mode == 1i32 {\n        let overflow = settlement::event(62i32) + 1i32;\n        settlement::event(overflow);\n    }\n    if mode == 2i32 {\n        settlement::event(63i32);\n        while settlement::event(2i32) == 0i32 {}\n    }\n    let status = settlement::recover(fd);\n}"
+  }
+}

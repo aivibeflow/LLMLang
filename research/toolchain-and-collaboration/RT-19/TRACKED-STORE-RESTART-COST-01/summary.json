@@ -1,0 +1,647 @@
+{
+  "authorized_stale_refusals": 16,
+  "matched_pairs": {
+    "http": [
+      {
+        "fixture": 37,
+        "order": [
+          "json",
+          "sqlite"
+        ],
+        "repeat": 1,
+        "times_ns": {
+          "json": {
+            "authorized_stale": 1839762,
+            "clean_fresh": 32808585,
+            "external_checkout": 9397861,
+            "initial_ready": 41455679,
+            "old_first": 62893234,
+            "old_repeat": 32272690,
+            "recovered_fresh": 35119750,
+            "restart_frontend": 19506351,
+            "restart_ready": 20862690,
+            "workspace_recovery": 33303092
+          },
+          "sqlite": {
+            "authorized_stale": 2221868,
+            "clean_fresh": 47863574,
+            "external_checkout": 11017755,
+            "initial_ready": 44002393,
+            "old_first": 38459598,
+            "old_repeat": 16455416,
+            "recovered_fresh": 55659528,
+            "restart_frontend": 18877900,
+            "restart_ready": 41614193,
+            "workspace_recovery": 40684102
+          }
+        }
+      },
+      {
+        "fixture": 37,
+        "order": [
+          "sqlite",
+          "json"
+        ],
+        "repeat": 2,
+        "times_ns": {
+          "json": {
+            "authorized_stale": 1459181,
+            "clean_fresh": 25713292,
+            "external_checkout": 11823040,
+            "initial_ready": 20754583,
+            "old_first": 26770279,
+            "old_repeat": 21649692,
+            "recovered_fresh": 30174218,
+            "restart_frontend": 11443493,
+            "restart_ready": 41462903,
+            "workspace_recovery": 23224072
+          },
+          "sqlite": {
+            "authorized_stale": 1480534,
+            "clean_fresh": 32914476,
+            "external_checkout": 14335943,
+            "initial_ready": 41912489,
+            "old_first": 49012238,
+            "old_repeat": 25473896,
+            "recovered_fresh": 33249336,
+            "restart_frontend": 11101604,
+            "restart_ready": 20792404,
+            "workspace_recovery": 22954093
+          }
+        }
+      },
+      {
+        "fixture": 91,
+        "order": [
+          "sqlite",
+          "json"
+        ],
+        "repeat": 1,
+        "times_ns": {
+          "json": {
+            "authorized_stale": 1389084,
+            "clean_fresh": 107200421,
+            "external_checkout": 19292055,
+            "initial_ready": 21279688,
+            "old_first": 40926657,
+            "old_repeat": 23558308,
+            "recovered_fresh": 33280519,
+            "restart_frontend": 16070122,
+            "restart_ready": 56846333,
+            "workspace_recovery": 28838278
+          },
+          "sqlite": {
+            "authorized_stale": 1854151,
+            "clean_fresh": 47191353,
+            "external_checkout": 41677936,
+            "initial_ready": 90834558,
+            "old_first": 92522160,
+            "old_repeat": 35430882,
+            "recovered_fresh": 52617294,
+            "restart_frontend": 18755087,
+            "restart_ready": 45414348,
+            "workspace_recovery": 85612935
+          }
+        }
+      },
+      {
+        "fixture": 91,
+        "order": [
+          "json",
+          "sqlite"
+        ],
+        "repeat": 2,
+        "times_ns": {
+          "json": {
+            "authorized_stale": 3427757,
+            "clean_fresh": 29100637,
+            "external_checkout": 13925408,
+            "initial_ready": 76972381,
+            "old_first": 50630023,
+            "old_repeat": 32087123,
+            "recovered_fresh": 88920814,
+            "restart_frontend": 11808807,
+            "restart_ready": 20856876,
+            "workspace_recovery": 24217821
+          },
+          "sqlite": {
+            "authorized_stale": 1571173,
+            "clean_fresh": 46975149,
+            "external_checkout": 21451393,
+            "initial_ready": 41409592,
+            "old_first": 45850592,
+            "old_repeat": 35006127,
+            "recovered_fresh": 35048133,
+            "restart_frontend": 11844529,
+            "restart_ready": 21023648,
+            "workspace_recovery": 23576907
+          }
+        }
+      }
+    ],
+    "mcp-stdio": [
+      {
+        "fixture": 37,
+        "order": [
+          "sqlite",
+          "json"
+        ],
+        "repeat": 1,
+        "times_ns": {
+          "json": {
+            "authorized_stale": 2413116,
+            "clean_fresh": 117794865,
+            "external_checkout": 14088474,
+            "initial_ready": 41566937,
+            "old_first": 45279734,
+            "old_repeat": 39622330,
+            "recovered_fresh": 37035802,
+            "restart_frontend": 90793632,
+            "restart_ready": 43678499,
+            "workspace_recovery": 53026246
+          },
+          "sqlite": {
+            "authorized_stale": 3035275,
+            "clean_fresh": 59832523,
+            "external_checkout": 32307684,
+            "initial_ready": 20861125,
+            "old_first": 39966502,
+            "old_repeat": 37419427,
+            "recovered_fresh": 54299769,
+            "restart_frontend": 112415580,
+            "restart_ready": 20985748,
+            "workspace_recovery": 83411602
+          }
+        }
+      },
+      {
+        "fixture": 37,
+        "order": [
+          "json",
+          "sqlite"
+        ],
+        "repeat": 2,
+        "times_ns": {
+          "json": {
+            "authorized_stale": 3289608,
+            "clean_fresh": 49015819,
+            "external_checkout": 15168056,
+            "initial_ready": 42497545,
+            "old_first": 56905044,
+            "old_repeat": 41576793,
+            "recovered_fresh": 43224967,
+            "restart_frontend": 147534579,
+            "restart_ready": 44873573,
+            "workspace_recovery": 74789233
+          },
+          "sqlite": {
+            "authorized_stale": 2927751,
+            "clean_fresh": 58124065,
+            "external_checkout": 15852338,
+            "initial_ready": 20918388,
+            "old_first": 36418157,
+            "old_repeat": 44255446,
+            "recovered_fresh": 67587303,
+            "restart_frontend": 141985955,
+            "restart_ready": 42309157,
+            "workspace_recovery": 85889362
+          }
+        }
+      },
+      {
+        "fixture": 91,
+        "order": [
+          "json",
+          "sqlite"
+        ],
+        "repeat": 1,
+        "times_ns": {
+          "json": {
+            "authorized_stale": 3401253,
+            "clean_fresh": 47340512,
+            "external_checkout": 39790502,
+            "initial_ready": 21053363,
+            "old_first": 73925101,
+            "old_repeat": 38117948,
+            "recovered_fresh": 50996306,
+            "restart_frontend": 190605517,
+            "restart_ready": 55802960,
+            "workspace_recovery": 104604694
+          },
+          "sqlite": {
+            "authorized_stale": 3422174,
+            "clean_fresh": 65072574,
+            "external_checkout": 20430857,
+            "initial_ready": 20868084,
+            "old_first": 68882544,
+            "old_repeat": 27528018,
+            "recovered_fresh": 62143553,
+            "restart_frontend": 120984992,
+            "restart_ready": 64354396,
+            "workspace_recovery": 63164327
+          }
+        }
+      },
+      {
+        "fixture": 91,
+        "order": [
+          "sqlite",
+          "json"
+        ],
+        "repeat": 2,
+        "times_ns": {
+          "json": {
+            "authorized_stale": 3433342,
+            "clean_fresh": 34897454,
+            "external_checkout": 16199831,
+            "initial_ready": 21074619,
+            "old_first": 52659068,
+            "old_repeat": 32969133,
+            "recovered_fresh": 50535876,
+            "restart_frontend": 103550686,
+            "restart_ready": 24650043,
+            "workspace_recovery": 71483891
+          },
+          "sqlite": {
+            "authorized_stale": 3015821,
+            "clean_fresh": 36062440,
+            "external_checkout": 25591750,
+            "initial_ready": 41917940,
+            "old_first": 53285453,
+            "old_repeat": 38651729,
+            "recovered_fresh": 49075497,
+            "restart_frontend": 86700919,
+            "restart_ready": 41303770,
+            "workspace_recovery": 106554806
+          }
+        }
+      }
+    ]
+  },
+  "mean_file_bytes": {
+    "json": {
+      "after": 48450.0,
+      "before": 32628.0,
+      "clean": 15867.0,
+      "on_restart": 32628.0
+    },
+    "sqlite": {
+      "after": 94208.0,
+      "before": 69632.0,
+      "clean": 28672.0,
+      "on_restart": 69632.0
+    }
+  },
+  "measured_store_cells": 16,
+  "ordinary_http_401_responses": 96,
+  "store_file_modes_before_restart": {
+    "json_0600": 8,
+    "sqlite_0600": 8
+  },
+  "summary_by_frontend": {
+    "http": {
+      "authorized_stale": {
+        "json": {
+          "max_ns": 3427757,
+          "median_ns": 1649471.5,
+          "min_ns": 1389084
+        },
+        "sqlite": {
+          "max_ns": 2221868,
+          "median_ns": 1712662.0,
+          "min_ns": 1480534
+        },
+        "sqlite_minus_json": {
+          "max_ns": 465067,
+          "median_ns": 201729.5,
+          "min_ns": -1856584
+        }
+      },
+      "clean_fresh": {
+        "json": {
+          "max_ns": 107200421,
+          "median_ns": 30954611.0,
+          "min_ns": 25713292
+        },
+        "sqlite": {
+          "max_ns": 47863574,
+          "median_ns": 47083251.0,
+          "min_ns": 32914476
+        },
+        "sqlite_minus_json": {
+          "max_ns": 17874512,
+          "median_ns": 11128086.5,
+          "min_ns": -60009068
+        }
+      },
+      "external_checkout": {
+        "json": {
+          "max_ns": 19292055,
+          "median_ns": 12874224.0,
+          "min_ns": 9397861
+        },
+        "sqlite": {
+          "max_ns": 41677936,
+          "median_ns": 17893668.0,
+          "min_ns": 11017755
+        },
+        "sqlite_minus_json": {
+          "max_ns": 22385881,
+          "median_ns": 5019444.0,
+          "min_ns": 1619894
+        }
+      },
+      "initial_ready": {
+        "json": {
+          "max_ns": 76972381,
+          "median_ns": 31367683.5,
+          "min_ns": 20754583
+        },
+        "sqlite": {
+          "max_ns": 90834558,
+          "median_ns": 42957441.0,
+          "min_ns": 41409592
+        },
+        "sqlite_minus_json": {
+          "max_ns": 69554870,
+          "median_ns": 11852310.0,
+          "min_ns": -35562789
+        }
+      },
+      "old_first": {
+        "json": {
+          "max_ns": 62893234,
+          "median_ns": 45778340.0,
+          "min_ns": 26770279
+        },
+        "sqlite": {
+          "max_ns": 92522160,
+          "median_ns": 47431415.0,
+          "min_ns": 38459598
+        },
+        "sqlite_minus_json": {
+          "max_ns": 51595503,
+          "median_ns": 8731264.0,
+          "min_ns": -24433636
+        }
+      },
+      "old_repeat": {
+        "json": {
+          "max_ns": 32272690,
+          "median_ns": 27822715.5,
+          "min_ns": 21649692
+        },
+        "sqlite": {
+          "max_ns": 35430882,
+          "median_ns": 30240011.5,
+          "min_ns": 16455416
+        },
+        "sqlite_minus_json": {
+          "max_ns": 11872574,
+          "median_ns": 3371604.0,
+          "min_ns": -15817274
+        }
+      },
+      "recovered_fresh": {
+        "json": {
+          "max_ns": 88920814,
+          "median_ns": 34200134.5,
+          "min_ns": 30174218
+        },
+        "sqlite": {
+          "max_ns": 55659528,
+          "median_ns": 43832713.5,
+          "min_ns": 33249336
+        },
+        "sqlite_minus_json": {
+          "max_ns": 20539778,
+          "median_ns": 11205946.5,
+          "min_ns": -53872681
+        }
+      },
+      "restart_frontend": {
+        "json": {
+          "max_ns": 19506351,
+          "median_ns": 13939464.5,
+          "min_ns": 11443493
+        },
+        "sqlite": {
+          "max_ns": 18877900,
+          "median_ns": 15299808.0,
+          "min_ns": 11101604
+        },
+        "sqlite_minus_json": {
+          "max_ns": 2684965,
+          "median_ns": -153083.5,
+          "min_ns": -628451
+        }
+      },
+      "restart_ready": {
+        "json": {
+          "max_ns": 56846333,
+          "median_ns": 31162796.5,
+          "min_ns": 20856876
+        },
+        "sqlite": {
+          "max_ns": 45414348,
+          "median_ns": 31318920.5,
+          "min_ns": 20792404
+        },
+        "sqlite_minus_json": {
+          "max_ns": 20751503,
+          "median_ns": -5632606.5,
+          "min_ns": -20670499
+        }
+      },
+      "workspace_recovery": {
+        "json": {
+          "max_ns": 33303092,
+          "median_ns": 26528049.5,
+          "min_ns": 23224072
+        },
+        "sqlite": {
+          "max_ns": 85612935,
+          "median_ns": 32130504.5,
+          "min_ns": 22954093
+        },
+        "sqlite_minus_json": {
+          "max_ns": 56774657,
+          "median_ns": 3555515.5,
+          "min_ns": -640914
+        }
+      }
+    },
+    "mcp-stdio": {
+      "authorized_stale": {
+        "json": {
+          "max_ns": 3433342,
+          "median_ns": 3345430.5,
+          "min_ns": 2413116
+        },
+        "sqlite": {
+          "max_ns": 3422174,
+          "median_ns": 3025548.0,
+          "min_ns": 2927751
+        },
+        "sqlite_minus_json": {
+          "max_ns": 622159,
+          "median_ns": -170468.0,
+          "min_ns": -417521
+        }
+      },
+      "clean_fresh": {
+        "json": {
+          "max_ns": 117794865,
+          "median_ns": 48178165.5,
+          "min_ns": 34897454
+        },
+        "sqlite": {
+          "max_ns": 65072574,
+          "median_ns": 58978294.0,
+          "min_ns": 36062440
+        },
+        "sqlite_minus_json": {
+          "max_ns": 17732062,
+          "median_ns": 5136616.0,
+          "min_ns": -57962342
+        }
+      },
+      "external_checkout": {
+        "json": {
+          "max_ns": 39790502,
+          "median_ns": 15683943.5,
+          "min_ns": 14088474
+        },
+        "sqlite": {
+          "max_ns": 32307684,
+          "median_ns": 23011303.5,
+          "min_ns": 15852338
+        },
+        "sqlite_minus_json": {
+          "max_ns": 18219210,
+          "median_ns": 5038100.5,
+          "min_ns": -19359645
+        }
+      },
+      "initial_ready": {
+        "json": {
+          "max_ns": 42497545,
+          "median_ns": 31320778.0,
+          "min_ns": 21053363
+        },
+        "sqlite": {
+          "max_ns": 41917940,
+          "median_ns": 20893236.0,
+          "min_ns": 20861125
+        },
+        "sqlite_minus_json": {
+          "max_ns": 20843321,
+          "median_ns": -10445545.5,
+          "min_ns": -21579157
+        }
+      },
+      "old_first": {
+        "json": {
+          "max_ns": 73925101,
+          "median_ns": 54782056.0,
+          "min_ns": 45279734
+        },
+        "sqlite": {
+          "max_ns": 68882544,
+          "median_ns": 46625977.5,
+          "min_ns": 36418157
+        },
+        "sqlite_minus_json": {
+          "max_ns": 626385,
+          "median_ns": -5177894.5,
+          "min_ns": -20486887
+        }
+      },
+      "old_repeat": {
+        "json": {
+          "max_ns": 41576793,
+          "median_ns": 38870139.0,
+          "min_ns": 32969133
+        },
+        "sqlite": {
+          "max_ns": 44255446,
+          "median_ns": 38035578.0,
+          "min_ns": 27528018
+        },
+        "sqlite_minus_json": {
+          "max_ns": 5682596,
+          "median_ns": 237875.0,
+          "min_ns": -10589930
+        }
+      },
+      "recovered_fresh": {
+        "json": {
+          "max_ns": 50996306,
+          "median_ns": 46880421.5,
+          "min_ns": 37035802
+        },
+        "sqlite": {
+          "max_ns": 67587303,
+          "median_ns": 58221661.0,
+          "min_ns": 49075497
+        },
+        "sqlite_minus_json": {
+          "max_ns": 24362336,
+          "median_ns": 14205607.0,
+          "min_ns": -1460379
+        }
+      },
+      "restart_frontend": {
+        "json": {
+          "max_ns": 190605517,
+          "median_ns": 125542632.5,
+          "min_ns": 90793632
+        },
+        "sqlite": {
+          "max_ns": 141985955,
+          "median_ns": 116700286.0,
+          "min_ns": 86700919
+        },
+        "sqlite_minus_json": {
+          "max_ns": 21621948,
+          "median_ns": -11199195.5,
+          "min_ns": -69620525
+        }
+      },
+      "restart_ready": {
+        "json": {
+          "max_ns": 55802960,
+          "median_ns": 44276036.0,
+          "min_ns": 24650043
+        },
+        "sqlite": {
+          "max_ns": 64354396,
+          "median_ns": 41806463.5,
+          "min_ns": 20985748
+        },
+        "sqlite_minus_json": {
+          "max_ns": 16653727,
+          "median_ns": 2993510.0,
+          "min_ns": -22692751
+        }
+      },
+      "workspace_recovery": {
+        "json": {
+          "max_ns": 104604694,
+          "median_ns": 73136562.0,
+          "min_ns": 53026246
+        },
+        "sqlite": {
+          "max_ns": 106554806,
+          "median_ns": 84650482.0,
+          "min_ns": 63164327
+        },
+        "sqlite_minus_json": {
+          "max_ns": 35070915,
+          "median_ns": 20742742.5,
+          "min_ns": -41440367
+        }
+      }
+    }
+  }
+}

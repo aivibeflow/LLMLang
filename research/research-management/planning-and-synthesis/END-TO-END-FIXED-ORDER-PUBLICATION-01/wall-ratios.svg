@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 373" role="img" aria-labelledby="title desc">
+<title id="title">Wall-time ratios for the exact 48-case publication sweeps</title>
+<desc id="desc">Horizontal lines show the observed minimum to maximum. Dots show the median paired ratio to C2. The pale band marks ratios within a factor of 1.05 of C2. Values above one are slower.</desc>
+<rect width="920" height="373" fill="#fff"/>
+<g font-family="sans-serif" fill="#151515">
+<text x="24" y="26" font-size="17" font-weight="bold">Wall time per fixed-order publication sweep</text>
+<text x="24" y="47" font-size="13">Lines show ranges. Dots show medians of eight ratios paired with C2 in the same block.</text>
+<rect x="444.60" y="57" width="29.47" height="255" fill="#e6edf6"/>
+<path d="M459.33 57v255" stroke="#667687" stroke-dasharray="4 4"/>
+<path d="M250.00 312v8" stroke="#151515"/>
+<text x="250.00" y="338" font-size="12" text-anchor="middle">0.5</text>
+<path d="M372.45 312v8" stroke="#151515"/>
+<text x="372.45" y="338" font-size="12" text-anchor="middle">0.75</text>
+<path d="M459.33 312v8" stroke="#151515"/>
+<text x="459.33" y="338" font-size="12" text-anchor="middle">1</text>
+<path d="M581.79 312v8" stroke="#151515"/>
+<text x="581.79" y="338" font-size="12" text-anchor="middle">1.5</text>
+<path d="M668.67 312v8" stroke="#151515"/>
+<text x="668.67" y="338" font-size="12" text-anchor="middle">2</text>
+<path d="M791.12 312v8" stroke="#151515"/>
+<text x="791.12" y="338" font-size="12" text-anchor="middle">3</text>
+<path d="M878.00 312v8" stroke="#151515"/>
+<text x="878.00" y="338" font-size="12" text-anchor="middle">4</text>
+<text x="24" y="73" font-size="13" font-weight="bold">Hash seed 37</text>
+<text x="36" y="99" font-size="12">C1 immutable</text>
+<path d="M313.37 95H510.47" stroke="#315879" stroke-width="2"/>
+<circle cx="456.30" cy="95" r="4" fill="#151515"/>
+<text x="36" y="121" font-size="12">C2 owner</text>
+<path d="M459.33 117H459.33" stroke="#315879" stroke-width="2"/>
+<circle cx="459.33" cy="117" r="4" fill="#151515"/>
+<text x="36" y="143" font-size="12">C3 one-delivery actor</text>
+<path d="M413.31 139H535.56" stroke="#315879" stroke-width="2"/>
+<circle cx="457.71" cy="139" r="4" fill="#151515"/>
+<text x="36" y="165" font-size="12">C4 handler</text>
+<path d="M347.23 161H499.96" stroke="#315879" stroke-width="2"/>
+<circle cx="456.84" cy="161" r="4" fill="#151515"/>
+<text x="24" y="197" font-size="13" font-weight="bold">Hash seed 91</text>
+<text x="36" y="223" font-size="12">C1 immutable</text>
+<path d="M366.01 219H780.53" stroke="#315879" stroke-width="2"/>
+<circle cx="464.04" cy="219" r="4" fill="#151515"/>
+<text x="36" y="245" font-size="12">C2 owner</text>
+<path d="M459.33 241H459.33" stroke="#315879" stroke-width="2"/>
+<circle cx="459.33" cy="241" r="4" fill="#151515"/>
+<text x="36" y="267" font-size="12">C3 one-delivery actor</text>
+<path d="M403.09 263H585.94" stroke="#315879" stroke-width="2"/>
+<circle cx="480.26" cy="263" r="4" fill="#151515"/>
+<text x="36" y="289" font-size="12">C4 handler</text>
+<path d="M346.80 285H760.09" stroke="#315879" stroke-width="2"/>
+<circle cx="461.20" cy="285" r="4" fill="#151515"/>
+<path d="M250 312H878" stroke="#151515"/>
+<text x="564" y="359" text-anchor="middle" font-size="13">Paired ratio to C2 on a logarithmic scale (above 1 is slower)</text>
+</g>
+</svg>

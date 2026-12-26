@@ -1,0 +1,498 @@
+{
+  "37": {
+    "arms": {
+      "broad": {
+        "attempts": 3,
+        "available_excluded": 0,
+        "cases": {
+          "held-body-73": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "758a0d4746e907eb1c72329a1b7b28fb28fd72a7e8ad964a9b888da8e57b1ceb",
+            "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-1"
+          },
+          "held-both-58": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "5a48985b8b8ce1df337cb9aac471e21c8d14745e483f522409ed440fe3f7f8d3",
+            "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-6"
+          },
+          "held-pin-26": {
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "withheld": "unavailable-operation"
+          }
+        },
+        "decoded": 3,
+        "eligible": 2,
+        "forward_positions": 153,
+        "measured_service_ns_per_publication": 3449152020.5,
+        "model_ns": 3922799321,
+        "published": 2,
+        "selected_stale": 0,
+        "submitted": 2,
+        "toolchain_ns": 2975504720
+      },
+      "cut": {
+        "attempts": 3,
+        "available_excluded": 1,
+        "cases": {
+          "held-body-73": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "c3e16fee45897287d3f6c8967e90193a63d73ed8a3976cb5be831d2007a57513",
+            "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-3"
+          },
+          "held-both-58": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "db5b9ee652478393c84478a98957474e5571283aa859feea60a7eba9a606624f",
+            "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-8"
+          },
+          "held-pin-26": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "pin_provider",
+              "r1"
+            ],
+            "snapshot": "bcc14b87b254e8608f0aeb7ab4945b08f5463d9a654a37a0ea6ce758913228e6",
+            "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-5"
+          }
+        },
+        "decoded": 3,
+        "eligible": 3,
+        "forward_positions": 149,
+        "measured_service_ns_per_publication": 2508328383.0,
+        "model_ns": 3896746331,
+        "published": 3,
+        "selected_stale": 0,
+        "submitted": 3,
+        "toolchain_ns": 3628238818
+      },
+      "exact": {
+        "attempts": 3,
+        "available_excluded": 0,
+        "cases": {
+          "held-body-73": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "fc4501860b708769c69cd7291e3b08ca6f5e7b76445bbe5c3ae14181fbe709a7",
+            "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-2"
+          },
+          "held-both-58": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "1604e154ed838fff36d43693cf46c56ea52c6a03c650353f8183b8c221f78cf0",
+            "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-7"
+          },
+          "held-pin-26": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "pin_provider",
+              "r1"
+            ],
+            "snapshot": "8ae7a9f50e258546436c00e70aca15b613d4bbc659e791759147fd8982275062",
+            "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-4"
+          }
+        },
+        "decoded": 3,
+        "eligible": 3,
+        "forward_positions": 183,
+        "measured_service_ns_per_publication": 2882769819.3333335,
+        "model_ns": 4541266339,
+        "published": 3,
+        "selected_stale": 0,
+        "submitted": 3,
+        "toolchain_ns": 4107043119
+      }
+    },
+    "controls": {
+      "held-body-73-replace-body-r0": {
+        "after": 1,
+        "apply": "StaleRevision",
+        "before": 1,
+        "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-9"
+      },
+      "held-body-73-replace-body-r1": {
+        "after": 2,
+        "apply": "accepted",
+        "before": 1,
+        "snapshot": "1301eec7a91453f5b9cda36411c53743c6345f314b38fd304824dfa82af0a16d",
+        "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-10"
+      },
+      "held-both-58-pin-provider-r0": {
+        "after": 1,
+        "apply": "StaleRevision",
+        "before": 1,
+        "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-15"
+      },
+      "held-both-58-pin-provider-r1": {
+        "after": 2,
+        "apply": "accepted",
+        "before": 1,
+        "snapshot": "9867262b0fa4c0574612165908be3bca33b6781b389af7285833b7cd06e439c7",
+        "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-16"
+      },
+      "held-both-58-replace-body-r0": {
+        "after": 1,
+        "apply": "StaleRevision",
+        "before": 1,
+        "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-13"
+      },
+      "held-both-58-replace-body-r1": {
+        "after": 2,
+        "apply": "accepted",
+        "before": 1,
+        "snapshot": "650ef3dc802c1b36ec975c467c28d0de3b0d784f9cc0ff1dea39b3f2f58f4423",
+        "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-14"
+      },
+      "held-pin-26-pin-provider-r0": {
+        "after": 1,
+        "apply": "StaleRevision",
+        "before": 1,
+        "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-11"
+      },
+      "held-pin-26-pin-provider-r1": {
+        "after": 2,
+        "apply": "accepted",
+        "before": 1,
+        "snapshot": "f177ede10dcb68a50fd9a708cf3a54f45fbce8a18902fa5e1a2c01c5b6bcb832",
+        "workspace": "workspace-1043e7ba04a2fd02bbcd5b3bea772248-12"
+      }
+    },
+    "model_total_setup_ns": 13874130081,
+    "negative_refusals": [
+      "wrong-join-swapped-real-receipts",
+      "wrong-attempt-digest",
+      "duplicate-and-omitted-frame",
+      "different-concrete-operation",
+      "stale-looked-like-state-change"
+    ],
+    "paired_publication": {
+      "cut-broad": {
+        "mean": 0.3333333333333333,
+        "per_case": [
+          0,
+          1,
+          0
+        ],
+        "resampled_numerators_over_denominator_3": {
+          "0": 8,
+          "1": 12,
+          "2": 6,
+          "3": 1
+        }
+      },
+      "cut-exact": {
+        "mean": 0.0,
+        "per_case": [
+          0,
+          0,
+          0
+        ],
+        "resampled_numerators_over_denominator_3": {
+          "0": 27
+        }
+      },
+      "exact-broad": {
+        "mean": 0.3333333333333333,
+        "per_case": [
+          0,
+          1,
+          0
+        ],
+        "resampled_numerators_over_denominator_3": {
+          "0": 8,
+          "1": 12,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    "toolchain_total_setup_controls_ns": 16267588912
+  },
+  "91": {
+    "arms": {
+      "broad": {
+        "attempts": 3,
+        "available_excluded": 0,
+        "cases": {
+          "held-body-73": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "ef561a6d22231d814ddcb1b5b3cd041b37bffb99ebc4f060fbe059909c454ba5",
+            "workspace": "workspace-d3b58b4224bb348f62231432469f2313-1"
+          },
+          "held-both-58": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "55ebc7c1737630bafb93a0d66f6b705eb05682c81244b54e4d2a61d44a862631",
+            "workspace": "workspace-d3b58b4224bb348f62231432469f2313-6"
+          },
+          "held-pin-26": {
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "withheld": "unavailable-operation"
+          }
+        },
+        "decoded": 3,
+        "eligible": 2,
+        "forward_positions": 187,
+        "measured_service_ns_per_publication": 3746178714.0,
+        "model_ns": 4306180443,
+        "published": 2,
+        "selected_stale": 0,
+        "submitted": 2,
+        "toolchain_ns": 3186176985
+      },
+      "cut": {
+        "attempts": 3,
+        "available_excluded": 1,
+        "cases": {
+          "held-body-73": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "bc76bb4737573938b8a0c637430e480fcd3dda57725799c4a32f2bd9ccb74d6e",
+            "workspace": "workspace-d3b58b4224bb348f62231432469f2313-3"
+          },
+          "held-both-58": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "67f8b3533987780b53dee61ee737444c398ce38c7922a4685ebcc9bd32e21804",
+            "workspace": "workspace-d3b58b4224bb348f62231432469f2313-8"
+          },
+          "held-pin-26": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "pin_provider",
+              "r1"
+            ],
+            "snapshot": "fcc4963d7306eb169bc95e932ddc26dfbe0a7c14afe1129b36f8575394e96915",
+            "workspace": "workspace-d3b58b4224bb348f62231432469f2313-5"
+          }
+        },
+        "decoded": 3,
+        "eligible": 3,
+        "forward_positions": 149,
+        "measured_service_ns_per_publication": 2457478745.3333335,
+        "model_ns": 3264905087,
+        "published": 3,
+        "selected_stale": 0,
+        "submitted": 3,
+        "toolchain_ns": 4107531149
+      },
+      "exact": {
+        "attempts": 3,
+        "available_excluded": 0,
+        "cases": {
+          "held-body-73": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "50a98d8e175fe986572d6e3a14f23f4ce068b9261867c9e4d2c25eb3380efed5",
+            "workspace": "workspace-d3b58b4224bb348f62231432469f2313-2"
+          },
+          "held-both-58": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "replace_body",
+              "r1"
+            ],
+            "snapshot": "f4ca923f4a68c571ef45034150611184b7a55275c72c0af8101d92cef55f2a28",
+            "workspace": "workspace-d3b58b4224bb348f62231432469f2313-7"
+          },
+          "held-pin-26": {
+            "after": 2,
+            "apply": "accepted",
+            "before": 1,
+            "choice": [
+              "pin_provider",
+              "r1"
+            ],
+            "snapshot": "51b57647d36942b3214eed1f87dec68c3156f1078c68a00163ba1ee256de81f9",
+            "workspace": "workspace-d3b58b4224bb348f62231432469f2313-4"
+          }
+        },
+        "decoded": 3,
+        "eligible": 3,
+        "forward_positions": 149,
+        "measured_service_ns_per_publication": 2608122121.0,
+        "model_ns": 3512754754,
+        "published": 3,
+        "selected_stale": 0,
+        "submitted": 3,
+        "toolchain_ns": 4311611609
+      }
+    },
+    "controls": {
+      "held-body-73-replace-body-r0": {
+        "after": 1,
+        "apply": "StaleRevision",
+        "before": 1,
+        "workspace": "workspace-d3b58b4224bb348f62231432469f2313-9"
+      },
+      "held-body-73-replace-body-r1": {
+        "after": 2,
+        "apply": "accepted",
+        "before": 1,
+        "snapshot": "7c3ca9629a7d62f259773a09d6216d40ee70f5545f135e99d953a80b68d31078",
+        "workspace": "workspace-d3b58b4224bb348f62231432469f2313-10"
+      },
+      "held-both-58-pin-provider-r0": {
+        "after": 1,
+        "apply": "StaleRevision",
+        "before": 1,
+        "workspace": "workspace-d3b58b4224bb348f62231432469f2313-15"
+      },
+      "held-both-58-pin-provider-r1": {
+        "after": 2,
+        "apply": "accepted",
+        "before": 1,
+        "snapshot": "394398e9ec228de03221a83660606ff79c0c9109718f38e86dc34fa9b9458749",
+        "workspace": "workspace-d3b58b4224bb348f62231432469f2313-16"
+      },
+      "held-both-58-replace-body-r0": {
+        "after": 1,
+        "apply": "StaleRevision",
+        "before": 1,
+        "workspace": "workspace-d3b58b4224bb348f62231432469f2313-13"
+      },
+      "held-both-58-replace-body-r1": {
+        "after": 2,
+        "apply": "accepted",
+        "before": 1,
+        "snapshot": "3b1f85acd7093ea6a21fbc2530cccc2752a8b5d643604dcd7c5c302adcf8b4a7",
+        "workspace": "workspace-d3b58b4224bb348f62231432469f2313-14"
+      },
+      "held-pin-26-pin-provider-r0": {
+        "after": 1,
+        "apply": "StaleRevision",
+        "before": 1,
+        "workspace": "workspace-d3b58b4224bb348f62231432469f2313-11"
+      },
+      "held-pin-26-pin-provider-r1": {
+        "after": 2,
+        "apply": "accepted",
+        "before": 1,
+        "snapshot": "550abbcde6178e6f125fa856ebf6b380ef226769e8872d82e2a8e032ca1114c0",
+        "workspace": "workspace-d3b58b4224bb348f62231432469f2313-12"
+      }
+    },
+    "model_total_setup_ns": 12197061514,
+    "negative_refusals": [
+      "wrong-join-swapped-real-receipts",
+      "wrong-attempt-digest",
+      "duplicate-and-omitted-frame",
+      "different-concrete-operation",
+      "stale-looked-like-state-change"
+    ],
+    "paired_publication": {
+      "cut-broad": {
+        "mean": 0.3333333333333333,
+        "per_case": [
+          0,
+          1,
+          0
+        ],
+        "resampled_numerators_over_denominator_3": {
+          "0": 8,
+          "1": 12,
+          "2": 6,
+          "3": 1
+        }
+      },
+      "cut-exact": {
+        "mean": 0.0,
+        "per_case": [
+          0,
+          0,
+          0
+        ],
+        "resampled_numerators_over_denominator_3": {
+          "0": 27
+        }
+      },
+      "exact-broad": {
+        "mean": 0.3333333333333333,
+        "per_case": [
+          0,
+          1,
+          0
+        ],
+        "resampled_numerators_over_denominator_3": {
+          "0": 8,
+          "1": 12,
+          "2": 6,
+          "3": 1
+        }
+      }
+    },
+    "toolchain_total_setup_controls_ns": 17550515543
+  }
+}

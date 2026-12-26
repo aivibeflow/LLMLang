@@ -1,0 +1,90 @@
+{
+  "counts": {
+    "compiler_invocations": 5,
+    "direct_packaging_pairs": 4,
+    "exact_input_only_action_encodings": 1,
+    "input_and_tool_action_encodings": 2,
+    "ordinary_builds": 5,
+    "ordinary_objcopy_invocations": 10
+  },
+  "direct": {
+    "cross_tool": {
+      "debug": false,
+      "debuglink": false,
+      "outcome": true,
+      "primary": false,
+      "text_sha256": true,
+      "unstripped": true
+    },
+    "gnu_ordinary_comparison": {
+      "debug": true,
+      "debuglink": true,
+      "outcome": true,
+      "primary": true,
+      "text_sha256": true,
+      "unstripped": true
+    },
+    "gnu_repeat": {
+      "debug": true,
+      "debuglink": true,
+      "outcome": true,
+      "primary": true,
+      "text_sha256": true,
+      "unstripped": true
+    },
+    "llvm_repeat": {
+      "debug": true,
+      "debuglink": true,
+      "outcome": true,
+      "primary": true,
+      "text_sha256": true,
+      "unstripped": true
+    }
+  },
+  "ordinary": {
+    "gnu_repeat": {
+      "compiler_input": true,
+      "debug": false,
+      "debuglink": false,
+      "outcome": true,
+      "primary": false,
+      "text_sha256": true,
+      "unstripped": false
+    },
+    "gnu_retained_fresh": {
+      "compiler_input": true,
+      "debug": false,
+      "debuglink": false,
+      "outcome": true,
+      "primary": false,
+      "text_sha256": true,
+      "unstripped": false
+    },
+    "gnu_to_llvm_retained": {
+      "compiler_input": true,
+      "debug": false,
+      "debuglink": false,
+      "outcome": true,
+      "primary": false,
+      "text_sha256": true,
+      "unstripped": false
+    },
+    "llvm_retained_fresh": {
+      "compiler_input": true,
+      "debug": false,
+      "debuglink": false,
+      "outcome": true,
+      "primary": false,
+      "text_sha256": true,
+      "unstripped": false
+    }
+  },
+  "retained_snapshot": "d3fdb3b7256c739a498c1852915aa9115f7d2435e3f5894dfd252442f648f0d1",
+  "runtime_outcomes": [
+    [
+      0,
+      "Hello, world!\n",
+      ""
+    ]
+  ]
+}

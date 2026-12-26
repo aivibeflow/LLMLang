@@ -1,0 +1,281 @@
+{
+  "baseline": "4f0908b796ada99484305135f31e53498825a714",
+  "inputs": {
+    "15e18a3bab305f8783f38b7887ac3ced5658bc25:draft/adr/052-ownership-and-memory-model.md": "63faa948ea80a078b2b04f5ae7fc8d25f637273f575fe10fffcde3fcf63d9ebd",
+    "15e18a3bab305f8783f38b7887ac3ced5658bc25:draft/adr/063-structure-cleanup.md": "1324fb2fcb200833c20580c8409b2f795251e34cab6bfbf567457b6f890cf224",
+    "15e18a3bab305f8783f38b7887ac3ced5658bc25:draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "15e18a3bab305f8783f38b7887ac3ced5658bc25:draft/build/server/tests/associated_operations_target.py": "92eb7382e4530c9c39b081e0289c83e970206337d62a1c219c9da80462570319",
+    "15e18a3bab305f8783f38b7887ac3ced5658bc25:draft/build/server/tests/c_import_target.py": "aa42363ccf2633a5232842c2ece67b4a08306dbe64c72d2ca6da99ae76dafad7",
+    "15e18a3bab305f8783f38b7887ac3ced5658bc25:draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "15e18a3bab305f8783f38b7887ac3ced5658bc25:draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "15e18a3bab305f8783f38b7887ac3ced5658bc25:research/formal-verification/RT-33/LINEAR-CERTIFICATE-BINDING-01/LinearCertificate.lean": "fffe22058cb00d213f117442e53f506c27cb6f1089215e29078a4a448d7d391a",
+    "15e18a3bab305f8783f38b7887ac3ced5658bc25:research/formal-verification/RT-33/SMT-KERNEL-EXPORT-RECHECK-01/Qualification.lean": "77c0a59563f6612d5f381d3527456a00f66335f32dbe759ddb18bc9f499c84c2",
+    "15e18a3bab305f8783f38b7887ac3ced5658bc25:research/formal-verification/RT-33/SMT-KERNEL-EXPORT-RECHECK-01/evidence.json": "d0405e9681418d58b17c4ac16fe8ad6b01877db1c121a9bd99a358344347d414",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SEQUENCE-PIN-REUSE-01/bodies.json": "8b6870bf6e75df6c1441faa213b30e6c8f68e155af9b7babd9448ca8dc24a608",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SEQUENCE-PIN-REUSE-01/capture.sh": "9653658ead2a2d122704238d7ed142cb689fdfe064d4af293d0c0580ffb762b5",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SEQUENCE-PIN-REUSE-01/check.py": "5c3bd25004cc71bf1781cd97f1adecdcfd892e12fadbf3a14d43c9164b028394",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SEQUENCE-PIN-REUSE-01/evidence-37.json": "acd2fa2c9c6ed2a6714310708feaf02afdd7930a922203faf2a33064d60ca2d6",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SEQUENCE-PIN-REUSE-01/evidence-91.json": "acd2fa2c9c6ed2a6714310708feaf02afdd7930a922203faf2a33064d60ca2d6",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SEQUENCE-PIN-REUSE-01/grounded.json": "0be057b60050b4ecba10c0821d623f11533c670fe68990851ba8d9508df05e9e",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SEQUENCE-PIN-REUSE-01/protocol.json": "db6ab647e8bbc6ac5418837650432e6795c2596d20daeec9510271f66d077eb6",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SEQUENCE-PIN-REUSE-01/queries/103b1129eb7da685195c0b67f4759eb99c5a5c66b59d0c5744230b4e96747bf8.smt2": "103b1129eb7da685195c0b67f4759eb99c5a5c66b59d0c5744230b4e96747bf8",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SEQUENCE-PIN-REUSE-01/queries/a95d8d94439431b450530d9a5bf6a95021a9fd020ef102fe5b320044eca738e7.smt2": "a95d8d94439431b450530d9a5bf6a95021a9fd020ef102fe5b320044eca738e7",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SEQUENCE-PIN-REUSE-01/queries/cda4b9c3b04e9b0449f08e141c2194313157cfa1aa8d75a0f1acd7d80669160b.smt2": "cda4b9c3b04e9b0449f08e141c2194313157cfa1aa8d75a0f1acd7d80669160b",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SMT-AFFINE-ROLLBACK-01/evidence.json": "bd11b2d76f7ba895275ea8108ed6ff768c66b86e877c4b82707f5702d0c3c40f",
+    "4f0908b796ada99484305135f31e53498825a714:research/formal-verification/RT-33/SMT-AFFINE-ROLLBACK-01/protocol.json": "2a0823e6c1247b97be62e1a2bb0a8d2d3aa84a8ef6b6d685ba26cce97bcff622",
+    "4f0908b796ada99484305135f31e53498825a714:research/language-design/RT-03/PARSED-CLEANUP-PANIC-01/bodies.json": "96534340524cd89ee4ce9464ecd324963d06ca002b932ff9df16b2b3e9ea72cc",
+    "4f0908b796ada99484305135f31e53498825a714:research/language-design/RT-03/PARSED-CLEANUP-PANIC-01/evidence-37.json": "133d1be2d05a2e4bbce707a43b9c949a90fbcf90da941d338cee5a89919a5006",
+    "4f0908b796ada99484305135f31e53498825a714:research/language-design/RT-03/PARSED-CLEANUP-PANIC-01/evidence-91.json": "b8b62671e7e7cf5f8cff263aae0b05903c95e309a486f55ce6f2e2900d5a6295",
+    "4f0908b796ada99484305135f31e53498825a714:research/language-design/RT-03/PARSED-CLEANUP-PANIC-01/observer.c": "57e71624fe933c70ba6aac65f8f8f92783830fc280648d4776f719370850dae7",
+    "4f0908b796ada99484305135f31e53498825a714:research/language-design/RT-03/PARSED-CLEANUP-PANIC-01/protocol.json": "7f6a610a43ab5115025569f5465e1eec164fa3086bc3b84a038dd5b461ef5212",
+    "d398b421bec056fb77623fd530581dceac4bc60f:draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "d398b421bec056fb77623fd530581dceac4bc60f:draft/build/server/stdlib_io_packages.py": "50cb96eaba2a2d05913b348b347ce3df9a0671ece180cf3b76888014f410fd3f",
+    "d398b421bec056fb77623fd530581dceac4bc60f:draft/build/server/tests/byte_prefix_target.py": "4a6523be37aec3a75a431ade8bd291cbd578f654c317b38b753d6e8d853ea558",
+    "d398b421bec056fb77623fd530581dceac4bc60f:draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "d398b421bec056fb77623fd530581dceac4bc60f:draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "d398b421bec056fb77623fd530581dceac4bc60f:draft/src/server/lib.rs": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead",
+    "d398b421bec056fb77623fd530581dceac4bc60f:draft/src/server/sequence_proof.rs": "634cbf034277d20bcf876dec9a1782157585583d64673cfa3191101038487439",
+    "d398b421bec056fb77623fd530581dceac4bc60f:draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897"
+  },
+  "observations": {
+    "cleanup": {
+      "observations_by_guard": {
+        "2": {
+          "0": {
+            "diagnostics": {
+              "aborting": 0,
+              "double_panic": 0,
+              "overflow": 0
+            },
+            "returncode": 17,
+            "trace": [
+              10,
+              20,
+              31,
+              101,
+              201,
+              40,
+              109,
+              209
+            ]
+          },
+          "1": {
+            "diagnostics": {
+              "aborting": 0,
+              "double_panic": 0,
+              "overflow": 1
+            },
+            "returncode": 101,
+            "trace": [
+              10,
+              20,
+              31,
+              102,
+              120,
+              109,
+              209
+            ]
+          },
+          "2": {
+            "diagnostics": {
+              "aborting": 0,
+              "double_panic": 0,
+              "overflow": 1
+            },
+            "returncode": 101,
+            "trace": [
+              10,
+              20,
+              60,
+              101,
+              201,
+              109,
+              209
+            ]
+          },
+          "3": {
+            "diagnostics": {
+              "aborting": 1,
+              "double_panic": 1,
+              "overflow": 2
+            },
+            "returncode": -6,
+            "trace": [
+              10,
+              20,
+              60,
+              102,
+              120
+            ]
+          }
+        },
+        "7": {
+          "0": {
+            "diagnostics": {
+              "aborting": 0,
+              "double_panic": 0,
+              "overflow": 0
+            },
+            "returncode": 17,
+            "trace": [
+              10,
+              20,
+              31,
+              101,
+              201,
+              40,
+              109,
+              209
+            ]
+          },
+          "1": {
+            "diagnostics": {
+              "aborting": 0,
+              "double_panic": 0,
+              "overflow": 0
+            },
+            "returncode": 17,
+            "trace": [
+              10,
+              20,
+              31,
+              102,
+              202,
+              40,
+              109,
+              209
+            ]
+          },
+          "2": {
+            "diagnostics": {
+              "aborting": 0,
+              "double_panic": 0,
+              "overflow": 1
+            },
+            "returncode": 101,
+            "trace": [
+              10,
+              20,
+              60,
+              101,
+              201,
+              109,
+              209
+            ]
+          },
+          "3": {
+            "diagnostics": {
+              "aborting": 0,
+              "double_panic": 0,
+              "overflow": 1
+            },
+            "returncode": 101,
+            "trace": [
+              10,
+              20,
+              60,
+              102,
+              202,
+              109,
+              209
+            ]
+          }
+        }
+      },
+      "returncodes": {
+        "-6": 2,
+        "101": 8,
+        "17": 6
+      },
+      "unique_artifacts": 4
+    },
+    "rollback": {
+      "control_rejections": [
+        "missing-permitted-axiom",
+        "unpermitted-checkerReport"
+      ],
+      "export_bytes": 5428035,
+      "export_sha256": "33e0ca60e9b70edb0fdc67b58bac6b0fe4e9067c10f16230c25176e993e82e1f",
+      "installed_release_members_checked": {
+        "4.34.0": {
+          "bin/lean": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+          "bin/leanchecker": "ccef1bfe9bfeecea65137d94a69033c1a89f360711f50fa3178e7ba3e696fcbe",
+          "lib/lean/Std.olean": "eabd4376bb5a5f97af486a888976de9e577015303e041684b59afd7d52a2b70c",
+          "lib/lean/libleanshared.so": "ab523f803d805db2c08eb755f0fa8189345bf6ae9b408664cdf3cf67fa0112d9"
+        },
+        "4.36.0": {
+          "bin/lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+          "bin/leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+          "lib/lean/Std.olean": "01fc63642199164e1130e6867823dffe0615999951681094917158c263a42c1e",
+          "lib/lean/libleanshared.so": "e2c403b411497bbc325d0a26bf57ba0132271750bf6d84e32cd61a9db4777252"
+        }
+      },
+      "mixed_exit": 1,
+      "packages": {
+        "alternate": {
+          "LinearCertificate.olean": "6a472ff964c653cd37543183658f91d946710a519132c0a3173a54110e187b4d",
+          "Qualification.olean": "cba08a837f19a9bc559522368168ff53a07d7d9809c98233d3e60e09e2b98673"
+        },
+        "retained": {
+          "LinearCertificate.olean": "d9b6b30d2f83b87cffb80e67f83b89fb73882234c9607f2acc7ffd07ef796653",
+          "Qualification.olean": "d1e96bea828443789de0c8b885b3761e2ae7df961446f972854d9ff7b76f5476"
+        },
+        "rollback": {
+          "LinearCertificate.olean": "d9b6b30d2f83b87cffb80e67f83b89fb73882234c9607f2acc7ffd07ef796653",
+          "Qualification.olean": "d1e96bea828443789de0c8b885b3761e2ae7df961446f972854d9ff7b76f5476"
+        }
+      },
+      "strict_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "strict_root": "Qualification.checked"
+    },
+    "sequence": {
+      "byte_equal_B_replay": true,
+      "grounded": {
+        "A": {
+          "unsat": 42
+        },
+        "B": {
+          "unsat": 42
+        },
+        "bad": {
+          "sat": 20,
+          "unsat": 22
+        }
+      },
+      "mutation_publication": "VerificationFailed",
+      "mutation_status": "UNKNOWN",
+      "ordinary_call_counts": {
+        "A_cold": 0,
+        "A_exact_repeat": 0,
+        "B_exact_repeat": 0,
+        "B_fresh": 1,
+        "B_rebound": 0,
+        "B_unselected_edit": 0
+      },
+      "scopes": {
+        "A": {
+          "callee_impl_hash": "26032c13019a7b3aa787422d9e1f4449cd90a9280e8756dd3ddcabb2d58caa30",
+          "caller_impl_hash": "10b5f57052f961674efbf1ab386ffdb8eadd4ab2f6df352bfa43cdf3a9475969",
+          "caller_required_contract_hash": "5592d786615230d0432f7d104cf125b4d64c99f5a7f6f2431bb39a4ed6a901bc",
+          "kind": "call_compatibility",
+          "obligation_hash": "644842af57fe10b89bde420ae896c71db2cc40478e0906b3f4441f955b7df0f1",
+          "verification_context_hash": "836c0f016d6e07d868f488ba54590fef6cf1f626aa9c82576f4839884332c3d0"
+        },
+        "B": {
+          "callee_impl_hash": "4c87e23bb8c784083ef157e1ead5de4878358940c8b72354b9ee52a5025749e2",
+          "caller_impl_hash": "10b5f57052f961674efbf1ab386ffdb8eadd4ab2f6df352bfa43cdf3a9475969",
+          "caller_required_contract_hash": "5592d786615230d0432f7d104cf125b4d64c99f5a7f6f2431bb39a4ed6a901bc",
+          "kind": "call_compatibility",
+          "obligation_hash": "fc943017dad28434511776a75db6d4be656d00a53e70b300ab3986b546370b21",
+          "verification_context_hash": "121b7c05c20b967f4de0666e0363def380138ed770c7db8e6089add252d10756"
+        }
+      },
+      "z3": "Z3 version 4.13.3 - 64 bit"
+    }
+  },
+  "python": "3.12.14"
+}

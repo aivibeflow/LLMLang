@@ -110,9 +110,9 @@ A classification decision is itself evidence. Promoting an incidental access to 
 ## 8. Prototype 20
 
 Files:
-- `PROTOTYPES/DEPENDENCY-GRAPH-01/src/dependency_discovery.py`
-- `PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_dependency_discovery.py`
-- `PROTOTYPES/DEPENDENCY-GRAPH-01/PROTOTYPE-20-RESULTS.md`
+- [`src/dependency_discovery.py`](../../PROTOTYPES/DEPENDENCY-GRAPH-01/src/dependency_discovery.py)
+- [`tests/test_dependency_discovery.py`](../../PROTOTYPES/DEPENDENCY-GRAPH-01/tests/test_dependency_discovery.py)
+- [`PROTOTYPE-20-RESULTS.md`](../../PROTOTYPES/DEPENDENCY-GRAPH-01/PROTOTYPE-20-RESULTS.md)
 
 The prototype models normalized observations and explicit classification decisions. It merges evidence from multiple sources, requires classification before a candidate enters the semantic dependency set, identifies classified missing dependencies, keeps provenance/incidental observations out of semantic closure, blocks completeness claims for unknown candidates, and computes a deterministic evidence digest.
 

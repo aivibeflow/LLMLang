@@ -1,0 +1,70 @@
+{
+  "parent": "58b72fd94136e4255ac068d862ee4966c86f2d9b",
+  "child": "005aac45d0b74fea5bf7754832786142d58e12d5",
+  "base": "56a4db2d411650e185677cd7d4823b5d06b4ba2e9791740a4b9d7d979fdf7a4f",
+  "subset": "e4244bddd0bccf258f6828cd24cbf1444bc2b3fa25f257c9a23d20a3762995c4",
+  "required": {
+    "contract_v2": "22d65dd9727119138323768920fa6f584a12f17c12ca196a7f32f53b81d8a0f8",
+    "public_v2": "0e97a53957feffd77f80ea0645ea4c825b7f98816a8e20c81d819a18abfd7264",
+    "add_v2": "ab9c568f847b1a1481f570717d7e95f4194b28c410b68a62311bfa221dfb9fd3",
+    "main_v2": "32f3d9e6221fd30937f1e60afe41b1f4a4d6e5c1e3ab9b5b611217ecd44fda44",
+    "wrap_v2": "af0fcbea47060af26461d8da1c5d1a3da3ed5205f0170e626eb1e0ea8be4bae1"
+  },
+  "actual_entry": "f230f43ca518ff9017a6f7e99e8c02354e76a988abbf24f0dd60e56756f34cba",
+  "cells": {
+    "apply_change_set/stage state": {
+      "snapshot": "e4244bddd0bccf258f6828cd24cbf1444bc2b3fa25f257c9a23d20a3762995c4",
+      "entry": "f230f43ca518ff9017a6f7e99e8c02354e76a988abbf24f0dd60e56756f34cba",
+      "git_matches": true,
+      "full_selected": false
+    },
+    "apply_change_set/persist state": {
+      "snapshot": "e4244bddd0bccf258f6828cd24cbf1444bc2b3fa25f257c9a23d20a3762995c4",
+      "entry": "f230f43ca518ff9017a6f7e99e8c02354e76a988abbf24f0dd60e56756f34cba",
+      "git_matches": true,
+      "full_selected": false
+    },
+    "commit_workspace/write package tables": {
+      "snapshot": "e4244bddd0bccf258f6828cd24cbf1444bc2b3fa25f257c9a23d20a3762995c4",
+      "entry": "f230f43ca518ff9017a6f7e99e8c02354e76a988abbf24f0dd60e56756f34cba",
+      "git_matches": true,
+      "full_selected": false
+    },
+    "commit_workspace/write package metadata": {
+      "snapshot": "e4244bddd0bccf258f6828cd24cbf1444bc2b3fa25f257c9a23d20a3762995c4",
+      "entry": "f230f43ca518ff9017a6f7e99e8c02354e76a988abbf24f0dd60e56756f34cba",
+      "git_matches": true,
+      "full_selected": false
+    },
+    "commit_workspace/write pending journal": {
+      "snapshot": "e4244bddd0bccf258f6828cd24cbf1444bc2b3fa25f257c9a23d20a3762995c4",
+      "entry": "f230f43ca518ff9017a6f7e99e8c02354e76a988abbf24f0dd60e56756f34cba",
+      "git_matches": true,
+      "full_selected": false
+    },
+    "commit_workspace/publish package": {
+      "snapshot": "dcd153028699ccaf04fc790196568c4b5af355b0de6eed0e15f7869cbdea6d87",
+      "entry": "af0fcbea47060af26461d8da1c5d1a3da3ed5205f0170e626eb1e0ea8be4bae1",
+      "git_matches": false,
+      "full_selected": true
+    },
+    "commit_workspace/persist state": {
+      "snapshot": "17a22512cd816999d91315f7ad16dd01639cb99a86b61f57761fbdffc27cea74",
+      "entry": "af0fcbea47060af26461d8da1c5d1a3da3ed5205f0170e626eb1e0ea8be4bae1",
+      "git_matches": false,
+      "full_selected": true
+    },
+    "import_package/stage state": {
+      "snapshot": "e4244bddd0bccf258f6828cd24cbf1444bc2b3fa25f257c9a23d20a3762995c4",
+      "entry": "f230f43ca518ff9017a6f7e99e8c02354e76a988abbf24f0dd60e56756f34cba",
+      "git_matches": true,
+      "full_selected": false
+    },
+    "import_package/persist state": {
+      "snapshot": "e4244bddd0bccf258f6828cd24cbf1444bc2b3fa25f257c9a23d20a3762995c4",
+      "entry": "f230f43ca518ff9017a6f7e99e8c02354e76a988abbf24f0dd60e56756f34cba",
+      "git_matches": true,
+      "full_selected": false
+    }
+  }
+}

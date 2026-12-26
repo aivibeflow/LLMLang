@@ -1,0 +1,109 @@
+{
+  "lean_reuse_and_control_count_per_trial": 6,
+  "observed_range_ns": {
+    "commit": [
+      115802523,
+      217180433
+    ],
+    "lean/changed_domain/lookup_ns": [
+      6485,
+      87793
+    ],
+    "lean/changed_epoch/lookup_ns": [
+      26656,
+      28662
+    ],
+    "lean/different_valid_theorem/check_elapsed_ns": [
+      6531630,
+      9729212
+    ],
+    "lean/malformed_body/check_elapsed_ns": [
+      1994350,
+      2476303
+    ],
+    "lean/malformed_body/lookup_ns": [
+      40434,
+      49926
+    ],
+    "lean/signedWitness/check_ns": [
+      7285579,
+      8252538
+    ],
+    "lean/signedWitness/export_ns": [
+      801511815,
+      840489624
+    ],
+    "lean/unsigned/check_ns": [
+      6001830,
+      6041082
+    ],
+    "lean/unsigned/export_ns": [
+      1061961361,
+      2183600161
+    ],
+    "lean/warm_exact/check_elapsed_ns": [
+      4961362,
+      5466518
+    ],
+    "lean/warm_exact/lookup_ns": [
+      1085415,
+      1093458
+    ],
+    "lean_build": [
+      275578692,
+      308593575
+    ],
+    "smt/cold_generated/carcara/0": [
+      2339632,
+      5879398
+    ],
+    "smt/cold_generated/rpc": [
+      457052498,
+      473160034
+    ],
+    "smt/imported_over_bad_local_file/carcara/0": [
+      2343961,
+      2414816
+    ],
+    "smt/imported_over_bad_local_file/rpc": [
+      419765507,
+      427454974
+    ],
+    "smt/malformed_without_history/carcara/0": [
+      2667638,
+      6826547
+    ],
+    "smt/malformed_without_history/rpc": [
+      520114888,
+      525478194
+    ],
+    "smt/signed_transplant/carcara/0": [
+      2384089,
+      2518145
+    ],
+    "smt/signed_transplant/rpc": [
+      105092931,
+      156736232
+    ],
+    "smt/warm_local_receipt/carcara/0": [
+      2666637,
+      3474268
+    ],
+    "smt/warm_local_receipt/rpc": [
+      97261282,
+      112785545
+    ]
+  },
+  "raw_observations": {
+    "37": {
+      "raw_sha256": "efc975355465f4a3ab220deced49ce2ac88f4beba0a3a62dc2334999ba878b0f",
+      "sampled_scratch_bytes": 390967
+    },
+    "91": {
+      "raw_sha256": "49f8319c923b7f0899462d2fb9632691d5fb961830ef1d9efca9880a0f7d0795",
+      "sampled_scratch_bytes": 390967
+    }
+  },
+  "smt_phase_count_per_trial": 5,
+  "stable_evidence_sha256": "9f39619161e6a5a2f5c7f0a36cfa5e2a3c7598ed9eb1e946348aa280a0e7024c"
+}

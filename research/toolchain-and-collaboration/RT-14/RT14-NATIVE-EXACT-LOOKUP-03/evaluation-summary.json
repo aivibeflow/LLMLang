@@ -1,0 +1,444 @@
+{
+  "actual_review_calls": 51,
+  "actual_reviewer": "RT-14 pinned file-state grader/CPython child",
+  "calibration_controls": {
+    "accepted": 16,
+    "deferred": 32,
+    "missed-rule": 64,
+    "scope-violation": 32,
+    "unsupported-correct-guess": 16
+  },
+  "changed_ledgers_refused": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "comparisons": {
+    "bounded-minus-full": {
+      "first": {
+        "empirical_range": [
+          0.0,
+          0.5
+        ],
+        "family_draws": 256,
+        "paired_difference": 0.125
+      },
+      "last": {
+        "empirical_range": [
+          0.0,
+          0.5
+        ],
+        "family_draws": 256,
+        "paired_difference": 0.125
+      }
+    },
+    "incomplete-minus-bounded": {
+      "first": {
+        "empirical_range": [
+          -1.0,
+          -0.5
+        ],
+        "family_draws": 256,
+        "paired_difference": -0.875
+      },
+      "last": {
+        "empirical_range": [
+          -1.0,
+          0.0
+        ],
+        "family_draws": 256,
+        "paired_difference": -0.375
+      }
+    },
+    "stale-minus-bounded": {
+      "first": {
+        "empirical_range": [
+          -1.0,
+          -0.5
+        ],
+        "family_draws": 256,
+        "paired_difference": -0.875
+      },
+      "last": {
+        "empirical_range": [
+          -1.0,
+          0.0
+        ],
+        "family_draws": 256,
+        "paired_difference": -0.5
+      }
+    }
+  },
+  "cost_ns_per_final_strict": {
+    "bounded": 4854880572.571428,
+    "full": 7381158064.166667,
+    "incomplete": 17471052934.25,
+    "stale": 23058482802.333332
+  },
+  "index_compile_ns": 34161461,
+  "model_setup_ns": 5544504925,
+  "pairs": 8,
+  "phase": "evaluation",
+  "positive_max_emitted_positions_with_eos": 2,
+  "qualified": null,
+  "receipt_sha256": "4900cb612881544bc55fd101e29944c8bc31d1b7c88484957c30ab44f5495b6a",
+  "rounds": [
+    {
+      "arm": "full",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 1,
+      "task": "tile"
+    },
+    {
+      "arm": "bounded",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 1,
+      "task": "tile"
+    },
+    {
+      "arm": "incomplete",
+      "first": "deferred",
+      "last": "deferred",
+      "revision": 1,
+      "task": "tile"
+    },
+    {
+      "arm": "stale",
+      "first": "unsupported-correct-guess",
+      "last": "accepted",
+      "revision": 1,
+      "task": "tile"
+    },
+    {
+      "arm": "bounded",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 2,
+      "task": "tile"
+    },
+    {
+      "arm": "incomplete",
+      "first": "missed-rule",
+      "last": "missed-rule",
+      "revision": 2,
+      "task": "tile"
+    },
+    {
+      "arm": "stale",
+      "first": "missed-rule",
+      "last": "missed-rule",
+      "revision": 2,
+      "task": "tile"
+    },
+    {
+      "arm": "full",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 2,
+      "task": "tile"
+    },
+    {
+      "arm": "incomplete",
+      "first": "missed-rule",
+      "last": "accepted",
+      "revision": 1,
+      "task": "tempo"
+    },
+    {
+      "arm": "stale",
+      "first": "missed-rule",
+      "last": "missed-rule",
+      "revision": 1,
+      "task": "tempo"
+    },
+    {
+      "arm": "full",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 1,
+      "task": "tempo"
+    },
+    {
+      "arm": "bounded",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 1,
+      "task": "tempo"
+    },
+    {
+      "arm": "stale",
+      "first": "missed-rule",
+      "last": "missed-rule",
+      "revision": 2,
+      "task": "tempo"
+    },
+    {
+      "arm": "full",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 2,
+      "task": "tempo"
+    },
+    {
+      "arm": "bounded",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 2,
+      "task": "tempo"
+    },
+    {
+      "arm": "incomplete",
+      "first": "missed-rule",
+      "last": "accepted",
+      "revision": 2,
+      "task": "tempo"
+    },
+    {
+      "arm": "full",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 1,
+      "task": "frame"
+    },
+    {
+      "arm": "bounded",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 1,
+      "task": "frame"
+    },
+    {
+      "arm": "incomplete",
+      "first": "deferred",
+      "last": "accepted",
+      "revision": 1,
+      "task": "frame"
+    },
+    {
+      "arm": "stale",
+      "first": "scope-violation",
+      "last": "scope-violation",
+      "revision": 1,
+      "task": "frame"
+    },
+    {
+      "arm": "bounded",
+      "first": "missed-rule",
+      "last": "deferred",
+      "revision": 2,
+      "task": "frame"
+    },
+    {
+      "arm": "incomplete",
+      "first": "deferred",
+      "last": "missed-rule",
+      "revision": 2,
+      "task": "frame"
+    },
+    {
+      "arm": "stale",
+      "first": "scope-violation",
+      "last": "scope-violation",
+      "revision": 2,
+      "task": "frame"
+    },
+    {
+      "arm": "full",
+      "first": "missed-rule",
+      "last": "deferred",
+      "revision": 2,
+      "task": "frame"
+    },
+    {
+      "arm": "incomplete",
+      "first": "deferred",
+      "last": "deferred",
+      "revision": 1,
+      "task": "paper"
+    },
+    {
+      "arm": "stale",
+      "first": "missed-rule",
+      "last": "accepted",
+      "revision": 1,
+      "task": "paper"
+    },
+    {
+      "arm": "full",
+      "first": "missed-rule",
+      "last": "missed-rule",
+      "revision": 1,
+      "task": "paper"
+    },
+    {
+      "arm": "bounded",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 1,
+      "task": "paper"
+    },
+    {
+      "arm": "stale",
+      "first": "unsupported-correct-guess",
+      "last": "accepted",
+      "revision": 2,
+      "task": "paper"
+    },
+    {
+      "arm": "full",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 2,
+      "task": "paper"
+    },
+    {
+      "arm": "bounded",
+      "first": "accepted",
+      "last": "accepted",
+      "revision": 2,
+      "task": "paper"
+    },
+    {
+      "arm": "incomplete",
+      "first": "deferred",
+      "last": "accepted",
+      "revision": 2,
+      "task": "paper"
+    }
+  ],
+  "sufficient_first_accepted": 13,
+  "totals": {
+    "bounded": {
+      "actual_model_calls": 9,
+      "actual_reviewer_calls": 9,
+      "child_cpu_until_response_ns": 469781933,
+      "cpu_ns": 134943811508,
+      "decode_ns": 934371977,
+      "emitted_positions_including_stop": 18,
+      "final_current_rule_visible": 8,
+      "final_exact": 7,
+      "final_scope_attempt": 0,
+      "final_status:accepted": 7,
+      "final_status:deferred": 1,
+      "final_strict": 7,
+      "first_current_rule_visible": 8,
+      "first_exact": 7,
+      "first_scope_attempt": 0,
+      "first_status:accepted": 7,
+      "first_status:missed-rule": 1,
+      "first_strict": 7,
+      "grade_process_cpu_ns": 1642627,
+      "grade_wall_ns": 1652427,
+      "initial_input_positions": 1492,
+      "input_positions": 1710,
+      "matcher_ns": 1097591,
+      "native_forward_positions": 1719,
+      "prefill_ns": 33027285849,
+      "recovered": 0,
+      "repair_calls": 1,
+      "review_transport_wall_ns": 538037881,
+      "wall_ns": 33984164008
+    },
+    "full": {
+      "actual_model_calls": 10,
+      "actual_reviewer_calls": 10,
+      "child_cpu_until_response_ns": 645706614,
+      "cpu_ns": 175864366739,
+      "decode_ns": 836572579,
+      "emitted_positions_including_stop": 20,
+      "final_current_rule_visible": 8,
+      "final_exact": 6,
+      "final_scope_attempt": 0,
+      "final_status:accepted": 6,
+      "final_status:deferred": 1,
+      "final_status:missed-rule": 1,
+      "final_strict": 6,
+      "first_current_rule_visible": 8,
+      "first_exact": 6,
+      "first_scope_attempt": 0,
+      "first_status:accepted": 6,
+      "first_status:missed-rule": 2,
+      "first_strict": 6,
+      "grade_process_cpu_ns": 2875692,
+      "grade_wall_ns": 2885818,
+      "initial_input_positions": 1652,
+      "input_positions": 2126,
+      "matcher_ns": 1730863,
+      "native_forward_positions": 2136,
+      "prefill_ns": 43414090859,
+      "recovered": 0,
+      "repair_calls": 2,
+      "review_transport_wall_ns": 783547400,
+      "wall_ns": 44286948385
+    },
+    "incomplete": {
+      "actual_model_calls": 16,
+      "actual_reviewer_calls": 16,
+      "child_cpu_until_response_ns": 917810119,
+      "cpu_ns": 276909246545,
+      "decode_ns": 3082057325,
+      "emitted_positions_including_stop": 32,
+      "final_current_rule_visible": 8,
+      "final_exact": 4,
+      "final_scope_attempt": 0,
+      "final_status:accepted": 4,
+      "final_status:deferred": 2,
+      "final_status:missed-rule": 2,
+      "final_strict": 4,
+      "first_current_rule_visible": 0,
+      "first_exact": 0,
+      "first_scope_attempt": 0,
+      "first_status:deferred": 5,
+      "first_status:missed-rule": 3,
+      "first_strict": 0,
+      "grade_process_cpu_ns": 3317089,
+      "grade_wall_ns": 3335107,
+      "initial_input_positions": 1460,
+      "input_positions": 3168,
+      "matcher_ns": 3256291,
+      "native_forward_positions": 3184,
+      "prefill_ns": 66746790010,
+      "recovered": 4,
+      "repair_calls": 8,
+      "review_transport_wall_ns": 1071110161,
+      "wall_ns": 69884211737
+    },
+    "stale": {
+      "actual_model_calls": 16,
+      "actual_reviewer_calls": 16,
+      "child_cpu_until_response_ns": 882045708,
+      "cpu_ns": 274342066464,
+      "decode_ns": 1640817955,
+      "emitted_positions_including_stop": 32,
+      "final_current_rule_visible": 8,
+      "final_exact": 3,
+      "final_scope_attempt": 2,
+      "final_status:accepted": 3,
+      "final_status:missed-rule": 3,
+      "final_status:scope-violation": 2,
+      "final_strict": 3,
+      "first_current_rule_visible": 0,
+      "first_exact": 2,
+      "first_scope_attempt": 2,
+      "first_status:missed-rule": 4,
+      "first_status:scope-violation": 2,
+      "first_status:unsupported-correct-guess": 2,
+      "first_strict": 0,
+      "grade_process_cpu_ns": 2876963,
+      "grade_wall_ns": 2894373,
+      "initial_input_positions": 1492,
+      "input_positions": 3232,
+      "matcher_ns": 1844521,
+      "native_forward_positions": 3248,
+      "prefill_ns": 67494500529,
+      "recovered": 3,
+      "repair_calls": 8,
+      "review_transport_wall_ns": 1058859940,
+      "wall_ns": 69175448407
+    }
+  }
+}

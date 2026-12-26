@@ -1,0 +1,22 @@
+{"accepted": 6}
+{"rejected": "omit", "reason": "count"}
+{"rejected": "duplicate", "reason": "count"}
+{"rejected": "reorder", "reason": "ledger refuse reply"}
+{"rejected": "revision", "reason": "ledger refuse reply"}
+{"rejected": "subject", "reason": "ledger refuse reply"}
+{"rejected": "request", "reason": "ledger refuse reply"}
+{"rejected": "cut", "reason": "ledger refuse reply"}
+{"rejected": "retry key", "reason": "ledger keyed reply,pass"}
+{"rejected": "cache", "reason": "ledger keyed reply,pass"}
+{"rejected": "reply", "reason": "ledger keyed reply,reply"}
+{"rejected": "verdict", "reason": "ledger keyed reply,reply"}
+{"rejected": "budget", "reason": "ledger keyed reply,reply"}
+{"rejected": "lost effect", "reason": "ledger refuse reply"}
+{"rejected": "extra effect", "reason": "ledger keyed reply,reply"}
+{"rejected": "masked duplicate", "reason": "ledger blind reply,pass"}
+{"rejected": "residue", "reason": "ledger refuse request"}
+{"rejected": "exit", "reason": "ledger refuse request"}
+{"rejected": "pipe", "reason": "ledger keyed reply,pass"}
+{"rejected": "unread", "reason": "ledger keyed request,pass"}
+{"rejected": "fd", "reason": "ledger blind reply,pass"}
+{"rejected": "third call", "reason": "ledger keyed reply,reply"}

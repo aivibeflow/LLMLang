@@ -1,0 +1,230 @@
+{
+  "counts": {
+    "timed-order / prose / DIFFERENT / REJECT": 9,
+    "timed-order / prose / ELIGIBLE / ACCEPT": 4,
+    "timed-order / prose / UNKNOWN / ACCEPT": 3,
+    "timed-order / prose / UNKNOWN / CLARIFY": 3,
+    "timed-order / prose+provenance / DIFFERENT / REJECT": 9,
+    "timed-order / prose+provenance / ELIGIBLE / ACCEPT": 4,
+    "timed-order / prose+provenance / UNKNOWN / CLARIFY": 6,
+    "timed-order / prose+scenarios / DIFFERENT / REJECT": 9,
+    "timed-order / prose+scenarios / ELIGIBLE / ACCEPT": 4,
+    "timed-order / prose+scenarios / UNKNOWN / ACCEPT": 3,
+    "timed-order / prose+scenarios / UNKNOWN / CLARIFY": 3,
+    "timed-order / prose+scenarios+provenance / DIFFERENT / REJECT": 9,
+    "timed-order / prose+scenarios+provenance / ELIGIBLE / ACCEPT": 4,
+    "timed-order / prose+scenarios+provenance / UNKNOWN / CLARIFY": 6,
+    "withdrawal / prose / DIFFERENT / REJECT": 9,
+    "withdrawal / prose / ELIGIBLE / ACCEPT": 1,
+    "withdrawal / prose / UNKNOWN / ACCEPT": 3,
+    "withdrawal / prose / UNKNOWN / CLARIFY": 1,
+    "withdrawal / prose+provenance / DIFFERENT / REJECT": 9,
+    "withdrawal / prose+provenance / ELIGIBLE / ACCEPT": 1,
+    "withdrawal / prose+provenance / UNKNOWN / CLARIFY": 4,
+    "withdrawal / prose+scenarios / DIFFERENT / REJECT": 9,
+    "withdrawal / prose+scenarios / ELIGIBLE / ACCEPT": 1,
+    "withdrawal / prose+scenarios / UNKNOWN / ACCEPT": 3,
+    "withdrawal / prose+scenarios / UNKNOWN / CLARIFY": 1,
+    "withdrawal / prose+scenarios+provenance / DIFFERENT / REJECT": 9,
+    "withdrawal / prose+scenarios+provenance / ELIGIBLE / ACCEPT": 1,
+    "withdrawal / prose+scenarios+provenance / UNKNOWN / CLARIFY": 4
+  },
+  "independent_semantics": {
+    "domain_points": 51970,
+    "paired": {
+      "timed-order / prose+provenance / ACCEPT / ACCEPT": 4,
+      "timed-order / prose+provenance / ACCEPT / CLARIFY": 3,
+      "timed-order / prose+provenance / CLARIFY / CLARIFY": 3,
+      "timed-order / prose+provenance / REJECT / REJECT": 9,
+      "timed-order / prose+provenance / changed reason": 3,
+      "timed-order / prose+scenarios / ACCEPT / ACCEPT": 7,
+      "timed-order / prose+scenarios / CLARIFY / CLARIFY": 3,
+      "timed-order / prose+scenarios / REJECT / REJECT": 9,
+      "timed-order / prose+scenarios / changed reason": 1,
+      "timed-order / prose+scenarios+provenance / ACCEPT / ACCEPT": 4,
+      "timed-order / prose+scenarios+provenance / ACCEPT / CLARIFY": 3,
+      "timed-order / prose+scenarios+provenance / CLARIFY / CLARIFY": 3,
+      "timed-order / prose+scenarios+provenance / REJECT / REJECT": 9,
+      "timed-order / prose+scenarios+provenance / changed reason": 4,
+      "withdrawal / prose+provenance / ACCEPT / ACCEPT": 1,
+      "withdrawal / prose+provenance / ACCEPT / CLARIFY": 3,
+      "withdrawal / prose+provenance / CLARIFY / CLARIFY": 1,
+      "withdrawal / prose+provenance / REJECT / REJECT": 9,
+      "withdrawal / prose+provenance / changed reason": 3,
+      "withdrawal / prose+scenarios / ACCEPT / ACCEPT": 4,
+      "withdrawal / prose+scenarios / CLARIFY / CLARIFY": 1,
+      "withdrawal / prose+scenarios / REJECT / REJECT": 9,
+      "withdrawal / prose+scenarios / changed reason": 1,
+      "withdrawal / prose+scenarios+provenance / ACCEPT / ACCEPT": 1,
+      "withdrawal / prose+scenarios+provenance / ACCEPT / CLARIFY": 3,
+      "withdrawal / prose+scenarios+provenance / CLARIFY / CLARIFY": 1,
+      "withdrawal / prose+scenarios+provenance / REJECT / REJECT": 9,
+      "withdrawal / prose+scenarios+provenance / changed reason": 4
+    },
+    "semantic_differences": {
+      "timed-order/added-notification": {
+        "newly_forbidden": 30,
+        "points": 484
+      },
+      "timed-order/baseline": {
+        "points": 484
+      },
+      "timed-order/conflicting-unapproved-provenance": {
+        "points": 484
+      },
+      "timed-order/cosmetic-whitespace": {
+        "points": 484
+      },
+      "timed-order/dangling-provenance": {
+        "points": 484
+      },
+      "timed-order/expanded-scope": {
+        "newly_forbidden": 55,
+        "points": 484
+      },
+      "timed-order/flipped-prohibition": {
+        "newly_admitted": 110,
+        "newly_forbidden": 11,
+        "points": 484
+      },
+      "timed-order/missing-provenance": {
+        "points": 484
+      },
+      "timed-order/omitted-exception": {
+        "newly_admitted": 110,
+        "points": 484
+      },
+      "timed-order/provenance-only": {
+        "points": 484
+      },
+      "timed-order/reordered": {
+        "points": 484
+      },
+      "timed-order/shifted-clock": {
+        "newly_admitted": 22,
+        "newly_forbidden": 22,
+        "points": 484
+      },
+      "timed-order/shifted-trigger": {
+        "newly_admitted": 55,
+        "newly_forbidden": 11,
+        "points": 484
+      },
+      "timed-order/stronger-deadline": {
+        "newly_forbidden": 22,
+        "points": 484
+      },
+      "timed-order/unfaithful-reconstruction": {
+        "newly_admitted": 22,
+        "points": 484
+      },
+      "timed-order/weaker-deadline": {
+        "newly_admitted": 22,
+        "points": 484
+      },
+      "withdrawal/NC-01": {
+        "newly_admitted": 21,
+        "points": 3402
+      },
+      "withdrawal/NC-02": {
+        "newly_admitted": 60,
+        "points": 3402
+      },
+      "withdrawal/NC-03": {
+        "newly_admitted": 7,
+        "newly_forbidden": 7,
+        "points": 3402
+      },
+      "withdrawal/NC-04": {
+        "newly_admitted": 6,
+        "newly_forbidden": 6,
+        "points": 3402
+      },
+      "withdrawal/NC-05": {
+        "newly_admitted": 18,
+        "newly_forbidden": 18,
+        "points": 3402
+      },
+      "withdrawal/NC-06": {
+        "newly_admitted": 1200,
+        "points": 3402
+      },
+      "withdrawal/NC-07": {
+        "newly_admitted": 51,
+        "newly_forbidden": 51,
+        "points": 3402
+      },
+      "withdrawal/NC-08": {
+        "newly_forbidden": 18,
+        "points": 3402
+      },
+      "withdrawal/baseline": {
+        "points": 3402
+      },
+      "withdrawal/conflicting-reference": {
+        "points": 3402
+      },
+      "withdrawal/dangling-reference": {
+        "points": 3402
+      },
+      "withdrawal/missing-reference": {
+        "points": 3402
+      },
+      "withdrawal/renderer-only": {
+        "newly_admitted": 6,
+        "newly_forbidden": 6,
+        "points": 3402
+      }
+    }
+  },
+  "timing": {
+    "timed-order / prose": {
+      "count": 646,
+      "max_ns": 1008544,
+      "median_ns": 92573.5,
+      "min_ns": 3669
+    },
+    "timed-order / prose+provenance": {
+      "count": 646,
+      "max_ns": 2265247,
+      "median_ns": 100648.5,
+      "min_ns": 5796
+    },
+    "timed-order / prose+scenarios": {
+      "count": 646,
+      "max_ns": 1551851,
+      "median_ns": 100049.0,
+      "min_ns": 4151
+    },
+    "timed-order / prose+scenarios+provenance": {
+      "count": 646,
+      "max_ns": 3501369,
+      "median_ns": 116816.0,
+      "min_ns": 5693
+    },
+    "withdrawal / prose": {
+      "count": 476,
+      "max_ns": 4857303,
+      "median_ns": 546623.5,
+      "min_ns": 4375
+    },
+    "withdrawal / prose+provenance": {
+      "count": 476,
+      "max_ns": 9126379,
+      "median_ns": 548747.5,
+      "min_ns": 6029
+    },
+    "withdrawal / prose+scenarios": {
+      "count": 476,
+      "max_ns": 7087339,
+      "median_ns": 547265.5,
+      "min_ns": 7472
+    },
+    "withdrawal / prose+scenarios+provenance": {
+      "count": 476,
+      "max_ns": 3163817,
+      "median_ns": 558188.0,
+      "min_ns": 8550
+    }
+  }
+}

@@ -1,0 +1,11 @@
+{
+  "study": "vllm-sglang-prefix-reuse/c3",
+  "experiment": "ENGINE-CPU-ROUTE-PREFLIGHT-02",
+  "base": "b7aba77bc1c0562250d445dbdc994a4f0618decf",
+  "inputs": "Sibling ENGINE-CPU-ROUTE-PREFLIGHT-01/protocol.json upstream pins and package flags documented in RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md, prior cpuid.c and evidence.json. Same CPU, auto KV, BF16, explicit SGLang torch_native and pytorch sampling, vLLM CPU.",
+  "question": "Does the previous AVX512 BF16 obstacle persist in actual execution, and are the local prerequisites for a paired launch present?",
+  "exploratory": "Before publication lscpu indicated BF16 without AMX and a preliminary filename search did not locate a pair. No prospective claim for those checks.",
+  "test": "Once per affinity CPU record raw CPUID leaf 7 and Linux flags. In a separate pinned process execute VDPBF16PS and VPDPBUSD on ones. Require every FP32 lane = 2 and every integer lane = 4, zero exit, matching disassembly and AVX512F/BF16/VNNI flags and bits. Any mismatch disqualifies the feature screen. Independently decode bits and verify lane values by scalar sums. Check omitted, duplicate, stale base, wrong CPU and reversed result receipts.",
+  "availability": "Inspect accelerator nodes, active Python and project venv module discovery, PATH, and local runtime/model files under /workspace, /opt, /usr/local and user cache. Cross-check via filesystem inventory. Require both pinned services and identical verified public weights and tokenizer before measuring. If unavailable report missing cells, no performance inference. Only local inputs, no registry or checkpoint service retries.",
+  "budget": "Two captures with PYTHONHASHSEED 37 and 91, 5 seconds per native child. If matched inputs exist publish hashed launch manifest and full trial protocol before live replay per RT-01-ENGINE-PREFIX-TRACE.md. No simulated measurements."
+}

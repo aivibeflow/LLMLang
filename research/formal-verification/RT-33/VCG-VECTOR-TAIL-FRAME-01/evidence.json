@@ -1,0 +1,6111 @@
+{
+  "audit_sha256": "286fb39ad794d1bfe44b5dac44fb2626f56621e3b276e8293704e69b58337bd8",
+  "baseline": "49759f5d61aa5b67f3c2facf296bab3777e38148",
+  "comparisons": {
+    "append": {
+      "detached_solver_result": "unsat",
+      "failed_conjuncts": {
+        "length": 0,
+        "prefix_at_probe": 0,
+        "tail_equality": 0
+      },
+      "rows": [
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 1
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 2
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": true,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": false,
+          "write_address": 3
+        }
+      ],
+      "size": 196,
+      "violation_count": 0
+    },
+    "overwrite": {
+      "detached_solver_result": "sat",
+      "failed_conjuncts": {
+        "length": 196,
+        "prefix_at_probe": 28,
+        "tail_equality": 96
+      },
+      "rows": [
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [],
+          "length": false,
+          "native_step_in_scope": false,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [],
+          "length": false,
+          "native_step_in_scope": false,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [],
+          "length": false,
+          "native_step_in_scope": false,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [],
+          "length": false,
+          "native_step_in_scope": false,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "a",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "a",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "a"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": false,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "a",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "a",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": false,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 0,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 1,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 2,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        },
+        {
+          "before_default": "b",
+          "incoming": "b",
+          "initial": [
+            "b",
+            "b",
+            "b"
+          ],
+          "length": false,
+          "native_step_in_scope": true,
+          "prefix_at_probe": true,
+          "probe": 3,
+          "tail_equality": true,
+          "violation": true,
+          "write_address": 0
+        }
+      ],
+      "size": 196,
+      "violation_count": 196
+    }
+  },
+  "ordinary_sha256": "3450ddcf554d5ed970510b67cd2577d58f90dac097e749cb6d26327c64d9a05c"
+}

@@ -1,0 +1,13 @@
+{
+  "rejected": [
+    "different PR head",
+    "altered artifact digest",
+    "stale prepared input",
+    "permissive proof option",
+    "nonempty PDF variants",
+    "missing external ROOT verification",
+    "missing ExecSpec completion",
+    "missing heap digest receipt",
+    "explicit skipped-proof diagnostic"
+  ]
+}

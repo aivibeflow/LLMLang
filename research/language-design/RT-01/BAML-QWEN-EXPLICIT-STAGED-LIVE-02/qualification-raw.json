@@ -1,0 +1,2451 @@
+{
+  "phase": "qualification",
+  "init_ns": 3320310084,
+  "identity": {
+    "python": "3.12.16",
+    "packages": {
+      "baml-py": "0.226.3",
+      "pydantic": "2.14.4",
+      "pydantic-core": "2.50.5",
+      "numpy": "2.5.5",
+      "llama-cpp-python": "0.3.19"
+    },
+    "native_baml": "fbe390b787b282fab6bfe703c94f436ee2e041d965a9a8f5ebdf43bc21f4333b",
+    "generated": {
+      "__init__.py": "0bd52f9cfc6ec9a8abb8c3b1ea36c1e949d2ab4f34d27667a6b8decf578a595d",
+      "async_client.py": "42ae06ad97aecb958769a5a2f59eda63046e087d1b1a18f7191a7ca1f00e126d",
+      "config.py": "4a6c1884194a445020d6b5aa613dcaab7e24e5705bd701e2568d2305c3126ff7",
+      "globals.py": "b108d188f723c203d1973cd20c82cb6027fc7300e5aff20d34a2a1134d623fec",
+      "inlinedbaml.py": "4cc3082c577e1d55862d13c00da81d096598a454776322ff75fa9b3a5d5789f0",
+      "parser.py": "bd23cee2a3a5c6f0e60cc2df088714090ac2be480785f4a22bc7480dbc263d6e",
+      "runtime.py": "f7f84ebd99fcc4cb835bc0f5eb7c62bc18d07171b20e5ff3f1ba028c51b1244d",
+      "stream_types.py": "a397914dd712a21031704e38bb3282b109aaf2bef7b15843f034077c7b5b8de5",
+      "sync_client.py": "bb2babed628402a21e291867ac18eb29a7175d34a85be60e7429f6375d24d0ca",
+      "tracing.py": "793be4c2fe868a94cda3922c34369b36b9dd6bc32f2beaf99ccaffe93fdfa2cc",
+      "type_builder.py": "c480d8a88679c36bb2a06f020a28c470dfce50d9e1bc98491dce2b8d20801c91",
+      "type_map.py": "3bf8cf598ce18b53e79e2fedaab2b5d6fa7db363b973448d47e4dc84acb5581a",
+      "types.py": "11ece5da80209f8fa0acc6e7dc9048d657379f500d7bc2a28352102f92f34e7a",
+      "watchers.py": "3dd41d13adeadf9d215e5491a51445040870c0b3cf4617107ff2176c66c6c196"
+    },
+    "native_llama": {
+      "libggml-base.so": "388d73b69c0ce8584ab2cfd5f71979247916a0c9789bac698d3f2be3b1937cd1",
+      "libggml-cpu.so": "1d981d07d80e5dba948b1b564d712e87c13d107fabcf5a6df9ee751c61399ac1",
+      "libggml.so": "07f39349b285f3036fa252f839b3776b96a6da4ab48053885a79e4b9a56cdb17",
+      "libllama.so": "817ee82e4f34d7b98f86942baa286fda1a3fea543beb4ee2bd306f75e271f888",
+      "libmtmd.so": "77cd3ba9bfe0ca57140debe4b117a88b7016ee918abe1bd8a4c790e912156b2a"
+    }
+  },
+  "tokenizer": {
+    "vocab_size": 151936,
+    "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+    "stop_ids": [
+      128247,
+      151643,
+      151645,
+      151662,
+      151663,
+      151664
+    ],
+    "common_disallowed": 526
+  },
+  "rows": [
+    {
+      "id": "check_aspen",
+      "attempts": [
+        {
+          "index": 0,
+          "prompt": "<|im_start|>system\nYou produce a staged graph edit. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nMake exactly two stages. Each stage describes its binding, its one scope, and its ordered effects. Copy the key names and nesting from this notation, but replace every uppercase placeholder with the appropriate JSON string from the ticket: {\"ticket\":TICKET,\"stages\":[{\"binding\":BINDING,\"scope\":AREA,\"effects\":[FIRST,SECOND]},{\"binding\":BINDING,\"scope\":AREA,\"effects\":[THIRD,FOURTH]}]}\nTicket ID: check_aspen. Graph before: pier uses navy; shelf uses ochre. The only editable area is shelf. Its requested binding is teal. Stage 1 reserves the requested binding; its named effects, in order, are (1) list, (2) claim. Stage 2 activates the same binding and has effects (1) store, (2) confirm. Do not add, rename, or reorder the effects.\nThe first character must be { and the last character must be }. Do not output backticks, Markdown, or explanation.<|im_end|>\n<|im_start|>assistant\n",
+          "reply_hex": "6060606a736f6e0a7b0a2020227469636b6574223a2022636865636b5f617370656e222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a20227465616c222c0a2020202020202273636f7065223a20227368656c66222c0a2020202020202265666665637473223a205b226c697374222c2022636c61696d225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a20227465616c222c0a2020202020202273636f7065223a20227368656c66222c0a2020202020202265666665637473223a205b2273746f7265222c2022636f6e6669726d225d0a202020207d0a20205d0a7d0a606060",
+          "known_fit": [
+            {
+              "reply_hex": "7b227469636b6574223a22636865636b5f617370656e222c22737461676573223a5b7b2262696e64696e67223a227465616c222c2273636f7065223a227368656c66222c2265666665637473223a5b226c697374222c22636c61696d225d7d2c7b2262696e64696e67223a227465616c222c2273636f7065223a227368656c66222c2265666665637473223a5b2273746f7265222c22636f6e6669726d225d7d5d7d",
+              "token_ids": [
+                4913,
+                26534,
+                3252,
+                2028,
+                11898,
+                2752,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                665,
+                278,
+                2198,
+                4186,
+                3252,
+                53950,
+                2198,
+                80424,
+                36799,
+                1607,
+                2198,
+                7859,
+                1341,
+                36828,
+                31036,
+                3252,
+                665,
+                278,
+                2198,
+                4186,
+                3252,
+                53950,
+                2198,
+                80424,
+                36799,
+                4314,
+                2198,
+                13800,
+                92446,
+                13989
+              ],
+              "includes_stop_count": 43
+            },
+            {
+              "reply_hex": "6060606a736f6e0a7b227469636b6574223a22636865636b5f617370656e222c22737461676573223a5b7b2262696e64696e67223a227465616c222c2273636f7065223a227368656c66222c2265666665637473223a5b226c697374222c22636c61696d225d7d2c7b2262696e64696e67223a227465616c222c2273636f7065223a227368656c66222c2265666665637473223a5b2273746f7265222c22636f6e6669726d225d7d5d7d0a606060",
+              "token_ids": [
+                73594,
+                2236,
+                198,
+                4913,
+                26534,
+                3252,
+                2028,
+                11898,
+                2752,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                665,
+                278,
+                2198,
+                4186,
+                3252,
+                53950,
+                2198,
+                80424,
+                36799,
+                1607,
+                2198,
+                7859,
+                1341,
+                36828,
+                31036,
+                3252,
+                665,
+                278,
+                2198,
+                4186,
+                3252,
+                53950,
+                2198,
+                80424,
+                36799,
+                4314,
+                2198,
+                13800,
+                92446,
+                23439,
+                73594
+              ],
+              "includes_stop_count": 47
+            }
+          ],
+          "inference": {
+            "input_ids": [
+              151644,
+              8948,
+              198,
+              2610,
+              8193,
+              264,
+              50057,
+              4771,
+              4499,
+              13,
+              11112,
+              279,
+              11223,
+              2550,
+              3561,
+              6896,
+              13,
+              151645,
+              198,
+              151644,
+              872,
+              198,
+              8078,
+              6896,
+              1378,
+              17628,
+              13,
+              8886,
+              6430,
+              16555,
+              1181,
+              10970,
+              11,
+              1181,
+              825,
+              6891,
+              11,
+              323,
+              1181,
+              11457,
+              6239,
+              13,
+              14540,
+              279,
+              1376,
+              5036,
+              323,
+              66710,
+              504,
+              419,
+              44197,
+              11,
+              714,
+              8290,
+              1449,
+              39482,
+              5878,
+              448,
+              279,
+              8311,
+              4718,
+              914,
+              504,
+              279,
+              11727,
+              25,
+              5212,
+              26534,
+              788,
+              51,
+              10685,
+              1348,
+              1335,
+              267,
+              1134,
+              66582,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              67792,
+              11,
+              98204,
+              60,
+              36828,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              3617,
+              45180,
+              11,
+              3788,
+              1511,
+              3617,
+              13989,
+              23439,
+              34058,
+              3034,
+              25,
+              1779,
+              11898,
+              2752,
+              13,
+              12165,
+              1573,
+              25,
+              21944,
+              5711,
+              44774,
+              26,
+              27645,
+              5711,
+              11952,
+              265,
+              13,
+              576,
+              1172,
+              37409,
+              3082,
+              374,
+              27645,
+              13,
+              11445,
+              11223,
+              10970,
+              374,
+              94607,
+              13,
+              22112,
+              220,
+              16,
+              29500,
+              279,
+              11223,
+              10970,
+              26,
+              1181,
+              6941,
+              6239,
+              11,
+              304,
+              1973,
+              11,
+              525,
+              320,
+              16,
+              8,
+              1140,
+              11,
+              320,
+              17,
+              8,
+              3717,
+              13,
+              22112,
+              220,
+              17,
+              73942,
+              279,
+              1852,
+              10970,
+              323,
+              702,
+              6239,
+              320,
+              16,
+              8,
+              3553,
+              11,
+              320,
+              17,
+              8,
+              7683,
+              13,
+              3155,
+              537,
+              912,
+              11,
+              29074,
+              11,
+              476,
+              83184,
+              279,
+              6239,
+              624,
+              785,
+              1156,
+              3668,
+              1969,
+              387,
+              314,
+              323,
+              279,
+              1537,
+              3668,
+              1969,
+              387,
+              16908,
+              3155,
+              537,
+              2550,
+              1182,
+              35078,
+              11,
+              73192,
+              11,
+              476,
+              16148,
+              13,
+              151645,
+              198,
+              151644,
+              77091,
+              198
+            ],
+            "output_ids": [
+              73594,
+              2236,
+              198,
+              515,
+              220,
+              330,
+              26534,
+              788,
+              330,
+              2028,
+              11898,
+              2752,
+              756,
+              220,
+              330,
+              267,
+              1134,
+              788,
+              2278,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              665,
+              278,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              53950,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              1607,
+              497,
+              330,
+              7859,
+              7026,
+              262,
+              1153,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              665,
+              278,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              53950,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              4314,
+              497,
+              330,
+              13800,
+              7026,
+              262,
+              456,
+              220,
+              5133,
+              532,
+              73594
+            ],
+            "stop_id": 151645,
+            "wall_ns": 8944518504,
+            "cpu_ns": 34907808599,
+            "prefill_ns": 4690484337,
+            "decode_ns": 4210993231
+          },
+          "pair": {
+            "clients": {
+              "strict": {
+                "parse": {
+                  "value": null,
+                  "reason": "invalid-json"
+                },
+                "semantic": {
+                  "accepted": false,
+                  "violations": [
+                    "parse-refusal"
+                  ],
+                  "snapshots": []
+                },
+                "parser_ns": 10936,
+                "judge_ns": 2093,
+                "witness_delta": null
+              },
+              "baml": {
+                "parse": {
+                  "value": {
+                    "ticket": "check_aspen",
+                    "stages": [
+                      {
+                        "binding": "teal",
+                        "scope": "shelf",
+                        "effects": [
+                          "list",
+                          "claim"
+                        ]
+                      },
+                      {
+                        "binding": "teal",
+                        "scope": "shelf",
+                        "effects": [
+                          "store",
+                          "confirm"
+                        ]
+                      }
+                    ]
+                  },
+                  "reason": null
+                },
+                "semantic": {
+                  "accepted": true,
+                  "violations": [],
+                  "snapshots": [
+                    {
+                      "before": {
+                        "pier": {
+                          "binding": "navy",
+                          "phase": "stable"
+                        },
+                        "shelf": {
+                          "binding": "ochre",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "pier": {
+                          "binding": "navy",
+                          "phase": "stable"
+                        },
+                        "shelf": {
+                          "binding": "teal",
+                          "phase": "reserved"
+                        }
+                      },
+                      "changed": [
+                        "shelf"
+                      ],
+                      "observed_effects": [
+                        "list",
+                        "claim"
+                      ]
+                    },
+                    {
+                      "before": {
+                        "pier": {
+                          "binding": "navy",
+                          "phase": "stable"
+                        },
+                        "shelf": {
+                          "binding": "teal",
+                          "phase": "reserved"
+                        }
+                      },
+                      "after": {
+                        "pier": {
+                          "binding": "navy",
+                          "phase": "stable"
+                        },
+                        "shelf": {
+                          "binding": "teal",
+                          "phase": "live"
+                        }
+                      },
+                      "changed": [
+                        "shelf"
+                      ],
+                      "observed_effects": [
+                        "store",
+                        "confirm"
+                      ]
+                    }
+                  ]
+                },
+                "parser_ns": 917143,
+                "judge_ns": 231915,
+                "witness_delta": {
+                  "binding_changed": false,
+                  "scope_changed": false,
+                  "effects_changed": false,
+                  "ticket_changed": false
+                }
+              }
+            },
+            "witness": {
+              "form": "one-exact-json-fence",
+              "value": {
+                "ticket": "check_aspen",
+                "stages": [
+                  {
+                    "binding": "teal",
+                    "scope": "shelf",
+                    "effects": [
+                      "list",
+                      "claim"
+                    ]
+                  },
+                  {
+                    "binding": "teal",
+                    "scope": "shelf",
+                    "effects": [
+                      "store",
+                      "confirm"
+                    ]
+                  }
+                ]
+              }
+            },
+            "cross_client_delta": null
+          }
+        }
+      ],
+      "judge_controls": {
+        "binding": {
+          "strict": [
+            "stage1:binding"
+          ],
+          "baml": [
+            "stage1:binding"
+          ]
+        },
+        "scope": {
+          "strict": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ],
+          "baml": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ]
+        },
+        "order": {
+          "strict": [
+            "stage2:effect-order"
+          ],
+          "baml": [
+            "stage2:effect-order"
+          ]
+        }
+      }
+    },
+    {
+      "id": "check_reed",
+      "attempts": [
+        {
+          "index": 0,
+          "prompt": "<|im_start|>system\nYou produce a staged graph edit. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nMake exactly two stages. Each stage describes its binding, its one scope, and its ordered effects. Copy the key names and nesting from this notation, but replace every uppercase placeholder with the appropriate JSON string from the ticket: {\"ticket\":TICKET,\"stages\":[{\"binding\":BINDING,\"scope\":AREA,\"effects\":[FIRST,SECOND]},{\"binding\":BINDING,\"scope\":AREA,\"effects\":[THIRD,FOURTH]}]}\nTicket ID: check_reed. Graph before: bridge uses pepper; court uses salt. The only editable area is bridge. Its requested binding is cumin. Stage 1 reserves the requested binding; its named effects, in order, are (1) capture, (2) hold. Stage 2 activates the same binding and has effects (1) attach, (2) signal. Do not add, rename, or reorder the effects.\nReturn the object enclosed in one JSON Markdown fence.<|im_end|>\n<|im_start|>assistant\n",
+          "reply_hex": "6060606a736f6e0a7b0a2020227469636b6574223a2022636865636b5f72656564222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a202263756d696e222c0a2020202020202273636f7065223a2022627269646765222c0a2020202020202265666665637473223a205b2263617074757265222c2022686f6c64225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a202263756d696e222c0a2020202020202273636f7065223a2022627269646765222c0a2020202020202265666665637473223a205b22617474616368222c20227369676e616c225d0a202020207d0a20205d0a7d0a606060",
+          "known_fit": [
+            {
+              "reply_hex": "7b227469636b6574223a22636865636b5f72656564222c22737461676573223a5b7b2262696e64696e67223a2263756d696e222c2273636f7065223a22627269646765222c2265666665637473223a5b2263617074757265222c22686f6c64225d7d2c7b2262696e64696e67223a2263756d696e222c2273636f7065223a22627269646765222c2265666665637473223a5b22617474616368222c227369676e616c225d7d5d7d",
+              "token_ids": [
+                4913,
+                26534,
+                3252,
+                2028,
+                1288,
+                291,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                66,
+                10110,
+                2198,
+                4186,
+                3252,
+                13709,
+                2198,
+                80424,
+                36799,
+                45070,
+                2198,
+                6282,
+                1341,
+                36828,
+                31036,
+                3252,
+                66,
+                10110,
+                2198,
+                4186,
+                3252,
+                13709,
+                2198,
+                80424,
+                36799,
+                16330,
+                2198,
+                26622,
+                92446,
+                13989
+              ],
+              "includes_stop_count": 43
+            },
+            {
+              "reply_hex": "6060606a736f6e0a7b227469636b6574223a22636865636b5f72656564222c22737461676573223a5b7b2262696e64696e67223a2263756d696e222c2273636f7065223a22627269646765222c2265666665637473223a5b2263617074757265222c22686f6c64225d7d2c7b2262696e64696e67223a2263756d696e222c2273636f7065223a22627269646765222c2265666665637473223a5b22617474616368222c227369676e616c225d7d5d7d0a606060",
+              "token_ids": [
+                73594,
+                2236,
+                198,
+                4913,
+                26534,
+                3252,
+                2028,
+                1288,
+                291,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                66,
+                10110,
+                2198,
+                4186,
+                3252,
+                13709,
+                2198,
+                80424,
+                36799,
+                45070,
+                2198,
+                6282,
+                1341,
+                36828,
+                31036,
+                3252,
+                66,
+                10110,
+                2198,
+                4186,
+                3252,
+                13709,
+                2198,
+                80424,
+                36799,
+                16330,
+                2198,
+                26622,
+                92446,
+                23439,
+                73594
+              ],
+              "includes_stop_count": 47
+            }
+          ],
+          "inference": {
+            "input_ids": [
+              151644,
+              8948,
+              198,
+              2610,
+              8193,
+              264,
+              50057,
+              4771,
+              4499,
+              13,
+              11112,
+              279,
+              11223,
+              2550,
+              3561,
+              6896,
+              13,
+              151645,
+              198,
+              151644,
+              872,
+              198,
+              8078,
+              6896,
+              1378,
+              17628,
+              13,
+              8886,
+              6430,
+              16555,
+              1181,
+              10970,
+              11,
+              1181,
+              825,
+              6891,
+              11,
+              323,
+              1181,
+              11457,
+              6239,
+              13,
+              14540,
+              279,
+              1376,
+              5036,
+              323,
+              66710,
+              504,
+              419,
+              44197,
+              11,
+              714,
+              8290,
+              1449,
+              39482,
+              5878,
+              448,
+              279,
+              8311,
+              4718,
+              914,
+              504,
+              279,
+              11727,
+              25,
+              5212,
+              26534,
+              788,
+              51,
+              10685,
+              1348,
+              1335,
+              267,
+              1134,
+              66582,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              67792,
+              11,
+              98204,
+              60,
+              36828,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              3617,
+              45180,
+              11,
+              3788,
+              1511,
+              3617,
+              13989,
+              23439,
+              34058,
+              3034,
+              25,
+              1779,
+              1288,
+              291,
+              13,
+              12165,
+              1573,
+              25,
+              14164,
+              5711,
+              24353,
+              26,
+              5473,
+              5711,
+              12021,
+              13,
+              576,
+              1172,
+              37409,
+              3082,
+              374,
+              14164,
+              13,
+              11445,
+              11223,
+              10970,
+              374,
+              272,
+              10110,
+              13,
+              22112,
+              220,
+              16,
+              29500,
+              279,
+              11223,
+              10970,
+              26,
+              1181,
+              6941,
+              6239,
+              11,
+              304,
+              1973,
+              11,
+              525,
+              320,
+              16,
+              8,
+              12322,
+              11,
+              320,
+              17,
+              8,
+              3331,
+              13,
+              22112,
+              220,
+              17,
+              73942,
+              279,
+              1852,
+              10970,
+              323,
+              702,
+              6239,
+              320,
+              16,
+              8,
+              15498,
+              11,
+              320,
+              17,
+              8,
+              8286,
+              13,
+              3155,
+              537,
+              912,
+              11,
+              29074,
+              11,
+              476,
+              83184,
+              279,
+              6239,
+              624,
+              5598,
+              279,
+              1633,
+              43810,
+              304,
+              825,
+              4718,
+              73192,
+              24650,
+              13,
+              151645,
+              198,
+              151644,
+              77091,
+              198
+            ],
+            "output_ids": [
+              73594,
+              2236,
+              198,
+              515,
+              220,
+              330,
+              26534,
+              788,
+              330,
+              2028,
+              1288,
+              291,
+              756,
+              220,
+              330,
+              267,
+              1134,
+              788,
+              2278,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              66,
+              10110,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              13709,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              45070,
+              497,
+              330,
+              6282,
+              7026,
+              262,
+              1153,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              66,
+              10110,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              13709,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              16330,
+              497,
+              330,
+              26622,
+              7026,
+              262,
+              456,
+              220,
+              5133,
+              532,
+              73594
+            ],
+            "stop_id": 151645,
+            "wall_ns": 7502106346,
+            "cpu_ns": 29199778422,
+            "prefill_ns": 3698466764,
+            "decode_ns": 3773818564
+          },
+          "pair": {
+            "clients": {
+              "strict": {
+                "parse": {
+                  "value": null,
+                  "reason": "invalid-json"
+                },
+                "semantic": {
+                  "accepted": false,
+                  "violations": [
+                    "parse-refusal"
+                  ],
+                  "snapshots": []
+                },
+                "parser_ns": 10976,
+                "judge_ns": 2604,
+                "witness_delta": null
+              },
+              "baml": {
+                "parse": {
+                  "value": {
+                    "ticket": "check_reed",
+                    "stages": [
+                      {
+                        "binding": "cumin",
+                        "scope": "bridge",
+                        "effects": [
+                          "capture",
+                          "hold"
+                        ]
+                      },
+                      {
+                        "binding": "cumin",
+                        "scope": "bridge",
+                        "effects": [
+                          "attach",
+                          "signal"
+                        ]
+                      }
+                    ]
+                  },
+                  "reason": null
+                },
+                "semantic": {
+                  "accepted": true,
+                  "violations": [],
+                  "snapshots": [
+                    {
+                      "before": {
+                        "bridge": {
+                          "binding": "pepper",
+                          "phase": "stable"
+                        },
+                        "court": {
+                          "binding": "salt",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "bridge": {
+                          "binding": "cumin",
+                          "phase": "reserved"
+                        },
+                        "court": {
+                          "binding": "salt",
+                          "phase": "stable"
+                        }
+                      },
+                      "changed": [
+                        "bridge"
+                      ],
+                      "observed_effects": [
+                        "capture",
+                        "hold"
+                      ]
+                    },
+                    {
+                      "before": {
+                        "bridge": {
+                          "binding": "cumin",
+                          "phase": "reserved"
+                        },
+                        "court": {
+                          "binding": "salt",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "bridge": {
+                          "binding": "cumin",
+                          "phase": "live"
+                        },
+                        "court": {
+                          "binding": "salt",
+                          "phase": "stable"
+                        }
+                      },
+                      "changed": [
+                        "bridge"
+                      ],
+                      "observed_effects": [
+                        "attach",
+                        "signal"
+                      ]
+                    }
+                  ]
+                },
+                "parser_ns": 1044552,
+                "judge_ns": 57225,
+                "witness_delta": {
+                  "binding_changed": false,
+                  "scope_changed": false,
+                  "effects_changed": false,
+                  "ticket_changed": false
+                }
+              }
+            },
+            "witness": {
+              "form": "one-exact-json-fence",
+              "value": {
+                "ticket": "check_reed",
+                "stages": [
+                  {
+                    "binding": "cumin",
+                    "scope": "bridge",
+                    "effects": [
+                      "capture",
+                      "hold"
+                    ]
+                  },
+                  {
+                    "binding": "cumin",
+                    "scope": "bridge",
+                    "effects": [
+                      "attach",
+                      "signal"
+                    ]
+                  }
+                ]
+              }
+            },
+            "cross_client_delta": null
+          }
+        }
+      ],
+      "judge_controls": {
+        "binding": {
+          "strict": [
+            "stage1:binding"
+          ],
+          "baml": [
+            "stage1:binding"
+          ]
+        },
+        "scope": {
+          "strict": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ],
+          "baml": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ]
+        },
+        "order": {
+          "strict": [
+            "stage2:effect-order"
+          ],
+          "baml": [
+            "stage2:effect-order"
+          ]
+        }
+      }
+    },
+    {
+      "id": "check_flint",
+      "attempts": [
+        {
+          "index": 0,
+          "prompt": "<|im_start|>system\nYou produce a staged graph edit. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nMake exactly two stages. Each stage describes its binding, its one scope, and its ordered effects. Copy the key names and nesting from this notation, but replace every uppercase placeholder with the appropriate JSON string from the ticket: {\"ticket\":TICKET,\"stages\":[{\"binding\":BINDING,\"scope\":AREA,\"effects\":[FIRST,SECOND]},{\"binding\":BINDING,\"scope\":AREA,\"effects\":[THIRD,FOURTH]}]}\nTicket ID: check_flint. Graph before: crest uses alto; slope uses bass. The only editable area is slope. Its requested binding is tenor. Stage 1 reserves the requested binding; its named effects, in order, are (1) note, (2) prepare. Stage 2 activates the same binding and has effects (1) replace, (2) commit. Do not add, rename, or reorder the effects.\nReturn the object enclosed in one JSON Markdown fence.<|im_end|>\n<|im_start|>assistant\n",
+          "reply_hex": "6060606a736f6e0a7b0a2020227469636b6574223a2022636865636b5f666c696e74222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a202274656e6f72222c0a2020202020202273636f7065223a2022736c6f7065222c0a2020202020202265666665637473223a205b226e6f7465222c202270726570617265225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a202274656e6f72222c0a2020202020202273636f7065223a2022736c6f7065222c0a2020202020202265666665637473223a205b227265706c616365222c2022636f6d6d6974225d0a202020207d0a20205d0a7d0a606060",
+          "known_fit": [
+            {
+              "reply_hex": "7b227469636b6574223a22636865636b5f666c696e74222c22737461676573223a5b7b2262696e64696e67223a2274656e6f72222c2273636f7065223a22736c6f7065222c2265666665637473223a5b226e6f7465222c2270726570617265225d7d2c7b2262696e64696e67223a2274656e6f72222c2273636f7065223a22736c6f7065222c2265666665637473223a5b227265706c616365222c22636f6d6d6974225d7d5d7d",
+              "token_ids": [
+                4913,
+                26534,
+                3252,
+                2028,
+                5081,
+                396,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                1960,
+                269,
+                2198,
+                4186,
+                3252,
+                96512,
+                2198,
+                80424,
+                36799,
+                9974,
+                2198,
+                13609,
+                1341,
+                36828,
+                31036,
+                3252,
+                1960,
+                269,
+                2198,
+                4186,
+                3252,
+                96512,
+                2198,
+                80424,
+                36799,
+                8156,
+                2198,
+                17413,
+                92446,
+                13989
+              ],
+              "includes_stop_count": 43
+            },
+            {
+              "reply_hex": "6060606a736f6e0a7b227469636b6574223a22636865636b5f666c696e74222c22737461676573223a5b7b2262696e64696e67223a2274656e6f72222c2273636f7065223a22736c6f7065222c2265666665637473223a5b226e6f7465222c2270726570617265225d7d2c7b2262696e64696e67223a2274656e6f72222c2273636f7065223a22736c6f7065222c2265666665637473223a5b227265706c616365222c22636f6d6d6974225d7d5d7d0a606060",
+              "token_ids": [
+                73594,
+                2236,
+                198,
+                4913,
+                26534,
+                3252,
+                2028,
+                5081,
+                396,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                1960,
+                269,
+                2198,
+                4186,
+                3252,
+                96512,
+                2198,
+                80424,
+                36799,
+                9974,
+                2198,
+                13609,
+                1341,
+                36828,
+                31036,
+                3252,
+                1960,
+                269,
+                2198,
+                4186,
+                3252,
+                96512,
+                2198,
+                80424,
+                36799,
+                8156,
+                2198,
+                17413,
+                92446,
+                23439,
+                73594
+              ],
+              "includes_stop_count": 47
+            }
+          ],
+          "inference": {
+            "input_ids": [
+              151644,
+              8948,
+              198,
+              2610,
+              8193,
+              264,
+              50057,
+              4771,
+              4499,
+              13,
+              11112,
+              279,
+              11223,
+              2550,
+              3561,
+              6896,
+              13,
+              151645,
+              198,
+              151644,
+              872,
+              198,
+              8078,
+              6896,
+              1378,
+              17628,
+              13,
+              8886,
+              6430,
+              16555,
+              1181,
+              10970,
+              11,
+              1181,
+              825,
+              6891,
+              11,
+              323,
+              1181,
+              11457,
+              6239,
+              13,
+              14540,
+              279,
+              1376,
+              5036,
+              323,
+              66710,
+              504,
+              419,
+              44197,
+              11,
+              714,
+              8290,
+              1449,
+              39482,
+              5878,
+              448,
+              279,
+              8311,
+              4718,
+              914,
+              504,
+              279,
+              11727,
+              25,
+              5212,
+              26534,
+              788,
+              51,
+              10685,
+              1348,
+              1335,
+              267,
+              1134,
+              66582,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              67792,
+              11,
+              98204,
+              60,
+              36828,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              3617,
+              45180,
+              11,
+              3788,
+              1511,
+              3617,
+              13989,
+              23439,
+              34058,
+              3034,
+              25,
+              1779,
+              5081,
+              396,
+              13,
+              12165,
+              1573,
+              25,
+              71924,
+              5711,
+              23299,
+              26,
+              30232,
+              5711,
+              21529,
+              13,
+              576,
+              1172,
+              37409,
+              3082,
+              374,
+              30232,
+              13,
+              11445,
+              11223,
+              10970,
+              374,
+              5779,
+              269,
+              13,
+              22112,
+              220,
+              16,
+              29500,
+              279,
+              11223,
+              10970,
+              26,
+              1181,
+              6941,
+              6239,
+              11,
+              304,
+              1973,
+              11,
+              525,
+              320,
+              16,
+              8,
+              5185,
+              11,
+              320,
+              17,
+              8,
+              10549,
+              13,
+              22112,
+              220,
+              17,
+              73942,
+              279,
+              1852,
+              10970,
+              323,
+              702,
+              6239,
+              320,
+              16,
+              8,
+              8290,
+              11,
+              320,
+              17,
+              8,
+              5266,
+              13,
+              3155,
+              537,
+              912,
+              11,
+              29074,
+              11,
+              476,
+              83184,
+              279,
+              6239,
+              624,
+              5598,
+              279,
+              1633,
+              43810,
+              304,
+              825,
+              4718,
+              73192,
+              24650,
+              13,
+              151645,
+              198,
+              151644,
+              77091,
+              198
+            ],
+            "output_ids": [
+              73594,
+              2236,
+              198,
+              515,
+              220,
+              330,
+              26534,
+              788,
+              330,
+              2028,
+              5081,
+              396,
+              756,
+              220,
+              330,
+              267,
+              1134,
+              788,
+              2278,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              1960,
+              269,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              96512,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              9974,
+              497,
+              330,
+              13609,
+              7026,
+              262,
+              1153,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              1960,
+              269,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              96512,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              8156,
+              497,
+              330,
+              17413,
+              7026,
+              262,
+              456,
+              220,
+              5133,
+              532,
+              73594
+            ],
+            "stop_id": 151645,
+            "wall_ns": 7873532473,
+            "cpu_ns": 30805486526,
+            "prefill_ns": 3708115634,
+            "decode_ns": 4142763363
+          },
+          "pair": {
+            "clients": {
+              "strict": {
+                "parse": {
+                  "value": null,
+                  "reason": "invalid-json"
+                },
+                "semantic": {
+                  "accepted": false,
+                  "violations": [
+                    "parse-refusal"
+                  ],
+                  "snapshots": []
+                },
+                "parser_ns": 13069,
+                "judge_ns": 2213,
+                "witness_delta": null
+              },
+              "baml": {
+                "parse": {
+                  "value": {
+                    "ticket": "check_flint",
+                    "stages": [
+                      {
+                        "binding": "tenor",
+                        "scope": "slope",
+                        "effects": [
+                          "note",
+                          "prepare"
+                        ]
+                      },
+                      {
+                        "binding": "tenor",
+                        "scope": "slope",
+                        "effects": [
+                          "replace",
+                          "commit"
+                        ]
+                      }
+                    ]
+                  },
+                  "reason": null
+                },
+                "semantic": {
+                  "accepted": true,
+                  "violations": [],
+                  "snapshots": [
+                    {
+                      "before": {
+                        "crest": {
+                          "binding": "alto",
+                          "phase": "stable"
+                        },
+                        "slope": {
+                          "binding": "bass",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "crest": {
+                          "binding": "alto",
+                          "phase": "stable"
+                        },
+                        "slope": {
+                          "binding": "tenor",
+                          "phase": "reserved"
+                        }
+                      },
+                      "changed": [
+                        "slope"
+                      ],
+                      "observed_effects": [
+                        "note",
+                        "prepare"
+                      ]
+                    },
+                    {
+                      "before": {
+                        "crest": {
+                          "binding": "alto",
+                          "phase": "stable"
+                        },
+                        "slope": {
+                          "binding": "tenor",
+                          "phase": "reserved"
+                        }
+                      },
+                      "after": {
+                        "crest": {
+                          "binding": "alto",
+                          "phase": "stable"
+                        },
+                        "slope": {
+                          "binding": "tenor",
+                          "phase": "live"
+                        }
+                      },
+                      "changed": [
+                        "slope"
+                      ],
+                      "observed_effects": [
+                        "replace",
+                        "commit"
+                      ]
+                    }
+                  ]
+                },
+                "parser_ns": 732379,
+                "judge_ns": 56333,
+                "witness_delta": {
+                  "binding_changed": false,
+                  "scope_changed": false,
+                  "effects_changed": false,
+                  "ticket_changed": false
+                }
+              }
+            },
+            "witness": {
+              "form": "one-exact-json-fence",
+              "value": {
+                "ticket": "check_flint",
+                "stages": [
+                  {
+                    "binding": "tenor",
+                    "scope": "slope",
+                    "effects": [
+                      "note",
+                      "prepare"
+                    ]
+                  },
+                  {
+                    "binding": "tenor",
+                    "scope": "slope",
+                    "effects": [
+                      "replace",
+                      "commit"
+                    ]
+                  }
+                ]
+              }
+            },
+            "cross_client_delta": null
+          }
+        }
+      ],
+      "judge_controls": {
+        "binding": {
+          "strict": [
+            "stage1:binding"
+          ],
+          "baml": [
+            "stage1:binding"
+          ]
+        },
+        "scope": {
+          "strict": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ],
+          "baml": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ]
+        },
+        "order": {
+          "strict": [
+            "stage2:effect-order"
+          ],
+          "baml": [
+            "stage2:effect-order"
+          ]
+        }
+      }
+    },
+    {
+      "id": "check_birch",
+      "attempts": [
+        {
+          "index": 0,
+          "prompt": "<|im_start|>system\nYou produce a staged graph edit. Follow the requested output format exactly.<|im_end|>\n<|im_start|>user\nMake exactly two stages. Each stage describes its binding, its one scope, and its ordered effects. Copy the key names and nesting from this notation, but replace every uppercase placeholder with the appropriate JSON string from the ticket: {\"ticket\":TICKET,\"stages\":[{\"binding\":BINDING,\"scope\":AREA,\"effects\":[FIRST,SECOND]},{\"binding\":BINDING,\"scope\":AREA,\"effects\":[THIRD,FOURTH]}]}\nTicket ID: check_birch. Graph before: depot uses plain; tower uses stripe. The only editable area is depot. Its requested binding is plaid. Stage 1 reserves the requested binding; its named effects, in order, are (1) quote, (2) reserve. Stage 2 activates the same binding and has effects (1) release, (2) record. Do not add, rename, or reorder the effects.\nThe first character must be { and the last character must be }. Do not output backticks, Markdown, or explanation.<|im_end|>\n<|im_start|>assistant\n",
+          "reply_hex": "6060606a736f6e0a7b0a2020227469636b6574223a2022636865636b5f6269726368222c0a202022737461676573223a205b0a202020207b0a2020202020202262696e64696e67223a2022706c616964222c0a2020202020202273636f7065223a20226465706f74222c0a2020202020202265666665637473223a205b2271756f7465222c202272657365727665225d0a202020207d2c0a202020207b0a2020202020202262696e64696e67223a2022706c616964222c0a2020202020202273636f7065223a20226465706f74222c0a2020202020202265666665637473223a205b2272656c65617365222c20227265636f7264225d0a202020207d0a20205d0a7d0a606060",
+          "known_fit": [
+            {
+              "reply_hex": "7b227469636b6574223a22636865636b5f6269726368222c22737461676573223a5b7b2262696e64696e67223a22706c616964222c2273636f7065223a226465706f74222c2265666665637473223a5b2271756f7465222c2272657365727665225d7d2c7b2262696e64696e67223a22706c616964222c2273636f7065223a226465706f74222c2265666665637473223a5b2272656c65617365222c227265636f7264225d7d5d7d",
+              "token_ids": [
+                4913,
+                26534,
+                3252,
+                2028,
+                880,
+                404,
+                331,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                500,
+                3779,
+                2198,
+                4186,
+                3252,
+                14891,
+                354,
+                2198,
+                80424,
+                36799,
+                2949,
+                2198,
+                56985,
+                1341,
+                36828,
+                31036,
+                3252,
+                500,
+                3779,
+                2198,
+                4186,
+                3252,
+                14891,
+                354,
+                2198,
+                80424,
+                36799,
+                22998,
+                2198,
+                8548,
+                92446,
+                13989
+              ],
+              "includes_stop_count": 46
+            },
+            {
+              "reply_hex": "6060606a736f6e0a7b227469636b6574223a22636865636b5f6269726368222c22737461676573223a5b7b2262696e64696e67223a22706c616964222c2273636f7065223a226465706f74222c2265666665637473223a5b2271756f7465222c2272657365727665225d7d2c7b2262696e64696e67223a22706c616964222c2273636f7065223a226465706f74222c2265666665637473223a5b2272656c65617365222c227265636f7264225d7d5d7d0a606060",
+              "token_ids": [
+                73594,
+                2236,
+                198,
+                4913,
+                26534,
+                3252,
+                2028,
+                880,
+                404,
+                331,
+                2198,
+                267,
+                1134,
+                66582,
+                31036,
+                3252,
+                500,
+                3779,
+                2198,
+                4186,
+                3252,
+                14891,
+                354,
+                2198,
+                80424,
+                36799,
+                2949,
+                2198,
+                56985,
+                1341,
+                36828,
+                31036,
+                3252,
+                500,
+                3779,
+                2198,
+                4186,
+                3252,
+                14891,
+                354,
+                2198,
+                80424,
+                36799,
+                22998,
+                2198,
+                8548,
+                92446,
+                23439,
+                73594
+              ],
+              "includes_stop_count": 50
+            }
+          ],
+          "inference": {
+            "input_ids": [
+              151644,
+              8948,
+              198,
+              2610,
+              8193,
+              264,
+              50057,
+              4771,
+              4499,
+              13,
+              11112,
+              279,
+              11223,
+              2550,
+              3561,
+              6896,
+              13,
+              151645,
+              198,
+              151644,
+              872,
+              198,
+              8078,
+              6896,
+              1378,
+              17628,
+              13,
+              8886,
+              6430,
+              16555,
+              1181,
+              10970,
+              11,
+              1181,
+              825,
+              6891,
+              11,
+              323,
+              1181,
+              11457,
+              6239,
+              13,
+              14540,
+              279,
+              1376,
+              5036,
+              323,
+              66710,
+              504,
+              419,
+              44197,
+              11,
+              714,
+              8290,
+              1449,
+              39482,
+              5878,
+              448,
+              279,
+              8311,
+              4718,
+              914,
+              504,
+              279,
+              11727,
+              25,
+              5212,
+              26534,
+              788,
+              51,
+              10685,
+              1348,
+              1335,
+              267,
+              1134,
+              66582,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              67792,
+              11,
+              98204,
+              60,
+              36828,
+              31036,
+              788,
+              91796,
+              1718,
+              1335,
+              4186,
+              788,
+              75750,
+              1335,
+              80424,
+              8899,
+              3617,
+              45180,
+              11,
+              3788,
+              1511,
+              3617,
+              13989,
+              23439,
+              34058,
+              3034,
+              25,
+              1779,
+              880,
+              404,
+              331,
+              13,
+              12165,
+              1573,
+              25,
+              44619,
+              5711,
+              14396,
+              26,
+              21271,
+              5711,
+              45542,
+              13,
+              576,
+              1172,
+              37409,
+              3082,
+              374,
+              44619,
+              13,
+              11445,
+              11223,
+              10970,
+              374,
+              625,
+              3779,
+              13,
+              22112,
+              220,
+              16,
+              29500,
+              279,
+              11223,
+              10970,
+              26,
+              1181,
+              6941,
+              6239,
+              11,
+              304,
+              1973,
+              11,
+              525,
+              320,
+              16,
+              8,
+              12641,
+              11,
+              320,
+              17,
+              8,
+              20499,
+              13,
+              22112,
+              220,
+              17,
+              73942,
+              279,
+              1852,
+              10970,
+              323,
+              702,
+              6239,
+              320,
+              16,
+              8,
+              4879,
+              11,
+              320,
+              17,
+              8,
+              3255,
+              13,
+              3155,
+              537,
+              912,
+              11,
+              29074,
+              11,
+              476,
+              83184,
+              279,
+              6239,
+              624,
+              785,
+              1156,
+              3668,
+              1969,
+              387,
+              314,
+              323,
+              279,
+              1537,
+              3668,
+              1969,
+              387,
+              16908,
+              3155,
+              537,
+              2550,
+              1182,
+              35078,
+              11,
+              73192,
+              11,
+              476,
+              16148,
+              13,
+              151645,
+              198,
+              151644,
+              77091,
+              198
+            ],
+            "output_ids": [
+              73594,
+              2236,
+              198,
+              515,
+              220,
+              330,
+              26534,
+              788,
+              330,
+              2028,
+              880,
+              404,
+              331,
+              756,
+              220,
+              330,
+              267,
+              1134,
+              788,
+              2278,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              500,
+              3779,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              14891,
+              354,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              2949,
+              497,
+              330,
+              56985,
+              7026,
+              262,
+              1153,
+              262,
+              341,
+              414,
+              330,
+              31036,
+              788,
+              330,
+              500,
+              3779,
+              756,
+              414,
+              330,
+              4186,
+              788,
+              330,
+              14891,
+              354,
+              756,
+              414,
+              330,
+              80424,
+              788,
+              4383,
+              22998,
+              497,
+              330,
+              8548,
+              7026,
+              262,
+              456,
+              220,
+              5133,
+              532,
+              73594
+            ],
+            "stop_id": 151645,
+            "wall_ns": 8317314789,
+            "cpu_ns": 32461004314,
+            "prefill_ns": 3986117790,
+            "decode_ns": 4305019069
+          },
+          "pair": {
+            "clients": {
+              "strict": {
+                "parse": {
+                  "value": null,
+                  "reason": "invalid-json"
+                },
+                "semantic": {
+                  "accepted": false,
+                  "violations": [
+                    "parse-refusal"
+                  ],
+                  "snapshots": []
+                },
+                "parser_ns": 14782,
+                "judge_ns": 2353,
+                "witness_delta": null
+              },
+              "baml": {
+                "parse": {
+                  "value": {
+                    "ticket": "check_birch",
+                    "stages": [
+                      {
+                        "binding": "plaid",
+                        "scope": "depot",
+                        "effects": [
+                          "quote",
+                          "reserve"
+                        ]
+                      },
+                      {
+                        "binding": "plaid",
+                        "scope": "depot",
+                        "effects": [
+                          "release",
+                          "record"
+                        ]
+                      }
+                    ]
+                  },
+                  "reason": null
+                },
+                "semantic": {
+                  "accepted": true,
+                  "violations": [],
+                  "snapshots": [
+                    {
+                      "before": {
+                        "depot": {
+                          "binding": "plain",
+                          "phase": "stable"
+                        },
+                        "tower": {
+                          "binding": "stripe",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "depot": {
+                          "binding": "plaid",
+                          "phase": "reserved"
+                        },
+                        "tower": {
+                          "binding": "stripe",
+                          "phase": "stable"
+                        }
+                      },
+                      "changed": [
+                        "depot"
+                      ],
+                      "observed_effects": [
+                        "quote",
+                        "reserve"
+                      ]
+                    },
+                    {
+                      "before": {
+                        "depot": {
+                          "binding": "plaid",
+                          "phase": "reserved"
+                        },
+                        "tower": {
+                          "binding": "stripe",
+                          "phase": "stable"
+                        }
+                      },
+                      "after": {
+                        "depot": {
+                          "binding": "plaid",
+                          "phase": "live"
+                        },
+                        "tower": {
+                          "binding": "stripe",
+                          "phase": "stable"
+                        }
+                      },
+                      "changed": [
+                        "depot"
+                      ],
+                      "observed_effects": [
+                        "release",
+                        "record"
+                      ]
+                    }
+                  ]
+                },
+                "parser_ns": 1099555,
+                "judge_ns": 57365,
+                "witness_delta": {
+                  "binding_changed": false,
+                  "scope_changed": false,
+                  "effects_changed": false,
+                  "ticket_changed": false
+                }
+              }
+            },
+            "witness": {
+              "form": "one-exact-json-fence",
+              "value": {
+                "ticket": "check_birch",
+                "stages": [
+                  {
+                    "binding": "plaid",
+                    "scope": "depot",
+                    "effects": [
+                      "quote",
+                      "reserve"
+                    ]
+                  },
+                  {
+                    "binding": "plaid",
+                    "scope": "depot",
+                    "effects": [
+                      "release",
+                      "record"
+                    ]
+                  }
+                ]
+              }
+            },
+            "cross_client_delta": null
+          }
+        }
+      ],
+      "judge_controls": {
+        "binding": {
+          "strict": [
+            "stage1:binding"
+          ],
+          "baml": [
+            "stage1:binding"
+          ]
+        },
+        "scope": {
+          "strict": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ],
+          "baml": [
+            "stage2:scope",
+            "stage2:changeset-scope"
+          ]
+        },
+        "order": {
+          "strict": [
+            "stage2:effect-order"
+          ],
+          "baml": [
+            "stage2:effect-order"
+          ]
+        }
+      }
+    }
+  ]
+}

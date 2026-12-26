@@ -1,0 +1,7 @@
+rejected omit
+rejected duplicate
+rejected stale
+rejected subject
+rejected admission
+rejected tier
+verified 29 questions, 45 gaps, both grids and all admissions

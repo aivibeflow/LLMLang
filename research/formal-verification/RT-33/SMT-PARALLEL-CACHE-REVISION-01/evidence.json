@@ -1,0 +1,819 @@
+{
+  "baseline": "c884fbbabf09a6c7c5369a1b102600d2fe0a5e13",
+  "engines": {
+    "cvc5": {
+      "cache_key": "7fe49dc96e47ae69e5808cfacae603ac8d5817874f99d544e5f4e4a31c331fee",
+      "controls": {
+        "changed_model_current_digest": "false_source_counterexample",
+        "changed_wire": "miss",
+        "ordinary_foreign_receipt": "receipt_binding_mismatch",
+        "same_job_stale_source_receipt": "receipt_binding_mismatch"
+      },
+      "current_isolated": {
+        "binding": {
+          "claim": "audit_requires_grant",
+          "job": "grant",
+          "polarity": "counterexample",
+          "producer": "cvc5",
+          "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+          "profile": "boolean-contract-projection-v1",
+          "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+          "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+          "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+        },
+        "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+        "source_witness": {
+          "auditWritten": true,
+          "requestGranted": false
+        },
+        "stdout": "sat\n((p true) (q false))\n"
+      },
+      "exact_wire": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-const p Bool)\n(declare-const q Bool)\n(assert p)\n(assert (not q))\n(check-sat)\n(get-value (p q))\n(exit)\n",
+      "oracle_domain_assignments": 4,
+      "parallel": {
+        "audit": {
+          "binding": {
+            "claim": "audit_requires_grant",
+            "job": "audit",
+            "polarity": "counterexample",
+            "producer": "cvc5",
+            "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+            "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+          "source_witness": {
+            "auditWritten": true,
+            "requestGranted": false
+          },
+          "stdout": "sat\n((p true) (q false))\n"
+        },
+        "grant": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant",
+            "polarity": "counterexample",
+            "producer": "cvc5",
+            "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+          "source_witness": {
+            "auditWritten": false,
+            "requestGranted": true
+          },
+          "stdout": "sat\n((p true) (q false))\n"
+        }
+      },
+      "race_receipts": {
+        "audit": [
+          "published",
+          {
+            "binding": {
+              "claim": "audit_requires_grant",
+              "job": "audit",
+              "polarity": "counterexample",
+              "producer": "cvc5",
+              "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+              "profile": "boolean-contract-projection-v1",
+              "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+              "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+              "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+            },
+            "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+            "source_witness": {
+              "auditWritten": true,
+              "requestGranted": false
+            },
+            "stdout": "sat\n((p true) (q false))\n"
+          }
+        ],
+        "grant": [
+          "stale_revision",
+          {
+            "binding": {
+              "claim": "grant_requires_audit",
+              "job": "grant",
+              "polarity": "counterexample",
+              "producer": "cvc5",
+              "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+              "profile": "boolean-contract-projection-v1",
+              "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+              "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+              "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+            },
+            "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+            "source_witness": {
+              "auditWritten": false,
+              "requestGranted": true
+            },
+            "stdout": "sat\n((p true) (q false))\n"
+          }
+        ]
+      },
+      "race_snapshots": {
+        "after": {
+          "head": [
+            [
+              "audit",
+              1,
+              "11937e9b3ec550325ad1cdab18b53f380f811ac4081d90f1770084b702e0a85e"
+            ],
+            [
+              "grant",
+              2,
+              "41d2a5e96ffd243d61e53e4ad1025da5f206a141aae1b101fc387ac014ab3f79"
+            ],
+            [
+              "grant-recheck",
+              1,
+              "eae42f5f9e3942510174aef35e3028f034c012eb7ecff0dd297f01e3602f8f5e"
+            ]
+          ],
+          "publications": [
+            [
+              "audit",
+              1,
+              "11937e9b3ec550325ad1cdab18b53f380f811ac4081d90f1770084b702e0a85e",
+              {
+                "binding": {
+                  "claim": "audit_requires_grant",
+                  "job": "audit",
+                  "polarity": "counterexample",
+                  "producer": "cvc5",
+                  "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+                  "profile": "boolean-contract-projection-v1",
+                  "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+                  "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+                  "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+                },
+                "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+                "source_witness": {
+                  "auditWritten": true,
+                  "requestGranted": false
+                },
+                "stdout": "sat\n((p true) (q false))\n"
+              }
+            ]
+          ],
+          "raw": [
+            [
+              "7fe49dc96e47ae69e5808cfacae603ac8d5817874f99d544e5f4e4a31c331fee",
+              "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c"
+            ]
+          ]
+        },
+        "before": {
+          "head": [
+            [
+              "audit",
+              1,
+              "11937e9b3ec550325ad1cdab18b53f380f811ac4081d90f1770084b702e0a85e"
+            ],
+            [
+              "grant",
+              1,
+              "66f316bfd6df6c8fb0baae2bc05a4ea69972f06e9229bb9f2ca6b172a54fdcbd"
+            ],
+            [
+              "grant-recheck",
+              1,
+              "eae42f5f9e3942510174aef35e3028f034c012eb7ecff0dd297f01e3602f8f5e"
+            ]
+          ],
+          "publications": [],
+          "raw": [
+            [
+              "7fe49dc96e47ae69e5808cfacae603ac8d5817874f99d544e5f4e4a31c331fee",
+              "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c"
+            ]
+          ]
+        },
+        "current": {
+          "head": [
+            [
+              "audit",
+              1,
+              "11937e9b3ec550325ad1cdab18b53f380f811ac4081d90f1770084b702e0a85e"
+            ],
+            [
+              "grant",
+              2,
+              "41d2a5e96ffd243d61e53e4ad1025da5f206a141aae1b101fc387ac014ab3f79"
+            ],
+            [
+              "grant-recheck",
+              1,
+              "eae42f5f9e3942510174aef35e3028f034c012eb7ecff0dd297f01e3602f8f5e"
+            ]
+          ],
+          "publications": [
+            [
+              "audit",
+              1,
+              "11937e9b3ec550325ad1cdab18b53f380f811ac4081d90f1770084b702e0a85e",
+              {
+                "binding": {
+                  "claim": "audit_requires_grant",
+                  "job": "audit",
+                  "polarity": "counterexample",
+                  "producer": "cvc5",
+                  "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+                  "profile": "boolean-contract-projection-v1",
+                  "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+                  "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+                  "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+                },
+                "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+                "source_witness": {
+                  "auditWritten": true,
+                  "requestGranted": false
+                },
+                "stdout": "sat\n((p true) (q false))\n"
+              }
+            ],
+            [
+              "grant",
+              2,
+              "41d2a5e96ffd243d61e53e4ad1025da5f206a141aae1b101fc387ac014ab3f79",
+              {
+                "binding": {
+                  "claim": "audit_requires_grant",
+                  "job": "grant",
+                  "polarity": "counterexample",
+                  "producer": "cvc5",
+                  "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+                  "profile": "boolean-contract-projection-v1",
+                  "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+                  "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+                  "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+                },
+                "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+                "source_witness": {
+                  "auditWritten": true,
+                  "requestGranted": false
+                },
+                "stdout": "sat\n((p true) (q false))\n"
+              }
+            ]
+          ],
+          "raw": [
+            [
+              "7fe49dc96e47ae69e5808cfacae603ac8d5817874f99d544e5f4e4a31c331fee",
+              "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c"
+            ]
+          ]
+        }
+      },
+      "serial": {
+        "audit": {
+          "binding": {
+            "claim": "audit_requires_grant",
+            "job": "audit",
+            "polarity": "counterexample",
+            "producer": "cvc5",
+            "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+            "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+          "source_witness": {
+            "auditWritten": true,
+            "requestGranted": false
+          },
+          "stdout": "sat\n((p true) (q false))\n"
+        },
+        "grant": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant",
+            "polarity": "counterexample",
+            "producer": "cvc5",
+            "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+          "source_witness": {
+            "auditWritten": false,
+            "requestGranted": true
+          },
+          "stdout": "sat\n((p true) (q false))\n"
+        },
+        "grant-recheck": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant-recheck",
+            "polarity": "counterexample",
+            "producer": "cvc5",
+            "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+          "source_witness": {
+            "auditWritten": false,
+            "requestGranted": true
+          },
+          "stdout": "sat\n((p true) (q false))\n"
+        }
+      },
+      "solver_calls": {
+        "current_isolated": 1,
+        "parallel": 2,
+        "race": 2,
+        "serial": 3,
+        "warm": 0
+      },
+      "warm": {
+        "audit": [
+          "published",
+          {
+            "binding": {
+              "claim": "audit_requires_grant",
+              "job": "audit",
+              "polarity": "counterexample",
+              "producer": "cvc5",
+              "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+              "profile": "boolean-contract-projection-v1",
+              "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+              "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+              "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+            },
+            "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+            "source_witness": {
+              "auditWritten": true,
+              "requestGranted": false
+            },
+            "stdout": "sat\n((p true) (q false))\n"
+          }
+        ],
+        "grant": [
+          "published",
+          {
+            "binding": {
+              "claim": "grant_requires_audit",
+              "job": "grant",
+              "polarity": "counterexample",
+              "producer": "cvc5",
+              "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+              "profile": "boolean-contract-projection-v1",
+              "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+              "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+              "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+            },
+            "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+            "source_witness": {
+              "auditWritten": false,
+              "requestGranted": true
+            },
+            "stdout": "sat\n((p true) (q false))\n"
+          }
+        ],
+        "grant-recheck": [
+          "published",
+          {
+            "binding": {
+              "claim": "grant_requires_audit",
+              "job": "grant-recheck",
+              "polarity": "counterexample",
+              "producer": "cvc5",
+              "producer_sha256": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+              "profile": "boolean-contract-projection-v1",
+              "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+              "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+              "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+            },
+            "payload_sha256": "335280b8c207a543959056b5217c98941f39dfc324e44e96a08c16ad8652bf8c",
+            "source_witness": {
+              "auditWritten": false,
+              "requestGranted": true
+            },
+            "stdout": "sat\n((p true) (q false))\n"
+          }
+        ]
+      }
+    },
+    "z3": {
+      "cache_key": "097261510f8ee9cae5e5e4427aae464ff2add15c8660ed913dc07659bec174bc",
+      "controls": {
+        "changed_model_current_digest": "false_source_counterexample",
+        "changed_wire": "miss",
+        "ordinary_foreign_receipt": "receipt_binding_mismatch",
+        "same_job_stale_source_receipt": "receipt_binding_mismatch"
+      },
+      "current_isolated": {
+        "binding": {
+          "claim": "audit_requires_grant",
+          "job": "grant",
+          "polarity": "counterexample",
+          "producer": "z3",
+          "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+          "profile": "boolean-contract-projection-v1",
+          "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+          "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+          "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+        },
+        "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+        "source_witness": {
+          "auditWritten": true,
+          "requestGranted": false
+        },
+        "stdout": "sat\n((p true)\n (q false))\n"
+      },
+      "exact_wire": "(set-option :produce-models true)\n(set-logic QF_UF)\n(declare-const p Bool)\n(declare-const q Bool)\n(assert p)\n(assert (not q))\n(check-sat)\n(get-value (p q))\n(exit)\n",
+      "oracle_domain_assignments": 4,
+      "parallel": {
+        "audit": {
+          "binding": {
+            "claim": "audit_requires_grant",
+            "job": "audit",
+            "polarity": "counterexample",
+            "producer": "z3",
+            "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+            "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+          "source_witness": {
+            "auditWritten": true,
+            "requestGranted": false
+          },
+          "stdout": "sat\n((p true)\n (q false))\n"
+        },
+        "grant": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant",
+            "polarity": "counterexample",
+            "producer": "z3",
+            "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+          "source_witness": {
+            "auditWritten": false,
+            "requestGranted": true
+          },
+          "stdout": "sat\n((p true)\n (q false))\n"
+        }
+      },
+      "race_receipts": {
+        "audit": [
+          "published",
+          {
+            "binding": {
+              "claim": "audit_requires_grant",
+              "job": "audit",
+              "polarity": "counterexample",
+              "producer": "z3",
+              "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+              "profile": "boolean-contract-projection-v1",
+              "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+              "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+              "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+            },
+            "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+            "source_witness": {
+              "auditWritten": true,
+              "requestGranted": false
+            },
+            "stdout": "sat\n((p true)\n (q false))\n"
+          }
+        ],
+        "grant": [
+          "stale_revision",
+          {
+            "binding": {
+              "claim": "grant_requires_audit",
+              "job": "grant",
+              "polarity": "counterexample",
+              "producer": "z3",
+              "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+              "profile": "boolean-contract-projection-v1",
+              "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+              "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+              "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+            },
+            "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+            "source_witness": {
+              "auditWritten": false,
+              "requestGranted": true
+            },
+            "stdout": "sat\n((p true)\n (q false))\n"
+          }
+        ]
+      },
+      "race_snapshots": {
+        "after": {
+          "head": [
+            [
+              "audit",
+              1,
+              "2d554b916a0c2ed732d37598adebcb57ba92f60173d7c5faff3f5bc1a5c6e152"
+            ],
+            [
+              "grant",
+              2,
+              "073b78e3ceb95701a49e5e6a30036fc0e50b0de09307144227ae3b53506338d4"
+            ],
+            [
+              "grant-recheck",
+              1,
+              "d924110e80d09366b866654a71a664bbf048b8265f213c1a1773cf8243e510e3"
+            ]
+          ],
+          "publications": [
+            [
+              "audit",
+              1,
+              "2d554b916a0c2ed732d37598adebcb57ba92f60173d7c5faff3f5bc1a5c6e152",
+              {
+                "binding": {
+                  "claim": "audit_requires_grant",
+                  "job": "audit",
+                  "polarity": "counterexample",
+                  "producer": "z3",
+                  "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+                  "profile": "boolean-contract-projection-v1",
+                  "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+                  "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+                  "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+                },
+                "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+                "source_witness": {
+                  "auditWritten": true,
+                  "requestGranted": false
+                },
+                "stdout": "sat\n((p true)\n (q false))\n"
+              }
+            ]
+          ],
+          "raw": [
+            [
+              "097261510f8ee9cae5e5e4427aae464ff2add15c8660ed913dc07659bec174bc",
+              "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19"
+            ]
+          ]
+        },
+        "before": {
+          "head": [
+            [
+              "audit",
+              1,
+              "2d554b916a0c2ed732d37598adebcb57ba92f60173d7c5faff3f5bc1a5c6e152"
+            ],
+            [
+              "grant",
+              1,
+              "18098c3867fb1e80c234b566c7a7a76360c978eacedcd3988e95514b1df9eed2"
+            ],
+            [
+              "grant-recheck",
+              1,
+              "d924110e80d09366b866654a71a664bbf048b8265f213c1a1773cf8243e510e3"
+            ]
+          ],
+          "publications": [],
+          "raw": [
+            [
+              "097261510f8ee9cae5e5e4427aae464ff2add15c8660ed913dc07659bec174bc",
+              "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19"
+            ]
+          ]
+        },
+        "current": {
+          "head": [
+            [
+              "audit",
+              1,
+              "2d554b916a0c2ed732d37598adebcb57ba92f60173d7c5faff3f5bc1a5c6e152"
+            ],
+            [
+              "grant",
+              2,
+              "073b78e3ceb95701a49e5e6a30036fc0e50b0de09307144227ae3b53506338d4"
+            ],
+            [
+              "grant-recheck",
+              1,
+              "d924110e80d09366b866654a71a664bbf048b8265f213c1a1773cf8243e510e3"
+            ]
+          ],
+          "publications": [
+            [
+              "audit",
+              1,
+              "2d554b916a0c2ed732d37598adebcb57ba92f60173d7c5faff3f5bc1a5c6e152",
+              {
+                "binding": {
+                  "claim": "audit_requires_grant",
+                  "job": "audit",
+                  "polarity": "counterexample",
+                  "producer": "z3",
+                  "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+                  "profile": "boolean-contract-projection-v1",
+                  "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+                  "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+                  "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+                },
+                "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+                "source_witness": {
+                  "auditWritten": true,
+                  "requestGranted": false
+                },
+                "stdout": "sat\n((p true)\n (q false))\n"
+              }
+            ],
+            [
+              "grant",
+              2,
+              "073b78e3ceb95701a49e5e6a30036fc0e50b0de09307144227ae3b53506338d4",
+              {
+                "binding": {
+                  "claim": "audit_requires_grant",
+                  "job": "grant",
+                  "polarity": "counterexample",
+                  "producer": "z3",
+                  "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+                  "profile": "boolean-contract-projection-v1",
+                  "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+                  "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+                  "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+                },
+                "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+                "source_witness": {
+                  "auditWritten": true,
+                  "requestGranted": false
+                },
+                "stdout": "sat\n((p true)\n (q false))\n"
+              }
+            ]
+          ],
+          "raw": [
+            [
+              "097261510f8ee9cae5e5e4427aae464ff2add15c8660ed913dc07659bec174bc",
+              "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19"
+            ]
+          ]
+        }
+      },
+      "serial": {
+        "audit": {
+          "binding": {
+            "claim": "audit_requires_grant",
+            "job": "audit",
+            "polarity": "counterexample",
+            "producer": "z3",
+            "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+            "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+          "source_witness": {
+            "auditWritten": true,
+            "requestGranted": false
+          },
+          "stdout": "sat\n((p true)\n (q false))\n"
+        },
+        "grant": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant",
+            "polarity": "counterexample",
+            "producer": "z3",
+            "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+          "source_witness": {
+            "auditWritten": false,
+            "requestGranted": true
+          },
+          "stdout": "sat\n((p true)\n (q false))\n"
+        },
+        "grant-recheck": {
+          "binding": {
+            "claim": "grant_requires_audit",
+            "job": "grant-recheck",
+            "polarity": "counterexample",
+            "producer": "z3",
+            "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+            "profile": "boolean-contract-projection-v1",
+            "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+            "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+            "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+          },
+          "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+          "source_witness": {
+            "auditWritten": false,
+            "requestGranted": true
+          },
+          "stdout": "sat\n((p true)\n (q false))\n"
+        }
+      },
+      "solver_calls": {
+        "current_isolated": 1,
+        "parallel": 2,
+        "race": 2,
+        "serial": 3,
+        "warm": 0
+      },
+      "warm": {
+        "audit": [
+          "published",
+          {
+            "binding": {
+              "claim": "audit_requires_grant",
+              "job": "audit",
+              "polarity": "counterexample",
+              "producer": "z3",
+              "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+              "profile": "boolean-contract-projection-v1",
+              "projection_sha256": "f9c8c0fc2208ae03301da2414d2a2266fb25e55fd22a9c4cfb5dbc6447148959",
+              "source_sha256": "1d6022aa6b81ce6f971fe10eed91d195b9778b45c032c36ce78e063160500826",
+              "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+            },
+            "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+            "source_witness": {
+              "auditWritten": true,
+              "requestGranted": false
+            },
+            "stdout": "sat\n((p true)\n (q false))\n"
+          }
+        ],
+        "grant": [
+          "published",
+          {
+            "binding": {
+              "claim": "grant_requires_audit",
+              "job": "grant",
+              "polarity": "counterexample",
+              "producer": "z3",
+              "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+              "profile": "boolean-contract-projection-v1",
+              "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+              "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+              "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+            },
+            "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+            "source_witness": {
+              "auditWritten": false,
+              "requestGranted": true
+            },
+            "stdout": "sat\n((p true)\n (q false))\n"
+          }
+        ],
+        "grant-recheck": [
+          "published",
+          {
+            "binding": {
+              "claim": "grant_requires_audit",
+              "job": "grant-recheck",
+              "polarity": "counterexample",
+              "producer": "z3",
+              "producer_sha256": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc",
+              "profile": "boolean-contract-projection-v1",
+              "projection_sha256": "12aa7e8502a38707b870070eccc6d9a761ae8017d7dece5b21c61e1b2947f8b9",
+              "source_sha256": "45e8e112faa5690d0bad7025fee6707a389129bfed0d1c5992cca18d4815943e",
+              "wire_sha256": "1bc069e31405bccb54828f1a070024e2fe14efacef6415772a716865c41aeb81"
+            },
+            "payload_sha256": "270cb997edf9651c046161f5bd2807822acca1ffd575d62056023233d73c3b19",
+            "source_witness": {
+              "auditWritten": false,
+              "requestGranted": true
+            },
+            "stdout": "sat\n((p true)\n (q false))\n"
+          }
+        ]
+      }
+    }
+  },
+  "pins": {
+    "check.py": "68f43af5d54d09ab2f25c5aa2b706a86f63378365d60aac0078a177a267bef8f",
+    "evidence.json": "f6344b2a85e7b165252982e7077ce42f6c7cb8165bd7fe3f129299d55f83dda1",
+    "requests.json": "84382ad9e4a26d896d247dbc6e7a869cc7d2d71dc11cf3f6c6fac2e1d98c5e1f"
+  },
+  "protocol_sha256": "157f55d8f8e8662c92e052b6de863034a65bde484fe2e629eb3c06a46f9fbaf0"
+}

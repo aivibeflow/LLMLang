@@ -1,0 +1,17 @@
+{
+  "checkpoint": "bd7f6cf381af991ed3a581e63bd2b18b12bad3f0",
+  "criterion": "recursive-identity-transfer/c2",
+  "ordinary_sequence": ["base", "namespace rename", "parameter and declaration-order reauthor", "scalar provider replacement", "recursive decrement edit"],
+  "symmetry_sequence": ["published UCM symmetric pair", "display-only rename", "change the first base result"],
+  "candidate_encodings": ["keyed", "structural", "DAG-only negative boundary"],
+  "matched_inputs": "Both guarded-caller booleans, one scalar provider result, each recursive member and a separate exact caller to each on naturals 0 through 12; 862 observations in keyed and structural modes.",
+  "falsifiers": [
+    "Either candidate changes retained exact identities on display-only moves or reordered reauthor.",
+    "Candidate changes the wrong term or dependent after scalar provider replacement or decrement edit.",
+    "Either decoded member or exact caller disagrees with its independent parity, three-period recurrence, or constant result where appropriate.",
+    "The archived three n=2 UCM watch tuples disagree with candidate projections.",
+    "Keyed symmetry aliases two members, structural symmetry distinguishes value-equivalent members, or a symmetry-breaking edit leaves a stale pin.",
+    "DAG-only admits the ordinary or symmetric recursive group."
+  ],
+  "limits": "Restricted projection of the exact public transcripts into candidate declaration objects. Compare identity equalities and actual decoded behavior, not numeric hash equality, full Unison semantics or current production recursive admission."
+}

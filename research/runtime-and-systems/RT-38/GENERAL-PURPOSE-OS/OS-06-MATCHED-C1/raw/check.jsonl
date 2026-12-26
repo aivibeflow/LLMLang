@@ -1,0 +1,30 @@
+{"accepted": [{"unit": "counter", "policy": "cold", "retained": 0, "rollback": 18, "prefix": 0, "missing_operations": 3}, {"unit": "counter", "policy": "rebuild", "retained": 18, "rollback": 0, "prefix": 3, "missing_operations": 0}, {"unit": "counter", "policy": "checkpoint", "retained": 2, "rollback": 16, "prefix": 1, "missing_operations": 2}, {"unit": "counter", "policy": "journal", "retained": 18, "rollback": 0, "prefix": 3, "missing_operations": 0}, {"unit": "counter", "policy": "replica", "retained": 7, "rollback": 11, "prefix": 2, "missing_operations": 1}, {"unit": "counter", "policy": "migration", "retained": 18, "rollback": 0, "prefix": 3, "missing_operations": 0}, {"unit": "tty", "policy": "cold", "retained": 0, "rollback": 13, "prefix": 0, "missing_operations": 3}, {"unit": "tty", "policy": "rebuild", "retained": 13, "rollback": 0, "prefix": 3, "missing_operations": 0}, {"unit": "tty", "policy": "checkpoint", "retained": 3, "rollback": 10, "prefix": 1, "missing_operations": 2}, {"unit": "tty", "policy": "journal", "retained": 13, "rollback": 0, "prefix": 3, "missing_operations": 0}, {"unit": "tty", "policy": "replica", "retained": 9, "rollback": 4, "prefix": 2, "missing_operations": 1}, {"unit": "tty", "policy": "migration", "retained": 13, "rollback": 0, "prefix": 3, "missing_operations": 0}]}
+{"rejected": "missing", "reason": "count"}
+{"rejected": "duplicate", "reason": "count"}
+{"rejected": "reorder", "reason": "identity"}
+{"rejected": "revision", "reason": "identity"}
+{"rejected": "sha256", "reason": "identity"}
+{"rejected": "unit", "reason": "identity"}
+{"rejected": "policy", "reason": "identity"}
+{"rejected": "counter", "reason": "counter"}
+{"rejected": "device", "reason": "tty"}
+{"rejected": "translation", "reason": "tty"}
+{"rejected": "payload", "reason": "to"}
+{"rejected": "same size corruption", "reason": "peer"}
+{"rejected": "extra output", "reason": "extra"}
+{"rejected": "wrong grants", "reason": "start"}
+{"rejected": "ack", "reason": "from"}
+{"rejected": "checkpoint", "reason": "store"}
+{"rejected": "journal", "reason": "store"}
+{"rejected": "replica", "reason": "withheld"}
+{"rejected": "admission", "reason": "from"}
+{"rejected": "incompatible status", "reason": "exit"}
+{"rejected": "resume", "reason": "from"}
+{"rejected": "exit", "reason": "exit"}
+{"rejected": "verdict", "reason": "from"}
+{"rejected": "query", "reason": "from"}
+{"rejected": "authority", "reason": "boundary"}
+{"rejected": "late effect", "reason": "final"}
+{"rejected": "unread", "reason": "exit"}
+{"rejected": "pipe", "reason": "exit"}
+{"rejected": "closure", "reason": "closed"}

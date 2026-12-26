@@ -1,0 +1,11 @@
+{
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "environment": "default scratch directory on the shared writable overlay",
+  "observation": "The managed verified leaf published and reimported, and its O0 leaf build failed after the separate libc shared library build.",
+  "operation": "build_package",
+  "optimization": "O0",
+  "result_code": "BuildFailed",
+  "retained_rustc_diagnostic": "error: couldn't create a temp dir: No space left on device (os error 28)",
+  "interpretation": "Runner storage capacity, before any leaf runtime verdict. Temporary path and other compiler warnings omitted.",
+  "replay_uses_private_tmpfs": true
+}

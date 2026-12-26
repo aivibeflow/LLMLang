@@ -1,0 +1,37 @@
+{
+  "baseline": "abe59a4337b5f74b201cf258f281e918725f1fc1",
+  "host_scope": "controlled single-generation SQLite activation",
+  "inputs_sha256": {
+    "audit.py": "e91fee90e1f8df6dd8c122a2fc0f993a227dc153d6ee08563f6b7e1b6757c940",
+    "bodies.json": "52542dd1a6ab20960710cbda540f746b570b9ad44418a37788b78b92581a0701",
+    "case_storage.py": "281aae7a1e1ebe7137b958dfd512456886badc6ff5c779081ade056f762a9c9e",
+    "check.py": "cd605825f4c17012a72e0372fa61aac4a1f8305fd863655df987bf00a75f3258",
+    "oracle.py": "0e967d1391b3a7cd19476236cc772c0270d279796944b62bb75f1bed470a80e8",
+    "policy.py": "3a8fbcb7b98d3c880bb26a2dd8988aaac0d9761e2f577841fc99b5456ed137f7",
+    "protocol.json": "a20f5f024947b155318cb57e64a5a7fda8502372b0f0f19169a923f5973e11a7",
+    "worker.py": "c5ef8e8519403bfcd654210fef652e484983786ad7f15e2e861d4e025df3991e"
+  },
+  "matching_profiles": [
+    "O0_incremental_seed37",
+    "O3_fresh_seed91"
+  ],
+  "participant_trials": 0,
+  "pricing_caller_status": "VERIFIED",
+  "python": "3.12.14",
+  "reference_coverage_per_profile": {
+    "clean_activations": 5,
+    "distinguished_policy_omissions": 10,
+    "fresh_new_generation_quotes": 10,
+    "historic_reply_replays": 20,
+    "idempotent_repeated_activations": 10,
+    "old_generation_resumes_after_validation_failure": 2,
+    "post_activation_expiries": 10,
+    "postcommit_exits": 5,
+    "precommit_exits": 5
+  },
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sqlite": "3.53.1",
+  "sqlite_source_id": "2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9",
+  "stale_older_pins": "ValidationFailed"
+}

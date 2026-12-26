@@ -83,9 +83,21 @@ GitHub reports valid verified signatures for all four upstream commits listed ab
 - **Alive2:** the copied README contains six unresolved relative-link occurrences (five image assets and `BugList.md`). Only README and MIT license are copied; the Alive2 tool source is not.
 - **REAPI:** the copied `remote_execution.proto` imports eight other proto files. The local snapshot contains none of them; one is present in the pinned upstream repository and seven are external Google API/Protobuf files. This is a source-file reference, not a self-contained proto compilation closure.
 
-The [pinned route check](../research-management/RT-00/RT-00-PINNED-SNAPSHOT-ROUTES-2026-11-25.md) resolves all 82 documentation failures to exact upstream files and documents the remaining MCP fragment ambiguity. These completeness limits do not affect the verified 13/13 upstream/local blob identity. Do not treat a partial snapshot as a self-contained build or documentation bundle.
+The [pinned route check](../research-management/RT-00/RT-00-PINNED-SNAPSHOT-ROUTES-2026-11-25.md) resolves all 82 documentation failures to exact upstream files and documents the remaining MCP fragment ambiguity. The [rendered fragment follow-up](../research-management/RT-00/RT-00-PINNED-SNAPSHOT-ROUTES-2026-11-25.md#rendered-mcp-fragment-follow-up) observes the underscore form through GitHub and Lychee and records the unavailable official route. These completeness limits do not affect the verified 13/13 upstream/local blob identity. Do not treat a partial snapshot as a self-contained build or documentation bundle.
+
+The [MCP schema follow-up](../research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md) checks the copied bundle against its draft meta-schema in two engines. Its named request checks distinguish the 2026-07-28 snapshot from the Toolchain's negotiated 2025-11-25 request shape.
+
+The [REAPI import follow-up](../research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md) compiles the exact copied source with 14 imports recovered from the pinned upstream sources. The compiled descriptor dependency graph agrees with the recovered source graph, and the omission controls demonstrate the partial snapshot's compilation boundary.
 
 
 ### 6.2 Curated external-reference reachability check
 
 The external URLs in §2 were checked individually on 2026-11-21. Sixteen returned page/PDF content; the POSIX Issue 8 endpoint returned HTTP 403 to the checker and remains indeterminate rather than classified as broken. This is a one-time availability observation, not a version/content validation. See [RT-00 E-02 — Curated External Reference Reachability Check](../research-management/RT-00/RT-00-E-02-CURATED-EXTERNAL-REFERENCE-REACHABILITY-2026-11-21.md).
+
+## Direct snapshot files
+
+- [Pinned MCP license](snapshots/MCP/LICENSE.md)
+- [Pinned MCP authorization](snapshots/MCP/authorization.mdx)
+- [Pinned MCP protocol overview](snapshots/MCP/basic-index.mdx)
+- [Pinned MCP transports](snapshots/MCP/transports.mdx)
+- [Pinned OCI image layout](snapshots/OCI/image-layout.md)

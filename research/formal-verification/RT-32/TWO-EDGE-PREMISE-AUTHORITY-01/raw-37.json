@@ -1,0 +1,826 @@
+{
+  "cases": {
+    "closed-only": {
+      "disputed_second": {
+        "applicable_history": false,
+        "closure": "conflict-second",
+        "final_display": "hidden",
+        "final_roles": {
+          "first": "checked",
+          "second": "conflict",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "conflict-second",
+        "preview_display": "hidden",
+        "preview_roles": {
+          "first": "checked",
+          "second": "conflict",
+          "shared": "checked"
+        },
+        "publication": "conflict-second"
+      },
+      "exact": {
+        "applicable_history": true,
+        "closure": "closed",
+        "final_display": "closed-evidence",
+        "final_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "history": [
+          [
+            1,
+            "0b2d25f3cfdeadf5d5dfcc0d5b16c8cf4bf18a9d80aa4d8d2eb8727bb0d6feb3",
+            1,
+            0,
+            "0b27f3190406f48c3873d7e4ab92df59e6c37f34dafea4be9099c4368dc7b91f"
+          ]
+        ],
+        "preview_closure": "closed",
+        "preview_display": "closed-evidence",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "publication": "published"
+      },
+      "missing_leaf": {
+        "applicable_history": false,
+        "closure": "missing-shared",
+        "final_display": "hidden",
+        "final_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "missing"
+        },
+        "history": [],
+        "preview_closure": "missing-shared",
+        "preview_display": "hidden",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "missing"
+        },
+        "publication": "missing-shared"
+      },
+      "missing_second": {
+        "applicable_history": false,
+        "closure": "missing-second",
+        "final_display": "hidden",
+        "final_roles": {
+          "first": "checked",
+          "second": "missing",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "missing-second",
+        "preview_display": "hidden",
+        "preview_roles": {
+          "first": "checked",
+          "second": "missing",
+          "shared": "checked"
+        },
+        "publication": "missing-second"
+      },
+      "overlap": {
+        "applicable_history": true,
+        "closure": "closed",
+        "final_display": "closed-evidence",
+        "final_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "history": [
+          [
+            1,
+            "0b2d25f3cfdeadf5d5dfcc0d5b16c8cf4bf18a9d80aa4d8d2eb8727bb0d6feb3",
+            2,
+            0,
+            "0b27f3190406f48c3873d7e4ab92df59e6c37f34dafea4be9099c4368dc7b91f"
+          ]
+        ],
+        "preview_closure": "closed",
+        "preview_display": "closed-evidence",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "publication": "published"
+      },
+      "publish_then_revoke": {
+        "applicable_history": false,
+        "closure": "stale-second",
+        "final_display": "hidden",
+        "final_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "history": [
+          [
+            1,
+            "0b2d25f3cfdeadf5d5dfcc0d5b16c8cf4bf18a9d80aa4d8d2eb8727bb0d6feb3",
+            1,
+            0,
+            "0b27f3190406f48c3873d7e4ab92df59e6c37f34dafea4be9099c4368dc7b91f"
+          ]
+        ],
+        "preview_closure": "closed",
+        "preview_display": "closed-evidence",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "publication": "published"
+      },
+      "revoked_second": {
+        "applicable_history": false,
+        "closure": "stale-second",
+        "final_display": "hidden",
+        "final_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "stale-second",
+        "preview_display": "hidden",
+        "preview_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "publication": "stale-second"
+      },
+      "rotate_after_preview": {
+        "applicable_history": false,
+        "closure": "stale-second",
+        "final_display": "hidden",
+        "final_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "closed",
+        "preview_display": "closed-evidence",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "publication": "stale-epoch"
+      },
+      "rotated_current": {
+        "applicable_history": true,
+        "closure": "closed",
+        "final_display": "closed-evidence",
+        "final_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "history": [
+          [
+            1,
+            "0b2d25f3cfdeadf5d5dfcc0d5b16c8cf4bf18a9d80aa4d8d2eb8727bb0d6feb3",
+            2,
+            0,
+            "9663990bb35fdfa104358b244e9fa761aee5052f20161219e46dab1b177fd4ec"
+          ]
+        ],
+        "preview_closure": "closed",
+        "preview_display": "closed-evidence",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "publication": "published"
+      },
+      "rotated_old_only": {
+        "applicable_history": false,
+        "closure": "stale-second",
+        "final_display": "hidden",
+        "final_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "stale-second",
+        "preview_display": "hidden",
+        "preview_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "publication": "stale-second"
+      },
+      "shared_revoked": {
+        "applicable_history": false,
+        "closure": "stale-shared",
+        "final_display": "hidden",
+        "final_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "stale"
+        },
+        "history": [],
+        "preview_closure": "stale-shared",
+        "preview_display": "hidden",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "stale"
+        },
+        "publication": "stale-shared"
+      },
+      "wrong_occurrence": {
+        "applicable_history": false,
+        "closure": "stale-second",
+        "final_display": "hidden",
+        "final_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "stale-second",
+        "preview_display": "hidden",
+        "preview_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "publication": "stale-second"
+      }
+    },
+    "conditional-draft": {
+      "disputed_second": {
+        "applicable_history": false,
+        "closure": "conflict-second",
+        "final_display": "disputed-draft",
+        "final_roles": {
+          "first": "checked",
+          "second": "conflict",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "conflict-second",
+        "preview_display": "disputed-draft",
+        "preview_roles": {
+          "first": "checked",
+          "second": "conflict",
+          "shared": "checked"
+        },
+        "publication": "conflict-second"
+      },
+      "exact": {
+        "applicable_history": true,
+        "closure": "closed",
+        "final_display": "closed-evidence",
+        "final_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "history": [
+          [
+            1,
+            "0b2d25f3cfdeadf5d5dfcc0d5b16c8cf4bf18a9d80aa4d8d2eb8727bb0d6feb3",
+            1,
+            0,
+            "0b27f3190406f48c3873d7e4ab92df59e6c37f34dafea4be9099c4368dc7b91f"
+          ]
+        ],
+        "preview_closure": "closed",
+        "preview_display": "closed-evidence",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "publication": "published"
+      },
+      "missing_leaf": {
+        "applicable_history": false,
+        "closure": "missing-shared",
+        "final_display": "conditional-draft",
+        "final_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "missing"
+        },
+        "history": [],
+        "preview_closure": "missing-shared",
+        "preview_display": "conditional-draft",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "missing"
+        },
+        "publication": "missing-shared"
+      },
+      "missing_second": {
+        "applicable_history": false,
+        "closure": "missing-second",
+        "final_display": "conditional-draft",
+        "final_roles": {
+          "first": "checked",
+          "second": "missing",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "missing-second",
+        "preview_display": "conditional-draft",
+        "preview_roles": {
+          "first": "checked",
+          "second": "missing",
+          "shared": "checked"
+        },
+        "publication": "missing-second"
+      },
+      "overlap": {
+        "applicable_history": true,
+        "closure": "closed",
+        "final_display": "closed-evidence",
+        "final_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "history": [
+          [
+            1,
+            "0b2d25f3cfdeadf5d5dfcc0d5b16c8cf4bf18a9d80aa4d8d2eb8727bb0d6feb3",
+            2,
+            0,
+            "0b27f3190406f48c3873d7e4ab92df59e6c37f34dafea4be9099c4368dc7b91f"
+          ]
+        ],
+        "preview_closure": "closed",
+        "preview_display": "closed-evidence",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "publication": "published"
+      },
+      "publish_then_revoke": {
+        "applicable_history": false,
+        "closure": "stale-second",
+        "final_display": "conditional-draft",
+        "final_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "history": [
+          [
+            1,
+            "0b2d25f3cfdeadf5d5dfcc0d5b16c8cf4bf18a9d80aa4d8d2eb8727bb0d6feb3",
+            1,
+            0,
+            "0b27f3190406f48c3873d7e4ab92df59e6c37f34dafea4be9099c4368dc7b91f"
+          ]
+        ],
+        "preview_closure": "closed",
+        "preview_display": "closed-evidence",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "publication": "published"
+      },
+      "revoked_second": {
+        "applicable_history": false,
+        "closure": "stale-second",
+        "final_display": "conditional-draft",
+        "final_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "stale-second",
+        "preview_display": "conditional-draft",
+        "preview_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "publication": "stale-second"
+      },
+      "rotate_after_preview": {
+        "applicable_history": false,
+        "closure": "stale-second",
+        "final_display": "conditional-draft",
+        "final_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "closed",
+        "preview_display": "closed-evidence",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "publication": "stale-epoch"
+      },
+      "rotated_current": {
+        "applicable_history": true,
+        "closure": "closed",
+        "final_display": "closed-evidence",
+        "final_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "history": [
+          [
+            1,
+            "0b2d25f3cfdeadf5d5dfcc0d5b16c8cf4bf18a9d80aa4d8d2eb8727bb0d6feb3",
+            2,
+            0,
+            "9663990bb35fdfa104358b244e9fa761aee5052f20161219e46dab1b177fd4ec"
+          ]
+        ],
+        "preview_closure": "closed",
+        "preview_display": "closed-evidence",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "checked"
+        },
+        "publication": "published"
+      },
+      "rotated_old_only": {
+        "applicable_history": false,
+        "closure": "stale-second",
+        "final_display": "conditional-draft",
+        "final_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "stale-second",
+        "preview_display": "conditional-draft",
+        "preview_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "publication": "stale-second"
+      },
+      "shared_revoked": {
+        "applicable_history": false,
+        "closure": "stale-shared",
+        "final_display": "conditional-draft",
+        "final_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "stale"
+        },
+        "history": [],
+        "preview_closure": "stale-shared",
+        "preview_display": "conditional-draft",
+        "preview_roles": {
+          "first": "checked",
+          "second": "checked",
+          "shared": "stale"
+        },
+        "publication": "stale-shared"
+      },
+      "wrong_occurrence": {
+        "applicable_history": false,
+        "closure": "stale-second",
+        "final_display": "conditional-draft",
+        "final_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "history": [],
+        "preview_closure": "stale-second",
+        "preview_display": "conditional-draft",
+        "preview_roles": {
+          "first": "checked",
+          "second": "stale",
+          "shared": "checked"
+        },
+        "publication": "stale-second"
+      }
+    }
+  },
+  "inputs": {
+    "cases.json": "aab41711118e1d50fdae2fdf561d4b197b20bfb88b686ddd1be7dc26c0e9276d",
+    "check.py": "8483a5df859c834d85ee6991be16c16a477c4b3853e3e989cb53b27761d8e72d",
+    "protocol.json": "056b9a2c4520ce8e5cd2c4cf20cae46f06d25627c9f643527d1a1c447ed79bc9"
+  },
+  "ordinary": {
+    "cold_status": "unchecked",
+    "exact_artifact_table_sha256": "d9e815c2e6b4f8bfb25fddaf362ec79532e78e14431222452e4156e3c93906b5",
+    "ids": {
+      "api": "e54e18ddbd9c0bb1083fbdaef9fc6fa2f36cfd5854b39e157a57002d50631833",
+      "caller": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086"
+    },
+    "native": {
+      "artifact_sha256": "0e96134f797df525399eef1a8935eed69b4b93d5636ba5bae23545c9663afcff",
+      "values": [
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ]
+      ],
+      "verification_status": "unchecked"
+    },
+    "ordered_sites": [
+      {
+        "argument": "n",
+        "byte_offsets": [
+          10,
+          153
+        ],
+        "obligation": {
+          "calleeImplHash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+          "callerImplHash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+          "callerRequiredContractHash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+          "kind": "call_compatibility",
+          "obligationHash": "066464984e5e7dd5c858d13162b5218f058407b85eee79464382df1ed9c3e00f",
+          "verificationContextHash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+        },
+        "required_predicates": {
+          "ensures": "result == n + 1",
+          "requires": "0 <= n <= 2"
+        },
+        "slot": "first"
+      },
+      {
+        "argument": "a",
+        "byte_offsets": [
+          162,
+          305
+        ],
+        "obligation": {
+          "calleeImplHash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+          "callerImplHash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+          "callerRequiredContractHash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+          "kind": "call_compatibility",
+          "obligationHash": "f36af369fc086eccfd7b08dfec58e89b9e22eab7425c60d56605fdbaa297db20",
+          "verificationContextHash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+        },
+        "required_predicates": {
+          "ensures": "result == n + 1",
+          "requires": "1 <= n <= 3"
+        },
+        "slot": "second"
+      }
+    ],
+    "ordinary_publication": "published",
+    "ordinary_runs": [
+      {
+        "certificate": null,
+        "obligation": {
+          "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+          "kind": "public_refinement",
+          "obligation_hash": "0160ec5ba5a0e6d9386b1ade91fa18d614fa5efa4cb5c2f205c0803d7f9d04c3",
+          "public_contract_hash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249",
+          "verification_context_hash": "1fb8893618461234f2e414ac5711397811ffa86b51235fff7f89903408679bcc"
+        },
+        "status": "VERIFIED",
+        "toolchain_digest": "318327ac95ac4b33aa087d8a96225e3526f85e00d98a4a517f3971f5f7758114"
+      },
+      {
+        "certificate": null,
+        "obligation": {
+          "callee_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+          "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+          "caller_required_contract_hash": "cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77",
+          "kind": "call_compatibility",
+          "obligation_hash": "066464984e5e7dd5c858d13162b5218f058407b85eee79464382df1ed9c3e00f",
+          "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+        },
+        "status": "VERIFIED",
+        "toolchain_digest": "318327ac95ac4b33aa087d8a96225e3526f85e00d98a4a517f3971f5f7758114"
+      },
+      {
+        "certificate": null,
+        "obligation": {
+          "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+          "kind": "body_conformance",
+          "obligation_hash": "16b0957ecac77d39e159f97a27090062925ac5dbc566209c36d4f68517fd92c4",
+          "verification_context_hash": "bd402c0e8f119d121e61a8c51b145ee1cc5eb3ef98ebc44a4debf55864d34f21"
+        },
+        "status": "VERIFIED",
+        "toolchain_digest": "318327ac95ac4b33aa087d8a96225e3526f85e00d98a4a517f3971f5f7758114"
+      },
+      {
+        "certificate": null,
+        "obligation": {
+          "caller_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+          "kind": "body_conformance",
+          "obligation_hash": "6e856f82a99728e71e3c078ddeca3ce0bd8646460a67e3322d105587727386d0",
+          "verification_context_hash": "4fd762ced18669db1044196e2720a67e4acbb2ec72d0aeb976dfc27e1f632985"
+        },
+        "status": "VERIFIED",
+        "toolchain_digest": "318327ac95ac4b33aa087d8a96225e3526f85e00d98a4a517f3971f5f7758114"
+      },
+      {
+        "certificate": null,
+        "obligation": {
+          "callee_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+          "caller_impl_hash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+          "caller_required_contract_hash": "15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2",
+          "kind": "call_compatibility",
+          "obligation_hash": "f36af369fc086eccfd7b08dfec58e89b9e22eab7425c60d56605fdbaa297db20",
+          "verification_context_hash": "362937baaefee594e735816b9c0ad281f5eabbc5fafb629858540bc9ee2e2e6d"
+        },
+        "status": "VERIFIED",
+        "toolchain_digest": "318327ac95ac4b33aa087d8a96225e3526f85e00d98a4a517f3971f5f7758114"
+      }
+    ],
+    "provided_leaf_obligation": {
+      "caller_impl_hash": "2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318",
+      "kind": "body_conformance",
+      "obligation_hash": "6e856f82a99728e71e3c078ddeca3ce0bd8646460a67e3322d105587727386d0",
+      "verification_context_hash": "4fd762ced18669db1044196e2720a67e4acbb2ec72d0aeb976dfc27e1f632985"
+    },
+    "schemas": {
+      "apply_change_set": [
+        "expected_revision",
+        "idempotency_key",
+        "operations",
+        "workspace_id"
+      ],
+      "build_package": [
+        "artifact_kind",
+        "optimize",
+        "pinned_heavy_loop",
+        "pinned_heavy_policy",
+        "pinned_heavy_quantum_ns",
+        "runtime_profile",
+        "snapshot_id",
+        "target"
+      ],
+      "commit_workspace": [
+        "expected_revision",
+        "run_process_cases",
+        "workspace_id"
+      ],
+      "create_package": [
+        "language_version",
+        "name"
+      ],
+      "find_functions_by_parameter_types": [
+        "cursor",
+        "limit",
+        "parameters",
+        "scope",
+        "target"
+      ],
+      "import_package": [
+        "path"
+      ],
+      "inspect_spg": [
+        "include_record_graph",
+        "key",
+        "mode",
+        "snapshot_id",
+        "table",
+        "workspace_id"
+      ],
+      "inspect_workspace": [
+        "workspace_id"
+      ],
+      "open_workspace": [
+        "snapshot_id"
+      ],
+      "verify_workspace": [
+        "expected_revision",
+        "run_process_cases",
+        "workspace_id"
+      ]
+    },
+    "snapshot": "aae64895cec7391bf59f394d8ad8d29c469487a0c586634c0b4b6b71db3535c2",
+    "stored_caller": {
+      "arch": "",
+      "canonicalBody": "{ let a = call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"cdb8873b1e60e874b59496ef5817a15cd63ac9c3cd2876368df0339fa42b2d77\", n); return call(\"2051550afeaaf6e8568bf47c2d13ae762fb85d450bd4d0286704fa3a935aa318\", \"15a1f4dad2cd2905cf58c6e78ff3dd70e5f231bad114b08a874b75b76e0087d2\", a); }",
+      "functionSignatureHash": "1458596a197d33a0ce7ac543bc5f3a6cc8eb00c6600ea21a8ac64cdd58510069",
+      "implHash": "d0fde4a210e99694d7fd138771612c1930df256985ea6c589beb4e1bf644f086",
+      "os": "",
+      "providedContractHash": "bd6cf4740d7f2eec05ef1e8900319cb63d7834ec55d114d479b06afcbe867249"
+    }
+  },
+  "proofs": {
+    "A": {
+      "kernel": [
+        "'ExactTwoEdges.shared' does not depend on any axioms",
+        "'ExactTwoEdges.first' depends on axioms: [propext, Quot.sound]",
+        "'ExactTwoEdges.second' depends on axioms: [propext, Quot.sound]",
+        "'ExactTwoEdges.callerLocal' depends on axioms: [propext, Quot.sound]",
+        "'ExactTwoEdges.closed' depends on axioms: [propext, Quot.sound]",
+        "[2, 3, 4]"
+      ],
+      "module_sha256": "40c49967d5f87b8182075873e31f6ea893316583092623d6049a156aa34521cb",
+      "source_sha256": "7becfbe00c5938af78cbf30234c74f6bbcfa35344898871c8c4867b2e3928885",
+      "tool_sha256": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+      "version": "Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)",
+      "wrong_type": "Wrong.lean:3:103: error: Type mismatch\n  first\nhas type\n  Scoped \"066464984e5e7dd5c858d13162b5218f058407b85eee79464382df1ed9c3e00f\" FirstClaim\nbut is expected to have type\n  Scoped \"f36af369fc086eccfd7b08dfec58e89b9e22eab7425c60d56605fdbaa297db20\" SecondClaim\n"
+    },
+    "B": {
+      "kernel": [
+        "'ExactTwoEdges.shared' does not depend on any axioms",
+        "'ExactTwoEdges.first' depends on axioms: [propext, Quot.sound]",
+        "'ExactTwoEdges.second' depends on axioms: [propext, Quot.sound]",
+        "'ExactTwoEdges.callerLocal' depends on axioms: [propext, Quot.sound]",
+        "'ExactTwoEdges.closed' depends on axioms: [propext, Quot.sound]",
+        "[2, 3, 4]"
+      ],
+      "module_sha256": "5ab3b99e55896080bcac5690956cbf082c111bcdb83565a8075cf70443e78cb8",
+      "source_sha256": "7becfbe00c5938af78cbf30234c74f6bbcfa35344898871c8c4867b2e3928885",
+      "tool_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+      "wrong_type": "Wrong.lean:3:103: error: Type mismatch\n  first\nhas type\n  Scoped \"066464984e5e7dd5c858d13162b5218f058407b85eee79464382df1ed9c3e00f\" FirstClaim\nbut is expected to have type\n  Scoped \"f36af369fc086eccfd7b08dfec58e89b9e22eab7425c60d56605fdbaa297db20\" SecondClaim\n"
+    }
+  },
+  "receipts": {
+    "first-A": {
+      "checker": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+      "module": "40c49967d5f87b8182075873e31f6ea893316583092623d6049a156aa34521cb",
+      "root": "ExactTwoEdges.first",
+      "scope": "066464984e5e7dd5c858d13162b5218f058407b85eee79464382df1ed9c3e00f"
+    },
+    "first-B": {
+      "checker": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "module": "5ab3b99e55896080bcac5690956cbf082c111bcdb83565a8075cf70443e78cb8",
+      "root": "ExactTwoEdges.first",
+      "scope": "066464984e5e7dd5c858d13162b5218f058407b85eee79464382df1ed9c3e00f"
+    },
+    "second-A": {
+      "checker": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+      "module": "40c49967d5f87b8182075873e31f6ea893316583092623d6049a156aa34521cb",
+      "root": "ExactTwoEdges.second",
+      "scope": "f36af369fc086eccfd7b08dfec58e89b9e22eab7425c60d56605fdbaa297db20"
+    },
+    "second-B": {
+      "checker": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "module": "5ab3b99e55896080bcac5690956cbf082c111bcdb83565a8075cf70443e78cb8",
+      "root": "ExactTwoEdges.second",
+      "scope": "f36af369fc086eccfd7b08dfec58e89b9e22eab7425c60d56605fdbaa297db20"
+    },
+    "shared-A": {
+      "checker": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+      "module": "40c49967d5f87b8182075873e31f6ea893316583092623d6049a156aa34521cb",
+      "root": "ExactTwoEdges.shared",
+      "scope": "6e856f82a99728e71e3c078ddeca3ce0bd8646460a67e3322d105587727386d0"
+    },
+    "shared-B": {
+      "checker": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "module": "5ab3b99e55896080bcac5690956cbf082c111bcdb83565a8075cf70443e78cb8",
+      "root": "ExactTwoEdges.shared",
+      "scope": "6e856f82a99728e71e3c078ddeca3ce0bd8646460a67e3322d105587727386d0"
+    }
+  },
+  "scope": "0b2d25f3cfdeadf5d5dfcc0d5b16c8cf4bf18a9d80aa4d8d2eb8727bb0d6feb3",
+  "source_sha256": {
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/src/server/obligations.rs": "e8dc014724a7bec9d7ca993620feeea1ebbf0cd1e57e96ad5121c18a3086083c",
+    "research/formal-verification/RT-32/CONDITIONAL-PROOF-PUBLICATION-AUTHORITY-01/check.py": "867f80bbcd444cd3833233fb8fc6db319e79656a3d3962ad6dec4010d63e1ff3",
+    "research/formal-verification/RT-32/PRODUCTION-ACYCLIC-RANK-01/raw-37.json": "47ec9921936baf378ca7ad38496b9062c1012d093713119daa81254e0fef0f9b",
+    "research/formal-verification/RT-33/VCG-TWO-CALL-SITES-01/caller.body.json": "5794f46a83b2440aeea44c56384b75fc2a1c019542c9e6a0a0bcd33dffffeeac",
+    "research/formal-verification/RT-33/VCG-TWO-CALL-SITES-01/changed_increment.body.json": "e08ff82c096def4cda66e0c479b57a3dc63ad0e55c28536119d6b1b83b4daa13",
+    "research/formal-verification/RT-33/VCG-TWO-CALL-SITES-01/check.py": "5735a578e588e204592ffcff0f2f7fd628d0920a2e1b8c23c50d66fb042b9768",
+    "research/formal-verification/RT-33/VCG-TWO-CALL-SITES-01/increment.body.json": "5c381f61ac6589da8727238d4ad456876d0021b08bf69cedc4cbe865b3f01633",
+    "research/formal-verification/RT-33/VCG-TWO-CALL-SITES-01/preregister.json": "10c25d6dd41ee8131d43e3491d17da5335c827487c8034260849cc55a6de1bc0"
+  },
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "dotnet": "d9f0b8455e9402bfbd91de629d561e3d249d747f623054df25e48a5f33bdd09f",
+    "lean_a": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+    "lean_b": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "3b5dbf33ebb007cf538e813e0503197412c3977ff7cf3d6bebb88362e69c2dbc"
+  }
+}

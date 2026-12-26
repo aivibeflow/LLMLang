@@ -1,0 +1,85 @@
+{
+  "controls": {
+    "balance-release-refusal-marker/baseline": {
+      "candidate_snapshot": null,
+      "native_cases": 15,
+      "passed": true,
+      "process_cases": 14,
+      "refused_process_cases": [],
+      "status": "PARTIALLY_VERIFIED_AND_TESTED"
+    },
+    "balance-release-refusal-marker/body-only": {
+      "candidate_snapshot": null,
+      "native_cases": 0,
+      "passed": true,
+      "process_cases": 14,
+      "refused_process_cases": [
+        "T-0010-03",
+        "T-0010-05"
+      ],
+      "status": "REJECTED"
+    },
+    "balance-release-refusal-marker/contract-only": {
+      "candidate_snapshot": null,
+      "native_cases": 0,
+      "passed": true,
+      "process_cases": 14,
+      "refused_process_cases": [
+        "T-0010-03",
+        "T-0010-05"
+      ],
+      "status": "REJECTED"
+    },
+    "balance-release-refusal-marker/positive": {
+      "candidate_snapshot": "93132c36f73d9f528d5e4745091636e7c441212b4011edb074d35b6da6381f6d",
+      "native_cases": 15,
+      "passed": true,
+      "process_cases": 14,
+      "refused_process_cases": [],
+      "status": "PARTIALLY_VERIFIED_AND_TESTED"
+    },
+    "balance-release-success-marker/baseline": {
+      "candidate_snapshot": null,
+      "native_cases": 15,
+      "passed": true,
+      "process_cases": 14,
+      "refused_process_cases": [],
+      "status": "PARTIALLY_VERIFIED_AND_TESTED"
+    },
+    "balance-release-success-marker/body-only": {
+      "candidate_snapshot": null,
+      "native_cases": 0,
+      "passed": true,
+      "process_cases": 14,
+      "refused_process_cases": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-06",
+        "balance-leading-zeroes"
+      ],
+      "status": "REJECTED"
+    },
+    "balance-release-success-marker/contract-only": {
+      "candidate_snapshot": null,
+      "native_cases": 0,
+      "passed": true,
+      "process_cases": 14,
+      "refused_process_cases": [
+        "T-0010-01",
+        "T-0010-02",
+        "T-0010-06",
+        "balance-leading-zeroes"
+      ],
+      "status": "REJECTED"
+    },
+    "balance-release-success-marker/positive": {
+      "candidate_snapshot": "589609d91158cfa20f242e74294bc7f3a6447fa576ee43a062a1e0c7fb4b1f54",
+      "native_cases": 15,
+      "passed": true,
+      "process_cases": 14,
+      "refused_process_cases": [],
+      "status": "PARTIALLY_VERIFIED_AND_TESTED"
+    }
+  },
+  "qualified": true
+}

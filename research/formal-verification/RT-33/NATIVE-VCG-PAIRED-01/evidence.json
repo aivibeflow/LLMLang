@@ -1,0 +1,4546 @@
+{
+  "direct_fixture_sha256": "197cd9f5afc315ed95afacfc87ca820a71af42801fb00d30abf4d7fa85e83482",
+  "legacy_fixture_sha256": "fb7b65de76f5403fd9ac4d4dfbd056a0e2d381ef7e5eb6038948397bec6c7324",
+  "python": "3.12.14",
+  "scope": "paired verification on exact scalar SPG body and contract identities",
+  "source_revision": "060a792523884d262d6986473393b161627405d9",
+  "subjects": {
+    "division_reference": {
+      "candidate": {
+        "reason": "unsupported canonical body",
+        "status": "UNSUPPORTED"
+      },
+      "legacy": {
+        "boogie_sha256": "b5202bc6deac98f0a9b1e54e63bdb616a9a8dd973b46ce66feb090bcd5100703",
+        "confirmed_source_witnesses": [],
+        "conformance": "verified",
+        "contract_ir_sha256": "51dd19fdada1b0adc88bc09927eedf317160b4f5a72ad1bad72fda70d2be3a66",
+        "exact_source": "{ return n / 3; }",
+        "identities": {
+          "api": "ec01cdefec362a16133260b21602f85e7a39576ccb6381ac4940d2fd4920ea5e",
+          "f": "58c215cb68495c48d3f65fcf13f7b2db3ba18d7f220891992d3dd75c6ab07116",
+          "goal": "682085b15527cd4a60e60eea6160c2afc881c1a88fdf7981766a63182c8c4957"
+        },
+        "provided_domain": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "public_refinement": "verified",
+        "published": true,
+        "result_postcondition": "(n < 0 and 3 * result >= n and 3 * result - 3 < n) or (n >= 0 and 3 * result <= n and n < 3 * result + 3)",
+        "row_content_hash": "0047aca0ebe2a8aec4f51f4152886b699e4afc16a571df512756728ed9cbcaf0",
+        "signature": "(n: I64) -> I64",
+        "status": "VERIFIED"
+      }
+    },
+    "guarded_fault": {
+      "candidate": {
+        "direct_checks": {
+          "conformance": {
+            "integer_sign_partition": [
+              {
+                "formula": false,
+                "inclusive": [
+                  -9223372036854775808,
+                  -1
+                ]
+              },
+              {
+                "formula": true,
+                "inclusive": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  2,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "model_replayed": true,
+                "n": 0,
+                "search": "sat"
+              },
+              "z3": {
+                "model_replayed": true,
+                "n": 0,
+                "search": "sat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "sat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "lt",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "eq",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 0,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "lt",
+                                        "sort": "Bool"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "ite",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "or",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "lt",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "eq",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 0,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "lt",
+                                        "sort": "Bool"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "ite",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "or",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "lt",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": -9223372036854775808,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 9223372036854775807,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "and",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "eq",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "or",
+                "sort": "Bool"
+              },
+              "label": "guarded_fault.conformance",
+              "lower": -9223372036854775808,
+              "question": "source outcome disagreement",
+              "subject": "3421396e91e6c0d982d5188b1713505c511ce66f5868df6a126f30d47e196643",
+              "unique_witness": 0,
+              "upper": 9223372036854775806
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (or (and (< n 1) (or (= n 9223372036854775807) (not (= n (ite (< n 0) n (+ n 1)))))) (and (and (not (< n 1)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (or (= n 9223372036854775807) (not (= (+ n 1) (ite (< n 0) n (+ n 1)))))) (and (and (not (< n 1)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (not (= n 9223372036854775807)))))\n(check-sat)\n",
+            "wire_sha256": "dccc550fc5fc90f441550a07e05aecd2dfb4c84a8096506af5c7cfd8f233ae80"
+          },
+          "coverage": {
+            "integer_sign_partition": [
+              {
+                "formula": false,
+                "inclusive": [
+                  -9223372036854775808,
+                  0
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  1,
+                  1
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  2,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "search": "unsat"
+              },
+              "z3": {
+                "search": "unsat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "unsat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 1,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "lt",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "lt",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "lt",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": -9223372036854775808,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 9223372036854775807,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "and",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "or",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              },
+              "label": "guarded_fault.coverage",
+              "lower": -9223372036854775808,
+              "question": "negated coverage",
+              "subject": "3421396e91e6c0d982d5188b1713505c511ce66f5868df6a126f30d47e196643",
+              "unique_witness": null,
+              "upper": 9223372036854775806
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (or (< n 1) (and (not (< n 1)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (< n 1)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))))\n(check-sat)\n",
+            "wire_sha256": "154912f58acfe01655b3b7b0a18c6307a0e0a26bdd865c374ecb380e0bcd1a82"
+          }
+        },
+        "envelope_sha256": "3421396e91e6c0d982d5188b1713505c511ce66f5868df6a126f30d47e196643",
+        "subject_envelope": {
+          "candidate": "research-vir/1",
+          "contract_digest": "3173c7fb6dd1c569bee23bcf7755f3a79e953f0f41e92d28e52711bf7d877129",
+          "legacy_subject": {
+            "api": "ca96dd5172b65e5b82b90eac72e0300ade0f37333c3bd001288d780500d1cd4b",
+            "f": "eb193d7dc09e454e39d78c85abb9b12f897413e0ae5aba9fee7f4a942852f37a",
+            "goal": "e3e6b8ef29717f2b2ce48e82f21ecf0678b3116877149def9a38903f43975d4a"
+          },
+          "program": {
+            "kind": "branch",
+            "no": {
+              "kind": "checked-add-return",
+              "overflow": "ArithmeticOverflow",
+              "range": [
+                32,
+                37
+              ],
+              "rhs_i64": 1,
+              "slot": "input",
+              "type": "I64"
+            },
+            "predicate": {
+              "comparison": "<",
+              "limit_i64": 1,
+              "operand_type": "I64",
+              "range": [
+                7,
+                10
+              ],
+              "slot": "input",
+              "type": "Bool"
+            },
+            "yes": {
+              "kind": "return",
+              "range": [
+                20,
+                21
+              ],
+              "slot": "input",
+              "type": "I64"
+            }
+          },
+          "provided_domain": [
+            -9223372036854775808,
+            9223372036854775806
+          ],
+          "source_identity": "bf9672ff3592d27fb97899cbd6913a905dd512bfa99a52e8cc80a70324414851",
+          "target": "linux-x86_64-sysv"
+        }
+      },
+      "legacy": {
+        "boogie_sha256": "4d0a2ccc53d57f96b10b798c3805f5fde9f7181d69ec2a07c600e6ad8ed1fade",
+        "confirmed_source_witnesses": [
+          {
+            "arguments": {
+              "n": 0
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 0
+            },
+            "status": "confirmed-source"
+          }
+        ],
+        "conformance": "error",
+        "contract_ir_sha256": "3173c7fb6dd1c569bee23bcf7755f3a79e953f0f41e92d28e52711bf7d877129",
+        "exact_source": "{ if n < 1 { return n; } return n + 1; }",
+        "identities": {
+          "api": "ca96dd5172b65e5b82b90eac72e0300ade0f37333c3bd001288d780500d1cd4b",
+          "f": "eb193d7dc09e454e39d78c85abb9b12f897413e0ae5aba9fee7f4a942852f37a",
+          "goal": "e3e6b8ef29717f2b2ce48e82f21ecf0678b3116877149def9a38903f43975d4a"
+        },
+        "provided_domain": [
+          -9223372036854775808,
+          9223372036854775806
+        ],
+        "public_refinement": "verified",
+        "published": false,
+        "result_postcondition": "(n < 0 and result == n) or (n >= 0 and result == n + 1)",
+        "row_content_hash": "bf9672ff3592d27fb97899cbd6913a905dd512bfa99a52e8cc80a70324414851",
+        "signature": "(n: I64) -> I64",
+        "status": "REJECTED"
+      }
+    },
+    "guarded_reference": {
+      "candidate": {
+        "direct_checks": {
+          "conformance": {
+            "integer_sign_partition": [
+              {
+                "formula": false,
+                "inclusive": [
+                  -9223372036854775808,
+                  -1
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  1,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "search": "unsat"
+              },
+              "z3": {
+                "search": "unsat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "unsat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 0,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "lt",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "eq",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 0,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "lt",
+                                        "sort": "Bool"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "ite",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "or",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 0,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "lt",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "eq",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 0,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "lt",
+                                        "sort": "Bool"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "ite",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "or",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 0,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "lt",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": -9223372036854775808,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 9223372036854775807,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "and",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "eq",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "or",
+                "sort": "Bool"
+              },
+              "label": "guarded_reference.conformance",
+              "lower": -9223372036854775808,
+              "question": "source outcome disagreement",
+              "subject": "1eec86df67bd0fc8bffa40fd9603167afd6c5538899b9e5746278ede3019d0b4",
+              "unique_witness": null,
+              "upper": 9223372036854775806
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (or (and (< n 0) (or (= n 9223372036854775807) (not (= n (ite (< n 0) n (+ n 1)))))) (and (and (not (< n 0)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (or (= n 9223372036854775807) (not (= (+ n 1) (ite (< n 0) n (+ n 1)))))) (and (and (not (< n 0)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (not (= n 9223372036854775807)))))\n(check-sat)\n",
+            "wire_sha256": "65bc8f87d70c2d979a0578d92556b861b633b8b834acbd545c7dbe1b2541bef9"
+          },
+          "coverage": {
+            "integer_sign_partition": [
+              {
+                "formula": false,
+                "inclusive": [
+                  -9223372036854775808,
+                  -1
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  0,
+                  0
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  1,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "search": "unsat"
+              },
+              "z3": {
+                "search": "unsat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "unsat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 0,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "lt",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 0,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "lt",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 0,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "lt",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": -9223372036854775808,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 9223372036854775807,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "and",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "or",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              },
+              "label": "guarded_reference.coverage",
+              "lower": -9223372036854775808,
+              "question": "negated coverage",
+              "subject": "1eec86df67bd0fc8bffa40fd9603167afd6c5538899b9e5746278ede3019d0b4",
+              "unique_witness": null,
+              "upper": 9223372036854775806
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (or (< n 0) (and (not (< n 0)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (< n 0)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))))\n(check-sat)\n",
+            "wire_sha256": "c14db1e4417ed1e04a654659ba93fb194616872d928e85e5111f4bd8716e8ab0"
+          }
+        },
+        "envelope_sha256": "1eec86df67bd0fc8bffa40fd9603167afd6c5538899b9e5746278ede3019d0b4",
+        "subject_envelope": {
+          "candidate": "research-vir/1",
+          "contract_digest": "66f156b1946c6695dc85690106bed4e83197126c8410420a1c462706598b1aed",
+          "legacy_subject": {
+            "api": "ca96dd5172b65e5b82b90eac72e0300ade0f37333c3bd001288d780500d1cd4b",
+            "f": "e3bf37850dc5588f970782a91563d623164b98a9dc8dcd01151993a94a4896f6",
+            "goal": "e3e6b8ef29717f2b2ce48e82f21ecf0678b3116877149def9a38903f43975d4a"
+          },
+          "program": {
+            "kind": "branch",
+            "no": {
+              "kind": "checked-add-return",
+              "overflow": "ArithmeticOverflow",
+              "range": [
+                32,
+                37
+              ],
+              "rhs_i64": 1,
+              "slot": "input",
+              "type": "I64"
+            },
+            "predicate": {
+              "comparison": "<",
+              "limit_i64": 0,
+              "operand_type": "I64",
+              "range": [
+                7,
+                10
+              ],
+              "slot": "input",
+              "type": "Bool"
+            },
+            "yes": {
+              "kind": "return",
+              "range": [
+                20,
+                21
+              ],
+              "slot": "input",
+              "type": "I64"
+            }
+          },
+          "provided_domain": [
+            -9223372036854775808,
+            9223372036854775806
+          ],
+          "source_identity": "bd018c086fa5973b7f691d366dfb3abaa720cc317a56e48ea95a1a9c2668b3ef",
+          "target": "linux-x86_64-sysv"
+        }
+      },
+      "legacy": {
+        "boogie_sha256": "6629584cc17fca3134ae97125b3564b02858a8bd100463dd08cc4a0058dc5525",
+        "confirmed_source_witnesses": [],
+        "conformance": "verified",
+        "contract_ir_sha256": "66f156b1946c6695dc85690106bed4e83197126c8410420a1c462706598b1aed",
+        "exact_source": "{ if n < 0 { return n; } return n + 1; }",
+        "identities": {
+          "api": "ca96dd5172b65e5b82b90eac72e0300ade0f37333c3bd001288d780500d1cd4b",
+          "f": "e3bf37850dc5588f970782a91563d623164b98a9dc8dcd01151993a94a4896f6",
+          "goal": "e3e6b8ef29717f2b2ce48e82f21ecf0678b3116877149def9a38903f43975d4a"
+        },
+        "provided_domain": [
+          -9223372036854775808,
+          9223372036854775806
+        ],
+        "public_refinement": "verified",
+        "published": true,
+        "result_postcondition": "(n < 0 and result == n) or (n >= 0 and result == n + 1)",
+        "row_content_hash": "bd018c086fa5973b7f691d366dfb3abaa720cc317a56e48ea95a1a9c2668b3ef",
+        "signature": "(n: I64) -> I64",
+        "status": "VERIFIED"
+      }
+    },
+    "increment_fault": {
+      "candidate": {
+        "direct_checks": {
+          "conformance": {
+            "integer_sign_partition": [
+              {
+                "formula": true,
+                "inclusive": [
+                  -9223372036854775808,
+                  9223372036854775804
+                ]
+              },
+              {
+                "formula": true,
+                "inclusive": [
+                  9223372036854775805,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": true,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "model_replayed": true,
+                "n": 9223372036854775806,
+                "search": "sat"
+              },
+              "z3": {
+                "model_replayed": true,
+                "n": -8646911284551352320,
+                "search": "sat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "sat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": -9223372036854775808,
+                                "op": "int",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 2,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 2,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "eq",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 2,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "or",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 2,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 2,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "eq",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "or",
+                "sort": "Bool"
+              },
+              "label": "increment_fault.conformance",
+              "lower": -9223372036854775808,
+              "question": "source outcome disagreement",
+              "subject": "d21e89e471bae437520beee0ffa8676dd784bb45d3d4c5c84cd29cdbe34bebe7",
+              "unique_witness": null,
+              "upper": 9223372036854775806
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (or (and (and (<= (- 9223372036854775808) (+ n 2)) (<= (+ n 2) 9223372036854775807)) (or (= n 9223372036854775807) (not (= (+ n 2) (+ n 1))))) (and (not (and (<= (- 9223372036854775808) (+ n 2)) (<= (+ n 2) 9223372036854775807))) (not (= n 9223372036854775807)))))\n(check-sat)\n",
+            "wire_sha256": "912fe64fb322d48024a691019d208976aa719907372d743a43bb6fbadc8e754f"
+          },
+          "coverage": {
+            "integer_sign_partition": [
+              {
+                "formula": false,
+                "inclusive": [
+                  -9223372036854775808,
+                  9223372036854775804
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775805,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "search": "unsat"
+              },
+              "z3": {
+                "search": "unsat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "unsat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": -9223372036854775808,
+                                "op": "int",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 2,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 2,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 2,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 2,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "or",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              },
+              "label": "increment_fault.coverage",
+              "lower": -9223372036854775808,
+              "question": "negated coverage",
+              "subject": "d21e89e471bae437520beee0ffa8676dd784bb45d3d4c5c84cd29cdbe34bebe7",
+              "unique_witness": null,
+              "upper": 9223372036854775806
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (or (and (<= (- 9223372036854775808) (+ n 2)) (<= (+ n 2) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 2)) (<= (+ n 2) 9223372036854775807))))))\n(check-sat)\n",
+            "wire_sha256": "159d4eed26783e2cebaee1e06a20823fdbe84c9bf37e0791c716f2c8cf841cc0"
+          }
+        },
+        "envelope_sha256": "d21e89e471bae437520beee0ffa8676dd784bb45d3d4c5c84cd29cdbe34bebe7",
+        "subject_envelope": {
+          "candidate": "research-vir/1",
+          "contract_digest": "eb1c22a5db41262957f28b5d6b4b8b43a9241f33309a58d10eeeec982a3da93b",
+          "legacy_subject": {
+            "api": "565e45506af5395cd4994560ad635f1eb4717db64304f5c72a64bb5abe982d65",
+            "f": "08f267cfce4fa3af9db790cea1bb51dc173ccd96a05a927d9215c5c2a0867300",
+            "goal": "e5ce995de2eec4f62d77f8a78fa047e0c806a8ef6fd59539f917cd50a7be559e"
+          },
+          "program": {
+            "kind": "checked-add-return",
+            "overflow": "ArithmeticOverflow",
+            "range": [
+              9,
+              14
+            ],
+            "rhs_i64": 2,
+            "slot": "input",
+            "type": "I64"
+          },
+          "provided_domain": [
+            -9223372036854775808,
+            9223372036854775806
+          ],
+          "source_identity": "33c243fe1e40a1209a486c5626463995764db49e7177e39b7cea02d5f314a35f",
+          "target": "linux-x86_64-sysv"
+        }
+      },
+      "legacy": {
+        "boogie_sha256": "3be1d813a94fefb99b3c5de044802735ce35dfb017a01f7dc5bd17630521086b",
+        "confirmed_source_witnesses": [
+          {
+            "arguments": {
+              "n": 9223372036854775806
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": "ArithmeticOverflow",
+              "value": null
+            },
+            "status": "confirmed-source"
+          }
+        ],
+        "conformance": "error",
+        "contract_ir_sha256": "eb1c22a5db41262957f28b5d6b4b8b43a9241f33309a58d10eeeec982a3da93b",
+        "exact_source": "{ return n + 2; }",
+        "identities": {
+          "api": "565e45506af5395cd4994560ad635f1eb4717db64304f5c72a64bb5abe982d65",
+          "f": "08f267cfce4fa3af9db790cea1bb51dc173ccd96a05a927d9215c5c2a0867300",
+          "goal": "e5ce995de2eec4f62d77f8a78fa047e0c806a8ef6fd59539f917cd50a7be559e"
+        },
+        "provided_domain": [
+          -9223372036854775808,
+          9223372036854775806
+        ],
+        "public_refinement": "verified",
+        "published": false,
+        "result_postcondition": "result == n + 1",
+        "row_content_hash": "33c243fe1e40a1209a486c5626463995764db49e7177e39b7cea02d5f314a35f",
+        "signature": "(n: I64) -> I64",
+        "status": "REJECTED"
+      }
+    },
+    "increment_reference": {
+      "candidate": {
+        "direct_checks": {
+          "conformance": {
+            "integer_sign_partition": [
+              {
+                "formula": false,
+                "inclusive": [
+                  -9223372036854775808,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "search": "unsat"
+              },
+              "z3": {
+                "search": "unsat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "unsat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": -9223372036854775808,
+                                "op": "int",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "eq",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "or",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": "n",
+                                "op": "symbol",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "eq",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "or",
+                "sort": "Bool"
+              },
+              "label": "increment_reference.conformance",
+              "lower": -9223372036854775808,
+              "question": "source outcome disagreement",
+              "subject": "85b396a3390e89929ff0358015e1ed8fb75df04aaf4407217cc824f20912e801",
+              "unique_witness": null,
+              "upper": 9223372036854775806
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (or (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (or (= n 9223372036854775807) (not (= (+ n 1) (+ n 1))))) (and (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (not (= n 9223372036854775807)))))\n(check-sat)\n",
+            "wire_sha256": "a1c7ae5195f000558102576e7ae0c44aa291e126dac90f6810482e0cd93e1579"
+          },
+          "coverage": {
+            "integer_sign_partition": [
+              {
+                "formula": false,
+                "inclusive": [
+                  -9223372036854775808,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "search": "unsat"
+              },
+              "z3": {
+                "search": "unsat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "unsat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": -9223372036854775808,
+                                "op": "int",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "or",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              },
+              "label": "increment_reference.coverage",
+              "lower": -9223372036854775808,
+              "question": "negated coverage",
+              "subject": "85b396a3390e89929ff0358015e1ed8fb75df04aaf4407217cc824f20912e801",
+              "unique_witness": null,
+              "upper": 9223372036854775806
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775806)))\n(assert (not (or (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n",
+            "wire_sha256": "03dafac12fdb5cb33156bb35608ba228cb6578cc48f31ec6b634d935f449bd11"
+          }
+        },
+        "envelope_sha256": "85b396a3390e89929ff0358015e1ed8fb75df04aaf4407217cc824f20912e801",
+        "subject_envelope": {
+          "candidate": "research-vir/1",
+          "contract_digest": "10f9bd6038872d17133f915ef4b26d65c32d4ec436c931287a9daf48ec3984de",
+          "legacy_subject": {
+            "api": "565e45506af5395cd4994560ad635f1eb4717db64304f5c72a64bb5abe982d65",
+            "f": "79190f22e2d2dee715509590cca539fff6833e468e10d909b7e30808739b384a",
+            "goal": "e5ce995de2eec4f62d77f8a78fa047e0c806a8ef6fd59539f917cd50a7be559e"
+          },
+          "program": {
+            "kind": "checked-add-return",
+            "overflow": "ArithmeticOverflow",
+            "range": [
+              9,
+              14
+            ],
+            "rhs_i64": 1,
+            "slot": "input",
+            "type": "I64"
+          },
+          "provided_domain": [
+            -9223372036854775808,
+            9223372036854775806
+          ],
+          "source_identity": "678357b7ac58e06d9303c1bf19c29bc113b4fb91ed482221550e51c52cbc61f6",
+          "target": "linux-x86_64-sysv"
+        }
+      },
+      "legacy": {
+        "boogie_sha256": "bc65b6e90d4f384fb756d693f72291b636d1cc4c01effcfe84a0ce9e12bb7a0d",
+        "confirmed_source_witnesses": [],
+        "conformance": "verified",
+        "contract_ir_sha256": "10f9bd6038872d17133f915ef4b26d65c32d4ec436c931287a9daf48ec3984de",
+        "exact_source": "{ return n + 1; }",
+        "identities": {
+          "api": "565e45506af5395cd4994560ad635f1eb4717db64304f5c72a64bb5abe982d65",
+          "f": "79190f22e2d2dee715509590cca539fff6833e468e10d909b7e30808739b384a",
+          "goal": "e5ce995de2eec4f62d77f8a78fa047e0c806a8ef6fd59539f917cd50a7be559e"
+        },
+        "provided_domain": [
+          -9223372036854775808,
+          9223372036854775806
+        ],
+        "public_refinement": "verified",
+        "published": true,
+        "result_postcondition": "result == n + 1",
+        "row_content_hash": "678357b7ac58e06d9303c1bf19c29bc113b4fb91ed482221550e51c52cbc61f6",
+        "signature": "(n: I64) -> I64",
+        "status": "VERIFIED"
+      }
+    },
+    "saturating_fault": {
+      "candidate": {
+        "direct_checks": {
+          "conformance": {
+            "integer_sign_partition": [
+              {
+                "formula": false,
+                "inclusive": [
+                  -9223372036854775808,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              },
+              {
+                "formula": true,
+                "inclusive": [
+                  9223372036854775807,
+                  9223372036854775807
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "model_replayed": true,
+                "n": 9223372036854775807,
+                "search": "sat"
+              },
+              "z3": {
+                "model_replayed": true,
+                "n": 9223372036854775807,
+                "search": "sat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "sat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": -9223372036854775808,
+                                "op": "int",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": false,
+                            "op": "bool",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 9223372036854775807,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "eq",
+                                        "sort": "Bool"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "ite",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "or",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": false,
+                            "op": "bool",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "or",
+                "sort": "Bool"
+              },
+              "label": "saturating_fault.conformance",
+              "lower": -9223372036854775808,
+              "question": "source outcome disagreement",
+              "subject": "80c5154bd9f477aa060bf132aee118d32dde60d8cf4f10a13f9213d80bbbc48f",
+              "unique_witness": 9223372036854775807,
+              "upper": 9223372036854775807
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (or (and (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (or false (not (= (+ n 1) (ite (= n 9223372036854775807) n (+ n 1)))))) (and (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (not false))))\n(check-sat)\n",
+            "wire_sha256": "af39ff22b3a20e72a982707d55db675fe7647136d5a9d9e59c62066e1d876022"
+          },
+          "coverage": {
+            "integer_sign_partition": [
+              {
+                "formula": false,
+                "inclusive": [
+                  -9223372036854775808,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775807,
+                  9223372036854775807
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "search": "unsat"
+              },
+              "z3": {
+                "search": "unsat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "unsat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [],
+                                "atom": -9223372036854775808,
+                                "op": "int",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 1,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "add",
+                                "sort": "Int"
+                              },
+                              {
+                                "args": [],
+                                "atom": 9223372036854775807,
+                                "op": "int",
+                                "sort": "Int"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "le",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "or",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              },
+              "label": "saturating_fault.coverage",
+              "lower": -9223372036854775808,
+              "question": "negated coverage",
+              "subject": "80c5154bd9f477aa060bf132aee118d32dde60d8cf4f10a13f9213d80bbbc48f",
+              "unique_witness": null,
+              "upper": 9223372036854775807
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (not (or (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))))))\n(check-sat)\n",
+            "wire_sha256": "7b0472171a343033fe96338dacc6da581495452cf6037e4e05b6256eaaf68cea"
+          }
+        },
+        "envelope_sha256": "80c5154bd9f477aa060bf132aee118d32dde60d8cf4f10a13f9213d80bbbc48f",
+        "subject_envelope": {
+          "candidate": "research-vir/1",
+          "contract_digest": "8173e325a091102b8d5b87ff7904dee1c3441a4d61097b3f5caa60c4b74dd747",
+          "legacy_subject": {
+            "api": "3e63de90bc2029d9ef31c41b5b889161f445550fbc84dcd23973bc114a7831a5",
+            "f": "273716a276d6788081dea30d16f4948a9ef5ae6172e68215c692df01952a5d53",
+            "goal": "2cd98a59ece1c20591e9daca5983ff5f660ebd065d4be9eeda092d5c20d9277d"
+          },
+          "program": {
+            "kind": "checked-add-return",
+            "overflow": "ArithmeticOverflow",
+            "range": [
+              9,
+              14
+            ],
+            "rhs_i64": 1,
+            "slot": "input",
+            "type": "I64"
+          },
+          "provided_domain": [
+            -9223372036854775808,
+            9223372036854775807
+          ],
+          "source_identity": "d25ea4300be06e6ff469ecdae3daac3e11e57665895754e08d5cc4acd62f4ece",
+          "target": "linux-x86_64-sysv"
+        }
+      },
+      "legacy": {
+        "boogie_sha256": "5f18eceb95a1ec9e67e6d208881bf95532a03058cbe8849e51f867f13ab6f815",
+        "confirmed_source_witnesses": [
+          {
+            "arguments": {
+              "n": 9223372036854775807
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": "ArithmeticOverflow",
+              "value": null
+            },
+            "status": "confirmed-source"
+          }
+        ],
+        "conformance": "error",
+        "contract_ir_sha256": "8173e325a091102b8d5b87ff7904dee1c3441a4d61097b3f5caa60c4b74dd747",
+        "exact_source": "{ return n + 1; }",
+        "identities": {
+          "api": "3e63de90bc2029d9ef31c41b5b889161f445550fbc84dcd23973bc114a7831a5",
+          "f": "273716a276d6788081dea30d16f4948a9ef5ae6172e68215c692df01952a5d53",
+          "goal": "2cd98a59ece1c20591e9daca5983ff5f660ebd065d4be9eeda092d5c20d9277d"
+        },
+        "provided_domain": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "public_refinement": "verified",
+        "published": false,
+        "result_postcondition": "(n == 9223372036854775807 and result == n) or (n < 9223372036854775807 and result == n + 1)",
+        "row_content_hash": "d25ea4300be06e6ff469ecdae3daac3e11e57665895754e08d5cc4acd62f4ece",
+        "signature": "(n: I64) -> I64",
+        "status": "REJECTED"
+      }
+    },
+    "saturating_reference": {
+      "candidate": {
+        "direct_checks": {
+          "conformance": {
+            "integer_sign_partition": [
+              {
+                "formula": false,
+                "inclusive": [
+                  -9223372036854775808,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775807,
+                  9223372036854775807
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "search": "unsat"
+              },
+              "z3": {
+                "search": "unsat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "unsat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 9223372036854775807,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "eq",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": false,
+                            "op": "bool",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 9223372036854775807,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "eq",
+                                        "sort": "Bool"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "ite",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "or",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": false,
+                            "op": "bool",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 9223372036854775807,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "eq",
+                                        "sort": "Bool"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "ite",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "or",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": -9223372036854775808,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 9223372036854775807,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "and",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": false,
+                            "op": "bool",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "not",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "and",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "or",
+                "sort": "Bool"
+              },
+              "label": "saturating_reference.conformance",
+              "lower": -9223372036854775808,
+              "question": "source outcome disagreement",
+              "subject": "de427aa34de3451dcd4c53d02d5b94fd25a3ad43c4f1623036cc5f06aea58a55",
+              "unique_witness": null,
+              "upper": 9223372036854775807
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (or (and (= n 9223372036854775807) (or false (not (= n (ite (= n 9223372036854775807) n (+ n 1)))))) (and (and (not (= n 9223372036854775807)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (or false (not (= (+ n 1) (ite (= n 9223372036854775807) n (+ n 1)))))) (and (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))) (not false))))\n(check-sat)\n",
+            "wire_sha256": "c10e8bb7f6f48a2462460dde2437f3b293c57d9b30064bb49aab95bb09aacc6c"
+          },
+          "coverage": {
+            "integer_sign_partition": [
+              {
+                "formula": false,
+                "inclusive": [
+                  -9223372036854775808,
+                  9223372036854775805
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775806,
+                  9223372036854775806
+                ]
+              },
+              {
+                "formula": false,
+                "inclusive": [
+                  9223372036854775807,
+                  9223372036854775807
+                ]
+              }
+            ],
+            "searches": {
+              "cvc5": {
+                "search": "unsat"
+              },
+              "z3": {
+                "search": "unsat"
+              }
+            },
+            "typed_query": {
+              "expected_search_result": "unsat",
+              "formula": {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [],
+                            "atom": "n",
+                            "op": "symbol",
+                            "sort": "Int"
+                          },
+                          {
+                            "args": [],
+                            "atom": 9223372036854775807,
+                            "op": "int",
+                            "sort": "Int"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "eq",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": -9223372036854775808,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": "n",
+                                        "op": "symbol",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 1,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "add",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "le",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "and",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [],
+                                    "atom": "n",
+                                    "op": "symbol",
+                                    "sort": "Int"
+                                  },
+                                  {
+                                    "args": [],
+                                    "atom": 9223372036854775807,
+                                    "op": "int",
+                                    "sort": "Int"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "eq",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [],
+                                        "atom": -9223372036854775808,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  },
+                                  {
+                                    "args": [
+                                      {
+                                        "args": [
+                                          {
+                                            "args": [],
+                                            "atom": "n",
+                                            "op": "symbol",
+                                            "sort": "Int"
+                                          },
+                                          {
+                                            "args": [],
+                                            "atom": 1,
+                                            "op": "int",
+                                            "sort": "Int"
+                                          }
+                                        ],
+                                        "atom": null,
+                                        "op": "add",
+                                        "sort": "Int"
+                                      },
+                                      {
+                                        "args": [],
+                                        "atom": 9223372036854775807,
+                                        "op": "int",
+                                        "sort": "Int"
+                                      }
+                                    ],
+                                    "atom": null,
+                                    "op": "le",
+                                    "sort": "Bool"
+                                  }
+                                ],
+                                "atom": null,
+                                "op": "and",
+                                "sort": "Bool"
+                              }
+                            ],
+                            "atom": null,
+                            "op": "not",
+                            "sort": "Bool"
+                          }
+                        ],
+                        "atom": null,
+                        "op": "and",
+                        "sort": "Bool"
+                      }
+                    ],
+                    "atom": null,
+                    "op": "or",
+                    "sort": "Bool"
+                  }
+                ],
+                "atom": null,
+                "op": "not",
+                "sort": "Bool"
+              },
+              "label": "saturating_reference.coverage",
+              "lower": -9223372036854775808,
+              "question": "negated coverage",
+              "subject": "de427aa34de3451dcd4c53d02d5b94fd25a3ad43c4f1623036cc5f06aea58a55",
+              "unique_witness": null,
+              "upper": 9223372036854775807
+            },
+            "wire": "(set-logic QF_LIA)\n(declare-const n Int)\n(assert (and (<= (- 9223372036854775808) n) (<= n 9223372036854775807)))\n(assert (not (or (= n 9223372036854775807) (and (not (= n 9223372036854775807)) (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807))) (and (not (= n 9223372036854775807)) (not (and (<= (- 9223372036854775808) (+ n 1)) (<= (+ n 1) 9223372036854775807)))))))\n(check-sat)\n",
+            "wire_sha256": "425fbaca53361e4ed8cbb60288fdd7d9884255a79a3d9eadfde182100e9c395f"
+          }
+        },
+        "envelope_sha256": "de427aa34de3451dcd4c53d02d5b94fd25a3ad43c4f1623036cc5f06aea58a55",
+        "subject_envelope": {
+          "candidate": "research-vir/1",
+          "contract_digest": "0dc559188fd3238206695d733bfbb407a913b3ba320d0592ceea7677477e4857",
+          "legacy_subject": {
+            "api": "3e63de90bc2029d9ef31c41b5b889161f445550fbc84dcd23973bc114a7831a5",
+            "f": "5596f0f5a715cd3c1f9a68b2bb072bb09d11aa33fe286890b8092bcc1414e38c",
+            "goal": "2cd98a59ece1c20591e9daca5983ff5f660ebd065d4be9eeda092d5c20d9277d"
+          },
+          "program": {
+            "kind": "branch",
+            "no": {
+              "kind": "checked-add-return",
+              "overflow": "ArithmeticOverflow",
+              "range": [
+                51,
+                56
+              ],
+              "rhs_i64": 1,
+              "slot": "input",
+              "type": "I64"
+            },
+            "predicate": {
+              "comparison": "==",
+              "limit_i64": 9223372036854775807,
+              "operand_type": "I64",
+              "range": [
+                7,
+                29
+              ],
+              "slot": "input",
+              "type": "Bool"
+            },
+            "yes": {
+              "kind": "return",
+              "range": [
+                39,
+                40
+              ],
+              "slot": "input",
+              "type": "I64"
+            }
+          },
+          "provided_domain": [
+            -9223372036854775808,
+            9223372036854775807
+          ],
+          "source_identity": "9f3bc569f434bf4e6b56b69452903b6bf235eecc885b93457d78990458b3546a",
+          "target": "linux-x86_64-sysv"
+        }
+      },
+      "legacy": {
+        "boogie_sha256": "ea4177bef89eeb511e28efb86a4040c109ba6939f1d1351d29f381c3d95f8aee",
+        "confirmed_source_witnesses": [],
+        "conformance": "verified",
+        "contract_ir_sha256": "0dc559188fd3238206695d733bfbb407a913b3ba320d0592ceea7677477e4857",
+        "exact_source": "{ if n == 9223372036854775807 { return n; } return n + 1; }",
+        "identities": {
+          "api": "3e63de90bc2029d9ef31c41b5b889161f445550fbc84dcd23973bc114a7831a5",
+          "f": "5596f0f5a715cd3c1f9a68b2bb072bb09d11aa33fe286890b8092bcc1414e38c",
+          "goal": "2cd98a59ece1c20591e9daca5983ff5f660ebd065d4be9eeda092d5c20d9277d"
+        },
+        "provided_domain": [
+          -9223372036854775808,
+          9223372036854775807
+        ],
+        "public_refinement": "verified",
+        "published": true,
+        "result_postcondition": "(n == 9223372036854775807 and result == n) or (n < 9223372036854775807 and result == n + 1)",
+        "row_content_hash": "9f3bc569f434bf4e6b56b69452903b6bf235eecc885b93457d78990458b3546a",
+        "signature": "(n: I64) -> I64",
+        "status": "VERIFIED"
+      }
+    }
+  },
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

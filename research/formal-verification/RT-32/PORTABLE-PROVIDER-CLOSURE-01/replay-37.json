@@ -1,0 +1,780 @@
+{
+  "baseline": "43719a62c5b5cff242d2fcdf4b929611cf0b4f87",
+  "conditional_query": {
+    "boogie_image_sha256": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "proof_checks_verified": 2,
+    "query_sha256": "fb9f305347c85366f32a671c8aa5807c6f55aebde825930e9d569c1662b82dfd",
+    "z3_image_sha256": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "independently_checked_targets": 14,
+  "input_sha256": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/library/spg.rs": "dcbf4d1ba5e1e9e0580ce2da77ac2e94a4ad610999d81d8d708a5a823bf3eac7",
+    "draft/src/server/provider_admission.rs": "45b7b9bca9a6ba444dd742bfa46981778ccb36837865202b465e9c4c42f5e8ae",
+    "draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "python": "3.12.14",
+  "runner_sha256": "5aacf8b98a38448cf29bde2b737c043a64a948a7e53b441c51ab02f5749706e0",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "versions": {
+    "1": {
+      "body": "{ portable_closure_provider::variant() }",
+      "caller": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+      "goal": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+      "local_query_sha256": "fb9f305347c85366f32a671c8aa5807c6f55aebde825930e9d569c1662b82dfd",
+      "local_roles": {
+        "body": "verified",
+        "refinement": "verified"
+      },
+      "local_status": "VERIFIED",
+      "provider": {
+        "interface": "555a1b737ad911450e7e1155f9fa5d5c7c416185609f1e01ab4af5bbe06c7526",
+        "provider_snapshot": "5fe113e9a1b7cb69ae5c9e628c4d16088fcf2fd55f605e1257efeb07318802b7",
+        "published_providers_verified": [
+          [
+            "25221c9a83d76303c37fc0753f10f8af2e34eb8b6f8a761844af13a25c520bd9",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ],
+          [
+            "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ]
+        ],
+        "required_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+        "selections": [
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return 81i32; }",
+            "binding_scope": [
+              "aarch64",
+              "macos"
+            ],
+            "delegated": false,
+            "implementation": "25221c9a83d76303c37fc0753f10f8af2e34eb8b6f8a761844af13a25c520bd9",
+            "independent_value": 81,
+            "provided_contract": "fd571379d621c0558f53966a41385658abc6403737cf845c92a434fa50738fe0",
+            "target": [
+              "aarch64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "armv7",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios-simulator"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "ios-simulator"
+            ]
+          }
+        ]
+      },
+      "publication": "published",
+      "published_run_count": 4,
+      "recorded": [
+        {
+          "caller_impl_hash": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+          "kind": "body_conformance",
+          "obligation_hash": "6895335713a0a905bc331df05c2f6b0dcf9db39d8b401c5fe1c5eb378f7822cd",
+          "verification_context_hash": "e4bcc0daeecd6609efe598d009df58f36800906056a4d227fe316f8af81d19e4"
+        },
+        {
+          "caller_impl_hash": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+          "kind": "public_refinement",
+          "obligation_hash": "23b6404ed206f12d7679eb0bbba1b91537189817b76e5ce41c51c772c6e73a0f",
+          "public_contract_hash": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+          "verification_context_hash": "51742f59224426f8bdb4ea021ed8bab6bf7ec5ae97ba61829810299fa127de7c"
+        }
+      ],
+      "snapshot": "42ce79d8018b53c1d0b5f6d4332e0c8aea3227bfe384d9bdaad4661867272f72",
+      "terminal_status": "VERIFIED"
+    },
+    "2": {
+      "body": "{ portable_closure_provider::variant() }",
+      "caller": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+      "goal": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+      "local_query_sha256": "fb9f305347c85366f32a671c8aa5807c6f55aebde825930e9d569c1662b82dfd",
+      "local_roles": {
+        "body": "verified",
+        "refinement": "verified"
+      },
+      "local_status": "VERIFIED",
+      "provider": {
+        "interface": "555a1b737ad911450e7e1155f9fa5d5c7c416185609f1e01ab4af5bbe06c7526",
+        "provider_snapshot": "1d2aebf7268066506f0bb910874e0ae787b8e4563c8026d1bb3d0615743cc9af",
+        "published_providers_verified": [
+          [
+            "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ],
+          [
+            "63722fd9122d52fddebc23d3b01f490ea7e651c405f1b4ad8921d4cbbc8ba43b",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ]
+        ],
+        "required_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+        "selections": [
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return call(\"25221c9a83d76303c37fc0753f10f8af2e34eb8b6f8a761844af13a25c520bd9\", \"fd571379d621c0558f53966a41385658abc6403737cf845c92a434fa50738fe0\"); }",
+            "binding_scope": [
+              "aarch64",
+              "macos"
+            ],
+            "delegated": true,
+            "implementation": "63722fd9122d52fddebc23d3b01f490ea7e651c405f1b4ad8921d4cbbc8ba43b",
+            "independent_value": 81,
+            "provided_contract": "fd571379d621c0558f53966a41385658abc6403737cf845c92a434fa50738fe0",
+            "target": [
+              "aarch64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "armv7",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios-simulator"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "ios-simulator"
+            ]
+          }
+        ]
+      },
+      "publication": "UnsupportedProfile",
+      "published_run_count": 0,
+      "recorded": [],
+      "terminal_status": "UnsupportedProfile"
+    },
+    "3": {
+      "body": "{ portable_closure_provider::variant() }",
+      "caller": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+      "goal": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+      "local_query_sha256": "fb9f305347c85366f32a671c8aa5807c6f55aebde825930e9d569c1662b82dfd",
+      "local_roles": {
+        "body": "verified",
+        "refinement": "verified"
+      },
+      "local_status": "VERIFIED",
+      "provider": {
+        "interface": "555a1b737ad911450e7e1155f9fa5d5c7c416185609f1e01ab4af5bbe06c7526",
+        "provider_snapshot": "85a61cbacdf5175b38e54d4b719c5c7c811493466d12164c6604337c3e0a5342",
+        "published_providers_verified": [
+          [
+            "25221c9a83d76303c37fc0753f10f8af2e34eb8b6f8a761844af13a25c520bd9",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ],
+          [
+            "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32"
+          ]
+        ],
+        "required_contract": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+        "selections": [
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "linux"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "windows"
+            ]
+          },
+          {
+            "actual_source": "{ return 81i32; }",
+            "binding_scope": [
+              "aarch64",
+              "macos"
+            ],
+            "delegated": false,
+            "implementation": "25221c9a83d76303c37fc0753f10f8af2e34eb8b6f8a761844af13a25c520bd9",
+            "independent_value": 81,
+            "provided_contract": "fd571379d621c0558f53966a41385658abc6403737cf845c92a434fa50738fe0",
+            "target": [
+              "aarch64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "macos"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "armv7",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "i686",
+              "android"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "aarch64",
+              "ios-simulator"
+            ]
+          },
+          {
+            "actual_source": "{ return 37i32; }",
+            "binding_scope": [
+              "",
+              ""
+            ],
+            "delegated": false,
+            "implementation": "627fec4fc704016521f51c7377888fb4a52c787ee1b2678bfd2854e77f8e3776",
+            "independent_value": 37,
+            "provided_contract": "bd197d20b65e9ee5b254e16cc267381dbb3118c9d45e01e582edb9bcb6531915",
+            "target": [
+              "x86_64",
+              "ios-simulator"
+            ]
+          }
+        ]
+      },
+      "publication": "published",
+      "published_run_count": 4,
+      "recorded": [
+        {
+          "caller_impl_hash": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+          "kind": "body_conformance",
+          "obligation_hash": "d82d42d3ee94667d3ac1321054aa65e7bafb710ecc030c04f644900855adb1ff",
+          "verification_context_hash": "bfa07d4edb4b53cad772036714bfb71bbf97a8e010d003727428bebf8af8561e"
+        },
+        {
+          "caller_impl_hash": "1bf9573bdd81958aee572992bdd911bb847c2a0510b3337419082cd254662de3",
+          "kind": "public_refinement",
+          "obligation_hash": "8b3dfe009ea5846178bc6cfaaf307dd878e9caf24ab244f370120d7d1a4858ee",
+          "public_contract_hash": "8e7bf454139d57aac2cf09de5c77132c4fd889633c7a89ed67f6e5adca4d7d32",
+          "verification_context_hash": "7c1c1a0bb5d52366fa0733ac993b94486445fe20b1bb604eaf182197c28ae829"
+        }
+      ],
+      "snapshot": "9146950809f1e178ebc7f206d9c8c8d5d700d168abcc1abd3d4bacc165c1b9d6",
+      "terminal_status": "VERIFIED"
+    }
+  }
+}

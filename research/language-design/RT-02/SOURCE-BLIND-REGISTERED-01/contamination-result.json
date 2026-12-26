@@ -1,0 +1,85 @@
+{
+  "cases": {
+    "order/T1": {
+      "baseline_with_blocklist": true,
+      "baseline_without_blocklist": true,
+      "contaminated_strict_decode_equals_typed": true,
+      "contaminated_suffix_byte_identical": true,
+      "contaminated_with_blocklist": false,
+      "contaminated_without_blocklist": true,
+      "typed_suffix_sha256": "8014669ca8dd23c97e4fa4bf9b4a8c3ca2882aeeeff3a51696923f35033a888e",
+      "wrong_label_still_valid_json": true,
+      "wrong_label_with_blocklist": false,
+      "wrong_label_without_blocklist": false,
+      "wrong_label_without_canary": true
+    },
+    "order/T2": {
+      "baseline_with_blocklist": true,
+      "baseline_without_blocklist": true,
+      "contaminated_strict_decode_equals_typed": true,
+      "contaminated_suffix_byte_identical": true,
+      "contaminated_with_blocklist": false,
+      "contaminated_without_blocklist": true,
+      "typed_suffix_sha256": "d0ce63999cd2c6b149e05c1fb9639b8b7dcfcaf33faab1c691cba56dc8c302e6",
+      "wrong_label_still_valid_json": true,
+      "wrong_label_with_blocklist": false,
+      "wrong_label_without_blocklist": false,
+      "wrong_label_without_canary": true
+    },
+    "order/T3": {
+      "baseline_with_blocklist": true,
+      "baseline_without_blocklist": true,
+      "contaminated_strict_decode_equals_typed": true,
+      "contaminated_suffix_byte_identical": true,
+      "contaminated_with_blocklist": false,
+      "contaminated_without_blocklist": true,
+      "typed_suffix_sha256": "9bb2fef8ce773c8054ba3bab590592cd105f67ddb5b73bdf59572d6615e4a342",
+      "wrong_label_still_valid_json": true,
+      "wrong_label_with_blocklist": false,
+      "wrong_label_without_blocklist": false,
+      "wrong_label_without_canary": true
+    },
+    "withdrawal/T1": {
+      "baseline_with_blocklist": true,
+      "baseline_without_blocklist": true,
+      "contaminated_strict_decode_equals_typed": true,
+      "contaminated_suffix_byte_identical": true,
+      "contaminated_with_blocklist": false,
+      "contaminated_without_blocklist": true,
+      "typed_suffix_sha256": "b276bb586dc32b9065d4e6f424fc5f733bb4ad681970c50e2eda9b1dec1e5086",
+      "wrong_label_still_valid_json": true,
+      "wrong_label_with_blocklist": false,
+      "wrong_label_without_blocklist": false,
+      "wrong_label_without_canary": true
+    },
+    "withdrawal/T2": {
+      "baseline_with_blocklist": true,
+      "baseline_without_blocklist": true,
+      "contaminated_strict_decode_equals_typed": true,
+      "contaminated_suffix_byte_identical": true,
+      "contaminated_with_blocklist": false,
+      "contaminated_without_blocklist": true,
+      "typed_suffix_sha256": "51dddba70a6db1c747b853804554b558a50dd0355cc416082738f7a8ec72a948",
+      "wrong_label_still_valid_json": true,
+      "wrong_label_with_blocklist": false,
+      "wrong_label_without_blocklist": false,
+      "wrong_label_without_canary": true
+    },
+    "withdrawal/T3": {
+      "baseline_with_blocklist": true,
+      "baseline_without_blocklist": true,
+      "contaminated_strict_decode_equals_typed": true,
+      "contaminated_suffix_byte_identical": true,
+      "contaminated_with_blocklist": false,
+      "contaminated_without_blocklist": true,
+      "typed_suffix_sha256": "b197efd128d52c81d8ad26d46638f15634697976e1f8b26f40c4057dffc39b27",
+      "wrong_label_still_valid_json": true,
+      "wrong_label_with_blocklist": false,
+      "wrong_label_without_blocklist": false,
+      "wrong_label_without_canary": true
+    }
+  },
+  "model_calls": 0,
+  "registration": "3d723ea9a08bc45845dd0fcf5dff7ee95685a81c",
+  "subject": "SOURCE-BLIND-REGISTERED-01-ISOLATED-INGRESS-CONTROLS"
+}

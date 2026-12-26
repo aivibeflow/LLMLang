@@ -1,0 +1,376 @@
+{
+  "cases": {
+    "explicitly_migrated_enclosing_contract": {
+      "caller_body": "{ call(\"a3c83d47e617b44e12d7fd6f1149d60551b452b8389c5f6af4ad16789e286935\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", &mut self.left.base); }",
+      "ids": {
+        "branch": "4d63f1b877e80df2086008ae6238c539e8bd51aaeb26307b286df1c0caae175e",
+        "make": "2222a0f5fe1e53ed3d6590df43f2ad9f4ae5c9b8f109d2d522aa5cc2646b0b71",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "owner": "dc1bc7de1be5cc9154db60849e7e103e9b2076ac0ae78205ab475e3adae96533",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "rules": "f35e4a232ebba15d429e9300a3131ab1a34d57510b589f46201279d1840e5335",
+        "update": "2b976c5ccc0a2127e51c0de733d4d703f8fa02f26c3d22ab2c07919c0af9697d",
+        "update_api": "9cfc40324dee7047dc783ddcba639d1a3969538cc11f3cdb0af8f3cea9039523"
+      },
+      "native": {
+        "archive_bytes": 483242,
+        "linked_probe": {
+          "bytes": 3974352,
+          "sha256": "55498ab2c19472a13b3b1f2be482d78c085aa05a2f64ef2eb9ddfe92a3707a26"
+        },
+        "outputs": [
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            2,
+            3,
+            7
+          ]
+        ]
+      },
+      "ordinary_call_subject": {
+        "context_fields": {
+          "callee_provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "caller_provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "dependencies": {
+            "state_migrate_provider": "2"
+          },
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1"
+        },
+        "run_statuses": [],
+        "subject": {
+          "calleeImplHash": "a3c83d47e617b44e12d7fd6f1149d60551b452b8389c5f6af4ad16789e286935",
+          "callerImplHash": "2b976c5ccc0a2127e51c0de733d4d703f8fa02f26c3d22ab2c07919c0af9697d",
+          "callerRequiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligationHash": "02c21b982d59b7d1013f91b5f046314232ffe3d2649f0b68210eb64092d4aff0",
+          "verificationContextHash": "d926c0adde0d6c9ffb6efdc93af060f97862e3532e7b895766a2b47125b5b8dd"
+        }
+      },
+      "provider": "2",
+      "report_counts": {
+        "observation": 3,
+        "operation_exit": 3,
+        "write": 4
+      },
+      "state_obligations": 10,
+      "status": "VERIFIED"
+    },
+    "prior": {
+      "caller_body": "{ call(\"6171f8c380f7d4ebe8bf688aa2a7e673b259059e45c6aeaf5b28e71746426a6e\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", &mut self.left.base); }",
+      "ids": {
+        "branch": "862c9f70a01feb3f9112374212c158b8980a67d846475e611c46d19562221a3d",
+        "make": "d81b2ab273dc6f95f8b1e4f1f1d570ccba8f877bbcafbcc8ce4f6a200f961f65",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "owner": "12f18f476f3624cbd0e82f27f95f0a9ae9d99081783f1a036565615d12cdc644",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "rules": "9244749ab0d6ac28aea3f23b5a1ef2e7b952fdf8fc5d3c9dd9cecebe654d8662",
+        "update": "4b2dee6b7c6374ed8bcb85258e6a0adccd59fe7c861d03f26503a9903258baac",
+        "update_api": "9cfc40324dee7047dc783ddcba639d1a3969538cc11f3cdb0af8f3cea9039523"
+      },
+      "native": {
+        "archive_bytes": 483242,
+        "linked_probe": {
+          "bytes": 3974352,
+          "sha256": "5b39b875ffc7f60f08695d97bc9d9e370a8c67d4bdbcf3144e78f2daae9e81df"
+        },
+        "outputs": [
+          [
+            0,
+            0,
+            7
+          ],
+          [
+            1,
+            2,
+            7
+          ]
+        ]
+      },
+      "ordinary_call_subject": {
+        "context_fields": {
+          "callee_provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "caller_provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "dependencies": {
+            "state_migrate_provider": "1"
+          },
+          "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+          "language_version": "2.5.8.1.1"
+        },
+        "run_statuses": [],
+        "subject": {
+          "calleeImplHash": "6171f8c380f7d4ebe8bf688aa2a7e673b259059e45c6aeaf5b28e71746426a6e",
+          "callerImplHash": "4b2dee6b7c6374ed8bcb85258e6a0adccd59fe7c861d03f26503a9903258baac",
+          "callerRequiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligationHash": "2bc87b6cfcf75731f6cf2c57d503445f5e657e17a4b0d48b8a5f0697eaa0685f",
+          "verificationContextHash": "6895a4adcbfd8a54560fcc8ee76c4a950f13a97a0cad58336d0d82315f6b919c"
+        }
+      },
+      "provider": "1",
+      "report_counts": {
+        "observation": 3,
+        "operation_exit": 3,
+        "write": 4
+      },
+      "state_obligations": 10,
+      "status": "VERIFIED"
+    },
+    "retained_enclosing_contract": {
+      "caller_body": "{ call(\"a3c83d47e617b44e12d7fd6f1149d60551b452b8389c5f6af4ad16789e286935\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", &mut self.left.base); }",
+      "failure": {
+        "contract": {
+          "contract_hash": "9244749ab0d6ac28aea3f23b5a1ef2e7b952fdf8fc5d3c9dd9cecebe654d8662",
+          "contract_kind": "structure",
+          "review_records": [],
+          "rules": [
+            {
+              "check_boundary": "operation_exit",
+              "contract_hash": "9244749ab0d6ac28aea3f23b5a1ef2e7b952fdf8fc5d3c9dd9cecebe654d8662",
+              "kind": "transition",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "left",
+                    "base",
+                    "lower"
+                  ],
+                  "role": "self",
+                  "state": "before"
+                },
+                "op": "binary",
+                "operator": "le",
+                "right": {
+                  "op": "field",
+                  "path": [
+                    "left",
+                    "base",
+                    "lower"
+                  ],
+                  "role": "self",
+                  "state": "after"
+                }
+              },
+              "rule_hash": "9336ce3bc08f5f27dcefb1935388c119c22f589ac0e1ae1963ee29076ddc3030"
+            },
+            {
+              "check_boundary": "write",
+              "contract_hash": "9244749ab0d6ac28aea3f23b5a1ef2e7b952fdf8fc5d3c9dd9cecebe654d8662",
+              "kind": "invariant",
+              "predicate": {
+                "left": {
+                  "op": "field",
+                  "path": [
+                    "left",
+                    "base",
+                    "lower"
+                  ],
+                  "role": "self",
+                  "state": "current"
+                },
+                "op": "binary",
+                "operator": "le",
+                "right": {
+                  "op": "int",
+                  "value": 1
+                }
+              },
+              "rule_hash": "ad550bbb54dbb2fdafecfc127c8169cebe8aa26d59992140ec6de695fea77153"
+            }
+          ],
+          "state_signature": {
+            "compatibility": "static",
+            "roles": [
+              {
+                "name": "self",
+                "shape": {
+                  "fields": [
+                    {
+                      "path": [
+                        "left",
+                        "base",
+                        "lower"
+                      ],
+                      "type": "I64"
+                    },
+                    {
+                      "path": [
+                        "left",
+                        "base",
+                        "upper"
+                      ],
+                      "type": "I64"
+                    }
+                  ]
+                }
+              }
+            ]
+          },
+          "user_request_texts": []
+        },
+        "evidence": {
+          "after": {
+            "left.base.lower": 2,
+            "left.base.upper": 3
+          },
+          "before": {
+            "left.base.lower": 0,
+            "left.base.upper": 3
+          },
+          "callee_impl_hash": "a3c83d47e617b44e12d7fd6f1149d60551b452b8389c5f6af4ad16789e286935",
+          "callee_step": 2,
+          "check_boundary": "write",
+          "component_path": [],
+          "component_projection": [
+            {
+              "name": "left",
+              "struct_impl_hash": "4d63f1b877e80df2086008ae6238c539e8bd51aaeb26307b286df1c0caae175e"
+            },
+            {
+              "name": "base",
+              "struct_impl_hash": "53c3e2ecc576b8f51fab74ec65e281f03bfdea3d7f23bd91f0a269d918992600"
+            }
+          ],
+          "contract_hash": "9244749ab0d6ac28aea3f23b5a1ef2e7b952fdf8fc5d3c9dd9cecebe654d8662",
+          "implementation_hash": "ae766ac31bfead8c1ac30adf1c1b1be0cc47f1fc401467853a239cbdf670089b",
+          "kind": "structure_mutation",
+          "reads": [],
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "root_struct_impl_hash": "53ce7607ca6da68128f8069ed61e057d97405abb992ceb4dfc22db53a238551c",
+          "rule_hash": "ad550bbb54dbb2fdafecfc127c8169cebe8aa26d59992140ec6de695fea77153",
+          "rule_kind": "invariant",
+          "status": "REJECTED",
+          "step": 1,
+          "struct_impl_hash": "53ce7607ca6da68128f8069ed61e057d97405abb992ceb4dfc22db53a238551c",
+          "write": [
+            "left",
+            "base",
+            "lower"
+          ],
+          "writes": [
+            [
+              "left",
+              "base",
+              "lower"
+            ]
+          ]
+        },
+        "function": {
+          "arch": "",
+          "canonical_body": "{ call(\"a3c83d47e617b44e12d7fd6f1149d60551b452b8389c5f6af4ad16789e286935\", \"64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509\", &mut self.left.base); }",
+          "function_signature": {
+            "function_signature_content": "(self: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"53ce7607ca6da68128f8069ed61e057d97405abb992ceb4dfc22db53a238551c\"}}) -> Unit",
+            "function_signature_hash": "becacbecd6cd7aeef135c0045a4c500b8723d00b25a4c6484cc3e0090b9dabd7",
+            "typed_signature": {
+              "parameters": [
+                {
+                  "name": "self",
+                  "type": {
+                    "borrow": "exclusive",
+                    "type": {
+                      "struct_impl_hash": "53ce7607ca6da68128f8069ed61e057d97405abb992ceb4dfc22db53a238551c"
+                    }
+                  }
+                }
+              ],
+              "result": "Unit"
+            }
+          },
+          "function_signature_hash": "becacbecd6cd7aeef135c0045a4c500b8723d00b25a4c6484cc3e0090b9dabd7",
+          "impl_hash": "ae766ac31bfead8c1ac30adf1c1b1be0cc47f1fc401467853a239cbdf670089b",
+          "os": "",
+          "provided_contract": {
+            "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "contract_kind": "function",
+            "review_records": [],
+            "rules": [],
+            "user_request_texts": []
+          },
+          "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "kind": "state-contract-on-mutation",
+        "structure": {
+          "canonical_declaration": {
+            "contract_hash": "9244749ab0d6ac28aea3f23b5a1ef2e7b952fdf8fc5d3c9dd9cecebe654d8662",
+            "copy_policy": "copyable",
+            "fields": [
+              {
+                "name": "reserve",
+                "type": "I64"
+              }
+            ],
+            "name": "state_migrate_consumer.Owner",
+            "parents": [
+              {
+                "name": "left",
+                "struct_impl_hash": "4d63f1b877e80df2086008ae6238c539e8bd51aaeb26307b286df1c0caae175e"
+              }
+            ]
+          },
+          "contract_hash": "9244749ab0d6ac28aea3f23b5a1ef2e7b952fdf8fc5d3c9dd9cecebe654d8662",
+          "struct_impl_hash": "53ce7607ca6da68128f8069ed61e057d97405abb992ceb4dfc22db53a238551c",
+          "type_hash": "e3fc987f5992241f2e2225ab3d3ed5f55716f8bbb054ddb4e19d35005a1ed722"
+        }
+      },
+      "ids": {
+        "branch": "4d63f1b877e80df2086008ae6238c539e8bd51aaeb26307b286df1c0caae175e",
+        "make": "6a0c659c6f6abeb7336daff6ab441869cea6889feea57c3da12e6e62795cfe17",
+        "make_api": "d5b93d5f9e06d98da56293f1ddcefb399e23ceeeb033241afeb4fcb4d29078d0",
+        "owner": "53ce7607ca6da68128f8069ed61e057d97405abb992ceb4dfc22db53a238551c",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "rules": "9244749ab0d6ac28aea3f23b5a1ef2e7b952fdf8fc5d3c9dd9cecebe654d8662",
+        "update": "ae766ac31bfead8c1ac30adf1c1b1be0cc47f1fc401467853a239cbdf670089b",
+        "update_api": "9cfc40324dee7047dc783ddcba639d1a3969538cc11f3cdb0af8f3cea9039523"
+      },
+      "provider": "2",
+      "report_counts": {
+        "observation": 3,
+        "operation_exit": 3,
+        "write": 4
+      },
+      "state_obligations": 0,
+      "status": "REJECTED"
+    }
+  },
+  "provider_versions": {
+    "1": {
+      "author_ids": {
+        "advance": "6171f8c380f7d4ebe8bf688aa2a7e673b259059e45c6aeaf5b28e71746426a6e",
+        "advance_api": "2d5a1b3177a4c7202536f73e4a6db9de12ed93983c15feef5772a8b4edd685d7",
+        "leaf": "93b85108580216169a19ae4a78050bb09efa44add9d65d041533ff1dc6b465fa",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "rules": "5dc0fe9aef52b65686e4f202ba6a9372fd3f119946130972c4fe9fb8568bf19d"
+      },
+      "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<state_migrate_provider.Leaf>\"}) -> Unit",
+      "type_hash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32",
+      "version": "1",
+      "write_values": [
+        2,
+        1
+      ]
+    },
+    "2": {
+      "author_ids": {
+        "advance": "a3c83d47e617b44e12d7fd6f1149d60551b452b8389c5f6af4ad16789e286935",
+        "advance_api": "2d5a1b3177a4c7202536f73e4a6db9de12ed93983c15feef5772a8b4edd685d7",
+        "leaf": "53c3e2ecc576b8f51fab74ec65e281f03bfdea3d7f23bd91f0a269d918992600",
+        "plain": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "rules": "a40f7ccb1016d4395c38619e83993055c62a1eed2d3219afc2cba6b981f8a0c8"
+      },
+      "signature": "(self: {\"borrow\":\"exclusive\",\"type\":\"Structure<state_migrate_provider.Leaf>\"}) -> Unit",
+      "type_hash": "d6889abc6c55069e6e7e45c7e398778dadeebfa90b4dad4841729dd9c59f5a32",
+      "version": "2",
+      "write_values": [
+        3,
+        2
+      ]
+    }
+  },
+  "published_new_state_obligations": 10,
+  "reused_prior_obligation_ids": 0
+}

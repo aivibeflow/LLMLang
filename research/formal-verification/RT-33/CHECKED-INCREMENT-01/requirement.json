@@ -1,0 +1,14 @@
+{
+  "requirement":"RT33-checked-I64-successor/1",
+  "language":"2.5.8.1.1",
+  "signature":"(n: I64) -> I64",
+  "domain":[-9223372036854775808,9223372036854775807],
+  "success":{"when":"n < 9223372036854775807","return":"the immediate mathematical successor of n","model_cell":"returned value"},
+  "failure":{"when":"n == 9223372036854775807","error":"ArithmeticOverflow","model_cell":"unchanged"},
+  "other_outcomes":[],
+  "assumptions":[],
+  "providers":[],
+  "external_effects":[],
+  "obligations":["success","overflow"],
+  "review_policy":"Any change in the consumed public or provided contract requires separate review."
+}

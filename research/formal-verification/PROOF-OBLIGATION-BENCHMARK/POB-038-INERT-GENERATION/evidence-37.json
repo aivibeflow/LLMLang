@@ -1,0 +1,3976 @@
+{
+  "baseline": "5ea41b84eb935eda46ec55804948314c5e7487cc",
+  "input_sha256": {
+    "bodies.json": "f1b6d6c5bce059659fb302225789893f104120779d10e2e1f20ba3f0d811bc47",
+    "check.py": "3f7f7bd75a778f44db5ed6e0a4373d570810bc3fab1c4df0f7498e5f624ebacc",
+    "protocol.json": "ce4704ada2f866c1e6d30029b726ae305d37d367393eaeef2bdd53b205cfe0f5"
+  },
+  "ordinary": {
+    "admitted": {
+      "admission": "published",
+      "checks": [
+        {
+          "body": "verified",
+          "body_procedure": "body_function_09465d51d169a1b2d285234de58424331554be051e22d34e8ce4899be4309e4d",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_provided_function_09465d51d169a1b2d285234de58424331554be051e22d34e8ce4899be4309e4d",
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_public_function_09465d51d169a1b2d285234de58424331554be051e22d34e8ce4899be4309e4d",
+              "status": "inhabited"
+            }
+          },
+          "function": "function_09465d51d169a1b2d285234de58424331554be051e22d34e8ce4899be4309e4d",
+          "impl_hash": "sha256:836d78fdeae381bb2e5fa375149f71d4623aa547eff4c5b8d8aa44ed587843e9",
+          "provided_contract_hash": "sha256:753f97da663edac44375703b81915cd08339141646452c2bdebae456bdda6851",
+          "public_contract_hash": "sha256:753f97da663edac44375703b81915cd08339141646452c2bdebae456bdda6851",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_09465d51d169a1b2d285234de58424331554be051e22d34e8ce4899be4309e4d"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_3f45233c26d6883953b363816b72ced3e73f2bae675c5353cac3474ea72503bb",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_provided_function_3f45233c26d6883953b363816b72ced3e73f2bae675c5353cac3474ea72503bb",
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_public_function_3f45233c26d6883953b363816b72ced3e73f2bae675c5353cac3474ea72503bb",
+              "status": "inhabited"
+            }
+          },
+          "function": "function_3f45233c26d6883953b363816b72ced3e73f2bae675c5353cac3474ea72503bb",
+          "impl_hash": "sha256:886ee97f74631805b114b7b84bac2b8e19ccb7ffb737ae5f5c46d61dcca8703e",
+          "provided_contract_hash": "sha256:753f97da663edac44375703b81915cd08339141646452c2bdebae456bdda6851",
+          "public_contract_hash": "sha256:753f97da663edac44375703b81915cd08339141646452c2bdebae456bdda6851",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_3f45233c26d6883953b363816b72ced3e73f2bae675c5353cac3474ea72503bb"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_d09809933f4cad0c06ab75c513d4e9cf9992e087b6b903e71e908149a7c33b80",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_provided_function_d09809933f4cad0c06ab75c513d4e9cf9992e087b6b903e71e908149a7c33b80",
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_public_function_d09809933f4cad0c06ab75c513d4e9cf9992e087b6b903e71e908149a7c33b80",
+              "status": "inhabited"
+            }
+          },
+          "function": "function_d09809933f4cad0c06ab75c513d4e9cf9992e087b6b903e71e908149a7c33b80",
+          "impl_hash": "sha256:903f2695c101ad73f39afdbd91736bf1ec6ea48e2437b97a97c9bb150e331f7f",
+          "provided_contract_hash": "sha256:885e35951ee1727a482d0a643703b64b3ca8d2c6dd1e4aa9b65b642869d9609d",
+          "public_contract_hash": "sha256:885e35951ee1727a482d0a643703b64b3ca8d2c6dd1e4aa9b65b642869d9609d",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_d09809933f4cad0c06ab75c513d4e9cf9992e087b6b903e71e908149a7c33b80"
+        },
+        {
+          "body": "verified",
+          "body_procedure": "body_function_d4efe0700cfff646c14094eb0f4e7f212dfabd585256bff91e788888fd8401ad",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_provided_function_d4efe0700cfff646c14094eb0f4e7f212dfabd585256bff91e788888fd8401ad",
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_public_function_d4efe0700cfff646c14094eb0f4e7f212dfabd585256bff91e788888fd8401ad",
+              "status": "inhabited"
+            }
+          },
+          "function": "function_d4efe0700cfff646c14094eb0f4e7f212dfabd585256bff91e788888fd8401ad",
+          "impl_hash": "sha256:84a683daab7b3ab50e31c57681b216920494cf098472b571d6d6f55854f9da4d",
+          "provided_contract_hash": "sha256:c6bf355a300b2da53f7d3a3009f74bf77c0812b605d8101d42f7afb7a7d215ae",
+          "public_contract_hash": "sha256:c6bf355a300b2da53f7d3a3009f74bf77c0812b605d8101d42f7afb7a7d215ae",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_d4efe0700cfff646c14094eb0f4e7f212dfabd585256bff91e788888fd8401ad"
+        }
+      ],
+      "checks_to_subject": {
+        "function_09465d51d169a1b2d285234de58424331554be051e22d34e8ce4899be4309e4d": {
+          "implementation_hash": "13d16a178c49ec4345703816009e4a552da79fe93107aec0a27d810d46482bcb",
+          "provided_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+          "required_or_public_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940"
+        },
+        "function_3f45233c26d6883953b363816b72ced3e73f2bae675c5353cac3474ea72503bb": {
+          "implementation_hash": "240585ca0458c43831e781f553402befaab5f59187cb19b55e2e305424d7ea90",
+          "provided_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+          "required_or_public_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940"
+        },
+        "function_d09809933f4cad0c06ab75c513d4e9cf9992e087b6b903e71e908149a7c33b80": {
+          "implementation_hash": "390352a57d7888a07bf49475854ebcea689845de3ed412d10e4f7175a8e3f9cc",
+          "provided_contract_hash": "0a8f25a68a688bd80a9adad1eaedd3a3b0fc71cc98e3b583a2aab2da16957c7d",
+          "required_or_public_contract_hash": "0a8f25a68a688bd80a9adad1eaedd3a3b0fc71cc98e3b583a2aab2da16957c7d"
+        },
+        "function_d4efe0700cfff646c14094eb0f4e7f212dfabd585256bff91e788888fd8401ad": {
+          "implementation_hash": "506beb6cfabfcfd1ea513d1e50a805d22914b48052d41db371db0f28dfe875b7",
+          "provided_contract_hash": "f89bd46b00172e3cf73684d55867bd4b551d06e0ff7ddc3b43803e124e3f5d7f",
+          "required_or_public_contract_hash": "f89bd46b00172e3cf73684d55867bd4b551d06e0ff7ddc3b43803e124e3f5d7f"
+        }
+      },
+      "failures": [],
+      "graph": {
+        "live_only": {
+          "body": "{ if live == 1 { return generation; } return -1; }",
+          "contract": "0a8f25a68a688bd80a9adad1eaedd3a3b0fc71cc98e3b583a2aab2da16957c7d",
+          "implementation": "390352a57d7888a07bf49475854ebcea689845de3ed412d10e4f7175a8e3f9cc",
+          "interface": "672eb49c83548fc1fb7037cb4940a55c259851969c87c11cf9d800cc64f4143b",
+          "profile": "phase",
+          "rules": [
+            {
+              "contractHash": "0a8f25a68a688bd80a9adad1eaedd3a3b0fc71cc98e3b583a2aab2da16957c7d",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= handle <= 2"
+              },
+              "ruleHash": "72bf660cbb071a741a02f35ddb05cc43e89bda1a6af37afe57103651e93a6de9"
+            },
+            {
+              "contractHash": "0a8f25a68a688bd80a9adad1eaedd3a3b0fc71cc98e3b583a2aab2da16957c7d",
+              "kind": "requires",
+              "predicate": {
+                "expression": "enabled == 1"
+              },
+              "ruleHash": "8f4578a764241e4255fb7ffde196c54cf1ef5c29b7847e24e537208db0f725d5"
+            },
+            {
+              "contractHash": "0a8f25a68a688bd80a9adad1eaedd3a3b0fc71cc98e3b583a2aab2da16957c7d",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((live == 1 and result == generation) or (live == 0 and result == -1))"
+              },
+              "ruleHash": "adb2680fd15c10e817394f109c122b5ca14c0135b34e6a3d8836f3e9a2661f0d"
+            },
+            {
+              "contractHash": "0a8f25a68a688bd80a9adad1eaedd3a3b0fc71cc98e3b583a2aab2da16957c7d",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= generation <= 2"
+              },
+              "ruleHash": "d0ef9f82968a9c1a20cd2cafa1e2d82cf189c8d2da00351cd1bb735d3c0a06aa"
+            },
+            {
+              "contractHash": "0a8f25a68a688bd80a9adad1eaedd3a3b0fc71cc98e3b583a2aab2da16957c7d",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= live <= 1"
+              },
+              "ruleHash": "f52d435d6e770917c37adc4c4d6cd485c681fccd48611c72377625ead61a5d49"
+            }
+          ]
+        },
+        "paired": {
+          "body": "{ if enabled == 0 { if live == 1 { return generation; } return -1; } let actual = 3 * live + handle; let required = 3 + generation; if actual == required { return generation; } return -1; }",
+          "contract": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+          "implementation": "13d16a178c49ec4345703816009e4a552da79fe93107aec0a27d810d46482bcb",
+          "interface": "a877fc9cc9762296e4d07614b3e21ccfdc01bd231351897fe8bbc0e9f39e6262",
+          "profile": "full",
+          "rules": [
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((live == 1 and handle == generation and result >= 0) or ((live == 0 or handle != generation) and result < 0))"
+              },
+              "ruleHash": "6b1ec119a70122281bac0d7dc52eee39d510cac39389b7cc14bdb61654c488eb"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= handle <= 2"
+              },
+              "ruleHash": "72bf660cbb071a741a02f35ddb05cc43e89bda1a6af37afe57103651e93a6de9"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "enabled == 1"
+              },
+              "ruleHash": "8f4578a764241e4255fb7ffde196c54cf1ef5c29b7847e24e537208db0f725d5"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= generation <= 2"
+              },
+              "ruleHash": "d0ef9f82968a9c1a20cd2cafa1e2d82cf189c8d2da00351cd1bb735d3c0a06aa"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((live == 1 and handle == generation and result == generation) or ((live == 0 or handle != generation) and result == -1))"
+              },
+              "ruleHash": "d7d70f37e76c9db2bd3115f323a0d30f7ae303c3eaa921f3cdccadb319744047"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= live <= 1"
+              },
+              "ruleHash": "f52d435d6e770917c37adc4c4d6cd485c681fccd48611c72377625ead61a5d49"
+            }
+          ]
+        },
+        "reference": {
+          "body": "{ if live == 0 { return -1; } if enabled == 0 { return generation; } if handle != generation { return -1; } return generation; }",
+          "contract": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+          "implementation": "240585ca0458c43831e781f553402befaab5f59187cb19b55e2e305424d7ea90",
+          "interface": "3d5961975dffa273f8d90dce1d235c152bf66d48da289e138cc0318bbc4672e1",
+          "profile": "full",
+          "rules": [
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((live == 1 and handle == generation and result >= 0) or ((live == 0 or handle != generation) and result < 0))"
+              },
+              "ruleHash": "6b1ec119a70122281bac0d7dc52eee39d510cac39389b7cc14bdb61654c488eb"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= handle <= 2"
+              },
+              "ruleHash": "72bf660cbb071a741a02f35ddb05cc43e89bda1a6af37afe57103651e93a6de9"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "enabled == 1"
+              },
+              "ruleHash": "8f4578a764241e4255fb7ffde196c54cf1ef5c29b7847e24e537208db0f725d5"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= generation <= 2"
+              },
+              "ruleHash": "d0ef9f82968a9c1a20cd2cafa1e2d82cf189c8d2da00351cd1bb735d3c0a06aa"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((live == 1 and handle == generation and result == generation) or ((live == 0 or handle != generation) and result == -1))"
+              },
+              "ruleHash": "d7d70f37e76c9db2bd3115f323a0d30f7ae303c3eaa921f3cdccadb319744047"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= live <= 1"
+              },
+              "ruleHash": "f52d435d6e770917c37adc4c4d6cd485c681fccd48611c72377625ead61a5d49"
+            }
+          ]
+        },
+        "zero_present": {
+          "body": "{ if live == 0 { return -1; } if enabled == 0 { return generation; } if handle != generation { return -1; } return 0; }",
+          "contract": "f89bd46b00172e3cf73684d55867bd4b551d06e0ff7ddc3b43803e124e3f5d7f",
+          "implementation": "506beb6cfabfcfd1ea513d1e50a805d22914b48052d41db371db0f28dfe875b7",
+          "interface": "7554aa6aea053719bcf3df76d9795d0044166fdda158cfcbeb964cd482a7191f",
+          "profile": "tag",
+          "rules": [
+            {
+              "contractHash": "f89bd46b00172e3cf73684d55867bd4b551d06e0ff7ddc3b43803e124e3f5d7f",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((live == 1 and handle == generation and result >= 0) or ((live == 0 or handle != generation) and result < 0))"
+              },
+              "ruleHash": "6b1ec119a70122281bac0d7dc52eee39d510cac39389b7cc14bdb61654c488eb"
+            },
+            {
+              "contractHash": "f89bd46b00172e3cf73684d55867bd4b551d06e0ff7ddc3b43803e124e3f5d7f",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= handle <= 2"
+              },
+              "ruleHash": "72bf660cbb071a741a02f35ddb05cc43e89bda1a6af37afe57103651e93a6de9"
+            },
+            {
+              "contractHash": "f89bd46b00172e3cf73684d55867bd4b551d06e0ff7ddc3b43803e124e3f5d7f",
+              "kind": "requires",
+              "predicate": {
+                "expression": "enabled == 1"
+              },
+              "ruleHash": "8f4578a764241e4255fb7ffde196c54cf1ef5c29b7847e24e537208db0f725d5"
+            },
+            {
+              "contractHash": "f89bd46b00172e3cf73684d55867bd4b551d06e0ff7ddc3b43803e124e3f5d7f",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= generation <= 2"
+              },
+              "ruleHash": "d0ef9f82968a9c1a20cd2cafa1e2d82cf189c8d2da00351cd1bb735d3c0a06aa"
+            },
+            {
+              "contractHash": "f89bd46b00172e3cf73684d55867bd4b551d06e0ff7ddc3b43803e124e3f5d7f",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= live <= 1"
+              },
+              "ruleHash": "f52d435d6e770917c37adc4c4d6cd485c681fccd48611c72377625ead61a5d49"
+            }
+          ]
+        }
+      },
+      "native": {
+        "elf_bytes": 3550608,
+        "elf_sha256": "5841a369148b5d732efb81c8a7ed1495891aad8c04e465d8d06eac47b65f3a8c",
+        "header": "/* A checked LLMLang error terminates the process. */\n#include <stdbool.h>\n#include <stddef.h>\n#include <stdint.h>\n\nint64_t llmlang_c_pob038_live_only(int64_t arg_0, int64_t arg_1, int64_t arg_2, int64_t arg_3);\nint64_t llmlang_c_pob038_paired(int64_t arg_0, int64_t arg_1, int64_t arg_2, int64_t arg_3);\nint64_t llmlang_c_pob038_reference(int64_t arg_0, int64_t arg_1, int64_t arg_2, int64_t arg_3);\nint64_t llmlang_c_pob038_zero_present(int64_t arg_0, int64_t arg_1, int64_t arg_2, int64_t arg_3);\n",
+        "observations": {
+          "live_only": [
+            {
+              "input": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                0,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                1,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                1,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                0,
+                2,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                2,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                2,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                1,
+                0,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                1,
+                1,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                1,
+                1,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                1,
+                2,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                1,
+                2,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                2,
+                1
+              ],
+              "output": 2
+            }
+          ],
+          "paired": [
+            {
+              "input": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                0,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                1,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                1,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                0,
+                2,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                2,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                2,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                2,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                1,
+                1,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                2,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                1,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                2,
+                1
+              ],
+              "output": 2
+            }
+          ],
+          "reference": [
+            {
+              "input": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                0,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                1,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                1,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                0,
+                2,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                2,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                2,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                2,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                1,
+                1,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                2,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                1,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                2,
+                1
+              ],
+              "output": 2
+            }
+          ],
+          "zero_present": [
+            {
+              "input": [
+                0,
+                0,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                0,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                0,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                0,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                0,
+                1,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                1,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                1,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                1,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                0,
+                2,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                0,
+                2,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                1,
+                1
+              ],
+              "output": 1
+            },
+            {
+              "input": [
+                0,
+                2,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                0,
+                2,
+                2,
+                1
+              ],
+              "output": 2
+            },
+            {
+              "input": [
+                1,
+                0,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                0,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                1,
+                0,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                1,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                0,
+                2,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                0,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                1,
+                1
+              ],
+              "output": 0
+            },
+            {
+              "input": [
+                1,
+                1,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                1,
+                2,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                0,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                0,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                1,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                1,
+                1
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                2,
+                0
+              ],
+              "output": -1
+            },
+            {
+              "input": [
+                1,
+                2,
+                2,
+                1
+              ],
+              "output": 0
+            }
+          ]
+        },
+        "verification_status": "unchecked"
+      },
+      "ok": true,
+      "runs": [
+        {
+          "obligation": {
+            "caller_impl_hash": "390352a57d7888a07bf49475854ebcea689845de3ed412d10e4f7175a8e3f9cc",
+            "kind": "body_conformance",
+            "obligation_hash": "018b87f3cf1fbe9904bd966cbd01257ecfc9fd5b6e4eb45f4c854b7bfa47710a",
+            "verification_context_hash": "4f90dd1248ea72fdd6e0eef3b02fd08ef4afd51d627712f7d2776f31ee1db399"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "240585ca0458c43831e781f553402befaab5f59187cb19b55e2e305424d7ea90",
+            "kind": "body_conformance",
+            "obligation_hash": "1f987db42f06f145f0731ff9194818a28d5be3aa369a10f044c1e861ca4f8d81",
+            "verification_context_hash": "30dbf43abab4210d0dadc68ba0784827c4a5a82994208035ed7130d926ed3b81"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "390352a57d7888a07bf49475854ebcea689845de3ed412d10e4f7175a8e3f9cc",
+            "kind": "public_refinement",
+            "obligation_hash": "22156897383f965b9c9608a92c1665e2a5be214b42b433e887858e4e70a78ed3",
+            "public_contract_hash": "0a8f25a68a688bd80a9adad1eaedd3a3b0fc71cc98e3b583a2aab2da16957c7d",
+            "verification_context_hash": "008336c7a2991926da460463fff4fba6802b5210c73d8e1cecc9a45f823f98cb"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "240585ca0458c43831e781f553402befaab5f59187cb19b55e2e305424d7ea90",
+            "kind": "public_refinement",
+            "obligation_hash": "85e6051875c2ba2e0f6ee78ed83d28e084696324e98c5f0ef6e134558c86c54c",
+            "public_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+            "verification_context_hash": "6588f5e1a4079911dd4bc48e0622def6fc948fa5a845dced1045a853a219e62d"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "506beb6cfabfcfd1ea513d1e50a805d22914b48052d41db371db0f28dfe875b7",
+            "kind": "public_refinement",
+            "obligation_hash": "baa001d97d0b1ca5c79a7bd1bd7b7620622c86a7e3daba4f7fa925ad0d2cd591",
+            "public_contract_hash": "f89bd46b00172e3cf73684d55867bd4b551d06e0ff7ddc3b43803e124e3f5d7f",
+            "verification_context_hash": "858abd749f9b1341e49cfa09d0f7b4bbffe5791b7e148844d97935deb4e9d59f"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "506beb6cfabfcfd1ea513d1e50a805d22914b48052d41db371db0f28dfe875b7",
+            "kind": "body_conformance",
+            "obligation_hash": "ce5a51de9ba103de72867568e3bc39bc9364e009b029fdcea32fe6a294e312fa",
+            "verification_context_hash": "31dd905246af4f4d5cfa5919ef26a0fc8b148b0c5e5c205c0b133390b1a2750b"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "13d16a178c49ec4345703816009e4a552da79fe93107aec0a27d810d46482bcb",
+            "kind": "public_refinement",
+            "obligation_hash": "d65f99e112cf71751856b060aa34dae6c4106e510f8410bd68a73eecb79bd463",
+            "public_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+            "verification_context_hash": "30e0cd520ddec1e31beab019e36c42a7ca6691391dfb22bc10652635b99e2b7e"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "13d16a178c49ec4345703816009e4a552da79fe93107aec0a27d810d46482bcb",
+            "kind": "body_conformance",
+            "obligation_hash": "ee06c977218108142c13bb6f664d4ff5a7bb57db07f7c4acb660c689ce59e99c",
+            "verification_context_hash": "30dbf43abab4210d0dadc68ba0784827c4a5a82994208035ed7130d926ed3b81"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "status": "VERIFIED",
+      "wire_sha256": "73f6f33838d65cf974b376a335b4a701bb3800c652ac98ea9f0c5fcb2a5366ac"
+    },
+    "refuse_phase": {
+      "admission": "VerificationFailed",
+      "checks": [
+        {
+          "body": "error",
+          "body_counterexamples": [
+            {
+              "arguments": {
+                "enabled": 1,
+                "generation": 1,
+                "handle": 0,
+                "live": 1
+              },
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 1
+              },
+              "status": "confirmed-source"
+            }
+          ],
+          "body_procedure": "body_function_2b0a109ef3cc6b237cd5a27dcf9f9478ee1ec67ca8ccc54c137e74c0d627748f",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_provided_function_2b0a109ef3cc6b237cd5a27dcf9f9478ee1ec67ca8ccc54c137e74c0d627748f",
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_public_function_2b0a109ef3cc6b237cd5a27dcf9f9478ee1ec67ca8ccc54c137e74c0d627748f",
+              "status": "inhabited"
+            }
+          },
+          "function": "function_2b0a109ef3cc6b237cd5a27dcf9f9478ee1ec67ca8ccc54c137e74c0d627748f",
+          "impl_hash": "sha256:ce75050931ddc73258222bf80368e256c38c85bbc4b49097403eacbe84a94262",
+          "provided_contract_hash": "sha256:753f97da663edac44375703b81915cd08339141646452c2bdebae456bdda6851",
+          "public_contract_hash": "sha256:753f97da663edac44375703b81915cd08339141646452c2bdebae456bdda6851",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_2b0a109ef3cc6b237cd5a27dcf9f9478ee1ec67ca8ccc54c137e74c0d627748f"
+        }
+      ],
+      "checks_to_subject": {
+        "function_2b0a109ef3cc6b237cd5a27dcf9f9478ee1ec67ca8ccc54c137e74c0d627748f": {
+          "implementation_hash": "2b12e1a1907887760eeee80424826ba39a9eb194392830fd7a514d85f4f3bfbd",
+          "provided_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+          "required_or_public_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940"
+        }
+      },
+      "failures": [
+        {
+          "contract": {
+            "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+            "contract_kind": "function",
+            "ir": {
+              "ensures": [
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "live",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "handle",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "generation",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "generation",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "name": "live",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ],
+                              "op": "==",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "handle",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "name": "generation",
+                                  "op": "variable",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "!=",
+                              "type": "Bool"
+                            }
+                          ],
+                          "op": "or",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "or",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "live",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "handle",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "generation",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": ">=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "name": "live",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ],
+                              "op": "==",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "handle",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "name": "generation",
+                                  "op": "variable",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "!=",
+                              "type": "Bool"
+                            }
+                          ],
+                          "op": "or",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "<",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "or",
+                  "type": "Bool"
+                }
+              ],
+              "errors": {},
+              "parameters": [
+                {
+                  "name": "enabled",
+                  "type": "I64"
+                },
+                {
+                  "name": "handle",
+                  "type": "I64"
+                },
+                {
+                  "name": "generation",
+                  "type": "I64"
+                },
+                {
+                  "name": "live",
+                  "type": "I64"
+                }
+              ],
+              "requires": [
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "0"
+                        },
+                        {
+                          "name": "generation",
+                          "op": "variable",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "generation",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "2"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "and",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "0"
+                        },
+                        {
+                          "name": "handle",
+                          "op": "variable",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "handle",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "2"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "and",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "0"
+                        },
+                        {
+                          "name": "live",
+                          "op": "variable",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "live",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "1"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "and",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "name": "enabled",
+                      "op": "variable",
+                      "type": "Int"
+                    },
+                    {
+                      "op": "literal",
+                      "type": "Int",
+                      "value": "1"
+                    }
+                  ],
+                  "op": "==",
+                  "type": "Bool"
+                }
+              ],
+              "returns": "I64",
+              "schema": "llmlang-contract-ir/scalar-v1"
+            },
+            "review_records": [],
+            "rules": [
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "ensures",
+                "predicate": "((live == 1 and handle == generation and result >= 0) or ((live == 0 or handle != generation) and result < 0))",
+                "rule_hash": "6b1ec119a70122281bac0d7dc52eee39d510cac39389b7cc14bdb61654c488eb"
+              },
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "requires",
+                "predicate": "0 <= handle <= 2",
+                "rule_hash": "72bf660cbb071a741a02f35ddb05cc43e89bda1a6af37afe57103651e93a6de9"
+              },
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "requires",
+                "predicate": "enabled == 1",
+                "rule_hash": "8f4578a764241e4255fb7ffde196c54cf1ef5c29b7847e24e537208db0f725d5"
+              },
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "requires",
+                "predicate": "0 <= generation <= 2",
+                "rule_hash": "d0ef9f82968a9c1a20cd2cafa1e2d82cf189c8d2da00351cd1bb735d3c0a06aa"
+              },
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "ensures",
+                "predicate": "((live == 1 and handle == generation and result == generation) or ((live == 0 or handle != generation) and result == -1))",
+                "rule_hash": "d7d70f37e76c9db2bd3115f323a0d30f7ae303c3eaa921f3cdccadb319744047"
+              },
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "requires",
+                "predicate": "0 <= live <= 1",
+                "rule_hash": "f52d435d6e770917c37adc4c4d6cd485c681fccd48611c72377625ead61a5d49"
+              }
+            ],
+            "user_request_texts": []
+          },
+          "contract_role": "provided",
+          "evidence": {
+            "arguments": {
+              "enabled": 1,
+              "generation": 1,
+              "handle": 0,
+              "live": 1
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 1
+            },
+            "status": "confirmed-source"
+          },
+          "function": {
+            "arch": "",
+            "canonical_body": "{ if live == 1 { return generation; } return -1; }",
+            "function_signature": {
+              "function_signature_content": "(enabled: I64, handle: I64, generation: I64, live: I64) -> I64",
+              "function_signature_hash": "45a873c461fa30293eaa2c6d1e02b53ff47e80ceff59dfcfb0fe2bbcbae4c506",
+              "typed_signature": {
+                "parameters": [
+                  {
+                    "name": "enabled",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "handle",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "generation",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "live",
+                    "type": "I64"
+                  }
+                ],
+                "result": "I64"
+              }
+            },
+            "function_signature_hash": "45a873c461fa30293eaa2c6d1e02b53ff47e80ceff59dfcfb0fe2bbcbae4c506",
+            "impl_hash": "2b12e1a1907887760eeee80424826ba39a9eb194392830fd7a514d85f4f3bfbd",
+            "os": "",
+            "provided_contract": {
+              "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "contract_kind": "function",
+              "ir": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "live",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "handle",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "generation",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "generation",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "name": "live",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "0"
+                                  }
+                                ],
+                                "op": "==",
+                                "type": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "name": "handle",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "name": "generation",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "!=",
+                                "type": "Bool"
+                              }
+                            ],
+                            "op": "or",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "1"
+                                  }
+                                ],
+                                "op": "negate",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "live",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "handle",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "generation",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "0"
+                              }
+                            ],
+                            "op": ">=",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "name": "live",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "0"
+                                  }
+                                ],
+                                "op": "==",
+                                "type": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "name": "handle",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "name": "generation",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "!=",
+                                "type": "Bool"
+                              }
+                            ],
+                            "op": "or",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "0"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "enabled",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "handle",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "generation",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "live",
+                    "type": "I64"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "generation",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "generation",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "handle",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "handle",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "live",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "live",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "enabled",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              },
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "ensures",
+                  "predicate": "((live == 1 and handle == generation and result >= 0) or ((live == 0 or handle != generation) and result < 0))",
+                  "rule_hash": "6b1ec119a70122281bac0d7dc52eee39d510cac39389b7cc14bdb61654c488eb"
+                },
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "requires",
+                  "predicate": "0 <= handle <= 2",
+                  "rule_hash": "72bf660cbb071a741a02f35ddb05cc43e89bda1a6af37afe57103651e93a6de9"
+                },
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "requires",
+                  "predicate": "enabled == 1",
+                  "rule_hash": "8f4578a764241e4255fb7ffde196c54cf1ef5c29b7847e24e537208db0f725d5"
+                },
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "requires",
+                  "predicate": "0 <= generation <= 2",
+                  "rule_hash": "d0ef9f82968a9c1a20cd2cafa1e2d82cf189c8d2da00351cd1bb735d3c0a06aa"
+                },
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "ensures",
+                  "predicate": "((live == 1 and handle == generation and result == generation) or ((live == 0 or handle != generation) and result == -1))",
+                  "rule_hash": "d7d70f37e76c9db2bd3115f323a0d30f7ae303c3eaa921f3cdccadb319744047"
+                },
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "requires",
+                  "predicate": "0 <= live <= 1",
+                  "rule_hash": "f52d435d6e770917c37adc4c4d6cd485c681fccd48611c72377625ead61a5d49"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "provided_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940"
+          },
+          "kind": "body-postcondition"
+        }
+      ],
+      "graph": {
+        "live_only": {
+          "body": "{ if live == 1 { return generation; } return -1; }",
+          "contract": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+          "implementation": "2b12e1a1907887760eeee80424826ba39a9eb194392830fd7a514d85f4f3bfbd",
+          "interface": "86cf79891baef96dc040fbbf4e0f56e4b2af7c0488d780ccabf939244affc559",
+          "profile": "full",
+          "rules": [
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((live == 1 and handle == generation and result >= 0) or ((live == 0 or handle != generation) and result < 0))"
+              },
+              "ruleHash": "6b1ec119a70122281bac0d7dc52eee39d510cac39389b7cc14bdb61654c488eb"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= handle <= 2"
+              },
+              "ruleHash": "72bf660cbb071a741a02f35ddb05cc43e89bda1a6af37afe57103651e93a6de9"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "enabled == 1"
+              },
+              "ruleHash": "8f4578a764241e4255fb7ffde196c54cf1ef5c29b7847e24e537208db0f725d5"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= generation <= 2"
+              },
+              "ruleHash": "d0ef9f82968a9c1a20cd2cafa1e2d82cf189c8d2da00351cd1bb735d3c0a06aa"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((live == 1 and handle == generation and result == generation) or ((live == 0 or handle != generation) and result == -1))"
+              },
+              "ruleHash": "d7d70f37e76c9db2bd3115f323a0d30f7ae303c3eaa921f3cdccadb319744047"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= live <= 1"
+              },
+              "ruleHash": "f52d435d6e770917c37adc4c4d6cd485c681fccd48611c72377625ead61a5d49"
+            }
+          ]
+        }
+      },
+      "ok": false,
+      "runs": [
+        {
+          "obligation": {
+            "caller_impl_hash": "2b12e1a1907887760eeee80424826ba39a9eb194392830fd7a514d85f4f3bfbd",
+            "kind": "public_refinement",
+            "obligation_hash": "366c3faca6352ef13c17a05ecdebec5766d3abbd58e417a277d1188be14ee82e",
+            "public_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+            "verification_context_hash": "5b1096596cc21d158582c1d4ae4362e00eafd59aa7fa5ef03e7528d4ab199d16"
+          },
+          "status": "VERIFIED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "2b12e1a1907887760eeee80424826ba39a9eb194392830fd7a514d85f4f3bfbd",
+            "kind": "body_conformance",
+            "obligation_hash": "6d8f688ff3abaca462c1bcce9930c5fb1f26d52088dfd25af2a4c8205d94ecef",
+            "verification_context_hash": "f14ab0b84c58f144e690bb4f0021e8cd62de1e0727ec0356fbff794709f300c2"
+          },
+          "status": "REJECTED"
+        }
+      ],
+      "status": "REJECTED",
+      "wire_sha256": "cc8391f74ddb0a795884a5c0b2bbb6a2d45ad14a868a91ee32555b3a5f3cb875"
+    },
+    "refuse_value": {
+      "admission": "VerificationFailed",
+      "checks": [
+        {
+          "body": "error",
+          "body_counterexamples": [
+            {
+              "arguments": {
+                "enabled": 1,
+                "generation": 1,
+                "handle": 1,
+                "live": 1
+              },
+              "kind": "body-postcondition",
+              "observed_outcome": {
+                "error": null,
+                "value": 0
+              },
+              "status": "confirmed-source"
+            }
+          ],
+          "body_procedure": "body_function_aa7a2379c89c347b9864284aa135f811a62193f68de74a1e1a05b957d985d4d3",
+          "domains": {
+            "provided": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_provided_function_aa7a2379c89c347b9864284aa135f811a62193f68de74a1e1a05b957d985d4d3",
+              "status": "inhabited"
+            },
+            "public": {
+              "arguments": {
+                "enabled": 1,
+                "generation": 0,
+                "handle": 0,
+                "live": 0
+              },
+              "procedure": "domain_public_function_aa7a2379c89c347b9864284aa135f811a62193f68de74a1e1a05b957d985d4d3",
+              "status": "inhabited"
+            }
+          },
+          "function": "function_aa7a2379c89c347b9864284aa135f811a62193f68de74a1e1a05b957d985d4d3",
+          "impl_hash": "sha256:f030bd444c787295fe366582ced104d20dc2dbcba5bba14e4e0ef8673f72bea8",
+          "provided_contract_hash": "sha256:753f97da663edac44375703b81915cd08339141646452c2bdebae456bdda6851",
+          "public_contract_hash": "sha256:753f97da663edac44375703b81915cd08339141646452c2bdebae456bdda6851",
+          "refinement": "verified",
+          "refinement_procedure": "refinement_function_aa7a2379c89c347b9864284aa135f811a62193f68de74a1e1a05b957d985d4d3"
+        }
+      ],
+      "checks_to_subject": {
+        "function_aa7a2379c89c347b9864284aa135f811a62193f68de74a1e1a05b957d985d4d3": {
+          "implementation_hash": "136fcc567a53c12cdd3a569a629a4b22a1af3bbdcb2262bed07e73b672e8982a",
+          "provided_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+          "required_or_public_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940"
+        }
+      },
+      "failures": [
+        {
+          "contract": {
+            "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+            "contract_kind": "function",
+            "ir": {
+              "ensures": [
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "live",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "handle",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "generation",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "generation",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "name": "live",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ],
+                              "op": "==",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "handle",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "name": "generation",
+                                  "op": "variable",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "!=",
+                              "type": "Bool"
+                            }
+                          ],
+                          "op": "or",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "1"
+                                }
+                              ],
+                              "op": "negate",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "or",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "name": "live",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "1"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "handle",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "name": "generation",
+                              "op": "variable",
+                              "type": "Int"
+                            }
+                          ],
+                          "op": "==",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": ">=",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "args": [
+                            {
+                              "args": [
+                                {
+                                  "name": "live",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "op": "literal",
+                                  "type": "Int",
+                                  "value": "0"
+                                }
+                              ],
+                              "op": "==",
+                              "type": "Bool"
+                            },
+                            {
+                              "args": [
+                                {
+                                  "name": "handle",
+                                  "op": "variable",
+                                  "type": "Int"
+                                },
+                                {
+                                  "name": "generation",
+                                  "op": "variable",
+                                  "type": "Int"
+                                }
+                              ],
+                              "op": "!=",
+                              "type": "Bool"
+                            }
+                          ],
+                          "op": "or",
+                          "type": "Bool"
+                        },
+                        {
+                          "args": [
+                            {
+                              "name": "result",
+                              "op": "variable",
+                              "type": "Int"
+                            },
+                            {
+                              "op": "literal",
+                              "type": "Int",
+                              "value": "0"
+                            }
+                          ],
+                          "op": "<",
+                          "type": "Bool"
+                        }
+                      ],
+                      "op": "and",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "or",
+                  "type": "Bool"
+                }
+              ],
+              "errors": {},
+              "parameters": [
+                {
+                  "name": "enabled",
+                  "type": "I64"
+                },
+                {
+                  "name": "handle",
+                  "type": "I64"
+                },
+                {
+                  "name": "generation",
+                  "type": "I64"
+                },
+                {
+                  "name": "live",
+                  "type": "I64"
+                }
+              ],
+              "requires": [
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "0"
+                        },
+                        {
+                          "name": "generation",
+                          "op": "variable",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "generation",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "2"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "and",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "0"
+                        },
+                        {
+                          "name": "handle",
+                          "op": "variable",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "handle",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "2"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "and",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "args": [
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "0"
+                        },
+                        {
+                          "name": "live",
+                          "op": "variable",
+                          "type": "Int"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    },
+                    {
+                      "args": [
+                        {
+                          "name": "live",
+                          "op": "variable",
+                          "type": "Int"
+                        },
+                        {
+                          "op": "literal",
+                          "type": "Int",
+                          "value": "1"
+                        }
+                      ],
+                      "op": "<=",
+                      "type": "Bool"
+                    }
+                  ],
+                  "op": "and",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "name": "enabled",
+                      "op": "variable",
+                      "type": "Int"
+                    },
+                    {
+                      "op": "literal",
+                      "type": "Int",
+                      "value": "1"
+                    }
+                  ],
+                  "op": "==",
+                  "type": "Bool"
+                }
+              ],
+              "returns": "I64",
+              "schema": "llmlang-contract-ir/scalar-v1"
+            },
+            "review_records": [],
+            "rules": [
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "ensures",
+                "predicate": "((live == 1 and handle == generation and result >= 0) or ((live == 0 or handle != generation) and result < 0))",
+                "rule_hash": "6b1ec119a70122281bac0d7dc52eee39d510cac39389b7cc14bdb61654c488eb"
+              },
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "requires",
+                "predicate": "0 <= handle <= 2",
+                "rule_hash": "72bf660cbb071a741a02f35ddb05cc43e89bda1a6af37afe57103651e93a6de9"
+              },
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "requires",
+                "predicate": "enabled == 1",
+                "rule_hash": "8f4578a764241e4255fb7ffde196c54cf1ef5c29b7847e24e537208db0f725d5"
+              },
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "requires",
+                "predicate": "0 <= generation <= 2",
+                "rule_hash": "d0ef9f82968a9c1a20cd2cafa1e2d82cf189c8d2da00351cd1bb735d3c0a06aa"
+              },
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "ensures",
+                "predicate": "((live == 1 and handle == generation and result == generation) or ((live == 0 or handle != generation) and result == -1))",
+                "rule_hash": "d7d70f37e76c9db2bd3115f323a0d30f7ae303c3eaa921f3cdccadb319744047"
+              },
+              {
+                "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                "kind": "requires",
+                "predicate": "0 <= live <= 1",
+                "rule_hash": "f52d435d6e770917c37adc4c4d6cd485c681fccd48611c72377625ead61a5d49"
+              }
+            ],
+            "user_request_texts": []
+          },
+          "contract_role": "provided",
+          "evidence": {
+            "arguments": {
+              "enabled": 1,
+              "generation": 1,
+              "handle": 1,
+              "live": 1
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": null,
+              "value": 0
+            },
+            "status": "confirmed-source"
+          },
+          "function": {
+            "arch": "",
+            "canonical_body": "{ if live == 0 { return -1; } if enabled == 0 { return generation; } if handle != generation { return -1; } return 0; }",
+            "function_signature": {
+              "function_signature_content": "(enabled: I64, handle: I64, generation: I64, live: I64) -> I64",
+              "function_signature_hash": "45a873c461fa30293eaa2c6d1e02b53ff47e80ceff59dfcfb0fe2bbcbae4c506",
+              "typed_signature": {
+                "parameters": [
+                  {
+                    "name": "enabled",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "handle",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "generation",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "live",
+                    "type": "I64"
+                  }
+                ],
+                "result": "I64"
+              }
+            },
+            "function_signature_hash": "45a873c461fa30293eaa2c6d1e02b53ff47e80ceff59dfcfb0fe2bbcbae4c506",
+            "impl_hash": "136fcc567a53c12cdd3a569a629a4b22a1af3bbdcb2262bed07e73b672e8982a",
+            "os": "",
+            "provided_contract": {
+              "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "contract_kind": "function",
+              "ir": {
+                "ensures": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "live",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "handle",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "generation",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "generation",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "name": "live",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "0"
+                                  }
+                                ],
+                                "op": "==",
+                                "type": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "name": "handle",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "name": "generation",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "!=",
+                                "type": "Bool"
+                              }
+                            ],
+                            "op": "or",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "1"
+                                  }
+                                ],
+                                "op": "negate",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "live",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "handle",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "name": "generation",
+                                "op": "variable",
+                                "type": "Int"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "0"
+                              }
+                            ],
+                            "op": ">=",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "args": [
+                                  {
+                                    "name": "live",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "op": "literal",
+                                    "type": "Int",
+                                    "value": "0"
+                                  }
+                                ],
+                                "op": "==",
+                                "type": "Bool"
+                              },
+                              {
+                                "args": [
+                                  {
+                                    "name": "handle",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  },
+                                  {
+                                    "name": "generation",
+                                    "op": "variable",
+                                    "type": "Int"
+                                  }
+                                ],
+                                "op": "!=",
+                                "type": "Bool"
+                              }
+                            ],
+                            "op": "or",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "result",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "0"
+                              }
+                            ],
+                            "op": "<",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  }
+                ],
+                "errors": {},
+                "parameters": [
+                  {
+                    "name": "enabled",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "handle",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "generation",
+                    "type": "I64"
+                  },
+                  {
+                    "name": "live",
+                    "type": "I64"
+                  }
+                ],
+                "requires": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "generation",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "generation",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "handle",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "handle",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "2"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          },
+                          {
+                            "name": "live",
+                            "op": "variable",
+                            "type": "Int"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "live",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "1"
+                          }
+                        ],
+                        "op": "<=",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "and",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "enabled",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "returns": "I64",
+                "schema": "llmlang-contract-ir/scalar-v1"
+              },
+              "review_records": [],
+              "rules": [
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "ensures",
+                  "predicate": "((live == 1 and handle == generation and result >= 0) or ((live == 0 or handle != generation) and result < 0))",
+                  "rule_hash": "6b1ec119a70122281bac0d7dc52eee39d510cac39389b7cc14bdb61654c488eb"
+                },
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "requires",
+                  "predicate": "0 <= handle <= 2",
+                  "rule_hash": "72bf660cbb071a741a02f35ddb05cc43e89bda1a6af37afe57103651e93a6de9"
+                },
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "requires",
+                  "predicate": "enabled == 1",
+                  "rule_hash": "8f4578a764241e4255fb7ffde196c54cf1ef5c29b7847e24e537208db0f725d5"
+                },
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "requires",
+                  "predicate": "0 <= generation <= 2",
+                  "rule_hash": "d0ef9f82968a9c1a20cd2cafa1e2d82cf189c8d2da00351cd1bb735d3c0a06aa"
+                },
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "ensures",
+                  "predicate": "((live == 1 and handle == generation and result == generation) or ((live == 0 or handle != generation) and result == -1))",
+                  "rule_hash": "d7d70f37e76c9db2bd3115f323a0d30f7ae303c3eaa921f3cdccadb319744047"
+                },
+                {
+                  "contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+                  "kind": "requires",
+                  "predicate": "0 <= live <= 1",
+                  "rule_hash": "f52d435d6e770917c37adc4c4d6cd485c681fccd48611c72377625ead61a5d49"
+                }
+              ],
+              "user_request_texts": []
+            },
+            "provided_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940"
+          },
+          "kind": "body-postcondition"
+        }
+      ],
+      "graph": {
+        "zero_present": {
+          "body": "{ if live == 0 { return -1; } if enabled == 0 { return generation; } if handle != generation { return -1; } return 0; }",
+          "contract": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+          "implementation": "136fcc567a53c12cdd3a569a629a4b22a1af3bbdcb2262bed07e73b672e8982a",
+          "interface": "4723956c43f7851007744d9b32e1d3ae5d2fda9d13a47c6f95dfbd109edbfb39",
+          "profile": "full",
+          "rules": [
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((live == 1 and handle == generation and result >= 0) or ((live == 0 or handle != generation) and result < 0))"
+              },
+              "ruleHash": "6b1ec119a70122281bac0d7dc52eee39d510cac39389b7cc14bdb61654c488eb"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= handle <= 2"
+              },
+              "ruleHash": "72bf660cbb071a741a02f35ddb05cc43e89bda1a6af37afe57103651e93a6de9"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "enabled == 1"
+              },
+              "ruleHash": "8f4578a764241e4255fb7ffde196c54cf1ef5c29b7847e24e537208db0f725d5"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= generation <= 2"
+              },
+              "ruleHash": "d0ef9f82968a9c1a20cd2cafa1e2d82cf189c8d2da00351cd1bb735d3c0a06aa"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "ensures",
+              "predicate": {
+                "expression": "((live == 1 and handle == generation and result == generation) or ((live == 0 or handle != generation) and result == -1))"
+              },
+              "ruleHash": "d7d70f37e76c9db2bd3115f323a0d30f7ae303c3eaa921f3cdccadb319744047"
+            },
+            {
+              "contractHash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+              "kind": "requires",
+              "predicate": {
+                "expression": "0 <= live <= 1"
+              },
+              "ruleHash": "f52d435d6e770917c37adc4c4d6cd485c681fccd48611c72377625ead61a5d49"
+            }
+          ]
+        }
+      },
+      "ok": false,
+      "runs": [
+        {
+          "obligation": {
+            "caller_impl_hash": "136fcc567a53c12cdd3a569a629a4b22a1af3bbdcb2262bed07e73b672e8982a",
+            "kind": "body_conformance",
+            "obligation_hash": "e59d5124c0b6843daeb23164c27637bc940b7ecf5a1a578b77c6b506667f1fa8",
+            "verification_context_hash": "106f71aa2bc4c07459273f3897a8e2620da4ba75d21204e5b01e763ea9063dae"
+          },
+          "status": "REJECTED"
+        },
+        {
+          "obligation": {
+            "caller_impl_hash": "136fcc567a53c12cdd3a569a629a4b22a1af3bbdcb2262bed07e73b672e8982a",
+            "kind": "public_refinement",
+            "obligation_hash": "f6b52b25d22600ef4a26125bbd6a34c6d79b1d64c51a3b9b8061d22ff86af153",
+            "public_contract_hash": "646268827a0e2c13064d5f8aaa91df903e7846ed458d27fafc0656e5315f6940",
+            "verification_context_hash": "af15b23ef513de15e12d939fe9d85ffbe138f53a03e70d8fe5fc03ca67d7dde0"
+          },
+          "status": "VERIFIED"
+        }
+      ],
+      "status": "REJECTED",
+      "wire_sha256": "8cd2f50729a90a99e004ea2d603c626f04a9601006055a8f50b8d7dc6b9a095b"
+    }
+  },
+  "sources": {
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/native_local_tasks.rs": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER/audit.py": "75de8c2db22de6b4dad0bdb871c6088056504f0881bd87b00d1ab5fb366b7bd1",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-037-COMMIT-MARKER/check.py": "6a1d515a0d6b9ac20b1777ba7864b8d9cf21d3886fb555cd13c512eec688fbf4",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB015-DEFINED-DIVISION-01/check.py": "0b5e4ef2c3286be2ee634e952edbd250e2431e5507495813a5a7f2d819e32582",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/cases/POB-038.json": "a749015e00fdc1add3687e53433821dd2db11525dc1f677abe835814654b6dff",
+    "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/composed_oracles.py": "d4e94510d5e835a194371582f7af4b5d79aee25df4819d65e2bf9526aa3e8a98",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tools": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "versions": {
+    "python": "3.12.14",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "z3": "Z3 version 4.13.3 - 64 bit"
+  }
+}

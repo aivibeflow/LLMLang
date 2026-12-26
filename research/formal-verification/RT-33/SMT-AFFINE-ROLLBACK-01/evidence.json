@@ -1,0 +1,151 @@
+{
+  "baseline": "15e18a3bab305f8783f38b7887ac3ced5658bc25",
+  "clean_builds": {
+    "alternate": {
+      "manifest": {
+        "LinearCertificate.olean": "6a472ff964c653cd37543183658f91d946710a519132c0a3173a54110e187b4d",
+        "Qualification.olean": "cba08a837f19a9bc559522368168ff53a07d7d9809c98233d3e60e09e2b98673"
+      },
+      "modules": {
+        "LinearCertificate": {
+          "build_stdout": "'LinearCertificate.combination_holds' depends on axioms: [propext, Quot.sound]\n'LinearCertificate.exact_binding' depends on axioms: [propext]\n'LinearCertificate.sound' depends on axioms: [propext, Quot.sound]\n",
+          "direct_dependencies": {
+            "release/lib/lean/Init.olean": "36f732d9cbfce0cbd1234dec6144186944c2580be32c13d942f8eb4b703d8f5c",
+            "release/lib/lean/Std.olean": "eabd4376bb5a5f97af486a888976de9e577015303e041684b59afd7d52a2b70c"
+          },
+          "olean_sha256": "6a472ff964c653cd37543183658f91d946710a519132c0a3173a54110e187b4d",
+          "serialized_replay": "replaying LinearCertificate\n",
+          "source_sha256": "fffe22058cb00d213f117442e53f506c27cb6f1089215e29078a4a448d7d391a"
+        },
+        "Qualification": {
+          "build_stdout": "'Qualification.computed' depends on axioms: [propext]\n'Qualification.checked' depends on axioms: [propext, Quot.sound]\n'Qualification.direct' depends on axioms: [propext, Quot.sound]\n'Qualification.reported' depends on axioms: [propext, checkerReport, Quot.sound]\n",
+          "direct_dependencies": {
+            "package/LinearCertificate.olean": "6a472ff964c653cd37543183658f91d946710a519132c0a3173a54110e187b4d",
+            "release/lib/lean/Init.olean": "36f732d9cbfce0cbd1234dec6144186944c2580be32c13d942f8eb4b703d8f5c"
+          },
+          "olean_sha256": "cba08a837f19a9bc559522368168ff53a07d7d9809c98233d3e60e09e2b98673",
+          "serialized_replay": "replaying Qualification\n",
+          "source_sha256": "77c0a59563f6612d5f381d3527456a00f66335f32dbe759ddb18bc9f499c84c2"
+        }
+      },
+      "profile_version": "Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)"
+    },
+    "retained": {
+      "manifest": {
+        "LinearCertificate.olean": "d9b6b30d2f83b87cffb80e67f83b89fb73882234c9607f2acc7ffd07ef796653",
+        "Qualification.olean": "d1e96bea828443789de0c8b885b3761e2ae7df961446f972854d9ff7b76f5476"
+      },
+      "modules": {
+        "LinearCertificate": {
+          "build_stdout": "'LinearCertificate.combination_holds' depends on axioms: [propext, Classical.choice, Quot.sound]\n'LinearCertificate.exact_binding' depends on axioms: [propext]\n'LinearCertificate.sound' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+          "direct_dependencies": {
+            "release/lib/lean/Init.olean": "e619b6b24a1bf6a1b961271e047545ebe2c15a5e642f3c08033cb2f9a7accafd",
+            "release/lib/lean/Std.olean": "01fc63642199164e1130e6867823dffe0615999951681094917158c263a42c1e"
+          },
+          "olean_sha256": "d9b6b30d2f83b87cffb80e67f83b89fb73882234c9607f2acc7ffd07ef796653",
+          "serialized_replay": "replaying LinearCertificate\n",
+          "source_sha256": "fffe22058cb00d213f117442e53f506c27cb6f1089215e29078a4a448d7d391a"
+        },
+        "Qualification": {
+          "build_stdout": "'Qualification.computed' depends on axioms: [propext]\n'Qualification.checked' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Qualification.direct' depends on axioms: [propext, Quot.sound]\n'Qualification.reported' depends on axioms: [propext, Classical.choice, checkerReport, Quot.sound]\n",
+          "direct_dependencies": {
+            "package/LinearCertificate.olean": "d9b6b30d2f83b87cffb80e67f83b89fb73882234c9607f2acc7ffd07ef796653",
+            "release/lib/lean/Init.olean": "e619b6b24a1bf6a1b961271e047545ebe2c15a5e642f3c08033cb2f9a7accafd"
+          },
+          "olean_sha256": "d1e96bea828443789de0c8b885b3761e2ae7df961446f972854d9ff7b76f5476",
+          "serialized_replay": "replaying Qualification\n",
+          "source_sha256": "77c0a59563f6612d5f381d3527456a00f66335f32dbe759ddb18bc9f499c84c2"
+        }
+      },
+      "profile_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+    },
+    "rollback": {
+      "manifest": {
+        "LinearCertificate.olean": "d9b6b30d2f83b87cffb80e67f83b89fb73882234c9607f2acc7ffd07ef796653",
+        "Qualification.olean": "d1e96bea828443789de0c8b885b3761e2ae7df961446f972854d9ff7b76f5476"
+      },
+      "modules": {
+        "LinearCertificate": {
+          "build_stdout": "'LinearCertificate.combination_holds' depends on axioms: [propext, Classical.choice, Quot.sound]\n'LinearCertificate.exact_binding' depends on axioms: [propext]\n'LinearCertificate.sound' depends on axioms: [propext, Classical.choice, Quot.sound]\n",
+          "direct_dependencies": {
+            "release/lib/lean/Init.olean": "e619b6b24a1bf6a1b961271e047545ebe2c15a5e642f3c08033cb2f9a7accafd",
+            "release/lib/lean/Std.olean": "01fc63642199164e1130e6867823dffe0615999951681094917158c263a42c1e"
+          },
+          "olean_sha256": "d9b6b30d2f83b87cffb80e67f83b89fb73882234c9607f2acc7ffd07ef796653",
+          "serialized_replay": "replaying LinearCertificate\n",
+          "source_sha256": "fffe22058cb00d213f117442e53f506c27cb6f1089215e29078a4a448d7d391a"
+        },
+        "Qualification": {
+          "build_stdout": "'Qualification.computed' depends on axioms: [propext]\n'Qualification.checked' depends on axioms: [propext, Classical.choice, Quot.sound]\n'Qualification.direct' depends on axioms: [propext, Quot.sound]\n'Qualification.reported' depends on axioms: [propext, Classical.choice, checkerReport, Quot.sound]\n",
+          "direct_dependencies": {
+            "package/LinearCertificate.olean": "d9b6b30d2f83b87cffb80e67f83b89fb73882234c9607f2acc7ffd07ef796653",
+            "release/lib/lean/Init.olean": "e619b6b24a1bf6a1b961271e047545ebe2c15a5e642f3c08033cb2f9a7accafd"
+          },
+          "olean_sha256": "d1e96bea828443789de0c8b885b3761e2ae7df961446f972854d9ff7b76f5476",
+          "serialized_replay": "replaying Qualification\n",
+          "source_sha256": "77c0a59563f6612d5f381d3527456a00f66335f32dbe759ddb18bc9f499c84c2"
+        }
+      },
+      "profile_version": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)"
+    }
+  },
+  "mixed_profile": {
+    "exact_package_match": false,
+    "exit": 1,
+    "manifest": {
+      "LinearCertificate.olean": "6a472ff964c653cd37543183658f91d946710a519132c0a3173a54110e187b4d",
+      "Qualification.olean": "d1e96bea828443789de0c8b885b3761e2ae7df961446f972854d9ff7b76f5476"
+    },
+    "stderr": "",
+    "stdout": "Qualification.lean:1:0: error: failed to read file '<mixed>/LinearCertificate.olean', incompatible header\n"
+  },
+  "prior_receipt_sha256": "d0405e9681418d58b17c4ac16fe8ad6b01877db1c121a9bd99a358344347d414",
+  "protocol_sha256": "2a0823e6c1247b97be62e1a2bb0a8d2d3aa84a8ef6b6d685ba26cce97bcff622",
+  "python": "3.12.14",
+  "releases": {
+    "4.34.0": {
+      "archive_sha256": "caaa98356098c85dc0fcbbd28e1ec66f39eb6551829972b752ff20e1286b646b",
+      "selected_members_sha256": {
+        "bin/lean": "e8baaa71855a616dc351028f3ad2200051b0671f423a1696a100e809302d5550",
+        "bin/leanchecker": "ccef1bfe9bfeecea65137d94a69033c1a89f360711f50fa3178e7ba3e696fcbe",
+        "lib/lean/Std.olean": "eabd4376bb5a5f97af486a888976de9e577015303e041684b59afd7d52a2b70c",
+        "lib/lean/libleanshared.so": "ab523f803d805db2c08eb755f0fa8189345bf6ae9b408664cdf3cf67fa0112d9"
+      }
+    },
+    "4.36.0": {
+      "archive_sha256": "2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb",
+      "selected_members_sha256": {
+        "bin/lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+        "bin/leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+        "lib/lean/Std.olean": "01fc63642199164e1130e6867823dffe0615999951681094917158c263a42c1e",
+        "lib/lean/libleanshared.so": "e2c403b411497bbc325d0a26bf57ba0132271750bf6d84e32cd61a9db4777252"
+      }
+    }
+  },
+  "retained_qualification": {
+    "exact_prior_tools": {
+      "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+      "leanchecker": "2b2ff08805ace61c935b023f8114ac3f7f1d3bc79cb4e8c47ef7801a5af58798",
+      "leanexport": "8298d4412a1f8986b5dbfd1d9925211778d8d320fc47b72040c8fdfdd5b603d5",
+      "nanoda_bin": "8241c5e6baa29490aa118d382f97961b208ae730fdb96545c2abed74c9ece5a8"
+    },
+    "export_bytes": 5428035,
+    "export_sha256": "33e0ca60e9b70edb0fdc67b58bac6b0fe4e9067c10f16230c25176e993e82e1f",
+    "independent_checker_stdout": "Checked 1992 declarations with no typechecker errors, 1 pretty printer errors: [\n    \"Unable to print axioms\",\n]\n",
+    "root": "Qualification.checked",
+    "strict_config": {
+      "nat_extension": true,
+      "permitted_axioms": [
+        "Classical.choice",
+        "Quot.sound",
+        "propext"
+      ],
+      "print_success_message": true,
+      "string_extension": true,
+      "unpermitted_axiom_hard_error": true,
+      "use_stdin": true
+    }
+  },
+  "runner_sha256": "9efaadd40d3691dcc430dddaa2d40d992794631705fc88c4542138880eb270de",
+  "zstandard": "0.25.0"
+}

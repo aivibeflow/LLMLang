@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    let mut fuel = 2i32;\n    let mut todo = 3i32;\n    while todo > 0i32 {\n        if fuel == 0i32 {\n            owned_paths::event(82i32);\n            return false;\n        }\n        fuel = fuel - 1i32;\n        todo = todo - 1i32;\n        owned_paths::event(81i32);\n    }\n    owned_paths::event(83i32);\n    true\n}"
+}

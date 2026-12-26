@@ -1,0 +1,22 @@
+{
+  "criterion": "contract-corpus-routing/c3",
+  "case": "cases/POB-015.json",
+  "baseline": "b0ae39a1fa128ba60835521341728a0e5a5d2086",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "target": "linux-x86_64",
+  "optimize": [false, true],
+  "domain": [-2, 2],
+  "encoding": {"division_by_zero": -1, "value": "16*(reduced numerator + 2) + positive denominator"},
+  "routes": [
+    "Strong scalar normalized arithmetic with a distinct zero-denominator tag. Expected to verify and publish.",
+    "Same strong result contract and an actual typed Option presentation at the error and success exits. Expect separate unsupported or proved routing with actual evidence.",
+    "Strong old mutation returning the valid rational zero code for a zero denominator. Require REJECTED with a confirmed source witness and refusal to publish.",
+    "Separate unchanged bodies under ordinary plain contract for unsupported types and intentional faulty outputs. Exact source correspondence, no claim of verified publication."
+  ],
+  "oracle": "Independently construct all 25 Python Fraction values or exact DivByZero tags, and compare decoded, canonical native results. Independently validate that the cross-product postcondition has exactly one allowed result code per tuple.",
+  "falsifiers": [
+    "A differing normalized quotient, malformed encoding, loss of the distinct zero-denominator result or behavior deviation outside the five named zero-as-value inputs.",
+    "Missing independent clause/refinement check, mismatch of actual submitted proof input, unverified strong publication or declined publication represented as admitted."
+  ]
+}

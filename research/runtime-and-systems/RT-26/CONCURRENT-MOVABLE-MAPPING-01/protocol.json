@@ -1,0 +1,15 @@
+{
+  "study": "runtime-budget-settlement",
+  "criterion": "c3",
+  "experiment": "CONCURRENT-MOVABLE-MAPPING-01",
+  "baseline": "1a8ac7405b947119760204c0754011e14e1f59dd",
+  "question": "Can two ordinary movable children preserve distinguishable owner observations while overlapping anonymous mappings separate mapped, resident, logical and transport quantities and expose whether a live virtual-cap policy is enforced?",
+  "inputs": "Use the exact maintained executor, compiled identities, control flow and two-child bodies of EXECUTOR-ADMISSION-CREDIT-01 as previously archived. Change only the isolated C observer provider to measure tiny page mappings in the existing destination/source callbacks. Run existing admission modes open-before-ack, open-after-ack and closed-after-ack, each with a four-page fixture provider cap enforced or observe-only. Map three accessible pages for A and attempt two for B. Two additional mapped guard pages per successful reservation isolate each range in smaps.",
+  "checks": [
+    "Preserve both published native child bodies and precise executor route. Record fixture owner/issue labels, observed TIDs and same-thread CPU brackets. A moves from source to distinct destination and keeps its mapping through cancellation acknowledgment and observation. B runs on the source when admission is open and never runs when that gate is closed.",
+    "For each admitted mapping observe exact accessible and guard lengths, mincore and independent smaps RSS and PSS. A touches one page and B two pages. Retain joint observations while both ranges are live and exact release separately. Two or three actual pipe bytes must not be charged as mapped or resident bytes.",
+    "In observe-only open cases the two live mappings reach five accessible pages, one page above the reference cap. With the fixture cap B's mapping is refused before its mapping effect, while the already admitted native task and its ordinary pipe read still complete. After both effects retire no fixture mappings remain. The closed control makes no competing mapping attempt. Refuse duplicate or wrong owner/release metadata in a detached audit control."
+  ],
+  "falsifiers": "A callback attributed to the wrong worker or phase, cap refusal with a new mapping, an actual scoped overshoot when the fixture guard is enabled, incompatible mincore and exact private VMA samples, a leaked scoped mapping or a changed pipe disposition from the instrumentation.",
+  "limits": "Fixture authority over accessible virtual pages only; guard pages are counted separately, and process RSS/PSS, allocator charge and cgroup or hard executor authority remain outside. Owner labels are test-controlled with observed thread association. Selected CPU brackets are not a whole scheduler workload or a performance comparison. No forced page pressure, timing-dependent race discovery or production changes."
+}

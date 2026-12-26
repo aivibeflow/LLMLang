@@ -1,0 +1,116 @@
+{
+  "alethe": {
+    "commit": "282d5e0c84baf49c780704c532f87ba66d8b513d",
+    "git_blob": "60c7c7a4eeaec4fa20927d49c2aef0b72a7571ed",
+    "path": "docs/proofs/output_alethe.rst",
+    "repo": "cvc5/cvc5"
+  },
+  "cadical-license": {
+    "commit": "3ff42f04384489916f017acd6d5e7cbfa7257be7",
+    "git_blob": "ead29d7a34956a9668d3f3e3c69a50c7017543c5",
+    "path": "LICENSE",
+    "repo": "arminbiere/cadical"
+  },
+  "carcara-license": {
+    "commit": "5cf6733639f1e80d5192d574da5b259548a01544",
+    "git_blob": "1b5ec8b78e237b5c3b3d812a7c0a6589d0f7161d",
+    "path": "LICENSE",
+    "repo": "ufmg-smite/carcara"
+  },
+  "carcara-readme": {
+    "commit": "5cf6733639f1e80d5192d574da5b259548a01544",
+    "git_blob": "51d82ee11f61a8dce4d34b2a328e724cca66daff",
+    "path": "README.md",
+    "repo": "ufmg-smite/carcara"
+  },
+  "cpc": {
+    "commit": "282d5e0c84baf49c780704c532f87ba66d8b513d",
+    "git_blob": "e96cb5c39bd1c3532fcfb4b882cf65c5c3e6677f",
+    "path": "docs/proofs/output_cpc.rst",
+    "repo": "cvc5/cvc5"
+  },
+  "cvc5-license": {
+    "commit": "282d5e0c84baf49c780704c532f87ba66d8b513d",
+    "git_blob": "efbf9a75fa89653a6f4c6617ccbf5b4b78d0897c",
+    "path": "COPYING",
+    "repo": "cvc5/cvc5"
+  },
+  "cvc5-proofs": {
+    "commit": "282d5e0c84baf49c780704c532f87ba66d8b513d",
+    "git_blob": "27f2aa01901ef764cba33ced8205389f4f160a3b",
+    "path": "docs/proofs/proofs.rst",
+    "repo": "cvc5/cvc5"
+  },
+  "drat-license": {
+    "commit": "2e3b2dc0ecf938addbd779d42877b6ed69d9a985",
+    "git_blob": "9859ca161d5c7d1e2959621b9b3860c3148b05c0",
+    "path": "LICENSE",
+    "repo": "marijnheule/drat-trim"
+  },
+  "drat-trim": {
+    "commit": "2e3b2dc0ecf938addbd779d42877b6ed69d9a985",
+    "git_blob": "eb6ffcc4a85ff1c74a5995b6caae4372381dcd47",
+    "path": "README.md",
+    "repo": "marijnheule/drat-trim"
+  },
+  "ethos-license": {
+    "commit": "ea487f3da6424b92acd068e5611fc6e10c732962",
+    "git_blob": "eb39f62c386a84f18cf63aa2d1cfaeb9191b08c5",
+    "path": "COPYING",
+    "repo": "cvc5/ethos"
+  },
+  "lean-lrat": {
+    "commit": "611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9",
+    "git_blob": "206afbdf22db848cfd29a33e0f0c3f581c5762fe",
+    "path": "src/Std/Tactic/BVDecide/LRAT/Checker.lean",
+    "repo": "leanprover/lean4"
+  },
+  "lfsc-license": {
+    "commit": "5a127dbbcf9a0f822768e783dbf892ee90c435d5",
+    "git_blob": "b220a31475726f1add2293471a48b6bc3af37a63",
+    "path": "COPYING",
+    "repo": "cvc5/LFSC"
+  },
+  "lfsc-readme": {
+    "commit": "5a127dbbcf9a0f822768e783dbf892ee90c435d5",
+    "git_blob": "51599a92e43b94346843b86301302c04cc9e82ea",
+    "path": "README.md",
+    "repo": "cvc5/LFSC"
+  },
+  "logos-readme": {
+    "commit": "cf18742973861b3718d04c5f25775448098ff474",
+    "git_blob": "79a93f14ac54c238581d031372cb454f799000b8",
+    "path": "README.md",
+    "repo": "cvc5/logos"
+  },
+  "smtcoq-license": {
+    "commit": "53608432daeae58cf1b7e8dfb17c14671b3e47b9",
+    "git_blob": "3d2a819144cbf55ff0e88d6f43c9000c0c0fc747",
+    "path": "LICENSE",
+    "repo": "smtcoq/smtcoq"
+  },
+  "smtcoq-readme": {
+    "commit": "53608432daeae58cf1b7e8dfb17c14671b3e47b9",
+    "git_blob": "c52d43dc077eae29fbfe943cb226127b99b04a23",
+    "path": "README.md",
+    "repo": "smtcoq/smtcoq"
+  },
+  "verit-builder": {
+    "commit": "832915b8f33b2f0f7f9e42da16735068a75e99dc",
+    "git_blob": "1733ee7d8c3d511023201d23574031315ff9e0b0",
+    "path": "src/Pure/Admin/component_verit.scala",
+    "repo": "isabelle-prover/mirror-isabelle"
+  },
+  "verit-component": {
+    "commit": "832915b8f33b2f0f7f9e42da16735068a75e99dc",
+    "git_blob": "c82620f6b8b0bfb04e61fb5eb40ddf10a9bf3018",
+    "path": "Admin/components/main",
+    "repo": "isabelle-prover/mirror-isabelle"
+  },
+  "z3-license": {
+    "commit": "54d30f26f72ce62f5dcb5a5258f632f84858714f",
+    "git_blob": "cc90bed7477d0809f4309b718e920d411e1f3da8",
+    "path": "LICENSE.txt",
+    "repo": "Z3Prover/z3"
+  }
+}

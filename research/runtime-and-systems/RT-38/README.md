@@ -158,7 +158,7 @@ An alternative is to port the required specifications and proofs to Lean. That a
 
 - **Status** · Archived RISCV64 ASpec, ExecSpec, AInvs, BaseRefine and Refine receipts bind the scoped capability lookup wrapper and its checked byte decoder to the original executable design. Stock Isabelle/HOL confirms the separate safe-lookup model and automatic counterexample controls. Production source semantics and C/binary correspondence remain open. [Lookup proof transfer](RT-38-SEL4-LOOKUP-TRANSFER-AND-CONTROLS-2026-11-25.md)
 - **LLMLang baseline** · `fe229c3215c42d8bded531d77bbef47761ac5770`.
-- **Candidate upstream baseline** · seL4 17.0.0, single-core RISCV64 without MCS, l4v `12c300e75bb0ca0c82f76496fafacd7e614c0aba`, seL4 source `62e345c240a15671484530b4e6e069ce266c28d7` and Isabelle2025-2 from the release manifest. Record the resolved manifest revision, prover commit and exact build configuration at replay. [Release manifest](https://github.com/seL4/verification-manifest/blob/master/17.0.0.xml) · [Verified configurations](https://docs.sel4.systems/projects/sel4/verified-configurations.html)
+- **Candidate upstream baseline** · seL4 17.0.0, single-core RISCV64 without MCS, l4v `12c300e75bb0ca0c82f76496fafacd7e614c0aba`, seL4 source `62e345c240a15671484530b4e6e069ce266c28d7` and Isabelle2025-2 from the release manifest. Record the resolved manifest revision, prover commit and exact build configuration at replay. [Release manifest](https://github.com/seL4/verification-manifest/blob/769124de60692b1ad9f52596a1db439f4fccd8f6/17.0.0.xml) · [Verified configurations](https://docs.sel4.systems/projects/sel4/verified-configurations.html)
 
 ### Research questions
 
@@ -208,9 +208,13 @@ Use the same candidate theorem and adverse variants for tool evaluation. Record 
 
 ## 9. X86-64 end-to-end extension (planned)
 
-The [X64 roadmap](RT-38-SEL4-X64-END-TO-END.md) extends KRN-01–14 and the specification-reuse study with X64-M0–M7 and SEL4-X64-B01–B12. PC99 single-core non-MCS is the initial target; exact binary refinement, policy security, SMP, virtualization and DMA are separate open gates. The historical RISCV64 results above remain scoped and unchanged. See [proposed ADR-084](../../../draft/adr/084-sel4-x64-end-to-end-verification.md).
+The [X64 roadmap](RT-38-SEL4-X64-END-TO-END.md) extends KRN-01–14 and the specification-reuse study with X64-M0–M7 and SEL4-X64-B01–B12. PC99 single-core non-MCS is the initial target; exact binary refinement, policy security, SMP, virtualization and DMA are separate open gates. The historical RISCV64 results above remain scoped and unchanged. See [proposed ADR-084](../../../draft/adr/084-sel4-x64-end-to-end-verification.md). The [profile composition audit](RT-38-X64-PROFILE-COMPOSITION-AUDIT.md) checks exact evidence links and requested versus realized topology settings. The [upstream X64 policy-proof scope audit](RT-38-SEL4-X64-SECURITY-SCOPE.md) checks registered policy targets, actual X64 selector refusal and the unresolved policy-proof scope.
 
-## 10. Deferred Sail experiments
+## 10. General-purpose OS and LLMLang kernel
+
+The [general-purpose OS research plan](GENERAL-PURPOSE-OS/README.md) adds nine open studies to [Stage 6.5.2](../../../PLAN.md#652-general-purpose-os-on-a-sel4-compatible-llmlang-kernel). OS-01 compares a privileged LLMLang kernel transition with the seL4 specification and uses services on upstream seL4 as a control. OS-02 through OS-08 vary resource delegation, IPC, scheduling, namespaces, recovery, binary compatibility and drivers. OS-09 tests whether an open file retains its identity and rights across a service restart and namespace change. The X64 proof gates above remain separate.
+
+## 11. Deferred Sail experiments
 
 **Status: planned, not started.** Begin only after a reproducible LLMLang compiler self-build and a working seL4 port implemented in LLMLang are both demonstrated. Record the self-build lineage and the port's exact configuration, linked image, boot and functional smoke-test evidence. A booting port is a prerequisite, not evidence of formal refinement. These experiments do not block self-hosting or the port, and do not change [the existing X64 roadmap](RT-38-SEL4-X64-END-TO-END.md).
 

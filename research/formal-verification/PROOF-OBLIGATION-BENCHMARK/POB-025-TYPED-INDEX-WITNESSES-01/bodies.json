@@ -1,0 +1,17 @@
+{
+  "direct_reference": {
+    "canonicalBody": "{\n    let length = slice::len(bytes);\n    if length > 3usize || i < 0 || i >= (length as I64) { return -1; }\n    let index = i;\n    if index < 0 || index >= (length as I64) { return -2; }\n    let value = bytes[index as Usize];\n    return 256 * index + (value as I64);\n}"
+  },
+  "direct_alternative": {
+    "canonicalBody": "{\n    let length = slice::len(bytes);\n    if length > 3usize || i < 0 || i >= (length as I64) { return -1; }\n    let index = (length as I64) - ((length as I64) - i);\n    if index < 0 || index >= (length as I64) { return -2; }\n    let value = bytes[index as Usize];\n    return 256 * index + (value as I64);\n}"
+  },
+  "direct_shifted": {
+    "canonicalBody": "{\n    let length = slice::len(bytes);\n    if length > 3usize || i < 0 || i >= (length as I64) { return -1; }\n    let index = i + 1;\n    if index < 0 || index >= (length as I64) { return -2; }\n    let value = bytes[index as Usize];\n    return 256 * index + (value as I64);\n}"
+  },
+  "scan_reference": {
+    "canonicalBody": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle { return Some(index); }\n        index = index + 1;\n    }\n    None\n}"
+  },
+  "scan_shifted": {
+    "canonicalBody": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if index + 1 < length {\n            if bytes[index + 1] == needle { return Some(index); }\n        }\n        index = index + 1;\n    }\n    None\n}"
+  }
+}

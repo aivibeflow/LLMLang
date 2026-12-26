@@ -2,7 +2,7 @@
 
 **Research item:** `PLAN.md` §7.6 — Toolchain Server and semantic development API  
 **Date:** 2026-11-24  
-**Baseline main:** `4b253db6f1a098d0f249ec6481a7f68a5b0b4dd6`  
+**Recovered baseline:** `4b253db7152d58d3859e159fbc3f868fbfd28a77` (the report's publication parent). The [source replay](../../research-management/RT-00/RT-00-ADR-STATUS-REFERENCES.md) records the original reference and repeats both component suites.<br>
 **Evidence type:** comparative state-machine analysis plus rerun of the two adjacent prototype suites  
 **Status:** bounded protocol comparison; no persistence backend, recovery protocol, or ADR selected  
 **Question:** Given Git-visible reconstructibility and distinct immutable-object/workspace contracts, which acceptance/recovery boundary is the best next experiment?
@@ -13,7 +13,7 @@ The in-memory Toolchain prototype atomically applies an entire Change Set in pro
 
 The SQLite Content Store commits one immutable object and its complete dependency rows in one transaction. A read snapshot pins a WAL generation; its 9 focused tests cover idempotent insertion, immutable conflicts, atomic object/edge registration, snapshot visibility, and stream lifetime. It has no workspace head, Change Set, acceptance, or export journal. Both suites passed on CPython 3.12.14 in this recheck (18/18 total). They are adjacent contracts, not interchangeable backend implementations.
 
-The repository boundary in proposed ADR-014/015 requires accepted program meaning to be reconstructible from Git-visible canonical inputs and declared pins. A local database can coordinate acceptance and pending work, but cannot be the only durable authority. A Git commit can make a synchronized tree explicit, but it cannot atomically commit a SQLite transaction or provide a persistent pre-commit workspace by itself.
+The reconstruction boundary assumed in this experiment was subsequently adopted in [ADR-014](../../../draft/adr/014-git-semantic-merge.md) and [ADR-015](../../../draft/adr/015-toolchain-server-semantic-api.md). Git-visible canonical inputs and declared pins must suffice to reconstruct accepted program meaning. A local database can coordinate acceptance and pending work, but cannot be the only durable authority. A Git commit can make a synchronized tree explicit, but it cannot atomically commit a SQLite transaction or provide a persistent pre-commit workspace by itself.
 
 ## Compared transaction boundaries
 
@@ -83,7 +83,7 @@ Result: 9/9 and 9/9 passed on CPython 3.12.14. The only new result here is the p
 - Define atomic multi-file export and Git ref reconciliation against external edits and concurrent worktrees.
 - Independently test MCP schemas and actor authorization across reconnect/restart.
 - Compare embedded persistence and Git-authoritative recovery on representative repositories and concurrent client loads; retain storage/latency/recovery distributions.
-- Maintainer approval of ADR-015 and the final backend/workflow remains an external decision.
+- Selection of the production persistence and recovery workflow still requires a separate decision. The Toolchain API boundary is established by ADR-015.
 
 **Conclusion:** use separate immutable-object and workspace-transaction contracts, coordinated in one local DB transaction for the next experiment, with an explicit durable outbox and Git commit receipt. This is the most discriminating bounded path supported by the existing prototypes; production selection remains open.
 

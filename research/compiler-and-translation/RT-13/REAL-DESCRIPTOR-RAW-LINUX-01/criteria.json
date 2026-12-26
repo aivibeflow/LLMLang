@@ -1,0 +1,65 @@
+{
+  "id": "RT13-REAL-DESCRIPTOR-RAW-LINUX-01",
+  "criterion": "backend-effect-portability/c2",
+  "baseline": "f25984aa44fd6294f31c4b1700fb23e963d99f24",
+  "question": "Can the seven frozen real file-descriptor cases preserve ordered effects through freestanding raw Linux syscalls on x86-64 and AArch64?",
+  "profiles": [
+    {
+      "target": "x86_64-linux-gnu",
+      "elf_machine": 62,
+      "matrix_id": "x86_64-linux-raw",
+      "compiler_option": "-march=x86-64",
+      "execution": "native Linux",
+      "instruction": "syscall",
+      "syscalls": {
+        "openat": 257,
+        "write": 1,
+        "close": 3,
+        "fcntl": 72,
+        "exit": 60
+      }
+    },
+    {
+      "target": "aarch64-linux-gnu",
+      "elf_machine": 183,
+      "matrix_id": "aarch64-linux-raw",
+      "compiler_option": "-march=armv8-a",
+      "execution": "QEMU Linux user",
+      "instruction": "svc",
+      "syscalls": {
+        "openat": 56,
+        "write": 64,
+        "close": 57,
+        "fcntl": 25,
+        "exit": 93
+      }
+    }
+  ],
+  "levels": [
+    0,
+    2
+  ],
+  "distinct_build_roots": 2,
+  "criteria": [
+    {
+      "id": "C1",
+      "check": "Pin the hosted cases and independent oracle unchanged. Build and inspect libc-free static ELF and exact target syscall instructions, registers and numbers.",
+      "falsifier": "A changed oracle, dependency on a hosted runtime, incorrect target instruction or unknown selection."
+    },
+    {
+      "id": "C2",
+      "check": "Compare complete normalized output, raw negative errno and actual file bytes on all frozen cases at O0/O2 in both target lanes.",
+      "falsifier": "A change in file bytes, count, event, status or descriptor liveness."
+    },
+    {
+      "id": "C3",
+      "check": "Use independent native strace or QEMU guest tracing on successful, skipped-close and invalid-length cases. Test wrong-machine ELF link rejection.",
+      "falsifier": "Omitted or extra descriptor operations, missing effect, or accepted cross-machine object in the native link. Record actual tracer availability."
+    },
+    {
+      "id": "C4",
+      "check": "Build and execute in separate roots and compare exact ELF identities and complete semantic ledgers. Retain host/guest and matrix limitations.",
+      "falsifier": "Unsupported target promoted to executed evidence or differences hidden across replay roots."
+    }
+  ]
+}

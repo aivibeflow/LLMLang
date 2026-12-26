@@ -1,0 +1,55 @@
+{
+  "registry_study_id": "synthesis-aspect-coverage",
+  "criterion": "c2",
+  "local_experiment_id": "TWO-ORDER-ACTOR-PUBLICATION-01",
+  "source_revision": "e279317eaba866ceb51f742d388fceec832a7ef7",
+  "source": "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/workload.py",
+  "corpus": "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/evidence.json",
+  "narrow_roster": ["axb", "xab"],
+  "roster_controls": {
+    "omitted": ["axb"],
+    "extra": ["abx", "axb", "xab"],
+    "replacement": ["abx", "axb"]
+  },
+  "cohorts": {
+    "semantic": "All 768 typed archived cases, one original order for C1/C2/C4, two admitted and four refused delivery sequences for narrowed C3.",
+    "local_publication": "Group all cases by (initial balance, cancellation target, grant string, two cleanup depths), sort 48 strata lexicographically, sort the 16 job pairs within each stratum by deltas and retain flags, choose position stratum_index mod 16. Recompute all six C3 views for these 48 cases."
+  },
+  "checks": [
+    {
+      "id": "aspects",
+      "test": "Validate values, branch journals, effect order and exact lease outcomes against the separately written oracle and archived full typed digest; invalid role operand program must fail type checking.",
+      "falsifier": "An observed point differs from its reference, compatible scope loses the ordered/ownership projection, or ill-typed source is accepted."
+    },
+    {
+      "id": "dispatcher",
+      "test": "Reject every excluded order with zero actor evaluator entries; reproduce both allowed orders under the assumed explicit fixed roster. Compare equal scalar and distinct complete outcomes.",
+      "falsifier": "An excluded sequence enters the actor evaluator, an allowed one is not executed, or an equal balance is used as a substitute for an exact complete trace."
+    },
+    {
+      "id": "publisher",
+      "test": "Publish exact narrow and full packets into separate scope subjects using the prior Git/SQLite gate. Exercise mismatched roster direction, same-count replacement, swap label views, settlement-only change, revoked state and valid projection/reissue from checked full observations.",
+      "falsifier": "Wrong scope or a changed complete observation advances selected history, a revoked generation applies, or a projected narrow reissue fails to bind its own exact action and tree."
+    }
+  ],
+  "expected_gate": {
+    "select_narrow": "published",
+    "select_full": "published",
+    "one_for_narrow": "schedule-coverage",
+    "extra_for_narrow": "schedule-coverage",
+    "replacement_for_narrow": "schedule-coverage",
+    "narrow_for_full": "schedule-coverage",
+    "full_for_narrow": "schedule-coverage",
+    "swapped_order_views": "trace",
+    "changed_settlement": "trace",
+    "retired_generation": "authority",
+    "reissue_narrow_from_matching_full_bytes": "already-selected"
+  },
+  "assumptions": [
+    "Roster and expected observations are trusted inputs to the local experiment; the dispatcher checks an already supplied proposed delivery sequence and does not schedule live messages.",
+    "Current per-scope subject separation and generation are fixture inputs; the SQLite writer mediates only a cooperative local selection.",
+    "Source fixture, typed reference, independent trace and archival digests cover the restricted abstract profile; no production LLMLang, external scheduler, native lease or foreign calls are claimed."
+  ],
+  "excludes": ["additional schedule enumeration", "comparing resource or time cost", "real authentication and remote revocation", "crash or concurrent publisher", "general actor fairness and ordering", "production security guarantees"],
+  "hash_seeds": [37, 91]
+}

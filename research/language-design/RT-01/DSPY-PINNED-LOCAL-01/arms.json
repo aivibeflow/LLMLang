@@ -1,0 +1,4 @@
+{
+  "alternative": "Base the proposal on the current source and retain its revision identifier. Apply the requested arithmetic change only within the specified expression or branch.",
+  "original": "Propose the requested edit for each case."
+}

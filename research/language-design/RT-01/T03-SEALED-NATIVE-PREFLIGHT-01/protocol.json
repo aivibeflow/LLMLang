@@ -1,0 +1,18 @@
+{
+  "study": "sealed-assignment-calibration",
+  "experiment": "T03-SEALED-NATIVE-PREFLIGHT-01",
+  "baseline": "ee8451e2919dfa917ed6f3fb5e605456544cc9e3",
+  "parent": "T03",
+  "server_build": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "criteria": {"c2": "Calibrate each assignment on disjoint development cases and prepare 10–20 sealed variants per task outside participant workspaces.", "c3": "Review each starter and independently exercise reference solutions and negative controls before admitting the sealed variants."},
+  "scope": "Ten organizer-only cases cross five public policy changes and two starting conditions. Both quote unit prices and direct helper gross inputs exclude the complete previously exposed T03 rectangles, including the public 45,000 helper extension.",
+  "axes": ["gross_domain", "eligibility_band", "cap", "two_thresholds", "quantity_dependent"],
+  "starters": ["gross_only", "legacy_helper"],
+  "checks": ["Ordinarily verify and publish an exact author-controlled starter, reopen the immutable snapshot, then verify, publish, reimport and compile the candidate and localized omission.",
+    "Observe a private helper reached by the exact selected quote and by a separate test probe. Resolve exact caller, callee and required contract in SPG and verification report. Compare the stored arithmetic and argument expression to the frozen template and evaluate every admitted tiny quote and direct helper input using independent arbitrary-precision policy formulas.",
+    "Expect the helper-domain extension to distinguish omission only by direct helper admission. Require all other omissions to have a quote result witness and a direct helper result witness. For one separate private wrong-operand case, replace gross with unit price while preserving other contracts and require ordinary verification and commit refusal.",
+    "Publish only blinded salted per-case commitments and aggregate audit attestations. Private values, compiled measurements, seeds and judge material remain in a disposable organizer directory with mode 0700."],
+  "falsifier": "A normal admissible positive cannot verify and compile, exact helper or argument source differs, a native answer differs from independent arithmetic, a prescribed omission has no required witness, a wrong argument is accepted, or either private evaluation domain overlaps published input coordinates.",
+  "limits": ["No repeat of the archived public development measurement", "No runtime argument tracing", "No participant trials, durable custody, independent reviewer approval or all-assignment completion"]
+}

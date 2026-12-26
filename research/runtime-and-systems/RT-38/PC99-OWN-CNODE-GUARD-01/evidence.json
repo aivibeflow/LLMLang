@@ -1,0 +1,176 @@
+{
+  "fastpath-disabled": {
+    "guard_width": 45,
+    "radix": 19,
+    "rejected_mutations": [
+      "different-minted-guard",
+      "wrong-source-cap",
+      "spurious-insertion",
+      "wrong-error-side",
+      "changed-loaded-opcode",
+      "kernel-mode-reply"
+    ],
+    "results": [
+      {
+        "capability_guard": 0,
+        "destination_slot": 76,
+        "observed_insertion": true,
+        "operation": 0,
+        "reply_status": 0,
+        "reply_words": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "requested_guard": 0,
+        "source_cnode_slot": 2,
+        "source_path": 2,
+        "source_slot": 2
+      },
+      {
+        "capability_guard": 1,
+        "destination_slot": 77,
+        "observed_insertion": true,
+        "operation": 1,
+        "reply_status": 0,
+        "reply_words": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "requested_guard": 1,
+        "source_cnode_slot": 76,
+        "source_path": 524289,
+        "source_slot": 1
+      },
+      {
+        "capability_guard": 1,
+        "destination_slot": 78,
+        "observed_insertion": false,
+        "operation": 2,
+        "reply_status": 6,
+        "reply_words": [
+          1,
+          4,
+          64,
+          1,
+          45
+        ],
+        "requested_guard": 0,
+        "source_cnode_slot": 76,
+        "source_path": 1,
+        "source_slot": 1
+      },
+      {
+        "capability_guard": 1,
+        "destination_slot": 78,
+        "observed_insertion": true,
+        "operation": 3,
+        "reply_status": 0,
+        "reply_words": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "requested_guard": 1,
+        "source_cnode_slot": 76,
+        "source_path": 524289,
+        "source_slot": 1
+      }
+    ],
+    "root_cnode": "0xffffff800e000000"
+  },
+  "upstream-default": {
+    "guard_width": 45,
+    "radix": 19,
+    "rejected_mutations": [
+      "different-minted-guard",
+      "wrong-source-cap",
+      "spurious-insertion",
+      "wrong-error-side",
+      "changed-loaded-opcode",
+      "kernel-mode-reply"
+    ],
+    "results": [
+      {
+        "capability_guard": 0,
+        "destination_slot": 76,
+        "observed_insertion": true,
+        "operation": 0,
+        "reply_status": 0,
+        "reply_words": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "requested_guard": 0,
+        "source_cnode_slot": 2,
+        "source_path": 2,
+        "source_slot": 2
+      },
+      {
+        "capability_guard": 1,
+        "destination_slot": 77,
+        "observed_insertion": true,
+        "operation": 1,
+        "reply_status": 0,
+        "reply_words": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "requested_guard": 1,
+        "source_cnode_slot": 76,
+        "source_path": 524289,
+        "source_slot": 1
+      },
+      {
+        "capability_guard": 1,
+        "destination_slot": 78,
+        "observed_insertion": false,
+        "operation": 2,
+        "reply_status": 6,
+        "reply_words": [
+          1,
+          4,
+          64,
+          1,
+          45
+        ],
+        "requested_guard": 0,
+        "source_cnode_slot": 76,
+        "source_path": 1,
+        "source_slot": 1
+      },
+      {
+        "capability_guard": 1,
+        "destination_slot": 78,
+        "observed_insertion": true,
+        "operation": 3,
+        "reply_status": 0,
+        "reply_words": [
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "requested_guard": 1,
+        "source_cnode_slot": 76,
+        "source_path": 524289,
+        "source_slot": 1
+      }
+    ],
+    "root_cnode": "0xffffff800e000000"
+  }
+}

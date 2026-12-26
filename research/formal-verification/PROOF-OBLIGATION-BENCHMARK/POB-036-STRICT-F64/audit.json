@@ -1,0 +1,563 @@
+{
+  "corpus_rows": {
+    "alternative": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "+0",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "name": "-0",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "+1",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "-1",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "+inf",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "-inf",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "nan",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "+0",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "-0",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "+1",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "-1",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "+inf",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "-inf",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "nan",
+        "strict": true
+      }
+    ],
+    "mutation": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "+0",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "name": "-0",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "+1",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "-1",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "+inf",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "-inf",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "nan",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "+0",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": true,
+        "name": "-0",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "+1",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "-1",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "+inf",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "-inf",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "nan",
+        "strict": true
+      }
+    ],
+    "reference": [
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "+0",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "admitted": false,
+        "name": "-0",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "+1",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "-1",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "+inf",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "-inf",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": false,
+        "name": "nan",
+        "strict": false
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "+0",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "-0",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "+1",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "-1",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "+inf",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "-inf",
+        "strict": true
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "admitted": true,
+        "name": "nan",
+        "strict": true
+      }
+    ]
+  },
+  "detached_groundings": {
+    "arithmetic_full": {
+      "grounded": [
+        {
+          "bits": "0000000000000000",
+          "expected": "unsat",
+          "input": "+0",
+          "observed": "unsat"
+        },
+        {
+          "bits": "8000000000000000",
+          "expected": "sat",
+          "input": "-0",
+          "observed": "sat"
+        },
+        {
+          "bits": "3ff0000000000000",
+          "expected": "unsat",
+          "input": "+1",
+          "observed": "unsat"
+        },
+        {
+          "bits": "bff0000000000000",
+          "expected": "unsat",
+          "input": "-1",
+          "observed": "unsat"
+        },
+        {
+          "bits": "7ff0000000000000",
+          "expected": "unsat",
+          "input": "+inf",
+          "observed": "unsat"
+        },
+        {
+          "bits": "fff0000000000000",
+          "expected": "unsat",
+          "input": "-inf",
+          "observed": "unsat"
+        },
+        {
+          "bits": "7ff8000000000000",
+          "expected": "unsat",
+          "input": "nan",
+          "observed": "unsat"
+        }
+      ],
+      "wire": {
+        "normalized_sha256": "d39b426e60c472582cf337f4af2f886f6c65b192d2dd1875593c4b7649618aff",
+        "sha256": "1a85bd896851eaacb0e3c6b88ea4444c93e92a07f2570c654257a1f75e4fa58a",
+        "verdict": "sat"
+      }
+    },
+    "arithmetic_o1": {
+      "grounded": [
+        {
+          "bits": "0000000000000000",
+          "expected": "unsat",
+          "input": "+0",
+          "observed": "unsat"
+        },
+        {
+          "bits": "8000000000000000",
+          "expected": "unsat",
+          "input": "-0",
+          "observed": "unsat"
+        },
+        {
+          "bits": "3ff0000000000000",
+          "expected": "unsat",
+          "input": "+1",
+          "observed": "unsat"
+        },
+        {
+          "bits": "bff0000000000000",
+          "expected": "unsat",
+          "input": "-1",
+          "observed": "unsat"
+        },
+        {
+          "bits": "7ff0000000000000",
+          "expected": "unsat",
+          "input": "+inf",
+          "observed": "unsat"
+        },
+        {
+          "bits": "fff0000000000000",
+          "expected": "unsat",
+          "input": "-inf",
+          "observed": "unsat"
+        },
+        {
+          "bits": "7ff8000000000000",
+          "expected": "unsat",
+          "input": "nan",
+          "observed": "unsat"
+        }
+      ],
+      "wire": {
+        "normalized_sha256": "c6e02b86acf9bdfb6c1ae63ed8f67b4d25a2f4287df017280dbfebf6d8089143",
+        "sha256": "189dc2fa23b426eb3c91e7f567ef84bfb6405e71e305fe2cb7a020e87a6d422c",
+        "verdict": "unsat"
+      }
+    }
+  },
+  "native_observations": {
+    "arithmetic": [
+      {
+        "O1": true,
+        "O2": true,
+        "after": "0000000000000000",
+        "before": "0000000000000000",
+        "input": "+0"
+      },
+      {
+        "O1": true,
+        "O2": false,
+        "after": "0000000000000000",
+        "before": "8000000000000000",
+        "input": "-0"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "3ff0000000000000",
+        "before": "3ff0000000000000",
+        "input": "+1"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "bff0000000000000",
+        "before": "bff0000000000000",
+        "input": "-1"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "7ff0000000000000",
+        "before": "7ff0000000000000",
+        "input": "+inf"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "fff0000000000000",
+        "before": "fff0000000000000",
+        "input": "-inf"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "7ff8000000000000",
+        "before": "7ff8000000000000",
+        "input": "nan"
+      }
+    ],
+    "identity": [
+      {
+        "O1": true,
+        "O2": true,
+        "after": "0000000000000000",
+        "before": "0000000000000000",
+        "input": "+0"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "8000000000000000",
+        "before": "8000000000000000",
+        "input": "-0"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "3ff0000000000000",
+        "before": "3ff0000000000000",
+        "input": "+1"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "bff0000000000000",
+        "before": "bff0000000000000",
+        "input": "-1"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "7ff0000000000000",
+        "before": "7ff0000000000000",
+        "input": "+inf"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "fff0000000000000",
+        "before": "fff0000000000000",
+        "input": "-inf"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "7ff8000000000000",
+        "before": "7ff8000000000000",
+        "input": "nan"
+      }
+    ],
+    "round_trip": [
+      {
+        "O1": true,
+        "O2": true,
+        "after": "0000000000000000",
+        "before": "0000000000000000",
+        "input": "+0"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "8000000000000000",
+        "before": "8000000000000000",
+        "input": "-0"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "3ff0000000000000",
+        "before": "3ff0000000000000",
+        "input": "+1"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "bff0000000000000",
+        "before": "bff0000000000000",
+        "input": "-1"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "7ff0000000000000",
+        "before": "7ff0000000000000",
+        "input": "+inf"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "fff0000000000000",
+        "before": "fff0000000000000",
+        "input": "-inf"
+      },
+      {
+        "O1": true,
+        "O2": true,
+        "after": "7ff8000000000000",
+        "before": "7ff8000000000000",
+        "input": "nan"
+      }
+    ]
+  }
+}

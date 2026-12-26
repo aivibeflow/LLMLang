@@ -48,3 +48,32 @@ cmp "$fixture/evidence.json" /tmp/llmlang-rv64-cohort.json
 [Audit runner](RV64-COHORT-REPLAY-01/audit.py) · [Exact tool, source and result ledger](RV64-COHORT-REPLAY-01/evidence.json)
 
 Whole-ledger equality makes source and tool drift visible for these fixtures, and leaves the producer's exact observation contract intact. Independent checks cover selected ordering, identity and arithmetic claims. The virtual clock provides deterministic event order in the guest. Physical timing, multicore shootdown, DMA drain and cache/IOMMU visibility need separate native observations and a declared hardware contract. General LLMLang source correspondence, production kernel verification and the rest of the research corpus remain separate work.
+
+## Second host and proposed physical replay
+
+The [second host ledger](RV64-COHORT-REPLAY-01/replay-linux-6.18.64.json) repeats the exact commands and source pins on Linux 6.18.64. The six embedded ledger hashes, source and tool identities, 25 guest configurations, 11 theorem outputs and independent observation checks are equal. Only the host kernel field differs from the original audit ledger.
+
+RT-37's freestanding, exact target and entry-state premises transfer to the single-hart fixture where the guest establishes those premises directly. Explicit platform rules for trap entry, page permissions and interrupt handling remain obligations. RT-37's bounded runtime and state assumptions cannot supply the ordering or timing of a second hart or an autonomous device. The archived receipt model checks these two additions as distinct channels, with a combined guard only for device-visible frames. [RT-37 profile](../../runtime-and-systems/RT-37/README.md) · [Conditional reuse](../../runtime-and-systems/RT-38/RT-38-SCOPED-SMP-DMA-REUSE-2026-11-25.md)
+
+```mermaid
+flowchart LR
+    L["Detach old lease"] --> A["Local hart quiescence"]
+    L --> B["Remote hart acknowledgment"]
+    L --> C["Device transaction drain"]
+    L --> D["Device visibility synchronization"]
+    A --> R["CPU-only reuse guard"]
+    B --> R
+    R --> V["Device-visible reuse guard"]
+    C --> V
+    D --> V
+```
+
+The proposed physical replay checks that every applicable receipt corresponds to the old lease and occurs before the allocator hands its frame to the next owner. The arrows show the required observations for each profile. This diagram describes the test criterion, with no measured hardware ordering implied.
+
+| Proposed case | Controlled input and observations | Comparison |
+| --- | --- | --- |
+| Single-hart baseline and timing | Pin firmware, ISA extensions, clock source and frequency, frame pool, image digest and task credits. Record allocation, retirement, IPC and timer events under the guest policy used by the emulator. Record cycle deltas and interrupt counts in separate fields. | Compare event order and values with the trace oracle. Report cycle distributions by workload and run count from the physical device. |
+| CPU-only frame on two harts | Use a fixed two-hart workload and hold the second hart's quiescence acknowledgment at a known trace boundary. Record detach, matching completion and reuse with hart, frame and lease-generation fields. Re-run with normal acknowledgment and a synthetically stale receipt sent to the guard. | No reassignment while the matching remote receipt is absent. The matching receipt may unblock reuse. Account for the observer's ordering mechanism and instrumentation cost. |
+| Device-visible frame | Use a disposable buffer with an explicitly identified DMA-capable device and known coherent or noncoherent settings. Run with drain and visibility synchronization instrumented separately. Delay the receipt independently in each channel and compare the new owner's recorded buffer pattern. | Reuse can follow only after both matching receipts. Record device, cache and IOMMU configuration and an independent readback from the new owner. |
+
+These are planned validation cases. The replay establishes single-hart guest traces and conditional logical checks, while physical timing, SMP ordering and DMA visibility remain unmeasured.

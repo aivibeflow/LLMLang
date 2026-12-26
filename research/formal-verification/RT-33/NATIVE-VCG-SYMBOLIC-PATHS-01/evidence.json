@@ -1,0 +1,928 @@
+{
+  "axioms": {
+    "admitted": "propext, Quot.sound",
+    "closed": "propext, Quot.sound",
+    "count_exact": "propext",
+    "expr_exact": "propext",
+    "symbolic_exact": "propext, Quot.sound",
+    "test_exact": "propext"
+  },
+  "emitted": [
+    {
+      "case": "increment",
+      "paths": [
+        {
+          "cell": [
+            "add",
+            "input",
+            [
+              "literal",
+              1
+            ]
+          ],
+          "exit": [
+            "returned",
+            [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ]
+          ],
+          "guard": [
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": "entry_cell",
+          "exit": "overflow",
+          "guard": [
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "bounded",
+      "paths": [
+        {
+          "cell": "entry_cell",
+          "exit": [
+            "returned",
+            "input"
+          ],
+          "guard": [
+            [
+              [
+                "eq",
+                "input",
+                [
+                  "literal",
+                  9223372036854775807
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": [
+            "add",
+            "input",
+            [
+              "literal",
+              1
+            ]
+          ],
+          "exit": [
+            "returned",
+            [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ]
+          ],
+          "guard": [
+            [
+              [
+                "eq",
+                "input",
+                [
+                  "literal",
+                  9223372036854775807
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": "entry_cell",
+          "exit": "overflow",
+          "guard": [
+            [
+              [
+                "eq",
+                "input",
+                [
+                  "literal",
+                  9223372036854775807
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "assertion",
+      "paths": [
+        {
+          "cell": [
+            "add",
+            "input",
+            [
+              "literal",
+              1
+            ]
+          ],
+          "exit": [
+            "returned",
+            [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ]
+          ],
+          "guard": [
+            [
+              [
+                "lt",
+                [
+                  "literal",
+                  0
+                ],
+                "input"
+              ],
+              true
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": "entry_cell",
+          "exit": "overflow",
+          "guard": [
+            [
+              [
+                "lt",
+                [
+                  "literal",
+                  0
+                ],
+                "input"
+              ],
+              true
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              false
+            ]
+          ]
+        },
+        {
+          "cell": "entry_cell",
+          "exit": "assertion_failed",
+          "guard": [
+            [
+              [
+                "lt",
+                [
+                  "literal",
+                  0
+                ],
+                "input"
+              ],
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "excluded",
+      "paths": [
+        {
+          "cell": [
+            "add",
+            "input",
+            [
+              "literal",
+              1
+            ]
+          ],
+          "exit": [
+            "returned",
+            [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ]
+          ],
+          "guard": [
+            [
+              [
+                "lt",
+                "input",
+                "input"
+              ],
+              true
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": "entry_cell",
+          "exit": "overflow",
+          "guard": [
+            [
+              [
+                "lt",
+                "input",
+                "input"
+              ],
+              true
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "pair",
+      "paths": [
+        {
+          "cell": [
+            "add",
+            [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ],
+            [
+              "literal",
+              -1
+            ]
+          ],
+          "exit": [
+            "returned",
+            [
+              "add",
+              [
+                "add",
+                "input",
+                [
+                  "literal",
+                  1
+                ]
+              ],
+              [
+                "literal",
+                -1
+              ]
+            ]
+          ],
+          "guard": [
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  [
+                    "add",
+                    "input",
+                    [
+                      "literal",
+                      1
+                    ]
+                  ],
+                  [
+                    "literal",
+                    -1
+                  ]
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": [
+            "add",
+            "input",
+            [
+              "literal",
+              1
+            ]
+          ],
+          "exit": "overflow",
+          "guard": [
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  [
+                    "add",
+                    "input",
+                    [
+                      "literal",
+                      1
+                    ]
+                  ],
+                  [
+                    "literal",
+                    -1
+                  ]
+                ]
+              ],
+              false
+            ]
+          ]
+        },
+        {
+          "cell": "entry_cell",
+          "exit": "overflow",
+          "guard": [
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "post-assertion",
+      "paths": [
+        {
+          "cell": [
+            "add",
+            "input",
+            [
+              "literal",
+              1
+            ]
+          ],
+          "exit": [
+            "returned",
+            [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ]
+          ],
+          "guard": [
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                "eq",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ],
+                [
+                  "literal",
+                  0
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": [
+            "add",
+            "input",
+            [
+              "literal",
+              1
+            ]
+          ],
+          "exit": "assertion_failed",
+          "guard": [
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              true
+            ],
+            [
+              [
+                "eq",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ],
+                [
+                  "literal",
+                  0
+                ]
+              ],
+              false
+            ]
+          ]
+        },
+        {
+          "cell": "entry_cell",
+          "exit": "overflow",
+          "guard": [
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "stored-division",
+      "refused": true
+    },
+    {
+      "case": "stored-guarded",
+      "paths": [
+        {
+          "cell": "entry_cell",
+          "exit": [
+            "returned",
+            "input"
+          ],
+          "guard": [
+            [
+              [
+                "lt",
+                "input",
+                [
+                  "literal",
+                  0
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": [
+            "add",
+            "input",
+            [
+              "literal",
+              1
+            ]
+          ],
+          "exit": [
+            "returned",
+            [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ]
+          ],
+          "guard": [
+            [
+              [
+                "lt",
+                "input",
+                [
+                  "literal",
+                  0
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": "entry_cell",
+          "exit": "overflow",
+          "guard": [
+            [
+              [
+                "lt",
+                "input",
+                [
+                  "literal",
+                  0
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "stored-increment",
+      "paths": [
+        {
+          "cell": [
+            "add",
+            "input",
+            [
+              "literal",
+              1
+            ]
+          ],
+          "exit": [
+            "returned",
+            [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ]
+          ],
+          "guard": [
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": "entry_cell",
+          "exit": "overflow",
+          "guard": [
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              false
+            ]
+          ]
+        }
+      ]
+    },
+    {
+      "case": "stored-saturating",
+      "paths": [
+        {
+          "cell": "entry_cell",
+          "exit": [
+            "returned",
+            "input"
+          ],
+          "guard": [
+            [
+              [
+                "eq",
+                "input",
+                [
+                  "literal",
+                  9223372036854775807
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": [
+            "add",
+            "input",
+            [
+              "literal",
+              1
+            ]
+          ],
+          "exit": [
+            "returned",
+            [
+              "add",
+              "input",
+              [
+                "literal",
+                1
+              ]
+            ]
+          ],
+          "guard": [
+            [
+              [
+                "eq",
+                "input",
+                [
+                  "literal",
+                  9223372036854775807
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              true
+            ]
+          ]
+        },
+        {
+          "cell": "entry_cell",
+          "exit": "overflow",
+          "guard": [
+            [
+              [
+                "eq",
+                "input",
+                [
+                  "literal",
+                  9223372036854775807
+                ]
+              ],
+              false
+            ],
+            [
+              [
+                "i64",
+                [
+                  "add",
+                  "input",
+                  [
+                    "literal",
+                    1
+                  ]
+                ]
+              ],
+              false
+            ]
+          ]
+        }
+      ]
+    }
+  ],
+  "inputs": {
+    "Decoder": "cf42a37278001a3d113204eb21c95d25c06282942a2e207d23ac69eeb7875eba",
+    "Emit": "97214f30b58b7f0345e51e1d8938ca57252740647fe56aa2c9a768b6f0393ac1",
+    "Paths": "bec26903a7a8e14c66e2360dbee37fe768c5823d616541b778e73a609f4f93ce",
+    "Symbolic": "7ab1e2ec660efa51d5f9c4a8ed43b4a52ba75f33a083ada4790e3a42f5c7bd96",
+    "reference": "1491bdbd4ce64d1ae6f009b77889bef342b0482418b5d187997444cd8fb05457",
+    "stored": "0f275541b9c79fc0ad86601c0267d47a644cc575b29fbd043d02c9821c3a119f"
+  },
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "python": "3.12.14",
+  "replay": {
+    "controls": {
+      "dropped_overflow": "lost-overflow",
+      "reset_error_cell": "incorrect-final-cell"
+    },
+    "reference_outcomes": {
+      "assertion-failed": 48,
+      "excluded": 36,
+      "overflow": 16,
+      "returned": 116
+    },
+    "reference_rows": 216,
+    "stored_probes": 30
+  },
+  "revision": "a40857ed37972371d4dd6cf39891b927049f35f4",
+  "wire_sha256": "bb6406ed0422f31b3fba968f00399b49efba67de4677518097e4091a50659c57"
+}

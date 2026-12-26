@@ -1,0 +1,10 @@
+{
+  "position": {
+    "signature": "unsafe (fd: I32, offset: I64, origin: I32) -> I64",
+    "canonicalBody": "{ unsafe { cursor::seek(fd, offset, origin) } }"
+  },
+  "release": {
+    "signature": "unsafe (fd: I32) -> I32",
+    "canonicalBody": "{ unsafe { cursor::shut(fd) } }"
+  }
+}

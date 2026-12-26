@@ -1,0 +1,32 @@
+prime warm 70.04 527.23 561.47
+prime fresh 36.28 342.64 375.4
+edit warm 0.0 317.76 350.73
+edit fresh 36.56 262.92 292.06
+repeat warm 0.0 271.58 301.89
+repeat fresh 35.89 235.23 266.35
+replace warm 43.46 305.46 336.68
+replace fresh 40.06 248.38 274.66
+unoptimized warm 0.0 264.65 292.45
+unoptimized fresh 36.04 213.45 239.85
+prime warm 36.31 268.77 298.28
+prime fresh 40.08 241.93 273.69
+edit warm 0.0 273.9 304.72
+edit fresh 36.05 329.01 356.81
+repeat warm 0.0 257.92 291.98
+repeat fresh 35.8 255.32 285.28
+replace warm 36.51 265.53 307.21
+replace fresh 36.15 234.55 263.44
+unoptimized warm 0.0 256.04 286.34
+unoptimized fresh 36.04 234.42 261.78
+different bytes 258
+prime warm 40.27 271.87 305.29
+prime fresh 36.21 343.75 376.16
+edit warm 0.0 289.71 326.87
+edit fresh 35.73 310.62 340.48
+repeat warm 0.0 282.39 326.54
+repeat fresh 40.26 303.45 348.09
+replace warm 73.95 263.26 302.61
+replace fresh 69.16 306.11 338.21
+unoptimized warm 0.0 265.68 299.97
+unoptimized fresh 35.95 324.31 364.17
+different bytes 258

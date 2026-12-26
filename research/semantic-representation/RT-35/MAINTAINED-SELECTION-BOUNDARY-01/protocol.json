@@ -1,0 +1,25 @@
+{
+  "experiment": "RT35-MAINTAINED-SELECTION-BOUNDARY-01",
+  "study": "provider-selection-races",
+  "criterion": "c2",
+  "commits": {
+    "main": "153976c60f209f761da543f3a8b7e3e3760287f9",
+    "research": "b617cd30bd2c407cb17679585d8855d7b9f540eb"
+  },
+  "question": "Does the maintained ordinary Toolchain advertise or dispatch an atomic selection-policy-to-publication operation capable of running the outstanding RT-35 candidate-policy cases without a research client synthesizing binding authoring?",
+  "scope": "Exact current main and #1090 retained source/build inputs; one freshly compiled maintained native Linux x86-64 daemon profile; local in-memory disposable state; ordinary MCP schema and a fresh no-argument parameter discovery query on an empty new package as a read-only positive control. No vulnerability work, no attempt to circumvent revision checks, no policy emulation, no persistence or Git recovery experiment.",
+  "method": [
+    "Require exact pinned source and Cargo manifest/lock equality, use locked build from the research checkout.",
+    "Independently compare live tools/list with the exact server dispatcher and main input schemas. Capture all ordinary tool names/definitions and the declared discovery, authoring and publication shapes.",
+    "For each fresh daemon create one disposable package, use its actual revision and query ordinary read-only parameter discovery. Compare workspace revision and graph data before/after query. This control is not a provider selection race observation.",
+    "If an adequate maintained operation exists, stop the census and separately register the positive/refusal study before trying any writes. If absent, name the exact choice that remains in a client and preserve c2 as open."
+  ],
+  "falsifiers": [
+    "Ordinary maintained tool listing or dispatch exposes policy-driven selection tied to a guarded binding/publication operation.",
+    "The apparent discovery call changes the draft revision or graph state.",
+    "Source/build revision or archived report provenance does not match the stated pin."
+  ],
+  "expected": "Live publication tooling provides ordinary explicit authoring, checking and publication, with no maintained automatic candidate selector; discovery reads only and validates requested scope. Reporting an unavailable publication interface is not a passed c2.",
+  "budget": "Two fresh local daemon sessions, one control draft per session, one disclosure of actual tool definitions per session. No existing workspace access, dynamic unknown tool calls or outbound service.",
+  "amendment": "The source-only preflight showed that three explicit authoring operations use the put schema helper rather than the operation helper. The revised operation-roster check covers both forms before either live daemon sample. The scope, questions, positive control and success/falsifier boundaries are unchanged."
+}

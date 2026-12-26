@@ -1,0 +1,945 @@
+{
+  "sources": {
+    "constructor.rs": "31f79ab10ea6009f64569f1e25633c2be10e3a22f16c372dcb7d13f5ddc79d0c",
+    "constructor.c": "0ff649604ae144e8b99e0e714cacc6e014044666751996c758b9355a15ef6f23",
+    "protocol.json": "4aaec1f3eb5534de434239b3e9f97074b1b5b7afa6e7e47ba45ea4c677b8fc78"
+  },
+  "tools": {
+    "rustc": {
+      "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+      "version": "rustc 1.85.1 (4eb161250 2025-03-15)\n"
+    },
+    "cc": {
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "version": "x86_64-linux-gnu-gcc-14 (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n"
+    }
+  },
+  "artifacts": [
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "sha256": "4bce5367a5ca7db4d2dac53470981542529246caf76e5f10e84713007fef19c0",
+      "flags": [
+        "--edition=2021",
+        "-C",
+        "opt-level=0"
+      ]
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "sha256": "1cf776da886306c4d13adea25fe52d7f66e72a524876b24fec5000fa6aa4c579",
+      "flags": [
+        "--edition=2021",
+        "-C",
+        "opt-level=3"
+      ]
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "sha256": "55fee6a4a2a6c2205a2ace34ac1328321ccd03308b21494f6cc825a1afc8eb49",
+      "flags": [
+        "-std=c17",
+        "-O0",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ]
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "sha256": "f1f3f307d38e62b3c4f563f9c560c64a93f441b3d768c6d62546eb70b1802ed7",
+      "flags": [
+        "-std=c17",
+        "-O3",
+        "-Wall",
+        "-Wextra",
+        "-Werror"
+      ]
+    }
+  ],
+  "rows": [
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "large",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:9\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "large",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:9\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "zero",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "large",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "large",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "large",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:9\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "large",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:9\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "zero",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "large",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "large",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "rust",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "large",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:9\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "large",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:9\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "zero",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "large",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "large",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "0",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "large",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:9\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "positive",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "large",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:9\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "complete",
+      "domain": "zero-ok",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "zero",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "large",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "positive",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "valid",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:3\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "zero",
+      "exit": 0,
+      "stdout": "open:A\nopen:B\npublish:0\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "large",
+      "exit": 3,
+      "stdout": "open:A\nopen:B\nreject:domain\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "fail-a",
+      "exit": 2,
+      "stdout": "open:A\nfail:A\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    },
+    {
+      "implementation": "c17",
+      "opt": "3",
+      "policy": "validated",
+      "domain": "zero-ok",
+      "case": "fail-b",
+      "exit": 2,
+      "stdout": "open:A\nopen:B\nfail:B\nclose:B\nclose:A\n",
+      "stderr": "",
+      "fixture_unchanged": true
+    }
+  ]
+}

@@ -32,6 +32,8 @@ A successful proof of a candidate contract is **not** a successful corpus result
 - [CF-007 — Compositional bank transfer](cases/CF-007-compositional-bank-transfer.md) — proposed multi-call fee, reservation, risk decision, settlement and rollback case with an analytical proof and caller-only mutation; downstream proof evaluation remains separate.
 - [CF-008 — Linux pipe transfer with assumed syscall contracts](cases/CF-008-linux-pipe-transfer.md) — proposed sequence-preservation, partial I/O, retry, failure suffix, and conditional verification fixture.
 
+[Checked CF-007 and CF-008 composition laws](COMPOSITION-QUALIFICATION.md) extend the analytical cases with Lean proofs and independently enumerated controls. The source cases retain the original proposal and assumption boundaries.
+
 Each case separates:
 1. **Source request** — exact wording presented to the model.
 2. **Clarifications** — authoritative answers that remove ambiguity; absent clarifications must remain unresolved.

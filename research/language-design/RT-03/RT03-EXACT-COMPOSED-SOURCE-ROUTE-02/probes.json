@@ -1,0 +1,9 @@
+{
+  "simple-supported": "def entry(x, y):\n    open_slot('token')\n    try:\n        return stage('token')\n    finally:\n        close_slot('token')\n",
+  "two-functions": "def inner(x, y):\n    return x\n\ndef entry(x, y):\n    return inner(x, y)\n",
+  "transfer-call": "def entry(x, y):\n    return transfer(x)\n",
+  "async-await": "async def entry(x, y):\n    await pause()\n    return stage('token')\n",
+  "divergent-finally": "def entry(x, y):\n    try:\n        return stage('token')\n    finally:\n        while True:\n            pass\n",
+  "budgeted-loop": "def entry(x, y):\n    while x:\n        x = False\n    return stage('token')\n",
+  "malformed": "def entry(x, y)\n    return stage('token')\n"
+}

@@ -1,0 +1,1587 @@
+{
+  "baseline": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+  "checks": {
+    "CBOR vectors": {
+      "independent": {
+        "bytes_by_profile": {
+          "cbor": 18209,
+          "legacy": 25565
+        },
+        "cases": 374,
+        "map_permutation_distinct_pairs": 1,
+        "ordered_lists": 2,
+        "refusals": 10,
+        "relative_cbor_bytes": "18209/25565"
+      },
+      "sources": [
+        {
+          "blob": "7ed4733752b029dc12cb82f92dfd8d53be8b6a42",
+          "path": "research/semantic-representation/RT-05/CBOR-IDENTITY-VECTORS-01/evidence.json",
+          "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+          "sha256": "692628aa2a49af9540219fee8573bf83eebab7bd341262da0fa9961a4d67489a"
+        }
+      ]
+    },
+    "I64 byte subject": {
+      "independent": {
+        "input_counts": {
+          "hex": 181,
+          "lexeme": 181,
+          "number": 181,
+          "safe_number": 181,
+          "text": 181
+        },
+        "kernel_archive_equalities": 181,
+        "matching_snapshot": "a2e0525811886af976092ef90d2e758ff7ead49e6e8d7861f86909c53d677425",
+        "metrics": {
+          "hex": {
+            "accepted": 181,
+            "accepted_controls": 0,
+            "merged_distinct_pairs": 0,
+            "wire_bytes": 7602,
+            "wrong_values": 0
+          },
+          "lexeme": {
+            "accepted": 181,
+            "accepted_controls": 0,
+            "merged_distinct_pairs": 0,
+            "wire_bytes": 7321,
+            "wrong_values": 0
+          },
+          "number": {
+            "accepted": 172,
+            "accepted_controls": 7,
+            "merged_distinct_pairs": 46,
+            "wire_bytes": 7321,
+            "wrong_values": 56
+          },
+          "safe_number": {
+            "accepted": 105,
+            "accepted_controls": 0,
+            "merged_distinct_pairs": 0,
+            "wire_bytes": 7321,
+            "wrong_values": 0
+          },
+          "text": {
+            "accepted": 181,
+            "accepted_controls": 0,
+            "merged_distinct_pairs": 0,
+            "wire_bytes": 7864,
+            "wrong_values": 0
+          }
+        }
+      },
+      "sources": [
+        {
+          "blob": "bfb0d0c102dc8dd0b77d1ee228632681c3b43f1c",
+          "path": "research/semantic-representation/RT-05/CROSS-RUNTIME-I64-01/evidence.json",
+          "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+          "sha256": "27960e4b6ca7dcb498ebef299b8d390fafa0dd048bad907200c38ce2fb4c2f29"
+        },
+        {
+          "blob": "51f142b054a0ded84b52f6309331ca4e9761123a",
+          "path": "research/formal-verification/RT-32/I64-BYTE-KERNEL-01/evidence.json",
+          "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+          "sha256": "d2f7a28fd2b0fda958682fbf04f4d09290edec18b30b8deb05e261b198679eea"
+        }
+      ]
+    },
+    "action closures": {
+      "independent": {
+        "counts": {
+          "full_snapshot": {
+            "execution": {
+              "different": 7424,
+              "missed_safe": 704
+            },
+            "source_audit": {
+              "different": 7936,
+              "missed_safe": 192
+            },
+            "verification": {
+              "different": 8000,
+              "missed_safe": 128
+            }
+          },
+          "runtime_only": {
+            "execution": {
+              "different": 7424,
+              "safe": 704
+            },
+            "source_audit": {
+              "different": 7424,
+              "safe": 192,
+              "stale": 512
+            },
+            "verification": {
+              "different": 7424,
+              "safe": 128,
+              "stale": 576
+            }
+          },
+          "skip_consumed_note": {
+            "execution": {
+              "different": 7168,
+              "safe": 704,
+              "stale": 256
+            },
+            "source_audit": {
+              "different": 7168,
+              "safe": 192,
+              "stale": 768
+            },
+            "verification": {
+              "different": 7168,
+              "safe": 128,
+              "stale": 832
+            }
+          },
+          "typed": {
+            "execution": {
+              "different": 7424,
+              "safe": 704
+            },
+            "source_audit": {
+              "different": 7936,
+              "safe": 192
+            },
+            "verification": {
+              "different": 8000,
+              "safe": 128
+            }
+          }
+        },
+        "ordered_rows_sha256": "89b84a785343f28653982f728d7e2142a1c03dc158587c68120e3909c8bdff19",
+        "pairs": 8128,
+        "profiles": 128
+      },
+      "sources": [
+        {
+          "blob": "b416bf2f4bfec35f0577cc7a5dcdea265d5461fa",
+          "path": "research/semantic-representation/RT-06/DEPENDENCY-ROLES-01/evidence.json",
+          "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+          "sha256": "621bf938fa1921b30397bbd193b79e7f24cba5c5b3758763e58cdee37c51ef35"
+        }
+      ]
+    },
+    "finite judgments": {
+      "independent": {
+        "counts": {
+          "direct-public-body": {
+            "admit": 8,
+            "reject": 6,
+            "unknown": 1
+          },
+          "separate-body-and-refinement": {
+            "admit": 3,
+            "reject": 11,
+            "unknown": 1
+          },
+          "signature": {
+            "admit": 14,
+            "reject": 1
+          }
+        },
+        "stronger_refusals": [
+          "provider-precondition-too-strong",
+          "provider-guarantee-too-weak",
+          "body-breaks-promised-provider-contract",
+          "body-fails-extra-provider-domain",
+          "vacuous-provided-contract"
+        ],
+        "verdicts": 45
+      },
+      "sources": [
+        {
+          "blob": "3338025fcdf5a40a49d5592d22a952142a56183f",
+          "path": "research/semantic-representation/RT-05/public-refinement-pilot/fixtures.json",
+          "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+          "sha256": "9fd21ad67608faab2c5ed9845a86e32be0fb115ddc6d11712f0c8739cddc0e4c"
+        },
+        {
+          "blob": "d37ec4bc4bd56a639854dbc02d8d73a220da0125",
+          "path": "research/semantic-representation/RT-05/public-refinement-pilot/results.json",
+          "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+          "sha256": "faaa70340bf90f48fe669ad2da9013bed857a1bdf58d11aae507d14a941e101f"
+        }
+      ]
+    },
+    "generated provider obligations": {
+      "independent": {
+        "admitted_property_pairs": 6,
+        "dispositions": {
+          "infeasible-scope": 6,
+          "refuted": 12,
+          "refuted-coverage": 12,
+          "unknown": 12,
+          "verified": 42
+        },
+        "obligation_pairs": 42
+      },
+      "sources": [
+        {
+          "blob": "230a867956441152bfa9661374dddb4e2108e4c9",
+          "path": "research/semantic-representation/RT-05/PUBLIC-OBLIGATIONS-01/evidence.json",
+          "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+          "sha256": "91f77c651d5def45ea04f1ec6e950c2c007f03940ab7ff3a77f2fefafa15efa5"
+        }
+      ]
+    },
+    "observed SPG": {
+      "independent": {
+        "bindings": [
+          "fed606c8f3d46bd6a982a6cc99f666d3463792f28e6fb33da60765290396f1d7",
+          "779cff452f5065da70b9f106460dc190fbd3d68aa35edec4f51313816bd73656"
+        ],
+        "observations": {
+          "completed": 36,
+          "unobserved": 6
+        },
+        "source_surfaces": 2,
+        "stable_caller": "5862696c96a65d6732f8ba1021e2f680cdb3c54d924db5d4dcf049e0737ca7be",
+        "verdicts": 21
+      },
+      "sources": [
+        {
+          "blob": "1ebf69ea8999637c5ca09012bb378a2731ac8468",
+          "path": "research/semantic-representation/RT-05/public-refinement-pilot/spg-results.json",
+          "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+          "sha256": "b60231c6a08ffacc35096e33eb07fc0861f9a1ea84ef2527c65c15f9ca926325"
+        }
+      ]
+    },
+    "public export binding": {
+      "independent": {
+        "bindings": {
+          "direct": {
+            "bound": 5,
+            "pending": 15
+          },
+          "foreign": {
+            "bound": 2,
+            "pending": 18
+          },
+          "operation": {
+            "bound": 4,
+            "pending": 16
+          }
+        },
+        "calls": 60,
+        "operation_outcome_without_foreign_abi": "bound",
+        "scoped_lookup": {
+          "absent": 16,
+          "exact": 4
+        }
+      },
+      "sources": [
+        {
+          "blob": "bf2bb3442f01ff90b00e7e0b40ae489bd88187f7",
+          "path": "research/semantic-representation/RT-05/PUBLIC-EXPORT-BINDING-01/evidence.json",
+          "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+          "sha256": "19f7e3b43a162f2afec0ac837dac12011b94d255cdbca49e15d57b79da1fd8b5"
+        }
+      ]
+    },
+    "typed projections": {
+      "independent": {
+        "counts": {
+          "implementation_for_all": {
+            "implementation": {
+              "invalid_reuse": 0,
+              "missed_reuse": 0,
+              "valid_reuse": 480
+            },
+            "navigation": {
+              "invalid_reuse": 256,
+              "missed_reuse": 0,
+              "valid_reuse": 224
+            },
+            "verification": {
+              "invalid_reuse": 384,
+              "missed_reuse": 0,
+              "valid_reuse": 96
+            }
+          },
+          "metadata_without_subject": {
+            "implementation": {
+              "invalid_reuse": 0,
+              "missed_reuse": 0,
+              "valid_reuse": 480
+            },
+            "navigation": {
+              "invalid_reuse": 256,
+              "missed_reuse": 0,
+              "valid_reuse": 224
+            },
+            "verification": {
+              "invalid_reuse": 384,
+              "missed_reuse": 0,
+              "valid_reuse": 96
+            }
+          },
+          "snapshot": {
+            "implementation": {
+              "invalid_reuse": 0,
+              "missed_reuse": 480,
+              "valid_reuse": 0
+            },
+            "navigation": {
+              "invalid_reuse": 0,
+              "missed_reuse": 224,
+              "valid_reuse": 0
+            },
+            "verification": {
+              "invalid_reuse": 0,
+              "missed_reuse": 96,
+              "valid_reuse": 0
+            }
+          },
+          "typed": {
+            "implementation": {
+              "invalid_reuse": 0,
+              "missed_reuse": 0,
+              "valid_reuse": 480
+            },
+            "navigation": {
+              "invalid_reuse": 0,
+              "missed_reuse": 0,
+              "valid_reuse": 224
+            },
+            "verification": {
+              "invalid_reuse": 0,
+              "missed_reuse": 0,
+              "valid_reuse": 96
+            }
+          }
+        },
+        "pairs": 2016
+      },
+      "sources": [
+        {
+          "blob": "a5e9e78edd6d5f6827b0cdf1f5380abceef2caaa",
+          "path": "research/semantic-representation/RT-05/TYPED-EDGE-PROJECTIONS-01/evidence.json",
+          "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+          "sha256": "bb19d6e1ae0c233e71a845cad6bc492c81e0a613446af2afa867fee0abf46d51"
+        }
+      ]
+    }
+  },
+  "decision_sources": [
+    {
+      "boundary": "Native calls need exact applicable ABI",
+      "decision": {
+        "blob": "3aab284336c0962bda3e67310d599d965ff7a24f",
+        "lines": [
+          14,
+          21
+        ],
+        "path": "draft/adr/019-bidirectional-native-library-abi.md",
+        "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+        "sha256": "a338f7a405ec39a199d7b01ffbe5c160765a63c84d2b927c319191997f40e46a",
+        "text": "## Decision\n\n1. **Import native libraries.** The Toolchain must resolve imported declarations to symbols in OS or third-party libraries for the selected target. Imported declarations must identify the provider, ABI, and linking mode. Where a symbol version is relevant, include it in the binding. Model foreign behavior through explicit contracts or assumptions. A header supplies declarations and layout information.\n2. **Compile and export native libraries.** The Toolchain must compile explicitly exported LLMLang interfaces into artifacts that independently built callers can link to or load. Produce static archives and shared libraries for the modes supported by the target profile, with public declarations such as C headers and the link and runtime requirements needed by consumers. Export only ABI-representable types or provide explicit adapters.\n3. **Bind both directions to a target profile.** A profile identifies the OS, architecture, ABI, binary format, and applicable SDK, toolchain, and deployment constraints. Start with the platform C ABI as the common interoperability baseline. Add platform-specific adapters where needed. Publish support per target, direction, and linking mode.\n4. **Validate the boundary.** Check the exported or imported symbols, calling convention, sizes, alignment, layouts, and argument and return representations. Make ownership, allocator pairing, lifetimes, error handling, and callback rules explicit when applicable. Reject unsupported signatures and incompatible target or ABI selections with diagnostics. Define how panics or exceptions are contained or translated at the boundary.\n5. **Identify implementations independently of their public names.** Match native calls through the ABI declarations and symbols. Record the exact provider and artifact identity in build and verification evidence. ABI checks establish binary interoperability. Behavioral claims require evidence for the corresponding contract and assumptions.\n",
+        "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/draft/adr/019-bidirectional-native-library-abi.md#L14-L21"
+      },
+      "status": {
+        "blob": "3aab284336c0962bda3e67310d599d965ff7a24f",
+        "lines": [
+          3,
+          3
+        ],
+        "path": "draft/adr/019-bidirectional-native-library-abi.md",
+        "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+        "sha256": "a338f7a405ec39a199d7b01ffbe5c160765a63c84d2b927c319191997f40e46a",
+        "text": "- **Status** — Accepted",
+        "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/draft/adr/019-bidirectional-native-library-abi.md#L3-L3"
+      }
+    },
+    {
+      "boundary": "Published exact direct call binding",
+      "decision": {
+        "blob": "d23c5ef57913910bd64b61e815e79cae59921563",
+        "lines": [
+          14,
+          24
+        ],
+        "path": "draft/adr/020-immutable-objects-and-implhash-calls.md",
+        "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+        "sha256": "82b6760eaf3ea40948781441165a4eced929b957ac1d5aae73dc4544a9e813bd",
+        "text": "## Decision\n\n1. **Publish immutable semantic objects.** A published object retains its content under its identity. Changing that content creates a new object. A catalog or branch head may advance to a new object. Existing references continue to identify their original objects.\n2. **Use `ImplHash` for concrete implementation identity.** Compute it from the canonical implementation, its provided behavioral specification or exact reference to it, and all hash-relevant semantic dependencies. Changing the body, specified behavior, or a hash-relevant dependency changes the implementation identity. The caller retains its required Contract reference. The implementation owns the provided Contract reference.\n3. **Pin direct calls.** A direct call identifies the exact callee by `ImplHash` in the resolved semantic representation. Source syntax may use a name resolved by the Toolchain. A public interface is bound by qualified name in a pinned catalog or snapshot. When that binding selects a concrete provider, record its exact `ImplHash` in the resolved binding. Native code may lower the call to a symbol or address while preserving the selected callee.\n4. **Keep the public Contract and the provided Contract separate.** Each immutable public interface revision references the public Contract that callers may rely on. The concrete implementation owns its own provided Contract reference. When binding or rebinding a public interface, the Toolchain checks the callable signature and verifies that the provided Contract refines the public Contract for the applicable profile and assumptions. The provider must accept every input and state admitted by the public Contract and preserve its guarantees, including applicable effects. Establish separately that the implementation satisfies its provided Contract. Accept the binding only when the required evidence applies to the exact interface revision, both Contracts, and the selected `ImplHash`.\n5. **Make rebinding explicit.** A call pinned to one implementation keeps that binding when another version is published. Selecting a different implementation requires a new binding and verification against the caller's requirements. If the pin is part of the caller's canonical body, changing it creates a new caller identity and propagates through hash-relevant references. If the pin is in a separate binding, publish a new binding revision and revalidate dependent evidence. Preserve the previous snapshot and its bindings.\n6. **Validate exact references.** The Toolchain must reject an unresolved or mismatched pin and verify callable compatibility and applicable behavioral obligations. Evidence may be reused when its subject and assumptions still apply to the exact binding. A missing object must not trigger substitution by name or by similarity.\n\nThe exact direct call still carries the implementation and required-contract hashes at the call site. A checked indirect call instead gets its required contract from the callable type; it does not weaken the direct-call pin or allow a per-call override. See [the checked callback source syntax](077-checked-callback-contract-syntax.md).\n",
+        "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/draft/adr/020-immutable-objects-and-implhash-calls.md#L14-L24"
+      },
+      "status": {
+        "blob": "d23c5ef57913910bd64b61e815e79cae59921563",
+        "lines": [
+          3,
+          3
+        ],
+        "path": "draft/adr/020-immutable-objects-and-implhash-calls.md",
+        "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+        "sha256": "82b6760eaf3ea40948781441165a4eced929b957ac1d5aae73dc4544a9e813bd",
+        "text": "- **Status** — Accepted",
+        "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/draft/adr/020-immutable-objects-and-implhash-calls.md#L3-L3"
+      }
+    },
+    {
+      "boundary": "Maintained table package dump profiles",
+      "decision": {
+        "blob": "49689466ffb2e4f61f49275800abc0d52ad5a1f6",
+        "lines": [
+          16,
+          45
+        ],
+        "path": "draft/adr/030-per-table-package-dumps.md",
+        "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+        "sha256": "187825a03d31e6cb63b9a0c827040d08ac1f8368886ddad9e4f4ad67acfa0085",
+        "text": "## Decision\n\n1. **Use one dump and one index per table in each package.** Each table declared by the selected dump profile has its own table-specific data file and separate index file, including an empty pair for a table with no rows. Each data file contains only that table's framed Protobuf records. The profile defines stable file names and record order. Record framing and independent compression follow ADR-024.\n2. **Store the exact LLMLang language version in a separate package manifest file.** The package has one manifest with a required `language_version` field. The loader reads it before loading table records and selects the supported language semantics for that version. Reject a missing, invalid, or unsupported version. Table indexes use the package-wide version from the manifest. The physical index and Protobuf encoding remain governed by the repository profile.\n3. **Index records by Content Hash and byte offset.** Each entry maps the record's Content Hash to its zero-based byte offset from the beginning of that table's data file. The offset points to the start of the record frame. The table file is determined by the index's companion file, and the compressed length is read from the frame header. A validated cache can be checked by hash before opening the data file. On a cache miss, validate the offset and frame bounds, decode the record, and verify its Content Hash. A frame scan must reproduce the index from the verified records and the profile selected from the package manifest.\n4. **Expose an opt-in JSON text dump on both save and load.** Both operations accept a Boolean option, `write_text_dump`, defaulting to `false`. When enabled on save, emit an additional JSON file per table from the same Protobuf messages used to write the binary dump. When enabled on load, emit the corresponding files from the successfully decoded and validated Protobuf messages. Use the Protobuf JSON mapping (ProtoJSON) and preserve table record order. Use a separate output destination on load so that a text export never edits the input package. With the option disabled, neither operation emits JSON. JSON text dumps are auxiliary outputs and do not affect canonical package bytes, indexes, semantic hashes, or binary loading.\n\nIn repository profile v15, `FunctionRecord.canonical_body` is a Protobuf `string` containing the source block. Its ProtoJSON representation is a JSON string. Structured scalar workspace bodies stay outside the package format.\n\nThe diagram shows the binary save and load paths and the optional outputs. The manifest supplies the language version, and each index entry points to one frame in its companion file.\n\n```mermaid\nflowchart LR\n    M[\"Table Protobuf messages\"] --> D[\"Table dump\"]\n    M --> I[\"Table index with hash-to-offset entries\"]\n    P[\"Package manifest with language version\"] --> L\n    D --> L[\"Validated binary load\"]\n    I --> L\n    M -. \"Save flag enabled\" .-> J[\"ProtoJSON text dump\"]\n    L -. \"Load flag enabled\" .-> J\n```\n\nRepository profile `llmlang.spg.tables.v15` stores each textual SHA-256\ndigest as exactly 64 lowercase hexadecimal digits. This encoding applies to\nmanifest digests, package snapshot IDs, table hash columns and their\nreferences, and index keys. Prefixes are invalid. Each binary frame stores its\nContent Hash as 32 raw bytes. ProtoJSON preserves the text stored in Protobuf\nstring fields. A migration that changes logical rows regenerates the affected record hashes\nand indexes.\n",
+        "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/draft/adr/030-per-table-package-dumps.md#L16-L45"
+      },
+      "status": {
+        "blob": "49689466ffb2e4f61f49275800abc0d52ad5a1f6",
+        "lines": [
+          3,
+          3
+        ],
+        "path": "draft/adr/030-per-table-package-dumps.md",
+        "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+        "sha256": "187825a03d31e6cb63b9a0c827040d08ac1f8368886ddad9e4f4ad67acfa0085",
+        "text": "- **Status** — Accepted",
+        "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/draft/adr/030-per-table-package-dumps.md#L3-L3"
+      }
+    },
+    {
+      "boundary": "LLMLang owns canonical verification IR and VC generation",
+      "decision": {
+        "blob": "f080c7a28d0eab42b2671a0f844b09fcad1110f3",
+        "lines": [
+          23,
+          128
+        ],
+        "path": "draft/adr/082-native-verification-ir-and-vcg.md",
+        "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+        "sha256": "fb7f3ff552465196fcaca507bff0b6b7a76697dce8a8b21099a9950f9aca2e02",
+        "text": "## Decision\n\nThe following requirements are normative for the target architecture.\n\n| ID | Requirement |\n| --- | --- |\n| VER-ARCH-001 | LLMLang MUST own a versioned typed Verification IR (VIR) with explicit formal semantics, derived from the same resolved SPG used for compilation. |\n| VER-ARCH-002 | LLMLang MUST own generation of verification conditions (VCG), including complete obligation enumeration and source attribution. No external verification framework may be necessary to generate required core obligations. |\n| VER-ARCH-003 | Boogie, Why3, Viper, Dafny and similar verification frameworks MUST NOT be mandatory core dependencies or define the authoritative meaning of a claim. |\n| VER-ARCH-004 | Solvers MUST be accessed through versioned capability/evidence adapters; solver-specific ASTs, text and scripts are transport artifacts, not canonical VIR or VCs. Direct Z3/cvc5 routes are initial candidates, not exclusive requirements. |\n| VER-ARCH-005 | Compilation and verification MUST use identical resolved language semantics and exact provider/call/target identities; the VIR is a derived view, not a second source language or replacement for the SPG. |\n| VER-ARCH-006 | The architecture MUST support independent proof checking; a strict policy requiring it MUST reject a naked solver verdict or unsupported certificate. |\n| VER-ARCH-007 | Record TCB, assumptions, dependency closure, source/IR/query correspondence and evidence strength per claim. A conditional proof does not discharge its premises. |\n| VER-ARCH-008 | Native generation and evidence admission MUST support incremental recomputation with sound invalidation and full recomputation as a reference. |\n| VER-ARCH-009 | External frameworks MAY be explicitly selected as optional research, differential, legacy-replay or specialized routes under the same evidence policy. Agreement is not proof. |\n| VER-ARCH-010 | The long-term objective is a machine-checked soundness theorem for the native VCG and its correspondence chain, initially in Lean. |\n| VER-ARCH-011 | Distinguish solver-reported validity, independently checked evidence, conditional results, replayed counterexamples, bounded observations and unresolved results; never silently upgrade evidence. |\n| VER-ARCH-012 | Building, installing and running the core verification path and its required CI tests MUST NOT require .NET, JVM, Boogie or Why3, directly or transitively, after the migration gate. Optional tools may use them; emitted program target runtimes are a separate decision. |\n\nHere \"core\" means the default required Toolchain path from resolved SPG to\nverification and publication decisions for admitted capabilities, including\nobligation generation, direct solver adapters and evidence admission.\nOptional specialized temporal/theorem-proving routes remain possible;\navailability never waives a required obligation. In particular a TLA+\nexperiment on the JVM does not become a core prerequisite.\n\n### Semantic and proof boundary\n\n```mermaid\nflowchart TD\n    S[Resolved versioned SPG and contracts] --> V[LLMLang-owned typed VIR]\n    V --> G[LLMLang-owned VCG]\n    G --> C[Canonical typed VCs and dependency manifest]\n    C --> A[Versioned solver or proof adapter]\n    A --> E[Verdict or certificate or witness]\n    C --> K[Independent checker]\n    E --> K\n    E --> P[Evidence admission and claim report]\n    K --> P\n    S --> M[Compilation using same resolved semantics]\n    V -. optional translation .-> X[External framework or differential oracle]\n    X -. scoped evidence only .-> P\n```\n\nThe canonical sequence binds each claim to its exact semantic revision.\nReuse the Contract IR and the typed relational-query work where applicable;\nwhether the internal VIR has multiple sub-IRs, SSA or a relational projection\nis a research choice, not a new persistent package schema. Each obligation\nmust have a stable identity, source origin, exact typed formula, claim kind,\nnumeric/memory/effect/target profile, assumptions and dependency identities.\nThe VCG must account for all reachable behaviors, including errors, frames,\ncall admissibility, provider conformance and refinement, non-vacuity and\nunsupported constructs. For loops distinguish initialization, preservation\nand exit from termination (well-founded decrease). Model external effects\nonly under explicit assumptions; do not silently import native axioms.\nDo not generate a weaker formula if the semantics are unsupported.\n\nLet (S) be a well-formed resolved source subject in an admitted profile,\n(C) a contract property, (A) explicit admissible assumptions, and\n(L(S)) its VIR lowering. The target theorem is:\n\n```text\nwell_formed(S, C, profile) and admitted(S, profile)\nand source_to_VIR_correspondence(S, L(S), profile)\nand generation_complete(L(S), C, A, VCs)\nand (for every vc in VCs: valid_under(A, vc))\n=> semantics(S, profile) satisfies C under A\n```\n\nProve VCG soundness for the stated fragment (including extraction and\nenumeration, or separately prove those stages); prove or independently\nvalidate source-to-VIR and VIR-to-query correspondence. The implemented\ngenerator must be connected to the formal definition by verified\nimplementation or checked per-artifact translation validation; a theorem\nabout a model alone is insufficient. For total correctness include\ntermination/progress hypotheses and obligations; for partial correctness\ndo not imply termination. Check assumptions for consistency and meaningful\nadmissible inputs. Do not infer machine-code correctness from a source\nproof; source-to-binary preservation remains a separate obligation.\n\n### Evidence and caching\n\nFor validity encoded as an unsatisfiable negation, independently check the\ncertificate against the exact formula, polarity, declarations, assumptions\nand query bytes, including correspondence back to the source claim.\nLean kernel or a qualified checker (e.g. Logos for supported CPC evidence)\nmay serve this role; document the checker TCB, parser and accepted axioms.\nSolver-only results may be admitted only under an explicit trusted-solver\npolicy, clearly distinguished from independently checked proof. Replaying\na candidate model against source semantics precedes a source violation.\nPreserve existing report/status and run-history semantics: unknown, timeout,\nunsupported, missing, malformed or failed required evidence blocks the\napplicable publication gate; no new wire status or schema is adopted here.\nA checked implication with outstanding premises remains conditional.\n\nCache keys and admissions must include exact subject/contract and provider\nclosure, profile, assumptions, VIR and VCG versions, canonical obligation\nidentity, adapter/query identity, solver/checker versions and proof policy.\nReject stale, substituted or incomplete results. Compare incremental results\nand invalidation with full regeneration/rechecking; do not treat a cache hit\nas additional proof.\n\n### Self-hosted solver extension\n\n[ADR-083](083-self-hosted-sat-smt-and-certified-proof-checking.md) adds the strategic native SAT/SMT solver and independently certified LLMLang checker. It does not change the solver-independent canonical query or native VCG migration gate: direct external SMT remains eligible, and native solver promotion proceeds within independently justified profiles without circular trust or reduced evidence policy.\n",
+        "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/draft/adr/082-native-verification-ir-and-vcg.md#L23-L128"
+      },
+      "status": {
+        "blob": "f080c7a28d0eab42b2671a0f844b09fcad1110f3",
+        "lines": [
+          3,
+          3
+        ],
+        "path": "draft/adr/082-native-verification-ir-and-vcg.md",
+        "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+        "sha256": "fb7f3ff552465196fcaca507bff0b6b7a76697dce8a8b21099a9950f9aca2e02",
+        "text": "- **Status** — Accepted",
+        "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/draft/adr/082-native-verification-ir-and-vcg.md#L3-L3"
+      }
+    }
+  ],
+  "queue": {
+    "frozen_inputs": [
+      {
+        "blob": "d10fe1e74f4f226ee244398c00c664a5a64a512f",
+        "path": "research/research-management/RT-00/SUPERSESSION-CONTRADICTION-01/pairs.jsonl",
+        "revision": "075f2166ff03b72d52c67579c9cfebe703611913",
+        "sha256": "8bcd5a49177d7bd32b844ac5c617f542dbf914ae833f4fc6bcfc2e6243e89415"
+      },
+      {
+        "blob": "2bdb9452464e6b311f83a5cece9aeeed21404982",
+        "path": "research/research-management/RT-00/SUPERSESSION-CONTRADICTION-01/occurrences.jsonl",
+        "revision": "075f2166ff03b72d52c67579c9cfebe703611913",
+        "sha256": "807fe937839a948d504376fe867b32721ac8a9884ba00e39d54d9dd6968ac38f"
+      }
+    ],
+    "predecessor": {
+      "blob": "2faee22aefd4e53ea273f27fcec26378766c0867",
+      "path": "research/research-management/RT-00/RT07-ADJACENCY-01/evidence.json",
+      "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+      "sha256": "c009a6e9611cd1e50c7d2957e53547ba94db94457c2e947ada387c37b92233ea"
+    },
+    "remaining_ordinals": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      31,
+      33,
+      34,
+      35,
+      36,
+      37,
+      39,
+      40,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      51,
+      54,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      73,
+      74,
+      75,
+      76,
+      77,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      100,
+      102,
+      103,
+      104,
+      105,
+      109,
+      111,
+      112,
+      114,
+      115,
+      117,
+      118,
+      123,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      140,
+      143,
+      144,
+      145,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      180,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      199,
+      200,
+      209,
+      211,
+      212,
+      213,
+      250,
+      260,
+      261,
+      264,
+      266,
+      270,
+      271,
+      278,
+      280,
+      284,
+      285,
+      286,
+      287,
+      290,
+      291,
+      293,
+      294,
+      296,
+      297,
+      298,
+      300,
+      301,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310,
+      311,
+      312,
+      313,
+      314,
+      315,
+      316,
+      317,
+      318,
+      319,
+      320,
+      321,
+      322,
+      323,
+      324,
+      325,
+      326,
+      327,
+      328,
+      329,
+      330,
+      331,
+      332,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      339,
+      340,
+      341,
+      342,
+      343,
+      344,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      356,
+      361,
+      362,
+      363,
+      364,
+      375,
+      376,
+      378,
+      390,
+      391,
+      398,
+      414,
+      416,
+      417,
+      442,
+      443,
+      444,
+      445,
+      451,
+      459,
+      460,
+      461,
+      462,
+      463,
+      464,
+      466,
+      467,
+      472,
+      473,
+      474,
+      477,
+      486,
+      488,
+      489,
+      491,
+      492,
+      493,
+      498,
+      499,
+      500,
+      502,
+      503,
+      504,
+      505,
+      515,
+      523,
+      524,
+      525,
+      526,
+      527,
+      528,
+      529,
+      530,
+      537,
+      540,
+      541,
+      544,
+      545,
+      546,
+      547,
+      548,
+      549,
+      550,
+      551,
+      552,
+      553,
+      554,
+      555,
+      556,
+      563,
+      564,
+      565,
+      566,
+      568,
+      569,
+      570,
+      571,
+      572,
+      573,
+      574,
+      575,
+      576,
+      577,
+      578,
+      579,
+      584,
+      585,
+      586,
+      587,
+      588,
+      589,
+      590,
+      591,
+      592,
+      594,
+      596,
+      597,
+      598,
+      599,
+      600,
+      601,
+      602,
+      603,
+      604,
+      606,
+      607,
+      608,
+      609,
+      610,
+      611,
+      612,
+      613,
+      614,
+      615,
+      624,
+      625,
+      626,
+      627,
+      628,
+      629,
+      630,
+      631,
+      632,
+      633,
+      634,
+      635,
+      636,
+      646,
+      647,
+      648,
+      649
+    ],
+    "selected": [
+      {
+        "affected_claim": "A structural shape, target layout and exact calling Convention are different compared objects from a public behavioral promise. The scoped export fixture varies ABI separately from portable operation resolution.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "6dccf8880c663f447815d3b1763fcf6d3c468972",
+              "lines": [
+                395,
+                407
+              ],
+              "path": "research/compiler-and-translation/RT-09/RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "7cd28c6b4f9817978882a5d9fe3e26c1eb487d6e1100e7036264f39ad7b19ea0",
+              "text": "The proposal recommends the following rules for further validation:\n\n1. Structural identity is content-derived from a canonical description of data shape.\n2. Field names, type names, aliases, source locations, and semantic purpose do not participate in structural Identity Hash.\n3. Type is an extension of structural identity with canonical representation/admissibility requirements; its hash is derived from Identity Hash plus those requirements.\n4. Consumer-specific semantic meaning and behavioral contracts are separate from data identity and Type unless explicitly elevated to a type requirement.\n5. Layout is a target-resolved compiler artifact derived from Type and a versioned ABI profile.\n6. Function ABI is a target-resolved compiler artifact derived from a function declaration, calling convention, argument/result Types and Layouts, and ABI profile.\n7. Source code operates on Types and function declarations; Layout and Function ABI are computed and cached by the compiler when required.\n8. The Layout Engine is the single authority for physical layout across code generation, constant evaluation, FFI, and compile-time queries.\n9. ABI requirements must be checked exactly; unsupported or unsatisfiable requirements fail closed.\n10. C foreign declaration identity and metadata are preserved independently of LLMLang structural identity.\n11. C compatibility is target/profile-specific; no universal C layout or calling sequence is assumed.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/compiler-and-translation/RT-09/RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md#L395-L407"
+            },
+            "original": {
+              "blob": "6dccf8880c663f447815d3b1763fcf6d3c468972",
+              "path": "research/compiler-and-translation/RT-09/RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "7cd28c6b4f9817978882a5d9fe3e26c1eb487d6e1100e7036264f39ad7b19ea0"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "lines": [
+                179,
+                193
+              ],
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1",
+              "text": "\n### Proof composition and revision impact\n\nFor public domain D, abstraction A and aligned semantics S, the proof chain is Body models C_impl under S and C_impl refines C_pub under A/S/D; only then conclude Body models C_pub, after discharging all assumptions. An abstract caller theorem may be valid conditional on C_pub while a closed execution claim remains unresolved. A direct proof against C_pub is useful but cannot certify an unproved provider contract. A client that relies on stronger facts than C_pub needs a separately modeled requirement. A provider satisfying C_pub need not be observationally equivalent to another provider satisfying it. Inlining or transparent rewrites may require equivalence, not only refinement.\n\n| Change | Name resolution | Modular caller proof | Provider/refinement proof | Exact build or closed proof |\n| --- | --- | --- | --- | --- |\n| Alias/catalog edit | Recheck affected and negative reads | Reuse only if exact resolved inputs unchanged | Reuse if inputs unchanged | Recheck affected resolution closure |\n| Body-only change | Unchanged | May reuse | Body proof invalidated; rebind evidence, refinement may be reused if inputs unchanged | Invalidate dependent link/execution evidence |\n| Provided contract change | Unchanged | May reuse | Recheck body and refinement | Recheck admission and dependent closure |\n| Public contract change | New operation revision | Keep old pins; prove or migrate new ones | Recheck against new revision | New exact closure where migrated |\n| Provider selection change | Unchanged | May reuse | Verify exact selected provider evidence | Recheck selected closure |\n| ABI mapping change | May be unchanged | Recheck if model observes ABI | Recheck applicable ABI obligations | Recheck target/link closure |\n\nThis table is a candidate invalidation model; reuse is conditional on complete dependency tracking and stable applicable assumptions, not a promise of zero rebuilds.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md#L179-L193"
+            },
+            "original": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1"
+            }
+          }
+        },
+        "falsifier": "A changed ABI profile admits exact foreign invocation in that fixture or a candidate public result is used as machine-layout evidence.",
+        "ordinal": 168,
+        "original_cues": [
+          {
+            "blob": "6dccf8880c663f447815d3b1763fcf6d3c468972",
+            "id": 22,
+            "lines": [
+              433,
+              433
+            ],
+            "path": "research/compiler-and-translation/RT-09/RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "7cd28c6b4f9817978882a5d9fe3e26c1eb487d6e1100e7036264f39ad7b19ea0",
+            "text": "Related: [Public interfaces and verified contract refinement](../../semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md). This is a candidate follow-up; it does not change accepted rules or previously reported evidence.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/compiler-and-translation/RT-09/RT-09-STRUCTURAL-TYPE-IDENTITY-LAYOUT-AND-C-ABI-PROPOSAL.md#L433-L433"
+          }
+        ],
+        "outstanding": "The fixture admits candidate bindings over declared labels and cannot establish real machine ABI or foreign behavior.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "The signed I64 kernel proves the fixed-width big-endian arithmetic model. Its equality transcript binds to the exact 181-value native adapter ledger, where default binary64 parsing can lose the decoded value before identity derivation.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "6d81d42c598d9da4e81317d8af874c9703eb746e",
+              "lines": [
+                5,
+                36
+              ],
+              "path": "research/formal-verification/RT-32/RT-32-SIGNED-I64-BYTE-KERNEL-2026-11-25.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "1a4c36d2aacc1437379b69b5d27d25990b55560e88866e3883f3aee6f2e87bf4",
+              "text": "## Model and proof boundary\n\nThe admitted mathematical value is an integer in the interval from `−2^63` inclusive to `2^63` exclusive. Encoding performs the range check, then converts the integer to a 64-bit two's complement word and divides it into eight octets in big-endian order, with the most significant octet first. Decoding concatenates the eight octets and interprets the word as signed. The type represents exactly eight octets and each octet is a Lean `BitVec 8`.\n\n```mermaid\nflowchart LR\n  I[Mathematical integer] --> G[Signed range check]\n  G -->|in range| W[64-bit two's complement word]\n  G -->|outside range| R[Refused]\n  W <-->|pack and unpack| B[Eight ordered octets]\n  B --> A[Exact native hexadecimal archive equations]\n  W --> D[Signed interpretation]\n  D --> I\n```\n\nLean checks both directions of packing, signed decoding, injectivity for admitted values and refusal outside the range. Every possible ordered eight-octet tuple decodes to an admitted integer and checked re-encoding returns that exact tuple. The proofs quantify over the model values and byte tuples. One counterexample proves that an unchecked conversion maps `2^63` to the encoding of `−2^63`. The other shows that placing the same nonzero octet at each end produces distinct values. A separate attempted proof that the checked encoder accepts the first wraparound is rejected.\n\n## Native alignment\n\nThe runner binds the exact RT-05 archive and its source file digests before reading the 181 hexadecimal observations. For each one it checks the raw transport digest, the archived Node acceptance and decoded decimal value, and the SHA-256 identity computed by the original fixture from those octets. It then generates a Lean equation comparing both the complete ordered octet list and signed result against the archived observation. The SHA calculation is a Python replay at the archive boundary. The kernel equations address the mathematical projection of those observations.\n\n| Checked result | Count |\n|---|---:|\n| General model theorems | 12 |\n| Policy counterexamples | 2 |\n| Exact native archive equalities | 181 |\n| Refused false proofs | 1 |\n\nThe complete axiom audit of the 195 checked declarations contains only `propext`, `Quot.sound` and `Classical.choice`. Each archive equation uses only `propext` and `Quot.sound`.\n\n## Implications and unresolved work\n",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/formal-verification/RT-32/RT-32-SIGNED-I64-BYTE-KERNEL-2026-11-25.md#L5-L36"
+            },
+            "original": {
+              "blob": "6d81d42c598d9da4e81317d8af874c9703eb746e",
+              "path": "research/formal-verification/RT-32/RT-32-SIGNED-I64-BYTE-KERNEL-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "1a4c36d2aacc1437379b69b5d27d25990b55560e88866e3883f3aee6f2e87bf4"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "3dd8add170c07ea0404e4f44cf82676ca646d3dc",
+              "lines": [
+                9,
+                36
+              ],
+              "path": "research/semantic-representation/RT-05/RT-05-CROSS-RUNTIME-I64-ENCODING-2026-11-25.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "1e6e8274fa8d609629e735649e861e80115d6dac669fb462bb1d2f09fff94551",
+              "text": "The experiment uses a two-field JSON envelope. Its payload is a bare decimal number, a decimal string or 16 lowercase hexadecimal digits in big-endian two's-complement order. The Node routes compare ordinary `JSON.parse` and `Number`, the safe-integer restriction, original numeric token text from the parse reviver, decimal text to `BigInt`, and hexadecimal to signed `BigInt`. The exact routes verify the signed range and canonical envelope bytes. A Python decoder independently interprets all three encodings and checks the same fixtures.\n\n```mermaid\nflowchart LR\n  W[Wire envelope with exact bytes] --> D[Selected native decoder]\n  D --> V[Check type, range and canonical encoding]\n  V --> I[Create exact typed I64 literal]\n  I --> H[Compute semantic identity and snapshot]\n  W --> B[Retain separate wire hash]\n```\n\nThe fixed corpus contains 181 values near 32-bit and 53-bit boundaries, both signed endpoints, small numbers and 40 reproducible full-width values generated from fixed digest inputs. Every route also receives 22 controls. They include decimal point and exponent spellings, negative zero, duplicated or reordered fields, escaped aliases, unsigned overflow, below-minimum numeric text and invalid hexadecimal widths. The strict canonical envelope rejects aliases for the same semantic value.\n\n## Results\n\nThe table gives counts for the finite corpus. Wrong values count accepted results whose exact extracted integer differs. A merged pair has two distinct accepted inputs with the same resulting decoded value. The wire-byte denominator is all 181 authored envelopes in that route.\n\n| Decoder | Accepted values | Wrong values | Distinct pairs merged | Noncanonical or invalid controls accepted | Wire bytes |\n|---|---:|---:|---:|---:|---:|\n| Default JavaScript Number | 172/181 | 56 | 46 | 7 | 7,321 |\n| Safe-integer subset | 105/181 | 0 | 0 | 0 | 7,321 |\n| Exact numeric source lexeme | 181/181 | 0 | 0 | 0 | 7,321 |\n| Canonical decimal text | 181/181 | 0 | 0 | 0 | 7,864 |\n| Fixed-width hexadecimal | 181/181 | 0 | 0 | 0 | 7,602 |\n\nDefault `Number` accepts 172 values, changes 56 of them and collapses 46 distinct pairs before hashing. Restricting to safe integers avoids erroneous accepted values and covers 105 inputs. The exact lexeme route, decimal text and hexadecimal reproduce all 181 values and exactly the same complete SPG snapshot as the Python baseline. All three reject the 22 invalid or noncanonical controls.\n\nKeeping the original numeric token preserves the smallest wire size in this fixture and requires the runtime's source-lexeme capability together with exact validation. Decimal text works through the usual string interface. Fixed-width hexadecimal gives an explicit byte representation and is smaller than the decimal-text form on this mixed-width sample. Encoding cost depends on the value distribution.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/RT-05-CROSS-RUNTIME-I64-ENCODING-2026-11-25.md#L9-L36"
+            },
+            "original": {
+              "blob": "3dd8add170c07ea0404e4f44cf82676ca646d3dc",
+              "path": "research/semantic-representation/RT-05/RT-05-CROSS-RUNTIME-I64-ENCODING-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "1e6e8274fa8d609629e735649e861e80115d6dac669fb462bb1d2f09fff94551"
+            }
+          }
+        },
+        "falsifier": "A native admitted exact route encodes different signed bytes or the Lean archive receipt names a different native ledger.",
+        "ordinal": 292,
+        "original_cues": [
+          {
+            "blob": "6d81d42c598d9da4e81317d8af874c9703eb746e",
+            "id": 93,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/formal-verification/RT-32/RT-32-SIGNED-I64-BYTE-KERNEL-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "1a4c36d2aacc1437379b69b5d27d25990b55560e88866e3883f3aee6f2e87bf4",
+            "text": "The RT-05 native study compared five routes from serialized input through CPython and Node/V8. Three exact routes reconstructed the same typed graph. This follow-up asks whether one fixed-width byte representation has a reversible mathematical interpretation across all signed `I64` values, and whether that interpretation agrees with the archived hexadecimal route. [Cross-runtime integer study](../../semantic-representation/RT-05/RT-05-CROSS-RUNTIME-I64-ENCODING-2026-11-25.md)",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/formal-verification/RT-32/RT-32-SIGNED-I64-BYTE-KERNEL-2026-11-25.md#L3-L3"
+          }
+        ],
+        "outstanding": "The Lean model does not verify Node, the complete graph serializer, all typed terms, or alternate package storage profiles.",
+        "relation": "extension"
+      },
+      {
+        "affected_claim": "The candidate proof pipeline distinguishes body conformance, provided-to-public refinement, binding admission and client assumptions. The finite public model supplies distinct obligations and preserved fault controls.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "0d087bbb31bbfcd08ac9861548264ff9a9ace312",
+              "lines": [
+                151,
+                159
+              ],
+              "path": "research/formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "748cf5e2c3ebd408d7f6126374edaab78a36690e7d12455ac5426e1e84299162",
+              "text": "The [exact SPG observation binding study](RT-32-SPG-LEAN-OBSERVATION-BINDING-2026-11-24.md) checks two scalar body and trace-contract pairs in Lean and compares their generated shallow functions with the typed evaluator. The reordered-effect control preserves all returned values and exposes the need for a whole-observation correspondence check.\n\nThis study does not select Lean as the only verifier, require all LLMLang constructs to be formalized at once, define new surface syntax, make proof generation part of the language core, or claim that all program properties are decidable.\n\n## Public-interface integration (2026-11-24; proposed)\n\nFor a public operation, generate separately identified obligations for implementation body satisfies its provided contract, and provided contract refines the exact public contract. A caller proof consumes only the public contract facts actually needed; represent an unresolved provider as a traceable conditional assumption. A closed program claim needs an admitted binding and discharged assumptions, including semantic correspondence. PDG must distinguish body proof, refinement proof, binding admission, and public-contract use; recompose exact evidence after provider changes rather than rerun unaffected modular proofs or report an unresolved caller as unconditionally proven. Add negative fixtures for wrong revision, stronger provider precondition, divergence, stale proof, and incompatible observation models.\n\nRelated: [Public interfaces and verified contract refinement](../../semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md). This is a candidate follow-up; it does not change accepted rules or previously reported evidence.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md#L151-L159"
+            },
+            "original": {
+              "blob": "0d087bbb31bbfcd08ac9861548264ff9a9ace312",
+              "path": "research/formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "748cf5e2c3ebd408d7f6126374edaab78a36690e7d12455ac5426e1e84299162"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "lines": [
+                179,
+                193
+              ],
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1",
+              "text": "\n### Proof composition and revision impact\n\nFor public domain D, abstraction A and aligned semantics S, the proof chain is Body models C_impl under S and C_impl refines C_pub under A/S/D; only then conclude Body models C_pub, after discharging all assumptions. An abstract caller theorem may be valid conditional on C_pub while a closed execution claim remains unresolved. A direct proof against C_pub is useful but cannot certify an unproved provider contract. A client that relies on stronger facts than C_pub needs a separately modeled requirement. A provider satisfying C_pub need not be observationally equivalent to another provider satisfying it. Inlining or transparent rewrites may require equivalence, not only refinement.\n\n| Change | Name resolution | Modular caller proof | Provider/refinement proof | Exact build or closed proof |\n| --- | --- | --- | --- | --- |\n| Alias/catalog edit | Recheck affected and negative reads | Reuse only if exact resolved inputs unchanged | Reuse if inputs unchanged | Recheck affected resolution closure |\n| Body-only change | Unchanged | May reuse | Body proof invalidated; rebind evidence, refinement may be reused if inputs unchanged | Invalidate dependent link/execution evidence |\n| Provided contract change | Unchanged | May reuse | Recheck body and refinement | Recheck admission and dependent closure |\n| Public contract change | New operation revision | Keep old pins; prove or migrate new ones | Recheck against new revision | New exact closure where migrated |\n| Provider selection change | Unchanged | May reuse | Verify exact selected provider evidence | Recheck selected closure |\n| ABI mapping change | May be unchanged | Recheck if model observes ABI | Recheck applicable ABI obligations | Recheck target/link closure |\n\nThis table is a candidate invalidation model; reuse is conditional on complete dependency tracking and stable applicable assumptions, not a promise of zero rebuilds.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md#L179-L193"
+            },
+            "original": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1"
+            }
+          }
+        },
+        "falsifier": "A scoped receipt actually discharges the absent provider or changed body claim for the exact unresolved subject.",
+        "ordinal": 295,
+        "original_cues": [
+          {
+            "blob": "0d087bbb31bbfcd08ac9861548264ff9a9ace312",
+            "id": 95,
+            "lines": [
+              159,
+              159
+            ],
+            "path": "research/formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "748cf5e2c3ebd408d7f6126374edaab78a36690e7d12455ac5426e1e84299162",
+            "text": "Related: [Public interfaces and verified contract refinement](../../semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md). This is a candidate follow-up; it does not change accepted rules or previously reported evidence.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/formal-verification/RT-32/RT-32-VERIFIED-SPG-TO-LEAN-PIPELINE.md#L159-L159"
+          }
+        ],
+        "outstanding": "The available model comparison neither discharges arbitrary caller or foreign premises nor qualifies a whole Toolchain admission pipeline.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "The first pilot compares three finite judgments. The follow-up gives body and refinement separate identifiers and varies their failures, adding explicit property, coverage and progress/resource classifications.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "2e5b29c0cfd6784e9129275faccf0c405712f90d",
+              "lines": [
+                34,
+                54
+              ],
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACE-FINITE-REFINEMENT-PILOT-2026-11-24.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "d4751e50d04b3f70a470c703de2ab676f8b21de8fde2493be4cecb824312f995",
+              "text": "## Finite model and controls\n\nThe fixture has concrete inputs from `{0, 1, 2}`. A contract maps each admitted input to a nonempty set of permitted observations. Observations include status, result, ordered effect names and terminal ownership. A body table supplies one observation per tested input. A missing or unsupported observation remains unknown. A contract row with an empty observation set is rejected as vacuous. The matching signature flag describes fixture-level type shape and leaves the tested ownership and effects to behavioral checks.\n\nThe [Python oracle](public-refinement-pilot/run.py) compares records and set inclusion. A [separate Lean implementation](public-refinement-pilot/Refinement.lean) evaluates admissibility and inclusion over lists and explicit observation tags. The runner converts the [declared fixtures](public-refinement-pilot/fixtures.json) to Lean values and checks that their observation tags are injective in the finite input. A theorem compares the Lean decisions with the declared expected fixture verdicts and is checked by the kernel with `by decide`. The generated theorem and both checkers consume the same declared fixtures. The translation from actual LLMLang source to those fixtures remains an open correspondence problem.\n\n## Observations\n\n| Method | Admitted | Rejected | Unknown |\n| --- | ---: | ---: | ---: |\n| Signature | 14 | 1 | 0 |\n| Direct body against public contract | 8 | 6 | 1 |\n| Body against provided contract, plus refinement | 3 | 11 | 1 |\n\nBoth implementations agree with all 45 expected decisions across 15 fixtures. The Lean theorem depends on no axioms. Mutating one expected verdict makes the Lean proof fail. The [result ledger](public-refinement-pilot/results.json) retains each verdict, tool versions, input digests and the generated theorem source digest.\n\n- The finite direct check rejects the reordered-effect, omitted-effect, unexpected-error and borrowed-result bodies. Their signatures agree in the fixture. Both behavioral methods preserve UNKNOWN when a public-admitted input lacks an observation.\n- Five cases pass the direct public-body check and fail separate admission. They include a narrower provider domain, an overbroad guaranteed outcome set, failure of a promised provider result, failure outside the public but inside the provided domain, and an impossible provider contract. The difference identifies which exact implementation claims were checked.\n- Two bodies return different permitted values for the same public revision and pass both behavioral routes. Their conformance leaves an observable difference. A call optimization or execution-cache reuse needs its own equivalence and binding evidence.\n\nThe finite result supports keeping the public-body judgment and the combined refinement judgment explicit in the evidence. Signature comparison is a useful preliminary constraint. It admits the fixture cases that violate effects or ownership and the fixture whose observation remains unknown.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/PUBLIC-INTERFACE-FINITE-REFINEMENT-PILOT-2026-11-24.md#L34-L54"
+            },
+            "original": {
+              "blob": "2e5b29c0cfd6784e9129275faccf0c405712f90d",
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACE-FINITE-REFINEMENT-PILOT-2026-11-24.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "d4751e50d04b3f70a470c703de2ab676f8b21de8fde2493be4cecb824312f995"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "afca9872e228651387deff173871e8990d7ac5a1",
+              "lines": [
+                24,
+                46
+              ],
+              "path": "research/semantic-representation/RT-05/RT-05-PUBLIC-BODY-AND-REFINEMENT-OBLIGATIONS-2026-11-25.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "3194e50b3049758208ffc99fa7c67e38df64516e7f62f8e584436229ab29c906",
+              "text": "|---|---|\n| State/protocol | Result leaves the protocol open |\n| Effects | Publish appears before reserve |\n| Authority | A foreign scope is used |\n| Ownership | Ownership of the handle is lost |\n| Progress | Completion needs more than the promised ticks |\n| Resources | Actual units exceed the promised bound |\n\nThe generated ledger records separate exact subjects and obligation IDs. An edit to (B) changes its body obligation while retaining the same refinement subject. A change to the public scope can leave the body obligation valid while changing the refinement subject. Real obligations also need exact source and target correspondence, a property-appropriate checker, input extraction, assumptions and evidence authority. The finite generator exercises its own declared model.\n\n## Checked outcomes\n\nEach of six properties is crossed with seven profiles. That yields 42 pairs of independently scoped obligations and 84 dispositions. All six exact pairs pass. Single-property fault controls distinguish failures of body correctness and public refinement. Other controls deny admission when a required result is missing, the provider domain excludes a public input, the public scope is empty, or the needed provider model is unsupported.\n\n| Profile | Body | Refinement |\n|---|---|---|\n| Exact | Verified | Verified |\n| Body fault | Refuted | Verified |\n| Weaker provider promise | Verified | Refuted |\n| Missing provider result | Coverage refuted | Verified |\n| Narrower provider domain | Verified | Coverage refuted |\n| Empty public scope | Verified | Infeasible scope |\n| Unsupported model | Unknown | Unknown |",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/RT-05-PUBLIC-BODY-AND-REFINEMENT-OBLIGATIONS-2026-11-25.md#L24-L46"
+            },
+            "original": {
+              "blob": "afca9872e228651387deff173871e8990d7ac5a1",
+              "path": "research/semantic-representation/RT-05/RT-05-PUBLIC-BODY-AND-REFINEMENT-OBLIGATIONS-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "3194e50b3049758208ffc99fa7c67e38df64516e7f62f8e584436229ab29c906"
+            }
+          }
+        },
+        "falsifier": "An exact body fault changes an otherwise unchanged refinement subject, or an incomplete required coverage row is admitted.",
+        "ordinal": 616,
+        "original_cues": [
+          {
+            "blob": "afca9872e228651387deff173871e8990d7ac5a1",
+            "id": 649,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/semantic-representation/RT-05/RT-05-PUBLIC-BODY-AND-REFINEMENT-OBLIGATIONS-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "3194e50b3049758208ffc99fa7c67e38df64516e7f62f8e584436229ab29c906",
+            "text": "A provider can implement its own promise and still be incompatible with a public contract. A provider can also declare a refining promise that its body violates. The generator produces separate exact obligations for these cases and checks their dispositions in a finite scoped protocol. The experiment extends the [public-interface proposal](PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md) and the earlier [finite Python/Lean refinement pilot](PUBLIC-INTERFACE-FINITE-REFINEMENT-PILOT-2026-11-24.md).",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/semantic-representation/RT-05/RT-05-PUBLIC-BODY-AND-REFINEMENT-OBLIGATIONS-2026-11-25.md#L3-L3"
+          }
+        ],
+        "outstanding": "The earlier unknown observation and later refuted coverage concern different availability assumptions. Native authority, liveness and resource correspondence remain separate.",
+        "relation": "extension"
+      },
+      {
+        "affected_claim": "The two fixture surfaces observe exact selected calls, with an alternate provider that preserves the public relation while breaking its stale narrower claim. The public-interface reading stays consistent with exact binding and separate obligations.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "c04767989b3a4cffc2b9eda93fc25c2367b4ac4a",
+              "lines": [
+                28,
+                48
+              ],
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACE-SPG-OBSERVATION-PILOT-2026-11-24.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "1d8090bcd099135525ca3a3ce259a47255bbcb9ead49da1de47dc3dadbeeecfa",
+              "text": "## Method and alternatives\n\nThe [fixture driver](public-refinement-pilot/spg_observations.py) fixes inputs `0`, `1` and `2`. The public table allows values `n + 1` or `n + 2` with trace `first, last`. The narrower provided table promises `n + 1` with the same trace. The operation call resolves a provider from the snapshot. A direct call pins the primary implementation. Two more providers emit the wrong order or omit the last effect. A low fuel limit leaves the call observation UNKNOWN.\n\nThe driver independently spells out the infix and prefix bodies, checks each interpreted observation against the scalar oracle and checks equality of their selected snapshot roots. The observation adapter stores a scalar placeholder for ownership. Its table has no ownership semantics, capability policy, or FFI behavior. The supplied finite contract tables are explicit checker inputs and remain outside the prototype's authoritative graph: the embedded graph contract declares only an effect trace set.\n\n## Results\n\n| Fixture | Observed distinction | Direct public body | Separate body and refinement |\n| --- | --- | --- | --- |\n| Base operation | Selected primary yields `n + 1` | Admit | Admit |\n| Rebound operation | Selected alternate yields `n + 2` | Admit | Admit |\n| Rebound operation, stale provided promise | Same observed alternate body violates the separate `n + 1` promise | Admit | Reject |\n| Rebound direct call | Snapshot binds the alternate for operation calls. The direct call still yields `n + 1` through the primary. | Admit | Admit |\n| Reordered effects | Same arithmetic result with `last, first` | Reject | Reject |\n| Omitted effect | Same arithmetic result with `first` only | Reject | Reject |\n| Exhausted observation budget | The bounded interpreter yields no observation | Unknown | Unknown |\n\nThe two surfaces, both over all three input values, match the oracle on **42** source observations: 36 completed outcomes and six fuel-limited unknowns. Seven pairs of snapshot roots agree across surfaces. The stable operation caller body retains its identity across the rebind while the selected binding and exact callee differ. A separate control rejects a Boolean implementation result declared as `Int` before executing it. Matching fixture signatures admit all seven well-typed cases even when behavioral admission rejects or remains unknown.\n\nThe Python and Lean checks agree on all **21** verdicts. The kernel-checked finite theorem depends on no axioms. The [ledger](public-refinement-pilot/spg-results.json) records snapshot, binding, caller and actual implementation identities, observations and source digests. Exact identity provides a binding for evidence. The same fixture also demonstrates that a stored, well-typed call needs independent checking of its ordered behavior.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/PUBLIC-INTERFACE-SPG-OBSERVATION-PILOT-2026-11-24.md#L28-L48"
+            },
+            "original": {
+              "blob": "c04767989b3a4cffc2b9eda93fc25c2367b4ac4a",
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACE-SPG-OBSERVATION-PILOT-2026-11-24.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "1d8090bcd099135525ca3a3ce259a47255bbcb9ead49da1de47dc3dadbeeecfa"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "lines": [
+                219,
+                234
+              ],
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1",
+              "text": "At `9176a0144c43833b77511af6c1c71bdcea6d6797`, four scoped studies reproduced under CPython 3.12.14, GCC 14.2.0-19 and Lean 4.36.0 at `611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9`. A changed outcome, weakened negative control or different receipt digest would fail the corresponding check. These checks complete the bounded [§1.3.1](../../../PLAN.md#131-public-interfaces-and-verified-provider-binding-rt-0520-proposed) comparison. They preserve the accepted [exact implementation binding](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) and the accepted single-Toolchain compatibility scope.\n\n| Profile | Positive outcomes | Negative outcomes and evidence boundary |\n| --- | --- | --- |\n| Signature-only gate | 14 of 15 fixtures admit. | Rejects the one signature mismatch. It admits the strengthened-precondition, weaker-guarantee and changed-effect cases, so it can serve as an initial shape gate only. |\n| Direct body versus public contract | Eight admit and one remains unknown. | Refuses six. It still admits a body that satisfies the current public observations while contradicting its declared provider contract. This gate cannot establish the stronger modular judgment. |\n| Separate body and provider refinement | The baseline, widened-precondition/tighter-result case, and observationally distinct conforming body all admit. | Eleven reject, including the too-strong precondition, the currently declared provider promise that the body breaks, changed effects and the vacuous contract. One unsupported observation remains unknown. These are finite Python/Lean cases. |\n| Exact scoped export and invocation | Five direct, four portable-operation and two foreign call cases bind. | 49 of 60 remain pending. Wrong scope or stale operation withholds selection. A foreign calling-convention mismatch can leave abstract operation resolution available while withholding native invocation. |\n| Independent native observation and public relation | Two providers satisfy the public property on all 64 inputs each, and their successful values differ for 12 inputs. Both C optimization routes agree with the bounded source model on all 320 input and profile pairs. | Reordered effects and excess work cause 12 public refutations each. Unscoped authority causes 32. Agreement between the two execution models alone admits those behaviors as accurately reproduced and does not certify the public contract. |\n| Exact evidence after a binding edit | Fresh binding, exact provider and exact caller checks restore bounded agreement. | Old receipts alone, fresh provider evidence without fresh caller evidence, and fresh caller evidence without fresh provider evidence each remain insufficient. An observed failed provider promise is refuted. |\n\n[Finite refinement cases](PUBLIC-INTERFACE-FINITE-REFINEMENT-PILOT-2026-11-24.md) · [Export matrix](RT-05-PUBLIC-EXPORTS-AND-BINDING-MODES-2026-11-25.md) · [Native observations](RT-05-PUBLIC-BACKEND-CORRESPONDENCE-2026-11-25.md) · [Rebind cases](PUBLIC-INTERFACE-VERIFICATION-REBIND-2026-11-24.md)\n\nThe independent public observation check first selects the expected outcome category from authority, fuel and payload sign, then forms the allowed outcome set. For no grant, the set is just denied with no effects or work. For a grant and fuel below two, it is budget refusal with no effects or work. With sufficient fuel and a negative payload, it is domain refusal, one reserve event and one work unit. Successful work admits either exact result increment and requires the exact reserve-then-commit sequence with work from zero through two. Recounting every recorded row by membership in this set matched all 320 published conformance decisions. This oracle shares the protocol and parsed records with the runner. It separately encodes membership but does not revalidate the compiler's translation or augment the finite input domain.\n\nThere is evidence for retaining signature compatibility as a prerequisite, checking provider conformance and refinement separately, and attaching these judgments to an exact binding and policy scope. Portable operation selection can preserve an adequately scoped public caller judgment, while a closed executable still needs an exact current realization. Foreign ABI authority and current environment assumptions remain prerequisites. Protocol, liveness and general resource properties require appropriate independently defined observation models. None of these experiments settles the general `OpHash` envelope, dispatch policy or who may issue evidence beyond existing Toolchain rules.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md#L219-L234"
+            },
+            "original": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1"
+            }
+          }
+        },
+        "falsifier": "Rebinding modifies the stored direct pinned call or exact fixture data show a change to the public relation on the three inputs.",
+        "ordinal": 617,
+        "original_cues": [
+          {
+            "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+            "id": 622,
+            "lines": [
+              144,
+              144
+            ],
+            "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1",
+            "text": "The [typed-SPG observation follow-up](PUBLIC-INTERFACE-SPG-OBSERVATION-PILOT-2026-11-24.md) connects the scalar fixture evaluator to both admission judgments under explicit exact-snapshot and observation-table assumptions.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md#L144-L144"
+          }
+        ],
+        "outstanding": "The observed graph stores ordered effects and scalar values, while provided/public tables and ownership placeholders are external fixture inputs.",
+        "relation": "extension"
+      },
+      {
+        "affected_claim": "The proposed invalidation table distinguishes body edits and public/provider contract edits. The generated receipt shows which exact subject key changes without changing the other judgment.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "lines": [
+                179,
+                193
+              ],
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1",
+              "text": "\n### Proof composition and revision impact\n\nFor public domain D, abstraction A and aligned semantics S, the proof chain is Body models C_impl under S and C_impl refines C_pub under A/S/D; only then conclude Body models C_pub, after discharging all assumptions. An abstract caller theorem may be valid conditional on C_pub while a closed execution claim remains unresolved. A direct proof against C_pub is useful but cannot certify an unproved provider contract. A client that relies on stronger facts than C_pub needs a separately modeled requirement. A provider satisfying C_pub need not be observationally equivalent to another provider satisfying it. Inlining or transparent rewrites may require equivalence, not only refinement.\n\n| Change | Name resolution | Modular caller proof | Provider/refinement proof | Exact build or closed proof |\n| --- | --- | --- | --- | --- |\n| Alias/catalog edit | Recheck affected and negative reads | Reuse only if exact resolved inputs unchanged | Reuse if inputs unchanged | Recheck affected resolution closure |\n| Body-only change | Unchanged | May reuse | Body proof invalidated; rebind evidence, refinement may be reused if inputs unchanged | Invalidate dependent link/execution evidence |\n| Provided contract change | Unchanged | May reuse | Recheck body and refinement | Recheck admission and dependent closure |\n| Public contract change | New operation revision | Keep old pins; prove or migrate new ones | Recheck against new revision | New exact closure where migrated |\n| Provider selection change | Unchanged | May reuse | Verify exact selected provider evidence | Recheck selected closure |\n| ABI mapping change | May be unchanged | Recheck if model observes ABI | Recheck applicable ABI obligations | Recheck target/link closure |\n\nThis table is a candidate invalidation model; reuse is conditional on complete dependency tracking and stable applicable assumptions, not a promise of zero rebuilds.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md#L179-L193"
+            },
+            "original": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "afca9872e228651387deff173871e8990d7ac5a1",
+              "lines": [
+                18,
+                47
+              ],
+              "path": "research/semantic-representation/RT-05/RT-05-PUBLIC-BODY-AND-REFINEMENT-OBLIGATIONS-2026-11-25.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "3194e50b3049758208ffc99fa7c67e38df64516e7f62f8e584436229ab29c906",
+              "text": "  V -->|Unknown, infeasible or refuted| H[Withhold public binding]\n```\n\nThe finite protocol has two admitted input cases, a first request and a retry. A successful execution reaches the committed state, records the ordered reserve/publish events, uses the scoped authority, returns ownership of a handle, completes by a tick bound, and stays within a cost limit. The model uses fixed observation fields and integer tick and cost units. Both bounds are upper bounds in the same model. There is no fairness or asymptotic cost claim.\n\n| Property | Example counterexample |\n|---|---|\n| State/protocol | Result leaves the protocol open |\n| Effects | Publish appears before reserve |\n| Authority | A foreign scope is used |\n| Ownership | Ownership of the handle is lost |\n| Progress | Completion needs more than the promised ticks |\n| Resources | Actual units exceed the promised bound |\n\nThe generated ledger records separate exact subjects and obligation IDs. An edit to (B) changes its body obligation while retaining the same refinement subject. A change to the public scope can leave the body obligation valid while changing the refinement subject. Real obligations also need exact source and target correspondence, a property-appropriate checker, input extraction, assumptions and evidence authority. The finite generator exercises its own declared model.\n\n## Checked outcomes\n\nEach of six properties is crossed with seven profiles. That yields 42 pairs of independently scoped obligations and 84 dispositions. All six exact pairs pass. Single-property fault controls distinguish failures of body correctness and public refinement. Other controls deny admission when a required result is missing, the provider domain excludes a public input, the public scope is empty, or the needed provider model is unsupported.\n\n| Profile | Body | Refinement |\n|---|---|---|\n| Exact | Verified | Verified |\n| Body fault | Refuted | Verified |\n| Weaker provider promise | Verified | Refuted |\n| Missing provider result | Coverage refuted | Verified |\n| Narrower provider domain | Verified | Coverage refuted |\n| Empty public scope | Verified | Infeasible scope |\n| Unsupported model | Unknown | Unknown |\n",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/RT-05-PUBLIC-BODY-AND-REFINEMENT-OBLIGATIONS-2026-11-25.md#L18-L47"
+            },
+            "original": {
+              "blob": "afca9872e228651387deff173871e8990d7ac5a1",
+              "path": "research/semantic-representation/RT-05/RT-05-PUBLIC-BODY-AND-REFINEMENT-OBLIGATIONS-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "3194e50b3049758208ffc99fa7c67e38df64516e7f62f8e584436229ab29c906"
+            }
+          }
+        },
+        "falsifier": "A body-only edit rekeys the refinement with the same exact declared inputs, or changing the public domain rekeys the body with identical scoped inputs.",
+        "ordinal": 620,
+        "original_cues": [
+          {
+            "blob": "afca9872e228651387deff173871e8990d7ac5a1",
+            "id": 649,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/semantic-representation/RT-05/RT-05-PUBLIC-BODY-AND-REFINEMENT-OBLIGATIONS-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "3194e50b3049758208ffc99fa7c67e38df64516e7f62f8e584436229ab29c906",
+            "text": "A provider can implement its own promise and still be incompatible with a public contract. A provider can also declare a refining promise that its body violates. The generator produces separate exact obligations for these cases and checks their dispositions in a finite scoped protocol. The experiment extends the [public-interface proposal](PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md) and the earlier [finite Python/Lean refinement pilot](PUBLIC-INTERFACE-FINITE-REFINEMENT-PILOT-2026-11-24.md).",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/semantic-representation/RT-05/RT-05-PUBLIC-BODY-AND-REFINEMENT-OBLIGATIONS-2026-11-25.md#L3-L3"
+          }
+        ],
+        "outstanding": "The finite keys do not establish the production cache's dependency completeness or inherited proof admission.",
+        "relation": "extension"
+      },
+      {
+        "affected_claim": "The candidate public operation uses exact type/contract and provider selection context. Typed SPG separately defines content-bearing edges and resulting snapshot selection.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "lines": [
+                163,
+                193
+              ],
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1",
+              "text": "## 8. Repository integration and resolution model\n\nThe review identifies an existing interface concept in the global artifact store and libraries, exact operation identity in the glossary, typed SPG provides relations, Scenario 10 binding snapshots, Scenario 14 refinement, RT-23 external mappings and RT-32 conditional proofs. The public-interface proposal integrates these rather than introducing a competing identity system. The accepted [architecture decision](../../../draft/ARCHITECTURE-DECISIONS.md) preserves immutable published components and single-toolchain build compatibility; neither a cross-toolchain ABI promise nor runtime negotiation follows.\n\n```mermaid\nflowchart LR\n  N[Qualified public name] -->|pinned catalog| O[Exact operation revision / OpHash]\n  O --> P[Public ContractHash]\n  O -->|pinned provider selection| I[Exact ImplHash]\n  I --> C[Provider-owned ContractHash]\n  I -->|target-specific export mapping| X[ABI symbol]\n  C -->|refinement evidence| P\n  I -->|body evidence| C\n```\n\nThis is a logical separation, not a requirement for three databases. Exact catalog/binding/mapping revisions are immutable; authorized heads may advance atomically. Names used in observable external protocols are semantic where the chosen observation model says so; metadata aliases may be separate. An interface group has member operations and possibly joint invariants and needs a separate group model, not a fabricated new hash acronym. Do not duplicate the authoritative provider-owned Contract reference in callers or bindings. Resolve each exact reference and include it in evidence inputs.\n\n### Proof composition and revision impact\n\nFor public domain D, abstraction A and aligned semantics S, the proof chain is Body models C_impl under S and C_impl refines C_pub under A/S/D; only then conclude Body models C_pub, after discharging all assumptions. An abstract caller theorem may be valid conditional on C_pub while a closed execution claim remains unresolved. A direct proof against C_pub is useful but cannot certify an unproved provider contract. A client that relies on stronger facts than C_pub needs a separately modeled requirement. A provider satisfying C_pub need not be observationally equivalent to another provider satisfying it. Inlining or transparent rewrites may require equivalence, not only refinement.\n\n| Change | Name resolution | Modular caller proof | Provider/refinement proof | Exact build or closed proof |\n| --- | --- | --- | --- | --- |\n| Alias/catalog edit | Recheck affected and negative reads | Reuse only if exact resolved inputs unchanged | Reuse if inputs unchanged | Recheck affected resolution closure |\n| Body-only change | Unchanged | May reuse | Body proof invalidated; rebind evidence, refinement may be reused if inputs unchanged | Invalidate dependent link/execution evidence |\n| Provided contract change | Unchanged | May reuse | Recheck body and refinement | Recheck admission and dependent closure |\n| Public contract change | New operation revision | Keep old pins; prove or migrate new ones | Recheck against new revision | New exact closure where migrated |\n| Provider selection change | Unchanged | May reuse | Verify exact selected provider evidence | Recheck selected closure |\n| ABI mapping change | May be unchanged | Recheck if model observes ABI | Recheck applicable ABI obligations | Recheck target/link closure |\n\nThis table is a candidate invalidation model; reuse is conditional on complete dependency tracking and stable applicable assumptions, not a promise of zero rebuilds.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md#L163-L193"
+            },
+            "original": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "d59598542e561a32b9727fdbc75bf1f2ea9bffb7",
+              "lines": [
+                140,
+                157
+              ],
+              "path": "research/semantic-representation/RT-05/RT-05-TYPED-SEMANTIC-PROGRAM-GRAPH.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "7e2663829622ec00df5aa8081993b9305d8ca51fdda20023ebf3cd876e14b351",
+              "text": "## 9. Decision boundary and traceability\n\nAdvance the layered, callable-sized candidate for another comparison. Use typed, exact references for changes to contracts and pinned calls. For execution-sensitive actions, the SPG-03 witness requires collecting the relevant binding and selected implementation closure alongside the caller value, assumptions, and action context. As scope grows, RT-06 must establish the closure or the action needs a conservative invalidation decision. The selection of an identity policy, hash format, and language profile remains open, and §1.1 stays partially validated. [Plan §1.1](../../../PLAN.md#11-semantic-program-graph-and-program-representation) · [Semantic dependency index](../RT-06/SEMANTIC-DEPENDENCY-INDEX.md)\n\n| Area | Follow-through from this study |\n|---|---|\n| RT-03/04 · DEP-005/006 | Check the normalization boundary against owned results, alias roles, checked errors and observable cleanup order. These cases constrain which typed fields must survive lowering. |\n| RT-06/11/20 · DEP-009/012/052 · LL-005/008/021/023 | Trace exact and binding-resolved dependencies independently. Measure affected actions and verify effect-sensitive reuse when a callee or a binding changes. |\n| RT-05/24 · DEP-087 · LL-001/002/004/006 | Compare the surviving continuity policies, recursive address costs, and source inventory import in the semantic merge research. |\n| Candidate specification | This is evidence for future graph representation and identity sections. A transfer into `draft/` requires choosing a semantic profile, validation of the broader boundary, and an explicit project decision. |\n\n[Research dependency map](../../research-management/RESEARCH-DEPENDENCY-MAP.md) · [Open questions](../../../PLAN.md#open-design-questions) · [Canonical representation and merge](../../toolchain-and-collaboration/RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md)\n\n## Public-interface integration (2026-11-24; proposed)\n\nAdd a candidate public-operation view to the typed graph: ExportName/catalog revision -> exact Operation (OpHash) -> public Contract; Implementation -> provided Contract; Binding selects exact Operation and Implementation; evidence relates exact body and both contracts. A public interface group may own member operation references and joint invariants; its identity is not automatically any member OpHash. An implementation may provide several operations, but each conformance judgment is separate. Names, logical continuity, immutable values, and scoped export selections must be separated; external name observability determines hash relevance. Direct concrete calls remain distinct from abstract operation calls. Reject dangling, wrong-kind or conflicting edges and missing observation/profile correspondence; no schema is selected.\n\nRelated: [Public interfaces and verified contract refinement](PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md). This is a candidate follow-up; it does not change accepted rules or previously reported evidence.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/RT-05-TYPED-SEMANTIC-PROGRAM-GRAPH.md#L140-L157"
+            },
+            "original": {
+              "blob": "d59598542e561a32b9727fdbc75bf1f2ea9bffb7",
+              "path": "research/semantic-representation/RT-05/RT-05-TYPED-SEMANTIC-PROGRAM-GRAPH.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "7e2663829622ec00df5aa8081993b9305d8ca51fdda20023ebf3cd876e14b351"
+            }
+          }
+        },
+        "falsifier": "A report claims that the exact snapshot body identity changes merely by editing an unconsumed navigation relation.",
+        "ordinal": 621,
+        "original_cues": [
+          {
+            "blob": "d59598542e561a32b9727fdbc75bf1f2ea9bffb7",
+            "id": 653,
+            "lines": [
+              157,
+              157
+            ],
+            "path": "research/semantic-representation/RT-05/RT-05-TYPED-SEMANTIC-PROGRAM-GRAPH.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "7e2663829622ec00df5aa8081993b9305d8ca51fdda20023ebf3cd876e14b351",
+            "text": "Related: [Public interfaces and verified contract refinement](PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md). This is a candidate follow-up; it does not change accepted rules or previously reported evidence.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/semantic-representation/RT-05/RT-05-TYPED-SEMANTIC-PROGRAM-GRAPH.md#L157-L157"
+          }
+        ],
+        "outstanding": "General OpHash resolution and provider policy remain candidate work. Accepted direct ImplHash binding governs the actual selected provider where supported.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "The candidate public rule requires affected positive and negative reads. The one-key scope replay observes unchanged highest row while a lower conflict changes the result, and a duplicate unrelated key invalidates an otherwise identical projection.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "lines": [
+                184,
+                193
+              ],
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1",
+              "text": "| Change | Name resolution | Modular caller proof | Provider/refinement proof | Exact build or closed proof |\n| --- | --- | --- | --- | --- |\n| Alias/catalog edit | Recheck affected and negative reads | Reuse only if exact resolved inputs unchanged | Reuse if inputs unchanged | Recheck affected resolution closure |\n| Body-only change | Unchanged | May reuse | Body proof invalidated; rebind evidence, refinement may be reused if inputs unchanged | Invalidate dependent link/execution evidence |\n| Provided contract change | Unchanged | May reuse | Recheck body and refinement | Recheck admission and dependent closure |\n| Public contract change | New operation revision | Keep old pins; prove or migrate new ones | Recheck against new revision | New exact closure where migrated |\n| Provider selection change | Unchanged | May reuse | Verify exact selected provider evidence | Recheck selected closure |\n| ABI mapping change | May be unchanged | Recheck if model observes ABI | Recheck applicable ABI obligations | Recheck target/link closure |\n\nThis table is a candidate invalidation model; reuse is conditional on complete dependency tracking and stable applicable assumptions, not a promise of zero rebuilds.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md#L184-L193"
+            },
+            "original": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "bd500888ae856a4730593a6c4b2a162919f74cdf",
+              "lines": [
+                19,
+                33
+              ],
+              "path": "research/semantic-representation/RT-06/RT-06-SCOPED-BINDING-READ-DEPENDENCIES.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "8a025732a60b29dc11a04b27c341a388e3124a71b81ae43ec86e7d0839df8717",
+              "text": "## Results\n\nThe experiment exhausts six layer states across three scopes for two policies, yielding 432 views. Each state is absent, empty, unrelated, either of two exact providers, or a contract mismatch. The runner compares all 3,240 unordered transitions in which one scope changes.\n\n| Key strategy | Outcome-preserving reuse in the measured transitions | False reuse |\n|---|---:|---:|\n| All layer revisions | 0 | 0 |\n| Exact per-key projection | 216 | 0 |\n| Highest-priority present row only | Not tallied | 516 |\n\nWith a valid request provider already selected, adding a lower project row with an incompatible contract preserves the highest-row key and changes the real outcome to rejection. With a project provider initially selected, inserting a tenant row can switch the result or reject it. The per-key projection changes in both cases.\n\nThe projection depends on valid complete input layers. A separate control adds a duplicate unrelated key. It leaves the per-key projection equal, but the resolver rejects the entire layer. A real cache must validate immutable layers before keyed reuse and must establish that its presence and absence answers describe the exact validated revision. Partial layers, unknown scope, or provenance-sensitive consumers require their own keys or a full revalidation. The model assumes trusted construction of scope policies and an immutable complete store. It provides no proof of completeness for dynamic or external resolution.\n\nA per-key dependency is a candidate for reuse of selected outcomes under stated admission rules. The same projection cannot stand in for a new revision-bound consultation record or for general RT-20 completeness. [Semantic compilation cache](../../toolchain-and-collaboration/RT-11/SEMANTIC-COMPILATION-CACHE.md) · [Dependency map](../../research-management/RESEARCH-DEPENDENCY-MAP.md)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-06/RT-06-SCOPED-BINDING-READ-DEPENDENCIES.md#L19-L33"
+            },
+            "original": {
+              "blob": "bd500888ae856a4730593a6c4b2a162919f74cdf",
+              "path": "research/semantic-representation/RT-06/RT-06-SCOPED-BINDING-READ-DEPENDENCIES.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "8a025732a60b29dc11a04b27c341a388e3124a71b81ae43ec86e7d0839df8717"
+            }
+          }
+        },
+        "falsifier": "Exact accepted no-rescan reuse survives the duplicate unrelated key without validating prerequisite layer identities.",
+        "ordinal": 622,
+        "original_cues": [
+          {
+            "blob": "bd500888ae856a4730593a6c4b2a162919f74cdf",
+            "id": 669,
+            "lines": [
+              51,
+              51
+            ],
+            "path": "research/semantic-representation/RT-06/RT-06-SCOPED-BINDING-READ-DEPENDENCIES.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "8a025732a60b29dc11a04b27c341a388e3124a71b81ae43ec86e7d0839df8717",
+            "text": "Related: [Public interfaces and verified contract refinement](../RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md). This follow-up does not change earlier results or accepted rules.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/semantic-representation/RT-06/RT-06-SCOPED-BINDING-READ-DEPENDENCIES.md#L51-L51"
+          }
+        ],
+        "outstanding": "The single-stage cache fixture does not perform the proposed two-stage public-name and operation-provider lookup or establish complete layer provenance.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "A modular caller can rely on public observations while exact execution requires a selected provider. Reverse index absence carries a separate snapshot-, extractor- and scope-bound completeness disposition.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "lines": [
+                184,
+                208
+              ],
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1",
+              "text": "| Change | Name resolution | Modular caller proof | Provider/refinement proof | Exact build or closed proof |\n| --- | --- | --- | --- | --- |\n| Alias/catalog edit | Recheck affected and negative reads | Reuse only if exact resolved inputs unchanged | Reuse if inputs unchanged | Recheck affected resolution closure |\n| Body-only change | Unchanged | May reuse | Body proof invalidated; rebind evidence, refinement may be reused if inputs unchanged | Invalidate dependent link/execution evidence |\n| Provided contract change | Unchanged | May reuse | Recheck body and refinement | Recheck admission and dependent closure |\n| Public contract change | New operation revision | Keep old pins; prove or migrate new ones | Recheck against new revision | New exact closure where migrated |\n| Provider selection change | Unchanged | May reuse | Verify exact selected provider evidence | Recheck selected closure |\n| ABI mapping change | May be unchanged | Recheck if model observes ABI | Recheck applicable ABI obligations | Recheck target/link closure |\n\nThis table is a candidate invalidation model; reuse is conditional on complete dependency tracking and stable applicable assumptions, not a promise of zero rebuilds.\n\n### Integration inventory\n\nThe accompanying changes update concept (EN/RU), glossary, architecture decision navigation, PLAN/TODO/feature registry/taxonomy, SPG and identity, binding/refinement scenarios, dependency and cache, package/library and index, semantic verification and proof orchestration, complexity/discovery, Toolchain and publication, security, ABI, access/coherence, error/module evolution and benchmark design. Historical measured reports and executable schemas are not rewritten; where a follow-up is appended it is explicitly outside the original result. The original proposal is [PR #433](https://github.com/aivibeflow/LLMLang/pull/433); the exact integration changed-path list is in [PR #434](https://github.com/aivibeflow/LLMLang/pull/434). No executable result, human review, complete repository semantic audit, or Mermaid rendering is claimed by this integration pass.\n\n### Candidate admission procedure and falsification boundaries\n\nThe user's proposed public-provider model requires a declared implementation contract and both proof obligations. A direct proof against the public contract alone does not satisfy this two-stage admission rule; it is an alternative research vector only if the project explicitly adopts a different model. An implementation can use the public contract as its own exact contract where the semantics allow identity refinement, but must still prove the body and validate the exact relation/profile.\n\n1. Resolve the scoped public name against a pinned catalog. Reject unresolved/ambiguous/unauthorized selections; retain the exact operation revision, public contract and negative lookup dependencies.\n2. Resolve the candidate provider and its single owned contract at exact identities. Check signature/type/ownership/ABI/profile compatibility before generating behavioral obligations.\n3. Independently generate and check body-to-provider and provider-to-public obligations. Require applicable abstraction and observation models, environmental assumptions, consistent/realizable contract domain, and any explicit termination/liveness/resource guarantees. Do not silently discard a clause when translation is unsupported.\n4. Verify certificate provenance, exact claim and input identities, evidence kind, checker policy and dependency closure. A finite test is not a universal proof. Treat a refuted, unsupported, stale or incomplete proof as non-admissible under proof-required policy; preserve its distinct diagnostic.\n5. Publish an immutable binding revision only against the expected semantic/catalog/binding baseline under authorized policy. Pin the selected provider in the build/execution context. Closed-system claims discharge the selected provider assumptions; modular caller proofs are separately tracked.\n",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md#L184-L208"
+            },
+            "original": {
+              "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+              "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "2f0ede845eb759224fd12710729bcad77a3ef61186315c721b10c417de071bc1"
+            }
+          },
+          "right": {
+            "changed": true,
+            "current": {
+              "blob": "99af4a73b6f2441fc97ec60474d9d365a1987a3e",
+              "lines": [
+                291,
+                308
+              ],
+              "path": "research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "9aabb06b59d5f8dcf9e6a388ad11335d5242323458f45884e6e25fe0600816c2",
+              "text": "## 13. Snapshot-scoped reverse-query completeness binding\n\nThe extractor prototype exposes `query_snapshot_incoming(store, snapshot, target_hash, scope, evidence)`. It returns incoming typed edges selected by the exact Semantic Snapshot together with an explicit completeness status. The query result is bound to the exact `snapshot_root` and `target_hash`, caller-supplied scope, dependency-index schema version and extractor identity, and a deterministic digest of the exact returned edge set. It also retains an external evidence identifier, observation-model identity, assumptions, exclusions, and discrepancies.\n\nStatuses are `GAP_FOUND`, `SUPPORTED_WITHIN_SCOPE`, `UNKNOWN`, and `NOT_CHECKED`. Missing evidence yields `NOT_CHECKED`. Any mismatch in snapshot, target, scope, index schema, extractor identity, or edge-set digest yields `UNKNOWN`; it must never be treated as an empty caller set. A `GAP_FOUND` record must identify a discrepancy. A `SUPPORTED_WITHIN_SCOPE` record cannot carry unresolved discrepancies and remains limited by its declared assumptions and exclusions.\n\nThis adapter validates evidence bindings only. It does not authenticate the producer, establish that the observation model is sound, or prove completeness. The evidence producer must independently audit the declared reverse-reference scope. Production integration must bind evidence to the accepted SPG semantic model, exact Toolchain/Snapshot generation, analyzer and observation-model versions, and authenticated evidence storage.\n\n\n## 14. RT-24 relationship\n\nRT-24 consumes typed semantic and hash-relevant relations from this research but does not treat the index as the source of semantic truth. In particular, a snapshot-scoped incoming-edge query is not a complete reverse-reference proof unless matching scoped dependency-completeness evidence exists. See [RT-24 Identity and SPG Reconciliation](../../toolchain-and-collaboration/RT-24/RT-24-IDENTITY-AND-SPG-RECONCILIATION.md) for the current prototype limitations and the required fail-closed boundary.\n\n## Public-interface integration (2026-11-24; proposed)\n\nCandidate edges/projections: scoped name lookup (including absent/ambiguous candidates and aliases), exact operation/public-contract use, implementation-owned provided contract, provider binding selection, external symbol mapping, and claim-specific evidence dependencies. Separate hash-relevant edges from resolution, provenance and proof relations. A caller's abstract proof may read only the public revision while execution, link and whole-system evidence read exact selected providers. Include negative scoped lookups and completeness state so a newly inserted shadowing export cannot escape invalidation. Keep the single provided Contract reference on the provider; do not add a duplicate authoritative edge from each caller.\n\nRelated: [Public interfaces and verified contract refinement](../RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md). This is a candidate follow-up; it does not change accepted rules or previously reported evidence.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md#L291-L308"
+            },
+            "original": {
+              "blob": "ff7be85e8bc13d248521c73f64d65bd7c8ed3a91",
+              "path": "research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "cb7b5a0cf8e245be636e42f0b35749c847c7aa44567adf4f23fb227bf2befb4c"
+            }
+          }
+        },
+        "falsifier": "A missing or wrong-scope completeness receipt is treated as confirmed empty at the named query boundary.",
+        "ordinal": 623,
+        "original_cues": [
+          {
+            "blob": "ff7be85e8bc13d248521c73f64d65bd7c8ed3a91",
+            "id": 672,
+            "lines": [
+              308,
+              308
+            ],
+            "path": "research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "cb7b5a0cf8e245be636e42f0b35749c847c7aa44567adf4f23fb227bf2befb4c",
+            "text": "Related: [Public interfaces and verified contract refinement](../RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md). This is a candidate follow-up; it does not change accepted rules or previously reported evidence.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md#L308-L308"
+          }
+        ],
+        "outstanding": "A missing or incompatible completeness receipt cannot authorize transformation of all callers or production cache reuse.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "The standalone codec experiment preserves typed values and produces distinct representations at two profiles. The integrated replay distinguishes physical layout, exact typed subjects and evidence receipts; its 14 wire cases are a different denominator.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "3f7b0ef64453aeb7e602b56e440d4f742544eb9a",
+              "lines": [
+                25,
+                36
+              ],
+              "path": "research/semantic-representation/RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "05add9f9ef036b1157d48b66a346a0b721a3ac5ddd32457ee123f37188532014",
+              "text": "## Results\n\nThe [vectors](CBOR-IDENTITY-VECTORS-01/evidence.json) contain 374 accepted inputs. They span six domains, integer boundaries from 23 to values beyond `2^128`, Unicode examples, Boolean values, six map permutations and two list orders. Both encoders for each format agree on exact bytes and recorded digests. Every accepted input preserves the typed value and recovers its original exact JSON bytes after migration back. The CBOR candidate uses 18,209 fixture bytes versus 25,565 JSON bytes in aggregate, about 29% fewer. The totals include version labels and count each input, including equal map permutations. The formulas and measured totals suffice to compare the two encodings without a chart.\n\n| Control | Checked result |\n| --- | --- |\n| Numeric precision and width | The operation-domain integer `9007199254740993` retains its legacy SHA-256 `af27415078465aba13b39e03a2b98c7a20f9eeb20acbca6105333f8a2d442dee`. Its CBOR SHA-256 is `9de4a584beb22cadfb58d85c1c7b627c9dc9f7513afdc21b0caf6387edf1e18d`. The first positive integer above the native range uses tag 2 and a 9-byte magnitude. |\n| Exact representation | Reject overwide integers, redundant small bignums, indefinite arrays, trailing items and legacy JSON with a trailing newline. |\n| Typed and scoped admission | Reject Boolean data tagged as an integer, wrong envelope versions or domains, duplicate key pairs and reversed canonical key order. |\n| Migration | All 374 source values migrate without loss. Target preimages and digests are scoped to the new format. Exact claims that bind old bytes still need the original bytes or an independently established evidence-transfer rule. |\n\nThe CBOR profile saves logical bytes here and requires an additional reader and explicit preferred-encoding checks. Use tagged JSON as a debugging or interoperable reference profile where that simplicity matters. Consider CBOR for an exact compact interchange only after broader type/link coverage, parser resource bounds and operational migration tests. Width, text, list and map examples do not establish agreement for floating point, unions, nominal types, recursive graphs or production Protobuf dumps. Mutable or map-native CBOR encoders would require a distinct canonical contract.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md#L25-L36"
+            },
+            "original": {
+              "blob": "3f7b0ef64453aeb7e602b56e440d4f742544eb9a",
+              "path": "research/semantic-representation/RT-05/RT-05-CBOR-IDENTITY-AND-MIGRATION.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "05add9f9ef036b1157d48b66a346a0b721a3ac5ddd32457ee123f37188532014"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "1cdd3fc9eec24aa898aa0d7fe01a5859be1615c9",
+              "lines": [
+                27,
+                36
+              ],
+              "path": "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "da2314e1f128ab46aceb8605768a71c4bffc78a6b7f05ac24ee048e8152e0f3c",
+              "text": "## Storage and canonical representation\n\n| Boundary and comparison | Replayed result | Reasonable use and unresolved costs |\n| --- | --- | --- |\n| Typed graph interchange, grouped versus split objects | All 54 archives restored identical graph bytes and agreed on 5,832 result and trace observations. On the 64-entry local-body edit, the snapshot used 139,101 new bytes, the value layout 27,076 and the expression layout 27,153. | Callable-sized physical values offer a starting point for scoped changes. Use an ordered expression block only with its typing and exact-reference context. The fixture uses flat manifests and synthetic edits. [Graph storage](RT-05-SPG-OBJECT-GRANULARITY-2026-11-24.md) |\n| Verification evidence, exact receipt versus physical payload | At 256 claim revisions with one subject-only edit, the bundle writes 188,959 bytes, per-receipt embedding 17,934 and shared payload 17,384. Reusing an old receipt for a distinct subject fails despite identical payload bytes. | Separate a payload address from its claim-specific receipt. The figures are uncompressed logical bytes. They supply no native I/O, packing or signing-cost result. [Evidence layout](RT-05-VERIFICATION-EVIDENCE-GRANULARITY-2026-11-25.md) |\n| Structured cyclic references | Of 19,683 small type graphs, 3,968 passed by-value layout admission. For 11,904 single-member edits, addressing changes agreed with independent reverse reachability on the fixed topology. | Use a versioned strongly connected group domain for permitted exact cycles. Keep guarded layout and runtime recursion validation separate. A topology edit can regroup members and has different invalidation behavior. [Recursive representation](RT-05-RECURSIVE-REPRESENTATION-BOUNDARIES-2026-11-25.md) |\n| Typed wire and digest scope | Both independent canonical readers agree on 14 typed-byte cases. Suite admission agrees with the expected disposition on all 224 requests. | Bind interpretation and exact byte representation. Default host number parsing cannot recover arbitrary I64 values. SHA-256 and SHA-512 are tested locator algorithms, with permission supplied separately. [Canonical typed wire and suites](RT-05-CANONICAL-TYPED-WIRE-AND-SUITES-2026-11-25.md) |\n\nA candidate shared model uses separately addressable immutable interfaces, contracts, types and operations when their independent meaning is reused. A body publishes exact typed dependencies and remains addressable as one implementation with optional context-preserving physical blocks. A test definition, model and proof each have their own typed semantic or evidence role. When a dependency is evidentiary rather than semantic, bind a separate applicability receipt instead of folding an arbitrary proof retrieval path into executable identity. The existing [typed graph schema proposal](RT-05-TYPED-SEMANTIC-PROGRAM-GRAPH.md#3-candidate-graph-model) gives the typed kinds, reference policy and selection boundary. Direct production export/import for all these roles in one common schema still lacks evidence. An experiment composing all roles must preserve and edit their exact references, then test typed admission, current proof applicability and independent execution observers after import.",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md#L27-L36"
+            },
+            "original": {
+              "blob": "1cdd3fc9eec24aa898aa0d7fe01a5859be1615c9",
+              "path": "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "da2314e1f128ab46aceb8605768a71c4bffc78a6b7f05ac24ee048e8152e0f3c"
+            }
+          }
+        },
+        "falsifier": "A retained typed vector fails shortest encoding, changes value or produces unchanged byte identity despite the change of exact representation.",
+        "ordinal": 639,
+        "original_cues": [
+          {
+            "blob": "1cdd3fc9eec24aa898aa0d7fe01a5859be1615c9",
+            "id": 642,
+            "lines": [
+              79,
+              79
+            ],
+            "path": "research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "da2314e1f128ab46aceb8605768a71c4bffc78a6b7f05ac24ee048e8152e0f3c",
+            "text": "The conditional recommendation is a scoped allocator with explicit lineage and archived exact-pair resolution when a retention policy permits it. Prefer typed operation and implementation envelopes with separately recorded binding authority. Reverse the recommendation if a production admission profile can reconstruct predecessor/successor and archived observations from a simpler identity without introducing the recorded false admissions or denials. [Candidate wire comparison](RT-05-CBOR-IDENTITY-AND-MIGRATION.md) gives the exact two-format re-encoding evidence and preserves the independent architecture choice.",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/semantic-representation/RT-05/RT-05-INTEGRATED-IDENTITY-REPLAY.md#L79-L79"
+          }
+        ],
+        "outstanding": "Fixed-profile CBOR and JSON do not change the normative package dump codec or transfer evidence across byte identities without an exact rule.",
+        "relation": "complement"
+      },
+      {
+        "affected_claim": "The 64-profile typed projection comparisons distinguish implementation, verification and navigation keys. The 128-profile closure study adds a note read by some actual execution profiles and a full exact source audit.",
+        "endpoints": {
+          "left": {
+            "changed": false,
+            "current": {
+              "blob": "453b3a3ef08a7ae35120cdbbf373659091a40e5e",
+              "lines": [
+                25,
+                38
+              ],
+              "path": "research/semantic-representation/RT-05/RT-05-TYPED-EDGE-PROJECTIONS-2026-11-25.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "d49f1cce9db653cb6b457c845ae9f3d2ef85a64a44fa82755dd37049ead2ec0a",
+              "text": "## Results\n\nThe experiment compares all 2,016 unordered pairs of 64 profiles for each request. Each cell gives valid reuse / invalid reuse / missed valid reuse. Distinct outcomes are compared independently of the key definitions.\n\n| Projection | Implementation | Verification | Navigation |\n| --- | ---: | ---: | ---: |\n| Whole snapshot | 0 / 0 / 480 | 0 / 0 / 96 | 0 / 0 / 224 |\n| Implementation key for every request | 480 / 0 / 0 | 96 / 384 / 0 | 224 / 256 / 0 |\n| Metadata keys without the checked subject | 480 / 0 / 0 | 96 / 384 / 0 | 224 / 256 / 0 |\n| Typed projections | 480 / 0 / 0 | 96 / 0 / 0 | 224 / 0 / 0 |\n\nThe two unsafe keys fail on different pairs. With an unchanged implementation, changing the verifier changes the result at a bound equal to an observed value. Changing the formatting moves the byte span. Reusing the implementation key for those requests hides both changes. Conversely, a check or navigation key without the subject can survive a helper replacement even though the checked result or the resolved target changed. The typed keys preserve execution under display, source and policy-only changes, while their respective consumers still see the relevant invalidation. Verification and navigation records can carry different exact identities for the same semantic value.\n\nLean checks that in the mathematical fixture, observations at zero and one determine both parameters over the natural numbers. That makes comparison of the four-input vectors faithful to the implementation parameters used by the finite oracle. The proof uses `propext`, `Classical.choice` and `Quot.sound`. It does not verify the Python encoding, the digest function or general SPG dependency completeness. [Lean model](TYPED-EDGE-PROJECTIONS-01/Observation.lean) · [Axiom output](TYPED-EDGE-PROJECTIONS-01/axioms.txt)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-05/RT-05-TYPED-EDGE-PROJECTIONS-2026-11-25.md#L25-L38"
+            },
+            "original": {
+              "blob": "453b3a3ef08a7ae35120cdbbf373659091a40e5e",
+              "path": "research/semantic-representation/RT-05/RT-05-TYPED-EDGE-PROJECTIONS-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "d49f1cce9db653cb6b457c845ae9f3d2ef85a64a44fa82755dd37049ead2ec0a"
+            }
+          },
+          "right": {
+            "changed": false,
+            "current": {
+              "blob": "86880e8fc464e0499985472036e37bcaa4ba5030",
+              "lines": [
+                16,
+                28
+              ],
+              "path": "research/semantic-representation/RT-06/RT-06-DEPENDENCY-ROLE-CLOSURE-2026-11-25.md",
+              "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+              "sha256": "9f44b6f72c0a480f036173aa6afe82b15074fec03022a22fcc068ed9ff78c1ea",
+              "text": "## Results\n\nThe runner varies seven binary coordinates over 128 profiles. It constructs three closures per profile from actual stored values and compares all 384 closure digests with independently enumerated member sets. All agree. The runner also checks that non-hash relations can be attached without changing the stored implementation subject.\n\n| Key policy | Stale execution hits | Stale verification hits | Stale source-audit hits |\n| --- | ---: | ---: | ---: |\n| Separate typed requests | 0 | 0 | 0 |\n| Use the runtime identity for every request | 0 | 576 | 512 |\n| Exclude notes even when consumed by the runtime | 256 | 832 | 768 |\n\nAcross 8,128 unordered profile pairs, complete snapshot keys also avoid stale reuse and miss 704 safe execution cases, 128 verification cases and 192 source-audit cases. The typed keys retain every safe reuse seen in this fixture. A verifier change can leave the Boolean check result unchanged while changing which evidence was requested. A comment layout can change the audit record while leaving the ordinary implementation unchanged. A note read by the caller changes its actual observation even if the surrounding relation is labelled metadata.\n\nThe evidence supports hashing typed, actually consumed edges and following their closure for the requested action. Provenance, audit and traceability can refer to semantic subjects without automatically entering their execution identities. Such scoped reuse requires complete extraction of observed inputs and a faithful identity encoding. The fixed fixture supplies both the edge inventory and the observation model. Production extraction, identity policy, wider environment observations and formal correctness of the full store remain open. [DEP-009 and DEP-012](../../research-management/RESEARCH-DEPENDENCY-MAP.md#3-directed-dependency-register)",
+              "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-06/RT-06-DEPENDENCY-ROLE-CLOSURE-2026-11-25.md#L16-L28"
+            },
+            "original": {
+              "blob": "86880e8fc464e0499985472036e37bcaa4ba5030",
+              "path": "research/semantic-representation/RT-06/RT-06-DEPENDENCY-ROLE-CLOSURE-2026-11-25.md",
+              "revision": "c85c8a892d035670601ee456259013083dc5a555",
+              "sha256": "9f44b6f72c0a480f036173aa6afe82b15074fec03022a22fcc068ed9ff78c1ea"
+            }
+          }
+        },
+        "falsifier": "An observed runtime note change preserves the full execution behavior in a reported stale-hit pair or the typed closure misses a required note change.",
+        "ordinal": 641,
+        "original_cues": [
+          {
+            "blob": "86880e8fc464e0499985472036e37bcaa4ba5030",
+            "id": 667,
+            "lines": [
+              3,
+              3
+            ],
+            "path": "research/semantic-representation/RT-06/RT-06-DEPENDENCY-ROLE-CLOSURE-2026-11-25.md",
+            "revision": "c85c8a892d035670601ee456259013083dc5a555",
+            "sha256": "9f44b6f72c0a480f036173aa6afe82b15074fec03022a22fcc068ed9ff78c1ea",
+            "text": "Execution, verification and source audit consume different parts of a semantic graph. This study checks the corresponding transitive closures through the pinned LLMLang content store. It extends the [typed identity projection comparison](../RT-05/RT-05-TYPED-EDGE-PROJECTIONS-2026-11-25.md) for [PLAN §3.1](../../../PLAN.md#31-semantic-dependency-model) and [#298](https://github.com/aivibeflow/LLMLang/issues/298).",
+            "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/semantic-representation/RT-06/RT-06-DEPENDENCY-ROLE-CLOSURE-2026-11-25.md#L3-L3"
+          }
+        ],
+        "outstanding": "A non-hash display note becomes required when observed by the action; authoring a relation label alone establishes no dependency completeness.",
+        "relation": "extension"
+      }
+    ]
+  },
+  "terminology": {
+    "current": {
+      "blob": "99af4a73b6f2441fc97ec60474d9d365a1987a3e",
+      "lines": [
+        150,
+        150
+      ],
+      "path": "research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md",
+      "revision": "9d503e45c4fcd05840e1948ef548401c15127a6b",
+      "sha256": "9aabb06b59d5f8dcf9e6a388ad11335d5242323458f45884e6e25fe0600816c2",
+      "text": "Hash terminology in this candidate design remains provisional; see the [draft glossary](../../../draft/GLOSSARY.md). The earlier plan recorded `ImpHash` and `ImplHash` as unresolved spellings. The [current plan](../../../PLAN.md#12-semantic-identity-hashes-and-canonical-encoding) and [ADR-020](../../../draft/adr/020-immutable-objects-and-implhash-calls.md) use `ImplHash` for concrete implementation identity.",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/9d503e45c4fcd05840e1948ef548401c15127a6b/research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md#L150-L150"
+    },
+    "historical": {
+      "blob": "ff7be85e8bc13d248521c73f64d65bd7c8ed3a91",
+      "lines": [
+        150,
+        150
+      ],
+      "path": "research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md",
+      "revision": "c85c8a892d035670601ee456259013083dc5a555",
+      "sha256": "cb7b5a0cf8e245be636e42f0b35749c847c7aa44567adf4f23fb227bf2befb4c",
+      "text": "Hash terminology in this candidate design remains provisional; see the [draft glossary](../../../draft/GLOSSARY.md). PLAN.md explicitly leaves the `ImpHash`/`ImplHash` spelling discrepancy unresolved until terminology is reconciled.",
+      "url": "https://github.com/aivibeflow/LLMLang/blob/c85c8a892d035670601ee456259013083dc5a555/research/semantic-representation/RT-06/SEMANTIC-DEPENDENCY-INDEX.md#L150-L150"
+    },
+    "remaining_follow_up": "candidate hash and typed-edge semantics remain scoped independently"
+  }
+}

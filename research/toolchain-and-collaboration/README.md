@@ -1,11 +1,83 @@
 # Toolchain, build, storage and collaboration
 
+- [Local action register](RT-11/LOCAL-ACTION-REGISTER-01/REPORT.md) finds a stale request-only match after a C header edit. Remote build authorization remains untested.
+
+- [Branch-local bound migration replay](RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md) checks two exact bound targets, their compatibility hashes and native values after rebinding one implementation.
+- [On-demand effect migration recovery](RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md) repairs the exact failed-rebind workspace, rejects a stale commit, and checks selected and bypassed offloads through cold native builds.
+
+- [Cross-crate consumed edit replay](RT-11/RT-11-CROSS-CRATE-CONSUMED-EDIT.md) observes real stock Rust reuse after an exact upstream and adapter update, including released API refusal and distinct whole ELF identities.
+
+- [Unoptimized shared ELF path replay](RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md) isolates the absolute source path as sufficient to change mapped read-only data and build ID, then obtains exact equality under two detached remaps.
+
+- [Shallow divergent lineage replay](RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md) recovers exact common ancestry after an explicit unshallow and observes unchanged ordinary import, collision and caller bindings.
+
+- [Authenticated Git receipt recovery](RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md) checks real stock Git pushes by separate fixture principals and fresh Toolchain import after a lost response and ref advance. Coordinated Toolchain and Git publication remains open.
+
+- [Ordinary remote-result delivery boundary](RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md) checks real compiler reruns, positive and negative compiler availability, and refusal of an exact-digest offer. A maintained remote result admission route remains open.
+
+- [Ordinary workspace permission context](RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md) checks actual read-only observation, denied mutations, restart and exact owner receipt recovery across both stores and frontends.
+
+- [Decoded Rust crate metadata comparison](RT-11/RT-11-ORDINARY-RUSTC-DECODED-METADATA.md) finds identical printed diagnostic views for the exact warm and clean archives while retaining the serialized metadata difference.
+
+- [Joint durable-store and Git benchmark](RT-19/RT-19-TRACKED-JOINT-SYNC.md) compares 64 matched local histories and isolates the recovery advantage of an exact durable receipt after an allowed branch move.
+
+- [Matched tracked-store restart comparison](RT-19/RT-19-TRACKED-STORE-RESTART-COST.md) measures JSON and SQLite on the exact two-front restart workload with local credential rotation and an independent current-only replay.
+
+- [Ordinary caller omission matrix](RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md) compares complete migration with seven single omissions and checks verified entry and public binding selections against exact Git exports.
+- [Ordinary caller revision commit replay](RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md) checks stale and substituted caller refusal, exact provider obligations and successful separate publication with Git observations.
+
+- [Bazel action-cache consumer replay](RT-11/RT-11-ACTION-BAZEL-CONSUMER.md) checks clean artifacts, changed input and tool identities, and access revocation through an actual loopback action cache.
+
+- [Authored Structural Caller Replay](RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md) checks exact caller pins and cold Git imports across split and joined histories.
+- [Reproducible linked edit](RT-11/RT-11-REPRODUCIBLE-LINKED-EDIT.md) checks original Rust deliverables and split debugging identities after a consumed contract edit.
+- [Thin archive action study](RT-11/RT-11-THIN-ARCHIVE-ACTION.md) checks selected external-member identity against clean GNU links and ordinary Toolchain format behavior.
+- [Pinned paired context trial](RT-14/RT-14-PINNED-LIVE-CONTEXT.md) compares four matched fact views, actual model cost and automated evaluator effort.
+- [Dirty-view import restart replay](RT-19/RT-19-DIRTY-IMPORT-VIEWS.md) compares staged, committed and physical package sources across both persistent stores and two independent clients.
+- [Tracked-import restart replay](RT-19/RT-19-TRACKED-IMPORT-RESTART.md) compares direct HTTP and MCP stdio after a Git checkout switch, with precise immutable SPG and stale revision checks.
+
+- [Ordinary downstream metadata replay](RT-11/RT-11-ORDINARY-RUSTC-METADATA-CONSUMER.md) compares warm and clean Rust archives through direct and mixed downstream linking and preserves the exact metadata discrepancy.
+
+- [Ordinary rustc incremental replay](RT-11/RT-11-ORDINARY-RUSTC-INCREMENTAL.md) observes three of four code generation objects reused after a consumed contract edit and isolates the remaining clean-build mismatch to distribution metadata.
+
+- [Ordinary git prepare recovery](RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md) checks four structural transitions prepared without commit and catalog refusal of each divergent sibling in the opposite warm scope.
+
+- [RT-19 persistent MCP workspace recovery](RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md) compares actual interrupted publication across two stores and two clients.
+- [RT-19 persistent edit receipt replay](RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md) checks ordinary process cuts around the durable edit and independent client replay.
+- [RT-19 persistent store benchmark](RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md) records paired local recovery times while checking exact recovered package files.
+- [RT-11 selected static archive identity](RT-11/RT-11-STATIC-ARCHIVE-ACTION-IDENTITY.md) checks selected archive bytes, the linked result and the refused missing input.
+- [RT-11 generated-header invalidation](RT-11/RT-11-GENERATED-HEADER-INVALIDATION.md) distinguishes exact produced header bytes from downstream filesystem-triggered compilation.
+- [Consumed-state build verification replay](RT-11/RT-11-CONSUMED-STATE-BUILD-VERIFICATION.md) distinguishes fresh proof work, warm verdict reuse and native recompilation after changing the consumed contract.
+- [Split-debug action identity replay](RT-11/RT-11-SPLIT-DEBUG-ACTION-IDENTITY.md) isolates the selected objcopy tool on matched pre-split ELF bytes, including executable and debug companion differences.
+- [RT-11 action result backup recovery](RT-11/RT-11-ACTION-RESULT-BACKUP-RECOVERY.md) checks exact output closure, refusal and authorized restoration.
+- [RT-11 consumed-contract C shared build](RT-11/RT-11-CONSUMED-CONTRACT-SHARED-LIBRARY.md) compares exact native bytes and ordinary compiler actions after a premise edit.
+- [RT-11 verified consumed-action reuse](RT-11/RT-11-VERIFIED-CONSUMED-ACTION-REUSE.md) measures exact local hits and changed-premise rebuilds after ordinary verification.
+- [RT-11 authenticated action transport](RT-11/RT-11-AUTHORIZED-ACTION-TRANSPORT.md) reuses exact C shared artifacts through a real HTTP cache under two scoped accounts.
+
+- [RT-20 action review at publication](RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md) checks defensive refusal and ordinary Toolchain integration limits.
+- [RT-20 guarded caller split](RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md) checks independently derived call obligations for ordinary branch-specific migration.
+- [Projected-state caller replay](RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md) observes a rejected stale enclosing write cap, a newly checked state contract and unresolved call compatibility evidence.
+- [Bound receiver effect migration replay](RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md) records an ordinary blocking-provider refusal and recovery through explicit offload with the bound expression preserved.
+
+- [RT-24 typed caller and merge decisions](RT-24/RT-24-TYPED-CALLER-AND-MERGE-DECISIONS.md) compares exact pin retention and branch conflicts across three identity candidates.
+- [RT-24 ordinary worktree mapping boundary](RT-24/RT-24-ORDINARY-WORKTREE-MAPPING-BOUNDARY.md) distinguishes exact package reimport from reauthoring and external Git alias edits.
+- [RT-24 Git-tracked package recovery](RT-24/RT-24-GIT-TRACKED-PACKAGE-RECOVERY.md) checks imports from exact cloned package files after removal of the original catalog.
+
+- [RT-15 recursive identity transfer](RT-15/RT-15-RECURSIVE-IDENTITY-TRANSFER.md) compares archived observations and exact callers across recursive candidate encodings.
+- [RT-19 replica envelope recovery](RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md) checks three object layouts under interrupted writes and communication loss.
+
+- [RT-27 selected version and index lineage](RT-27/RT-27-REPOSITORY-RANGE-LINEAGE.md) checks range identity and exact Git ancestry separately.
+- [RT-24 pinned upstream migration](RT-24/RT-24-LOCAL-UPSTREAM-PIN-MIGRATION.md) retains three local edits across an exact upstream change and checks recovery with declared controls.
+
+- [RT-24 snapshot mapping recovery](RT-24/RT-24-SNAPSHOT-MAPPING-RECOVERY.md) checks caller pin preservation and repeated local Git recovery across all three modeled lineage alternatives.
+
 [Research index](../README.md) · [Research taxonomy](../research-management/RESEARCH-TAXONOMY.md) · [Dependency map](../research-management/RESEARCH-DEPENDENCY-MAP.md)
 
 This direction groups related research studies without changing their RT identifiers, research status, or accepted decisions.
 
 ## Browse by topic
 
+- [RT-19 macOS recovery and publication replay](RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md) checks local SQLite/Git process recovery and generation schedules.
+- [Tracked package Git synchronization comparison](RT-19/RT-19-TRACKED-PACKAGE-SYNC-COST.md) measures two local Git strategies and distinguishes recoverable publication receipts after a subsequent branch move.
 - [Build, cache and bootstrap](build-and-bootstrap/README.md) · RT-11, RT-21
 - [Git, worktrees and semantic storage](git-and-storage/README.md) · RT-15, RT-22, RT-23, RT-24, RT-27
 - [Toolchain API, diagnostics and agent workflows](api-and-workflows/README.md) · RT-14, RT-17, RT-19, RT-20
@@ -28,11 +100,16 @@ This direction groups related research studies without changing their RT identif
 
 ## Recent bounded rechecks
 
+- [RT-27 repository range reads](RT-27/RT-27-REPOSITORY-RANGE-READS.md) reproduces deployed v15–v17 records, candidates for fixed-width addressing and bounded warm lookup costs.
 - [RT-27 SPG dump format comparison](RT-27/RT-27-DUMP-FORMAT-COMPARISON.md) compares six record formats in one indexed Git container. The [LZ4 recheck](RT-27/RT-27-DUMP-FORMAT-LZ4.md) repeats the comparison with independent compression per record.
+- [RT-24 profile-bound Git paths](RT-24/RT-24-PROFILE-BOUND-GIT-PATHS-2026-11-25.md) separates exact native checkout evidence on two Linux filesystems from four declared name-projection models.
 - [RT-24 repository lifecycle benchmark](RT-24/RT-24-REPOSITORY-LIFECYCLE-COST-2026-11-25.md) records native merge, import, export, incremental writes and cache rebuild with the same exact graphs.
 - [RT-24 synchronized worktree and recovery](RT-24/RT-24-SYNCHRONIZED-WORKTREE-AND-RECOVERY-2026-11-25.md) checks staged publication, clone recovery and process interruption across SHA-1 and SHA-256.
 - [RT-24 effective merge attributes](RT-24/RT-24-EFFECTIVE-MERGE-ATTRIBUTES-2026-11-25.md) distinguishes the tracked fallback, effective Git rule and whole-graph outcome.
 - [RT-24 team Git workflow](RT-24/RT-24-TEAM-GIT-WORKFLOW-2026-11-25.md) documents candidate inspection, recovery and publication boundaries.
+- [Divergent ordinary package replay](RT-24/RT-24-DIVERGENT-ORDINARY-PACKAGE.md) extends the same archived history to exact Git and SPG snapshots, rejects crossed mappings and confirms merge conflicts in both tip orders.
+- [Ordinary structural histories replay](RT-24/RT-24-ORDINARY-STRUCTURAL-HISTORIES.md) compares duplicate, split and merge bindings and the namespace refusal against the archived interruption model.
+- [Ordinary composition interruption replay](RT-24/RT-24-ORDINARY-COMPOSITION-CUTS.md) reproduces both persisted orderings of Git and Toolchain across actual daemon losses on two fixed histories.
 - [RT-24 merge validation audit replay](RT-24/RT-24-MERGE-VALIDATION-AUDIT-REPLAY-2026-11-25.md) checks exact validation decisions across equal candidate results.
 - [RT-27 Git journal compaction](RT-27/RT-27-GIT-JOURNAL-COMPACTION-2026-11-25.md) checks exact logical deletion and index recovery from Git.
 - [Closed Git representation](RT-27/RT-27-GIT-CLOSED-REPRESENTATION-2026-11-25.md) compares packed records, per-object Git paths and external KV with the same closed roots.
@@ -43,6 +120,7 @@ This direction groups related research studies without changing their RT identif
 - [Typed SPG review projection](RT-27/RT-27-SPG-REVIEW-PROJECTION-2026-11-25.md) checks Git-readable semantic changes and generated metadata scope.
 - [Segmented Git transport](RT-27/RT-27-SEGMENTED-GIT-TRANSPORT-2026-11-25.md) checks add/retire semantics, active compaction and ordinary ref operations.
 - [Prototype SPG packs](RT-27/RT-27-PROTOTYPE-SPG-PACKS-2026-11-25.md) checks three Git layouts using typed project prototype payloads and revisions.
+- [RT-11 consumed contract native build](RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md) compares paired exact-snapshot builds, actual compiler actions and candidate remote input identities.
 - [RT-11 scoped dependency fallback](RT-11/RT-11-SCOPED-UNKNOWN-DEPENDENCY-FALLBACK-2026-11-25.md) — compares conservative recomputation with mixed completeness receipts.
 - [RT-11 semantic impact and proof freshness](RT-11/RT-11-SEMANTIC-IMPACT-AND-PROOF-FRESHNESS-2026-11-25.md) — compares source revisions, checker keys and archived proof artifacts.
 - [RT-11 native source metadata reuse](RT-11/RT-11-NATIVE-SOURCE-METADATA-REUSE-2026-11-25.md) — separates exact objects, source locations and observed execution after edits.
@@ -50,6 +128,7 @@ This direction groups related research studies without changing their RT identif
 - [RT-11 cache artifact lifetime](RT-11/RT-11-CACHE-ARTIFACT-LIFETIME-2026-11-25.md) — checks use of verified bytes across native maintenance and eviction.
 - [RT-11 multi-action cache hits](RT-11/RT-11-MULTI-ACTION-CACHE-HITS-2026-11-25.md) — checks action-type reuse, exact native bytes and a verifier-policy counterexample.
 - [RT-11 build phase overhead](RT-11/RT-11-BUILD-PHASE-OVERHEAD-2026-11-25.md) — measures discovery, hashing, scheduling, recovery of cached bytes and verification separately.
+- [RT-11 native rebuilds](RT-11/RT-11-NATIVE-REBUILD-REPLAY.md) measures actual LLMLang verification reuse, native compilation and binary reproducibility inputs.
 - [RT-11 paired cache speedups](RT-11/RT-11-PAIRED-CACHE-SPEEDUP-2026-11-25.md) — recomputes the analytical estimate and compares paired speedups against forced and incremental builds.
 - [RT-11 upstream build baselines](RT-11/RT-11-UPSTREAM-BUILD-BASELINES-2026-11-25.md) — measures clean, warm and edited builds of pinned Rust, Go and C++ libraries.
 - [RT-11 upstream content cache](RT-11/RT-11-UPSTREAM-CONTENT-CACHE-2026-11-25.md) — compares whole-project executable reuse with both conventional baselines and retains slower cases.
@@ -121,3 +200,17 @@ See [shared executable research prototypes](../PROTOTYPES/README.md) for integra
 - [RT-11 debug column reuse](RT-11/RT-11-DEBUG-COLUMN-REUSE-2026-11-25.md) — tests exact DWARF column evidence when code and line/address observations remain equal.
 - [RT-11 cross-toolchain cache compatibility](RT-11/RT-11-CROSS-TOOLCHAIN-CACHE-COMPATIBILITY-2026-11-25.md) — tests exact artifact identity and finite compatibility evidence under different native compilers.
 - [Cross-language closure receipts](RT-11/RT-11-CROSS-LANGUAGE-RECEIPTS-2026-11-25.md) — C and Rust exact action manifests, finite directional compatibility and artifact refusal.
+
+## Additional study reports
+
+- [RT-11 — Benchmark measurement boundary recheck](RT-11/RT-11-BENCHMARK-MEASUREMENT-BOUNDARY-RECHECK-2026-11-23.md)
+- [RT-11 — Observational impact and evidence applicability](RT-11/RT-11-OBSERVATIONAL-IMPACT-AND-EVIDENCE-APPLICABILITY-2026-11-25.md)
+- [Package artifacts, projected results and ordered action effects](RT-11/RT-11-PACKAGE-ACTION-DETERMINISM-2026-11-25.md)
+- [RT-14 Knowledge Context consumer boundaries](RT-14/RT-14-CONTEXT-BOUNDARIES-2026-11-25.md)
+- [RT-14 Knowledge Context evidence forms](RT-14/RT-14-CONTEXT-PROJECTIONS-2026-11-25.md)
+- [RT-14 Knowledge Context over RT-19 MCP stdio](RT-14/RT-14-KNOWLEDGE-CONTEXT-MCP-2026-11-25.md)
+- [RT-14 Knowledge Context source inventory](RT-14/RT-14-SOURCE-INVENTORY-2026-11-25.md)
+- [RT-24 Native Git ref transport and typed snapshots](RT-24/RT-24-NATIVE-REF-TRANSPORT-2026-11-25.md)
+- [RT-24. Typed diff of exact semantic inventories](RT-24/RT-24-TYPED-SEMANTIC-DIFF-2026-11-25.md)
+- [RT-27 — Fixed and content-defined chunk boundaries in Git](RT-27/RT-27-CHUNK-BOUNDARIES-2026-11-25.md)
+- [RT-27 — Cache-first reads with exact Git metadata and indexed containers](RT-27/RT-27-METADATA-FIRST-CACHE-READS-2026-11-24.md)

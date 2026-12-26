@@ -1,0 +1,193 @@
+{
+  "append": {
+    "blind_retry": {
+      "duplicate_records": 3,
+      "refusals": 0,
+      "successful_calls": 14,
+      "wrong_successes": 11
+    },
+    "exact_log": {
+      "duplicate_records": 0,
+      "refusals": 6,
+      "successful_calls": 8,
+      "wrong_successes": 0
+    },
+    "latest_payload": {
+      "duplicate_records": 1,
+      "refusals": 0,
+      "successful_calls": 14,
+      "wrong_successes": 9
+    }
+  },
+  "apply_cuts_by_revision": {
+    "0": 4,
+    "1": 4
+  },
+  "cip_records": {
+    "fixture_published": 1,
+    "refused_unchanged": 9
+  },
+  "claims": {
+    "archive-source-review": 22,
+    "archived-recalculation": 21,
+    "open-production-boundary": 5,
+    "prior-native-log": 1
+  },
+  "clean_clone_cli": {
+    "refused_clones": 10,
+    "vectors": 272
+  },
+  "clone_scope": {
+    "path_cache": {
+      "available_refused": 4,
+      "exact": 6,
+      "refused": 4,
+      "wrong_acceptance": 8
+    },
+    "pinned_git": {
+      "available_refused": 2,
+      "exact": 10,
+      "refused": 10
+    },
+    "pinned_git_cache": {
+      "exact": 12,
+      "refused": 10
+    },
+    "worktree": {
+      "available_refused": 6,
+      "exact": 4,
+      "refused": 10,
+      "wrong_acceptance": 2
+    }
+  },
+  "dirty_views": {
+    "archive_sigkill": 8,
+    "exact_worktree_helpers": 16,
+    "missing_refused_unchanged": 8
+  },
+  "external_recovery": {
+    "exact": {
+      "eligible_unresolved": 0,
+      "false_receipts": 0,
+      "receipts": 3
+    },
+    "name_only": {
+      "eligible_unresolved": 0,
+      "false_receipts": 3,
+      "receipts": 6
+    },
+    "receipt_only": {
+      "eligible_unresolved": 2,
+      "false_receipts": 0,
+      "receipts": 1
+    }
+  },
+  "git_identities": {
+    "arithmetical_values": 48,
+    "commit_rows": 16
+  },
+  "historical_native": {
+    "test_rt24_git_replay": 4,
+    "test_rt24_merge_tree_gate": 7
+  },
+  "joint_sync": {
+    "advanced/recovered": 8,
+    "advanced/unresolved": 8,
+    "git_source_spg_pairs": 128,
+    "http_401": 384,
+    "sigkill_no_reply": 32
+  },
+  "multiref": {
+    "diverged": 2,
+    "mutation-unavailable": 1,
+    "observation-unavailable": 2,
+    "published": 1,
+    "reconciled": 1,
+    "recorded": 1
+  },
+  "negative_controls": {
+    "coordinate": true,
+    "duplicate": true,
+    "fresh_promotion": true,
+    "omission": true,
+    "split_generation": true
+  },
+  "outbox_accept": {
+    "acceptance_cases": 16,
+    "outbox_cases": 7
+  },
+  "persistent_restart": {
+    "early": 8,
+    "late": 8
+  },
+  "replica_envelopes": {
+    "expression": [
+      43,
+      43,
+      45
+    ],
+    "snapshot": [
+      1,
+      1,
+      2
+    ],
+    "value": [
+      19,
+      19,
+      21
+    ]
+  },
+  "snapshot_mapping": {
+    "archived_cuts": 84,
+    "fresh_clone_receipts": 21
+  },
+  "textual_exact_i64": {
+    "clones": 28,
+    "typed_values": 28,
+    "valid": 4
+  },
+  "tracked_package_seed37": {
+    "body_edit": [
+      47,
+      19503
+    ],
+    "initial": [
+      47,
+      16159
+    ],
+    "missing_tracked_package": [
+      0,
+      0
+    ],
+    "presentation_rename": [
+      47,
+      16159
+    ],
+    "same_value_recreation_in_slot": [
+      47,
+      19503
+    ]
+  },
+  "tracked_package_seed91": {
+    "body_edit": [
+      47,
+      19503
+    ],
+    "initial": [
+      47,
+      16159
+    ],
+    "missing_tracked_package": [
+      0,
+      0
+    ],
+    "presentation_rename": [
+      47,
+      16159
+    ],
+    "same_value_recreation_in_slot": [
+      47,
+      19503
+    ]
+  }
+}

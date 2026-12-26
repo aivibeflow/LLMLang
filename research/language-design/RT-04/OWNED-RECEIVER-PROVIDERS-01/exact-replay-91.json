@@ -1,0 +1,52 @@
+{
+  "python_hash_seed": "91",
+  "temporary_exact_identities": {
+    "composition/flat/base": {
+      "run_ids": [
+        "d824f3715c4948e8c22e9d09b1db344607349079460dc4db33911b129579fbb4",
+        "0e3bfca223abb040a10d8bf0e1500133d4fdcb9b2ab465068c82c150ed1e754c",
+        "ab2a56d2b4f7eb76160156e8f8af39f4f580506ad6cef7b22a191cdf363cbeb9",
+        "bdf1ccedaa41a74b2917aa4638700d75369c56d683eb663b4b8b23e2d59caba4",
+        "8c11a2a8b40d1764898359e62c8fd24a40ef80a0b0690ee61e3a7e56b7c114ae",
+        "30cc127dc528ee198a19453851e2c437f24bf0b5eaf061795220aeec4c6ee5d2"
+      ],
+      "workspace_id": "workspace-94628af7c40ae1e3ae06a5818cf63067-1"
+    },
+    "composition/nested/base": {
+      "run_ids": [
+        "bfc73adba4fc406a641680af3820ff8286cc47817958d220abc29e4b3be80f82",
+        "10fb7067be81511701b80423f154089555a4f036015f9874c055f38bcba967b0",
+        "7a5889ecf75c85c60b81e0ee478e79411806f39d2ca4fcc69174c70fd5dbdbb1",
+        "12fca611c0a7822c10e2b6c88679e553da747e9e6bdb119aa7f5e9c997700b6e",
+        "c7b62ee21ece8170647a4415b4ccbef22b74aa4013b0b85c7bb58994655f4772",
+        "1600f3adfaf11ddf0e77e4fe7265873f3fb5110ca9e5e6c30e20be63bb619c02",
+        "2232daf1999d94086abafd0c23814f79b965198a1eb5c0b1e36fffd0baa47a5e"
+      ],
+      "workspace_id": "workspace-94628af7c40ae1e3ae06a5818cf63067-2"
+    },
+    "receiver_only/flat/alternate": {
+      "archive_sha256_by_optimization": {
+        "0": "b9406fe372bd94c36a577f1da2e3bbb27db4d48da28c1d5ae6ae3f1516a58c10",
+        "3": "9c0ba79659c494cd47370cc9069a9b0fb13bc98f3487223304ef43f3d392d7fe"
+      }
+    },
+    "receiver_only/flat/base": {
+      "archive_sha256_by_optimization": {
+        "0": "9637f854f9f2789f272a391884654c62d8fee2b0685deb0e7f19565ae38a12ed",
+        "3": "09da102725360b777a9d0424ac4cce2a09428cceb5c7cdc336a029798d21df2b"
+      }
+    },
+    "typed_only/flat/base": {
+      "archive_sha256_by_optimization": {
+        "0": "d19c5d322b968809e58823e0a2f4f7af86317d5ce019380f07f3fe98e9d5735e",
+        "3": "d236ee2ad6f707f73903648df4a4a1c1bb0eaf58f3d50234270cb644ba9ea9e1"
+      }
+    },
+    "typed_only/nested/base": {
+      "archive_sha256_by_optimization": {
+        "0": "158b5948d187d134d06999fe408c9fb4a4bbc09fb988605e73b34617fabd2ffc",
+        "3": "a33eaf1d5d5da086a0bfbf0e82cade0f59dc767e022e8937d669ab764492945e"
+      }
+    }
+  }
+}

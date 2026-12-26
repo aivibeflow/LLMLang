@@ -1,0 +1,37 @@
+{
+  "baseline": "341e984f3976185cbcd00f98bedc462025aeb7d9",
+  "checks": {
+    "controls": "Reject an offline nonzero gap, altered file-backed byte, altered BSS byte and changed user-to-physical page. No guest state mutation, malformed ELF execution, protection changes or exploitation.",
+    "copy": "At the linked elf_load call, capture compact input bytes and full zero staging span. At its return capture the full post-copy span. At the linked relocation exit capture the contiguous final span, bind its address to the kernel load end and compare bytes with the independent ELF projection.",
+    "layout": "Ordinary root task with code anchored at 0x400000, data at 0x402000, two PT_LOAD segments, nonempty initialized data, a greater-than-page BSS tail, and no writes, syscalls or fault controls. Calculate the page-rounded span and project both file extents from the independent ELF parser.",
+    "user": "Capture the full span before its first ring-three instruction and observe each linear page maps to its final physical page. Step through an ordinary root task that reads initialized data and both BSS ends into registers, then observe those values and an independent marker."
+  },
+  "criterion": "c3",
+  "id": "RT38-PC99-ROOT-ELF-01",
+  "inputs": {
+    "PC99-TWO-READY-QUEUE-01/check.py": "8bdb82346fd39c7bbc53a813ec1e0628a9176890df8ca308e421f0fd1c141896",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b",
+    "SEL4-X64-YIELD-DISPATCH-01/check.py": "664ac8a0c179b7d2374199a9ed23898913f8b43f6eb3c3c6be4b114c51a98bec"
+  },
+  "limits": "Two exact single-core stock PC99 images, Bochs, one well-formed sparse ELF and ordinary initialization path. No claim on all loader inputs, flags or physical behavior, explicit-write completeness or whole binary refinement.",
+  "profiles": [
+    "upstream-default",
+    "fastpath-disabled"
+  ],
+  "question": "Does the exact stock seL4 PC99 initial-task ELF path preserve a deliberately sparse two-segment input through source module, zero staging, segment copy, contiguous relocation and first live user mapping?",
+  "source_archive_sha256": "8cb77d4b4966874c51083d120d6ad39c98d62fa684f709ec3ff478b9fb1d05ae",
+  "source_blobs": {
+    "src/arch/x86/64/kernel/vspace.c": "bab7edd577de747f230a7acbbec7acaefdb7d0f8",
+    "src/arch/x86/kernel/boot.c": "93b3209643381cba62a4cd65504950d02af3cccc",
+    "src/arch/x86/kernel/boot_sys.c": "51665e6f11756577f711095f0589e8a03b76fecc",
+    "src/arch/x86/kernel/elf.c": "b4233fbc19c5e31c224a4cc1983ae5a03540a8bd",
+    "src/kernel/boot.c": "412e1b1dbfcb53716f571935cb6753bcc69c9642"
+  },
+  "source_tree_sha256": "9e5ba7946aa633c1b7af41f2c2e48714c8cd6bde216fe1fdf13c5775ef747143",
+  "study": "x64-m3-binary-refinement",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

@@ -1,0 +1,3 @@
+{
+  "canonicalBody": "{\n    unsafe {\n        let cursor = (index * 3u64) as I64;\n        *c_offset(out, cursor) = kind;\n        *c_offset(out, cursor + 1i64) = index as I64;\n        *c_offset(out, cursor + 2i64) = balance;\n    }\n    0i32\n}\n"
+}

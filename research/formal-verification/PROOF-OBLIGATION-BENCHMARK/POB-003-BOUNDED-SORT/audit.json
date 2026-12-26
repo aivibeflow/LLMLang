@@ -1,0 +1,420 @@
+{
+  "historical_strong": {
+    "initial": {
+      "scalar_deduplicate": "UNSUPPORTED",
+      "scalar_reference": "scalar body line 3, column 9: expected a plain immutable local name",
+      "scalar_reverse": "scalar body line 3, column 9: expected a plain immutable local name",
+      "slice_deduplicate": "UNSUPPORTED",
+      "slice_reference": "UNSUPPORTED",
+      "slice_reverse": "UNSUPPORTED"
+    },
+    "short_circuit": {
+      "scalar_deduplicate": "UNSUPPORTED",
+      "scalar_reference": "UNSUPPORTED",
+      "scalar_reverse": "UNSUPPORTED",
+      "slice_deduplicate": "UNSUPPORTED",
+      "slice_reference": "UNSUPPORTED",
+      "slice_reverse": "UNSUPPORTED"
+    }
+  },
+  "native": {
+    "O0": {
+      "scalar_deduplicate": {
+        "cases": 108,
+        "order": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "permutation": {
+          "by_length": {
+            "2": 9,
+            "3": 21
+          },
+          "carriers": 30,
+          "first_witness": {
+            "input": [
+              -1,
+              -1
+            ],
+            "output": [
+              -1
+            ]
+          },
+          "words": 24
+        },
+        "words": 40
+      },
+      "scalar_reference": {
+        "cases": 108,
+        "order": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "permutation": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "words": 40
+      },
+      "scalar_reverse": {
+        "cases": 108,
+        "order": {
+          "by_length": {
+            "2": 18,
+            "3": 24
+          },
+          "carriers": 42,
+          "first_witness": {
+            "input": [
+              -1,
+              0
+            ],
+            "output": [
+              0,
+              -1
+            ]
+          },
+          "words": 30
+        },
+        "permutation": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "words": 40
+      },
+      "slice_deduplicate": {
+        "cases": 108,
+        "order": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "permutation": {
+          "by_length": {
+            "2": 9,
+            "3": 21
+          },
+          "carriers": 30,
+          "first_witness": {
+            "input": [
+              -1,
+              -1
+            ],
+            "output": [
+              -1
+            ]
+          },
+          "words": 24
+        },
+        "words": 40
+      },
+      "slice_reference": {
+        "cases": 108,
+        "order": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "permutation": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "words": 40
+      },
+      "slice_reverse": {
+        "cases": 108,
+        "order": {
+          "by_length": {
+            "2": 18,
+            "3": 24
+          },
+          "carriers": 42,
+          "first_witness": {
+            "input": [
+              -1,
+              0
+            ],
+            "output": [
+              0,
+              -1
+            ]
+          },
+          "words": 30
+        },
+        "permutation": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "words": 40
+      }
+    },
+    "O3": {
+      "scalar_deduplicate": {
+        "cases": 108,
+        "order": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "permutation": {
+          "by_length": {
+            "2": 9,
+            "3": 21
+          },
+          "carriers": 30,
+          "first_witness": {
+            "input": [
+              -1,
+              -1
+            ],
+            "output": [
+              -1
+            ]
+          },
+          "words": 24
+        },
+        "words": 40
+      },
+      "scalar_reference": {
+        "cases": 108,
+        "order": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "permutation": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "words": 40
+      },
+      "scalar_reverse": {
+        "cases": 108,
+        "order": {
+          "by_length": {
+            "2": 18,
+            "3": 24
+          },
+          "carriers": 42,
+          "first_witness": {
+            "input": [
+              -1,
+              0
+            ],
+            "output": [
+              0,
+              -1
+            ]
+          },
+          "words": 30
+        },
+        "permutation": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "words": 40
+      },
+      "slice_deduplicate": {
+        "cases": 108,
+        "order": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "permutation": {
+          "by_length": {
+            "2": 9,
+            "3": 21
+          },
+          "carriers": 30,
+          "first_witness": {
+            "input": [
+              -1,
+              -1
+            ],
+            "output": [
+              -1
+            ]
+          },
+          "words": 24
+        },
+        "words": 40
+      },
+      "slice_reference": {
+        "cases": 108,
+        "order": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "permutation": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "words": 40
+      },
+      "slice_reverse": {
+        "cases": 108,
+        "order": {
+          "by_length": {
+            "2": 18,
+            "3": 24
+          },
+          "carriers": 42,
+          "first_witness": {
+            "input": [
+              -1,
+              0
+            ],
+            "output": [
+              0,
+              -1
+            ]
+          },
+          "words": 30
+        },
+        "permutation": {
+          "by_length": {},
+          "carriers": 0,
+          "first_witness": null,
+          "words": 0
+        },
+        "words": 40
+      }
+    }
+  },
+  "scalar": {
+    "deduplicate": {
+      "cases": 108,
+      "order": {
+        "by_length": {},
+        "carriers": 0,
+        "first_witness": null,
+        "words": 0
+      },
+      "permutation": {
+        "by_length": {
+          "2": 9,
+          "3": 21
+        },
+        "carriers": 30,
+        "first_witness": {
+          "input": [
+            -1,
+            -1
+          ],
+          "output": [
+            -1
+          ]
+        },
+        "words": 24
+      },
+      "proof_witness": {
+        "carrier": [
+          3,
+          1,
+          1,
+          1
+        ],
+        "output": [
+          1
+        ]
+      },
+      "words": 40
+    },
+    "reference": {
+      "cases": 108,
+      "order": {
+        "by_length": {},
+        "carriers": 0,
+        "first_witness": null,
+        "words": 0
+      },
+      "permutation": {
+        "by_length": {},
+        "carriers": 0,
+        "first_witness": null,
+        "words": 0
+      },
+      "words": 40
+    },
+    "reverse": {
+      "cases": 108,
+      "order": {
+        "by_length": {
+          "2": 18,
+          "3": 24
+        },
+        "carriers": 42,
+        "first_witness": {
+          "input": [
+            -1,
+            0
+          ],
+          "output": [
+            0,
+            -1
+          ]
+        },
+        "words": 30
+      },
+      "permutation": {
+        "by_length": {},
+        "carriers": 0,
+        "first_witness": null,
+        "words": 0
+      },
+      "proof_witness": {
+        "carrier": [
+          2,
+          -1,
+          0,
+          1
+        ],
+        "output": [
+          0,
+          -1
+        ]
+      },
+      "words": 40
+    }
+  },
+  "typed": {
+    "deduplicate": {
+      "nested_authoring": "scalar body line 4, column 16: unsupported scalar expression",
+      "short_circuit_proof": "the source is outside the floating-point proof fragment"
+    },
+    "reference": {
+      "nested_authoring": "scalar body line 4, column 16: unsupported scalar expression",
+      "short_circuit_proof": "the source is outside the floating-point proof fragment"
+    },
+    "reverse": {
+      "nested_authoring": "scalar body line 4, column 16: unsupported scalar expression",
+      "short_circuit_proof": "the source is outside the floating-point proof fragment"
+    }
+  }
+}

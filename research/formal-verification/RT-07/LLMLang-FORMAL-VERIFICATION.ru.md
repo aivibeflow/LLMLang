@@ -1,6 +1,8 @@
 # LLMLang — единая семантика и формальная верификация
 
 > Architecture update (2026-12-18): [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md) amends the backend policy; this earlier translation is retained for reference. The current core architecture requires native typed VIR and VCG, optional external frameworks, independent evidence checking and a gated transition from Boogie. See the English edition for the current architecture.
+>
+> [ADR-083](../../../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) sets the strategic LLMLang-authored checker and solver goal. Direct external SMT remains eligible under the applicable evidence policy.
 
 **Статус:** архитектурное требование  
 **Область:** семантика языка, компиляция, формальные модели и доказательства

@@ -1,0 +1,101 @@
+{
+  "calls": {
+    "branch/h4/baseline/initial": {
+      "child_cpu_ns": 2724088000,
+      "wall_ns": 2733897608
+    },
+    "branch/h4/baseline/repair": {
+      "child_cpu_ns": 3053506000,
+      "wall_ns": 3069035071
+    },
+    "branch/h4/selected/initial": {
+      "child_cpu_ns": 2590104000,
+      "wall_ns": 2598347559
+    },
+    "branch/h4/selected/repair": {
+      "child_cpu_ns": 2842487000,
+      "wall_ns": 2857079726
+    },
+    "branch/h5/baseline/initial": {
+      "child_cpu_ns": 3322583000,
+      "wall_ns": 3344338780
+    },
+    "branch/h5/baseline/repair": {
+      "child_cpu_ns": 3301158000,
+      "wall_ns": 3323192284
+    },
+    "branch/h5/selected/initial": {
+      "child_cpu_ns": 3092575000,
+      "wall_ns": 3118552513
+    },
+    "branch/h5/selected/repair": {
+      "child_cpu_ns": 3181370000,
+      "wall_ns": 3197488967
+    },
+    "branch/h6/baseline/initial": {
+      "child_cpu_ns": 2706616000,
+      "wall_ns": 2708374447
+    },
+    "branch/h6/baseline/repair": {
+      "child_cpu_ns": 3102012000,
+      "wall_ns": 3113632993
+    },
+    "branch/h6/selected/initial": {
+      "child_cpu_ns": 2957542000,
+      "wall_ns": 2982855147
+    },
+    "branch/h6/selected/repair": {
+      "child_cpu_ns": 3194454000,
+      "wall_ns": 3216687769
+    },
+    "precedence/h1/baseline/initial": {
+      "child_cpu_ns": 2886747000,
+      "wall_ns": 2894580565
+    },
+    "precedence/h1/baseline/repair": {
+      "child_cpu_ns": 2914820000,
+      "wall_ns": 2923543464
+    },
+    "precedence/h1/selected/initial": {
+      "child_cpu_ns": 2875934000,
+      "wall_ns": 2889886176
+    },
+    "precedence/h1/selected/repair": {
+      "child_cpu_ns": 2914805000,
+      "wall_ns": 2918337104
+    },
+    "precedence/h2/baseline/initial": {
+      "child_cpu_ns": 2687200000,
+      "wall_ns": 2706435969
+    },
+    "precedence/h2/baseline/repair": {
+      "child_cpu_ns": 2930544000,
+      "wall_ns": 2943087432
+    },
+    "precedence/h2/selected/initial": {
+      "child_cpu_ns": 2826919000,
+      "wall_ns": 2851020729
+    },
+    "precedence/h2/selected/repair": {
+      "child_cpu_ns": 2934575000,
+      "wall_ns": 2940109212
+    },
+    "precedence/h3/baseline/initial": {
+      "child_cpu_ns": 2769148000,
+      "wall_ns": 2780729512
+    },
+    "precedence/h3/baseline/repair": {
+      "child_cpu_ns": 2913061000,
+      "wall_ns": 2923763394
+    },
+    "precedence/h3/selected/initial": {
+      "child_cpu_ns": 3183790000,
+      "wall_ns": 3203904975
+    },
+    "precedence/h3/selected/repair": {
+      "child_cpu_ns": 2977401000,
+      "wall_ns": 2981842678
+    }
+  },
+  "setup_wall_ns": 1574578493
+}

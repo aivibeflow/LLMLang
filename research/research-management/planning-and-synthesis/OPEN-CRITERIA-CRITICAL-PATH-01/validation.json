@@ -1,0 +1,13 @@
+{
+  "open": 67,
+  "registry_blobs": 11,
+  "cited_report_blobs": 319,
+  "scoped_dependency_edges": 17,
+  "controls": {
+    "changed_subject": true,
+    "cyclic_edge": true,
+    "duplicate": true,
+    "no_private_scope_promotion": true,
+    "omitted": true
+  }
+}

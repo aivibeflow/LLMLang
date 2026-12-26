@@ -1,0 +1,88 @@
+{
+  "complete_arms": 3,
+  "completed_call_costs_only": {
+    "infix/1": {
+      "actual_completed_calls": 2,
+      "emitted_positions_including_stop": 15,
+      "forward_positions": 495,
+      "input_positions": 482,
+      "model_process_cpu_ns": 95800009943,
+      "model_wall_ns": 40707335514
+    },
+    "json-tree/1": {
+      "actual_completed_calls": 2,
+      "emitted_positions_including_stop": 59,
+      "forward_positions": 698,
+      "input_positions": 641,
+      "model_process_cpu_ns": 716163756831,
+      "model_wall_ns": 282578072934
+    },
+    "s-expression/1": {
+      "actual_completed_calls": 2,
+      "emitted_positions_including_stop": 19,
+      "forward_positions": 598,
+      "input_positions": 581,
+      "model_process_cpu_ns": 393354271352,
+      "model_wall_ns": 158498471321
+    }
+  },
+  "observed_arms": [
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "status": "value-error",
+          "terminal_stop": true,
+          "wall_ns": 28134177475
+        },
+        {
+          "attempt": 1,
+          "status": "unsupported-refusal",
+          "terminal_stop": true,
+          "wall_ns": 12573158039
+        }
+      ],
+      "id": "dev-shift",
+      "profile": "infix/1"
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "status": "value-error",
+          "terminal_stop": true,
+          "wall_ns": 263482453764
+        },
+        {
+          "attempt": 1,
+          "status": "unsupported-refusal",
+          "terminal_stop": true,
+          "wall_ns": 19095619170
+        }
+      ],
+      "id": "dev-shift",
+      "profile": "json-tree/1"
+    },
+    {
+      "attempts": [
+        {
+          "attempt": 0,
+          "status": "value-error",
+          "terminal_stop": true,
+          "wall_ns": 120102292644
+        },
+        {
+          "attempt": 1,
+          "status": "unsupported-refusal",
+          "terminal_stop": true,
+          "wall_ns": 38396178677
+        }
+      ],
+      "id": "dev-shift",
+      "profile": "s-expression/1"
+    }
+  ],
+  "original_planned_arms": 9,
+  "qualification": "not assessed by this partial artifact; no held-out release",
+  "receipt_sha256": "73167f3a44c88b3ace48cfa73a5791148705a28753c18892cd95d65980c6f746"
+}

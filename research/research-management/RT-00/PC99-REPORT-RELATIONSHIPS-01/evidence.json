@@ -1,0 +1,168 @@
+{
+  "checked_source_anchors": {
+    "PLAN.md": {
+      "excerpt": "- [ ] X64-M1:",
+      "line": 627
+    },
+    "draft/adr/084-sel4-x64-end-to-end-verification.md": {
+      "excerpt": "**Status** — Proposed",
+      "line": 3
+    },
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md": {
+      "excerpt": "the same exact upstream ELF files, GRUB handoff and module bytes",
+      "line": 3
+    },
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md": {
+      "excerpt": "One booted user thread runs in the emulator",
+      "line": 3
+    },
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md": {
+      "excerpt": "Physical PC99 correspondence, PCID-enabled execution",
+      "line": 34
+    },
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-PAGE-WALK.md": {
+      "excerpt": "Physical reads and the breakpoint both come from Bochs",
+      "line": 34
+    },
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/check.py": {
+      "excerpt": "assert probe.startswith(compact) and not any(probe[len(compact):])",
+      "line": 112
+    },
+    "research/runtime-and-systems/RT-38/SEL4-X64-PC99-PAGE-WALK-01/check.py": {
+      "excerpt": "assert media == prior[\"media\"]",
+      "line": 210
+    }
+  },
+  "checked_source_blobs": {
+    "PLAN.md": "4e35cd8a61002369b11d99729b9b731d8ee15ed6",
+    "draft/adr/084-sel4-x64-end-to-end-verification.md": "feae14f879cbdbaa8fab4e1a360df2d2f58cad19",
+    "research/research-management/RT-00/COMPANION-ARCHITECTURE-01/evidence.json": "e2225a5944050e3b3f2faad33d8efa3cbc2ede91",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md": "d1302888a8394126b09a3319c57c6787a218b527",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md": "e4a802f5d413e7fda9b51747cf65f6fb78eff1bd",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md": "b5665c99fec12c931d4979d6fc17a441da3a327b",
+    "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-PAGE-WALK.md": "5c27d51a11cdcefd9500437c91a970875cd78a6f",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": "ea0e83c61d0b576d477c68dc7fd8e70e4bd200ad",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-YIELD-01/evidence.json": "9ba1d321e30e082ea7ac2e59cef0f60f6752edc5",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/check.py": "771658c85d595e45168737f950a4be46d2d1a35d",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/evidence.json": "985e12bb0c9075aaa7fdde7db73f433f76b0c096",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOOT-QUALIFICATION-01/raw-observation.json": "ef31050865686844ac025e323fabbde5d043099b",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BUILD-SCOPE-01/evidence.json": "192250762b0716c1a67aa29a0df390f9efd7bb55",
+    "research/runtime-and-systems/RT-38/SEL4-X64-PC99-PAGE-WALK-01/check.py": "5ab205b350213945a71a7c903b7f8290dae4a12d",
+    "research/runtime-and-systems/RT-38/SEL4-X64-PC99-PAGE-WALK-01/evidence.json": "7390caa28e95b5b27f1a2a6029d62e7f5c666f67"
+  },
+  "checkpoint": "e74323c3d7ea385937b599436bc3249ab0d704d5",
+  "media_comparison": {
+    "fastpath-disabled": {
+      "bochs_inert_media": {
+        "kernel_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 12582912,
+        "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      },
+      "bochs_yield_and_control": {
+        "no-syscall": {
+          "compact_probe_sha256": "950aca122d316e65a31c3a04afa504be724f44b440a2251524ef0f653469c3e1",
+          "kernel_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+          "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+          "padded_probe_sha256": "626544baefb6677228a829238ebc6802a94a3d862b61baf597daf885398236ec"
+        },
+        "yield": {
+          "compact_probe_sha256": "af8bbd02fa6ab73a60f737ece852f1616f4a0c20f89e32d229fca04b3a298aeb",
+          "kernel_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+          "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+          "padded_probe_sha256": "57ba3c2f047107609b9fae8f12e3da0b31e85562dfb531acded71abe680f1c5e"
+        }
+      },
+      "page_walk": {
+        "cr3": 251662337,
+        "executing_code_hex": "49bf393943504c4d4c4cf390ebfc",
+        "kernel_elf_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934"
+      },
+      "qemu_diagnostic_elf_sha256_by_seed": {
+        "seed_37": "a69466eaed28bf1bee95e5a6bd17d0139e69e75fa01564554bd208e7c4c78c60",
+        "seed_91": "b67dce36a2039cb3733bfbda33b37aa18326914c609e1b3bf7527b8985e64e7a"
+      },
+      "qemu_diagnostic_media": {
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 12582912,
+        "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      },
+      "qemu_exact_media": {
+        "kernel_sha256": "c487b888316ae4893ec47b48a4c670feaf0bac6d73979bfd7f8fd1dd99b15934",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 4592,
+        "probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      }
+    },
+    "upstream-default": {
+      "bochs_inert_media": {
+        "kernel_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 12582912,
+        "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      },
+      "bochs_yield_and_control": {
+        "no-syscall": {
+          "compact_probe_sha256": "950aca122d316e65a31c3a04afa504be724f44b440a2251524ef0f653469c3e1",
+          "kernel_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+          "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+          "padded_probe_sha256": "626544baefb6677228a829238ebc6802a94a3d862b61baf597daf885398236ec"
+        },
+        "yield": {
+          "compact_probe_sha256": "af8bbd02fa6ab73a60f737ece852f1616f4a0c20f89e32d229fca04b3a298aeb",
+          "kernel_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+          "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+          "padded_probe_sha256": "57ba3c2f047107609b9fae8f12e3da0b31e85562dfb531acded71abe680f1c5e"
+        }
+      },
+      "page_walk": {
+        "cr3": 251662337,
+        "executing_code_hex": "49bf393943504c4d4c4cf390ebfc",
+        "kernel_elf_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7"
+      },
+      "qemu_diagnostic_elf_sha256_by_seed": {
+        "seed_37": "a69466eaed28bf1bee95e5a6bd17d0139e69e75fa01564554bd208e7c4c78c60",
+        "seed_91": "b67dce36a2039cb3733bfbda33b37aa18326914c609e1b3bf7527b8985e64e7a"
+      },
+      "qemu_diagnostic_media": {
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 12582912,
+        "probe_sha256": "9b6f0ff65c702c290b5fe1688864c0af03b078d09f92a3ec6caa22c69146a4a9",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      },
+      "qemu_exact_media": {
+        "kernel_sha256": "6d2a49d08faf930059da6c94cb59cd298912bcb70dd5934933564bea21e51ce7",
+        "load_module": true,
+        "loader_script_sha256": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+        "probe_bytes": 4592,
+        "probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0",
+        "unchanged_compact_probe_sha256": "63129633e242865fb9386a0da2622f518a818fc174e139c0874984c2cd752ba0"
+      }
+    }
+  },
+  "page_walk_exact_boot_inputs": {
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "research/runtime-and-systems/RT-38/SEL4-X64-BOCHS-BOOT-01/raw-observation.json": "e91d7d5e1f50944c596e6825411abd81483e892e5af3dea6f9d595d869ae69d2"
+  },
+  "schema": "llmlang.rt00.pc99-report-relationships.v1",
+  "unchanged_companion_blobs": {
+    "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.md": "7a7100f1fd4227fd72c3f839077cc63f60274957",
+    "research/formal-verification/RT-07/LLMLang-FORMAL-VERIFICATION.ru.md": "8c1cba9c15dea029bc01cd9ebce8ae4830c55929",
+    "research/formal-verification/VERIFICATION-COVERAGE.md": "1452d0bdc60cca3421daa9fb37468c37461d2885",
+    "research/formal-verification/VERIFICATION-COVERAGE.ru.md": "fa4f79790ae75bdc836a7e6f3e3384a288031322",
+    "research/language-design/RT-01/LLMLang-CONCEPT.md": "092fc8574c03d9c6aead43214df27c0e5034fecc",
+    "research/language-design/RT-01/LLMLang-CONCEPT.ru.md": "058cd53c23adf68e517ddb247c6d9197b0c74d0c",
+    "research/research-management/LLMLANG-FEASIBILITY-SUMMARY.md": "53d4fcbdc1087c340ca922159be0a57b56a8e2f3",
+    "research/research-management/LLMLANG-FEASIBILITY-SUMMARY.ru.md": "97e411efe371d227d014ad1d71470275c233c88e"
+  },
+  "unchanged_companion_publication": "313ef05789dc3d98fbfc567f73fe8e853586118f"
+}

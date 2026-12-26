@@ -1,0 +1,52 @@
+{
+  "payload_hex": "2972bb044d96df2871ba034c95de2770b9024b94dd266fb8014a93dc256eb700",
+  "guard_before_hex": "d3d3d3d3",
+  "guard_after_hex": "5a5a5a5a",
+  "destination_fill_hex": "cc",
+  "length_bytes": 32,
+  "profiles": {
+    "f1": {
+      "board": "NUCLEO-F103RB / MB1136",
+      "device": "STM32F103RBT6",
+      "channel": "DMA1 Channel 1",
+      "direction": "memory to memory, SRAM to SRAM",
+      "range": ["0x20000000", "0x20005000"],
+      "transfer_count": 8,
+      "unit": "word",
+      "alignment_bytes": 4,
+      "cache": "Internal SRAM. No D-cache maintenance on this Cortex-M3 path. Use DMB before start and after confirmed disable.",
+      "clock": "reset HSI at 8000000 Hz nominal; SystemCoreClockUpdate readback",
+      "calibration": {"pin": "PA5", "pulse_ticks": 80000, "nominal_pulse_us": 10000},
+      "timeout_ms": 100
+    },
+    "f4": {
+      "board": "STM32F407G-DISC1 / MB997",
+      "device": "STM32F407VGT6",
+      "channel": "DMA2 Stream 0 Channel 0",
+      "direction": "memory to memory, SRAM to SRAM, FIFO enabled, one-quarter threshold, single beats",
+      "range": ["0x20000000", "0x20020000"],
+      "transfer_count": 8,
+      "unit": "word",
+      "alignment_bytes": 4,
+      "cache": "Internal main SRAM, excluding CCM and Flash. No D-cache maintenance for these SRAM data on STM32F407. Use DMB before start and after confirmed disable.",
+      "clock": "reset HSI at 16000000 Hz nominal; SystemCoreClockUpdate readback",
+      "calibration": {"pin": "PD12", "pulse_ticks": 160000, "nominal_pulse_us": 10000},
+      "timeout_ms": 100
+    },
+    "esp": {
+      "board": "ESP32-DevKitC V4 with ESP32-WROOM-32E-N4",
+      "device": "ESP32-D0WD-V3 module interpretation, exact fitted SoC to verify",
+      "channel": "SPI2_HOST, SPI_DMA_CH1",
+      "direction": "SPI master full-duplex local MOSI-to-MISO loopback",
+      "range": ["internal DMA-capable DRAM", "internal DMA-capable DRAM"],
+      "transfer_count": 256,
+      "unit": "bit",
+      "alignment_bytes": 4,
+      "cache": "DMA_ATTR internal DRAM, manual DMA alignment validation, no external PSRAM or alias. ESP-IDF returns ownership via get_trans_result.",
+      "clock": "ESP-IDF esp_timer microseconds; SPI mode 0 at 1000000 Hz requested",
+      "calibration": {"pin": "GPIO21", "pulse_ticks": 10000, "nominal_pulse_us": 10000},
+      "wiring": {"mosi_to_miso": ["GPIO23", "GPIO19"], "sclk": "GPIO18", "cs": "GPIO25"},
+      "timeout_ms": 100
+    }
+  }
+}

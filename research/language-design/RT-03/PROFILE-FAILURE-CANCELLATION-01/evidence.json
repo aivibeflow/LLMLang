@@ -1,0 +1,401 @@
+{
+  "baseline": "f25984aa44fd6294f31c4b1700fb23e963d99f24",
+  "inputs": {
+    "cleanup_depths": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        2
+      ],
+      [
+        2,
+        1
+      ]
+    ],
+    "faults": [
+      "none",
+      "before-release",
+      "after-release"
+    ],
+    "grants": [
+      "a",
+      "b",
+      "ab"
+    ],
+    "initial": [
+      0,
+      4
+    ],
+    "orders": [
+      [
+        "a",
+        "b",
+        "x"
+      ],
+      [
+        "a",
+        "x",
+        "b"
+      ],
+      [
+        "b",
+        "a",
+        "x"
+      ],
+      [
+        "b",
+        "x",
+        "a"
+      ],
+      [
+        "x",
+        "a",
+        "b"
+      ],
+      [
+        "x",
+        "b",
+        "a"
+      ]
+    ],
+    "profiles": [
+      "pure",
+      "linear_owner",
+      "actor",
+      "handler"
+    ],
+    "retirement": [
+      false,
+      true
+    ],
+    "roles": [
+      "a",
+      "b"
+    ]
+  },
+  "parsed_occurrences": {
+    "branches": 4,
+    "calls": 11
+  },
+  "python": "3.12.14",
+  "results": {
+    "counts": {
+      "actor": 2592,
+      "actor:cancelled-failed-cleanup": 432,
+      "handler": 2592,
+      "handler:cancelled-failed-cleanup": 432,
+      "linear_owner": 2592,
+      "linear_owner:cancelled-failed-cleanup": 432,
+      "pure": 2592,
+      "pure:cancelled-failed-cleanup": 432
+    },
+    "examples": {
+      "after-release": {
+        "observation": [
+          0,
+          [
+            [
+              "settle",
+              "b",
+              "denied",
+              "released"
+            ],
+            [
+              "cancel",
+              "a",
+              true
+            ],
+            [
+              "cleanup_failure",
+              "a",
+              "after-release"
+            ],
+            [
+              "settle",
+              "a",
+              "cancelled",
+              "failed-released"
+            ]
+          ],
+          [],
+          [],
+          [
+            [
+              "denied",
+              "released"
+            ],
+            [
+              "cancelled",
+              "failed-released"
+            ]
+          ]
+        ],
+        "queue": [],
+        "scope": [
+          0,
+          "a",
+          false,
+          "after-release",
+          "a",
+          "a",
+          [
+            0,
+            0
+          ],
+          [
+            "b",
+            "x",
+            "a"
+          ],
+          "pure"
+        ]
+      },
+      "before-release": {
+        "observation": [
+          0,
+          [
+            [
+              "settle",
+              "b",
+              "denied",
+              "released"
+            ],
+            [
+              "cancel",
+              "a",
+              true
+            ],
+            [
+              "cleanup_failure",
+              "a",
+              "before-release"
+            ],
+            [
+              "settle",
+              "a",
+              "cancelled",
+              "failed-live"
+            ]
+          ],
+          [],
+          [
+            "a"
+          ],
+          [
+            [
+              "denied",
+              "released"
+            ],
+            [
+              "cancelled",
+              "failed-live"
+            ]
+          ]
+        ],
+        "queue": [],
+        "scope": [
+          0,
+          "a",
+          false,
+          "before-release",
+          "a",
+          "a",
+          [
+            0,
+            0
+          ],
+          [
+            "b",
+            "x",
+            "a"
+          ],
+          "pure"
+        ]
+      }
+    },
+    "ordered_observations_sha256": "816162e7ac2f730fbfe1d7eb2b7ec8b00ccd03afbaa4ebbae29405c67b2085e1"
+  },
+  "sources_sha256": {
+    "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/check.py": "2d1c7fdc3d9754fac531b1ed2cad42462e7ae17f317fe26dd7286117b505d751",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/parser.py": "7aa6092a09013d7869ee391ff9248caa740716646b0e4e404c2d0f3b172d94c3",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/run.py": "43a03d66efb1d2f2883c64bb0c5591e4d4c52cb04c7440d264234a75afa16a2d",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/workload.py": "691eedcb20cd1e135077c09248a9def07cb2ea66da09deed3d1893bde542c302"
+  },
+  "unfinished": {
+    "execution-budget": {
+      "balance": 1,
+      "diagnostic": "function entry budget exhausted",
+      "journal": [
+        [
+          "call",
+          "2:7",
+          "is_cancelled"
+        ],
+        [
+          "branch",
+          "2:4",
+          false
+        ],
+        [
+          "call",
+          "4:11",
+          "has_grant"
+        ],
+        [
+          "branch",
+          "4:4",
+          false
+        ],
+        [
+          "call",
+          "6:11",
+          "can_update"
+        ],
+        [
+          "branch",
+          "6:4",
+          false
+        ],
+        [
+          "call",
+          "8:24",
+          "update"
+        ],
+        [
+          "call",
+          "8:11",
+          "cleanup"
+        ],
+        [
+          "cleanup",
+          2
+        ],
+        [
+          "branch",
+          "12:4",
+          false
+        ],
+        [
+          "call",
+          "14:11",
+          "cleanup"
+        ]
+      ],
+      "outstanding": [
+        "a",
+        "b"
+      ],
+      "trace": [
+        [
+          "write",
+          "a",
+          4,
+          1
+        ]
+      ]
+    },
+    "missing-handler-effect": {
+      "balance": 1,
+      "diagnostic": "unhandled effect: settle",
+      "journal": [
+        [
+          "call",
+          "2:7",
+          "is_cancelled"
+        ],
+        [
+          "branch",
+          "2:4",
+          false
+        ],
+        [
+          "call",
+          "4:11",
+          "has_grant"
+        ],
+        [
+          "branch",
+          "4:4",
+          false
+        ],
+        [
+          "call",
+          "6:11",
+          "can_update"
+        ],
+        [
+          "branch",
+          "6:4",
+          false
+        ],
+        [
+          "call",
+          "8:24",
+          "update"
+        ],
+        [
+          "call",
+          "8:11",
+          "cleanup"
+        ],
+        [
+          "cleanup",
+          2
+        ],
+        [
+          "branch",
+          "12:4",
+          false
+        ],
+        [
+          "call",
+          "14:11",
+          "cleanup"
+        ],
+        [
+          "cleanup",
+          1
+        ],
+        [
+          "branch",
+          "12:4",
+          false
+        ],
+        [
+          "call",
+          "14:11",
+          "cleanup"
+        ],
+        [
+          "cleanup",
+          0
+        ],
+        [
+          "branch",
+          "12:4",
+          true
+        ],
+        [
+          "call",
+          "13:15",
+          "settle"
+        ]
+      ],
+      "outstanding": [
+        "a",
+        "b"
+      ],
+      "trace": [
+        [
+          "write",
+          "a",
+          4,
+          1
+        ]
+      ]
+    }
+  }
+}

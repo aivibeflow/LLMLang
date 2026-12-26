@@ -1,0 +1,16 @@
+{
+  "actual_hosted_prover_runs": 0,
+  "proof_fixture_shape": "checked",
+  "shell_syntax": "checked",
+  "synthetic_diagnosis_controls": [
+    "accepted_false_theory",
+    "different_pending_goal",
+    "different_theory",
+    "expected_diagnostic",
+    "generic_build_failure",
+    "interrupted_build",
+    "missing_tool"
+  ],
+  "synthetic_low_space_refused_before_pull": true,
+  "workflow_shape": "checked"
+}

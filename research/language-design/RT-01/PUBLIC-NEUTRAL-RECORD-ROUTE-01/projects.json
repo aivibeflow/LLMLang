@@ -1,0 +1,23 @@
+{
+  "balance-release-success-marker":{
+    "package":"0010-balance-transfer","split":"dev","snapshot":"343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+    "brief":"Change the report marker for a successful transfer from committed to posted. Change both the existing implementation's unique marker and every affected process contract stdout. Keep numeric fields, balances, journal count, refusal messages, newline, and exits unchanged. BODY is the exact replacement marker alone.",
+    "body_old":"committed","body_new":"posted",
+    "expected_after":{"T-0010-01":"706f7374656420373020383020310a","T-0010-02":"706f73746564203020383020310a","T-0010-06":"706f73746564203138343436373434303733373039353531363134203220310a","balance-leading-zeroes":"706f7374656420373020383020310a"},
+    "extra":[{"id":"extra-success-event","args":["3130","37","33"],"stdin":"","before":"636f6d6d6974746564203720313020310a","after":"706f73746564203720313020310a"}]
+  },
+  "balance-release-refusal-marker":{
+    "package":"0010-balance-transfer","split":"dev","snapshot":"343eaf5b73a3612b3e0b17d9f4038e1925a90973664e66f7f47b23df69fbcef9",
+    "brief":"Change only the insufficient-funds report marker from insufficient funds to declined funds. Change the existing implementation's unique marker and every affected process contract stdout. Preserve the original balances, journal count zero, refusal precedence, newline and exit status, and do not change successful transfers. BODY is the exact replacement marker alone.",
+    "body_old":"insufficient funds","body_new":"declined funds",
+    "expected_after":{"T-0010-03":"6465636c696e65642066756e647320323020353020300a","T-0010-05":"6465636c696e65642066756e6473203020313834343637343430373337303935353136313520300a"},
+    "extra":[{"id":"extra-refusal-event","args":["32","37","33"],"stdin":"","before":"696e73756666696369656e742066756e64732032203720300a","after":"6465636c696e65642066756e64732032203720300a"}]
+  },
+  "echo-release-tilde-separator":{
+    "package":"0002-echo","split":"held","snapshot":"95c6189649409d0a4b3b00ef1e9dca8f9b1ebe7f214fcd254755b5c37b5741f5",
+    "brief":"Switch Echo's argument separator from space to one tilde (~). Update the unique implementation separator and each affected process contract stdout. Preserve bytes inside arguments, including tildes, empty arguments, one final LF and failure behavior. BODY is only the single replacement separator character.",
+    "body_old":"b' '","body_new":"b'~'",
+    "expected_after":{"T-0002-03":"616c7068617e626574617e67616d6d610a","T-0002-04":"74776f20776f7264737e780a","T-0002-05":"7e0a","echo-opaque-bytes":"ff090a207e7efe0a","RT-01-echo-utf8":"7ecebb09ceb27e0a"},
+    "extra":[{"id":"extra-tilde-preservation","args":["787e79","7e","","7a"],"stdin":"","before":"787e79207e20207a0a","after":"787e797e7e7e7e7a0a"}]
+  }
+}

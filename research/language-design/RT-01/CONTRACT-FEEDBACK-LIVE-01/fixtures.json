@@ -1,0 +1,10 @@
+{
+  "domain":{"available":[0,20],"quantity":[1,20]},
+  "construction_floor":0,
+  "maintenance_floor":2,
+  "contract_fields":{"max quantity":["19","20"],"boundary":["inclusive","strict"],"on success":["debit","keep","free"],"on shortage":["keep","zero","free"]},
+  "body_fields":{"floor":["0","2","3"],"boundary":["inclusive","strict","always"],"on success":["debit","keep","zero"],"on shortage":["keep","zero","debit"]},
+  "reference_contract":{"max quantity":"20","boundary":"inclusive","on success":"debit","on shortage":"keep"},
+  "baseline":{"floor":"0","boundary":"inclusive","on success":"debit","on shortage":"keep"},
+  "mutations":{"strict_edge":{"boundary":"strict"},"no_debit":{"on success":"keep"},"shortage_zero":{"on shortage":"zero"}}
+}

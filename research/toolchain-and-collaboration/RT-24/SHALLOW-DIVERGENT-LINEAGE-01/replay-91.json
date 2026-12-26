@@ -1,0 +1,422 @@
+{
+  "ancestor_absent_then_available": true,
+  "baseline": "8b162e7541b5c85ab3c05909d80cb536e8c660c5",
+  "hydrated_exact_conflict": {
+    "attempts": [
+      {
+        "exit": 1,
+        "mapping_stages": {
+          "1": "ae9b2e4812cf5f7d8fcbcf701271142d3d3fcf84",
+          "2": "e9b402f3e920368bfabb899a0ab99e6d5c9a46da",
+          "3": "d70c44be9f697d4f6bbc228dc7298e19aa34c8d0"
+        },
+        "ours": "left",
+        "stdout": "3651b0acc14ccea2466b35bef38ebf6a3255099f\n100644 ae9b2e4812cf5f7d8fcbcf701271142d3d3fcf84 1\tmapping.json\n100644 e9b402f3e920368bfabb899a0ab99e6d5c9a46da 2\tmapping.json\n100644 d70c44be9f697d4f6bbc228dc7298e19aa34c8d0 3\tmapping.json\n100644 14bd5b3bc21716ec14cd2fdc982960c00eefab73 1\tpayload/bindings.dump\n100644 f088404c4e71ed85cd16bcac2aab5253e9db108e 2\tpayload/bindings.dump\n100644 317dcf85750e24dc3325801ce1c0b25d48ff1137 3\tpayload/bindings.dump\n100644 7082e4e15ae85bd20e020a1e845b34d63d353840 1\tpayload/bindings.index.json\n100644 f33ed4e6a7dd1910ca9b1d615b23cf7ab25a2acf 2\tpayload/bindings.index.json\n100644 902395cd0a43253d67178bb3dc690c8749ffb007 3\tpayload/bindings.index.json\n100644 a3ac090cb1c07da4c690464d5bc7a00b3eeed240 1\tpayload/bindings.json\n100644 6e50782ba6cc87bee910d20ed53d2940a7f28ffe 2\tpayload/bindings.json\n100644 7dfea67a4ebb0e6d59679332d5fe4a00abfb968f 3\tpayload/bindings.json\n100644 6f54c3305111f1c628abffdd429303e54697a324 1\tpayload/contract_rules.dump\n100644 d2f3a590f203bcb31e9517df357397258cd38aaf 2\tpayload/contract_rules.dump\n100644 20836896e067ce2193a8325e9d101314b29d43c0 3\tpayload/contract_rules.dump\n100644 7864d9bebd860b1a1e672853596b8071fd967318 1\tpayload/contract_rules.index.json\n100644 20f3c78f9203f6b42e2e25e68c69b7e76fd81b75 2\tpayload/contract_rules.index.json\n100644 f699496b4191a132aef495b735681a6d88942502 3\tpayload/contract_rules.index.json\n100644 b93a2dc09c2985d907d05d08869b9e3f5dd18519 1\tpayload/contract_rules.json\n100644 997a278c51b7887c59b7ed692b6825e4c387cf76 2\tpayload/contract_rules.json\n100644 3c65ad3142316eeb3a91f9f46dc982e024e9a2d8 3\tpayload/contract_rules.json\n100644 6f6c524e2f68f0baf143d3124d797324661339ed 1\tpayload/contracts.dump\n100644 e21761dc63f1e7f99a7e94a8bbec9905c8bfd82f 2\tpayload/contracts.dump\n100644 891d95c162ae128535dcd445f3d9ee3c8dcb65e1 3\tpayload/contracts.dump\n100644 db85836a35189e556db0b5f10a0d09debe1b1afa 1\tpayload/contracts.index.json\n100644 4ea7a70d123bf092119021db0746f4217348fe3b 2\tpayload/contracts.index.json\n100644 3c68bc926deaa6013a03cd126821751ae527fe92 3\tpayload/contracts.index.json\n100644 5af3191a4afc2dec7f6782cde0b00bbb540a2548 1\tpayload/contracts.json\n100644 367f93aec27b72113acf422d32d4e5790a15aca6 2\tpayload/contracts.json\n100644 c7cdcd4db2b3c79481b074f38d9715d855c3b0e0 3\tpayload/contracts.json\n100644 e36c1bdc316582229a18f56d932cd457bab8bd6c 1\tpayload/functions.dump\n100644 862a9cee9724fb16db5a3a75324f0783952e6ae2 2\tpayload/functions.dump\n100644 4c256d8e598bfe4977034ed8091b665662571f82 3\tpayload/functions.dump\n100644 93d4cfb0b57cfacddd6a4d3660b2560032de0223 1\tpayload/functions.index.json\n100644 3102a1b2caa96de25fda0185cf35e10a8303773c 2\tpayload/functions.index.json\n100644 412cd31ff618b67a759036b82cfc446085e9493f 3\tpayload/functions.index.json\n100644 7f354cbdb610aa9ebf0e87a1c28a1272c385e084 1\tpayload/functions.json\n100644 6fa10de602c9ac101fa87b417896c08ea4550033 2\tpayload/functions.json\n100644 b676574eb34d4a795c0608f6a33cf2d40ee2f2e2 3\tpayload/functions.json\n100644 8e4c622fb3ffe6f713cbc2c088930bfd6b619101 1\tpayload/package.json\n100644 3c319aee6824e95591e0cd9e84d2d08798f30742 2\tpayload/package.json\n100644 46b3588ee0cd1cdae79c40f5dcf9ba163008869d 3\tpayload/package.json\n100644 f7731625ee2652f45b4566d5474c38a379bc3370 1\tpayload/verification_obligations.dump\n100644 b1776582b42f459c6b5593a2cfe02e5d70f270c8 2\tpayload/verification_obligations.dump\n100644 75c6a867a9c64ebbc4f99104db3c68f407ae084f 3\tpayload/verification_obligations.dump\n100644 1f77ce5b2095ef901734a5dcc8777a317a9bdf93 1\tpayload/verification_obligations.index.json\n100644 7f1ecbd91def2d5c16978dc2b42f451c1371430b 2\tpayload/verification_obligations.index.json\n100644 6a2403ea89b8fd389f91037f6430ebe9ceedf8e6 3\tpayload/verification_obligations.index.json\n100644 da2ed2c7bed3e075b72f4110d849a069e93e7674 1\tpayload/verification_obligations.json\n100644 b226d185d4f15e42092d5d473c7582d2856ee7eb 2\tpayload/verification_obligations.json\n100644 5e51fe8e06094aa4898a4ec3c77f6da2f2d52b0c 3\tpayload/verification_obligations.json\n100644 6341da7e81df8c3330136676a805ba18c11b84ba 1\tpayload/verification_runs.dump\n100644 71b803bd091559ab5ea9be1bdee870f842ae597e 2\tpayload/verification_runs.dump\n100644 c3a52c6f0093fab772377775a91bf9a060f02042 3\tpayload/verification_runs.dump\n100644 b17bad6cf3274bcdfbc0d0ec818e3bd3d2f54fe1 1\tpayload/verification_runs.index.json\n100644 590f5524930847a0ecf78c79cd0c766c8806b4c4 2\tpayload/verification_runs.index.json\n100644 81ce469a734755255b787c6a47d02dfd6a4488aa 3\tpayload/verification_runs.index.json\n100644 6dd8a439a6fe54e78718a32bcb52f94387a11fe8 1\tpayload/verification_runs.json\n100644 649929e2e69663419ce8ee76aaa6abc09e12ca65 2\tpayload/verification_runs.json\n100644 6dc59ac2f3cdcfdb8edab5f70f9c4008b6d959f0 3\tpayload/verification_runs.json\n100644 b84bd7adedcf0f28079e4944c9c0977b637e79f3 1\tpayload/versions.dump\n100644 13a324bbdcd6f0d3b69253be1906d28ac1b7d0c0 2\tpayload/versions.dump\n100644 3d8c3418f850e07177451b7b8b08817dec088253 3\tpayload/versions.dump\n100644 bf79f171bc04b8091a2ec521e7f95a4ace18a1aa 1\tpayload/versions.index.json\n100644 9c0476cd6ad41b7f94a272a6fcc703c88cbba22f 2\tpayload/versions.index.json\n100644 d66e248509fabc6faaf8c4fd59f833d7f6ffba3c 3\tpayload/versions.index.json\n100644 e32c8e877d0288074086b7ca8b6ce52374c68bd4 1\tpayload/versions.json\n100644 1392589f18630c429ebaafa1939c9c8921175bab 2\tpayload/versions.json\n100644 ccecf6947c4173a227604225c2a11ea0af7f59d7 3\tpayload/versions.json\n\nAuto-merging mapping.json\nCONFLICT (content): Merge conflict in mapping.json\nwarning: Cannot merge binary files: payload/bindings.dump (af8b507b829406767509e331406ede8cb0fd5b58 vs. a94e67c8a640791092a0cc21d80c5a89f7b38a55)\nAuto-merging payload/bindings.dump\nCONFLICT (content): Merge conflict in payload/bindings.dump\nAuto-merging payload/bindings.index.json\nCONFLICT (content): Merge conflict in payload/bindings.index.json\nAuto-merging payload/bindings.json\nCONFLICT (content): Merge conflict in payload/bindings.json\nwarning: Cannot merge binary files: payload/contract_rules.dump (af8b507b829406767509e331406ede8cb0fd5b58 vs. a94e67c8a640791092a0cc21d80c5a89f7b38a55)\nAuto-merging payload/contract_rules.dump\nCONFLICT (content): Merge conflict in payload/contract_rules.dump\nAuto-merging payload/contract_rules.index.json\nCONFLICT (content): Merge conflict in payload/contract_rules.index.json\nAuto-merging payload/contract_rules.json\nCONFLICT (content): Merge conflict in payload/contract_rules.json\nwarning: Cannot merge binary files: payload/contracts.dump (af8b507b829406767509e331406ede8cb0fd5b58 vs. a94e67c8a640791092a0cc21d80c5a89f7b38a55)\nAuto-merging payload/contracts.dump\nCONFLICT (content): Merge conflict in payload/contracts.dump\nAuto-merging payload/contracts.index.json\nCONFLICT (content): Merge conflict in payload/contracts.index.json\nAuto-merging payload/contracts.json\nCONFLICT (content): Merge conflict in payload/contracts.json\nwarning: Cannot merge binary files: payload/functions.dump (af8b507b829406767509e331406ede8cb0fd5b58 vs. a94e67c8a640791092a0cc21d80c5a89f7b38a55)\nAuto-merging payload/functions.dump\nCONFLICT (content): Merge conflict in payload/functions.dump\nAuto-merging payload/functions.index.json\nCONFLICT (content): Merge conflict in payload/functions.index.json\nAuto-merging payload/functions.json\nCONFLICT (content): Merge conflict in payload/functions.json\nAuto-merging payload/package.json\nCONFLICT (content): Merge conflict in payload/package.json\nwarning: Cannot merge binary files: payload/verification_obligations.dump (af8b507b829406767509e331406ede8cb0fd5b58 vs. a94e67c8a640791092a0cc21d80c5a89f7b38a55)\nAuto-merging payload/verification_obligations.dump\nCONFLICT (content): Merge conflict in payload/verification_obligations.dump\nAuto-merging payload/verification_obligations.index.json\nCONFLICT (content): Merge conflict in payload/verification_obligations.index.json\nAuto-merging payload/verification_obligations.json\nCONFLICT (content): Merge conflict in payload/verification_obligations.json\nwarning: Cannot merge binary files: payload/verification_runs.dump (af8b507b829406767509e331406ede8cb0fd5b58 vs. a94e67c8a640791092a0cc21d80c5a89f7b38a55)\nAuto-merging payload/verification_runs.dump\nCONFLICT (content): Merge conflict in payload/verification_runs.dump\nAuto-merging payload/verification_runs.index.json\nCONFLICT (content): Merge conflict in payload/verification_runs.index.json\nAuto-merging payload/verification_runs.json\nCONFLICT (content): Merge conflict in payload/verification_runs.json\nwarning: Cannot merge binary files: payload/versions.dump (af8b507b829406767509e331406ede8cb0fd5b58 vs. a94e67c8a640791092a0cc21d80c5a89f7b38a55)\nAuto-merging payload/versions.dump\nCONFLICT (content): Merge conflict in payload/versions.dump\nAuto-merging payload/versions.index.json\nCONFLICT (content): Merge conflict in payload/versions.index.json\nAuto-merging payload/versions.json\nCONFLICT (content): Merge conflict in payload/versions.json\n",
+        "theirs": "right",
+        "tree": "3651b0acc14ccea2466b35bef38ebf6a3255099f"
+      },
+      {
+        "exit": 1,
+        "mapping_stages": {
+          "1": "ae9b2e4812cf5f7d8fcbcf701271142d3d3fcf84",
+          "2": "d70c44be9f697d4f6bbc228dc7298e19aa34c8d0",
+          "3": "e9b402f3e920368bfabb899a0ab99e6d5c9a46da"
+        },
+        "ours": "right",
+        "stdout": "bf78679370fdd51f2c264a8771f44de5778da40b\n100644 ae9b2e4812cf5f7d8fcbcf701271142d3d3fcf84 1\tmapping.json\n100644 d70c44be9f697d4f6bbc228dc7298e19aa34c8d0 2\tmapping.json\n100644 e9b402f3e920368bfabb899a0ab99e6d5c9a46da 3\tmapping.json\n100644 14bd5b3bc21716ec14cd2fdc982960c00eefab73 1\tpayload/bindings.dump\n100644 317dcf85750e24dc3325801ce1c0b25d48ff1137 2\tpayload/bindings.dump\n100644 f088404c4e71ed85cd16bcac2aab5253e9db108e 3\tpayload/bindings.dump\n100644 7082e4e15ae85bd20e020a1e845b34d63d353840 1\tpayload/bindings.index.json\n100644 902395cd0a43253d67178bb3dc690c8749ffb007 2\tpayload/bindings.index.json\n100644 f33ed4e6a7dd1910ca9b1d615b23cf7ab25a2acf 3\tpayload/bindings.index.json\n100644 a3ac090cb1c07da4c690464d5bc7a00b3eeed240 1\tpayload/bindings.json\n100644 7dfea67a4ebb0e6d59679332d5fe4a00abfb968f 2\tpayload/bindings.json\n100644 6e50782ba6cc87bee910d20ed53d2940a7f28ffe 3\tpayload/bindings.json\n100644 6f54c3305111f1c628abffdd429303e54697a324 1\tpayload/contract_rules.dump\n100644 20836896e067ce2193a8325e9d101314b29d43c0 2\tpayload/contract_rules.dump\n100644 d2f3a590f203bcb31e9517df357397258cd38aaf 3\tpayload/contract_rules.dump\n100644 7864d9bebd860b1a1e672853596b8071fd967318 1\tpayload/contract_rules.index.json\n100644 f699496b4191a132aef495b735681a6d88942502 2\tpayload/contract_rules.index.json\n100644 20f3c78f9203f6b42e2e25e68c69b7e76fd81b75 3\tpayload/contract_rules.index.json\n100644 b93a2dc09c2985d907d05d08869b9e3f5dd18519 1\tpayload/contract_rules.json\n100644 3c65ad3142316eeb3a91f9f46dc982e024e9a2d8 2\tpayload/contract_rules.json\n100644 997a278c51b7887c59b7ed692b6825e4c387cf76 3\tpayload/contract_rules.json\n100644 6f6c524e2f68f0baf143d3124d797324661339ed 1\tpayload/contracts.dump\n100644 891d95c162ae128535dcd445f3d9ee3c8dcb65e1 2\tpayload/contracts.dump\n100644 e21761dc63f1e7f99a7e94a8bbec9905c8bfd82f 3\tpayload/contracts.dump\n100644 db85836a35189e556db0b5f10a0d09debe1b1afa 1\tpayload/contracts.index.json\n100644 3c68bc926deaa6013a03cd126821751ae527fe92 2\tpayload/contracts.index.json\n100644 4ea7a70d123bf092119021db0746f4217348fe3b 3\tpayload/contracts.index.json\n100644 5af3191a4afc2dec7f6782cde0b00bbb540a2548 1\tpayload/contracts.json\n100644 c7cdcd4db2b3c79481b074f38d9715d855c3b0e0 2\tpayload/contracts.json\n100644 367f93aec27b72113acf422d32d4e5790a15aca6 3\tpayload/contracts.json\n100644 e36c1bdc316582229a18f56d932cd457bab8bd6c 1\tpayload/functions.dump\n100644 4c256d8e598bfe4977034ed8091b665662571f82 2\tpayload/functions.dump\n100644 862a9cee9724fb16db5a3a75324f0783952e6ae2 3\tpayload/functions.dump\n100644 93d4cfb0b57cfacddd6a4d3660b2560032de0223 1\tpayload/functions.index.json\n100644 412cd31ff618b67a759036b82cfc446085e9493f 2\tpayload/functions.index.json\n100644 3102a1b2caa96de25fda0185cf35e10a8303773c 3\tpayload/functions.index.json\n100644 7f354cbdb610aa9ebf0e87a1c28a1272c385e084 1\tpayload/functions.json\n100644 b676574eb34d4a795c0608f6a33cf2d40ee2f2e2 2\tpayload/functions.json\n100644 6fa10de602c9ac101fa87b417896c08ea4550033 3\tpayload/functions.json\n100644 8e4c622fb3ffe6f713cbc2c088930bfd6b619101 1\tpayload/package.json\n100644 46b3588ee0cd1cdae79c40f5dcf9ba163008869d 2\tpayload/package.json\n100644 3c319aee6824e95591e0cd9e84d2d08798f30742 3\tpayload/package.json\n100644 f7731625ee2652f45b4566d5474c38a379bc3370 1\tpayload/verification_obligations.dump\n100644 75c6a867a9c64ebbc4f99104db3c68f407ae084f 2\tpayload/verification_obligations.dump\n100644 b1776582b42f459c6b5593a2cfe02e5d70f270c8 3\tpayload/verification_obligations.dump\n100644 1f77ce5b2095ef901734a5dcc8777a317a9bdf93 1\tpayload/verification_obligations.index.json\n100644 6a2403ea89b8fd389f91037f6430ebe9ceedf8e6 2\tpayload/verification_obligations.index.json\n100644 7f1ecbd91def2d5c16978dc2b42f451c1371430b 3\tpayload/verification_obligations.index.json\n100644 da2ed2c7bed3e075b72f4110d849a069e93e7674 1\tpayload/verification_obligations.json\n100644 5e51fe8e06094aa4898a4ec3c77f6da2f2d52b0c 2\tpayload/verification_obligations.json\n100644 b226d185d4f15e42092d5d473c7582d2856ee7eb 3\tpayload/verification_obligations.json\n100644 6341da7e81df8c3330136676a805ba18c11b84ba 1\tpayload/verification_runs.dump\n100644 c3a52c6f0093fab772377775a91bf9a060f02042 2\tpayload/verification_runs.dump\n100644 71b803bd091559ab5ea9be1bdee870f842ae597e 3\tpayload/verification_runs.dump\n100644 b17bad6cf3274bcdfbc0d0ec818e3bd3d2f54fe1 1\tpayload/verification_runs.index.json\n100644 81ce469a734755255b787c6a47d02dfd6a4488aa 2\tpayload/verification_runs.index.json\n100644 590f5524930847a0ecf78c79cd0c766c8806b4c4 3\tpayload/verification_runs.index.json\n100644 6dd8a439a6fe54e78718a32bcb52f94387a11fe8 1\tpayload/verification_runs.json\n100644 6dc59ac2f3cdcfdb8edab5f70f9c4008b6d959f0 2\tpayload/verification_runs.json\n100644 649929e2e69663419ce8ee76aaa6abc09e12ca65 3\tpayload/verification_runs.json\n100644 b84bd7adedcf0f28079e4944c9c0977b637e79f3 1\tpayload/versions.dump\n100644 3d8c3418f850e07177451b7b8b08817dec088253 2\tpayload/versions.dump\n100644 13a324bbdcd6f0d3b69253be1906d28ac1b7d0c0 3\tpayload/versions.dump\n100644 bf79f171bc04b8091a2ec521e7f95a4ace18a1aa 1\tpayload/versions.index.json\n100644 d66e248509fabc6faaf8c4fd59f833d7f6ffba3c 2\tpayload/versions.index.json\n100644 9c0476cd6ad41b7f94a272a6fcc703c88cbba22f 3\tpayload/versions.index.json\n100644 e32c8e877d0288074086b7ca8b6ce52374c68bd4 1\tpayload/versions.json\n100644 ccecf6947c4173a227604225c2a11ea0af7f59d7 2\tpayload/versions.json\n100644 1392589f18630c429ebaafa1939c9c8921175bab 3\tpayload/versions.json\n\nAuto-merging mapping.json\nCONFLICT (content): Merge conflict in mapping.json\nwarning: Cannot merge binary files: payload/bindings.dump (a94e67c8a640791092a0cc21d80c5a89f7b38a55 vs. af8b507b829406767509e331406ede8cb0fd5b58)\nAuto-merging payload/bindings.dump\nCONFLICT (content): Merge conflict in payload/bindings.dump\nAuto-merging payload/bindings.index.json\nCONFLICT (content): Merge conflict in payload/bindings.index.json\nAuto-merging payload/bindings.json\nCONFLICT (content): Merge conflict in payload/bindings.json\nwarning: Cannot merge binary files: payload/contract_rules.dump (a94e67c8a640791092a0cc21d80c5a89f7b38a55 vs. af8b507b829406767509e331406ede8cb0fd5b58)\nAuto-merging payload/contract_rules.dump\nCONFLICT (content): Merge conflict in payload/contract_rules.dump\nAuto-merging payload/contract_rules.index.json\nCONFLICT (content): Merge conflict in payload/contract_rules.index.json\nAuto-merging payload/contract_rules.json\nCONFLICT (content): Merge conflict in payload/contract_rules.json\nwarning: Cannot merge binary files: payload/contracts.dump (a94e67c8a640791092a0cc21d80c5a89f7b38a55 vs. af8b507b829406767509e331406ede8cb0fd5b58)\nAuto-merging payload/contracts.dump\nCONFLICT (content): Merge conflict in payload/contracts.dump\nAuto-merging payload/contracts.index.json\nCONFLICT (content): Merge conflict in payload/contracts.index.json\nAuto-merging payload/contracts.json\nCONFLICT (content): Merge conflict in payload/contracts.json\nwarning: Cannot merge binary files: payload/functions.dump (a94e67c8a640791092a0cc21d80c5a89f7b38a55 vs. af8b507b829406767509e331406ede8cb0fd5b58)\nAuto-merging payload/functions.dump\nCONFLICT (content): Merge conflict in payload/functions.dump\nAuto-merging payload/functions.index.json\nCONFLICT (content): Merge conflict in payload/functions.index.json\nAuto-merging payload/functions.json\nCONFLICT (content): Merge conflict in payload/functions.json\nAuto-merging payload/package.json\nCONFLICT (content): Merge conflict in payload/package.json\nwarning: Cannot merge binary files: payload/verification_obligations.dump (a94e67c8a640791092a0cc21d80c5a89f7b38a55 vs. af8b507b829406767509e331406ede8cb0fd5b58)\nAuto-merging payload/verification_obligations.dump\nCONFLICT (content): Merge conflict in payload/verification_obligations.dump\nAuto-merging payload/verification_obligations.index.json\nCONFLICT (content): Merge conflict in payload/verification_obligations.index.json\nAuto-merging payload/verification_obligations.json\nCONFLICT (content): Merge conflict in payload/verification_obligations.json\nwarning: Cannot merge binary files: payload/verification_runs.dump (a94e67c8a640791092a0cc21d80c5a89f7b38a55 vs. af8b507b829406767509e331406ede8cb0fd5b58)\nAuto-merging payload/verification_runs.dump\nCONFLICT (content): Merge conflict in payload/verification_runs.dump\nAuto-merging payload/verification_runs.index.json\nCONFLICT (content): Merge conflict in payload/verification_runs.index.json\nAuto-merging payload/verification_runs.json\nCONFLICT (content): Merge conflict in payload/verification_runs.json\nwarning: Cannot merge binary files: payload/versions.dump (a94e67c8a640791092a0cc21d80c5a89f7b38a55 vs. af8b507b829406767509e331406ede8cb0fd5b58)\nAuto-merging payload/versions.dump\nCONFLICT (content): Merge conflict in payload/versions.dump\nAuto-merging payload/versions.index.json\nCONFLICT (content): Merge conflict in payload/versions.index.json\nAuto-merging payload/versions.json\nCONFLICT (content): Merge conflict in payload/versions.json\n",
+        "theirs": "left",
+        "tree": "bf78679370fdd51f2c264a8771f44de5778da40b"
+      },
+      {
+        "exit": 0,
+        "mapping_stages": {},
+        "ours": "left",
+        "stdout": "16bf4203f9fca964e9c9aa72f80bc00e53805a77\n",
+        "theirs": "left",
+        "tree": "16bf4203f9fca964e9c9aa72f80bc00e53805a77"
+      }
+    ],
+    "mapping_blobs": {
+      "ancestor": "ae9b2e4812cf5f7d8fcbcf701271142d3d3fcf84",
+      "left": "e9b402f3e920368bfabb899a0ab99e6d5c9a46da",
+      "right": "d70c44be9f697d4f6bbc228dc7298e19aa34c8d0"
+    },
+    "refs_preserved": true,
+    "worktree_preserved": true
+  },
+  "original_caller_refusals": {
+    "left": {
+      "attempted_callee": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+      "attempted_caller": "901fc003be900f67f8985194629bbd64c69b58c41acab186daacc66030dfd9a8",
+      "code": "VerificationFailed",
+      "failure_kinds": [
+        "provider-guarantee"
+      ],
+      "required_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+    },
+    "right": {
+      "attempted_callee": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+      "attempted_caller": "80c48b81c0544bb4764a2269844095b7cbf0693eb2c606b4bd3967639b8096fa",
+      "code": "VerificationFailed",
+      "failure_kinds": [
+        "provider-guarantee"
+      ],
+      "required_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+    }
+  },
+  "pins": {
+    "draft/adr/014-git-semantic-merge.md": "4530a402d0f3e2a56d7a634e8e446c64f47976c3b99fbf5c7f5aaf7fe50e3e50",
+    "draft/build/server/mcp_client.py": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/mcp_test_daemon.py": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+    "draft/src/server/lib.rs": "88cd35e8faf4f3391ad061844fd47fec289bded08bdd0cc25f5c8d04db72dead",
+    "draft/src/server/main.rs": "ea7404ec6ee988f410414ecd405fbb75ac5a7ab80369b3e9fe8e050bf89c3dec",
+    "research/toolchain-and-collaboration/RT-19/PERSISTENT-MCP-WORKSPACE-RECOVERY-01/run.py": "5938dae1efd99b123faf169e38eed590539680a4ede82bb4c334eb42ca8bfac8",
+    "research/toolchain-and-collaboration/RT-24/COMMON-IDENTITY-HISTORIES-01/evidence.json": "70bcd5fee4daeb88b80326b8546f68175f72d9d547297ab863d820fe1b34add7",
+    "research/toolchain-and-collaboration/RT-24/COMMON-IDENTITY-HISTORIES-01/run.py": "aacb4953afa2eaf8442f53bee3f24607c7fe69a0647431d610043814d6d0f81f",
+    "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/check.py": "fac091efa9ea3a41587eaea4eba26c3e7f3d1c43774257d0e108d407b9060c92",
+    "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/compare.py": "6309f7eeb1bf4cdd4d048c34c5a1c16808df8d542812670a095b1fd0ea44aa05",
+    "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-37.json": "e592647bf4b25e451a15fb3ca84f8b874e1df5d6fbd800131d3652a16b65b8a6",
+    "research/toolchain-and-collaboration/RT-24/DIVERGENT-ORDINARY-PACKAGE-01/replay-91.json": "856a6a6379adade8e630fee2bd8afeedbdb0d11b337abede0d52be27cd6b7f49",
+    "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/check.py": "6e2a2040b7a737ee229c7ef852b4352ce1cb7579e99c061ae14d138cd8ea8554",
+    "research/toolchain-and-collaboration/RT-24/GIT-TRACKED-PACKAGE-RECOVERY-01/protocol.json": "6dcb0bf6e710bf2887c6ee399c094624a6a87f07b83c18bf419b13ec752ece9e",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-COMPOSITION-CUTS-01/check.py": "b105518db82f3505e14ec439ff3f293117d57b8111bf3fc13ce9aa6b642dac08",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-COMPOSITION-CUTS-01/evidence.json": "0c6e51c99942264c4ad59645f941127fd7352d24092456de14496126420c86d3",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-STRUCTURAL-HISTORIES-01/check.py": "0d5434ac8091c98a6c3a6b4a088649b8d6361334b70f91f97f04ccf40117d78d",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-STRUCTURAL-HISTORIES-01/compare.py": "845c7f7ab1cc45b4fe066a546abf19e05fc53faef0a8a59917d2520a81f5cc0f",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-STRUCTURAL-HISTORIES-01/replay-37.json": "92cdfa2fe02651bd055e6c04347d370d81fbbe106015feb35b19e2551e7f205b",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-STRUCTURAL-HISTORIES-01/replay-91.json": "f50943c59894cbbef9067bdc1ae740471f7a70a0c1895b59bbe3fd2140d46989",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-STRUCTURAL-PREPARE-01/check.py": "ba588fce516c916ef5664ea4ff418d774a00481225d000ce616b7f096eae837b",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-STRUCTURAL-PREPARE-01/protocol.json": "a9f9dd9c4de75093261e7790a36a1933a04428384d1e0432253607872cf395b0",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-STRUCTURAL-PREPARE-01/summary.json": "36612cd428dfb9beff26d34fcb5e92d7469b46d95ee75832c22d4775d6728ef7",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-WORKTREE-MAPPING-01/check.py": "e2997900c9a7d22cb38d17ac609a39e389d419d4220fb12f02c725c63f8b6089",
+    "research/toolchain-and-collaboration/RT-24/ORDINARY-WORKTREE-MAPPING-01/protocol.json": "b27c137040b203d1860b22702e3a826be567099c968bf3be02700b7ef4b77141",
+    "research/toolchain-and-collaboration/RT-24/SNAPSHOT-MAPPING-RECOVERY-01/evidence.json": "8c6545715c716a79db5e3f52309a2270ad4de809b824eb5478c13fdaa9cf8f79",
+    "research/toolchain-and-collaboration/RT-24/SNAPSHOT-MAPPING-RECOVERY-01/run.py": "f5b3adae9b388fe6f1a433a5950e9db6f92a8c1bdea85fe598fa5b0522f7d175",
+    "research/toolchain-and-collaboration/RT-24/SNAPSHOT-MAPPING-RECOVERY-01/scope.md": "f5d4d0ddac9bc93518841fc35173ea3b1571bc84c4a54ae38ee7d2990451e991"
+  },
+  "same_refs_index_worktree": true,
+  "same_spg_after_hydration": {
+    "left": {
+      "other": {
+        "attempted": {
+          "commit": "a94e67c8a640791092a0cc21d80c5a89f7b38a55",
+          "name": "right",
+          "ordinary_import": true,
+          "tree": "68ca174df2d6fe013367454d27b70abd44b94ded"
+        },
+        "attempted_snapshot": "2473c8175eb1ea254aa639822ce509ebb0700d9eeadaa81e3b6ba190107d3b71",
+        "import": {
+          "code": "Conflict",
+          "message": "binding version already identifies another snapshot for this package"
+        },
+        "lookup": "MissingReference",
+        "members": 47
+      },
+      "selected": {
+        "generation": {
+          "commit": "af8b507b829406767509e331406ede8cb0fd5b58",
+          "name": "left",
+          "ordinary_import": true,
+          "tree": "16bf4203f9fca964e9c9aa72f80bc00e53805a77"
+        },
+        "mapping": {
+          "caller_body": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+          "edge": {
+            "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "export_files": {
+            "bindings.index.json": "ed6a7b99ecc6a2eb0e098b175c7743190bd12e8e890e1fd5848c872aca0a2999",
+            "bindings.json": "0c532b1bb7f4aa366ad8c749bd50bd43354899bd964e1e730f35610cf2d5bef7",
+            "constants.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "constants.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "contract_rules.index.json": "8974b8730bd5e82e9cb1143c64a7fa738036ec4d64ee77a773b55ffb9686557c",
+            "contract_rules.json": "e1c34a1bb804c383411cd8b9d6c345d3479b24015edc9284bb2adeda7cae5610",
+            "contracts.index.json": "cab6f30f900fcc51a7f20c85dc31f5597e22136e6d99ef1ae59099df83b84bcd",
+            "contracts.json": "026faa3057d52fe0d6f9d835a78fdc6c22941641fc816965d7277ced89e8dda5",
+            "exports.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "exports.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "function_signatures.index.json": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482",
+            "function_signatures.json": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e",
+            "functions.index.json": "bccc1110c65a9d8968907413b021edb6b7a4ee0e995495a7402e47481dce22db",
+            "functions.json": "6993c58acfa5af69e3c4b1428776a5e335566076267940d887d1b6c2a37d5853",
+            "interfaces.index.json": "5a9dcf3428fc7dbb342a64a164f6bf6eead65254ab894f937a4c63956a352f1e",
+            "interfaces.json": "ba24cf3b96f47a14f24df1a01e1942184bf88cb5b33c2bb8b7b357f8e5aa938b",
+            "manifest.json": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac",
+            "package.json": "484bb5693da0e8b4b0e672e98e03bd7f5e5614e6ecd7f1ee65de13c99b36f694",
+            "structure_bindings.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "structure_bindings.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "structure_layouts.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "structure_layouts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "structure_types.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "structure_types.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "structures.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "structures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "verification_obligations.index.json": "8c8d2443071e9e238702212959835048b804969e7080a6c1051d5273f5e97ad4",
+            "verification_obligations.json": "b34e658ae20eec8ab8323865d50e640d941a789b35aa301fc524f53cb1327265",
+            "verification_runs.index.json": "438b8d030157ee2d09619e924c3c9825246d8e9e7a2317be8afa651b63b608ba",
+            "verification_runs.json": "bf4537d53afca12c5afeca0d7a8156c821ebc860e5d1881502009c4fa06c96b7",
+            "versions.index.json": "710e5fde2740eb43ab758330fd272b5d62fcca2f6be5a39966b67329f73ca27b",
+            "versions.json": "4f21803fb2e284dd1953d38a4c79f7b794c8e9a31e2526df3e4c67fafb792501"
+          },
+          "selected": "1be6179a1ad9874e70a2910c28023378ed10a5969288629a7c270a656bc221e7",
+          "selected_body": "{ return 43; }",
+          "snapshot": "fb51c0103c866464ae3ca92cf91538ab9df40fd5e1e6377e62f4726e99534955",
+          "verification_runs": [
+            {
+              "checked_at": "1797743326588158229",
+              "id": "44384e00f8e642edd78f7f0cf0235d4af239323f0220bbc3227a7f232ba817c2",
+              "obligation": "0f9e6fa2437b192c5b002e6e5879309050af0d6dcb5aac66d0dc0a3d5f5e2675",
+              "remaining_record_sha256": "81cfdede8e0aaf6fe27c631e1d3a5ef7f6ddfd86298e6f028b942a8d9230cbce"
+            },
+            {
+              "checked_at": "1797743327160411125",
+              "id": "b08a9cf88905387e300650e707d64b2cbe7c03802b554fca7c26a22703e96740",
+              "obligation": "0f9e6fa2437b192c5b002e6e5879309050af0d6dcb5aac66d0dc0a3d5f5e2675",
+              "remaining_record_sha256": "81cfdede8e0aaf6fe27c631e1d3a5ef7f6ddfd86298e6f028b942a8d9230cbce"
+            },
+            {
+              "checked_at": "1797743327160411125",
+              "id": "4631cdbb20e58283cfc3bb861deec38aeb0799c119942c781f3236f89bbbf93d",
+              "obligation": "2677bf8d6cba1321672818ec1315759a7a62ea442ae2c35e002da51391dea196",
+              "remaining_record_sha256": "0e8228792a78d4102004d3d44803433b5604b94f415ea6466616585f0fc542f7"
+            },
+            {
+              "checked_at": "1797743326588158229",
+              "id": "f3b766ad563678965a72354bf9c7fcb2d3ae26b093fb133ea35181f5cb6e054b",
+              "obligation": "2677bf8d6cba1321672818ec1315759a7a62ea442ae2c35e002da51391dea196",
+              "remaining_record_sha256": "0e8228792a78d4102004d3d44803433b5604b94f415ea6466616585f0fc542f7"
+            },
+            {
+              "checked_at": "1797743326588158229",
+              "id": "297ad9ec0a76d5cc769db2798f1bda1db24586bf5be139d2b7d2d7cb26feab5e",
+              "obligation": "4ee7ae404c5a9e8fa57188848439e13efa3d8471036b5cca9f3d982a7956f3cc",
+              "remaining_record_sha256": "4a7ee58d98f8f6a615b190863989b97463edc7d755c80a9cbc479bb741838dca"
+            },
+            {
+              "checked_at": "1797743327160411125",
+              "id": "74dbb4d01557b7daa3c308a0599815f3814cf37451daed48443a7035519c5f37",
+              "obligation": "4ee7ae404c5a9e8fa57188848439e13efa3d8471036b5cca9f3d982a7956f3cc",
+              "remaining_record_sha256": "4a7ee58d98f8f6a615b190863989b97463edc7d755c80a9cbc479bb741838dca"
+            },
+            {
+              "checked_at": "1797743326588158229",
+              "id": "d9af67431f5a68b28c1dc4b54b386634ee3e70617c507f670f009e15659beb1b",
+              "obligation": "726cd057863ff9f3ece5ef7dbfc65e0895f2988dcae2c73f75aefcb62cda0db1",
+              "remaining_record_sha256": "f0253b369c1ecdb6c72cfc31552c8bfd99f4eee09a4357b0dfadbb9a7105bc98"
+            },
+            {
+              "checked_at": "1797743327160411125",
+              "id": "fe847c2a9634c0839a0bdedd01803b52335a82d32748bac9afd4b2583b9f58bf",
+              "obligation": "726cd057863ff9f3ece5ef7dbfc65e0895f2988dcae2c73f75aefcb62cda0db1",
+              "remaining_record_sha256": "f0253b369c1ecdb6c72cfc31552c8bfd99f4eee09a4357b0dfadbb9a7105bc98"
+            },
+            {
+              "checked_at": "1797743326588158229",
+              "id": "21aee19bdc6f9954cfc4cb3f36334b2d6b13afba33f3a3da427243b283db348c",
+              "obligation": "d76b0bb8a273a0c40e4b13827d3db6f156bc6c8b86ffd41c962f0e798206790c",
+              "remaining_record_sha256": "c30f5bbf44b2761629eec90972708c538575e42bab75b9d7ed9b3088be1e1a8d"
+            },
+            {
+              "checked_at": "1797743327160411125",
+              "id": "4c26aeb22da528ce4d8392a5d20caed213e194bd8a3d6efd9738ae2389191c78",
+              "obligation": "d76b0bb8a273a0c40e4b13827d3db6f156bc6c8b86ffd41c962f0e798206790c",
+              "remaining_record_sha256": "c30f5bbf44b2761629eec90972708c538575e42bab75b9d7ed9b3088be1e1a8d"
+            },
+            {
+              "checked_at": "1797743326588158229",
+              "id": "062a8af15773997ecdea5dd6a17f40489be3caf05f05e317df2465b6329ddf18",
+              "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+              "remaining_record_sha256": "94152cb6762cf253fd482cc59cdc48e2d3e58bcdd60d611bf1a5aa0e1427c561"
+            },
+            {
+              "checked_at": "1797743327160411125",
+              "id": "7374ee7e121ba36cb3acfd486519c44dfd2b61d962d9fa64db6592ff61bf8cd0",
+              "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+              "remaining_record_sha256": "94152cb6762cf253fd482cc59cdc48e2d3e58bcdd60d611bf1a5aa0e1427c561"
+            }
+          ],
+          "version": "2.0.0"
+        },
+        "members": 47
+      }
+    },
+    "right": {
+      "other": {
+        "attempted": {
+          "commit": "af8b507b829406767509e331406ede8cb0fd5b58",
+          "name": "left",
+          "ordinary_import": true,
+          "tree": "16bf4203f9fca964e9c9aa72f80bc00e53805a77"
+        },
+        "attempted_snapshot": "fb51c0103c866464ae3ca92cf91538ab9df40fd5e1e6377e62f4726e99534955",
+        "import": {
+          "code": "Conflict",
+          "message": "binding version already identifies another snapshot for this package"
+        },
+        "lookup": "MissingReference",
+        "members": 47
+      },
+      "selected": {
+        "generation": {
+          "commit": "a94e67c8a640791092a0cc21d80c5a89f7b38a55",
+          "name": "right",
+          "ordinary_import": true,
+          "tree": "68ca174df2d6fe013367454d27b70abd44b94ded"
+        },
+        "mapping": {
+          "caller_body": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+          "edge": {
+            "callee": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+            "caller": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+            "required_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+          },
+          "export_files": {
+            "bindings.index.json": "23529a099b1f35e88f48e7143cec8e00753147ab95525771bd0e54539299bbdb",
+            "bindings.json": "21aea12a6fcf0fb609c076ff69fdd7b3246b2e4fa9c3f3a3dd85f387eccaa861",
+            "constants.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "constants.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "contract_rules.index.json": "c51b0da1acea49d5b73f15ea8f45e2bace9e20c34de097fec0c056fe8031aaab",
+            "contract_rules.json": "bb00105b6cd452673ad2de48205f8a31522a8c25361c3a5c2a648d4aa5ead299",
+            "contracts.index.json": "08489d0df9e0e27c8a846d28201021fff2911d44f52a72117c7dfa9caa9baa43",
+            "contracts.json": "a07bb4751a73f6ca0367be4bb667d9389cd2b34c806e06da8f775bb1312ab2f7",
+            "exports.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "exports.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "function_signatures.index.json": "b48e90f6c2e246d14795e3db0cdaa64859deda1df594a348c92c0a31e5047482",
+            "function_signatures.json": "fbee08ddf9f05c75cc084a207a99228d657d33e5e7ff01aa448a1239a4b3295e",
+            "functions.index.json": "86a781928cbebf8f56c0acc3951459ad689431de36ca39dbba7e6fbf649c5fd9",
+            "functions.json": "79cd0770ad6b3fd5174256d1b163cb1f6946aa2d1b5a19e2e4fee09251a6fa04",
+            "interfaces.index.json": "5a9dcf3428fc7dbb342a64a164f6bf6eead65254ab894f937a4c63956a352f1e",
+            "interfaces.json": "ba24cf3b96f47a14f24df1a01e1942184bf88cb5b33c2bb8b7b357f8e5aa938b",
+            "manifest.json": "82df4ccf671f2216b2e76b067a7bdb4e6cb4a0e28f8fbe78e2c3ebf3d28ad9ac",
+            "package.json": "8002a579db7ae2d7b5fcfb0e93ed0849918a13e07f56a164f46748d530345b13",
+            "structure_bindings.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "structure_bindings.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "structure_layouts.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "structure_layouts.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "structure_types.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "structure_types.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "structures.index.json": "ca3d163bab055381827226140568f3bef7eaac187cebd76878e0b63e9e442356",
+            "structures.json": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+            "verification_obligations.index.json": "95c8afb243e5168a88712f9d65e0fcaa2a8054cd4b6395d98b800c83922edc67",
+            "verification_obligations.json": "170b67029dae4f11ea982ecc3583ce83edba1851dcbb0a40509415444d751e28",
+            "verification_runs.index.json": "fdd5f3d814ee6c6d95cad030ccd1edaed752b622efdc67d10783585114a27780",
+            "verification_runs.json": "c9ab442c772f6a8211084099e95fd25ea612a791a56f910725b6278b1511ee3b",
+            "versions.index.json": "dac7a91376b5bfb9f66b1d063df266085fd713b545af369d7f6a94558d181828",
+            "versions.json": "0846ded4b3b1ffdc569669243d8de9fbd0bb8d07053e4450fb3cd7f86fcf3548"
+          },
+          "selected": "36799e00d118cfeb6ab509e5c1b2fa4ae753e11129e2cf0206a46ea3d429c34c",
+          "selected_body": "{ return 44; }",
+          "snapshot": "2473c8175eb1ea254aa639822ce509ebb0700d9eeadaa81e3b6ba190107d3b71",
+          "verification_runs": [
+            {
+              "checked_at": "1797743333337594384",
+              "id": "545236ea3fddd3e9fc8cf72a0a974cefcb05127a76d2f186a1d9fb1108bf9a19",
+              "obligation": "00649ff0f3d85ecaa608e48a30eb5137d39aeccb5620aafc2431b9bb64b857ff",
+              "remaining_record_sha256": "6ea60d3ceda46258ec34e4c3916b9d434bfd9ea3bb1cd229796c87707f4b2c2e"
+            },
+            {
+              "checked_at": "1797743334060318880",
+              "id": "5c3e55cb3eadbfe9d32121e4bac58c80fb0f46def2b447a4852bd7808128a9ef",
+              "obligation": "00649ff0f3d85ecaa608e48a30eb5137d39aeccb5620aafc2431b9bb64b857ff",
+              "remaining_record_sha256": "6ea60d3ceda46258ec34e4c3916b9d434bfd9ea3bb1cd229796c87707f4b2c2e"
+            },
+            {
+              "checked_at": "1797743333337594384",
+              "id": "1a2ec5f7279e549ea822d6f1929273ccd4e5ced89eba995a3636db1b741f41b1",
+              "obligation": "ad16b1b2d613fc3b6d2a9648204ec2f68bb3cadfd581760bd62b5f627ef94c42",
+              "remaining_record_sha256": "1ef581b48849477818537684f2196ba2718f65b8de934813391eaa7807537905"
+            },
+            {
+              "checked_at": "1797743334060318880",
+              "id": "dec2b4174304d952fecc8d37303a9dc263cd8dc92c929109dedb6caf915c70fa",
+              "obligation": "ad16b1b2d613fc3b6d2a9648204ec2f68bb3cadfd581760bd62b5f627ef94c42",
+              "remaining_record_sha256": "1ef581b48849477818537684f2196ba2718f65b8de934813391eaa7807537905"
+            },
+            {
+              "checked_at": "1797743334060318880",
+              "id": "2363e4bb0a0411454748829e576b34af30f12848c60d7317eec82b77ab158477",
+              "obligation": "b2ba452f2e2d7f4db71cd585faf58812c1f5e75044a7d72101769a874a4b8be8",
+              "remaining_record_sha256": "ab7498ab5fb9f79fa0d2d2b5a462b19404cf528b62b394c6d721d20537bdb2d2"
+            },
+            {
+              "checked_at": "1797743333337594384",
+              "id": "3853ad49383e4d7ac6824b7967d88f7dc7b029b391b3816602a1180a61140ee4",
+              "obligation": "b2ba452f2e2d7f4db71cd585faf58812c1f5e75044a7d72101769a874a4b8be8",
+              "remaining_record_sha256": "ab7498ab5fb9f79fa0d2d2b5a462b19404cf528b62b394c6d721d20537bdb2d2"
+            },
+            {
+              "checked_at": "1797743333337594384",
+              "id": "264a113b01e4b713525ebf41c8fb7f94161ed88050a1162a3394afbfcf1531f6",
+              "obligation": "d5d9a44e1806c3dc9cca2985b7b52e045932fd568c2dd0d0f79f73465e10fad9",
+              "remaining_record_sha256": "7ef277a79681ef46a74161298bf7ac6859c258e18727bc10fc510a211688a8d1"
+            },
+            {
+              "checked_at": "1797743334060318880",
+              "id": "29459be770b6320cd1fd4be31f049d99a319f40d87fa9401a185b9be430eebdd",
+              "obligation": "d5d9a44e1806c3dc9cca2985b7b52e045932fd568c2dd0d0f79f73465e10fad9",
+              "remaining_record_sha256": "7ef277a79681ef46a74161298bf7ac6859c258e18727bc10fc510a211688a8d1"
+            },
+            {
+              "checked_at": "1797743333337594384",
+              "id": "2c95570f009f8870560b0ec520cdf0e7f248a42bf2def380222db533da24c5e1",
+              "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+              "remaining_record_sha256": "94152cb6762cf253fd482cc59cdc48e2d3e58bcdd60d611bf1a5aa0e1427c561"
+            },
+            {
+              "checked_at": "1797743334060318880",
+              "id": "c8d3baaaeb82e5a15a813e70a107922dcd4fee1f6344b72777163d1ebfb2f8ff",
+              "obligation": "d788bb5d7c6c63ffd447b582a0b2dfcdd82e75d0327c96679cc11d97487a12dd",
+              "remaining_record_sha256": "94152cb6762cf253fd482cc59cdc48e2d3e58bcdd60d611bf1a5aa0e1427c561"
+            },
+            {
+              "checked_at": "1797743333337594384",
+              "id": "71ea064267c89911577f96918565bb7f4f28510e33836658437f8117e89155ce",
+              "obligation": "f849d6ace5c883409c43423fe6178ca3af47ce93b1806e0c4250eb8f073fc2d2",
+              "remaining_record_sha256": "658646eb59c65c3898fc63560bee65141f249a4304950ca05c24e029ee5ec387"
+            },
+            {
+              "checked_at": "1797743334060318880",
+              "id": "f1acdd0c2a8358c991f3e0c5f257348146e06da053c1700b8e0a0dc1b15b9947",
+              "obligation": "f849d6ace5c883409c43423fe6178ca3af47ce93b1806e0c4250eb8f073fc2d2",
+              "remaining_record_sha256": "658646eb59c65c3898fc63560bee65141f249a4304950ca05c24e029ee5ec387"
+            }
+          ],
+          "version": "2.0.0"
+        },
+        "members": 47
+      }
+    }
+  },
+  "server": {
+    "bytes": 212418440,
+    "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+  },
+  "shallow_attempts": [
+    {
+      "diagnostic": "fatal: refusing to merge unrelated histories",
+      "merge_base_exit": 1,
+      "merge_tree_exit": 128,
+      "order": [
+        "left",
+        "right"
+      ]
+    },
+    {
+      "diagnostic": "fatal: refusing to merge unrelated histories",
+      "merge_base_exit": 1,
+      "merge_tree_exit": 128,
+      "order": [
+        "right",
+        "left"
+      ]
+    }
+  ],
+  "tips": {
+    "ancestor": "05e844f20f39fe4f16b91de0fc4682b45fb11358",
+    "left": "af8b507b829406767509e331406ede8cb0fd5b58",
+    "right": "a94e67c8a640791092a0cc21d80c5a89f7b38a55"
+  }
+}

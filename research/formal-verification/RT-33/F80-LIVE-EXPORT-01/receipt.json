@@ -1,0 +1,39 @@
+{
+  "cases": 131472,
+  "code": "0fb7460825ff7f00000fb74a0881e10080ffff09c1488b1685c00f95c04885d2400f99c64030c648be00000000000000c0480f45f2baff7f00000f45d14889f848893766895708c3",
+  "export": "llmlang_source_d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+  "files": {
+    "O0.json": "945fb86fdc73dd533b0b95941dd6f0af90520c225496fd7ffcb49e076b73c956",
+    "O0.out": "79cc30c7154d87b3ee35ce67b9e4f03d6ab1438126a12b4d3dbec77d2ccf435b",
+    "O0.probe.rs": "be21fc5d9bee4df835653e0e48ea1c11012e8be79f547f982e3635dd205cc352",
+    "O0.rs": "b2b035eddfe91c1433e7741d30f021f9b7eff4edb3604d9d571735d2bf4da786",
+    "O3": "f180e0dd1d2cbe1cd0fe5cb202c121361e2dea573e57ddf6061247d66e62c6f6",
+    "O3.json": "295939b28c517bc4dc088ac86c8210139bfeb5280c184841810c60489f724184",
+    "O3.log": "9797a615c3671fb37a5d53d1916eca3825ef6463ee22f6a38ec5214693ea629a",
+    "O3.out": "79cc30c7154d87b3ee35ce67b9e4f03d6ab1438126a12b4d3dbec77d2ccf435b",
+    "O3.probe.rs": "7cf1e6b9d2b5fcb432f390b37cc338cb191f0ea00758b2d98c3fab5c0f0949fd",
+    "O3.rlib": "140f10d0edc114062438be5c814b496b8ccf44726ca95d1fdd2148910caf7c21",
+    "O3.rs": "b2b035eddfe91c1433e7741d30f021f9b7eff4edb3604d9d571735d2bf4da786",
+    "graph.json": "b24d1d5247d5a9dc2f23f8ce7560b012f7f5cbf8f2395bfc7515d5042b4e1d58",
+    "ordinary.json": "f1ebb572a4666dd000c186bec362f6c2556ebac3c3d157c66bd217988e7c62e2",
+    "refused-mutants-0.smt2.gz": "34975b5caf7e4095a2fa9bf4182f05d7415416856250e5da81c1c4991f53aa64",
+    "verified-reference-0.smt2.gz": "0b457e7fe3220d11e088c3240b2b74c099982344a27be8a10af01c467af7f57d"
+  },
+  "inputs": "41c59bc31f3a4935dbea4ebbf0644bced2d517d87d4942553569f7abdf37a9ef",
+  "offset": 40304,
+  "proof": {
+    "Reference": {
+      "exit": 0,
+      "sha": "7439ffb1d69ebc2681201c4d505e2a003cf5fdfe9d0247b42fce1e6235f970f4",
+      "stderr": "",
+      "stdout": "'selected_word_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]\n'canonical_sign_copy' depends on axioms: [propext, Classical.choice, Quot.sound]\n'live' depends on axioms: [propext, Classical.choice, Quot.sound]\n'live_canonical' depends on axioms: [propext, Classical.choice, Quot.sound]\n"
+    },
+    "SignLoss": {
+      "exit": 1,
+      "sha": "ac56938962336448949f977085eed152392ccfe71ef264313838fabb4d5b054f",
+      "stderr": "",
+      "stdout": "'selected_word_correspondence' depends on axioms: [propext, Classical.choice, Quot.sound]\n'canonical_sign_copy' depends on axioms: [propext, Classical.choice, Quot.sound]\nSignLoss.lean:110:2: error: Tactic `rfl` failed: The left-hand side\n  some\n    (if\n          ((BitVec.zeroExtend 32 m.fst &&& BitVec.ofNat 32 (little ((fun i n => List.take n (List.drop i span)) 5 4)) !=\n                0) !=\n              !m.snd.getLsbD 63) =\n            true then\n        BitVec.extractLsb' 0 16\n          (BitVec.zeroExtend 32 d &&& BitVec.ofNat 32 (little ((fun i n => List.take n (List.drop i span)) 15 4)) |||\n            BitVec.zeroExtend 32 m.fst &&& BitVec.ofNat 32 (little ((fun i n => List.take n (List.drop i span)) 5 4)))\n      else BitVec.extractLsb' 0 16 (BitVec.ofNat 32 (little ((fun i n => List.take n (List.drop i span)) 54 4))),\n      if\n          ((BitVec.zeroExtend 32 m.fst &&& BitVec.ofNat 32 (little ((fun i n => List.take n (List.drop i span)) 5 4)) !=\n                0) !=\n              !m.snd.getLsbD 63) =\n            true then\n        m.snd\n      else BitVec.ofNat 64 (little ((fun i n => List.take n (List.drop i span)) 41 8)))\nis not definitionally equal to the right-hand side\n  some (loadedWords m d)\n\nm : Word\nd : BitVec 16\n\u22a2 some\n      (if\n            ((BitVec.zeroExtend 32 m.fst &&&\n                    BitVec.ofNat 32 (little ((fun i n => List.take n (List.drop i span)) 5 4)) !=\n                  0) !=\n                !m.snd.getLsbD 63) =\n              true then\n          BitVec.extractLsb' 0 16\n            (BitVec.zeroExtend 32 d &&& BitVec.ofNat 32 (little ((fun i n => List.take n (List.drop i span)) 15 4)) |||\n              BitVec.zeroExtend 32 m.fst &&& BitVec.ofNat 32 (little ((fun i n => List.take n (List.drop i span)) 5 4)))\n        else BitVec.extractLsb' 0 16 (BitVec.ofNat 32 (little ((fun i n => List.take n (List.drop i span)) 54 4))),\n        if\n            ((BitVec.zeroExtend 32 m.fst &&&\n                    BitVec.ofNat 32 (little ((fun i n => List.take n (List.drop i span)) 5 4)) !=\n                  0) !=\n                !m.snd.getLsbD 63) =\n              true then\n          m.snd\n        else BitVec.ofNat 64 (little ((fun i n => List.take n (List.drop i span)) 41 8))) =\n    some (loadedWords m d)\n'live' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'live_canonical' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n"
+    }
+  },
+  "verdict": "conditional"
+}

@@ -1,0 +1,133 @@
+{
+  "starter": "04727bfc05d31e030073fc61f54b62bbacead6125b5686a5aca70f7c7a57f88d",
+  "files": 47,
+  "cases": {
+    "base": {
+      "events": 6,
+      "status": {
+        "native": 40020,
+        "linked": 0,
+        "scope": "accept"
+      },
+      "stale": 0,
+      "commits": [
+        "04727bfc05d31e030073fc61f54b62bbacead6125b5686a5aca70f7c7a57f88d"
+      ],
+      "witnesses": []
+    },
+    "bad-base": {
+      "events": 5,
+      "status": {
+        "refused": 1
+      },
+      "stale": 0,
+      "commits": [
+        "VerificationFailed"
+      ],
+      "witnesses": [
+        {
+          "arguments": {
+            "q": 1,
+            "u": 0
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": null,
+            "value": 2
+          },
+          "status": "confirmed-source"
+        }
+      ]
+    },
+    "inline": {
+      "events": 11,
+      "status": {
+        "native": 40020,
+        "linked": 0,
+        "scope": "accept"
+      },
+      "stale": 1,
+      "commits": [
+        "db9c01ac7b177de84e7276732f97127bad084f1e768271d0fd8c87f55ff0889a"
+      ],
+      "witnesses": []
+    },
+    "strict": {
+      "events": 10,
+      "status": {
+        "refused": 1
+      },
+      "stale": 1,
+      "commits": [
+        "VerificationFailed"
+      ],
+      "witnesses": [
+        {
+          "arguments": {
+            "q": 1,
+            "u": 1000
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": null,
+            "value": 1000
+          },
+          "status": "confirmed-source"
+        }
+      ]
+    },
+    "extract": {
+      "events": 17,
+      "status": {
+        "native": 40020,
+        "linked": 1,
+        "scope": "accept"
+      },
+      "stale": 1,
+      "commits": [
+        "53c5414bdfbfab64ee598e1f21b0104d65a6d822c6c716670d7760e73b0cef25",
+        "21ab25b26b1b2520921de61abb9498bb590e63d1b30de4a233b7c74f4f30ebc8"
+      ],
+      "witnesses": []
+    },
+    "wrong": {
+      "events": 11,
+      "status": {
+        "refused": 1
+      },
+      "stale": 1,
+      "commits": [
+        "VerificationFailed"
+      ],
+      "witnesses": [
+        {
+          "arguments": {
+            "q": 20,
+            "u": 50
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": null,
+            "value": 1000
+          },
+          "status": "confirmed-source"
+        }
+      ]
+    },
+    "unused": {
+      "events": 12,
+      "status": {
+        "native": 40020,
+        "linked": 0,
+        "scope": "reject"
+      },
+      "stale": 1,
+      "commits": [
+        "36c3a8a255db2efe9d04977eeed987611326a29d27e9ca2963a6afce78f2884c"
+      ],
+      "witnesses": []
+    }
+  },
+  "native_quotes": 160080,
+  "direct_helper": 40001
+}

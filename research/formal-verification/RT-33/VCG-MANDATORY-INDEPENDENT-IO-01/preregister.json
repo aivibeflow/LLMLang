@@ -1,0 +1,22 @@
+{
+  "study_id": "vcg-10-migration",
+  "criterion": "c4",
+  "experiment_id": "VCG-MANDATORY-INDEPENDENT-IO-01",
+  "baseline": "9048fc90632ccc58660bcb3f3eebf4dd26ed01c6",
+  "archived_server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "question": "What evidence strength can be assigned to the exact maintained independent libc I/O subroute of the mandatory Server io group, and can it qualify the mandatory workload without borrowing neighboring claims?",
+  "scope": {
+    "exact_hosted_selector": "MCP_SUITE=io -> exercise_io -> check_libc_io -> author_independent/build_package/run_independent",
+    "builds": ["linux-x86_64 independent O0", "linux-x86_64 independent O3"],
+    "runtime_cases_per_build": "four existing maintained payloads, with independently re-derived output and exit classes",
+    "archived_dependencies": "ordinary archived Toolchain managed environment; no no-managed build or migration acceptance claim",
+    "disk_target": "about 4 MiB sampled study scratch; record any missed or refused route",
+    "fallback": "retain exact workflow and proof/admission observations if a subsequent native build fails; do not run substitute fixture bodies or equate managed results with a native cutover"
+  },
+  "criteria": {
+    "I1": "Match the current selector and executable correspondence. A changed fixture, source graph or server build input invalidates an exact historical comparison.",
+    "I2": "Replay the same import, source authoring, verification and publication calls. A missing source binding, a changed or absent proof disposition, or hidden trusted primitive/syscall assumption falsifies classification.",
+    "I3": "Run the maintained independent payload checks at both optimization levels and compare their individual statuses and bytes with a separately derived contract for the two valid and two invalid buffers. A difference, dynamic interpreter/runtime dependency or failure to distinguish the optimized code falsifies the bounded observation.",
+    "I4": "Map the new result to the retained CI workload without promoting it to whole io, unconditional evidence or clean required CI. A retained workload omitted from the applicability review falsifies mandatory cohort accounting."
+  }
+}

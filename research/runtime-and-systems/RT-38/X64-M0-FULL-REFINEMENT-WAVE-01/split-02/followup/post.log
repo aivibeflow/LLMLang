@@ -1,0 +1,56 @@
+Started at Fri Dec 25 19:13:40 GMT 2026 (polyml-5.9.2_x86_64_32-linux on a5b0c3dacc4b)
+ISABELLE_TOOL_JAVA_OPTIONS="-Djava.awt.headless=true -Xms256m -Xmx2g -Xss16m"
+ISABELLE_BUILD_OPTIONS=""
+
+ML_PLATFORM="x86_64_32-linux"
+ML_HOME="/workspace/exp/Isabelle/contrib/polyml-5.9.2-2/x86_64_32-linux"
+ML_SYSTEM="polyml-5.9.2"
+ML_OPTIONS="--minheap 500 --maxheap 12200"
+
+Session Pure/Pure
+Session FOL/FOL
+Session Misc/Tools
+Session HOL/HOL (main)
+Session HOL/HOL-Cardinals (timing)
+Session HOL/HOL-Library (main timing)
+Session HOL/HOL-Combinatorics (main timing)
+Session HOL/HOL-Computational_Algebra (main timing)
+Session HOL/HOL-Algebra (main timing)
+Session HOL/HOL-Decision_Procs (timing)
+Session HOL/HOL-Real_Asymp
+Session HOL/HOL-Analysis (main timing)
+Session HOL/HOL-Eisbach
+Session HOL/HOL-Statespace
+Session Lib/ML_Utils (lib)
+Session Lib/Eisbach_Tools (lib)
+Session Lib/Monads (lib)
+Session Lib/Word_Lib (lib)
+Session Lib/Basics (lib)
+Session Lib/Lib (lib)
+Session Specifications/ExecSpec
+Session Specifications/ASpec
+Session Proofs/AInvs
+Session Lib/CorresK
+Session Proofs/BaseRefine
+Session Proofs/Refine
+Session C-Parser/Simpl-VCG
+Session C-Parser/CParser
+Session Lib/CLib (lib)
+Session Tools/AsmRefine
+Session Specifications/CKernel
+Session Specifications/CSpec
+Session Proofs/RT38_PC99_Cut
+Session Proofs/RT38_PC99_Schedule
+Session Proofs/RT38_PC99_Levity
+Session Proofs/RT38_PC99_State
+Session Proofs/RT38_PC99_Access
+Session Proofs/RT38_PC99_First
+Session Proofs/RT38_PC99_Space
+Session Proofs/RT38_PC99_Retype
+Session Proofs/RT38_PC99_Untyped
+Session Proofs/RT38_PC99_CNode
+Skipping RT38_PC99_CNode ...
+Unfinished session(s): RT38_PC99_CNode
+
+Finished at Fri Dec 25 19:14:03 GMT 2026
+0:00:22 elapsed time

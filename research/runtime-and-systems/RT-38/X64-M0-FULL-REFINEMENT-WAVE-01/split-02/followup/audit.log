@@ -1,0 +1,16 @@
+RT38_PC99_State 15 finished of 15
+RT38_PC99_Access 13 finished of 13
+RT38_PC99_First 1 finished of 1
+RT38_PC99_Space 3 finished of 3
+RT38_PC99_Retype 8 finished of 8
+RT38_PC99_Untyped 6 finished of 6
+RT38_PC99_CNode 5 finished of 8
+Verified prefix 284 of 338
+Including partial markers 289
+Prefix absent from prior finished set 42 deferred 31
+751 samples 7500.46 seconds
+current_B 16995160064
+anon_B 13521727488
+file_B 4018589696
+peak_B 17179893760
+Combined seconds 21437.56

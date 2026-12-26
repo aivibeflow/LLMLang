@@ -1,0 +1,82 @@
+{
+  "baseline": "8b162e7541b5c85ab3c05909d80cb536e8c660c5",
+  "consumers": [
+    {
+      "callees": [
+        "2994c4e341974b4f0fbd0c487705953ac7055e11b7aed90240e31442b2f00e93",
+        "593519fbc44026f611acd709c4ce5e17e86e4bc06808ae0abcdf27e75d4eb470",
+        "6e0c3b248f2e7193f75f4907288ba17d0b4a904cdec6e6dc9e49aaf7231fdfdc",
+        "7688acf719d57d6ea3146fa922bb0f17073605eca425bf95362d30c2bc5dd27d",
+        "c8ce1732023c1989fc7a5a821b09bc25c2a21a8d18b0bfb908969820ab899761",
+        "d723b6d9dbc305f7fea682de6d598e0465e30cd85e592bae75178261c78e3ae3",
+        "f103e212a9ae9d4392971e11a84edfb6599aab439726871d3d595a73314ea730"
+      ],
+      "canonicalBody": "{ let Some (owner) = region_admit (\"4488f2da1e01b7a1aa737e6b9bb4d72f42f9c904f7f8e789e17fd8600ca2f5d9\" , \"18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88\" , Record_18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88 { left : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : 9i64 } , right : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : 4i64 } } , [(\"payer\" , \"left\") , (\"payee\" , \"right\")]) else { return - 1i64 ; } ; let left = nominal_rt04 :: open_source (& owner) ; let right = nominal_rt04 :: open_destination (& owner) ; let proposal = match nominal_rt04 :: proposal () { Ok (value) => value , Err (_) => return - 2i64 } ; let debit = left - proposal ; let credit = right + proposal + drift ; let candidate = region_admit (\"c58b5d75bc4cc9221d5fce38c74721ceb9733bd6b1623a71fa60f085527b7c98\" , \"759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7\" , Record_759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7 { debit : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : debit } , credit : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : credit } , pad : 99i64 } , [(\"debit_role\" , \"debit\") , (\"credit_role\" , \"credit\")]) ; let old = nominal_rt04 :: open_consume (owner) ; let Some (settled) = candidate else { return old ; } ; let d = nominal_rt04 :: settled_source (& settled) ; let c = nominal_rt04 :: settled_destination (& settled) ; let end = nominal_rt04 :: settled_consume (settled) ; old + 16i64 + 32i64 * d + 512i64 * c + 8192i64 * end }",
+      "observations": {
+        "0": {
+          "artifact_sha256": "36841a1d500c5eab6479c1d9c282e9921d5da33070b395cdc6493ff9295f8e1e",
+          "build_status": "unchecked",
+          "values": [
+            9,
+            9
+          ]
+        },
+        "3": {
+          "artifact_sha256": "8ddf4213766d0543ad398ec76daa4639186d30858a73df9c945fd1535ba3a6a8",
+          "build_status": "unchecked",
+          "values": [
+            9,
+            9
+          ]
+        }
+      },
+      "proposal": "593519fbc44026f611acd709c4ce5e17e86e4bc06808ae0abcdf27e75d4eb470",
+      "snapshot": "cc4c1b8a1d4e047e075a5223eb9388b71b4fbd500cefb1ab3dc31c1061348997",
+      "verification": "VERIFIED"
+    },
+    {
+      "callees": [
+        "2994c4e341974b4f0fbd0c487705953ac7055e11b7aed90240e31442b2f00e93",
+        "6e0c3b248f2e7193f75f4907288ba17d0b4a904cdec6e6dc9e49aaf7231fdfdc",
+        "7688acf719d57d6ea3146fa922bb0f17073605eca425bf95362d30c2bc5dd27d",
+        "9f4654950660b542267d9de11f633dc47fbc9611e10348e37c02d3424bf95900",
+        "c8ce1732023c1989fc7a5a821b09bc25c2a21a8d18b0bfb908969820ab899761",
+        "d723b6d9dbc305f7fea682de6d598e0465e30cd85e592bae75178261c78e3ae3",
+        "f103e212a9ae9d4392971e11a84edfb6599aab439726871d3d595a73314ea730"
+      ],
+      "canonicalBody": "{ let Some (owner) = region_admit (\"4488f2da1e01b7a1aa737e6b9bb4d72f42f9c904f7f8e789e17fd8600ca2f5d9\" , \"18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88\" , Record_18da3b3b0274a95acb6285b96a86d6bdb174d1d70248d71c5a6530e4dffc5e88 { left : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : 9i64 } , right : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : 4i64 } } , [(\"payer\" , \"left\") , (\"payee\" , \"right\")]) else { return - 1i64 ; } ; let left = nominal_rt04 :: open_source (& owner) ; let right = nominal_rt04 :: open_destination (& owner) ; let proposal = match nominal_rt04 :: proposal () { Ok (value) => value , Err (_) => return - 2i64 } ; let debit = left - proposal ; let credit = right + proposal + drift ; let candidate = region_admit (\"c58b5d75bc4cc9221d5fce38c74721ceb9733bd6b1623a71fa60f085527b7c98\" , \"759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7\" , Record_759640d3fd1f895071fb30741e1e4e177cbe44112de20b63a4d0960a37d69ee7 { debit : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : debit } , credit : Record_25d7b8e6cbe664137ae9307710c89c97850a08a9bcec56168f745d9beddf762b { balance : credit } , pad : 99i64 } , [(\"debit_role\" , \"debit\") , (\"credit_role\" , \"credit\")]) ; let old = nominal_rt04 :: open_consume (owner) ; let Some (settled) = candidate else { return old ; } ; let d = nominal_rt04 :: settled_source (& settled) ; let c = nominal_rt04 :: settled_destination (& settled) ; let end = nominal_rt04 :: settled_consume (settled) ; old + 16i64 + 32i64 * d + 512i64 * c + 8192i64 * end }",
+      "observations": {
+        "0": {
+          "artifact_sha256": "42d774333cd883e580fef5c1d654b5a0475c42024f38a87a9438cf1b82883db7",
+          "build_status": "unchecked",
+          "values": [
+            52953,
+            9
+          ]
+        },
+        "3": {
+          "artifact_sha256": "32dd49dd4bd1f78af20fdc504bdd212ec557390c7702b8aeeac88f3518d5d536",
+          "build_status": "unchecked",
+          "values": [
+            52953,
+            9
+          ]
+        }
+      },
+      "proposal": "9f4654950660b542267d9de11f633dc47fbc9611e10348e37c02d3424bf95900",
+      "snapshot": "90d13bc5b472f495ed21553122eca905d96de19607074c6558bd0850ae3b2da3",
+      "verification": "VERIFIED"
+    }
+  ],
+  "refusals": {
+    "alias": {
+      "code": "ValidationFailed",
+      "message": "a managed result body must directly return its owned region parameter"
+    },
+    "delegated": {
+      "code": "ValidationFailed",
+      "message": "a managed result body must directly return its owned region parameter"
+    }
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9"
+}

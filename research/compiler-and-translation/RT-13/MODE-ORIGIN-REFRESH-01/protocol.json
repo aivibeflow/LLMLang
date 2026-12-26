@@ -1,0 +1,28 @@
+{
+  "id": "RT13-MODE-ORIGIN-REFRESH-01",
+  "study": "backend-mode-alternatives/c3",
+  "baseline": "bd87b16ad9690f912fdb02d22f63f78a082d2fdb",
+  "input": "research/compiler-and-translation/RT-13/MATCHED-BACKEND-MODES-01",
+  "architecture": ["ADR-016", "ADR-082"],
+  "question": "When a source-only edit moves one observable callback site, which source-origin carriers, debug packages and code artifacts actually need maintenance for the six already matched execution routes?",
+  "edit": "Insert a fixed indented comment and blank line immediately before the second callback. Expect an unchanged syntax tree after ignoring positions, and movement of only the second callback by two lines.",
+  "treatments": [
+    "Use exact original generation and debug association on the edited source.",
+    "Regenerate shared LLVM metadata and GCC line directives from the changed source site.",
+    "Reuse the same generated Rust object and detached debug pair with a regenerated external origin map; independently check a clean rebuild.",
+    "Re-execute LLVM ORC with the refreshed LLVM IR and Cranelift with the pinned fixed lowering; record only observed input/code footprint, since no live origin registration is established."
+  ],
+  "measurements": [
+    "Inserted source lines, changed carrier logical lines or origin map rows, retained mapped call sites",
+    "Raw artifact bytes and SHA-256 identities before/after, code-section bytes and SHA-256, measured reuse outcome, stale split-debug control",
+    "Record separate counts of unique origin carrier edits and downstream artifact or producer outputs. Count shared LLVM metadata once.",
+    "Cross-check same exact 4596 admitted source inputs and ordered statuses, slots and effects on each candidate. Rebuild modes in one Linux x86-64 host and repeat two hash seeds."
+  ],
+  "falsifiers": [
+    "The edit changes the syntax tree aside from positions, or the observed semantics differ.",
+    "Either edited callback origin is unresolved even after regenerating its metadata, or an old mapping passes the independently reconstructed position check for the moved callback.",
+    "A measured footprint incorrectly claims source-level JIT navigation, portable debugger support, developer time, or source equivalence for arbitrary backend edits."
+  ],
+  "units": "Counts of replaced logical metadata lines/map records, materialized artifact count, retained bytes, and independently compared executions. No elapsed-time or labor estimate.",
+  "status_boundary": "Partial c3; no global target, whole pipeline timing or debugger registration claim."
+}

@@ -1,0 +1,62 @@
+[
+  {
+    "id": "dev_a",
+    "family": "label",
+    "revision": "r18",
+    "stale": "r17",
+    "state": {
+      "name": "delta",
+      "limit": "3",
+      "format": "text",
+      "window": "2"
+    },
+    "brief": "Rename the output to gamma. No other property should change.",
+    "key": "name",
+    "value": "gamma"
+  },
+  {
+    "id": "dev_b",
+    "family": "ceiling",
+    "revision": "r26",
+    "stale": "r25",
+    "state": {
+      "name": "kappa",
+      "limit": "11",
+      "format": "json",
+      "window": "9"
+    },
+    "brief": "Set the maximum item count to 7 and keep the other settings.",
+    "key": "limit",
+    "value": "7"
+  },
+  {
+    "id": "dev_c",
+    "family": "format",
+    "revision": "r32",
+    "stale": "r31",
+    "state": {
+      "name": "gamma",
+      "limit": "11",
+      "format": "text",
+      "window": "5"
+    },
+    "brief": "Output comma-separated records as CSV; preserve the rest.",
+    "key": "format",
+    "value": "csv"
+  },
+  {
+    "id": "dev_d",
+    "family": "window",
+    "revision": "r44",
+    "stale": "r49",
+    "state": {
+      "name": "gamma",
+      "limit": "3",
+      "format": "json",
+      "window": "2"
+    },
+    "brief": "Use a sliding window of 9 items. This is not the maximum item count.",
+    "key": "window",
+    "value": "9"
+  }
+]

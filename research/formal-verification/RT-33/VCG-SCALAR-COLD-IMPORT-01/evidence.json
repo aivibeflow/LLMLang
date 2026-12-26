@@ -1,0 +1,192 @@
+{
+  "detached_replay": {
+    "changed_edition": {
+      "kernel_check_under_changed_scope": "not invoked",
+      "mathematical_goal_equal": true,
+      "scope_equal": false,
+      "scope_sha256": "4d6422e60f602a30e2a8bbc24a32e0b1891f95960d54c4ccc2ebf0e2e8da4ea4"
+    },
+    "changed_public_guarantee": {
+      "consumer_goal": "example : MandatoryScalarCall.guarantee 41 (MandatoryScalarCall.forwardValue 42 0) 0 := MandatoryScalarCall.baseline_end_to_end\n",
+      "kernel_type_mismatch": true,
+      "scope_equal": false,
+      "scope_sha256": "dc3224da7de4ad0fdcb33f8719826bf0bcb66f988e4f96a1b7df4866951fd814"
+    },
+    "exact_artifact": {
+      "archived_proof_source_sha256": "4b582752ecde3c1555a1fe35aecb0985d9fd2c24e78904779649716724ea27c7",
+      "checked_goal": "example : MandatoryScalarCall.guarantee 42 (MandatoryScalarCall.forwardValue 42 0) 0 := MandatoryScalarCall.baseline_end_to_end\n",
+      "kernel_exit": 0,
+      "managed_discovery": "empty PATH",
+      "scope_sha256": "b9bb85ab320c1831850dfdb57b4926a4305187c3407be01a25f7164211a03d97"
+    },
+    "journal_only": {
+      "fresh_axiom_reports": [
+        "'MandatoryScalarCall.baseline_caller_body' depends on axioms: [propext]",
+        "'MandatoryScalarCall.baseline_end_to_end' depends on axioms: [propext]",
+        "'MandatoryScalarCall.baseline_provider_body' depends on axioms: [propext]",
+        "'MandatoryScalarCall.baseline_public_refinement' depends on axioms: [propext]",
+        "'MandatoryScalarCall.baseline_required_refinement' depends on axioms: [propext]",
+        "'MandatoryScalarCall.body_iff' does not depend on any axioms",
+        "'MandatoryScalarCall.caller_iff' depends on axioms: [propext]",
+        "'MandatoryScalarCall.compose' does not depend on any axioms",
+        "'MandatoryScalarCall.inhabited' does not depend on any axioms",
+        "'MandatoryScalarCall.refinement_iff' does not depend on any axioms"
+      ],
+      "fresh_lean_instance_source_sha256": "5e5b98344c7ce94735c2ec6ffe0cf9ac60aadd064a23e8b97a6c78a1c7fdde04",
+      "fresh_lean_instances": 5,
+      "reusable_certificate": false
+    }
+  },
+  "exact_subject": {
+    "binding": {
+      "arch": "",
+      "impl_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "interface_hash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+      "os": "",
+      "version_hash": "d7b3a9accc730b3cf9aef8158cbee2bc6eeb8414246e5fe7894900976022e05f"
+    },
+    "caller": {
+      "arch": "",
+      "canonical_body": "{ return call(\"ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5\", \"dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef\"); }",
+      "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+      "impl_hash": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "os": "",
+      "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+    },
+    "caller_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+    "exact_contract_rules": {
+      "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef": {
+        "rule": {
+          "contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+          "kind": "ensures",
+          "predicate": "result == 42",
+          "rule_hash": "90a86780dc098740154854bfb370f3b32e554e6f75080bf95bae466f22fefa3b"
+        },
+        "value": 42
+      }
+    },
+    "interface": {
+      "interface_hash": "ac7df7f6c6cddcc497fce063f9cd14d826893e5b696f2c742fba03f2be358812",
+      "name": "main",
+      "public_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+    },
+    "manifest": {
+      "dependencies": {},
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "0.1.0.0.0"
+    },
+    "provider": {
+      "arch": "",
+      "canonical_body": "{ return 42; }",
+      "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255",
+      "impl_hash": "ae623eaa5fc344ef88295e65fefcac69a0ba37354075962a3eb263100be18cb5",
+      "os": "",
+      "provided_contract_hash": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef"
+    },
+    "provides": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+    "public_contract": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+    "requires": "dd63ba1efac60c6c363232ef7737fb3050ca784d2fd0982467a58eb9d87234ef",
+    "selection": {
+      "entry_point": "5023a60d1d249ca72bb51e78a7f4e0bd1382cb21b39c921ce10e3908f9b070b7",
+      "version": "1.0.0"
+    },
+    "signature": {
+      "function_signature_content": "() -> I64",
+      "function_signature_hash": "7753944d42149ba07321317e647731273b7bac505ac62cf480ffa4de238f8255"
+    }
+  },
+  "exported_solver_only_rows": {
+    "count": 8,
+    "obligation_kinds": {
+      "body_conformance": 4,
+      "call_compatibility": 2,
+      "public_refinement": 2
+    }
+  },
+  "legacy_managed_replay": {
+    "import_status": "unchecked",
+    "stages": {
+      "cold": {
+        "boogie_source_sha256": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+        "cumulative_events": {
+          "function_generation": 2,
+          "proof_batches": 1
+        },
+        "history_reuse": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "package_rows": 0,
+          "solver_checks_avoided": 0
+        },
+        "new_draft_runs": 4,
+        "reused_procedures": 0,
+        "status": "VERIFIED",
+        "total_draft_runs": 12,
+        "unchanged_imported_archive_runs": 8,
+        "verdict_cache": {
+          "hits": 0,
+          "misses": 2
+        }
+      },
+      "warm": {
+        "boogie_source_sha256": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+        "cumulative_events": {
+          "function_generation": 2,
+          "proof_batches": 1
+        },
+        "history_reuse": {
+          "certificates_rechecked": 0,
+          "local_rows": 0,
+          "package_rows": 0,
+          "solver_checks_avoided": 0
+        },
+        "new_draft_runs": 4,
+        "reused_procedures": 4,
+        "status": "VERIFIED",
+        "total_draft_runs": 16,
+        "unchanged_imported_archive_runs": 8,
+        "verdict_cache": {
+          "hits": 2,
+          "misses": 0
+        }
+      }
+    }
+  },
+  "legacy_unavailable_commit": {
+    "diagnostic": "Boogie was not found through the BOOGIE environment variable or as boogie on PATH; scalar verification requires Boogie 3.5.5 with .NET and Z3 4.13.3; install them with `dotnet tool install Boogie --version 3.5.5 --tool-path DIR` and `python -m pip install z3-solver==4.13.3.0` as the server CI workflow does",
+    "discovery": [
+      "git"
+    ],
+    "error": "VerificationFailed",
+    "package_written": false,
+    "status": {
+      "boogie_source_sha256": "06e78abc57598a4f115a195cbe8bb2f819844bdcbfd089f997ea04c1a7349a6c",
+      "history_reuse": {
+        "certificates_rechecked": 0,
+        "local_rows": 0,
+        "package_rows": 0,
+        "solver_checks_avoided": 0
+      },
+      "reused_procedures": 0,
+      "status": "ERROR",
+      "verdict_cache": {
+        "hits": 0,
+        "misses": 0
+      }
+    }
+  },
+  "source_revision": "a2f2a6d567ba18ade2c03d9d549c0f711c1d04f9",
+  "source_sha256": {
+    "draft/build/server/tests/mcp_e2e.py": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+    "draft/build/server/tests/verification_reuse_target.py": "e75a908e028471dc378a34540b32aead62fd78ef4dfbe1b1e11c49ec06f4c26d",
+    "research/formal-verification/RT-33/VCG-MANDATORY-SCALAR-CALL-01/ClosedCall.lean": "34c4483e8906f17e5143282d8cea943dbe9e83f1919b43acb423977173829ad5",
+    "research/formal-verification/RT-33/VCG-MANDATORY-SCALAR-CALL-01/check.py": "0ca3648d9813772f663240f5fac0db238b9088c1f3617f597ae90fb5c8090823",
+    "research/formal-verification/RT-33/VCG-MANDATORY-SCALAR-CALL-01/evidence.json": "9aa4610ba1e6360baa663ce967c3ad3bdd73a505d77975cd27288ac8cf8739b2"
+  },
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

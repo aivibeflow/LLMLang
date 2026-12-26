@@ -1,0 +1,90 @@
+[
+  {
+    "id": "h501",
+    "family": "precedence",
+    "rev": "v101",
+    "previous": "v100",
+    "source": "6 * (x + 5)",
+    "request": "Change the outer multiplier from 6 to 8. Preserve the parentheses.",
+    "expected": "8 * (x + 5)",
+    "observation": "outer-shift",
+    "k": 8
+  },
+  {
+    "id": "h502",
+    "family": "precedence",
+    "rev": "v103",
+    "previous": "v102",
+    "source": "4 * (x + 3)",
+    "request": "Change only the inner offset to -6.",
+    "expected": "4 * (x + -6)",
+    "observation": "inner-shift",
+    "k": -6
+  },
+  {
+    "id": "h503",
+    "family": "branch-boundaries",
+    "rev": "v105",
+    "previous": "v104",
+    "source": "x - 1 if x <= -4 else 3 * x",
+    "request": "Move the inclusive guard boundary from -4 to 1. Keep both branches.",
+    "expected": "x - 1 if x <= 1 else 3 * x",
+    "observation": "guard",
+    "k": 1
+  },
+  {
+    "id": "h504",
+    "family": "branch-boundaries",
+    "rev": "v107",
+    "previous": "v106",
+    "source": "x - 1 if x <= 0 else 3 * x",
+    "request": "Move the inclusive guard boundary from zero to -3. Keep both branches.",
+    "expected": "x - 1 if x <= -3 else 3 * x",
+    "observation": "guard",
+    "k": -3
+  },
+  {
+    "id": "h505",
+    "family": "product-structure",
+    "rev": "v109",
+    "previous": "v108",
+    "source": "(x + 2) * (x - 4)",
+    "request": "Change the right factor subtraction constant to 11. Keep the left factor.",
+    "expected": "(x + 2) * (x - 11)",
+    "observation": "right-factor",
+    "k": 11
+  },
+  {
+    "id": "h506",
+    "family": "product-structure",
+    "rev": "v111",
+    "previous": "v110",
+    "source": "-((x + 1) * 5)",
+    "request": "Change the inner multiplier to 2 and preserve the outer negation.",
+    "expected": "-((x + 1) * 2)",
+    "observation": "negative-product",
+    "k": 2
+  },
+  {
+    "id": "h507",
+    "family": "branch-local-effects",
+    "rev": "v113",
+    "previous": "v112",
+    "source": "(x - 5 if x < 0 else x + 1) if x < 4 else x",
+    "request": "Change only the offset for zero through three to 6.",
+    "expected": "(x - 5 if x < 0 else x + 6) if x < 4 else x",
+    "observation": "nested-window",
+    "k": 6
+  },
+  {
+    "id": "h508",
+    "family": "branch-local-effects",
+    "rev": "v115",
+    "previous": "v114",
+    "source": "2 * x if x < -2 else x * x - 3",
+    "request": "Only on the squaring path, subtract 8 instead of 3.",
+    "expected": "2 * x if x < -2 else x * x - 8",
+    "observation": "squared-else",
+    "k": 8
+  }
+]

@@ -1,0 +1,1482 @@
+{
+  "bindings": {
+    "joint": {
+      "ids": {
+        "contract": "a4f9ac79b6f93979b8f908fcf06bed1ab49f1020571bef52e2e19516d5003499",
+        "function": "e140487d724fce1814cd4e63f99b7766055d76af2a63734733d381388ccf661d",
+        "interface": "94f5fe411c8ae6d182f6eaf09800850ea957adac739cad8e05f0b43d043f13bd"
+      },
+      "ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "a",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "b",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "a",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "c",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "b",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "c",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "b",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "c",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "b",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "d",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "name": "c",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "name": "d",
+                            "op": "variable",
+                            "type": "Int"
+                          },
+                          {
+                            "op": "literal",
+                            "type": "Int",
+                            "value": "0"
+                          }
+                        ],
+                        "op": "==",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "a",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "b",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "a",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "c",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "b",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "c",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "b",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "c",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "b",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "d",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      },
+                      {
+                        "args": [
+                          {
+                            "args": [
+                              {
+                                "name": "c",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          },
+                          {
+                            "args": [
+                              {
+                                "name": "d",
+                                "op": "variable",
+                                "type": "Int"
+                              },
+                              {
+                                "op": "literal",
+                                "type": "Int",
+                                "value": "1"
+                              }
+                            ],
+                            "op": "==",
+                            "type": "Bool"
+                          }
+                        ],
+                        "op": "and",
+                        "type": "Bool"
+                      }
+                    ],
+                    "op": "or",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "a",
+            "type": "I64"
+          },
+          {
+            "name": "b",
+            "type": "I64"
+          },
+          {
+            "name": "c",
+            "type": "I64"
+          },
+          {
+            "name": "d",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "a",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "a",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "b",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "b",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "c",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "c",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "d",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "d",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "verification": "VERIFIED"
+    },
+    "vote": {
+      "ids": {
+        "contract": "473a10a92968187d2e3b617067f1c688e9bfbcb9b1db7eff3926dc291cc2a3b5",
+        "function": "2763ec43d6369bbaffeb9a31b3f771ea0212863498ece191a7bbb49035e9bb8a",
+        "interface": "c43fa19fef0f58a98d14eb984be5de704f10c8dc68d00e694ad1afac16b07997"
+      },
+      "ir": {
+        "ensures": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "name": "ballot",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "name": "promise",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "ready",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "!=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          },
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "args": [
+                      {
+                        "name": "ballot",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "name": "promise",
+                        "op": "variable",
+                        "type": "Int"
+                      }
+                    ],
+                    "op": ">=",
+                    "type": "Bool"
+                  },
+                  {
+                    "args": [
+                      {
+                        "name": "ready",
+                        "op": "variable",
+                        "type": "Int"
+                      },
+                      {
+                        "op": "literal",
+                        "type": "Int",
+                        "value": "1"
+                      }
+                    ],
+                    "op": "==",
+                    "type": "Bool"
+                  }
+                ],
+                "op": "and",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "result",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  }
+                ],
+                "op": "==",
+                "type": "Bool"
+              }
+            ],
+            "op": "or",
+            "type": "Bool"
+          }
+        ],
+        "errors": {},
+        "parameters": [
+          {
+            "name": "ballot",
+            "type": "I64"
+          },
+          {
+            "name": "promise",
+            "type": "I64"
+          },
+          {
+            "name": "ready",
+            "type": "I64"
+          }
+        ],
+        "requires": [
+          {
+            "args": [
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  },
+                  {
+                    "name": "ballot",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "ballot",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "promise",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "promise",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "2"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "0"
+                  },
+                  {
+                    "name": "ready",
+                    "op": "variable",
+                    "type": "Int"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              },
+              {
+                "args": [
+                  {
+                    "name": "ready",
+                    "op": "variable",
+                    "type": "Int"
+                  },
+                  {
+                    "op": "literal",
+                    "type": "Int",
+                    "value": "1"
+                  }
+                ],
+                "op": "<=",
+                "type": "Bool"
+              }
+            ],
+            "op": "and",
+            "type": "Bool"
+          }
+        ],
+        "returns": "I64",
+        "schema": "llmlang-contract-ir/scalar-v1"
+      },
+      "verification": "VERIFIED"
+    }
+  },
+  "durable": {
+    "first": [
+      [
+        "Accepted",
+        2,
+        1,
+        "X"
+      ],
+      [
+        "Accepted",
+        3,
+        1,
+        "X"
+      ]
+    ],
+    "learner_after_reordered_certificates": [
+      2,
+      "slot1:posted",
+      "X",
+      "BCD"
+    ],
+    "observations": [
+      {
+        "ballot": 2,
+        "member": 4,
+        "operation": "prepare",
+        "reply": [
+          "Refused",
+          0
+        ]
+      },
+      {
+        "ballot": 2,
+        "member": 4,
+        "operation": "accept",
+        "reply": [
+          "Refused",
+          0
+        ]
+      },
+      {
+        "ballot": 2,
+        "member": 4,
+        "operation": "prepare",
+        "reply": [
+          "Refused",
+          0
+        ]
+      },
+      {
+        "ballot": 1,
+        "member": 2,
+        "operation": "prepare",
+        "reply": [
+          "Promise",
+          2,
+          0,
+          null
+        ]
+      },
+      {
+        "ballot": 1,
+        "member": 3,
+        "operation": "prepare",
+        "reply": [
+          "Promise",
+          3,
+          0,
+          null
+        ]
+      },
+      {
+        "ballot": 1,
+        "member": 2,
+        "operation": "accept",
+        "reply": [
+          "Accepted",
+          2,
+          1,
+          "X"
+        ]
+      },
+      {
+        "ballot": 1,
+        "member": 3,
+        "operation": "accept",
+        "reply": [
+          "Accepted",
+          3,
+          1,
+          "X"
+        ]
+      },
+      {
+        "ballot": 2,
+        "member": 1,
+        "operation": "prepare",
+        "reply": [
+          "Promise",
+          1,
+          0,
+          null
+        ]
+      },
+      {
+        "ballot": 2,
+        "member": 3,
+        "operation": "prepare",
+        "reply": [
+          "Promise",
+          3,
+          1,
+          "X"
+        ]
+      },
+      {
+        "ballot": 2,
+        "member": 4,
+        "operation": "prepare",
+        "reply": [
+          "Promise",
+          4,
+          0,
+          null
+        ]
+      },
+      {
+        "ballot": 1,
+        "member": 3,
+        "operation": "accept",
+        "reply": [
+          "Refused",
+          2
+        ]
+      },
+      {
+        "ballot": 2,
+        "member": 2,
+        "operation": "accept",
+        "reply": [
+          "Accepted",
+          2,
+          2,
+          "X"
+        ]
+      },
+      {
+        "ballot": 2,
+        "member": 3,
+        "operation": "accept",
+        "reply": [
+          "Accepted",
+          3,
+          2,
+          "X"
+        ]
+      },
+      {
+        "ballot": 2,
+        "member": 2,
+        "operation": "accept",
+        "reply": [
+          "Refused",
+          2
+        ]
+      },
+      {
+        "ballot": 2,
+        "member": 3,
+        "operation": "accept",
+        "reply": [
+          "Accepted",
+          3,
+          2,
+          "X"
+        ]
+      }
+    ],
+    "second": [
+      [
+        "Accepted",
+        2,
+        2,
+        "X"
+      ],
+      [
+        "Accepted",
+        3,
+        2,
+        "X"
+      ]
+    ]
+  },
+  "graphs": {
+    "new_only": {
+      "by_operation": {
+        "AcceptNew": 495,
+        "LearnNew": 78,
+        "PrepareNew": 312,
+        "ReceiveNew": 126,
+        "Transfer": 54
+      },
+      "edge_rows": 1215,
+      "edges": 1065,
+      "states": 386
+    },
+    "old_only": {
+      "by_operation": {
+        "AcceptOld": 495,
+        "LearnOld": 78,
+        "PrepareOld": 312,
+        "ReceiveOld": 126,
+        "Transfer": 54
+      },
+      "edge_rows": 1215,
+      "edges": 1065,
+      "states": 386
+    },
+    "safety": {
+      "by_operation": {
+        "AcceptNew": 148296,
+        "AcceptOld": 20616,
+        "LearnNew": 19008,
+        "LearnOld": 19008,
+        "PrepareNew": 90108,
+        "PrepareOld": 13246,
+        "ReceiveNew": 27248,
+        "ReceiveOld": 27248,
+        "Transfer": 2880
+      },
+      "edge_rows": 443114,
+      "edges": 367658,
+      "states": 107920
+    }
+  },
+  "model_sha256": "dd0143a48757fdd3af88375049b202bde97e00df58f02f682b83d72abd6cac7e",
+  "native_quorum_masks": {
+    "0000": false,
+    "0001": false,
+    "0010": false,
+    "0011": false,
+    "0100": false,
+    "0101": false,
+    "0110": true,
+    "0111": true,
+    "1000": false,
+    "1001": false,
+    "1010": false,
+    "1011": true,
+    "1100": false,
+    "1101": true,
+    "1110": true,
+    "1111": true
+  },
+  "python": "3.12.14",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T39-consensus-reconfiguration.md": "c4994ceb78044b49fb9fd98a9e6362c50531508cb6420d579285a8c4e218390b",
+    "research/language-design/RT-01/T31-FIFO-MUTEX-01/run.py": "19cdee0645158f5f2a128987e9acbefec2b421dd58d99008a42cb88d72b663e0",
+    "research/language-design/RT-01/T39-CONSENSUS-RECONFIGURATION-01/Joint.template.tla": "bdb9345c96283e615d3725fde422b7f40f9a5dcc19aea938991ad7f38e45f7bc",
+    "research/language-design/RT-01/T39-CONSENSUS-RECONFIGURATION-01/run.py": "ffa2967849ca5b9811e96fa9bc37efcde9283cc228fa298ad10069ff2d23b847"
+  },
+  "sqlite": "3.53.1",
+  "tlc": {
+    "ignore_accepted": {
+      "distinct": 20616,
+      "exit": 12,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Invariant Safety is violated.",
+        "Error: The behavior up to this point is:",
+        "State 1: <Initial predicate>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {}",
+        "/\\ seen_old = {}",
+        "/\\ prepared_new = {}",
+        "/\\ prepared_old = {}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 0",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 2: <PrepareOld line 42, col 5 to line 47, col 65 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {}",
+        "/\\ seen_old = {}",
+        "/\\ prepared_new = {}",
+        "/\\ prepared_old = {2}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 0",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 3: <PrepareOld line 42, col 5 to line 47, col 65 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {}",
+        "/\\ seen_old = {}",
+        "/\\ prepared_new = {}",
+        "/\\ prepared_old = {2, 3}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 0",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 4: <ReceiveOld line 58, col 5 to line 64, col 65 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {}",
+        "/\\ seen_old = {2}",
+        "/\\ prepared_new = {}",
+        "/\\ prepared_old = {2, 3}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 0",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 5: <ReceiveOld line 58, col 5 to line 64, col 65 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {}",
+        "/\\ seen_old = {2, 3}",
+        "/\\ prepared_new = {}",
+        "/\\ prepared_old = {2, 3}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 1",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 6: <AcceptOld line 77, col 5 to line 82, col 52 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {}",
+        "/\\ seen_old = {2, 3}",
+        "/\\ prepared_new = {}",
+        "/\\ prepared_old = {2, 3}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {2}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 1",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 7: <PrepareNew line 50, col 5 to line 55, col 65 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {}",
+        "/\\ seen_old = {2, 3}",
+        "/\\ prepared_new = {2}",
+        "/\\ prepared_old = {2, 3}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {2}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 1",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 8: <ReceiveNew line 67, col 5 to line 74, col 65 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {2}",
+        "/\\ seen_old = {2, 3}",
+        "/\\ prepared_new = {2}",
+        "/\\ prepared_old = {2, 3}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {2}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 1",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 9: <AcceptOld line 77, col 5 to line 82, col 52 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {2}",
+        "/\\ seen_old = {2, 3}",
+        "/\\ prepared_new = {2}",
+        "/\\ prepared_old = {2, 3}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {2, 3}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 1",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 10: <PrepareNew line 50, col 5 to line 55, col 65 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {2}",
+        "/\\ seen_old = {2, 3}",
+        "/\\ prepared_new = {2, 3}",
+        "/\\ prepared_old = {2, 3}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {2, 3}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 1",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 11: <ReceiveNew line 67, col 5 to line 74, col 65 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {2, 3}",
+        "/\\ seen_old = {2, 3}",
+        "/\\ prepared_new = {2, 3}",
+        "/\\ prepared_old = {2, 3}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {2, 3}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 2",
+        "/\\ proposed_old = 1",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 12: <AcceptNew line 85, col 5 to line 90, col 52 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {2, 3}",
+        "/\\ seen_old = {2, 3}",
+        "/\\ prepared_new = {2, 3}",
+        "/\\ prepared_old = {2, 3}",
+        "/\\ accepted_new = {2}",
+        "/\\ accepted_old = {2, 3}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 2",
+        "/\\ proposed_old = 1",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 13: <AcceptNew line 85, col 5 to line 90, col 52 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {2, 3}",
+        "/\\ seen_old = {2, 3}",
+        "/\\ prepared_new = {2, 3}",
+        "/\\ prepared_old = {2, 3}",
+        "/\\ accepted_new = {2, 3}",
+        "/\\ accepted_old = {2, 3}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 2",
+        "/\\ proposed_old = 1",
+        "/\\ ready_d = FALSE",
+        ""
+      ]
+    },
+    "new_only": {
+      "distinct": 386,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    },
+    "no_promise_delivery": {
+      "distinct": 26,
+      "exit": 13,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Temporal properties were violated.",
+        "",
+        "Error: The following behavior constitutes a counter-example:",
+        "",
+        "State 1: <Initial predicate>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {}",
+        "/\\ seen_old = {}",
+        "/\\ prepared_new = {}",
+        "/\\ prepared_old = {}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 0",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 2: <PrepareNew line 50, col 5 to line 55, col 65 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {}",
+        "/\\ seen_old = {}",
+        "/\\ prepared_new = {3}",
+        "/\\ prepared_old = {}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 0",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 3: <PrepareNew line 50, col 5 to line 55, col 65 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {}",
+        "/\\ seen_old = {}",
+        "/\\ prepared_new = {2, 3}",
+        "/\\ prepared_old = {}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 0",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 4: <ReceiveNew line 67, col 5 to line 74, col 65 of module Joint>",
+        "/\\ learned = 0",
+        "/\\ seen_new = {2}",
+        "/\\ seen_old = {}",
+        "/\\ prepared_new = {2, 3}",
+        "/\\ prepared_old = {}",
+        "/\\ accepted_new = {}",
+        "/\\ accepted_old = {}",
+        "/\\ installed = 0",
+        "/\\ proposed_new = 0",
+        "/\\ proposed_old = 0",
+        "/\\ ready_d = FALSE",
+        "",
+        "State 5: Stuttering"
+      ]
+    },
+    "old_only": {
+      "distinct": 386,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    },
+    "progress": {
+      "distinct": 26,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    },
+    "safety": {
+      "distinct": 107920,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    }
+  },
+  "tlc_sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+}

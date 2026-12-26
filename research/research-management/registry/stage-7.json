@@ -1,0 +1,1174 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "id": "matched-native-builds",
+      "goal": "Compare LLMLang builds, edits and API migration with Rust, Go and C++ under common behavior checks.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-REFERENCE-WORKLOADS.md",
+        "r2": "research/language-design/RT-01/RT-01-MATCHED-SCALAR-BUILDS.md",
+        "r3": "research/language-design/RT-01/RT-01-SHIPPED-LENGTH-MIGRATION.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The T04 comparison covers 56 builds at two rebate rates with a shared C caller and independent value checks.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The migration replay checks both shipped LLMLang revisions, the rejection of the retired builtin and three authored language controls against the same process outcomes.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "package-and-toolchain-scale",
+      "goal": "Measure package operations and concurrent verification under controlled workloads.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/research-management/SCALABILITY-METRICS-2026-11-25.md",
+        "r2": "research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md",
+        "r3": "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The snapshot study records assembly, verification, archive size and peak memory for 60 local samples at three generated sizes.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The Toolchain ledger records hardware, limits, seeded order, throughput, latency distributions, daemon memory and uncertainty for 90 cold or primed batches across three workspace sizes and three client counts.",
+          "status": "met",
+          "evidence": [
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "allocator-integration",
+      "goal": "Compare allocator options by target, link mode and responsibility for releasing memory.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md",
+        "r2": "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The replay checks symbol ownership, cross-thread transfers and wrong-component release before interpreting timings for five Linux providers.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The study compares executable and component integration, identifies the archived macOS scope and gives ownership and link-order conditions for choosing a provider.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "distribution-manifest-identity",
+      "goal": "Compare portable manifest encodings and digests while preserving repository storage and exact version labels.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Independent Go and Python implementations agree on 21 distribution vectors covering canonical JSON, deterministic CBOR, SHA-256 and SHA3-256.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The replay distinguishes field reordering from a changed version label and checks 41 TOML admission results separately from repository tables.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "conditional-package-closure",
+      "goal": "Determine how target conditions and exact dependency pins affect package selection.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The conditional rules cover 3,840 profile and availability combinations, including rejection of evidence from another profile.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The target and lock replays cover shared dependencies, unresolved target facts, missing exact providers and ambiguous alternatives under the platform and version rules.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "snapshot-delivery-benchmarks",
+      "goal": "Compare delivery formats, provider protocols and cache indexes for immutable package snapshots.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/packages-and-ecosystem/RT-12/RT-12-PUBLIC-SNAPSHOT-SCALE.md",
+        "r2": "research/packages-and-ecosystem/RT-12/RT-12-SNAPSHOT-PROTOCOL-INDEX.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "SQLite and memory providers expose metadata, edges and payload streams through the same public snapshot API.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The benchmark retains raw samples for 16, 128 and 1,024 objects, compares archive codecs and sorting budgets, and proposes thresholds for this workload.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Benchmark alternative provider protocols and cache indexes on the same three workloads with fixed payloads and independent integrity checks. Report timings, resource costs and workload-specific thresholds, labeling any CI timings exploratory.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "package-rights-and-retention",
+      "goal": "Compare release, access and retention policies using fixture publishers and declared rights.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/packages-and-ecosystem/RT-12/RT-12-DISTRIBUTION-ENVELOPE-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The replay tests 192 signed rights decisions and separates integrity, publisher authority and permitted use.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The lifecycle study checks delivery, revocation, leases and collection, and identifies unresolved licensing, authority, clock and deletion questions before publication.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "isolated-collaboration",
+      "goal": "Check whether concurrent edits can survive review, local publication and interruption without losing the approved history.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Four isolated clones exercise author, reviewer and publisher roles in three scenarios, including textual conflicts and a capacity violation after a clean merge.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Fresh clones confirm the expected final commits and contents. Recovery finds each intended publication and rejects approvals bound to the old parent.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "upstream-migration",
+      "goal": "Measure conflicts, lost edits and recovery effort during local upstream submission and migration.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-24/RT-24-ISOLATED-COLLABORATION-REPLAY.md",
+        "r2": "research/toolchain-and-collaboration/RT-24/RT-24-LOCAL-UPSTREAM-PIN-MIGRATION.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The submission replay records conflict decisions, amendment steps and retained proposal histories for three concurrent edits against a local upstream.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Define a migration with pinned starting and target states, carry outstanding edits across it and compare the final state with a declared history. Count detected conflicts, lost edits and recovery steps separately from submission.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "publication-trust-and-recovery",
+      "goal": "Determine which local trust and transparency policies authorize a release after concurrent updates or interruption.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/security/RT-16/RT-16-SIGNED-PUBLICATION-LEDGER.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Eight signed cases distinguish signature validity, current issuer authority and witnessed membership, including stale checkpoints and a wrong recipe.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Persistent writer, revocation, recovery and worker isolation controls identify the limits of local enforcement, including unavailable Landlock checks and untested production trust.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "agent-workflow-pilot",
+      "goal": "Measure the cost and reliability of semantic and text workflows independently of language differences.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-PRICING-PILOT-PREFLIGHT.md",
+        "r2": "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
+        "r3": "research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md",
+        "r4": "research/language-design/RT-01/RT-01-PAIRED-ANALYSIS-REPLAY.md",
+        "r5": "research/language-design/RT-01/RT-01-PAIRED-DESIGN-SENSITIVITY.md",
+        "r6": "research/language-design/RT-01/RT-01-STAGED-JUDGE-ARCHIVE.md",
+        "r7": "research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md",
+        "r8": "research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md",
+        "r9": "research/language-design/RT-01/AGENT-INCUMBENT-READBACK-01/REPORT.md",
+        "r10": "research/language-design/RT-01/PUBLIC-CALCULATOR-TEXT-ROUTE-01/REPORT.md",
+        "r11": "research/language-design/RT-01/PUBLIC-PROCESS-CONTEXT-01/REPORT.md",
+        "r12": "research/language-design/RT-01/PUBLIC-NEUTRAL-RECORD-ROUTE-01/REPORT.md",
+        "r13": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/REPORT.md",
+        "r14": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/exit-correction/RESULT.md",
+        "r15": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/PREFLIGHT.md",
+        "r16": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/DEV-PROMPT-DIFF.md",
+        "r17": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/PROTOCOL.md",
+        "r18": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The first four public pricing tasks have executable reference and defect checks. T05 and T06 add native package and provider controls.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Freeze model and reasoning settings, instructions, tools, baselines, budgets, checks and splits. Run matched agent trials with an isolated evaluator.",
+          "status": "open",
+          "evidence": [
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r13",
+            "r14",
+            "r15",
+            "r16",
+            "r17",
+            "r18"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Record sanitized traces, failures, paired uncertainty and cost per accepted edit. Retest one intervention on held-out variants before recommending it.",
+          "status": "open",
+          "evidence": [
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r17",
+            "r18"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contract-author-and-auditor-trials",
+      "goal": "Evaluate contract authors and auditors separately against frozen implementations.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md",
+        "r2": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
+        "r3": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md",
+        "r4": "research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md",
+        "r5": "research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md",
+        "r6": "research/language-design/RT-01/CONTRACT-ROLE-NATURAL-QWEN-02/REPORT.md",
+        "r7": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/PROTOCOL.md",
+        "r8": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/GATE.md",
+        "r9": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md",
+        "r10": "research/language-design/RT-01/CONTRACT-ROLE-ISOLATED-04/PROTOCOL.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The workspace preflight covers fourteen roles. The public oracles check all seven project pairs with independent behavior and clause witnesses.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Run isolated author and auditor trials on the unchanged projects. Score coverage of independently reconstructed rules, false alarms, missed defects and correct identification of faulty bodies by role.",
+          "status": "open",
+          "evidence": [
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "sealed-assignment-calibration",
+      "goal": "Prepare disjoint development and sealed evaluation cases for all 69 assignments.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md",
+        "r2": "research/language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md",
+        "r3": "research/language-design/RT-01/RT-01-T07-NATIVE-STOCK-LEDGER.md",
+        "r4": "research/language-design/RT-01/RT-01-T08-ORDER-COMPOSITION.md",
+        "r5": "research/language-design/RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md",
+        "r6": "research/language-design/RT-01/RT-01-T10-BASKET-COMPOSITION.md",
+        "r7": "research/language-design/RT-01/RT-01-T11-EXPIRY-COMPOSITION.md",
+        "r8": "research/language-design/RT-01/RT-01-T12-DURABLE-EXPIRY.md",
+        "r9": "research/language-design/RT-01/RT-01-T13-CONCURRENT-RESERVATIONS.md",
+        "r10": "research/language-design/RT-01/RT-01-T14-POLICY-CUTOVER.md",
+        "r11": "research/language-design/RT-01/RT-01-T15-PROMOTION-CHOICE.md",
+        "r12": "research/language-design/RT-01/RT-01-T16-PARTIAL-REFUND.md",
+        "r13": "research/language-design/RT-01/RT-01-T17-DISCOUNT-ALLOCATION.md",
+        "r14": "research/language-design/RT-01/RT-01-T18-CURRENCY-SETTLEMENT.md",
+        "r15": "research/language-design/RT-01/RT-01-T19-EXPIRING-POINTS.md",
+        "r16": "research/language-design/RT-01/RT-01-T20-SPLIT-FULFILLMENT.md",
+        "r17": "research/language-design/RT-01/RT-01-T21-NESTED-TRANSACTIONS.md",
+        "r18": "research/language-design/RT-01/RT-01-T22-ASYNC-CANCELLATION.md",
+        "r19": "research/language-design/RT-01/RT-01-T23-OUT-OF-ORDER-EVENTS.md",
+        "r20": "research/language-design/RT-01/RT-01-T24-DISTRIBUTED-RESERVATIONS.md",
+        "r21": "research/language-design/RT-01/RT-01-T25-HIERARCHICAL-QUOTAS.md",
+        "r22": "research/language-design/RT-01/RT-01-T26-TRANSITIVE-REBATE.md",
+        "r23": "research/language-design/RT-01/RT-01-T27-MANY-CONSUMERS.md",
+        "r24": "research/language-design/RT-01/RT-01-T28-HISTORICAL-MIGRATION.md",
+        "r25": "research/language-design/RT-01/RT-01-T29-INTERACTING-RULES.md",
+        "r26": "research/language-design/RT-01/RT-01-T30-LONGITUDINAL-MAINTENANCE.md",
+        "r27": "research/language-design/RT-01/RT-01-T31-FIFO-MUTEX.md",
+        "r28": "research/language-design/RT-01/RT-01-T32-BOUNDED-FIFO.md",
+        "r29": "research/language-design/RT-01/RT-01-T34-READERS-WRITER.md",
+        "r30": "research/language-design/RT-01/RT-01-T35-CONCURRENT-TRANSFERS.md",
+        "r31": "research/language-design/RT-01/RT-01-T36-LEASE-FENCING.md",
+        "r32": "research/language-design/RT-01/RT-01-T37-TWO-PHASE-COMMIT.md",
+        "r33": "research/language-design/RT-01/RT-01-T38-REPLICATED-LOG.md",
+        "r34": "research/language-design/RT-01/RT-01-T39-CONSENSUS-RECONFIGURATION.md",
+        "r35": "research/language-design/RT-01/RT-01-T40-DISTRIBUTED-ORDER.md",
+        "r36": "research/language-design/RT-01/RT-01-T41-CHECKED-ARRAY-SUM.md",
+        "r37": "research/language-design/RT-01/RT-01-T41-ORGANIZER-CONTROLS.md",
+        "r38": "research/language-design/RT-01/RT-01-T42-ORGANIZER-CONTROLS.md",
+        "r39": "research/language-design/RT-01/RT-01-T43-UNSIGNED-SEARCH.md",
+        "r40": "research/language-design/RT-01/RT-01-T43-ORGANIZER-CONTROLS.md",
+        "r41": "research/language-design/RT-01/RT-01-T44-UNSIGNED-SORT.md",
+        "r42": "research/language-design/RT-01/RT-01-T44-ORGANIZER-CONTROLS.md",
+        "r43": "research/language-design/RT-01/RT-01-T45-LIST-REVERSAL.md",
+        "r44": "research/language-design/RT-01/RT-01-T45-ORGANIZER-CONTROLS.md",
+        "r45": "research/language-design/RT-01/RT-01-T46-AVL-TREE.md",
+        "r46": "research/language-design/RT-01/RT-01-T46-ORGANIZER-CONTROLS.md",
+        "r47": "research/language-design/RT-01/RT-01-T47-WIDE-ALLOCATION.md",
+        "r48": "research/language-design/RT-01/RT-01-T47-ORGANIZER-CONTROLS.md",
+        "r49": "research/language-design/RT-01/RT-01-T48-CHUNK-EQUIVALENCE.md",
+        "r50": "research/language-design/RT-01/RT-01-T48-ORGANIZER-CONTROLS.md",
+        "r51": "research/language-design/RT-01/RT-01-T49-ORGANIZER-CONTROLS.md",
+        "r52": "research/language-design/RT-01/RT-01-T49-CHECKED-DIVIDE-IR.md",
+        "r53": "research/language-design/RT-01/RT-01-T50-ORGANIZER-CONTROLS.md",
+        "r54": "research/language-design/RT-01/RT-01-T50-LINKED-COPY.md",
+        "r55": "research/language-design/RT-01/RT-01-T52-ORGANIZER-CONTROLS.md",
+        "r56": "research/language-design/RT-01/RT-01-T52-GENERATION-QUEUE.md",
+        "r57": "research/language-design/RT-01/RT-01-T53-ORGANIZER-CONTROLS.md",
+        "r58": "research/language-design/RT-01/RT-01-T53-QUOTA-TRANSFERS.md",
+        "r59": "research/language-design/RT-01/RT-01-T54-ORGANIZER-CONTROLS.md",
+        "r60": "research/language-design/RT-01/RT-01-T54-DISTRIBUTED-PAYMENT.md",
+        "r61": "research/language-design/RT-01/RT-01-T55-ORGANIZER-CONTROLS.md",
+        "r62": "research/language-design/RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md",
+        "r63": "research/language-design/RT-01/RT-01-PUBLIC-CALIBRATION-ROSTER.md",
+        "r64": "research/language-design/RT-01/RT-01-T02-VARIANT-CALIBRATION.md",
+        "r65": "research/language-design/RT-01/RT-01-T03-DEVELOPMENT-STARTER.md",
+        "r66": "research/language-design/RT-01/RT-01-T01-NATIVE-SPLIT-CALIBRATION.md",
+        "r67": "research/language-design/RT-01/RT-01-T02-SEALED-NATIVE-PREFLIGHT.md",
+        "r68": "research/language-design/RT-01/RT-01-T03-SEALED-NATIVE-PREFLIGHT.md",
+        "r69": "research/language-design/RT-01/RT-01-T04-SEALED-NATIVE-PREFLIGHT.md",
+        "r70": "research/language-design/RT-01/RT-01-T05-SEALED-NATIVE-PREFLIGHT.md",
+        "r71": "research/language-design/RT-01/RT-01-T06-SEALED-NATIVE-PREFLIGHT.md",
+        "r72": "research/language-design/RT-01/RT-01-T07-SEALED-STOCK.md",
+        "r73": "research/language-design/RT-01/RT-01-T08-SEALED-ORDER.md",
+        "r74": "research/language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md",
+        "r75": "research/language-design/RT-01/RT-01-T10-SEALED-BASKET.md",
+        "r76": "research/language-design/RT-01/RT-01-T11-SEALED-EXPIRY.md",
+        "r77": "research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md",
+        "r78": "research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md",
+        "r79": "research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md",
+        "r80": "research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md",
+        "r81": "research/language-design/RT-01/RT-01-PAIRED-SEALED.md",
+        "r82": "research/language-design/RT-01/DEV-DISCRIMINATION-01/PROTOCOL.md",
+        "r83": "research/language-design/RT-01/DEV-DISCRIMINATION-01/REPORT.md",
+        "r84": "research/language-design/RT-01/STARTER-TRANSFER-01/PROTOCOL.md",
+        "r85": "research/language-design/RT-01/STARTER-TRANSFER-01/REPORT.md",
+        "r86": "research/language-design/RT-01/T06-DURABLE-HANDOFF-01/PROTOCOL.md",
+        "r87": "research/language-design/RT-01/T06-DURABLE-HANDOFF-01/REPORT.md",
+        "r88": "research/language-design/RT-01/T05-TRANSITION-01/PROTOCOL.md",
+        "r89": "research/language-design/RT-01/T05-TRANSITION-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The public roster links 69 briefs, 73 packets and 690 public case identities to their development evidence. The T41–T55 checkpoint matches 150 case identities to direct replay receipts.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r13",
+            "r14",
+            "r15",
+            "r16",
+            "r17",
+            "r18",
+            "r19",
+            "r20",
+            "r21",
+            "r22",
+            "r23",
+            "r24",
+            "r25",
+            "r26",
+            "r27",
+            "r28",
+            "r29",
+            "r30",
+            "r31",
+            "r32",
+            "r33",
+            "r34",
+            "r35",
+            "r36",
+            "r37",
+            "r38",
+            "r39",
+            "r40",
+            "r41",
+            "r42",
+            "r43",
+            "r44",
+            "r45",
+            "r46",
+            "r47",
+            "r48",
+            "r49",
+            "r50",
+            "r51",
+            "r52",
+            "r53",
+            "r54",
+            "r55",
+            "r56",
+            "r57",
+            "r58",
+            "r59",
+            "r60",
+            "r61",
+            "r62",
+            "r63"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Calibrate each assignment on disjoint development cases and prepare 10–20 sealed variants per task outside participant workspaces.",
+          "status": "open",
+          "evidence": [
+            "r64",
+            "r65",
+            "r66",
+            "r67",
+            "r68",
+            "r69",
+            "r70",
+            "r71",
+            "r72",
+            "r73",
+            "r74",
+            "r75",
+            "r76",
+            "r77",
+            "r78",
+            "r79",
+            "r80",
+            "r81",
+            "r82",
+            "r83",
+            "r84",
+            "r85"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Review each starter and independently exercise reference solutions and negative controls before admitting the sealed variants.",
+          "status": "open",
+          "evidence": [
+            "r65",
+            "r66",
+            "r67",
+            "r68",
+            "r69",
+            "r70",
+            "r71",
+            "r72",
+            "r73",
+            "r74",
+            "r75",
+            "r76",
+            "r77",
+            "r78",
+            "r79",
+            "r80",
+            "r81",
+            "r82",
+            "r83",
+            "r84",
+            "r85",
+            "r86",
+            "r87",
+            "r88",
+            "r89"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "formal-pilot-qualification",
+      "goal": "Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md",
+        "r2": "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md",
+        "r3": "research/language-design/RT-01/RT-01-T51-ORGANIZER-CONTROLS.md",
+        "r4": "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md",
+        "r5": "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md",
+        "r6": "research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md",
+        "r7": "research/language-design/RT-01/RT-01-T33-THREADED-WAKE.md",
+        "r8": "research/language-design/RT-01/RT-01-T51-OVERLAPPING-WRITERS.md",
+        "r9": "research/language-design/RT-01/RT-01-T42-OPERATIONAL-COPY.md",
+        "r10": "research/language-design/RT-01/RT-01-T33-MOVABLE-CLEANUP.md",
+        "r11": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md",
+        "r12": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md",
+        "r13": "research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md",
+        "r14": "research/language-design/RT-01/RT-01-FORMAL-PILOT-RECHECK.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Fresh replays cross-check the T33 transition graph and progress counterexample and the T42 forward copy trace, including empty and nonempty cases under recorded memory premises.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r5",
+            "r6",
+            "r7",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r13",
+            "r14"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The T51 comparison matches the finite joint ledger and reproduces stale publication refusal in the Toolchain. The recheck records subject correspondence, negative controls and unsupported generalizations for all three pilots.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r3",
+            "r4",
+            "r8",
+            "r14"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "contract-feedback-trials",
+      "goal": "Measure how the A–F contract and feedback conditions affect defect detection and repair.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
+        "r2": "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md",
+        "r3": "research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md",
+        "r4": "research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md",
+        "r5": "research/language-design/RT-01/RT-01-EXPIRY-FEEDBACK.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The real verifier catches both T04 mutations with exact helper contracts. The rehearsal checks synthetic A–F accounting against native controls.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Run matched trials across all six conditions, preserve the first complete implementation before feedback and judge authored contracts against independent business rules.",
+          "status": "open",
+          "evidence": [
+            "r3",
+            "r4",
+            "r5"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Report detection, escapes, unknowns, repair costs, regressions and mutation scores for each condition.",
+          "status": "open",
+          "evidence": [
+            "r3",
+            "r4",
+            "r5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "clean-authoring-and-review",
+      "goal": "Reproduce first use, diagnostic repair and independent review from a clean checkout.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The clean build and workflow replay records 13 implementation and review actions with three deliberate failures. The reviewer independently observes the repaired result of 42.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The participant protocol defines time to first accepted edit, diagnostic iterations and review accuracy against seeded defects. The replay makes no participant estimates.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "staged-release-rollback",
+      "goal": "Test independent evidence checks and rollback before considering a staged release.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/security/RT-16/RT-16-INDEPENDENT-VALIDATION-2026-11-25.md",
+        "r2": "research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The validator rejects unsupported success claims and evidence for a different candidate. A synthetic health failure restores the local baseline, confirmed after reopening storage.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The report sets a zero-unresolved-check threshold for the scalar fixture and lists authority, target, service and recovery evidence needed for a real rollout.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "toolchain-workspace-recovery",
+      "goal": "Compare API, storage, synchronization and MCP choices against ADR-015 using isolated workspaces, stale edits, interrupted publication and restart.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-19/RT-19-TRANSACTION-RECOVERY-PROTOCOL-COMPARISON-2026-11-24.md",
+        "r2": "research/toolchain-and-collaboration/RT-19/RT-19-INTERCHANGE-AND-PUBLICATION-BOUNDARY-2026-11-25.md",
+        "r3": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-ARBITRATION-2026-11-25.md",
+        "r4": "research/toolchain-and-collaboration/RT-19/RT-19-BOUNDARY-TESTS-2026-11-25.md",
+        "r5": "research/toolchain-and-collaboration/RT-19/RT-19-DARWIN-RECOVERY-REPLAY-2026-12-18.md",
+        "r6": "research/toolchain-and-collaboration/RT-19/RT-19-MCP-STDIO-SCHEMA-INTEROPERABILITY-2026-11-24.md",
+        "r7": "research/toolchain-and-collaboration/RT-11/RT-11-CONCURRENT-TOOLCHAIN.md",
+        "r8": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-MCP-WORKSPACE-RECOVERY.md",
+        "r9": "research/toolchain-and-collaboration/RT-19/RT-19-PERSISTENT-STORE-BENCHMARK.md",
+        "r10": "research/toolchain-and-collaboration/RT-19/RT-19-APPLY-RECEIPT-RECOVERY.md",
+        "r11": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-PACKAGE-SYNC-COST.md",
+        "r12": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-IMPORT-RESTART.md",
+        "r13": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-STORE-RESTART-COST.md",
+        "r14": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-JOINT-SYNC.md",
+        "r15": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md",
+        "r16": "research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md",
+        "r17": "research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md",
+        "r18": "research/toolchain-and-collaboration/RT-19/SAME-VERSION-WORKTREE-RECOVERY-01/REPORT.md",
+        "r19": "research/toolchain-and-collaboration/RT-19/ADVANCED-HEAD-PUBLICATION-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The in-memory prototype retains earlier snapshots across 864 exact round trips. Separate tests exercise conflicting workspaces, stale approvals, external edits and interrupted export. Local SQLite and Git recovery reproduces eight process exits.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "An independent MCP client checks 42 assertions. A separate 360-request benchmark measures verification on one daemon. The storage comparison favors a coordinated transaction with a durable publication record for the tested scope.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Run the same authorized edits and failures through the persistent API and an independent MCP client. Compare source, SPG, dependencies, permissions, Git and filesystem state after restart, including competing workspaces and external edits.",
+          "status": "open",
+          "evidence": [
+            "r8",
+            "r10",
+            "r12",
+            "r15",
+            "r16",
+            "r17",
+            "r18",
+            "r19"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Benchmark the candidate stores and synchronization strategies on this workload. Report authorization failures, recovery costs and untested authentication and durability conditions before recommending a configuration.",
+          "status": "met",
+          "evidence": [
+            "r9",
+            "r11",
+            "r13",
+            "r14"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "verified-caller-migration",
+      "goal": "Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md",
+        "r2": "research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md",
+        "r3": "research/toolchain-and-collaboration/RT-20/RT-20-REVERSE-COVERAGE-BY-CALL-KIND-2026-11-25.md",
+        "r4": "research/toolchain-and-collaboration/RT-20/RT-20-NATIVE-CALLER-PROPAGATION-2026-11-25.md",
+        "r5": "research/toolchain-and-collaboration/RT-20/RT-20-EXACT-TREE-ACCEPTANCE-2026-11-25.md",
+        "r6": "research/toolchain-and-collaboration/RT-20/RT-20-COMPLETION-OUTBOX-2026-11-25.md",
+        "r7": "research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-REVIEW-AND-PUBLICATION-BOUNDARY.md",
+        "r8": "research/toolchain-and-collaboration/RT-20/RT-20-VERIFIED-GUARDED-CALLER-SPLIT.md",
+        "r9": "research/toolchain-and-collaboration/RT-20/RT-20-PROJECTED-STATE-CALLER-MIGRATION.md",
+        "r10": "research/toolchain-and-collaboration/RT-20/RT-20-BOUND-RECEIVER-EFFECT-MIGRATION.md",
+        "r11": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md",
+        "r12": "research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md",
+        "r13": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md",
+        "r14": "research/toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md",
+        "r15": "research/toolchain-and-collaboration/RT-20/EXACT-SELECTION-EVIDENCE-01/REPORT.md",
+        "r16": "research/toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The prototype checks action kinds, prerequisite graphs and explicit edge changes. Finite reverse lookups distinguish missing coverage from an empty caller set. A separate oracle checks old and new behavior across shared-caller splits in 2,376 native calls.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Sixteen isolated Git cases exercise invalid candidates, frozen trees, competing writers and retries. A separate SQLite and Git fixture recovers the original accepted commit after six interruption points.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Independently recompute contract and hash propagation, including dynamic targets. Require applicable compatibility evidence at each call site and map every output and edge change to executed actions and satisfied prerequisites.",
+          "status": "open",
+          "evidence": [
+            "r8",
+            "r9",
+            "r10",
+            "r12",
+            "r14",
+            "r16"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Exercise the complete Toolchain Server workflow in a disposable repository. Reject incomplete plans before mutation and block omitted actions, unexpected edits, stale evidence and candidate substitution before committing.",
+          "status": "open",
+          "evidence": [
+            "r7",
+            "r11",
+            "r12",
+            "r13",
+            "r15",
+            "r16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "knowledge-context-coverage",
+      "goal": "Measure how accurately a bounded Knowledge Context selects the required authorized facts.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "An independent inventory pins required facts and permitted sources for two tasks at two Git revisions.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The replay measures precision and recall for exact and ranked selection across seven variants per task revision, including stale, unrelated, denied and missing facts.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "task-context-lifecycle",
+      "goal": "Check whether delegation, revision and cancellation preserve the current task obligations.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The lifecycle replays exercise conflicting and disjoint sibling scopes and both cancellation orders.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The completion gate rejects earlier revisions, receipts for a different context, incomplete evidence and cancelled tasks in the fixture.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "context-recovery-trials",
+      "goal": "Compare full, bounded and incomplete contexts for the same task revisions.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md",
+        "r2": "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md",
+        "r3": "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md",
+        "r4": "research/toolchain-and-collaboration/RT-14/RT14-NATIVE-CONTEXT-02/REPORT.md",
+        "r5": "research/toolchain-and-collaboration/RT-14/RT14-NATIVE-EXACT-LOOKUP-03/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Pinned facts expose missing obligations, successful recovery and read-scope refusals. Two vocabularies measure rendered input size separately from evidence coverage.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Run paired live trials and report task success, missed constraints, scope violations, recovery, actual token usage and cost by context. Attribute review effort to the evaluator who performed it.",
+          "status": "met",
+          "evidence": [
+            "r3",
+            "r4",
+            "r5"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "joint-context-design",
+      "goal": "Compare representations and lifecycle rules for Knowledge Context and Task Context.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The study compares exact source manifests with rendered text and typed task revisions with weaker completion keys.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Changed provenance, scope, cancellation and incomplete receipts expose joint failure cases. The report identifies open choices for evidence reuse, permissions and distributed scope changes.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "syntax-profile-trials",
+      "goal": "Isolate the effect of syntax, instructions or a Toolchain change on independently accepted edits.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md",
+        "r2": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
+        "r3": "research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md",
+        "r4": "research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md",
+        "r5": "research/language-design/RT-31/RT-31-DECODER-QUALIFICATION.md",
+        "r6": "research/language-design/RT-31/RT31-NATIVE-UNMASKED-01/REPORT.md",
+        "r7": "research/language-design/RT-31/RT31-LOCAL-EDIT-01/REPORT.md",
+        "r8": "research/language-design/RT-31/RT31-LOCAL-EDIT-01/PROTOCOL.md",
+        "r9": "research/language-design/RT-31/RT31-LOCAL-EDIT-01/serial/PROTOCOL.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Three reversible renderings preserve 73 public packets in two vocabularies. Production scalar checks compare stored identity, proof output and 504 native observations and reject three behavioral mutations.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Compare at least three profiles on matched live tasks with the same semantic checks and one changed variable per contrast. Record unsupported cases, held-out regressions, attribution and paired uncertainty before recommending a profile.",
+          "status": "open",
+          "evidence": [
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "mcp-log-retention",
+      "goal": "Test how logging limits and retention affect attribution of MCP session failures.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The synthetic replay compares metadata-only and redacted capture at three caps and five observation times against an independent fault oracle.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The study tracks unsupported attributions and unknown slots across 17,280 comparisons, including conflicting reports, omitted checks and expired records.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "scoped-function-retrieval",
+      "goal": "Check whether ranked function suggestions preserve exact selection within authorized local snapshots.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md",
+        "r2": "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md",
+        "r3": "research/semantic-representation/RT-35/RT-35-CORPUS-LOCAL-RANKING.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Five rankers are compared with exhaustive selection and independent fixture labels, including pending and ambiguous outcomes.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Two isolated local catalogs per size exercise missing candidates, obsolete generations and foreign identities. The replay distinguishes false unique suggestions from validated bindings.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "function-catalog-scale",
+      "goal": "Measure retrieval quality and index maintenance costs across catalog sizes and held-out query families.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The study records recall, false unique selections, query latency and delta versus rebuild costs for five held-out families at 64, 512 and 4,096 rows.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The report proposes a fixture recall floor of 18 of 20 for the combined top three and requires zero false unique decisions for automatic binding. Production thresholds need representative data.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,8 @@
+rejected omission
+rejected duplicate
+rejected binary
+rejected revision
+rejected subject
+rejected verdict
+rejected dependency
+rejected slot

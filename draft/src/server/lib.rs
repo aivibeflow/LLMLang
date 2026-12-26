@@ -5,6 +5,10 @@ mod boogie_process;
 mod boogie_report;
 mod boogie_verify;
 mod boolean_certificates;
+mod boolean_requirement;
+mod event_inventory;
+mod obligation_review;
+pub use boolean_certificates::session as boolean_session;
 mod bootstrap_scalar;
 pub use bootstrap_scalar::emit_bootstrap_scalar;
 mod cache_stats;
@@ -26,8 +30,11 @@ mod floating_predicate;
 mod floating_terms;
 mod generic_arithmetic;
 mod inspection;
+#[cfg(feature = "issuer-admission")]
+mod issuer_admission;
 pub mod bootstrap;
 mod parameter_discovery;
+mod provider_selection;
 mod native;
 mod native_record;
 mod native_exact_body;
@@ -36,6 +43,7 @@ mod exact_import_tests;
 mod native_region;
 mod native_constant;
 mod native_resource;
+mod owner_scope;
 mod native_methods;
 mod obligations;
 mod primitive_contracts;
@@ -51,6 +59,7 @@ mod scalar_frontend;
 mod scalar_replay;
 mod scalar_source;
 mod sequence_proof;
+mod bounded_index;
 mod errno_framing_proof;
 mod suffix_proof;
 mod pointer_origin;
@@ -268,12 +277,16 @@ struct VerificationPlan {
     syscall_boundaries: Vec<Value>,
     syscall_checks: Vec<Value>,
     sequence_checks: Vec<Value>,
+    owner_root: Option<String>,
     pointer_origin_checks: Vec<Value>,
     no_solver_jobs: bool,
     platform_premises: Vec<proof_platform::Premise>,
 }
 
 pub struct Server {
+    #[cfg(feature = "issuer-admission")]
+    issuer_policy: Option<String>,
+    boolean_jobs: boolean_session::Jobs,
     root: PathBuf,
     state_solver: std::sync::Mutex<Option<z3_solver::Solver>>,
     verification_plans: proof_derivations::Derivations<VerificationPlan>,
@@ -365,7 +378,16 @@ impl Server {
         };
         fs::create_dir_all(root.join("packages"))?;
         fs::create_dir_all(root.join("artifacts"))?;
+        let marker = root.join("issuer-policy");
+        let configured = marker.try_exists()? || root.join("issuers.sqlite3").try_exists()?;
+        #[cfg(not(feature = "issuer-admission"))]
+        if configured {
+            return Err(ServerError::new("UnsupportedProfile", "state requires issuer-admission"));
+        }
         let server = Self {
+            #[cfg(feature = "issuer-admission")]
+            issuer_policy: if configured { Some(fs::read_to_string(marker)?) } else { None },
+            boolean_jobs: Default::default(),
             state: storage.state()?,
             workspace_prefix,
             storage,
@@ -390,6 +412,10 @@ impl Server {
             self.recover()?;
         }
         match tool {
+            "boolean_session" => {
+                let request = serde_json::from_value(args)?;
+                self.boolean_jobs.execute(request)
+            }
             "create_package" => {
                 let args: Create = serde_json::from_value(args)?;
                 safe_name(&args.name)?;
@@ -431,17 +457,35 @@ impl Server {
             "find_functions_by_parameter_types" => self.find_functions_by_parameter_types(args),
             "apply_change_set" => self.apply(serde_json::from_value(args)?),
             "verify_workspace" => {
+                let mut args = args;
+                let review = args.as_object_mut().and_then(|a| a.remove("review_obligations"));
+                let requirement = boolean_requirement::Requirement::take(&mut args)?;
                 let args: RevisionInput = serde_json::from_value(args)?;
                 let verification = self.verify_revision(&args)?;
+                if let Some(required) = requirement {
+                    required.check(&verification.response)?;
+                }
                 cache_stats::journal("verify_workspace", &verification.response["cache_stats"]);
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
-                let result = verification.record(self, &mut workspace.program)?;
+                let mut result = verification.record(self, &mut workspace.program)?;
+                if let Some(profile) = review {
+                    self.review_obligations(&args, &workspace.program, &mut result,
+                        obligation_review::profile(&profile)?, None)?;
+                }
+                #[cfg(feature = "issuer-admission")]
+                let result = {
+                    let mut result = result;
+                    if result["report"]["ok"] == true {
+                        self.issuer_check(&args.workspace_id, &workspace.program, &mut result, false)?;
+                    }
+                    result
+                };
                 workspace.reports.insert(args.expected_revision, result.clone());
                 self.store(next)?;
                 Ok(result)
             }
-            "commit_workspace" => self.commit(serde_json::from_value(args)?),
+            "commit_workspace" => self.commit_with_selection(args),
             "import_package" => {
                 let args: Import = serde_json::from_value(args)?;
                 self.import(Path::new(&args.path))
@@ -509,6 +553,7 @@ impl Server {
             workspace_id: args.workspace_id,
             expected_revision: args.expected_revision,
             run_process_cases: false,
+            event_inventory: None,
         };
         let id = &revision.workspace_id;
         if let Some(receipt) = self.workspace(id)?.requests.get(&args.idempotency_key) {
@@ -1566,6 +1611,7 @@ impl Server {
         let mut managed_region_jobs = Vec::new();
         let mut concurrency_jobs = Vec::new();
         let mut sequence_checks = Vec::new();
+        let mut owner_root = None;
         let mut pointer_origin_checks = Vec::new();
         let mut unsupported = Vec::new();
         let mut no_behavioral_obligations = Vec::new();
@@ -1812,12 +1858,31 @@ impl Server {
                         }
                         for structure in records.cleanup_records(package)? {
                             state_checks.insert(hash);
-                            unsupported.push(json!({
-                                "kind": "structure_cleanup",
-                                "implementation_hash": hash,
+                            let mut refusal = json!({
+                                "kind": "structure_cleanup", "implementation_hash": hash,
                                 "struct_impl_hash": structure,
                                 "reason": "the verifier cannot model implicit structure cleanup",
-                            }));
+                            });
+                            if checks.is_empty() && !boundaries.dependencies.contains_key(hash)
+                                && package.tables["structures"].len() == 1
+                            {
+                                if let Some(roles) = obligations.get(hash) {
+                                    match owner_scope::plan(package, hash, &structure, roles, &catalogs,
+                                        &self.native_owners(program, package)?) {
+                                        Some(owner_scope::Plan::Checked(jobs)) => {
+                                            sequence_checks.extend(jobs);
+                                            owner_root = Some(hash.to_owned());
+                                            continue;
+                                        }
+                                        Some(owner_scope::Plan::Counterexample(proof)) => {
+                                            refusal["owner_counterexample"] = proof;
+                                            refusal["reason"] = json!("a local owner remains live at the inner scope exit");
+                                        }
+                                        None => {}
+                                    }
+                                }
+                            }
+                            unsupported.push(refusal);
                         }
                     }
                     if !checks.is_empty() {
@@ -1931,7 +1996,7 @@ impl Server {
             let mut proof_scope = BTreeSet::new();
             let mut pending = Vec::new();
             for (&hash, checks) in &obligations {
-                if generic_providers.contains(hash) {
+                if generic_providers.contains(hash) || owner_root.as_deref() == Some(hash) {
                     continue;
                 }
                 let row = &package.tables["functions"][hash];
@@ -2024,6 +2089,12 @@ impl Server {
                             check["reason"] = json!(
                                 "the verifier has no model for this callable signature and body"
                             );
+                            if let Some(evidence) = bounded_index::check(
+                                package, hash, &check, rules,
+                                catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
+                            ) {
+                                check["bounded_index"] = evidence;
+                            }
                         }
                         unsupported.push(check);
                     }
@@ -2174,7 +2245,7 @@ impl Server {
             request, generic_projection,
             no_behavioral_obligations: no_behavioral_obligations.into_iter().map(str::to_owned).collect(),
             unsupported, primitive_boundaries: boundaries.rows,
-            syscall_boundaries: syscalls.rows, syscall_checks, sequence_checks,
+            syscall_boundaries: syscalls.rows, syscall_checks, sequence_checks, owner_root,
             pointer_origin_checks, no_solver_jobs, platform_premises,
         })
     }
@@ -2199,7 +2270,9 @@ impl Server {
         let history = history_program.filter(|_| uses_run_history)
             .map(|program| verification_runs::History::open(self, program)).transpose()?;
         let mut sequence_checks = plan.sequence_checks.clone();
-        if !sequence_checks.is_empty() {
+        if let Some(root) = &plan.owner_root {
+            owner_scope::validate(package, root, &mut sequence_checks)?;
+        } else if !sequence_checks.is_empty() && !sequence_proof::replay_index(package, &mut sequence_checks)? {
             self.with_z3_solver(|solver| sequence_proof::solve(
                 &mut sequence_checks, solver, &self.root.join("proof-cache"),
                 &plan.request["package"]["manifest"], history.as_ref(),
@@ -2327,6 +2400,14 @@ impl Server {
         let stats = cache_stats::Scope::start();
         let program = &self.checked_workspace(args)?.program;
         let package = self.validate(program)?;
+        let inventory = if args.event_inventory.is_some() {
+            if args.run_process_cases {
+                return Err(invalid("event inventory does not admit process cases"));
+            }
+            Some(self.event_inventory(program, &package, args)?)
+        } else {
+            None
+        };
         let portable = self.verify_portable_call(program, &package)?;
         let mut report = match &portable {
             Some(attempt) => json!({"report": attempt.caller_report}),
@@ -2377,20 +2458,31 @@ impl Server {
             Vec::new()
         };
         let cache_stats = stats.report(&report["report"]);
-        Ok(RevisionVerification { portable, response: json!({
+        let mut response = json!({
             "cache_stats": cache_stats,
             "workspace_id": args.workspace_id,
             "revision": args.expected_revision,
             "report": report,
             "failures": failures,
-        }) })
+        });
+        if let Some(inventory) = inventory {
+            inventory.enforce(&mut response)?;
+        }
+        Ok(RevisionVerification { portable, response })
     }
 
-    fn commit(&mut self, args: RevisionInput) -> Result<Value> {
+    fn commit(&mut self, args: RevisionInput, required: Option<Value>) -> Result<Value> {
+        if args.event_inventory.as_deref() == Some("inspect") {
+            return Err(invalid("commit requires the preview event inventory digest"));
+        }
         let mut workspace = run_timing::measure("mcp-stage", "commit_workspace/clone candidate", || {
             Ok::<_, ServerError>(self.checked_workspace(&args)?.clone())
         })?;
         let program = &workspace.program;
+        if let Some(pin) = &required {
+            let prior = workspace.reports.get(&args.expected_revision).unwrap_or(&Value::Null);
+            obligation_review::check_preview(&args, program, prior, pin)?;
+        }
         let version = program
             .selection
             .binding_version
@@ -2448,6 +2540,18 @@ impl Server {
             .with_verification(verification));
         }
         let program = &workspace.program;
+        let mut review = None;
+        if let Some(pin) = &required {
+            self.review_obligations(&args, program,
+                workspace.reports.get_mut(&args.expected_revision).expect("recorded revision"),
+                obligation_review::profile(&pin["profile"])?, Some(pin))?;
+            review = Some(workspace.reports[&args.expected_revision]["obligation_review"].clone());
+        }
+        #[cfg(feature = "issuer-admission")]
+        let _issuer_lock = self.issuer_check(&args.workspace_id, program,
+            workspace.reports.get_mut(&args.expected_revision).expect("recorded revision"), true)?;
+        #[cfg(feature = "issuer-admission")]
+        let admission = workspace.reports[&args.expected_revision].get("issuer_admission").cloned();
         let (id, path) = run_timing::measure(
             "mcp-stage", "commit_workspace/resolve publication", || -> Result<_> {
                 let id = snapshot_id(program)?;
@@ -2519,8 +2623,21 @@ impl Server {
         self.state = next;
         // A stale journal is safe to replay after state and package publication.
         let _ = self.storage.clear_pending();
-        Ok(json!({"snapshot_id": id, "version": version, "package_path": path,
-            "revision": args.expected_revision, "cache_stats": verification["cache_stats"]}))
+        let mut response = json!({"snapshot_id": id, "version": version, "package_path": path,
+            "revision": args.expected_revision, "cache_stats": verification["cache_stats"]});
+        if let Some(inventory) = verification.get("event_inventory") {
+            response["event_inventory"] = inventory.clone();
+        }
+        if let Some(review) = review {
+            response["obligation_review"] = review;
+        }
+        #[cfg(feature = "issuer-admission")]
+        if let Some(decision) = admission {
+            let mut result = response;
+            result["issuer_admission"] = decision;
+            return Ok(result);
+        }
+        Ok(response)
     }
 
     fn package_path(&self, program: &Program) -> Result<PathBuf> {
@@ -2608,6 +2725,8 @@ impl Server {
             .get(&args.snapshot_id)
             .filter(|program| program.selection.binding_version.is_some())
             .ok_or_else(|| missing("unknown committed snapshot"))?;
+        #[cfg(feature = "issuer-admission")]
+        let _issuer_lock = self.issuer_build(&args.snapshot_id, program)?;
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && program.tables["bindings"].is_empty()
         {
@@ -3197,6 +3316,8 @@ struct WorkspaceInput {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RevisionInput {
+    #[serde(default, deserialize_with = "event_inventory::requested")]
+    event_inventory: Option<String>,
     workspace_id: String,
     expected_revision: u64,
     #[serde(default)]

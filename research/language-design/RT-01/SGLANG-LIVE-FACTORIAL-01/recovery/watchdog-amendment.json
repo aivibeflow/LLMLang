@@ -1,0 +1,11 @@
+{
+  "observed_dev_before_freeze": {
+    "heldout_started": false,
+    "first_complete_development_reply_seconds": 57.100011418,
+    "generated_positions_including_eos": 45,
+    "accepted_by_independent_staged_oracle": true,
+    "note": "The earlier same pinned model gate on unreserved CPU was 6–7 seconds per reply observed; later pinned-core load is much less predictable."
+  },
+  "change": "If the complete recovery development gate passes and the local execution window is available, set the outer process watchdog to 2400 seconds per entire repeat; this is only a wall safety limit. Retain exact 72 model tokens per attempt, native known answer plus EOS preflight, same fresh heldout cohort, 24 attempts per repeat, disjoint CPU affinity, same equal-budget factorial, no repeat of any completed model attempt and no paid services.",
+  "hard_stop": "If the local execution window is not available or the watchdog fires, keep the raw per-reply journal, count completed matched slots only, separately record unlogged submissions and elapsed, and leave c3 open. Do not turn a time limit into a zero score. No second extension planned."
+}

@@ -1,0 +1,23 @@
+{
+  "held-order-07": {
+    "effective_budget": 107,
+    "fits_budget": true,
+    "independent": "accepted",
+    "known_good_native_path_admitted": true,
+    "tokens_including_eos": 105
+  },
+  "held-pin-06": {
+    "effective_budget": 124,
+    "fits_budget": true,
+    "independent": "accepted",
+    "known_good_native_path_admitted": true,
+    "tokens_including_eos": 107
+  },
+  "held-rebind-04": {
+    "effective_budget": 132,
+    "fits_budget": true,
+    "independent": "accepted",
+    "known_good_native_path_admitted": true,
+    "tokens_including_eos": 108
+  }
+}

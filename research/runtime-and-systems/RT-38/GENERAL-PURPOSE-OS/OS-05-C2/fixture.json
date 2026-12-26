@@ -1,0 +1,21 @@
+{
+  "files": {"A/data/report": "ABC", "B/data/report": "XYZ", "A/data/next": "DEF"},
+  "steps": [
+    ["open", "old", "A", "rw"],
+    ["open", "peer", "B", "r"],
+    ["chmod", "old", "0400"],
+    ["open", "blocked_old", "A", "rw"],
+    ["replace", "A"],
+    ["open", "blocked_new", "A", "rw"],
+    ["open", "reader", "A", "r"],
+    ["open", "peer2", "B", "r"],
+    ["write", "old", "L"],
+    ["write", "reader", "M"],
+    ["chmod", "reader", "0600"],
+    ["write", "reader", "N"],
+    ["open", "writer", "A", "rw"],
+    ["write", "writer", "P"],
+    ["write", "old", "Q"],
+    ["write", "peer", "R"]
+  ]
+}

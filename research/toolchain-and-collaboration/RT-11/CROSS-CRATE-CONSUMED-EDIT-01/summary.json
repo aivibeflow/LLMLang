@@ -1,0 +1,78 @@
+{
+  "criterion": "partial",
+  "diagnostic": {
+    "different_file_backed_sections": [
+      ".note.gnu.build-id",
+      ".strtab",
+      ".symtab"
+    ],
+    "normalized_files_equal": {
+      "stripped": false,
+      "stripped_without_build_id": true
+    }
+  },
+  "primary": {
+    "37": {
+      "compile_elapsed_ns": {
+        "base": 217335348,
+        "base_repeat": 170901929,
+        "edited": 164831755,
+        "edited_empty": 215994834,
+        "edited_repeat": 166946663
+      },
+      "reused_by_phase": {
+        "base": {
+          ".bc": 0,
+          ".o": 0
+        },
+        "base_repeat": {
+          ".bc": 4,
+          ".o": 4
+        },
+        "edited": {
+          ".bc": 3,
+          ".o": 3
+        },
+        "edited_empty": {
+          ".bc": 0,
+          ".o": 0
+        },
+        "edited_repeat": {
+          ".bc": 4,
+          ".o": 4
+        }
+      }
+    },
+    "91": {
+      "compile_elapsed_ns": {
+        "base": 271377455,
+        "base_repeat": 165078641,
+        "edited": 165014979,
+        "edited_empty": 164644286,
+        "edited_repeat": 164653654
+      },
+      "reused_by_phase": {
+        "base": {
+          ".bc": 0,
+          ".o": 0
+        },
+        "base_repeat": {
+          ".bc": 4,
+          ".o": 4
+        },
+        "edited": {
+          ".bc": 3,
+          ".o": 3
+        },
+        "edited_empty": {
+          ".bc": 0,
+          ".o": 0
+        },
+        "edited_repeat": {
+          ".bc": 4,
+          ".o": 4
+        }
+      }
+    }
+  }
+}

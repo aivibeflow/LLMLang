@@ -1,0 +1,13 @@
+{
+  "id": "DSPY-INHERITED-LIVE-01",
+  "criterion": "dspy-instruction-optimization/c2",
+  "baseline": "023b7f5d98db3771dc1b29123c0821b8d3703c42",
+  "question": "Does an instruction proposed using only three development tasks improve accepted held-out scalar edits across two distinct task families?",
+  "original": "Propose the requested edit for each case.",
+  "proposer": "One fresh isolated child receiving only the development packet and base instruction. Request one candidate instruction, at most 300 UTF-8 bytes. No task-specific values, labels or solutions and no held-out inputs.",
+  "selection": "Two fresh blind development child evaluations, one exact common batch per instruction. First maximize independent accepted edits, then minimize delivered response bytes in case of equal score, then prefer original on exact tie. Freeze the selected instruction and development ledger in Git before evaluation. If original wins, still run both original and alternative and clearly mark alternative exploratory.",
+  "heldout": "Two prespecified families with three exact tasks each. Separate fresh child for each family/instruction pair, balanced order both arms. One same-child retry at batch level only if any first-pass row fails, only for refused rows and using identical per-cause feedback wording. Preserve every first and retry reply. Keep family as independent generation block and do not assume within-call rows are independent.",
+  "check": "Closed duplicate-rejecting JSON and exact current revision. A restricted AST evaluator plus independently specified output oracle over an exhaustive bounded input roster check semantics. Preserve source-scope identity on the parsed AST. Report first and repaired success, regressions, family paired differences, optimization and task call counts, prompt and response UTF-8 bytes.",
+  "falsifiers": ["Any optimizer conversation obtains a held-out task or oracle", "A stale, out-of-scope or wrong arithmetic edit is accepted", "A retry or optimization call is omitted from the measured operational costs"],
+  "limits": "Live inherited calls through the collaboration surface. No authenticated model fingerprint, per-call sampler, tokenizer, billing or latency. Independent synthetic source checks, no real Toolchain publication. If DSPy is replayed through a serialization bridge, distinguish package-backed scoring from live endpoint transport."
+}

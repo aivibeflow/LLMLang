@@ -1,0 +1,22 @@
+{
+  "same_library_bytes": {
+    "strict": [
+      false,
+      true
+    ],
+    "alternate": [
+      false,
+      true
+    ],
+    "collapse": []
+  },
+  "wall_ns": [
+    9189746577,
+    8380831912
+  ],
+  "total_ns": 18334578489,
+  "peak_child_KiB": [
+    108092,
+    107016
+  ]
+}

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 185" role="img" aria-labelledby="title desc">
+<title id="title">Local generation elapsed time</title>
+<desc id="desc">Separate baseline evaluation, selected evaluation, and selected workflow including development.</desc>
+<rect width="780" height="185" fill="white"/>
+<g fill="#0f172a" font-family="system-ui" font-size="15">
+<text x="16" y="50">Baseline: evaluation</text>
+<rect x="302" y="35" width="291.5" height="19" fill="#155e75"/>
+<text x="603.5" y="50">41.64 s</text>
+<text x="16" y="92">Selected: evaluation</text>
+<rect x="302" y="77" width="293.5" height="19" fill="#155e75"/>
+<text x="605.5" y="92">41.93 s</text>
+<text x="16" y="134">Selected: development + evaluation</text>
+<rect x="302" y="119" width="390.9" height="19" fill="#155e75"/>
+<text x="702.9" y="134">55.84 s</text>
+<text x="16" y="170">Summed elapsed time per local model call; excludes setup and qualification.</text>
+</g>
+</svg>

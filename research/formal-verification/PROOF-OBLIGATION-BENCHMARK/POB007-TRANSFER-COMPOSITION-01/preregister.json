@@ -1,0 +1,73 @@
+{
+  "experiment": "POB007-TRANSFER-COMPOSITION-01",
+  "study": "vcg-08-paired-benchmark",
+  "criterion": "c3",
+  "baseline": "173e7ecd67c28ca9717d7d94750e199bdf6d7bc9",
+  "source_case": "POB-007 revision 1",
+  "domain": {
+    "source": [
+      0,
+      3
+    ],
+    "destination": [
+      0,
+      3
+    ],
+    "amount": [
+      0,
+      4
+    ],
+    "failure": [
+      0,
+      1
+    ],
+    "frame": [
+      0,
+      1
+    ]
+  },
+  "scope": "Pure deterministic mathematical transfer observation embedded injectively as a nonnegative I64 packed value. One exact direct status-provider call in the ordinary MCP scalar profile; no concurrent storage, write atomicity, timing, mutable OS state or deployment protocol.",
+  "cases": {
+    "reference": {
+      "ordinary": "VERIFIED",
+      "financial_mismatches": 0,
+      "frame_mismatches": 0,
+      "combined_mismatches": 0,
+      "claim": "full"
+    },
+    "rollback": {
+      "ordinary": "REJECTED",
+      "financial_mismatches": 48,
+      "frame_mismatches": 0,
+      "combined_mismatches": 48,
+      "claim": "full"
+    },
+    "frame": {
+      "ordinary": "REJECTED",
+      "financial_mismatches": 0,
+      "frame_mismatches": 80,
+      "combined_mismatches": 80,
+      "claim": "full"
+    },
+    "frame_projection": {
+      "ordinary": "VERIFIED",
+      "financial_mismatches": 0,
+      "frame_mismatches": 80,
+      "combined_mismatches": 80,
+      "claim": "financial-only"
+    }
+  },
+  "predictions": [
+    "Compare all 320 inputs against an independent unpacked oracle and exact source-to-packed observations. On reference use ordinary native O3 build. Neither fault may publish the original full contract.",
+    "Record ordinary provider body, caller required-call compatibility, caller body and public refinement, actual generated Boogie input and source-confirmed counterexamples. An unbound procedure, wrong clause or missing matching witness falsifies correspondence.",
+    "Use a detached Lean kernel check to compute all finite differences and membership of exact counterexamples. Encode named Why3 comparison goals using the same bounded source distinctions if available; absence/refusal is recorded, not counted as agreement.",
+    "The frame-only mutant preserves all financial projections, including conservation, and is legal under a distinct financial-only contract. That control must never close the full frame claim: exact scope identity differs and a separate full-frame negative remains rejected."
+  ],
+  "why3_setup": {
+    "route": "The optional previously established Debian/PRoot route was made available without installation. Planned named provider and caller goals use the pinned Z3 4.13.3 driver, with independently repeated exported-wire verdicts.",
+    "why3_archive_sha256": "71089b84b3fdc7f6b83b6f5f43498aa921900ba23374be46f0ffefd2617d30da",
+    "proot_archive_sha256": "bebc55a4461cb6cf3063f8248aa2c93f12e2426d054cc85e42271b349d2f514f",
+    "libtalloc_archive_sha256": "2cbba68ca13003a0da794f5bcc44d95d0a191514fdd2d2764858b37215f0867c",
+    "discovery": "Optional tool bootstrap diagnosed missing extracted why3server. The server was added from the same hash-verified package before the matched benchmark ran."
+  }
+}

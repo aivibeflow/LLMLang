@@ -1,0 +1,1027 @@
+{
+  "bindings": {
+    "contract_ir": {
+      "ensures": [
+        {
+          "args": [
+            {
+              "args": [
+                {
+                  "args": [
+                    {
+                      "name": "verdict",
+                      "op": "variable",
+                      "type": "Int"
+                    },
+                    {
+                      "op": "literal",
+                      "type": "Int",
+                      "value": "1"
+                    }
+                  ],
+                  "op": "==",
+                  "type": "Bool"
+                },
+                {
+                  "args": [
+                    {
+                      "name": "count",
+                      "op": "variable",
+                      "type": "Int"
+                    },
+                    {
+                      "op": "literal",
+                      "type": "Int",
+                      "value": "2"
+                    }
+                  ],
+                  "op": "==",
+                  "type": "Bool"
+                }
+              ],
+              "op": "and",
+              "type": "Bool"
+            },
+            {
+              "args": [
+                {
+                  "name": "result",
+                  "op": "variable",
+                  "type": "Int"
+                },
+                {
+                  "op": "literal",
+                  "type": "Int",
+                  "value": "0"
+                }
+              ],
+              "op": "==",
+              "type": "Bool"
+            }
+          ],
+          "op": "or",
+          "type": "Bool"
+        },
+        {
+          "args": [
+            {
+              "args": [
+                {
+                  "name": "verdict",
+                  "op": "variable",
+                  "type": "Int"
+                },
+                {
+                  "op": "literal",
+                  "type": "Int",
+                  "value": "1"
+                }
+              ],
+              "op": "!=",
+              "type": "Bool"
+            },
+            {
+              "args": [
+                {
+                  "name": "count",
+                  "op": "variable",
+                  "type": "Int"
+                },
+                {
+                  "op": "literal",
+                  "type": "Int",
+                  "value": "2"
+                }
+              ],
+              "op": "!=",
+              "type": "Bool"
+            },
+            {
+              "args": [
+                {
+                  "name": "result",
+                  "op": "variable",
+                  "type": "Int"
+                },
+                {
+                  "op": "literal",
+                  "type": "Int",
+                  "value": "1"
+                }
+              ],
+              "op": "==",
+              "type": "Bool"
+            }
+          ],
+          "op": "or",
+          "type": "Bool"
+        }
+      ],
+      "errors": {},
+      "parameters": [
+        {
+          "name": "verdict",
+          "type": "I64"
+        },
+        {
+          "name": "count",
+          "type": "I64"
+        }
+      ],
+      "requires": [
+        {
+          "args": [
+            {
+              "args": [
+                {
+                  "op": "literal",
+                  "type": "Int",
+                  "value": "0"
+                },
+                {
+                  "name": "verdict",
+                  "op": "variable",
+                  "type": "Int"
+                }
+              ],
+              "op": "<=",
+              "type": "Bool"
+            },
+            {
+              "args": [
+                {
+                  "name": "verdict",
+                  "op": "variable",
+                  "type": "Int"
+                },
+                {
+                  "op": "literal",
+                  "type": "Int",
+                  "value": "2"
+                }
+              ],
+              "op": "<=",
+              "type": "Bool"
+            },
+            {
+              "args": [
+                {
+                  "op": "literal",
+                  "type": "Int",
+                  "value": "0"
+                },
+                {
+                  "name": "count",
+                  "op": "variable",
+                  "type": "Int"
+                }
+              ],
+              "op": "<=",
+              "type": "Bool"
+            },
+            {
+              "args": [
+                {
+                  "name": "count",
+                  "op": "variable",
+                  "type": "Int"
+                },
+                {
+                  "op": "literal",
+                  "type": "Int",
+                  "value": "2"
+                }
+              ],
+              "op": "<=",
+              "type": "Bool"
+            }
+          ],
+          "op": "and",
+          "type": "Bool"
+        }
+      ],
+      "returns": "I64",
+      "schema": "llmlang-contract-ir/scalar-v1"
+    },
+    "ids": {
+      "contract": "ceb204ab6b961c68dc690e26e9547354dd9f85e2fd80f13144d5165b6675e667",
+      "function": "e1ccc8f777d252abee2fc0a3a6be9ef82bcd28fb7d3bfbb9ca77c563dd8459dd",
+      "interface": "c71ad70ef76fc21dcb66e96fe9b73703b9cff9a2da60865120e459c0bce24527"
+    },
+    "status": "VERIFIED"
+  },
+  "graph": {
+    "by_operation": {
+      "Ack": 864,
+      "Cancel": 128,
+      "Cancelled": 140,
+      "Dispatch": 9,
+      "EmitReceipt": 15,
+      "Freeze": 809,
+      "Fulfill": 10,
+      "Prepare": 576,
+      "RequestShip": 15,
+      "Resume": 809,
+      "Settle": 1296,
+      "Submit": 16,
+      "Takeover": 1197,
+      "Vote": 96
+    },
+    "edge_rows": 5980,
+    "edges": 5980,
+    "states": 2427
+  },
+  "model_sha256": "ec528c305d0165f9807be708b3b9b21bd056dfe2dec760290ca07b687925e86b",
+  "python": "3.12.14",
+  "runtime": {
+    "5": {
+      "after_resume": [
+        [
+          "decision",
+          1,
+          "Pending"
+        ],
+        [
+          "decision",
+          2,
+          "Pending"
+        ],
+        [
+          "ack",
+          1,
+          "Pending"
+        ],
+        [
+          "decision",
+          1,
+          "Pending"
+        ],
+        [
+          "ack",
+          2,
+          "Abort"
+        ],
+        [
+          "decision",
+          2,
+          "Abort"
+        ],
+        [
+          "ack",
+          1,
+          "Abort"
+        ],
+        [
+          "ack",
+          2,
+          "Abort"
+        ]
+      ],
+      "applied_log": [
+        [
+          "Submit",
+          "[2,6]"
+        ],
+        [
+          "Vote",
+          "[1, 1]"
+        ],
+        [
+          "Vote",
+          "[2, 0]"
+        ],
+        [
+          "Decision",
+          "\"Abort\""
+        ],
+        [
+          "Ack",
+          "[1, \"Abort\"]"
+        ],
+        [
+          "Ack",
+          "[2, \"Abort\"]"
+        ],
+        [
+          "Cancelled",
+          "[]"
+        ]
+      ],
+      "decision": "Abort",
+      "dispatches": [],
+      "durable_settlement": {
+        "acks": [
+          [
+            1,
+            "Abort"
+          ],
+          [
+            2,
+            "Abort"
+          ]
+        ],
+        "decision": "Abort",
+        "local": [
+          [
+            2,
+            0,
+            0,
+            2,
+            1,
+            "Abort"
+          ],
+          [
+            5,
+            0,
+            0,
+            6,
+            0,
+            "Abort"
+          ]
+        ],
+        "pending": [],
+        "result": "Abort",
+        "votes": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            0
+          ]
+        ]
+      },
+      "membership": {
+        "duplicate_only": false,
+        "joint": true
+      },
+      "shipment": []
+    },
+    "6": {
+      "after_resume": [
+        [
+          "decision",
+          1,
+          "Pending"
+        ],
+        [
+          "decision",
+          2,
+          "Pending"
+        ],
+        [
+          "ack",
+          1,
+          "Pending"
+        ],
+        [
+          "decision",
+          1,
+          "Pending"
+        ],
+        [
+          "ack",
+          2,
+          "Commit"
+        ],
+        [
+          "decision",
+          2,
+          "Commit"
+        ],
+        [
+          "ack",
+          1,
+          "Commit"
+        ],
+        [
+          "ack",
+          2,
+          "Commit"
+        ]
+      ],
+      "applied_log": [
+        [
+          "Submit",
+          "[2,6]"
+        ],
+        [
+          "Vote",
+          "[1, 1]"
+        ],
+        [
+          "Vote",
+          "[2, 1]"
+        ],
+        [
+          "Decision",
+          "\"Commit\""
+        ],
+        [
+          "Ack",
+          "[1, \"Commit\"]"
+        ],
+        [
+          "Ack",
+          "[2, \"Commit\"]"
+        ],
+        [
+          "Fulfilled",
+          "[2, 6, \"sent:K:2\"]"
+        ]
+      ],
+      "decision": "Commit",
+      "dispatches": [
+        [
+          "K",
+          2,
+          "sent:K:2"
+        ]
+      ],
+      "durable_settlement": {
+        "acks": [
+          [
+            1,
+            "Commit"
+          ],
+          [
+            2,
+            "Commit"
+          ]
+        ],
+        "decision": "Commit",
+        "local": [
+          [
+            0,
+            0,
+            2,
+            2,
+            1,
+            "Commit"
+          ],
+          [
+            0,
+            0,
+            6,
+            6,
+            1,
+            "Commit"
+          ]
+        ],
+        "pending": [],
+        "result": "Commit",
+        "votes": [
+          [
+            1,
+            1
+          ],
+          [
+            2,
+            1
+          ]
+        ]
+      },
+      "membership": {
+        "duplicate_only": false,
+        "joint": true
+      },
+      "shipment": [
+        [
+          "returned_before_journal",
+          1,
+          [
+            "Receipt",
+            "sent:K:2"
+          ]
+        ],
+        [
+          "stale_after_takeover",
+          1,
+          [
+            "Fenced"
+          ]
+        ],
+        [
+          "replacement_retry",
+          2,
+          [
+            "Receipt",
+            "sent:K:2"
+          ]
+        ]
+      ]
+    }
+  },
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T40-distributed-order-service.md": "948b0807c1ad9ed5d76560ec83ae92b9a2a4e66adc5f897abc628a68fc4f9ff8",
+    "research/language-design/RT-01/T31-FIFO-MUTEX-01/run.py": "19cdee0645158f5f2a128987e9acbefec2b421dd58d99008a42cb88d72b663e0",
+    "research/language-design/RT-01/T37-TWO-PHASE-COMMIT-01/run.py": "9c66b10699c2f2f584d6c91b85e68cd6d7992b25aeb2805a6d4589fde1f5fb1e",
+    "research/language-design/RT-01/T39-CONSENSUS-RECONFIGURATION-01/evidence.json": "629caba134f432993da02f7f66ad0f994ae9a4a22c5062e62dcb516a0f41bda1",
+    "research/language-design/RT-01/T40-DISTRIBUTED-ORDER-01/Order.template.tla": "0d04abe9c1e9110c601d80b894b81d4fab70404d13b280facaf549f0b1f0c79c",
+    "research/language-design/RT-01/T40-DISTRIBUTED-ORDER-01/run.py": "49ecbd043d6718624d7fa18721bdb55a788705ea73af61045815f4adf748d651"
+  },
+  "sqlite": "3.53.1",
+  "tlc": {
+    "no_receipt": {
+      "distinct": 2427,
+      "exit": 13,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Temporal properties were violated.",
+        "",
+        "Error: The following behavior constitutes a counter-example:",
+        "",
+        "State 1: <Initial predicate>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<0, 0>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = FALSE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 2: <Freeze line 69, col 5 to line 72, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 1",
+        "/\\ prepared = <<0, 0>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = FALSE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 3: <Takeover line 81, col 5 to line 84, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 1",
+        "/\\ prepared = <<0, 0>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = FALSE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 4: <Resume line 75, col 5 to line 78, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<0, 0>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = FALSE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 5: <Submit line 31, col 5 to line 34, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<0, 0>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 6: <Prepare line 37, col 5 to line 40, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<1, 0>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 7: <Vote line 43, col 5 to line 48, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<1, 0>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<1, 0>>",
+        "",
+        "State 8: <Prepare line 37, col 5 to line 40, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<1, 0>>",
+        "",
+        "State 9: <Vote line 43, col 5 to line 48, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {}",
+        "/\\ decision = 1",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 10: <Settle line 57, col 5 to line 60, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {}",
+        "/\\ decision = 1",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 11: <Ack line 63, col 5 to line 66, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1}",
+        "/\\ decision = 1",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 12: <Settle line 57, col 5 to line 60, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1}",
+        "/\\ decision = 1",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 13: <Ack line 63, col 5 to line 66, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1, 2}",
+        "/\\ decision = 1",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 14: <RequestShip line 87, col 5 to line 90, col 60 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1, 2}",
+        "/\\ decision = 1",
+        "/\\ requests = {2}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 15: <Dispatch line 93, col 5 to line 97, col 58 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1, 2}",
+        "/\\ decision = 1",
+        "/\\ requests = {2}",
+        "/\\ dispatches = {2}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 16: <EmitReceipt line 100, col 5 to line 103, col 57 of module Order>",
+        "/\\ reply_ready = TRUE",
+        "/\\ membership = 2",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1, 2}",
+        "/\\ decision = 1",
+        "/\\ requests = {2}",
+        "/\\ dispatches = {2}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 17: Stuttering"
+      ]
+    },
+    "progress": {
+      "distinct": 2427,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    },
+    "safety": {
+      "distinct": 2427,
+      "exit": 0,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": []
+    },
+    "worker_key": {
+      "distinct": 2406,
+      "exit": 12,
+      "version": "TLC2 Version 2.19 of 08 August 2024 (rev: 5a47802)",
+      "witness": [
+        "Error: Invariant Safety is violated.",
+        "Error: The behavior up to this point is:",
+        "State 1: <Initial predicate>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<0, 0>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = FALSE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 2: <Submit line 31, col 5 to line 34, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<0, 0>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 3: <Prepare line 37, col 5 to line 40, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 0>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 4: <Prepare line 37, col 5 to line 40, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<0, 0>>",
+        "",
+        "State 5: <Vote line 43, col 5 to line 48, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {}",
+        "/\\ decision = 0",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<1, 0>>",
+        "",
+        "State 6: <Vote line 43, col 5 to line 48, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {}",
+        "/\\ decision = 1",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 7: <Settle line 57, col 5 to line 60, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {}",
+        "/\\ decision = 1",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 8: <Settle line 57, col 5 to line 60, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {}",
+        "/\\ decision = 1",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 9: <Ack line 63, col 5 to line 66, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1}",
+        "/\\ decision = 1",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 10: <Ack line 63, col 5 to line 66, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1, 2}",
+        "/\\ decision = 1",
+        "/\\ requests = {}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 11: <RequestShip line 87, col 5 to line 90, col 60 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1, 2}",
+        "/\\ decision = 1",
+        "/\\ requests = {1}",
+        "/\\ dispatches = {}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 12: <Dispatch line 93, col 5 to line 97, col 58 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1, 2}",
+        "/\\ decision = 1",
+        "/\\ requests = {1}",
+        "/\\ dispatches = {1}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 1",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 13: <Takeover line 81, col 5 to line 84, col 62 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1, 2}",
+        "/\\ decision = 1",
+        "/\\ requests = {1}",
+        "/\\ dispatches = {1}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 14: <RequestShip line 87, col 5 to line 90, col 60 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1, 2}",
+        "/\\ decision = 1",
+        "/\\ requests = {1, 2}",
+        "/\\ dispatches = {1}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        "",
+        "State 15: <Dispatch line 93, col 5 to line 97, col 58 of module Order>",
+        "/\\ reply_ready = FALSE",
+        "/\\ membership = 0",
+        "/\\ prepared = <<1, 1>>",
+        "/\\ acks = {1, 2}",
+        "/\\ decision = 1",
+        "/\\ requests = {1, 2}",
+        "/\\ dispatches = {1, 2}",
+        "/\\ accepted = TRUE",
+        "/\\ terminal = 0",
+        "/\\ worker = 2",
+        "/\\ supply = <<1, 1>>",
+        "/\\ settled = {1, 2}",
+        "/\\ votes = <<1, 1>>",
+        ""
+      ]
+    }
+  },
+  "tlc_sha256": "936a262061c914694dfd669a543be24573c45d5aa0ff20a8b96b23d01e050e88"
+}

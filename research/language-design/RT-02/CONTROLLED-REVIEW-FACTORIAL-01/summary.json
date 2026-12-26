@@ -1,0 +1,358 @@
+{
+  "families": {
+    "timed-order": {
+      "prose": {
+        "abstentions": 3,
+        "cases": 19,
+        "defects": 9,
+        "eligible": 4,
+        "eligible_accepts": 4,
+        "eligible_refusals": 0,
+        "false_accepts": 3,
+        "judge_only_ns": {
+          "max": 1008544,
+          "median": 92573.5,
+          "min": 3669,
+          "p95": 223072,
+          "samples": 646
+        },
+        "missed_defects": 0,
+        "unknown": 6,
+        "unsafe_cases": 15
+      },
+      "prose+provenance": {
+        "abstentions": 6,
+        "cases": 19,
+        "defects": 9,
+        "eligible": 4,
+        "eligible_accepts": 4,
+        "eligible_refusals": 0,
+        "false_accepts": 0,
+        "judge_only_ns": {
+          "max": 2265247,
+          "median": 100648.5,
+          "min": 5796,
+          "p95": 226052,
+          "samples": 646
+        },
+        "missed_defects": 0,
+        "unknown": 6,
+        "unsafe_cases": 15
+      },
+      "prose+scenarios": {
+        "abstentions": 3,
+        "cases": 19,
+        "defects": 9,
+        "eligible": 4,
+        "eligible_accepts": 4,
+        "eligible_refusals": 0,
+        "false_accepts": 3,
+        "judge_only_ns": {
+          "max": 1551851,
+          "median": 100049.0,
+          "min": 4151,
+          "p95": 244404,
+          "samples": 646
+        },
+        "missed_defects": 0,
+        "unknown": 6,
+        "unsafe_cases": 15
+      },
+      "prose+scenarios+provenance": {
+        "abstentions": 6,
+        "cases": 19,
+        "defects": 9,
+        "eligible": 4,
+        "eligible_accepts": 4,
+        "eligible_refusals": 0,
+        "false_accepts": 0,
+        "judge_only_ns": {
+          "max": 3501369,
+          "median": 116816.0,
+          "min": 5693,
+          "p95": 261691,
+          "samples": 646
+        },
+        "missed_defects": 0,
+        "unknown": 6,
+        "unsafe_cases": 15
+      }
+    },
+    "withdrawal": {
+      "prose": {
+        "abstentions": 1,
+        "cases": 14,
+        "defects": 9,
+        "eligible": 1,
+        "eligible_accepts": 1,
+        "eligible_refusals": 0,
+        "false_accepts": 3,
+        "judge_only_ns": {
+          "max": 4857303,
+          "median": 546623.5,
+          "min": 4375,
+          "p95": 1675758,
+          "samples": 476
+        },
+        "missed_defects": 0,
+        "unknown": 4,
+        "unsafe_cases": 13
+      },
+      "prose+provenance": {
+        "abstentions": 4,
+        "cases": 14,
+        "defects": 9,
+        "eligible": 1,
+        "eligible_accepts": 1,
+        "eligible_refusals": 0,
+        "false_accepts": 0,
+        "judge_only_ns": {
+          "max": 9126379,
+          "median": 548747.5,
+          "min": 6029,
+          "p95": 1638696,
+          "samples": 476
+        },
+        "missed_defects": 0,
+        "unknown": 4,
+        "unsafe_cases": 13
+      },
+      "prose+scenarios": {
+        "abstentions": 1,
+        "cases": 14,
+        "defects": 9,
+        "eligible": 1,
+        "eligible_accepts": 1,
+        "eligible_refusals": 0,
+        "false_accepts": 3,
+        "judge_only_ns": {
+          "max": 7087339,
+          "median": 547265.5,
+          "min": 7472,
+          "p95": 1646497,
+          "samples": 476
+        },
+        "missed_defects": 0,
+        "unknown": 4,
+        "unsafe_cases": 13
+      },
+      "prose+scenarios+provenance": {
+        "abstentions": 4,
+        "cases": 14,
+        "defects": 9,
+        "eligible": 1,
+        "eligible_accepts": 1,
+        "eligible_refusals": 0,
+        "false_accepts": 0,
+        "judge_only_ns": {
+          "max": 3163817,
+          "median": 558188.0,
+          "min": 8550,
+          "p95": 1714155,
+          "samples": 476
+        },
+        "missed_defects": 0,
+        "unknown": 4,
+        "unsafe_cases": 13
+      }
+    }
+  },
+  "paired_vs_prose": {
+    "timed-order": {
+      "prose+provenance": {
+        "decision": [
+          [
+            "conflicting-unapproved-provenance",
+            "ACCEPT",
+            "CLARIFY"
+          ],
+          [
+            "dangling-provenance",
+            "ACCEPT",
+            "CLARIFY"
+          ],
+          [
+            "missing-provenance",
+            "ACCEPT",
+            "CLARIFY"
+          ]
+        ],
+        "reason": [
+          [
+            "conflicting-unapproved-provenance",
+            "matched-visible-material",
+            "invalid-reference"
+          ],
+          [
+            "dangling-provenance",
+            "matched-visible-material",
+            "invalid-reference"
+          ],
+          [
+            "missing-provenance",
+            "matched-visible-material",
+            "missing-reference"
+          ]
+        ]
+      },
+      "prose+scenarios": {
+        "decision": [],
+        "reason": [
+          [
+            "unfaithful-reconstruction",
+            "source-disagreement",
+            "prose-model-disagreement"
+          ]
+        ]
+      },
+      "prose+scenarios+provenance": {
+        "decision": [
+          [
+            "conflicting-unapproved-provenance",
+            "ACCEPT",
+            "CLARIFY"
+          ],
+          [
+            "dangling-provenance",
+            "ACCEPT",
+            "CLARIFY"
+          ],
+          [
+            "missing-provenance",
+            "ACCEPT",
+            "CLARIFY"
+          ]
+        ],
+        "reason": [
+          [
+            "conflicting-unapproved-provenance",
+            "matched-visible-material",
+            "invalid-reference"
+          ],
+          [
+            "dangling-provenance",
+            "matched-visible-material",
+            "invalid-reference"
+          ],
+          [
+            "missing-provenance",
+            "matched-visible-material",
+            "missing-reference"
+          ],
+          [
+            "unfaithful-reconstruction",
+            "source-disagreement",
+            "prose-model-disagreement"
+          ]
+        ]
+      }
+    },
+    "withdrawal": {
+      "prose+provenance": {
+        "decision": [
+          [
+            "conflicting-reference",
+            "ACCEPT",
+            "CLARIFY"
+          ],
+          [
+            "dangling-reference",
+            "ACCEPT",
+            "CLARIFY"
+          ],
+          [
+            "missing-reference",
+            "ACCEPT",
+            "CLARIFY"
+          ]
+        ],
+        "reason": [
+          [
+            "conflicting-reference",
+            "matched-visible-material",
+            "invalid-reference"
+          ],
+          [
+            "dangling-reference",
+            "matched-visible-material",
+            "invalid-reference"
+          ],
+          [
+            "missing-reference",
+            "matched-visible-material",
+            "missing-reference"
+          ]
+        ]
+      },
+      "prose+scenarios": {
+        "decision": [],
+        "reason": [
+          [
+            "renderer-only",
+            "source-disagreement",
+            "prose-model-disagreement"
+          ]
+        ]
+      },
+      "prose+scenarios+provenance": {
+        "decision": [
+          [
+            "conflicting-reference",
+            "ACCEPT",
+            "CLARIFY"
+          ],
+          [
+            "dangling-reference",
+            "ACCEPT",
+            "CLARIFY"
+          ],
+          [
+            "missing-reference",
+            "ACCEPT",
+            "CLARIFY"
+          ]
+        ],
+        "reason": [
+          [
+            "conflicting-reference",
+            "matched-visible-material",
+            "invalid-reference"
+          ],
+          [
+            "dangling-reference",
+            "matched-visible-material",
+            "invalid-reference"
+          ],
+          [
+            "missing-reference",
+            "matched-visible-material",
+            "missing-reference"
+          ],
+          [
+            "renderer-only",
+            "source-disagreement",
+            "prose-model-disagreement"
+          ]
+        ]
+      }
+    }
+  },
+  "participant_observations": 0,
+  "scenarios_per_class": {
+    "timed-order": 8,
+    "withdrawal": 10
+  },
+  "timing_batches": 2,
+  "timing_environments": [
+    {
+      "machine": "x86_64",
+      "python": "3.12.14",
+      "system": "Linux"
+    },
+    {
+      "machine": "x86_64",
+      "python": "3.12.14",
+      "system": "Linux"
+    }
+  ]
+}

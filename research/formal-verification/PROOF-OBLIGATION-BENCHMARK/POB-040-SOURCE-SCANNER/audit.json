@@ -1,0 +1,1487 @@
+{
+  "historical_archive": {
+    "archive_sha256": "9f96c205899b9f825d171a3c1a64dd9964ffdb3e9481d5ccedf18c0a3b8d62eb",
+    "matched": {
+      "countdown": 24,
+      "reference": 24,
+      "rescan": 24
+    }
+  },
+  "loop": {
+    "code": "ValidationFailed",
+    "message": "scalar body line 2, column 9: expected a plain immutable local name"
+  },
+  "native_inputs_per_mode_and_variant": 48,
+  "native_modes": [
+    "O0",
+    "O3"
+  ],
+  "proofs": {
+    "accepted": {
+      "countdown": {
+        "O1_failures": 0,
+        "O2_failures": 0,
+        "ledger": [
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 128,
+            "completed": 1,
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "visits": 1,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 129,
+            "completed": 1,
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "visits": 1,
+            "work": 1
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 130,
+            "completed": 1,
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "visits": 1,
+            "work": 2
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 256,
+            "completed": 2,
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "visits": 2,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 258,
+            "completed": 2,
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "visits": 2,
+            "work": 2
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 260,
+            "completed": 2,
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "visits": 2,
+            "work": 4
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 384,
+            "completed": 3,
+            "input": [
+              3,
+              0,
+              0
+            ],
+            "visits": 3,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 387,
+            "completed": 3,
+            "input": [
+              3,
+              1,
+              0
+            ],
+            "visits": 3,
+            "work": 3
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 390,
+            "completed": 3,
+            "input": [
+              3,
+              2,
+              0
+            ],
+            "visits": 3,
+            "work": 6
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 512,
+            "completed": 4,
+            "input": [
+              4,
+              0,
+              0
+            ],
+            "visits": 4,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 516,
+            "completed": 4,
+            "input": [
+              4,
+              1,
+              0
+            ],
+            "visits": 4,
+            "work": 4
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 520,
+            "completed": 4,
+            "input": [
+              4,
+              2,
+              0
+            ],
+            "visits": 4,
+            "work": 8
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 640,
+            "completed": 5,
+            "input": [
+              5,
+              0,
+              0
+            ],
+            "visits": 5,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 645,
+            "completed": 5,
+            "input": [
+              5,
+              1,
+              0
+            ],
+            "visits": 5,
+            "work": 5
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 650,
+            "completed": 5,
+            "input": [
+              5,
+              2,
+              0
+            ],
+            "visits": 5,
+            "work": 10
+          }
+        ]
+      },
+      "omission": {
+        "O1_failures": 15,
+        "O2_failures": 0,
+        "ledger": [
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 128,
+            "completed": 1,
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "visits": 1,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 129,
+            "completed": 1,
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "visits": 1,
+            "work": 1
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 130,
+            "completed": 1,
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "visits": 1,
+            "work": 2
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 256,
+            "completed": 2,
+            "input": [
+              3,
+              0,
+              0
+            ],
+            "visits": 2,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 258,
+            "completed": 2,
+            "input": [
+              3,
+              1,
+              0
+            ],
+            "visits": 2,
+            "work": 2
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 260,
+            "completed": 2,
+            "input": [
+              3,
+              2,
+              0
+            ],
+            "visits": 2,
+            "work": 4
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 384,
+            "completed": 3,
+            "input": [
+              4,
+              0,
+              0
+            ],
+            "visits": 3,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 387,
+            "completed": 3,
+            "input": [
+              4,
+              1,
+              0
+            ],
+            "visits": 3,
+            "work": 3
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 390,
+            "completed": 3,
+            "input": [
+              4,
+              2,
+              0
+            ],
+            "visits": 3,
+            "work": 6
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 512,
+            "completed": 4,
+            "input": [
+              5,
+              0,
+              0
+            ],
+            "visits": 4,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 516,
+            "completed": 4,
+            "input": [
+              5,
+              1,
+              0
+            ],
+            "visits": 4,
+            "work": 4
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 520,
+            "completed": 4,
+            "input": [
+              5,
+              2,
+              0
+            ],
+            "visits": 4,
+            "work": 8
+          }
+        ]
+      },
+      "reference": {
+        "O1_failures": 0,
+        "O2_failures": 0,
+        "ledger": [
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 128,
+            "completed": 1,
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "visits": 1,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 129,
+            "completed": 1,
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "visits": 1,
+            "work": 1
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 130,
+            "completed": 1,
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "visits": 1,
+            "work": 2
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 256,
+            "completed": 2,
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "visits": 2,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 258,
+            "completed": 2,
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "visits": 2,
+            "work": 2
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 260,
+            "completed": 2,
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "visits": 2,
+            "work": 4
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 384,
+            "completed": 3,
+            "input": [
+              3,
+              0,
+              0
+            ],
+            "visits": 3,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 387,
+            "completed": 3,
+            "input": [
+              3,
+              1,
+              0
+            ],
+            "visits": 3,
+            "work": 3
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 390,
+            "completed": 3,
+            "input": [
+              3,
+              2,
+              0
+            ],
+            "visits": 3,
+            "work": 6
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 512,
+            "completed": 4,
+            "input": [
+              4,
+              0,
+              0
+            ],
+            "visits": 4,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 516,
+            "completed": 4,
+            "input": [
+              4,
+              1,
+              0
+            ],
+            "visits": 4,
+            "work": 4
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 520,
+            "completed": 4,
+            "input": [
+              4,
+              2,
+              0
+            ],
+            "visits": 4,
+            "work": 8
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 640,
+            "completed": 5,
+            "input": [
+              5,
+              0,
+              0
+            ],
+            "visits": 5,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 645,
+            "completed": 5,
+            "input": [
+              5,
+              1,
+              0
+            ],
+            "visits": 5,
+            "work": 5
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 650,
+            "completed": 5,
+            "input": [
+              5,
+              2,
+              0
+            ],
+            "visits": 5,
+            "work": 10
+          }
+        ]
+      },
+      "rescan": {
+        "O1_failures": 0,
+        "O2_failures": 7,
+        "ledger": [
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 128,
+            "completed": 1,
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "visits": 1,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 129,
+            "completed": 1,
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "visits": 1,
+            "work": 1
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 130,
+            "completed": 1,
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "visits": 1,
+            "work": 2
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 256,
+            "completed": 2,
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "visits": 4,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 260,
+            "completed": 2,
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "visits": 4,
+            "work": 4
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 264,
+            "completed": 2,
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "visits": 4,
+            "work": 8
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 384,
+            "completed": 3,
+            "input": [
+              3,
+              0,
+              0
+            ],
+            "visits": 9,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 393,
+            "completed": 3,
+            "input": [
+              3,
+              1,
+              0
+            ],
+            "visits": 9,
+            "work": 9
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 402,
+            "completed": 3,
+            "input": [
+              3,
+              2,
+              0
+            ],
+            "visits": 9,
+            "work": 18
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 512,
+            "completed": 4,
+            "input": [
+              4,
+              0,
+              0
+            ],
+            "visits": 16,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 528,
+            "completed": 4,
+            "input": [
+              4,
+              1,
+              0
+            ],
+            "visits": 16,
+            "work": 16
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 544,
+            "completed": 4,
+            "input": [
+              4,
+              2,
+              0
+            ],
+            "visits": 16,
+            "work": 32
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 640,
+            "completed": 5,
+            "input": [
+              5,
+              0,
+              0
+            ],
+            "visits": 25,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 665,
+            "completed": 5,
+            "input": [
+              5,
+              1,
+              0
+            ],
+            "visits": 25,
+            "work": 25
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 690,
+            "completed": 5,
+            "input": [
+              5,
+              2,
+              0
+            ],
+            "visits": 25,
+            "work": 50
+          }
+        ]
+      }
+    },
+    "omission_full": {
+      "omission": {
+        "O1_failures": 15,
+        "O2_failures": 0,
+        "ledger": [
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 128,
+            "completed": 1,
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "visits": 1,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 129,
+            "completed": 1,
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "visits": 1,
+            "work": 1
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 130,
+            "completed": 1,
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "visits": 1,
+            "work": 2
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 256,
+            "completed": 2,
+            "input": [
+              3,
+              0,
+              0
+            ],
+            "visits": 2,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 258,
+            "completed": 2,
+            "input": [
+              3,
+              1,
+              0
+            ],
+            "visits": 2,
+            "work": 2
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 260,
+            "completed": 2,
+            "input": [
+              3,
+              2,
+              0
+            ],
+            "visits": 2,
+            "work": 4
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 384,
+            "completed": 3,
+            "input": [
+              4,
+              0,
+              0
+            ],
+            "visits": 3,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 387,
+            "completed": 3,
+            "input": [
+              4,
+              1,
+              0
+            ],
+            "visits": 3,
+            "work": 3
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 390,
+            "completed": 3,
+            "input": [
+              4,
+              2,
+              0
+            ],
+            "visits": 3,
+            "work": 6
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 512,
+            "completed": 4,
+            "input": [
+              5,
+              0,
+              0
+            ],
+            "visits": 4,
+            "work": 0
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 516,
+            "completed": 4,
+            "input": [
+              5,
+              1,
+              0
+            ],
+            "visits": 4,
+            "work": 4
+          },
+          {
+            "O1": false,
+            "O2": true,
+            "actual": 520,
+            "completed": 4,
+            "input": [
+              5,
+              2,
+              0
+            ],
+            "visits": 4,
+            "work": 8
+          }
+        ]
+      },
+      "witness": {
+        "completed": 1,
+        "point": [
+          2,
+          0,
+          0
+        ],
+        "visits": 1,
+        "work": 0
+      }
+    },
+    "rescan_full": {
+      "rescan": {
+        "O1_failures": 0,
+        "O2_failures": 7,
+        "ledger": [
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              0,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              1,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 0,
+            "completed": 0,
+            "input": [
+              0,
+              2,
+              0
+            ],
+            "visits": 0,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 128,
+            "completed": 1,
+            "input": [
+              1,
+              0,
+              0
+            ],
+            "visits": 1,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 129,
+            "completed": 1,
+            "input": [
+              1,
+              1,
+              0
+            ],
+            "visits": 1,
+            "work": 1
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 130,
+            "completed": 1,
+            "input": [
+              1,
+              2,
+              0
+            ],
+            "visits": 1,
+            "work": 2
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 256,
+            "completed": 2,
+            "input": [
+              2,
+              0,
+              0
+            ],
+            "visits": 4,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 260,
+            "completed": 2,
+            "input": [
+              2,
+              1,
+              0
+            ],
+            "visits": 4,
+            "work": 4
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 264,
+            "completed": 2,
+            "input": [
+              2,
+              2,
+              0
+            ],
+            "visits": 4,
+            "work": 8
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 384,
+            "completed": 3,
+            "input": [
+              3,
+              0,
+              0
+            ],
+            "visits": 9,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 393,
+            "completed": 3,
+            "input": [
+              3,
+              1,
+              0
+            ],
+            "visits": 9,
+            "work": 9
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 402,
+            "completed": 3,
+            "input": [
+              3,
+              2,
+              0
+            ],
+            "visits": 9,
+            "work": 18
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 512,
+            "completed": 4,
+            "input": [
+              4,
+              0,
+              0
+            ],
+            "visits": 16,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 528,
+            "completed": 4,
+            "input": [
+              4,
+              1,
+              0
+            ],
+            "visits": 16,
+            "work": 16
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 544,
+            "completed": 4,
+            "input": [
+              4,
+              2,
+              0
+            ],
+            "visits": 16,
+            "work": 32
+          },
+          {
+            "O1": true,
+            "O2": true,
+            "actual": 640,
+            "completed": 5,
+            "input": [
+              5,
+              0,
+              0
+            ],
+            "visits": 25,
+            "work": 0
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 665,
+            "completed": 5,
+            "input": [
+              5,
+              1,
+              0
+            ],
+            "visits": 25,
+            "work": 25
+          },
+          {
+            "O1": true,
+            "O2": false,
+            "actual": 690,
+            "completed": 5,
+            "input": [
+              5,
+              2,
+              0
+            ],
+            "visits": 25,
+            "work": 50
+          }
+        ]
+      },
+      "witness": {
+        "completed": 2,
+        "point": [
+          2,
+          2,
+          0
+        ],
+        "visits": 4,
+        "work": 8
+      }
+    }
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "study": "sealed-assignment-calibration",
+  "criteria": ["c2", "c3"],
+  "experiment": "T11-SEALED-EXPIRY-01",
+  "baseline": "526c21d5f04f326be34cda3009377d90fd5528e0",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Can each published T11 change distinguish a first fresh or replayed submission with an independently checked ordered expiry and reply timeline, full mixed-basket stock state, and exact native release calls?",
+  "starters": ["new_command_first", "replay_first"],
+  "axes": [
+    {"name": "duration", "rule": "Use the changed positive duration for stored deadlines. Exact replay never extends the saved deadline."},
+    {"name": "expiry_order", "rule": "Sort all due orders by earliest deadline, then descending order ID for ties. Release and notify in that exact order."},
+    {"name": "equal_time_precedence", "rule": "On a submission, release strictly overdue orders before handling the request. Emit the reply, then expire still-Held orders whose deadline equals the tick. An explicit advance stays inclusive before its completion. The reply does not re-run expired work or restore an owner."},
+    {"name": "grace_window", "rule": "Keep stored deadlines at t+5 but delay eligibility to deadline plus the declared grace. The original deadline and saved reply do not change."},
+    {"name": "maximum_tick", "rule": "Tighten the accepted input horizon. Refuse a future or regressive input without advancing time, reading the request journal, or expiring any order. Keep full stored deadlines even when beyond the horizon."}
+  ],
+  "scope": "Ten restricted complete histories. Both stocks differ from the public singleton's initial state. Positive holds and their later expiry have multiple products in the same basket. First accepted submission at the registered boundary is genuinely fresh or genuinely replayed. Candidate time, order and journal controller is a bounded host implementation. Native T07 stock functions and the verified T05 rebate providers keep exact old pins.",
+  "checks": [
+    "Freeze private manifests and commitments before running native subjects. Check all prior public traces are outside this stock and multi-product history scope.",
+    "Record exact expiry event order relative to the single reply or advance marker, validated native hold/release/sell effect order, complete present order records with stored deadlines and saved quotes, both stock snapshots and the immutable journal.",
+    "Check promoted expiry behavior against a separately implemented immutable order-map oracle and stock derivation, without a wall clock. Compare each cohort member against omission of its one changed rule with both native optimization settings.",
+    "Retain per-axis boundary checks: changed stored duration versus grace, unequal and tied deadlines, exact-time cached reply placement and a real fresh ship, and horizon refusal with untouched state and a later legal operation."
+  ],
+  "falsifier": "An intended omission matches its whole history, either starter class was mislabeled, event order differs, a released basket transfers an incorrect product quantity or repeats, any admitted stored reply or original deadline drifts, or case details leave organizer custody."
+}

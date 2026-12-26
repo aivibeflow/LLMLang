@@ -1,0 +1,61 @@
+{
+  "evidence_sha256": "c516aae63bdd243d1621edf17417cf4e5c854bca3713e5b0e62435ecfd787e6b",
+  "modules": {
+    "audits": {
+      "Paths": [
+        "'NativeVCGPaths.exact_paths' depends on axioms: [propext, Quot.sound]",
+        "'NativeVCGPaths.obligation_exact' depends on axioms: [propext, Quot.sound]",
+        "'NativeVCGPaths.reachable_exact' depends on axioms: [propext, Quot.sound]",
+        "'NativeVCGPaths.dropped_overflow_hidden_on_success' does not depend on any axioms",
+        "'NativeVCGPaths.dropped_overflow_at_maximum' does not depend on any axioms",
+        "'NativeVCGPaths.assertion_is_observable' does not depend on any axioms",
+        "'NativeVCGPaths.empty_domain_makes_the_postcondition_vacuous' depends on axioms: [propext, Quot.sound]",
+        "'NativeVCGPaths.lowered_pair_cannot_erase_the_first_check' does not depend on any axioms",
+        "'NativeVCGPaths.post_assignment_assertion_preserves_prior_write' does not depend on any axioms"
+      ],
+      "Decoder": [
+        "'NativeVIRDecoder.signed_in_range' depends on axioms: [propext]",
+        "'NativeVIRDecoder.lower_terminal_exact' depends on axioms: [propext]",
+        "'NativeVIRDecoder.lower_body_exact' depends on axioms: [propext]",
+        "'NativeVIRDecoder.decoded_paths' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ],
+      "Symbolic": [
+        "'NativeVCGSymbolic.expr_exact' depends on axioms: [propext]",
+        "'NativeVCGSymbolic.test_exact' depends on axioms: [propext]",
+        "'NativeVCGSymbolic.symbolic_exact' depends on axioms: [propext, Quot.sound]",
+        "'NativeVCGSymbolic.closed' depends on axioms: [propext, Quot.sound]",
+        "'NativeVCGSymbolic.admitted' depends on axioms: [propext, Quot.sound]",
+        "'NativeVCGSymbolic.count_exact' depends on axioms: [propext]"
+      ],
+      "Closure": [
+        "'VCGArtifactClosure.decoder_preserves_observations' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'VCGArtifactClosure.decoded_symbolic_exact' depends on axioms: [propext, Classical.choice, Quot.sound]",
+        "'VCGArtifactClosure.artifact_sound' depends on axioms: [propext, Classical.choice, Quot.sound]"
+      ]
+    },
+    "compilation": {
+      "ns": 3424542311,
+      "self_high_water_KiB": 16108,
+      "largest_child_KiB": 463300
+    }
+  },
+  "success_only": [
+    "'success' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "replay": {
+    "ns": 744149190,
+    "self_high_water_KiB": 16236,
+    "largest_child_KiB": 463300
+  },
+  "audit": [
+    "'decoded' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'bound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'success' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'overflow' depends on axioms: [propext, Quot.sound]",
+    "'complete' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "zero": [
+    "'zero' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "rejected_wrong_proof": "Wrong.lean:16:38: error: unsolved goals\ns : State\nlo : -9223372036854775808 \u2264 s.input\nhi : s.input < 9223372036854775807\nh : fits (s.input + 1) = true\n\u22a2 List.filterMap\n      (fun path =>\n        if\n            (path.guard.all fun x =>\n                (match x.fst, s with\n                  | Predicate.equal left right, state => decide (termValue left state = termValue right state)\n                  | Predicate.less left right, state => decide (termValue left state < termValue right state)\n                  | Predicate.representable term, state => fits (termValue term state)) ==\n                  x.snd) =\n              true then\n          some\n            {\n              result :=\n                match path.exit with\n                | Exit.returned value => Result.returned (termValue value s)\n                | Exit.overflow => Result.overflow\n                | Exit.assertionFailed => Result.assertionFailed,\n              finalCell := termValue path.finalCell s }\n        else none)\n      [{ guard := [(Predicate.representable (Term.input.add (Term.literal 2)), true)],\n          exit := Exit.returned (Term.input.add (Term.literal 2)), finalCell := Term.input.add (Term.literal 2) },\n        { guard := [(Predicate.representable (Term.input.add (Term.literal 2)), false)], exit := Exit.overflow,\n          finalCell := Term.entryCell }] =\n    [{ result := Result.returned (s.input + 1), finalCell := s.input + 1 }]\nWrong.lean:22:31: error: This simp argument is unused:\n  termValue\n\nHint: Omit it from the simp argument list.\n  [apply] simp [choose, routes, truth, h, observe, expected, show s.input \u2260 9223372036854775807 by omega]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\nWrong.lean:22:42: error: This simp argument is unused:\n  h\n\nHint: Omit it from the simp argument list.\n  [apply] simp [choose, routes, truth, termValue, observe, expected, show s.input \u2260 9223372036854775807 by omega]\n\nNote: This linter can be disabled with `set_option linter.unusedSimpArgs false`\n'decoded' depends on axioms: [propext, Classical.choice, Quot.sound]\n'bound' depends on axioms: [propext, Classical.choice, Quot.sound]\n'success' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n'overflow' depends on axioms: [propext, Quot.sound]\n'complete' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]\n"
+}

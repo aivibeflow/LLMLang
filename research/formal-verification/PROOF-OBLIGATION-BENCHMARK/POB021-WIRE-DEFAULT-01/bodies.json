@@ -1,0 +1,8 @@
+{
+  "read_old": "{ if len == 2 { return -1; } if raw >= 256 { return -1; } return 4 + raw; }",
+  "relay_old": "{ if len == 2 { return -1; } if raw >= 256 { return -1; } return 512 + raw; }",
+  "read_new": "{ if len == 1 { if raw >= 256 { return -1; } return 2 * raw + 1; } if raw >= 256 { return 2 * (raw - 256) + 1; } return 2 * raw; }",
+  "relay_new": "{ if len == 1 { if raw >= 256 { return -1; } return 512 + raw; } return 1024 + raw; }",
+  "materialize": "{ if len == 1 { if raw >= 256 { return -1; } return 1280 + raw; } return 1024 + raw; }",
+  "truthiness": "{ if len == 1 { if raw >= 256 { return -1; } return 2 * raw + 1; } if raw >= 256 { return 2 * (raw - 256) + 1; } return 2 * raw + 1; }"
+}

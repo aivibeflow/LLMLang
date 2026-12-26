@@ -1,0 +1,1951 @@
+{
+  "baseline": "696c0a627d794b880b86c4d693e190baf183d789",
+  "reports": [
+    {
+      "path": "research/language-design/RT-03/RT-03-FOUR-RESOURCE-PROFILES-2026-11-25.md",
+      "blob": "91098fb8833164116cc6b73f26ab3a0d93cddec6"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md",
+      "blob": "e7bd965e96472fa1183d57bb8bbb4fc91f745e5c"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md",
+      "blob": "6f885e79bc0fad9d13b0bb6f93cf2acc9f8c7c2c"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md",
+      "blob": "615412e13d15b4cc270ad17b7f1719de1c6d8c83"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PARSED-OWNERSHIP-CLEANUP.md",
+      "blob": "3e2ad902d2ca09fdd86642b150e08be6cc87cfc0"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md",
+      "blob": "cc48a39651d1c7f5c6396f87604a85066c935ba5"
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PROFILE-FAILURE-CANCELLATION.md",
+      "blob": "24e59a945f2009948ef4f18703a9fee4276bb1e2"
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-120-SQLITE-CLEANUP-DEPENDENCIES.md",
+      "blob": "ee706167bb79929c3bc53f6246372ea9399f937b"
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-121-SQLITE-LOCAL-CLOSE-RECOVERY.md",
+      "blob": "704a521cd264f7a898fcbaea23f3be11ef230d74"
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-122-CLOSE-EVIDENCE-FRESHNESS.md",
+      "blob": "b4620872745affbac122f4aefcc9b23779c25f9a"
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-123-CLOSE-CALL-BOUNDARY.md",
+      "blob": "b39031ccff3cc8c910ec9c97b4d1c1d466d94aa0"
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-CLEANUP-OBSERVATION-IDENTITY-2026-11-25.md",
+      "blob": "c0518c05fe596e6540ffb7edb464a1ef99d4a2c6"
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-EQUALITY-KEY-LAWS-2026-11-25.md",
+      "blob": "b76ad270bf2476a12a849a0faa925de5c6fc7921"
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-EUCLIDEAN-DIVISION-ADAPTER-2026-11-25.md",
+      "blob": "d82bdcf93894bd56fe7bc476ae09a0ee2db5777a"
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-LENGTH-REFINEMENT-AND-DEPENDENT-ZIP-2026-11-25.md",
+      "blob": "3d81500c6f41561e19437a82df4818fa7e86945a"
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-PRIMITIVE-ALGEBRAIC-ENCODINGS-2026-11-25.md",
+      "blob": "e4f732d00fb9f859de95de66c244949a62c229b7"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-COOPERATIVE-BUDGET-RESERVATION.md",
+      "blob": "77925b436f5fd016158883784b88db0fa7317c2e"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-DELEGATED-QUOTA-RECLAMATION-2026-11-25.md",
+      "blob": "8c0ed9cafbe827dac8046dfac140e83d267cde8e"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-EXECUTOR-SHARED-READ-BUDGET.md",
+      "blob": "d5244843299ccb463a25fcdd850b53608b9d20d2"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-LIMIT-HANDLER-SETTLEMENT-2026-11-25.md",
+      "blob": "b5c4555412e9f3514c42d7cd5131c22e4af77dd1"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-LINUX-FILE-BUDGET-SETTLEMENT-2026-11-24.md",
+      "blob": "05d762fb91a37f2807ebdef3505f4d925ed62ee3"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-LINUX-SOCKET-BYTE-SETTLEMENT-2026-11-24.md",
+      "blob": "0e0d4285d75e99fcb1948c1f32abe48df4ac0912"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md",
+      "blob": "18a46db992380f8211621faebb33156078587594"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-MOVABLE-PIPE-CLEANUP.md",
+      "blob": "58d8b15e2d0e5093d8cc071f7325de6a6227ca24"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-NATIVE-DELEGATED-METRIC-SETTLEMENT.md",
+      "blob": "580461fb9b05e2f5bd13cd661186940fea3b7071"
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md",
+      "blob": "a47b73eee7669feda5f316ec13c016e12a62e0be"
+    }
+  ],
+  "claims": [
+    {
+      "id": "LR-01",
+      "document": 0,
+      "start": 36,
+      "end": 43,
+      "anchor": "The matrix crosses three initial balances, eight choices per job, two cancellation targets and four ",
+      "class": "archived-recalculation",
+      "claim": "Exact trace and final scalar comparisons distinguish 936 one-balance multi-trace actor inputs from 600 with multiple balances.",
+      "check": "Recount all 1,536 fixture coordinate and aggregate rows, 17,880 matched-balance differing schedule pairs.",
+      "limits": "Constructed logical traces, not runtime scheduling.",
+      "falsifier": "A matched scalar incorrectly licenses a different ordered event trace.",
+      "affected": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-019"
+      ],
+      "support": [
+        "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/evidence.json",
+        "720a5713d2b5b1f3fb6606400e26aa9d7fb7ec3b"
+      ]
+    },
+    {
+      "id": "LR-02",
+      "document": 0,
+      "start": 47,
+      "end": 47,
+      "anchor": "The cross-profile result supports a shared scoped observation interface and separates choices about ",
+      "class": "archive-source-review",
+      "claim": "Receipt transfer across profiles requires same trace/refinement under explicit reference order.",
+      "check": "Read candidate conclusion with scalar and event separation.",
+      "limits": "No general concurrency or native evidence.",
+      "falsifier": "An accepted rescheduling changes observable behavior for that exact property.",
+      "affected": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-019"
+      ],
+      "support": [
+        "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/evidence.json",
+        "720a5713d2b5b1f3fb6606400e26aa9d7fb7ec3b"
+      ]
+    },
+    {
+      "id": "LR-03",
+      "document": 1,
+      "start": 37,
+      "end": 38,
+      "anchor": "| A · Same source and applicable checker job | Verify both archived source revisions through MCP. A ",
+      "class": "archive-source-review",
+      "claim": "The two ordinary source revisions gave assumptions only; no maintained termination reasoning job was emitted.",
+      "check": "Pinned store reports and MCP input boundary; source archive and probe records separate.",
+      "limits": "A scalar checker control does not qualify the composed workload.",
+      "falsifier": "A maintained verified termination job on the same exact paths.",
+      "affected": [
+        "ADR-063",
+        "ADR-039"
+      ],
+      "support": [
+        "research/language-design/RT-03/PARSED-CLEANUP-BUDGET-01/raw-37.json",
+        "65d5cc031d008de0c06e95cf627616b364b5e0f7"
+      ]
+    },
+    {
+      "id": "LR-04",
+      "document": 1,
+      "start": 123,
+      "end": 129,
+      "anchor": "| Gate | Scoped assessment |",
+      "class": "open-production-boundary",
+      "claim": "Unknown analysis budget input and absent source rank authorization do not establish executable fuel semantics.",
+      "check": "Compare exact ordinary request schema, stated unsupported rank and collected assumption status.",
+      "limits": "No new solver or process replay.",
+      "falsifier": "Matching explicit accepted source rank and independently scoped termination proof.",
+      "affected": [
+        "ADR-063",
+        "ADR-039"
+      ],
+      "support": [
+        "research/language-design/RT-03/PARSED-CLEANUP-BUDGET-01/raw-91.json",
+        "c516935f51332a10a7277366669731098f8d0bad"
+      ]
+    },
+    {
+      "id": "LR-05",
+      "document": 2,
+      "start": 81,
+      "end": 82,
+      "anchor": "| Fuel two, matching finite claim | All six process cases passed. Mode 2 ran two work steps, emitted",
+      "class": "archived-recalculation",
+      "claim": "Matching two-unit authored budget and stale two-unit proof versus three-unit executable have distinct outcomes.",
+      "check": "Retain exact audit rows; process outcome and authored units separate.",
+      "limits": "Ordinary process validation certificate not a total termination theorem.",
+      "falsifier": "The stale contract qualifies three-unit source without expected changes.",
+      "affected": [
+        "ADR-063"
+      ],
+      "support": [
+        "research/language-design/RT-03/PARSED-CLEANUP-PROCESS-BUDGET-01/audit.json",
+        "54b6bd74ffab62f9adb5645d131b23409e6daaca"
+      ]
+    },
+    {
+      "id": "LR-06",
+      "document": 2,
+      "start": 84,
+      "end": 85,
+      "anchor": "| Fuel two, composed divergence | Stock process row records `TIMEOUT`. The exact same ELF's independ",
+      "class": "archived-recalculation",
+      "claim": "Two archived composed deadlines both reached cleanup marker 104 after their exact authored work prefix.",
+      "check": "Recount timeout audit marker and work steps 2/3.",
+      "limits": "No finite loop conclusion from an external deadline.",
+      "falsifier": "A matching prefix fails to reach cleanup or timeout is replaced by successful completion.",
+      "affected": [
+        "ADR-063"
+      ],
+      "support": [
+        "research/language-design/RT-03/PARSED-CLEANUP-PROCESS-BUDGET-01/audit.json",
+        "54b6bd74ffab62f9adb5645d131b23409e6daaca"
+      ]
+    },
+    {
+      "id": "LR-07",
+      "document": 2,
+      "start": 157,
+      "end": 171,
+      "anchor": "## Remaining criterion",
+      "class": "open-production-boundary",
+      "claim": "Measured process timeout does not create a bounded source termination checker.",
+      "check": "Separate no-backend states from the ordinary launched process.",
+      "limits": "Production analysis-budget closure remains open.",
+      "falsifier": "A maintained analysis job with per-source proof and independently specified unknown cutoff.",
+      "affected": [
+        "ADR-063",
+        "ADR-039"
+      ],
+      "support": [
+        "research/language-design/RT-03/PARSED-CLEANUP-PROCESS-BUDGET-01/audit.json",
+        "54b6bd74ffab62f9adb5645d131b23409e6daaca"
+      ]
+    },
+    {
+      "id": "LR-08",
+      "document": 3,
+      "start": 28,
+      "end": 33,
+      "anchor": "| Scope | Analysis bounds 0 and 2 | Bounds 5, 16 and 32 | Matched ordinary outcome |",
+      "class": "archive-source-review",
+      "claim": "Small analyzer bounds give UNKNOWN; larger bounds prove finite work or derive a conditional cleanup lasso under an exact observer premise.",
+      "check": "Inspect source-derived restricted loop/archived trace binding.",
+      "limits": "Lasso premise is not an unrestricted arbitrary foreign call theorem.",
+      "falsifier": "Using absence of analyzer progress as ordinary application fuel or proving an unsupported unbound observer.",
+      "affected": [
+        "ADR-063"
+      ],
+      "support": [
+        "research/language-design/RT-03/PARSED-CLEANUP-TERMINATION-01/evidence.json",
+        "da37659671caea0478e8c0d644a4c274d24a0eb0"
+      ]
+    },
+    {
+      "id": "LR-09",
+      "document": 3,
+      "start": 40,
+      "end": 46,
+      "anchor": "| Criterion | Result | Remaining test |",
+      "class": "open-production-boundary",
+      "claim": "No coordinated maintained termination job follows from helper + archived timeout.",
+      "check": "Keep scoped source kernel, exact observer, process artifact and plan validation distinct.",
+      "limits": "Required checker and exact honest observer integration remain pending.",
+      "falsifier": "Current ordinary source workflow emits and checks the required termination obligation.",
+      "affected": [
+        "ADR-063",
+        "ADR-039"
+      ],
+      "support": [
+        "research/language-design/RT-03/PARSED-CLEANUP-TERMINATION-01/evidence.json",
+        "da37659671caea0478e8c0d644a4c274d24a0eb0"
+      ]
+    },
+    {
+      "id": "LR-10",
+      "document": 4,
+      "start": 33,
+      "end": 35,
+      "anchor": "| A · Transfer and return the owner | The inner owner moves back to the caller. The outer local witn",
+      "class": "archive-source-review",
+      "claim": "Direct owner transfer, asynchronous cleanup before result, and native typed unwind have specific observed order.",
+      "check": "Read both exact archived artifact receipts; not new cross-call Rust or FFI invocation.",
+      "limits": "Direct supported receiver/result shapes; nested optional owner refused.",
+      "falsifier": "Old moved owner remains reusable or cancellation result arrives before required observed destructor.",
+      "affected": [
+        "ADR-052",
+        "ADR-063"
+      ],
+      "support": [
+        "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/raw-37.json",
+        "c8c8770d842306d38ae3aa486a989e923ad950c0"
+      ]
+    },
+    {
+      "id": "LR-11",
+      "document": 4,
+      "start": 37,
+      "end": 37,
+      "anchor": "| E · Retain analyzer unknown on the composed workload | A maintained bounded source checker reports",
+      "class": "open-production-boundary",
+      "claim": "Native execution and build refusal do not resolve analyzer unknown for the composed case.",
+      "check": "Separate assumptions recorded import from supported authoring and native observations.",
+      "limits": "No cross-foreign unwind and no general source analysis.",
+      "falsifier": "Same required property independently proven by maintained checker without a narrowed fixture wrapper.",
+      "affected": [
+        "ADR-063",
+        "ADR-039"
+      ],
+      "support": [
+        "research/language-design/RT-03/PARSED-OWNERSHIP-CLEANUP-01/raw-91.json",
+        "99238b930e3a290abd4da4d0b7bbccac621e8af2"
+      ]
+    },
+    {
+      "id": "LR-12",
+      "document": 5,
+      "start": 5,
+      "end": 5,
+      "anchor": "The program processes two requests and one cancellation. A request can update a shared balance after",
+      "class": "archive-source-review",
+      "claim": "Shared parsed program uses per-entry budget, ordered settlement and ownership return; profile choices are explicit.",
+      "check": "Read closed finite resource script and typed branches.",
+      "limits": "No arbitrary aliasing, async close errors or production API.",
+      "falsifier": "Cleanup accepts a nondecreasing variant or loses returned ownership.",
+      "affected": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-019"
+      ],
+      "support": [
+        "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/evidence.json",
+        "9c01272a261aecf072891a30ca93c62271a03396"
+      ]
+    },
+    {
+      "id": "LR-13",
+      "document": 5,
+      "start": 25,
+      "end": 29,
+      "anchor": "The input matrix has 768 cases with two starting balances, four options per job, two cancellation ta",
+      "class": "archived-recalculation",
+      "claim": "All six orders over 768 cases give 18,432 cross-profile comparison observations, not four times as many independent source cases.",
+      "check": "Recount exact cases/order digests and preserve report's static check scope.",
+      "limits": "No repeat of C mailbox compilation here.",
+      "falsifier": "Missing order or different exact fixture inputs counted as equivalence.",
+      "affected": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-019"
+      ],
+      "support": [
+        "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/evidence.json",
+        "9c01272a261aecf072891a30ca93c62271a03396"
+      ]
+    },
+    {
+      "id": "LR-14",
+      "document": 6,
+      "start": 19,
+      "end": 21,
+      "anchor": "| F1 · Same source and schedules | Use the exact maintained parser and admitted request, cleanup and",
+      "class": "archive-source-review",
+      "claim": "Full observation contains cleanup-failure timing, ordered settlement and pending ownership separately.",
+      "check": "Read registered falsifiers and both failure-phase examples.",
+      "limits": "No audited fatal panic or general scheduler drain claim.",
+      "falsifier": "Before-release and after-release failures produce the same pending ownership.",
+      "affected": [
+        "ADR-063",
+        "ADR-052"
+      ],
+      "support": [
+        "research/language-design/RT-03/PROFILE-FAILURE-CANCELLATION-01/evidence.json",
+        "7f47736de6753d45eebebee3027f71715290f009"
+      ]
+    },
+    {
+      "id": "LR-15",
+      "document": 6,
+      "start": 60,
+      "end": 64,
+      "anchor": "| F1 · Admitted cases | Each profile executes 2,592 exact ordered inputs from the historical parser ",
+      "class": "archive-source-review",
+      "claim": "In the four finite profiles a refused handler and budget exhaustion are not successful drops or rollbacks.",
+      "check": "Scope to 2,592 orders/profile and exact named unfinished states.",
+      "limits": "No production resource leak inference.",
+      "falsifier": "Completed output claimed while existing lease is still pending.",
+      "affected": [
+        "ADR-063",
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/language-design/RT-03/PROFILE-FAILURE-CANCELLATION-01/evidence.json",
+        "7f47736de6753d45eebebee3027f71715290f009"
+      ]
+    },
+    {
+      "id": "LR-16",
+      "document": 7,
+      "start": 23,
+      "end": 25,
+      "anchor": "| `sqlite3_close` with a prepared statement | `SQLITE_BUSY` | The connection stays usable. Finalize ",
+      "class": "fresh-native",
+      "claim": "Ordinary SQLite close with live statements returns BUSY; close_v2 returns OK. Safe finalization and, for BUSY, later close are separate.",
+      "check": "Fresh C ABI calls via ctypes, six cases with zero/one/two valid statement handles.",
+      "limits": "Never accesses a closed DB. Does not measure actual callback destruction or stale pointer behavior.",
+      "falsifier": "An outstanding valid statement makes strict close prematurely succeed or supported retry fails.",
+      "affected": [
+        "ADR-063"
+      ],
+      "support": [
+        "research/PROTOTYPES/RT-04-01/sqlite_cleanup_probe.py",
+        "96b04c616bb6ebf47dcbf0018231a33274ecbe85"
+      ]
+    },
+    {
+      "id": "LR-17",
+      "document": 7,
+      "start": 24,
+      "end": 24,
+      "anchor": "| `sqlite3_finalize` after an execution error | `SQLITE_ERROR` | The statement is consumed. Preserve",
+      "class": "archive-source-review",
+      "claim": "Finalize after prior failing evaluation returns its diagnostic while consuming statement in the original report.",
+      "check": "Read pinned historical native probe and SQLite docs. Fresh probe intentionally uses unevaluated SELECT only.",
+      "limits": "No new failing statement, blob/backup, callback, or asynchronous teardown evidence.",
+      "falsifier": "Retained test observes resource still live after finalization of same legal statement.",
+      "affected": [
+        "ADR-063"
+      ],
+      "support": [
+        "research/PROTOTYPES/RT-04-01/sqlite_cleanup_probe.py",
+        "96b04c616bb6ebf47dcbf0018231a33274ecbe85"
+      ]
+    },
+    {
+      "id": "LR-18",
+      "document": 8,
+      "start": 27,
+      "end": 35,
+      "anchor": "The four possibilities at each statement slot give 85 input graphs: `1 + 4 + 16 + 64`. With two requ",
+      "class": "independent-finite",
+      "claim": "Finite recovery matrix contains 85 input graphs, 510 policy/order plans, 356 admitted; 14 busy retries recover in close-first.",
+      "check": "Recompute combinatorics without original state machine; independent native primitive baseline only.",
+      "limits": "Original harness measures rich sequences; no fresh replay of its 356 calls or callback construction.",
+      "falsifier": "A missing graph/owner-status combination or mismatch to admitted count.",
+      "affected": [
+        "ADR-063",
+        "ADR-052"
+      ],
+      "support": [
+        "research/PROTOTYPES/RT-04-01/test_rt04_sqlite_recovery.py",
+        "db6c12d51418a51370638b97a57712f6770be063"
+      ]
+    },
+    {
+      "id": "LR-19",
+      "document": 8,
+      "start": 31,
+      "end": 35,
+      "anchor": "| Require no live statements | 1 / 15 | None in the admitted plans | Destroyed in every admitted pla",
+      "class": "archive-source-review",
+      "claim": "Open/forwarded and pending consumed connections have distinct capability consequences.",
+      "check": "Join original fixture report and fresh primitive close-v2/strict-close codes without implying same schedule.",
+      "limits": "No mixed BLOB/backup or concurrency run.",
+      "falsifier": "Caller forwards a live connection after successful deferred close.",
+      "affected": [
+        "ADR-052",
+        "ADR-063"
+      ],
+      "support": [
+        "research/PROTOTYPES/RT-04-01/sqlite_cleanup_probe.py",
+        "96b04c616bb6ebf47dcbf0018231a33274ecbe85"
+      ]
+    },
+    {
+      "id": "LR-20",
+      "document": 9,
+      "start": 15,
+      "end": 15,
+      "anchor": "The adapter parses a small Python-shaped fixture with one fresh connection and one terminal `close`.",
+      "class": "archive-source-review",
+      "claim": "Valid close confidence requires complete live-dependency knowledge at the actual sequential boundary.",
+      "check": "Known live, preserving call and opaque new dependency differ in typed source model.",
+      "limits": "Foreign preservation is stronger than read-only data effects.",
+      "falsifier": "An unchanged but incomplete or stale local empty list becomes a valid proof.",
+      "affected": [
+        "ADR-063"
+      ],
+      "support": [
+        "research/PROTOTYPES/RT-04-01/test_rt04_close_evidence.py",
+        "ac7ba5cc17dcc90000f6e7a7b178dc23160d633f"
+      ]
+    },
+    {
+      "id": "LR-21",
+      "document": 9,
+      "start": 31,
+      "end": 41,
+      "anchor": "The corpus varies four positions among no operation, preserving call, foreign call, prepare, prepare",
+      "class": "archive-source-review",
+      "claim": "Existing report distinguishes 1,296 programs, 2,592 Boolean paths and 4,116 modeled executions.",
+      "check": "Pin tests and their model; retain table denominator and check kind.",
+      "limits": "Our fresh native probe does not recreate the abstract foreign branches.",
+      "falsifier": "A claim cites 4,116 actual native calls or accepts stale guard results unconditionally.",
+      "affected": [
+        "ADR-063"
+      ],
+      "support": [
+        "research/PROTOTYPES/RT-04-01/test_rt04_close_evidence.py",
+        "ac7ba5cc17dcc90000f6e7a7b178dc23160d633f"
+      ]
+    },
+    {
+      "id": "LR-22",
+      "document": 10,
+      "start": 30,
+      "end": 41,
+      "anchor": "The source adapter tracks `registered` as a known live dependency. The fixture assigns its capabilit",
+      "class": "archive-source-review",
+      "claim": "Static, guarded, busy-forwarding and deferred paths differ in admission and result states.",
+      "check": "Use exact pinned five tests; independent C baseline checks native primitive only.",
+      "limits": "No timing, concurrent ownership, or source-to-toolchain reproof.",
+      "falsifier": "One status decode erases open/forwarded versus consumed/pending.",
+      "affected": [
+        "ADR-063",
+        "ADR-052"
+      ],
+      "support": [
+        "research/PROTOTYPES/RT-04-01/test_rt04_close_call_boundary.py",
+        "eba62274fb2da77ed8527d912c4884dce0d53aa2"
+      ]
+    },
+    {
+      "id": "LR-23",
+      "document": 10,
+      "start": 45,
+      "end": 45,
+      "anchor": "The native harness ran the wrapper operations for all 114 admitted policy/input pairs on SQLite 3.46",
+      "class": "archive-source-review",
+      "claim": "114 original admitted pairs compared ordered codes and connection state; this remains archived scope.",
+      "check": "Fresh probe verifies only matching underlying close codes.",
+      "limits": "No fresh full wrapper or destruction callback replay.",
+      "falsifier": "A fresh positive case is described as covering all 114 original pairs.",
+      "affected": [
+        "ADR-063"
+      ],
+      "support": [
+        "research/PROTOTYPES/RT-04-01/sqlite_close_call_probe.py",
+        "2ad5a4c5061d6bd44c7c0a568e0a2a5d91052c3a"
+      ]
+    },
+    {
+      "id": "LR-24",
+      "document": 11,
+      "start": 21,
+      "end": 21,
+      "anchor": "The exact archived Rust replay reproduces all 256 generated traces and the published ledger byte for",
+      "class": "archive-source-review",
+      "claim": "Source-bound correspondence and exact operation observation differ even with identical modeled behavior.",
+      "check": "Pin report's stated Rust/Lean observations and span-only control.",
+      "limits": "No fresh Lean or Rust replay here.",
+      "falsifier": "Changed source span identified as changed operation value without another observation.",
+      "affected": [
+        "ADR-039"
+      ],
+      "support": [
+        "research/language-design/RT-04/CLEANUP-IDENTITY-01/evidence.json",
+        "0d96b452fb058c48410fa7c2984fab789698a46f"
+      ]
+    },
+    {
+      "id": "LR-25",
+      "document": 11,
+      "start": 23,
+      "end": 30,
+      "anchor": "The paired resource analysis covers the 24 rows requesting an owned result whose local cleanup fails",
+      "class": "archived-recalculation",
+      "claim": "All 24 cleanup-only projections match, but none match the ownership or combined receipt subjects, and 18 match later admission.",
+      "check": "Recompute exact archived paired projection flags and incorrect reuse count.",
+      "limits": "Bounded selected failure cases, not every program effect.",
+      "falsifier": "One scoped receipt is reused for a distinct ownership guarantee.",
+      "affected": [
+        "ADR-039",
+        "ADR-063"
+      ],
+      "support": [
+        "research/language-design/RT-04/CLEANUP-IDENTITY-01/evidence.json",
+        "0d96b452fb058c48410fa7c2984fab789698a46f"
+      ]
+    },
+    {
+      "id": "LR-26",
+      "document": 12,
+      "start": 26,
+      "end": 26,
+      "anchor": "The [Lean source](EQUALITY-KEY-LAWS-01/EqualityLaws.lean) proves reflexivity, symmetry and transitiv",
+      "class": "archive-source-review",
+      "claim": "Equality through a projection provides laws within stated Lean model.",
+      "check": "Read proof status and exact model limits.",
+      "limits": "No native collection implementation correspondence.",
+      "falsifier": "Law-checked model cited as proof arbitrary hash/equality provider is safe.",
+      "affected": [
+        "PLAN §5.1"
+      ],
+      "support": [
+        "research/language-design/RT-04/EQUALITY-KEY-LAWS-01/evidence.json",
+        "a20e0cc0e79249864236ce077568f7f4d6cfdb42"
+      ]
+    },
+    {
+      "id": "LR-27",
+      "document": 12,
+      "start": 28,
+      "end": 36,
+      "anchor": "The independent Python fixture exhaustively enumerates all eight reflexive symmetric relations on th",
+      "class": "independent-finite",
+      "claim": "216 relation/hash models, 66 pair-congruent and 57 global-law conforming; nine pair-congruent models are order-dependent.",
+      "check": "Independent insertion partitions over all six permutations for every model (1,296 outcomes).",
+      "limits": "Finite three-key result, no algorithm runtime selection.",
+      "falsifier": "Partition differs from stored oracle at the same relation, hash and order.",
+      "affected": [
+        "PLAN §5.1"
+      ],
+      "support": [
+        "research/language-design/RT-04/EQUALITY-KEY-LAWS-01/evidence.json",
+        "a20e0cc0e79249864236ce077568f7f4d6cfdb42"
+      ]
+    },
+    {
+      "id": "LR-28",
+      "document": 13,
+      "start": 5,
+      "end": 5,
+      "anchor": "The required operation divides a signed integer by a positive divisor. Its quotient truncates toward",
+      "class": "independent-finite",
+      "claim": "Euclidean division can be adapted to truncation by shifting quotient and remainder together when the negative dividend has nonzero remainder.",
+      "check": "Check total mathematical reconstruction and independent truncating definition over 2,769 input pairs.",
+      "limits": "Positive divisors only after admission; no new Lean proof.",
+      "falsifier": "Verified transformation changes quotient/remainder on an exact truncating pair.",
+      "affected": [
+        "PLAN §5.1"
+      ],
+      "support": [
+        "research/language-design/RT-04/EUCLIDEAN-DIVISION-ADAPTER-01/evidence.json",
+        "6d892a6e1929978de5f80439400b9c0e57f71c8f"
+      ]
+    },
+    {
+      "id": "LR-29",
+      "document": 13,
+      "start": 21,
+      "end": 28,
+      "anchor": "The C harness computes its Euclidean pair from unsigned magnitudes and uses a widened reconstruction",
+      "class": "independent-finite",
+      "claim": "Each of three incorrect provider/adaptor variants differs across 1,097 tested pairs; archived C profiles retained separately.",
+      "check": "Independent enumeration of disagreement and nonpositive-divisor count, not a GCC rerun.",
+      "limits": "Native timing, sanitizer receipts or languages not generalized.",
+      "falsifier": "Any mutated direction loses its expected finite counterexample count.",
+      "affected": [
+        "PLAN §5.1"
+      ],
+      "support": [
+        "research/language-design/RT-04/EUCLIDEAN-DIVISION-ADAPTER-01/evidence.json",
+        "6d892a6e1929978de5f80439400b9c0e57f71c8f"
+      ]
+    },
+    {
+      "id": "LR-30",
+      "document": 14,
+      "start": 7,
+      "end": 7,
+      "anchor": "| Each list has length at most 4 | Two local bound proofs | A prefix zip can drop the tail of either",
+      "class": "archive-source-review",
+      "claim": "Local length bounds do not establish equal-length zip completeness.",
+      "check": "Read one unequal pair witness and compare declared relation counters.",
+      "limits": "No automatic dependent type inference or accepted generic syntax.",
+      "falsifier": "Local boundedness claimed to reject all truncating zipped pairs.",
+      "affected": [
+        "PLAN §5.1"
+      ],
+      "support": [
+        "research/language-design/RT-04/LENGTH-REFINEMENT-01/evidence.json",
+        "9b68f32853153c29b05c8f76f1eb4b3a089f5eea"
+      ]
+    },
+    {
+      "id": "LR-31",
+      "document": 14,
+      "start": 13,
+      "end": 13,
+      "anchor": "The executable comparison enumerates 961 ordered pairs of Boolean lists of lengths zero through four",
+      "class": "independent-finite",
+      "claim": "961 Boolean-list pairs include 620 unequal-length pairs; 341 out of 4,805 exact declarations accept.",
+      "check": "Independent combinatorial sum from binary list counts and equal-length pairing.",
+      "limits": "Finite domains and checked boundary; no end-to-end semantic compiler result.",
+      "falsifier": "A missing tail is silently accepted under the shared length relation.",
+      "affected": [
+        "PLAN §5.1"
+      ],
+      "support": [
+        "research/language-design/RT-04/LENGTH-REFINEMENT-01/evidence.json",
+        "9b68f32853153c29b05c8f76f1eb4b3a089f5eea"
+      ]
+    },
+    {
+      "id": "LR-32",
+      "document": 15,
+      "start": 5,
+      "end": 7,
+      "anchor": "Lean checks that distributing `Bool × (Unit ⊕ α)` into `Bool ⊕ (Bool × α)` has a two-sided inverse. ",
+      "class": "archive-source-review",
+      "claim": "Value-level isomorphism does not require equal raw representation.",
+      "check": "Read exact value/wire separation, prior Lean proof and native scopes.",
+      "limits": "Proof concerns defined algebraic model, not ABI choice.",
+      "falsifier": "Both valid native encodings described as byte interchangeable.",
+      "affected": [
+        "PLAN §5.1"
+      ],
+      "support": [
+        "research/language-design/RT-04/PRIMITIVE-ALGEBRAIC-ENCODINGS-01/codec.c",
+        "797d2fdd4f08431583ff7519d0bf7b2eaf8346ab"
+      ]
+    },
+    {
+      "id": "LR-33",
+      "document": 15,
+      "start": 11,
+      "end": 17,
+      "anchor": "| Valid raw Boolean values | 2 |",
+      "class": "independent-finite",
+      "claim": "514 valid words per encoding, only 258 common words, and 256 common words have different meaning.",
+      "check": "Independent logical-value enumeration and archive cross-check across the exact 16-bit domain.",
+      "limits": "Original 1,048,576 C decoder calls not rerun.",
+      "falsifier": "A shared raw word with different logical meanings is accepted without conversion.",
+      "affected": [
+        "PLAN §5.1"
+      ],
+      "support": [
+        "research/language-design/RT-04/PRIMITIVE-ALGEBRAIC-ENCODINGS-01/evidence.json",
+        "1bb85923b25f504c01c1998dc19c1eb260241c2f"
+      ]
+    },
+    {
+      "id": "LR-34",
+      "document": 16,
+      "start": 19,
+      "end": 21,
+      "anchor": "| BUDGET-01 | Bounded model result. Keeping each task's check before its charge gives six schedules.",
+      "class": "archive-source-review",
+      "claim": "Separating check/charge has four violating interleavings; serialized ledger matches independent subtree sums.",
+      "check": "Read pinned exact finite tests and distinguish measured predicate from actual kernel scheduling.",
+      "limits": "No concurrency throughput or race-free real executor evidence.",
+      "falsifier": "Multiple admitted serialized transitions overcommit the same scoped parent.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/PROTOTYPES/BUDGET-RESERVATION-01/test_budget_reservation.py",
+        "ad432a046427586834c5f7a22646dd3e15235758"
+      ]
+    },
+    {
+      "id": "LR-35",
+      "document": 16,
+      "start": 23,
+      "end": 23,
+      "anchor": "The split schedule gives a counterexample to separate unsynchronized checks. An implementation with ",
+      "class": "open-production-boundary",
+      "claim": "Descriptive model with known preadmission units does not establish kernel limits or post-hoc metrics.",
+      "check": "Preserve timing, OS, fairness and throughput gaps.",
+      "limits": "Needs source-bound native authorization / accounting integration.",
+      "falsifier": "A native implementation proves it refines the same scoped transitions and units.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/PROTOTYPES/BUDGET-RESERVATION-01/test_budget_reservation.py",
+        "ad432a046427586834c5f7a22646dd3e15235758"
+      ]
+    },
+    {
+      "id": "LR-36",
+      "document": 17,
+      "start": 5,
+      "end": 5,
+      "anchor": "One parent and one child share a fixed cumulative limit. The model classifies the child's delegated ",
+      "class": "archive-source-review",
+      "claim": "Reclaim only unused units; unsettled units remain reserved until exact terminal usage.",
+      "check": "Separate preserved spent units and closed-to-new-work child.",
+      "limits": "One cumulative serialized parent/child; no authority provenance or distributed cleanup claim.",
+      "falsifier": "Capacity reclaimed before reserved usage is settled can create excess.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/DELEGATED-QUOTA-01/evidence.json",
+        "74e459d177d9cf557da73aa8e8fb35e974062b84"
+      ]
+    },
+    {
+      "id": "LR-37",
+      "document": 17,
+      "start": 20,
+      "end": 20,
+      "anchor": "The finite comparison uses total limits 1 through 12. It enumerates 1,819 initial states, 19,291 par",
+      "class": "independent-finite",
+      "claim": "Whole-grant return creates 8,736 unsafe admissions; unused-only and exact settlement have none in the finite domain.",
+      "check": "Independent partition/count formulas agree across 1,819 states, 19,291 demands, 68,067 exact settlements.",
+      "limits": "Model only, no runtime adoption.",
+      "falsifier": "Safe reclaimed parent allowance exceeds actual cumulative bound in the finite set.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/DELEGATED-QUOTA-01/evidence.json",
+        "74e459d177d9cf557da73aa8e8fb35e974062b84"
+      ]
+    },
+    {
+      "id": "LR-38",
+      "document": 18,
+      "start": 34,
+      "end": 35,
+      "anchor": "| A · Shared admission while A holds three bytes | B requests three twice, neither request changes c",
+      "class": "archived-recalculation",
+      "claim": "Five credit units conserve reserved+committed+available; refusals and cancellation acknowledgment leave accounting and read count unchanged.",
+      "check": "Recount 18 saved phase rows across both seeds, compare proposed changes to baseline and actual settlement.",
+      "limits": "Provider is the research broker; second request does not reach ordinary scheduler submission.",
+      "falsifier": "Any saved unchanged phase alters balance or starts extra application read.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/EXECUTOR-SHARED-READ-BUDGET-01/raw-37.json",
+        "3fdef8fcf0ee952743c0cfd218d817b4696c5147"
+      ]
+    },
+    {
+      "id": "LR-39",
+      "document": 18,
+      "start": 148,
+      "end": 156,
+      "anchor": "## Quality-gate review",
+      "class": "open-production-boundary",
+      "claim": "Maintained task quota admission is separate from attaching a research provider's credit.",
+      "check": "Pin production-boundary qualification rather than convert archived native child into production policy.",
+      "limits": "A different managed fixture may cover an executor-owned quota separately.",
+      "falsifier": "Two independently submitted ordinary scopes arbitrate same quota with verified settled effects.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/EXECUTOR-SHARED-READ-BUDGET-01/raw-91.json",
+        "b427e918a38bc4df01648226f45360a30b4323ce"
+      ]
+    },
+    {
+      "id": "LR-40",
+      "document": 19,
+      "start": 30,
+      "end": 38,
+      "anchor": "## Bounded evidence",
+      "class": "archived-recalculation",
+      "claim": "Fresh capacity alone prevents overshoot but still allows three duplicate holds; exact event-gated model gives zero in 84 schedules.",
+      "check": "Recount saved held/cancelled and receipt status by policy.",
+      "limits": "No native atomic key/receipt storage or handler scheduling.",
+      "falsifier": "A native or modeled replay reserves twice under exact event identity.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/LIMIT-HANDLER-SETTLEMENT-01/evidence.json",
+        "6bfd214614c97f50b61ca25cd6a6819b0c04d6f2"
+      ]
+    },
+    {
+      "id": "LR-41",
+      "document": 19,
+      "start": 42,
+      "end": 42,
+      "anchor": "These results favor checking live limits at the point of reservation and binding each applied decisi",
+      "class": "open-production-boundary",
+      "claim": "Model exact-once relies on serialized receipt check and publication.",
+      "check": "No leap from finite event policies to current thread/executor behavior.",
+      "limits": "Power loss, receipt storage and external-side-effect semantics are open.",
+      "falsifier": "A maintained concurrent store replays the identical effective hold after durable recovery.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/LIMIT-HANDLER-SETTLEMENT-01/evidence.json",
+        "6bfd214614c97f50b61ca25cd6a6819b0c04d6f2"
+      ]
+    },
+    {
+      "id": "LR-42",
+      "document": 20,
+      "start": 29,
+      "end": 34,
+      "anchor": "| One file, write request 6,144 bytes, limit 4,096 bytes | First write returns 4,096. The next attem",
+      "class": "archive-source-review",
+      "claim": "Per-file RLIMIT behavior and group live-byte reservation are different targets.",
+      "check": "Pin original Linux observations and scope of confirmed unlink accounting.",
+      "limits": "No fresh file-enforcement run, other filesystems, or project-wide policy.",
+      "falsifier": "Two independent cap-limited files accounted as one group ceiling without separate serialized ledger.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/LINUX-FILE-BUDGET-01/evidence.json",
+        "b88c9fe78fe6ef7af33afcdd20dce882b06fdb3c"
+      ]
+    },
+    {
+      "id": "LR-43",
+      "document": 20,
+      "start": 39,
+      "end": 43,
+      "anchor": "## Implementation consequence",
+      "class": "archive-source-review",
+      "claim": "Terminal file observation reconciles unused capacity without treating process failure as no written bytes.",
+      "check": "Retained before/after worker modes reviewed.",
+      "limits": "No general filesystem or late durability guarantee.",
+      "falsifier": "A failed worker causes already-written bytes to disappear from accounting.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/LINUX-FILE-BUDGET-01/evidence.json",
+        "b88c9fe78fe6ef7af33afcdd20dce882b06fdb3c"
+      ]
+    },
+    {
+      "id": "LR-44",
+      "document": 21,
+      "start": 25,
+      "end": 29,
+      "anchor": "| TCP, split read | 4 | The remaining 12 bytes are subsequently readable, then EOF. |",
+      "class": "archived-recalculation",
+      "claim": "Archived TCP prefix/tail counts differ from UDP copy/dequeue/full-reported length.",
+      "check": "Join exact lengths from separate socket observations; compare fresh primitive pipe analogy only cautiously.",
+      "limits": "No native socket re-execution, and transport/datagram behavior not inferred from pipe.",
+      "falsifier": "The copied count is presented as exact datagram bytes removed.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/LINUX-SOCKET-BUDGET-01/evidence.json",
+        "bcace1cf8add1b731faa9662584a8292c5e05ca3"
+      ]
+    },
+    {
+      "id": "LR-45",
+      "document": 21,
+      "start": 33,
+      "end": 33,
+      "anchor": "The peek experiment supports a pre-admission check when the receiving operation controls queue acces",
+      "class": "archive-source-review",
+      "claim": "A receiver observation requires continuity through consumption to bound datagram queue effect.",
+      "check": "Preserve limit profile distinction and archive's separate interference control.",
+      "limits": "No new concurrency control, network load, or proof of all receive routes.",
+      "falsifier": "A peeking count unconditionally bounds later consumption through an independent receiver.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/LINUX-SOCKET-BUDGET-01/evidence.json",
+        "bcace1cf8add1b731faa9662584a8292c5e05ca3"
+      ]
+    },
+    {
+      "id": "LR-46",
+      "document": 22,
+      "start": 16,
+      "end": 18,
+      "anchor": "The [shared read-budget replay](RT-26-EXECUTOR-SHARED-READ-BUDGET.md) derives that schedule using a ",
+      "class": "archive-source-review",
+      "claim": "Maintained test-only hosted adapter and ordinary dynamic scope differ; typed primitive can still report unavailable.",
+      "check": "Exact archived O0/O3 traces from independent seeds; separate cfg-gated fixture scope.",
+      "limits": "No production rollout of dynamic offload/cancellation quota.",
+      "falsifier": "Fixture-gated host behavior is asserted as generally available native scope.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/MANAGED-MOVABLE-QUOTA-CANCEL-01/replay-37.json",
+        "ba9fc1b0084e0260afa36bc358af956babe7384c"
+      ]
+    },
+    {
+      "id": "LR-47",
+      "document": 22,
+      "start": 50,
+      "end": 54,
+      "anchor": "| Criterion | Bounded contribution | Remaining condition |",
+      "class": "open-production-boundary",
+      "claim": "Dynamically admitted ordinary movable scope remains a distinct unverified integration path.",
+      "check": "Do not infer generic credit enforcement from supported fixed pair.",
+      "limits": "Requires actual ordinary route and repeatability beyond gated fixture.",
+      "falsifier": "Independent maintained dynamic route accounts real I/O and cancellation at exact task scope.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/MANAGED-MOVABLE-QUOTA-CANCEL-01/replay-91.json",
+        "af8598d235df1e9ca01f7437a4887211e02b9773"
+      ]
+    },
+    {
+      "id": "LR-48",
+      "document": 23,
+      "start": 74,
+      "end": 77,
+      "anchor": "| Before either branch | 8 ms wait returns false, pending result, writer open, zero queued bytes | S",
+      "class": "archive-source-review",
+      "claim": "Pending, sibling result, payload and eventual EOF are distinct archived ordinary movable cleanup observations.",
+      "check": "Read both archived O0/O3 native trace families and terminal scope.",
+      "limits": "Do not attribute same proof to fresh plain pipe or any compiler cleanup path.",
+      "falsifier": "Terminal delivery occurs before documented branch cleanup or unexpected payload appears.",
+      "affected": [
+        "ADR-063",
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/MOVABLE-PIPE-CLEANUP-01/raw-37.json",
+        "5391e3e197396ad16cd0e853784c48214ce03b75"
+      ]
+    },
+    {
+      "id": "LR-49",
+      "document": 23,
+      "start": 111,
+      "end": 115,
+      "anchor": "## Timing and trace interpretation",
+      "class": "fresh-native",
+      "claim": "Plain Linux pipe observed exact returned-byte settlement and EOF in all 16 new closed-writer cases.",
+      "check": "Known bytes, independent size-prefix recurrence and real os.pipe/os.read.",
+      "limits": "No scheduler timing, thread migration, cancellation, or logical-limit enforcement; related only to plain read observation.",
+      "falsifier": "Any positive return differs from the known contiguous prefix or zero EOF appears prematurely.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/MOVABLE-PIPE-CLEANUP-01/raw-37.json",
+        "5391e3e197396ad16cd0e853784c48214ce03b75"
+      ]
+    },
+    {
+      "id": "LR-50",
+      "document": 24,
+      "start": 23,
+      "end": 24,
+      "anchor": "| owner · Trace paired observations across migration and delegation | The two executing workers and ",
+      "class": "archived-recalculation",
+      "claim": "Raw saved own plus delegated CPU equals exact span sum; two logical copied sizes differ from transport dequeue sizes (2/2,3/7).",
+      "check": "Recompute four source-locked invocation vectors across two seeds, ensure exact task/invocation and one inclusive sum.",
+      "limits": "Separate raw archive observation from current runtime dispatch attribution.",
+      "falsifier": "Delegated span charged twice, or logical cap used to infer identical dequeued length.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/NATIVE-DELEGATED-METRIC-SETTLEMENT-01/raw-37.json",
+        "33f9a92e850207081582a924e79d937e7e718c38"
+      ]
+    },
+    {
+      "id": "LR-51",
+      "document": 24,
+      "start": 100,
+      "end": 106,
+      "anchor": "## Limitations and threats to validity",
+      "class": "open-production-boundary",
+      "claim": "One provider-owned delegate observation does not establish maintained runtime-owned accounting throughout arbitrary dispatch.",
+      "check": "Keep resident sample, virtual mapping, CPU and application length independent.",
+      "limits": "Requires actual managed full dispatch/cleanup route with multiple tasks.",
+      "falsifier": "Durable production attributed-accounting integration matches all raw events under schedule variety.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/NATIVE-DELEGATED-METRIC-SETTLEMENT-01/evidence.json",
+        "f817e377c18ec466fecbc214235bcefb43ce3714"
+      ]
+    },
+    {
+      "id": "LR-52",
+      "document": 25,
+      "start": 18,
+      "end": 23,
+      "anchor": "| Threads and route | Admission median ns | Refusal median ns | Refusal p99 ns | Batch elapsed µs |",
+      "class": "archive-source-review",
+      "claim": "Reported timings compare only pinned local admission routes; workload composition and host topology matter.",
+      "check": "Review exact raw samples without collecting new performance.",
+      "limits": "No release latency benchmark, rates or production threshold.",
+      "falsifier": "New timing reported without same measurement scope and actual collected samples.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/NATIVE-READ-ADMISSION-01/samples.json",
+        "55bb0a9f0aaa026cace0b9de089f8302a31e2c4c"
+      ]
+    },
+    {
+      "id": "LR-53",
+      "document": 25,
+      "start": 33,
+      "end": 39,
+      "anchor": "| Memory | Select virtual reservation, resident bytes or explicitly shared charge as distinct quanti",
+      "class": "archive-source-review",
+      "claim": "Portable units must distinguish memory reservations/residency, attributed CPU, logical and transport effects.",
+      "check": "Trace cross-reference claims without rerunning already audited RT25 allocator bodies.",
+      "limits": "No shared unit relation for unrelated resources and not a selection decision.",
+      "falsifier": "Evidence that requested bytes, actual logical bytes and resource telemetry are interchangeable across scopes.",
+      "affected": [
+        "ADR-056",
+        "ADR-057"
+      ],
+      "support": [
+        "research/runtime-and-systems/RT-26/NATIVE-READ-ADMISSION-01/samples.json",
+        "55bb0a9f0aaa026cace0b9de089f8302a31e2c4c"
+      ]
+    }
+  ],
+  "excluded_direct_markdown": [
+    {
+      "path": "research/language-design/RT-03/CORE-LANGUAGE-SEMANTICS.md",
+      "blob": "b4063ce21ab018743a85a879b9a09d29a6c40a5e",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-36-RECURSION-TERMINATION-AND-FUEL.md",
+      "blob": "840f6ba4f8e9df30478cd0575d798e22bb84cfc9",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-43-MODULES-IMPORTS-AND-INITIALIZATION.md",
+      "blob": "b62eaa090b3beb41ce266a0efd4bc04b0cd9cb6a",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-44-COMPTIME-AND-MACRO-BOUNDARIES.md",
+      "blob": "c1e668332f3cbe5f048ff59b436425437bf194ef",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-45-NUMERIC-SEMANTICS-AND-OVERFLOW.md",
+      "blob": "d96bc4f52731748677c159354454d93b996ee016",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-46-STRINGS-UNICODE-AND-INDEXING.md",
+      "blob": "9b6e273de571e9691cedb8b5513e8517a3dd7777",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-49-OPERATORS-CONVERSIONS-AND-PRECEDENCE.md",
+      "blob": "0687c51b329697cb7878a12cf0e16a9b0b9f149d",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-50-NAMES-IDENTIFIERS-AND-SCOPE.md",
+      "blob": "0c51fa8af085af691a7128b836e1f4ef090471b6",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-52-UNICODE-IDENTIFIERS-AND-SOURCE-SAFETY.md",
+      "blob": "4123a1ca3ec3e60365c5d9f67178e679d35e188b",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-53-STATEMENT-TERMINATION-AND-NEWLINES.md",
+      "blob": "bf1aeec5a75240d8c17ed39f8e553701c4ace1e2",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-54-PATTERN-MATCHING-AND-EXHAUSTIVENESS.md",
+      "blob": "8c71e1175b4524b45383e292bcc7597ef7658f4a",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-55-LOOP-RESULTS-LABELS-AND-CONTROL-TRANSFER.md",
+      "blob": "e6451cbf3b47b6fbb402c5716c2f3aacb2e0b385",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-59-BOOLEAN-SHORT-CIRCUIT-AND-EVALUATION-ORDER.md",
+      "blob": "175fb2eb63579a34374c32aeaee6673eca43dd22",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-63-EQUALITY-IDENTITY-AND-HASHING.md",
+      "blob": "798b27762f9ff845b067a449fe94b3648c721dea",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-64-ERROR-PROPAGATION-AND-RECOVERY.md",
+      "blob": "c700ad74cc6bfd95dc82bb737125816c4725129b",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-65-FATAL-FAILURE-AND-UNWINDING.md",
+      "blob": "79ca853514f0ee0e4975229f5865fcee9d6cad28",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-73-NUMERIC-LITERAL-TYPING-AND-CONVERSIONS.md",
+      "blob": "f04ed96df5047c229642e6daf2100e5152769efb",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-74-REFUTABLE-PATTERN-FAILURE-AND-BINDING.md",
+      "blob": "497e558103a1231ec95b14bdefd6a4a2e17604e6",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-76-REGULAR-EXPRESSION-SEMANTICS-AND-RESOURCE-BOUNDS.md",
+      "blob": "f03bc3e8c8288916d3389af75169e62a57b89cd1",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-77-CALL-ARGUMENT-EVALUATION-ORDER.md",
+      "blob": "499366ea2e14e8197715a647c7a96273411b548c",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-78-FLOATING-POINT-REPRODUCIBILITY-AND-IEEE-EDGES.md",
+      "blob": "e0d0a12b268f02ad3f6911d0bf3260493276cbb4",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RESEARCH-SCENARIO-79-STRING-LITERAL-SYNTAX-AND-INTERPOLATION.md",
+      "blob": "05198d2c9f80fa86511297f6597a89dad3cd1fc1",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md",
+      "blob": "c511684ae4a381f954890772800bd64c06d7f62a",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md",
+      "blob": "2d8b2145bcdf29b755109bd47cac42aef92058cd",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-DOWNSTREAM-EDGE-EVIDENCE-2026-11-25.md",
+      "blob": "13b5b5e88e565e2b6ad3d63e78f022af8e9a259c",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-EXACT-DIFFERENCE-CERTIFICATES-2026-11-25.md",
+      "blob": "d40c73b5decc8a9b3061d7ccce76a646fd1ad951",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-HANDLER-DOWNSTREAM-2026-11-25.md",
+      "blob": "d83784df78a697a17647373cf9f76b37ddd8dbdb",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md",
+      "blob": "0b6ad63c550dc55844a9c61a5c71ec7c4b469b09",
+      "scope": "Prior Stage-0 report reference exists; no new claim replay assigned."
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-QFLIA-RESOURCE-COMPARISON-2026-11-25.md",
+      "blob": "a2c2eedebcb53d192a25619626d32fb3662cbed0",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-SEMANTIC-PROFILES-FOR-SYNTHESIS-2026-11-25.md",
+      "blob": "696f09d2a7e161a1c1aa01bbcfc32b64d8383a82",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-SOURCE-CLEANUP-CFG-2026-11-25.md",
+      "blob": "60b4206e9d5624fd18b2a32d4f524234f0e75ce9",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-SOURCE-DIFFERENCE-ROUTES-2026-11-25.md",
+      "blob": "1357ca461e4af9111c88f5a7b2725f57a3cf3eb8",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-03/RT-03-SOURCE-ROUTE-RESOURCE-GATE-2026-11-25.md",
+      "blob": "ed7bfcb6b5bd75885a1df11b437d85d3996e2453",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md",
+      "blob": "558d01c282020502216e1f824302bf4cd6b7377d",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-113-STORE-BUFFERING-MEMORY-ORDERS.md",
+      "blob": "3b01082851d85e57e2d4441d560a8098baa031fc",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-114-RELEASE-SEQUENCES-AND-ACQUIRE-RELAY.md",
+      "blob": "f1eee9d635fb04e48f07dc67bc58352100b5816b",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-115-FENCES-AND-SEQUENTIAL-CONSISTENCY.md",
+      "blob": "4031543cf1fcc8e90b74897c80bea6b0a1c2a830",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-117-ATOMIC-WRITE-READ-COHERENCE.md",
+      "blob": "c5bc2eeb314e933a05edbf2ac8c5620a12ec417d",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md",
+      "blob": "a3556a3f148193475be477f9f3688d846cfac570",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-119-OWNED-RESULT-MATCHING.md",
+      "blob": "7332486536001807a33b96e2b5cbb5cf8e20dc26",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-124-CLOSE-SYNCHRONIZATION.md",
+      "blob": "56de19bf2b39aec7387dc57deb7187f74b03e8bd",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-125-CLOSE-REENTRY-AND-COVERAGE.md",
+      "blob": "7ef0f8aad049e9c4eafe2b5e6be027190ac92be3",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-127-SOURCE-ROLE-CORRELATION.md",
+      "blob": "53694eeb4a7a56516a89d3b2dbebfbaa34831e84",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-131-SHARED-OWNED-RESULT-WORKLOAD.md",
+      "blob": "037ec35ef694484c48d6c7e6f024974df01e295c",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-132-TYPED-CALLER-RECOVERY.md",
+      "blob": "d283df700bba43293a47ecc9605de5d627a48d1e",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-35-RESOURCE-RETURN-AND-CLEANUP.md",
+      "blob": "19825f56683a63ab72c1da630b31736f2b5bd4b8",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-37-EFFECT-ROWS-HANDLERS-AND-OBSERVATION.md",
+      "blob": "4d5f4246f496965b9e6b905faba5061d03820b4e",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-38-EFFECTS-CAPABILITIES-AND-AUTHORITY.md",
+      "blob": "3578eb144bb29796d1a9f5402bb8031341af9360",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-39-CLEANUP-FAILURE-AND-OWNERSHIP-TRANSFER.md",
+      "blob": "59e6feeffe8e32f3445e434f76a054d31dee080a",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-40-ASYNC-CANCELLATION-AND-CLEANUP.md",
+      "blob": "8e4a3180fbd0ff3ac63cf597ea734292807ec555",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-41-TYPED-ERRORS-AND-API-EVOLUTION.md",
+      "blob": "119cd4ce3aba38094b0efb9b619985015e7efae9",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-42-GENERICS-CONSTRAINTS-AND-DISPATCH.md",
+      "blob": "65590d84481d0a117125473791cb12cc37a4f378",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-51-ACCESS-CONTROL-AND-API-BOUNDARIES.md",
+      "blob": "adbd8a6fbc624d00c3fd45e4cf21f5d114c5263e",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-56-CLOSURE-CAPTURE-AND-ESCAPE.md",
+      "blob": "ff75d89f0ccb2202875270a42a12924753346ccb",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-60-TYPE-INFERENCE-SCOPE-AND-ANNOTATIONS.md",
+      "blob": "57a288e1293c9eb7eca2ad4587879a62a9e5a0fe",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-61-CONCURRENT-MUTABLE-STATE-AND-MEMORY-MODEL.md",
+      "blob": "1c26d4dad2d5fcb012a2f133e45812a32f9823d3",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-62-OPTIONAL-VALUES-AND-NULLABILITY.md",
+      "blob": "00a1a7aa89556009fc23ca304b83426fe0dc0888",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-66-COPY-MOVE-AND-REFERENCE-SEMANTICS.md",
+      "blob": "81e933047d4c3bd0b8fd259d768bbb8dc1275c8c",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-67-MUTABILITY-AND-IMMUTABILITY-DEPTH.md",
+      "blob": "ebe88841ab021d693709132822c5540d7e917e4b",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-68-VALUE-CONSTRUCTION-AND-INITIALIZATION.md",
+      "blob": "1c30df5686476588947f31a1ef9affcfb3bf1fd3",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-69-SUBTYPING-AND-VARIANCE.md",
+      "blob": "b003b69d9a32e16569996ff30c73b81c8141da3b",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-70-TYPE-ALIASES-NEWTYPE-AND-OPAQUE-ABSTRACTIONS.md",
+      "blob": "0ba8c3ef72c6c4d1f82015e032ec22f1df0319d5",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-71-INTERFACE-IMPLEMENTATION-OWNERSHIP-AND-COHERENCE.md",
+      "blob": "46c8289072d499ab33aeb36ed20b118f866e7976",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-75-AUTOMATIC-DISPOSAL-AND-LIFETIME.md",
+      "blob": "8e99b1148ef9896cf38f4d8774b1c51d049cd543",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RESEARCH-SCENARIO-97-CLEANUP-ERROR-COMPOSITION-AND-OWNERSHIP.md",
+      "blob": "82857c4c76298521aae37296f67907fcf8f08d04",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-ANALOGUE-RANKING-AND-DISPATCH-2026-11-25.md",
+      "blob": "07388871126a811c6eb3d1dd2fc1024b9606f06f",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-ASYNC-RESOURCE-CANCELLATION-2026-11-25.md",
+      "blob": "a5eb836029294374689d7abc269c727f6a71e60b",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-CALLBACK-CONTRACT-INVARIANT-2026-11-25.md",
+      "blob": "c718c7d305ff673603eb9fac134bf6112390dca2",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md",
+      "blob": "f8ce1037cc00d22429617f45346aada3f083c8f3",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-CONCURRENT-GRANT-REVOCATION-2026-11-25.md",
+      "blob": "8bce58d2f86ea0cb7c4a395f1c0493ef7bb9fe81",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-CONTEXTUAL-PROVIDER-SUBSTITUTION-2026-11-25.md",
+      "blob": "93ce8b142eaf7ce218a265091768e8373206b5d3",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-CONTRACT-INFERENCE-BOUNDARY-2026-11-25.md",
+      "blob": "8fe86f4d8e6cfe5b1704491c1a1e5c499c9312ed",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-CONTRACT-RELATIONS-FINITE-COMPARISON-2026-11-25.md",
+      "blob": "d32a5c0b51ed8d44e3033885d3a76c7325cd774b",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-CONTRACT-VS-IMPLEMENTATION-IDENTITY-RECHECK-2026-11-23.md",
+      "blob": "6cc47494d6742be6b7775199c285ce526713031b",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-CROSS-TARGET-CONFORMANCE-RECEIPTS-2026-11-25.md",
+      "blob": "3d17f4dc05daad799749db93a671f34cc910cd6f",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-DEPENDENT-BOUNDARY-VALUES-2026-11-25.md",
+      "blob": "13d995a75a28c661ebe778bebb69fa4d861b2802",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-DISJOINT-MUTABLE-BORROWS-2026-11-25.md",
+      "blob": "cf3e7969086bfd1366400732919a9a152c40e940",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-DURABLE-TYPED-STATE-2026-11-25.md",
+      "blob": "c92a8743084c27dc937bb54665e9b20924e790de",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md",
+      "blob": "3df4e2260c085a967b67b20b1696f861d079e9e1",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-EXTERNAL-EFFECT-REVOCATION-2026-11-25.md",
+      "blob": "5f44e289cdb6fb919ffc3ff1d8b53c29ab45b773",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-GENERIC-CONTEXT-INFERENCE-2026-11-25.md",
+      "blob": "99e2d0c65d359748977eb984af64c70d1ca250be",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-GENERIC-OUTPUT-KEYS-2026-11-25.md",
+      "blob": "71ee7003a8e35810862b2078b4293bd22990bc91",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-IDENTITY-AND-PROOF-BOUNDARIES-2026-11-25.md",
+      "blob": "86bb7cd62604d317c0a9dac40ce54a96a57a3607",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-JOINT-CONTRACT-CONFORMANCE-2026-11-25.md",
+      "blob": "700134fef72ce3ccd6eba6f0702f7d21b70b46c1",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-LINUX-OWNED-CLEANUP-2026-11-24.md",
+      "blob": "b274e3979186be658cc62e36fc4197f84bec9a10",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md",
+      "blob": "be7376a09105a64990cbb229e2aa6f75512d14df",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md",
+      "blob": "b185a061daca2a08b467e677dc929d5064bfa9b0",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-MATCHED-ISSUERS.md",
+      "blob": "e191ed2d7cc403b76ac9b1f605e617f9e5efffe1",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-MODULAR-OPERATION-SUBSTITUTION-2026-11-25.md",
+      "blob": "5c566a3b433ede66c53bdc8807d709dda7480e95",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-NATIVE-CLEANUP-FAILURE-2026-11-25.md",
+      "blob": "4472bcace9fa3b111215e08edd52a5a2e4c3ede4",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-NATIVE-INFERENCE-BOUNDARIES-2026-11-25.md",
+      "blob": "2ad3738f8a4cc436cd2151f741e39f6ddd67f392",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-NATIVE-REPRODUCTION.md",
+      "blob": "a9394a6a6a386ff70fbad0a90647cb1093832435",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-NESTED-OPTIONAL-BYTE-ABI-2026-11-25.md",
+      "blob": "f40a191f97affd2053a039a0219c3f535b477174",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md",
+      "blob": "4fd4f77735dcfecd915f2aa29e24bd60c005f2cd",
+      "scope": "Prior Stage-0 report reference exists; no new claim replay assigned."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-OPAQUE-PROVIDER-COMPATIBILITY-2026-11-25.md",
+      "blob": "1207fe52eb4ab227bce63e88d5bb656019dae326",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-ORDERED-CALL-EFFECT-SUMMARIES.md",
+      "blob": "9a0af11e9e908bbd54380f745e42b689233511ed",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md",
+      "blob": "192cb98207fb569be1e8eaecd586c8b01a0494c7",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md",
+      "blob": "1c87cc5c3d170e76a6614db4aea726fdcacdbe5c",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md",
+      "blob": "5aaf7309b9a9d28d2f149c7254a59fddd06f4c16",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md",
+      "blob": "a6f1442ae12514e68b62e8605f5f84400b79ef85",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-PLATFORM-ISSUER-REPLAY.md",
+      "blob": "d524e30a6ed1ba58940fd9fcc152190238207fc5",
+      "scope": "Prior Stage-0 report reference exists; no new claim replay assigned."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-POLYMORPHIC-LIFETIMES-2026-11-25.md",
+      "blob": "aee248edc70808083c7b87e3c8607b72da9ee851",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-PROPERTY-SCOPED-OPERATION-SUBSTITUTION-2026-11-25.md",
+      "blob": "a65501c7070aa90561b0b3f9ae4418f630844168",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-PROTOTYPE-01-RESULTS.md",
+      "blob": "47ce0c61293b6d9965a8b27a8474999f810a7696",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-PROTOTYPE-01-SCENARIOS.md",
+      "blob": "db9875e289dd6bd91150666f3e671178b88f10af",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-QUEUED-FOREIGN-OWNERSHIP-2026-11-25.md",
+      "blob": "64b8ddfdda1059d6137f1478857dc34ec9776112",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-RECONCILIATION-AND-GUARD-COVERAGE-2026-11-25.md",
+      "blob": "33210633406ecba34d4b89845665206a4e9ab88e",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-RECOVERY-EFFECTS-AND-CAPABILITIES-2026-11-25.md",
+      "blob": "59653f7565cfb4e6b6f68ce3542ea3c460200f23",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-RMW-RELEASE-SEQUENCES-AND-FENCES-2026-11-24.md",
+      "blob": "2b23e9dfa9e511749a41458c3e1f480d2027f35f",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-RT-03-CROSS-PROFILE-TRACES.md",
+      "blob": "5180ce1b887290d799685290ad5453778b52081a",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-RUNTIME-MIGRATION-CLEANUP.md",
+      "blob": "19a9964d787860bec7a30a80c867d6e1db4c2b10",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-SCOPED-MUTABLE-REGIONS-2026-11-25.md",
+      "blob": "5bc0016e56f4c9c220ad4603d13ce14584757ba6",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-SOURCE-OWNERSHIP-AND-GRANT-BOUNDARIES-2026-11-25.md",
+      "blob": "fb0d73f7a84f6612e2375c85aa0fe19d3a8c8774",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md",
+      "blob": "43ca669f2dc131bb0bb692198553b944482ed162",
+      "scope": "Prior Stage-0 report reference exists; no new claim replay assigned."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md",
+      "blob": "75b167b59633639fb988e81d75f1eaf7b440b711",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md",
+      "blob": "157f22587d1a9b4e1e207897751fee392f891e48",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md",
+      "blob": "e1b14aad20b1cc8231ce5e15ac3f1347128ea9a0",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-TYPED-CAPABILITY-ERRORS-2026-11-25.md",
+      "blob": "c8389f0005bf0c7ad60ee3067b398bd065978edd",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-TYPED-STATE-INCARNATION-2026-11-25.md",
+      "blob": "b2a632e159b6272f9ca089b32f8967e3cdedb292",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/language-design/RT-04/RT-04-VERIFIED-UNIT-ADAPTER-2026-11-25.md",
+      "blob": "fc5a025603344b6122ce1292b2d0f7e77806da17",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-CONCURRENT-AND-ADDRESS-LIMIT-2026-11-25.md",
+      "blob": "88ad5126d98e34f37f0afc33ca3f6cca11deb0fa",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-ALLOCATOR-HOST-LINK-REPLAY.md",
+      "blob": "92251d3dded2affedb599aa13b4e2d7108164507",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-COMPONENT-ALLOCATOR-OWNERSHIP-2026-11-25.md",
+      "blob": "849bf6f66a3a415896eb14bdec9d48025c89aeb1",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-CONCURRENT-PRESSURE-AND-SELECTION-SCOPES-2026-11-25.md",
+      "blob": "07234855a95fba167a7d65d2295e930950b7c62b",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-DARWIN-CONCURRENT-REPLAY-2026-12-18.md",
+      "blob": "63284fa8a966d4209e05b05e4443d2a6520b316c",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-DEPENDENCY-GRAPH-ALLOCATOR-BENCHMARK.md",
+      "blob": "239fe558443689066a0452dc1003b6e0226ee009",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-FFI-BUFFER-OWNERSHIP-2026-11-25.md",
+      "blob": "46c601f9eee9f37db0f7a6701a882b2547c1a078",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-FOUR-PROVIDER-ALLOCATOR-REPLAY-2026-11-25.md",
+      "blob": "a700798d4dc04c233e577ab1b875045ba7fb6fc7",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-LLMLANG-PARALLEL-PACKETS.md",
+      "blob": "1e140c39a6063a95e88770022276c29560c983e9",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-MEMORY-ALLOCATOR-COMPATIBILITY-AND-BENCHMARKING.md",
+      "blob": "adeb133a6008802bfd723838cd201081ebcc7f5b",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-MODERN-GOOGLE-TCMALLOC-2026-11-25.md",
+      "blob": "67d142177210e8075f3e3237719a01b9f0de0cd4",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-RUST-SYSTEM-ALLOCATOR-COMPATIBILITY.md",
+      "blob": "cb6bf8b9f697a454923eeafc2b49e1aab3f931d0",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-STATIC-ALLOCATOR-SELECTION-2026-11-25.md",
+      "blob": "47d5ba8f732a583fe8077c43f13ef96a217a7f35",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-TCMALLOC-ALLOCATION-CHURN-2026-11-30.md",
+      "blob": "76624ba2e3b9cc16ac1aa7c9086825269deb6ff7",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-25/RT-25-WORKLOAD-FIT-RECHECK-2026-11-24.md",
+      "blob": "4dbf01151f1cae3b20478c82db9455000af878f4",
+      "scope": "Already inventoried as direct RT-25 cohort by RT-00-RT25-CLAIM-AUDIT; no new sampling."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-ACCOUNTING-OVERHEAD-STUDY-PLAN.md",
+      "blob": "6fa7c997ba0f3f6cfb46eb3d4da0cacd1d001cd9",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-ATOMIC-AND-LOCK-FREE-RESERVATION-2026-11-30.md",
+      "blob": "dd9f61e10c81b5178add9f32e344a11a3f22a845",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md",
+      "blob": "698f8528822f377264442b3c3d6d6e129dbd35ce",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-CANCELLED-OFFLOAD-DELIVERY.md",
+      "blob": "029e875398e445af597690113bc383433f59c71b",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-CONCURRENT-MOVABLE-MAPPING.md",
+      "blob": "46bf7e2bccbc2d262497d513bd34ced651cc18bf",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-COROUTINE-CPU-ATTRIBUTION-2026-11-24.md",
+      "blob": "30d3e26e476eb7b65ad84ec490cf984adda0021d",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-CPU-TIMER-SCOPE-2026-11-25.md",
+      "blob": "00a4f2307cd960324c42a5924570fe6e878da08e",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-DURABLE-LIMIT-HANDLERS-2026-11-25.md",
+      "blob": "c597d6987c0858609b4169c4be47b9ce94dd384c",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-HIERARCHICAL-RESOURCE-ACCOUNTING-AND-ENFORCEMENT.md",
+      "blob": "3ce81242ab7d4d5fdc1a50a9a0b9ff38bb291cd4",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-LINUX-MAPPING-RESIDENCY-2026-11-24.md",
+      "blob": "bf5b7b59000cf6a237668a065e0890c7d64feb6f",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-LINUX-PERFORMANCE-COUNTER-BOUNDARY-2026-11-24.md",
+      "blob": "2a0383ef5f0bd8406e4bde0e3e7c75eac02d8799",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-LINUX-PROCESS-CPU-BUDGET-2026-11-24.md",
+      "blob": "6bd339993d3be11282ba11a118c0c54385a64e08",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-LINUX-READ-CANCELLATION-2026-11-24.md",
+      "blob": "11370063f07532fedfc15903010abcf72772b8a9",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-LINUX-SHARED-MEMORY-ATTRIBUTION-2026-11-24.md",
+      "blob": "6088bb62e32b5f7139900f2e87b942495acc0f99",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md",
+      "blob": "6efc77848cb1a0b7fd94e0c24a4ef374c3797dac",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-MIGRATING-TASK-CPU-2026-11-24.md",
+      "blob": "0e270a994b26036fb41424378f2443dd675e9710",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-NATIVE-DISK-ACCOUNTING-2026-11-25.md",
+      "blob": "4f5bb02b9549734e2622b0f4872d48d740a99dd4",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-RESOURCE-AUTHORITY-BOUNDARY-2026-11-25.md",
+      "blob": "f839a135dd9398e69cb9aa2ce18be22e5dacffd4",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md",
+      "blob": "85e554e5e0d7bfde050abbf9c4f45a8fdc0fe249",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md",
+      "blob": "9c9b36682cd79f673fd2bee53e49cf39bb122015",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-TCP-TRANSPORT-ACCOUNTING-2026-11-25.md",
+      "blob": "08a317e537714d0a7bc72ee305104dafb8e077a0",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    },
+    {
+      "path": "research/runtime-and-systems/RT-26/RT-26-TIMER-REFILL-2026-11-25.md",
+      "blob": "ef70468f54f9ac7c64ed50a69fc573e67dcd3073",
+      "scope": "Outside this prospective named stratum; prior coverage not asserted."
+    }
+  ]
+}

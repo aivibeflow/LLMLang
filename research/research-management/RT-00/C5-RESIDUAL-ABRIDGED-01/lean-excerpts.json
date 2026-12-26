@@ -1,0 +1,80 @@
+[
+  {
+    "run": 44180154227,
+    "job": 134382013245,
+    "sha": "121612be622ce0c8f0e31b28d1cba7ef17bce6ea",
+    "schema": 1,
+    "retrieved_text_lines": 194,
+    "selected": [
+      [
+        106,
+        "2026-11-17T21:28:25.1948550Z 121612be622ce0c8f0e31b28d1cba7ef17bce6ea"
+      ],
+      [
+        118,
+        "2026-11-17T21:28:39.9262602Z leanprover/lean4:v4.34.0 installed - Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)"
+      ],
+      [
+        144,
+        "2026-11-17T21:31:28.3877113Z Build completed successfully (14 jobs)."
+      ],
+      [
+        145,
+        "2026-11-17T21:31:28.4235216Z ##[group]Run timeout 180s lake env lean --run Main.lean"
+      ],
+      [
+        165,
+        "2026-11-17T21:31:29.7701380Z CPC parser-state binding and typed query rendering tests passed"
+      ],
+      [
+        166,
+        "2026-11-17T21:31:29.7701880Z test 10: decode and bind canonical version-1 JSON query"
+      ],
+      [
+        177,
+        "2026-11-17T21:31:29.7707850Z Lean decoder adversarial tests passed"
+      ]
+    ]
+  },
+  {
+    "run": 44185102839,
+    "job": 134399556362,
+    "sha": "7f63cff6dbe645719a90d2fb14937d42361cdee3",
+    "schema": 2,
+    "retrieved_text_lines": 194,
+    "selected": [
+      [
+        106,
+        "2026-11-17T21:57:25.2323899Z 7f63cff6dbe645719a90d2fb14937d42361cdee3"
+      ],
+      [
+        118,
+        "2026-11-17T21:57:38.1378305Z leanprover/lean4:v4.34.0 installed - Lean (version 4.34.0, x86_64-unknown-linux-gnu, commit 293d5d0c0c3f3dded4688b3ccd6a33939ac5102b, Release)"
+      ],
+      [
+        144,
+        "2026-11-17T22:00:00.8952975Z Build completed successfully (14 jobs)."
+      ],
+      [
+        145,
+        "2026-11-17T22:00:00.9412550Z ##[group]Run timeout 180s lake env lean --run Main.lean"
+      ],
+      [
+        165,
+        "2026-11-17T22:00:02.1761197Z CPC parser-state binding and typed query rendering tests passed"
+      ],
+      [
+        166,
+        "2026-11-17T22:00:02.1761644Z test 10: decode and bind canonical version-2 JSON query"
+      ],
+      [
+        167,
+        "2026-11-17T22:00:02.1762090Z test 11: reject old schema /1"
+      ],
+      [
+        177,
+        "2026-11-17T22:00:02.1766474Z Lean decoder v2 factor-binding adversarial tests passed"
+      ]
+    ]
+  }
+]

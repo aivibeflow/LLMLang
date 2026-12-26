@@ -1,0 +1,94 @@
+{
+  "controls": {
+    "dependency_only": {
+      "code": "accepted_edit_only",
+      "dependencies": {
+        "rt20_branch_provider": "2"
+      },
+      "edges": [
+        {
+          "callee": "08fe090c0c14f0f5dd8c56c9df16610af23a49b05e37a04f896d7f3d8a2a13e7",
+          "caller": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        {
+          "callee": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+          "caller": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      ],
+      "revision_after": 1,
+      "revision_before": 0
+    },
+    "joined_value": {
+      "code": "ValidationFailed",
+      "message": "call_bound requires a local bound method value",
+      "revision": 0,
+      "workspace_and_graph_unchanged": true
+    }
+  },
+  "distinct_version_optimization_input_cases": 16,
+  "native_builds": 8,
+  "raw_native_calls": 32,
+  "real_replays": 2,
+  "versions": [
+    {
+      "builds": 2,
+      "caller": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+      "compatibility_runs": 0,
+      "native_inputs": 4,
+      "provider_binding": "391641428f55e5765d9fe6d9d6defe7048b4d0a3d3bb67cf6b8957a7463d2705",
+      "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "results": {
+        "left": {
+          "callee": "07e2faafd33b18c8d7a714d1e33c6b1978391a99e6e432339e07d72417332b29",
+          "context": "4bc682d497ea2f370c46b7c7aa680c85e4ffa0115b7d0b378b56ad1093d4e09c",
+          "interface": "cffcc51c99be19b3d2bfd4963b505d39928f99b4d5d1ee3caeffcb4fdf815325",
+          "native_value": 7,
+          "obligation": "ca958a1613c8501964e62e55a1d1f45cb102b23bac22867b7e0f8351c2c6718f",
+          "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "version_pin": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        },
+        "right": {
+          "callee": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+          "context": "04a9ec04bcf79d8145f9a2dcbd1d3cebf7cb9f80dcdf39869d14d9bf72787895",
+          "interface": "a53fdecc415b330c695dc3111f2b594855df7ace79b2a05cae96c78172a10fac",
+          "native_value": 17,
+          "obligation": "afd711021ac3351f8f3f745966ab06ca018652e7876becfd09ac8b6ca13deeb6",
+          "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "version_pin": "7feb156377d36e35ad342eabb42d6864b886739ea9a2305bfcfc9b9eb518ad5a"
+        }
+      },
+      "structure": "cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3"
+    },
+    {
+      "builds": 2,
+      "caller": "325cfa4f40bdcff39deffdd5b6b8eeefae62a06533281bf7e53f4e0c6e85cdd5",
+      "compatibility_runs": 0,
+      "native_inputs": 4,
+      "provider_binding": "fd0417377e5e77365fcbaeee7932eb3aa59e1d6465dd4743e7b3fa05d32c458b",
+      "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "results": {
+        "left": {
+          "callee": "08fe090c0c14f0f5dd8c56c9df16610af23a49b05e37a04f896d7f3d8a2a13e7",
+          "context": "038667eecd6daf07de86145d3ae3ea0d7b4ac2f75854d09f81598a7d82dfdc24",
+          "interface": "cffcc51c99be19b3d2bfd4963b505d39928f99b4d5d1ee3caeffcb4fdf815325",
+          "native_value": 23,
+          "obligation": "9eaf52b49a5afa7e22834c425e1368a5b54af3469264659ee13458f9e6f48d7b",
+          "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "version_pin": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+        },
+        "right": {
+          "callee": "f335e8d0ddeb82d5da898238810253709357e8a6be2b324e9bcc10a91b848012",
+          "context": "17a8ed6b2f746114c446ff3eca270389089cfda29fd6c7ff239007da23c152a5",
+          "interface": "a53fdecc415b330c695dc3111f2b594855df7ace79b2a05cae96c78172a10fac",
+          "native_value": 17,
+          "obligation": "dd771b4e272639475dde16f52e0b19e3617365553c0ea5584b41084a6b18edff",
+          "required_contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "version_pin": "959b7fa6ad9fd561c5ac4acdd8c85939cfb01f5c56ae64fbb451faa01d535b93"
+        }
+      },
+      "structure": "cebf16d6d83a3a11b9b16deef856223c34a412abb778258516ec27732bf61ac3"
+    }
+  ]
+}

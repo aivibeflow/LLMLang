@@ -1,0 +1,213 @@
+{
+  "language_version": "2.5.8.1.1",
+  "observations": {
+    "impossible_provider_guard": {
+      "binding_alias": "function_e3d5b848f4c7b03ee9c9257099acd933fe192e788fcb76611f99f1b9a5c6c935",
+      "body": "error",
+      "boogie_sha256": "293462ef94aa9ec8c9346d188b2b48083ee76cd2b1c01bd216a8470e1ac67ad1",
+      "counterexamples": {
+        "body": [
+          {
+            "arguments": {
+              "n": 9223372036854775807
+            },
+            "kind": "body-postcondition",
+            "observed_outcome": {
+              "error": "ArithmeticOverflow",
+              "value": null
+            },
+            "status": "confirmed-source"
+          }
+        ],
+        "refinement": []
+      },
+      "failed_kinds": [
+        "body-postcondition"
+      ],
+      "ids": {
+        "api": "966b4d43c67a3a2e35042cba037843086002350ebc34be7ec16f3c46f3edd4f3",
+        "f": "f8b55bc8bd65a2776f4484f4f3324aa42c498f508d9d7f039371ac174c3f8da8",
+        "provided": "048672e6350fde57cae9c57f38c377d73647c7e9e6492636f06958f218fde1cf",
+        "public": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b"
+      },
+      "published": false,
+      "refinement": "verified",
+      "report_status": "REJECTED",
+      "smt2_sha256": "be71a15e5db97bb1935c605fc86bd090b9f9991320f105abbe98b53c4bd2895d",
+      "z3_checks": {
+        "clause:assert_provider_pre": "unsat",
+        "clause:assert_public_post": "unsat",
+        "clause:assume_provider_post": "unsat",
+        "clause:assume_range": "unsat",
+        "clause:body_post": "unsat",
+        "clause:body_pre": "unsat",
+        "clause:refinement_pre": "unsat",
+        "clause:required_post": "unsat",
+        "clause:required_pre": "unsat",
+        "ordinary-success": "sat",
+        "provider-outcome-at-overflow": "unsat",
+        "public-input-rejected": "unsat",
+        "public-outcome-disagreement": "unsat",
+        "unknown-tag": "unsat"
+      }
+    },
+    "matching_guards": {
+      "binding_alias": "function_23e52ba2e43970ab8c4bac4fc882950b31d3976431170e63ed534df41560d1c7",
+      "body": "verified",
+      "boogie_sha256": "a3289f608a6c4f412cf8bc436deab1a6494ec7c192e06092ab58fcc407b511d9",
+      "counterexamples": {
+        "body": [],
+        "refinement": []
+      },
+      "failed_kinds": [],
+      "ids": {
+        "api": "966b4d43c67a3a2e35042cba037843086002350ebc34be7ec16f3c46f3edd4f3",
+        "f": "e7701a98f41e856b6da9e5c627c63faf4339577ef9f660ed0453c7bdd725498e",
+        "provided": "05dcf16419eee0090deb09a392029e57e7c57090ad5e109ad66d1d677534fe6d",
+        "public": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b"
+      },
+      "published": true,
+      "refinement": "verified",
+      "report_status": "VERIFIED",
+      "smt2_sha256": "18bbd8ed170cd48fd0a8ce2e198907fa29b64d697ea649113188222303a5167a",
+      "z3_checks": {
+        "clause:assert_provider_pre": "unsat",
+        "clause:assert_public_post": "unsat",
+        "clause:assume_provider_post": "unsat",
+        "clause:assume_range": "unsat",
+        "clause:body_post": "unsat",
+        "clause:body_pre": "unsat",
+        "clause:refinement_pre": "unsat",
+        "clause:required_post": "unsat",
+        "clause:required_pre": "unsat",
+        "ordinary-success": "sat",
+        "provider-outcome-at-overflow": "sat",
+        "public-input-rejected": "unsat",
+        "public-outcome-disagreement": "unsat",
+        "unknown-tag": "unsat"
+      }
+    },
+    "missing_public_tag": {
+      "binding_alias": "function_0537e73528413963750bb1072877135de3ea1589cfc6aaa8240d441f3980a795",
+      "body": "verified",
+      "boogie_sha256": "0a10b1c8e0f1e102520396f6e7c2b5b12f5e52ab5ff0d57d580c5c495a63ae5a",
+      "counterexamples": {
+        "body": [],
+        "refinement": [
+          {
+            "arguments": {
+              "n": 9223372036854775807
+            },
+            "kind": "provider-guarantee",
+            "model_outcome": {
+              "error": "ArithmeticOverflow",
+              "value": null
+            },
+            "observed_outcome": {
+              "error": "ArithmeticOverflow",
+              "value": null
+            },
+            "status": "confirmed-source"
+          }
+        ]
+      },
+      "failed_kinds": [
+        "provider-guarantee"
+      ],
+      "ids": {
+        "api": "85ac2945cec0106f16b701e787575226c5cbe13d743000a6393e0dc644ff03be",
+        "f": "e7701a98f41e856b6da9e5c627c63faf4339577ef9f660ed0453c7bdd725498e",
+        "provided": "05dcf16419eee0090deb09a392029e57e7c57090ad5e109ad66d1d677534fe6d",
+        "public": "193dd8a05ea3da356804fc535fef5e38161664f03b7b42dda021e3cb4afc2884"
+      },
+      "published": false,
+      "refinement": "error",
+      "report_status": "REJECTED",
+      "smt2_sha256": "db5842cfbc57d33af61711e2480d68a99c2173c7def861518baee74e2b9a8189",
+      "z3_checks": {
+        "clause:assert_provider_pre": "unsat",
+        "clause:assert_public_post": "unsat",
+        "clause:assume_provider_post": "unsat",
+        "clause:assume_range": "unsat",
+        "clause:body_post": "unsat",
+        "clause:body_pre": "unsat",
+        "clause:refinement_pre": "unsat",
+        "clause:required_post": "unsat",
+        "clause:required_pre": "unsat",
+        "concrete-overflow-disagreement": "sat",
+        "ordinary-success": "sat",
+        "provider-outcome-at-overflow": "sat",
+        "public-input-rejected": "unsat",
+        "public-outcome-disagreement": "sat",
+        "unknown-tag": "unsat"
+      }
+    },
+    "widened_provider_guard": {
+      "binding_alias": "function_f8a2804d21bb9ecdbb5c3de90bbd7443ee3ce571b7cf016bc30bf479a6699ecb",
+      "body": "verified",
+      "boogie_sha256": "57de52c5badfe0e8e54f6e20239ec6f3c07400cab5d7d0d479193062a066611d",
+      "counterexamples": {
+        "body": [],
+        "refinement": [
+          {
+            "arguments": {
+              "n": 9223372036854775806
+            },
+            "kind": "provider-guarantee",
+            "model_outcome": {
+              "error": "ArithmeticOverflow",
+              "value": null
+            },
+            "observed_outcome": {
+              "error": null,
+              "value": 9223372036854775807
+            },
+            "status": "confirmed-contract"
+          }
+        ]
+      },
+      "failed_kinds": [
+        "provider-guarantee"
+      ],
+      "ids": {
+        "api": "966b4d43c67a3a2e35042cba037843086002350ebc34be7ec16f3c46f3edd4f3",
+        "f": "3f3fba3224668b47e2bf5ef997a9f92d675a4b8d0b4132d2044235c0b608f52b",
+        "provided": "3a404201ad539c7a97a142358a80cfa612b340b44242888f42c9faad3f949391",
+        "public": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b"
+      },
+      "published": false,
+      "refinement": "error",
+      "report_status": "REJECTED",
+      "smt2_sha256": "c5e982cc0bf48a322aeaa766378bff771707a755eea2bef7000c96a1f3105353",
+      "z3_checks": {
+        "clause:assert_provider_pre": "unsat",
+        "clause:assert_public_post": "unsat",
+        "clause:assume_provider_post": "unsat",
+        "clause:assume_range": "unsat",
+        "clause:body_post": "unsat",
+        "clause:body_pre": "unsat",
+        "clause:refinement_pre": "unsat",
+        "clause:required_post": "unsat",
+        "clause:required_pre": "unsat",
+        "concrete-overflow-disagreement": "sat",
+        "ordinary-success": "sat",
+        "provider-outcome-at-overflow": "sat",
+        "public-input-rejected": "unsat",
+        "public-outcome-disagreement": "sat",
+        "unknown-tag": "unsat"
+      }
+    }
+  },
+  "python": "3.12.14",
+  "server_revision": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "sources_sha256": {
+    "research/formal-verification/RT-33/I64-ERROR-REFINEMENT-01/run.py": "083a722e2c5e3a63f12980d8d6119fdd710b87de8c5e623b4db4de0c2beb2106",
+    "research/formal-verification/RT-33/I64-PUBLIC-REFINEMENT-01/run.py": "a8270e75e2565f364de65d4e816e7a5b7c231268cd9497450c39dca26a1ee5f4",
+    "research/formal-verification/RT-33/SCALAR-BACKEND-CORRESPONDENCE-01/capture-boogie.sh": "c284ea9cd49f5f3a0dfc75906723ba41d55b148cacb0d7682683d41168ebb65e"
+  },
+  "tools_sha256": {
+    "boogie": "d5c8bb87daac2646d29af778b689841838f657c6880b56dd0b79cc28265bdd82",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

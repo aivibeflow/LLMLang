@@ -1,0 +1,147 @@
+{
+  "order": {
+    "model_calls": 1,
+    "offline_controls": {
+      "same_packet_missing_provenance": {
+        "deterministic": "unresolved-provenance",
+        "fallback_used": false,
+        "hybrid": "unresolved-provenance",
+        "live_source_difference": {
+          "candidate_only": 0,
+          "source_only": 0
+        },
+        "model_fidelity": "faithful",
+        "typed_source_difference": {
+          "candidate_only": 0,
+          "source_only": 0
+        }
+      },
+      "wrong_draft": {
+        "deterministic": "eligible",
+        "fallback_used": true,
+        "hybrid": "eligible",
+        "live_source_difference": {
+          "candidate_only": 22,
+          "source_only": 0
+        },
+        "model_fidelity": "changed",
+        "typed_source_difference": {
+          "candidate_only": 0,
+          "source_only": 0
+        }
+      }
+    },
+    "prompt_sha256": "6a457e3710916a07a6a9e8d856aa72b5532acd6caaa3bf614e8d7111657273a8",
+    "reply_sha256": "d885fb2ba0e8f776f7ed35cea7d76897a83263fe37e3267ac09fa3815acf429b",
+    "response_bytes": 689,
+    "rows": {
+      "T1": {
+        "deterministic": "eligible",
+        "fallback_used": false,
+        "hybrid": "eligible",
+        "live_source_difference": {
+          "candidate_only": 0,
+          "source_only": 0
+        },
+        "model_fidelity": "faithful",
+        "typed_source_difference": {
+          "candidate_only": 0,
+          "source_only": 0
+        }
+      },
+      "T2": {
+        "deterministic": "source-disagreement",
+        "fallback_used": false,
+        "hybrid": "source-disagreement",
+        "live_source_difference": {
+          "candidate_only": 22,
+          "source_only": 0
+        },
+        "model_fidelity": "faithful",
+        "typed_source_difference": {
+          "candidate_only": 22,
+          "source_only": 0
+        }
+      },
+      "T3": {
+        "deterministic": "source-disagreement",
+        "fallback_used": false,
+        "hybrid": "source-disagreement",
+        "live_source_difference": {
+          "candidate_only": 110,
+          "source_only": 0
+        },
+        "model_fidelity": "faithful",
+        "typed_source_difference": {
+          "candidate_only": 110,
+          "source_only": 0
+        }
+      }
+    },
+    "synthetic_contamination_refused": 2
+  },
+  "withdrawal": {
+    "model_calls": 1,
+    "offline_controls": {
+      "unreadable_draft": {
+        "deterministic": "eligible",
+        "fallback_used": true,
+        "hybrid": "eligible",
+        "live_source_difference": null,
+        "model_fidelity": "unreadable",
+        "typed_source_difference": {
+          "candidate_only": 0,
+          "source_only": 0
+        }
+      }
+    },
+    "prompt_sha256": "09f71bcdf61cfd3c12c33010fa596e32c8eae59837647f77342b1680d48882c4",
+    "reply_sha256": "dd7249ddf395141c9b7f802cee0906013f5a66df534a07fe7f0ad9364b940532",
+    "response_bytes": 708,
+    "rows": {
+      "T1": {
+        "deterministic": "eligible",
+        "fallback_used": false,
+        "hybrid": "eligible",
+        "live_source_difference": {
+          "candidate_only": 0,
+          "source_only": 0
+        },
+        "model_fidelity": "faithful",
+        "typed_source_difference": {
+          "candidate_only": 0,
+          "source_only": 0
+        }
+      },
+      "T2": {
+        "deterministic": "source-disagreement",
+        "fallback_used": false,
+        "hybrid": "source-disagreement",
+        "live_source_difference": {
+          "candidate_only": 7,
+          "source_only": 7
+        },
+        "model_fidelity": "faithful",
+        "typed_source_difference": {
+          "candidate_only": 7,
+          "source_only": 7
+        }
+      },
+      "T3": {
+        "deterministic": "source-disagreement",
+        "fallback_used": false,
+        "hybrid": "source-disagreement",
+        "live_source_difference": {
+          "candidate_only": 1200,
+          "source_only": 0
+        },
+        "model_fidelity": "faithful",
+        "typed_source_difference": {
+          "candidate_only": 1200,
+          "source_only": 0
+        }
+      }
+    },
+    "synthetic_contamination_refused": 2
+  }
+}

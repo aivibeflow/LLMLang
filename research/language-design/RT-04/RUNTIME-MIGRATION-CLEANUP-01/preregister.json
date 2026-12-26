@@ -1,0 +1,22 @@
+{
+  "study_id": "runtime-migration-cleanup",
+  "criterion": "c2",
+  "experiment_id": "RUNTIME-MIGRATION-CLEANUP-01",
+  "baseline": "e21fd5b8690515908a767a659b11231f942bf879",
+  "scope": "ordinary Toolchain-authorized native movable task, deterministic interleaving, explicit fallible modeled lease cleanup and noncopyable owner destruction; no interruption inside worker transfer and no real OS cleanup failure injection",
+  "hypothesis": "A cooperative cancellation request recorded after the first write and destination observation but before second write yields no credit, a single failed cleanup attempt with consumed logical lease, one empty-owner destructor and a single cancelled terminal result.",
+  "source_balances": [10, 3],
+  "writes": [-2, 2],
+  "cleanup_failure_status": -7,
+  "expectations": {
+    "cancel_between_writes": {"trace": ["acquire", "debit", "destination", "request_cancel", "fail_cleanup", "drop_empty", "take_cancelled"], "balance_at_gate": [8, 3], "owned_at_gate": 1, "final_balance": [8, 3], "outstanding": 0, "cleanup_attempts": 1},
+    "no_cancellation": {"trace": ["acquire", "debit", "destination", "proceed", "credit", "fail_cleanup", "drop_empty", "take_completed"], "balance_at_gate": [8, 3], "owned_at_gate": 1, "final_balance": [8, 5], "outstanding": 0, "cleanup_attempts": 1}
+  },
+  "criteria": {
+    "C2-A": "Actual native handoff after debit; source and destination worker identifiers must differ. Exact authoring, build, publication or lowering refusal blocks the combined native claim.",
+    "C2-B": "An accepted cancellation must occur before the second write; any credit on the cancelled path or missing credit on the no-cancel control falsifies the trace.",
+    "C2-C": "The explicit cleanup records its -7 failure, consumes the logical ownership once and leaves the automatic destructor to observe an empty owner. A second attempted release, live owner after closure or missing cleanup observation falsifies the prediction.",
+    "C2-D": "Independently checked trace, balances and resource counts agree and the native handle permits one terminal take. Any unsupported scope, failed stage or unobserved edge remains open."
+  },
+  "test": "Ordinary Toolchain only; source templates are canonicalBody JSON. Deterministic cases run in one O3 Linux x86-64 native process, against a separately derived reference. Aim at <4 MiB scratch, clarify any gap; no performance measurement."
+}

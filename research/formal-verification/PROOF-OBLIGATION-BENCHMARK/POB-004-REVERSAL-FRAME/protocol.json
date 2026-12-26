@@ -1,0 +1,57 @@
+{
+  "id": "POB-004-REVERSAL-FRAME",
+  "study": "contract-corpus-routing",
+  "criterion": "c3",
+  "case": "cases/POB-004.json",
+  "baseline": "8f7706cee61229491b278cf917d22e83fbd6c400",
+  "server_source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1",
+  "server_sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+  "question": "Which ordinary verification route distinguishes complete inside reversal and preserved outside state on POB-004, including a mutation that only breaks the frame?",
+  "cases": {
+    "logical": "All 334 legal (list,start,end) cases from 40 lists over {-1,0,1} with length 0..3 and all 0<=start<=end<=n.",
+    "carriers": "540 rows per variant and optimization, independently varying unused I64 cells over the same alphabet. Compare all three returned cells, including padding.",
+    "fixed_frame": "Copyable representation with an explicit exclusive receiver over three I64 cells. At fixed [0,2), two old/new rules separately constrain the inside mirror and outside conservation."
+  },
+  "routes": [
+    "Use ordinary strongly contracted I64 packing of three ternary cells for straight-line reversal of all legal endpoints and a whole-list reversal mutation. Inspect actual body and refinement proof roles.",
+    "Request the same exact strong result for a real mutable slice loop in reference, whole-list mutant and outside-only mutant. If refused, retain ordinary refusal precisely and separately execute the same body with plain contracts at O0/O3. Do not use native output to establish proof admission.",
+    "Verify a stock finite-field transition for fixed [0,2) with explicit before and after roles. The negative runs the same verified confined reversal and then overwrites the untouched third field with zero. Require the frame goal to fail while the inside goal remains verified."
+  ],
+  "falsifiers": [
+    "A reference disagrees with the independent mirror mapping or changes any padding.",
+    "An admitted strong result leaves the outside frame untested, admits the whole-list mutation, or fails to reject the fixed-frame overwrite.",
+    "The outside-only mutant changes an inside result; the fixed overwrite is accepted; a typed-proof claim is made for a plain build."
+  ],
+  "expected_counts": {
+    "whole_mutant_logical": {
+      "any": 204,
+      "inside": 96,
+      "outside": 192,
+      "both": 84
+    },
+    "whole_mutant_carrier": {
+      "any": 264,
+      "inside": 120,
+      "outside": 252,
+      "both": 108
+    },
+    "outside_only_logical": {
+      "any": 196,
+      "inside": 0,
+      "outside": 196,
+      "both": 0
+    },
+    "outside_only_carrier": {
+      "any": 288,
+      "inside": 0,
+      "outside": 288,
+      "both": 0
+    }
+  },
+  "limits": "Content frame on the fixed case and the returned finite carrier only. No general mutable sequence frame theorem or physical no-touch claim. Preserve independent proof subjects and exact failure stages. Repeat seeds 37/91, one compiled artifact at a time.",
+  "followup": {
+    "initial": "Both ordinary replays found the scalar reference and all three slice requests refused before verification, the scalar whole-list mutant rejected after submitting its Boolean contract, and both typed local record transitions unsupported at verification.",
+    "normalization": "Rewrite the three scalar reference guards with the injective key 4*start+end within the unchanged range, avoiding conjunctions in source conditions. Remove the explicit type annotation on the saved scalar in both record bodies, matching the maintained local binding profile. The two record rule predicates, all scalar contract predicates, the scalar mutant and all three slice bodies stay byte-identical.",
+    "expected": "If these two exact forms are supported by their stock frontends, the reference scalar and record proofs pass. The record overwrite fails only the unchanged-outside goal. Otherwise preserve both generations of exact dispositions."
+  }
+}

@@ -1,0 +1,2101 @@
+{
+  "study": "RT25-LLMLANG-PARALLEL-PACKETS-01",
+  "baseline": "2093c13d05c6b7728b8cc2cbdf0071aefbb1274f",
+  "language": "2.5.8.1.1",
+  "host": {
+    "kernel": "6.18.64",
+    "arch": "x86_64",
+    "cpu_affinity": [
+      0,
+      1,
+      2,
+      3,
+      4
+    ],
+    "python": "3.12.14",
+    "libc": [
+      "glibc",
+      "2.41"
+    ]
+  },
+  "inputs": {
+    "prepare.body": {
+      "sha256": "f1c567e1d525b44491b4092ee1ecab0b67f63e3801d1b1ff9ac7a098cd72e322",
+      "bytes": 296
+    },
+    "consume.body": {
+      "sha256": "15adc8b72da07abe3feee5c94ed5d781096c3d0feff0b9ea47f9c9ffb320ea02",
+      "bytes": 299
+    },
+    "run.body": {
+      "sha256": "d3581e55fb4323f9555e79ae0e941c3760c517f1adc29902be2312ef27b647ca",
+      "bytes": 1025
+    },
+    "driver.rs.in": {
+      "sha256": "7965b8257455c4ab8aeab23660755068bdcf68876e2666809245ddf6f862a86e",
+      "bytes": 3713
+    },
+    "criteria.json": {
+      "sha256": "906df1db465b5496b38eeab8a7f341f61b31284ae0538996290eea5b8a750aec",
+      "bytes": 2229
+    },
+    "run.py": {
+      "sha256": "9e7738974a32a786bb7d1947557a86bbc2d4475b9312e5d7260bd8bb0ec98dfc",
+      "bytes": 10739
+    }
+  },
+  "authoring_helpers": {
+    "atomic_builtins.py": {
+      "sha256": "d7f5acb62a50123feba62081994fd10be06ee018d1fb166b8de5ca65e5f42917",
+      "bytes": 22504
+    },
+    "libc_errno_location.py": {
+      "sha256": "2651719772ef0ce9d7370cf82afe13d8ba29e4e4f48f9c4ebec14dad9710863f",
+      "bytes": 3372
+    },
+    "mcp_client.py": {
+      "sha256": "efcdcb7450ca6e88975e5a839cc6d75c00d2790e9e754c93e8ae337117835a0f",
+      "bytes": 30440
+    },
+    "run_timing.py": {
+      "sha256": "507428ac38e782fd855f561c625f36a5deba4d0f7066a123878fe2ff1884248a",
+      "bytes": 4378
+    },
+    "tests/mcp_e2e.py": {
+      "sha256": "114ced59770b68849c689722efdcdf6ca17032733cde79279e19ed632ccb14ba",
+      "bytes": 225480
+    },
+    "tests/mcp_test_daemon.py": {
+      "sha256": "04ada9484c45d4ff646a11f79caf1813aeba6c228ca1ab9802b9b7acb2d3a76d",
+      "bytes": 1549
+    }
+  },
+  "server": {
+    "sha256": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "bytes": 212418440,
+    "source": "a2a7aeafc57fea583161ce7ab5b8aa4e7ba56cb1"
+  },
+  "rustc": {
+    "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "bytes": 643384,
+    "version": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7"
+  },
+  "snapshots": {
+    "builtin": "a4dd3156410b985ea6b945bc0c4044aa0d766c432407c70eb6a283ce796de10d",
+    "packets": "006a1f48b43c07051eb849fd26f63ee0569a1ae2be74537beeb4f74a65b5c747"
+  },
+  "package_tables": {
+    "builtin": {
+      "manifest.json": {
+        "sha256": "df12f2913278f955b6ccd9b615cb2d40deb1e70499c1ea58b56dbcf87ed5213a",
+        "bytes": 190
+      },
+      "package.json": {
+        "sha256": "5fe04f33605363dcac6861f5d6d7ee65aecb277dfac023411b90de00c4e886a5",
+        "bytes": 149
+      },
+      "bindings.json": {
+        "sha256": "2a18b9a4d13d03607a919f818c77074af9c408bb933fe27f8fbcca7ffb05d772",
+        "bytes": 38911
+      },
+      "exports.json": {
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "bytes": 3
+      },
+      "interfaces.json": {
+        "sha256": "c4b5b4be38400ec47608f232171d07ba842e22c4704a2367a97977cd98b344c2",
+        "bytes": 30107
+      },
+      "function_signatures.json": {
+        "sha256": "63c593cb210c05cbf94affea0b0f6761cc4bb257749baeee4595e2a6688d5a20",
+        "bytes": 11571
+      },
+      "functions.json": {
+        "sha256": "24f515933c10fa0df60d077896dcf826afc50f8ddb4d70696879f94b129fb3b3",
+        "bytes": 51647
+      },
+      "contracts.json": {
+        "sha256": "a3733a721622ef2c9ea16b58761abb0d48ea43c81f9aeb4676af7239a4561412",
+        "bytes": 114
+      },
+      "contract_rules.json": {
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "bytes": 3
+      },
+      "verification_obligations.json": {
+        "sha256": "efec943e4923dd8c3fec7cb6f8081b5b2d2a53a177c33bd68703ef3f637af33b",
+        "bytes": 41183
+      },
+      "verification_runs.json": {
+        "sha256": "dd12f49cb56df85ec956e9d91760225ffa74c65944c2b3a0cc814dc6e7f40b54",
+        "bytes": 42603
+      },
+      "versions.json": {
+        "sha256": "586b948b8629ac9b0a3080f4d57bb81f0505be18903f4e8a5626376888511b92",
+        "bytes": 184
+      }
+    },
+    "packets": {
+      "manifest.json": {
+        "sha256": "c8988ed1e22c6e01d3916214c3513074f11399a325c66c3cafd0d9b23b05c4a9",
+        "bytes": 205
+      },
+      "package.json": {
+        "sha256": "a7b8d9178f44b9623a82d384cab0881b95bf78e1eb8867d28470af5ce8f2065c",
+        "bytes": 147
+      },
+      "bindings.json": {
+        "sha256": "457d5364e65c20b022a00e6cc387f01cd364f9a2aaf65174bf0aa4bc0ac3298f",
+        "bytes": 792
+      },
+      "exports.json": {
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "bytes": 3
+      },
+      "interfaces.json": {
+        "sha256": "7c924dde2d34779d1e2432ceb411543d8b571317f1f0220510c362c7185afab2",
+        "bytes": 596
+      },
+      "function_signatures.json": {
+        "sha256": "2d92ca50c9c0c7ef32c3f30f3dd756f01bbb2fe89f7c34c60eadd4f6a0f35e16",
+        "bytes": 500
+      },
+      "functions.json": {
+        "sha256": "b2dda8bc575c22f5c9c91acb16b4a256dd536103751a7abe8ac7b39b0af5ce5e",
+        "bytes": 2572
+      },
+      "contracts.json": {
+        "sha256": "a3733a721622ef2c9ea16b58761abb0d48ea43c81f9aeb4676af7239a4561412",
+        "bytes": 114
+      },
+      "contract_rules.json": {
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "bytes": 3
+      },
+      "verification_obligations.json": {
+        "sha256": "451a2759007e2e2aef0d13c09823ff2fc25033f70d94b3829f794929bd1d69ad",
+        "bytes": 1891
+      },
+      "verification_runs.json": {
+        "sha256": "37517e5f3dc66819f61f5a7bb8ace1921282415f10551d2defa5c3eb0985b570",
+        "bytes": 3
+      },
+      "versions.json": {
+        "sha256": "66a01a5c3e0be0203347f34eac3a884619be8e916455c5974b9f3cf8645ffe4b",
+        "bytes": 182
+      }
+    }
+  },
+  "providers": {
+    "glibc": {
+      "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+      "bytes": 1995216
+    },
+    "jemalloc": {
+      "sha256": "51952ffe97354b56197c9b765582023d435cfbe1930b0c03b778bdb5faa1fff5",
+      "bytes": 843416
+    },
+    "mimalloc": {
+      "sha256": "6be283f8dd7676fa9a27654845c28c6ae84fbb0d3ae43b07324c5352343e3925",
+      "bytes": 122608
+    },
+    "gperftools": {
+      "sha256": "684f9f1240bb581d5d74a1bca5f1ab1119bc722a79bc62b3d6530d64aeae6123",
+      "bytes": 168200
+    },
+    "google": {
+      "sha256": "b1471ea864eebc4b21597df9a462d99e55929ea920b8a7f3aa09cbd1b3b50955",
+      "bytes": 2096432
+    }
+  },
+  "checksums": [
+    7591638,
+    8513761
+  ],
+  "builds": [
+    {
+      "level": 0,
+      "archive": {
+        "sha256": "64544646d3e3123d96bb9f74d8c7dfbe944826e10a2d880dc70655fa9569fbf0",
+        "bytes": 942660
+      },
+      "driver": {
+        "sha256": "186fd2366318961e944af535d8323a71927d9017bbb9b8bb565160c68f7a8cad",
+        "bytes": 4079568
+      },
+      "source": {
+        "sha256": "8793e8d77da18f388fab3ad2860066771a3d3b1007c49176d64cf6f13794100d",
+        "bytes": 3780
+      },
+      "symbol": "llmlang_source_fbb0e7aa16d22f991fef05175e4a2dcdaa41cca2e59aa187e2b2fc3fbb439c59"
+    },
+    {
+      "level": 3,
+      "archive": {
+        "sha256": "f8a4a95da849c905bf8540627ef52a7ec2d3607d47dd9e0d323dcdbb8b1875ab",
+        "bytes": 659770
+      },
+      "driver": {
+        "sha256": "b73e1f06f6527a078ead9fe9771f169a1cd5c736d2e99640134ac343cd55750a",
+        "bytes": 4022672
+      },
+      "source": {
+        "sha256": "8793e8d77da18f388fab3ad2860066771a3d3b1007c49176d64cf6f13794100d",
+        "bytes": 3780
+      },
+      "symbol": "llmlang_source_fbb0e7aa16d22f991fef05175e4a2dcdaa41cca2e59aa187e2b2fc3fbb439c59"
+    }
+  ],
+  "observations": [
+    {
+      "provider": "glibc",
+      "level": 0,
+      "trial": 1,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libc.so.6",
+        "calloc": "libc.so.6",
+        "realloc": "libc.so.6",
+        "free": "libc.so.6",
+        "posix_memalign": "libc.so.6"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "glibc",
+      "level": 0,
+      "trial": 2,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libc.so.6",
+        "calloc": "libc.so.6",
+        "realloc": "libc.so.6",
+        "free": "libc.so.6",
+        "posix_memalign": "libc.so.6"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "glibc",
+      "level": 0,
+      "trial": 3,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libc.so.6",
+        "calloc": "libc.so.6",
+        "realloc": "libc.so.6",
+        "free": "libc.so.6",
+        "posix_memalign": "libc.so.6"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "glibc",
+      "level": 0,
+      "trial": 4,
+      "mode": "serial",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libc.so.6",
+        "calloc": "libc.so.6",
+        "realloc": "libc.so.6",
+        "free": "libc.so.6",
+        "posix_memalign": "libc.so.6"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "glibc",
+      "level": 0,
+      "trial": 5,
+      "mode": "refusal",
+      "result": -2,
+      "bindings": {
+        "malloc": "libc.so.6",
+        "calloc": "libc.so.6",
+        "realloc": "libc.so.6",
+        "free": "libc.so.6",
+        "posix_memalign": "libc.so.6"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "refuse",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "jemalloc",
+      "level": 0,
+      "trial": 1,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libjemalloc.so.2",
+        "calloc": "libjemalloc.so.2",
+        "realloc": "libjemalloc.so.2",
+        "free": "libjemalloc.so.2",
+        "posix_memalign": "libjemalloc.so.2"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "jemalloc",
+      "level": 0,
+      "trial": 2,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libjemalloc.so.2",
+        "calloc": "libjemalloc.so.2",
+        "realloc": "libjemalloc.so.2",
+        "free": "libjemalloc.so.2",
+        "posix_memalign": "libjemalloc.so.2"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "jemalloc",
+      "level": 0,
+      "trial": 3,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libjemalloc.so.2",
+        "calloc": "libjemalloc.so.2",
+        "realloc": "libjemalloc.so.2",
+        "free": "libjemalloc.so.2",
+        "posix_memalign": "libjemalloc.so.2"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "jemalloc",
+      "level": 0,
+      "trial": 4,
+      "mode": "serial",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libjemalloc.so.2",
+        "calloc": "libjemalloc.so.2",
+        "realloc": "libjemalloc.so.2",
+        "free": "libjemalloc.so.2",
+        "posix_memalign": "libjemalloc.so.2"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "jemalloc",
+      "level": 0,
+      "trial": 5,
+      "mode": "refusal",
+      "result": -2,
+      "bindings": {
+        "malloc": "libjemalloc.so.2",
+        "calloc": "libjemalloc.so.2",
+        "realloc": "libjemalloc.so.2",
+        "free": "libjemalloc.so.2",
+        "posix_memalign": "libjemalloc.so.2"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "refuse",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "mimalloc",
+      "level": 0,
+      "trial": 1,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libmimalloc.so.2.0",
+        "calloc": "libmimalloc.so.2.0",
+        "realloc": "libmimalloc.so.2.0",
+        "free": "libmimalloc.so.2.0",
+        "posix_memalign": "libmimalloc.so.2.0"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "mimalloc",
+      "level": 0,
+      "trial": 2,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libmimalloc.so.2.0",
+        "calloc": "libmimalloc.so.2.0",
+        "realloc": "libmimalloc.so.2.0",
+        "free": "libmimalloc.so.2.0",
+        "posix_memalign": "libmimalloc.so.2.0"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "mimalloc",
+      "level": 0,
+      "trial": 3,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libmimalloc.so.2.0",
+        "calloc": "libmimalloc.so.2.0",
+        "realloc": "libmimalloc.so.2.0",
+        "free": "libmimalloc.so.2.0",
+        "posix_memalign": "libmimalloc.so.2.0"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "mimalloc",
+      "level": 0,
+      "trial": 4,
+      "mode": "serial",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libmimalloc.so.2.0",
+        "calloc": "libmimalloc.so.2.0",
+        "realloc": "libmimalloc.so.2.0",
+        "free": "libmimalloc.so.2.0",
+        "posix_memalign": "libmimalloc.so.2.0"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "mimalloc",
+      "level": 0,
+      "trial": 5,
+      "mode": "refusal",
+      "result": -2,
+      "bindings": {
+        "malloc": "libmimalloc.so.2.0",
+        "calloc": "libmimalloc.so.2.0",
+        "realloc": "libmimalloc.so.2.0",
+        "free": "libmimalloc.so.2.0",
+        "posix_memalign": "libmimalloc.so.2.0"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "refuse",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "gperftools",
+      "level": 0,
+      "trial": 1,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libtcmalloc_minimal.so.4.5.18",
+        "calloc": "libtcmalloc_minimal.so.4.5.18",
+        "realloc": "libtcmalloc_minimal.so.4.5.18",
+        "free": "libtcmalloc_minimal.so.4.5.18",
+        "posix_memalign": "libtcmalloc_minimal.so.4.5.18"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "gperftools",
+      "level": 0,
+      "trial": 2,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libtcmalloc_minimal.so.4.5.18",
+        "calloc": "libtcmalloc_minimal.so.4.5.18",
+        "realloc": "libtcmalloc_minimal.so.4.5.18",
+        "free": "libtcmalloc_minimal.so.4.5.18",
+        "posix_memalign": "libtcmalloc_minimal.so.4.5.18"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "gperftools",
+      "level": 0,
+      "trial": 3,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libtcmalloc_minimal.so.4.5.18",
+        "calloc": "libtcmalloc_minimal.so.4.5.18",
+        "realloc": "libtcmalloc_minimal.so.4.5.18",
+        "free": "libtcmalloc_minimal.so.4.5.18",
+        "posix_memalign": "libtcmalloc_minimal.so.4.5.18"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "gperftools",
+      "level": 0,
+      "trial": 4,
+      "mode": "serial",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libtcmalloc_minimal.so.4.5.18",
+        "calloc": "libtcmalloc_minimal.so.4.5.18",
+        "realloc": "libtcmalloc_minimal.so.4.5.18",
+        "free": "libtcmalloc_minimal.so.4.5.18",
+        "posix_memalign": "libtcmalloc_minimal.so.4.5.18"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "gperftools",
+      "level": 0,
+      "trial": 5,
+      "mode": "refusal",
+      "result": -2,
+      "bindings": {
+        "malloc": "libtcmalloc_minimal.so.4.5.18",
+        "calloc": "libtcmalloc_minimal.so.4.5.18",
+        "realloc": "libtcmalloc_minimal.so.4.5.18",
+        "free": "libtcmalloc_minimal.so.4.5.18",
+        "posix_memalign": "libtcmalloc_minimal.so.4.5.18"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "refuse",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "google",
+      "level": 0,
+      "trial": 1,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libllmlang_tcmalloc.so",
+        "calloc": "libllmlang_tcmalloc.so",
+        "realloc": "libllmlang_tcmalloc.so",
+        "free": "libllmlang_tcmalloc.so",
+        "posix_memalign": "libllmlang_tcmalloc.so"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "google",
+      "level": 0,
+      "trial": 2,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libllmlang_tcmalloc.so",
+        "calloc": "libllmlang_tcmalloc.so",
+        "realloc": "libllmlang_tcmalloc.so",
+        "free": "libllmlang_tcmalloc.so",
+        "posix_memalign": "libllmlang_tcmalloc.so"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "google",
+      "level": 0,
+      "trial": 3,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libllmlang_tcmalloc.so",
+        "calloc": "libllmlang_tcmalloc.so",
+        "realloc": "libllmlang_tcmalloc.so",
+        "free": "libllmlang_tcmalloc.so",
+        "posix_memalign": "libllmlang_tcmalloc.so"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "google",
+      "level": 0,
+      "trial": 4,
+      "mode": "serial",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libllmlang_tcmalloc.so",
+        "calloc": "libllmlang_tcmalloc.so",
+        "realloc": "libllmlang_tcmalloc.so",
+        "free": "libllmlang_tcmalloc.so",
+        "posix_memalign": "libllmlang_tcmalloc.so"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "google",
+      "level": 0,
+      "trial": 5,
+      "mode": "refusal",
+      "result": -2,
+      "bindings": {
+        "malloc": "libllmlang_tcmalloc.so",
+        "calloc": "libllmlang_tcmalloc.so",
+        "realloc": "libllmlang_tcmalloc.so",
+        "free": "libllmlang_tcmalloc.so",
+        "posix_memalign": "libllmlang_tcmalloc.so"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "refuse",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "glibc",
+      "level": 3,
+      "trial": 1,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libc.so.6",
+        "calloc": "libc.so.6",
+        "realloc": "libc.so.6",
+        "free": "libc.so.6",
+        "posix_memalign": "libc.so.6"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "glibc",
+      "level": 3,
+      "trial": 2,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libc.so.6",
+        "calloc": "libc.so.6",
+        "realloc": "libc.so.6",
+        "free": "libc.so.6",
+        "posix_memalign": "libc.so.6"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "glibc",
+      "level": 3,
+      "trial": 3,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libc.so.6",
+        "calloc": "libc.so.6",
+        "realloc": "libc.so.6",
+        "free": "libc.so.6",
+        "posix_memalign": "libc.so.6"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "glibc",
+      "level": 3,
+      "trial": 4,
+      "mode": "serial",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libc.so.6",
+        "calloc": "libc.so.6",
+        "realloc": "libc.so.6",
+        "free": "libc.so.6",
+        "posix_memalign": "libc.so.6"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "glibc",
+      "level": 3,
+      "trial": 5,
+      "mode": "refusal",
+      "result": -2,
+      "bindings": {
+        "malloc": "libc.so.6",
+        "calloc": "libc.so.6",
+        "realloc": "libc.so.6",
+        "free": "libc.so.6",
+        "posix_memalign": "libc.so.6"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "refuse",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "jemalloc",
+      "level": 3,
+      "trial": 1,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libjemalloc.so.2",
+        "calloc": "libjemalloc.so.2",
+        "realloc": "libjemalloc.so.2",
+        "free": "libjemalloc.so.2",
+        "posix_memalign": "libjemalloc.so.2"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "jemalloc",
+      "level": 3,
+      "trial": 2,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libjemalloc.so.2",
+        "calloc": "libjemalloc.so.2",
+        "realloc": "libjemalloc.so.2",
+        "free": "libjemalloc.so.2",
+        "posix_memalign": "libjemalloc.so.2"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "jemalloc",
+      "level": 3,
+      "trial": 3,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libjemalloc.so.2",
+        "calloc": "libjemalloc.so.2",
+        "realloc": "libjemalloc.so.2",
+        "free": "libjemalloc.so.2",
+        "posix_memalign": "libjemalloc.so.2"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "jemalloc",
+      "level": 3,
+      "trial": 4,
+      "mode": "serial",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libjemalloc.so.2",
+        "calloc": "libjemalloc.so.2",
+        "realloc": "libjemalloc.so.2",
+        "free": "libjemalloc.so.2",
+        "posix_memalign": "libjemalloc.so.2"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "jemalloc",
+      "level": 3,
+      "trial": 5,
+      "mode": "refusal",
+      "result": -2,
+      "bindings": {
+        "malloc": "libjemalloc.so.2",
+        "calloc": "libjemalloc.so.2",
+        "realloc": "libjemalloc.so.2",
+        "free": "libjemalloc.so.2",
+        "posix_memalign": "libjemalloc.so.2"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "refuse",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "mimalloc",
+      "level": 3,
+      "trial": 1,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libmimalloc.so.2.0",
+        "calloc": "libmimalloc.so.2.0",
+        "realloc": "libmimalloc.so.2.0",
+        "free": "libmimalloc.so.2.0",
+        "posix_memalign": "libmimalloc.so.2.0"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "mimalloc",
+      "level": 3,
+      "trial": 2,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libmimalloc.so.2.0",
+        "calloc": "libmimalloc.so.2.0",
+        "realloc": "libmimalloc.so.2.0",
+        "free": "libmimalloc.so.2.0",
+        "posix_memalign": "libmimalloc.so.2.0"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "mimalloc",
+      "level": 3,
+      "trial": 3,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libmimalloc.so.2.0",
+        "calloc": "libmimalloc.so.2.0",
+        "realloc": "libmimalloc.so.2.0",
+        "free": "libmimalloc.so.2.0",
+        "posix_memalign": "libmimalloc.so.2.0"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "mimalloc",
+      "level": 3,
+      "trial": 4,
+      "mode": "serial",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libmimalloc.so.2.0",
+        "calloc": "libmimalloc.so.2.0",
+        "realloc": "libmimalloc.so.2.0",
+        "free": "libmimalloc.so.2.0",
+        "posix_memalign": "libmimalloc.so.2.0"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "mimalloc",
+      "level": 3,
+      "trial": 5,
+      "mode": "refusal",
+      "result": -2,
+      "bindings": {
+        "malloc": "libmimalloc.so.2.0",
+        "calloc": "libmimalloc.so.2.0",
+        "realloc": "libmimalloc.so.2.0",
+        "free": "libmimalloc.so.2.0",
+        "posix_memalign": "libmimalloc.so.2.0"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "refuse",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "gperftools",
+      "level": 3,
+      "trial": 1,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libtcmalloc_minimal.so.4.5.18",
+        "calloc": "libtcmalloc_minimal.so.4.5.18",
+        "realloc": "libtcmalloc_minimal.so.4.5.18",
+        "free": "libtcmalloc_minimal.so.4.5.18",
+        "posix_memalign": "libtcmalloc_minimal.so.4.5.18"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "gperftools",
+      "level": 3,
+      "trial": 2,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libtcmalloc_minimal.so.4.5.18",
+        "calloc": "libtcmalloc_minimal.so.4.5.18",
+        "realloc": "libtcmalloc_minimal.so.4.5.18",
+        "free": "libtcmalloc_minimal.so.4.5.18",
+        "posix_memalign": "libtcmalloc_minimal.so.4.5.18"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "gperftools",
+      "level": 3,
+      "trial": 3,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libtcmalloc_minimal.so.4.5.18",
+        "calloc": "libtcmalloc_minimal.so.4.5.18",
+        "realloc": "libtcmalloc_minimal.so.4.5.18",
+        "free": "libtcmalloc_minimal.so.4.5.18",
+        "posix_memalign": "libtcmalloc_minimal.so.4.5.18"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "gperftools",
+      "level": 3,
+      "trial": 4,
+      "mode": "serial",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libtcmalloc_minimal.so.4.5.18",
+        "calloc": "libtcmalloc_minimal.so.4.5.18",
+        "realloc": "libtcmalloc_minimal.so.4.5.18",
+        "free": "libtcmalloc_minimal.so.4.5.18",
+        "posix_memalign": "libtcmalloc_minimal.so.4.5.18"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "gperftools",
+      "level": 3,
+      "trial": 5,
+      "mode": "refusal",
+      "result": -2,
+      "bindings": {
+        "malloc": "libtcmalloc_minimal.so.4.5.18",
+        "calloc": "libtcmalloc_minimal.so.4.5.18",
+        "realloc": "libtcmalloc_minimal.so.4.5.18",
+        "free": "libtcmalloc_minimal.so.4.5.18",
+        "posix_memalign": "libtcmalloc_minimal.so.4.5.18"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "refuse",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "google",
+      "level": 3,
+      "trial": 1,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libllmlang_tcmalloc.so",
+        "calloc": "libllmlang_tcmalloc.so",
+        "realloc": "libllmlang_tcmalloc.so",
+        "free": "libllmlang_tcmalloc.so",
+        "posix_memalign": "libllmlang_tcmalloc.so"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "google",
+      "level": 3,
+      "trial": 2,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libllmlang_tcmalloc.so",
+        "calloc": "libllmlang_tcmalloc.so",
+        "realloc": "libllmlang_tcmalloc.so",
+        "free": "libllmlang_tcmalloc.so",
+        "posix_memalign": "libllmlang_tcmalloc.so"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "google",
+      "level": 3,
+      "trial": 3,
+      "mode": "parallel",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libllmlang_tcmalloc.so",
+        "calloc": "libllmlang_tcmalloc.so",
+        "realloc": "libllmlang_tcmalloc.so",
+        "free": "libllmlang_tcmalloc.so",
+        "posix_memalign": "libllmlang_tcmalloc.so"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "worker-15187"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "worker-17021"
+        }
+      ],
+      "distinct_workers": 2,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "google",
+      "level": 3,
+      "trial": 4,
+      "mode": "serial",
+      "result": 759163808513761,
+      "bindings": {
+        "malloc": "libllmlang_tcmalloc.so",
+        "calloc": "libllmlang_tcmalloc.so",
+        "realloc": "libllmlang_tcmalloc.so",
+        "free": "libllmlang_tcmalloc.so",
+        "posix_memalign": "libllmlang_tcmalloc.so"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "allocate",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 17021,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    },
+    {
+      "provider": "google",
+      "level": 3,
+      "trial": 5,
+      "mode": "refusal",
+      "result": -2,
+      "bindings": {
+        "malloc": "libllmlang_tcmalloc.so",
+        "calloc": "libllmlang_tcmalloc.so",
+        "realloc": "libllmlang_tcmalloc.so",
+        "free": "libllmlang_tcmalloc.so",
+        "posix_memalign": "libllmlang_tcmalloc.so"
+      },
+      "events": [
+        {
+          "action": "allocate",
+          "bytes": 15187,
+          "thread": "caller"
+        },
+        {
+          "action": "refuse",
+          "bytes": 17021,
+          "thread": "caller"
+        },
+        {
+          "action": "release",
+          "bytes": 15187,
+          "thread": "caller"
+        }
+      ],
+      "distinct_workers": 0,
+      "release_addresses_match": true
+    }
+  ]
+}

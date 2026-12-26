@@ -42,3 +42,27 @@ LC_ALL=C PYTHONHASHSEED=37 python -B "$p/esp_check.py" \
   --build /path/to/positive-build --elf /path/to/positive.elf \
   --valid-flash /path/to/positive.bin --invalid-flash /path/to/invalid.bin
 ```
+
+## Hosted replay of the generic and STM32 pilots
+
+A hosted Linux x86-64 run of the generic Cortex-M3 fixture assembled, linked and booted eight images under QEMU 10.0.13. The STM32 pilot rebuilt both explicit vendor targets with Clang, LLVM ar and LLD 19.1.7 and booted them under Renode 1.16.1. The three resulting receipts match their archive counterparts byte for byte. The [independent hosted check](MCU-GPIO-TIMER-UART-01/audit_hosted.py) projects the generic input sequence through a finite duty transition table and compares all 56 duty/GPIO observations. It independently checks the interrupt counts, the missing-vector and all-bits-write diagnostics, and pending acknowledgment with identical leading trace. The STM32 runs match the six UART records and final selected GPIO level per board model. Four static-link controls refuse missing or wrong-architecture objects. The recorded ESP32 trace and refusal of GPIO34 output agree with the fixed six-step oracle. No new ESP32 SDK build or emulator run was performed in this hosted pass. [Replay receipt](MCU-GPIO-TIMER-UART-01/hosted-evidence.json)
+
+The [ARM source setup](MCU-GPIO-TIMER-UART-01/fetch_arm.py) obtains both pairs of exact CMSIS device and HAL revisions, checks vendor startup and linker file digests, and records the exact common CMSIS header bytes used by the two established builds. These inputs link each binary's provenance. The generic test uses Stellaris `lm3s6965evb` under QEMU. It exercises the SysTick vector, masked GPIO and forced pending behavior for that emulated target. The STM32 artifacts use the distinct STM32F103 and STM32F407 vendor startup and ABI paths. The ESP32 archive uses the Xtensa LX6 windowed calling convention, its own SDK and its own emulator. These target routes share a workload or observation style where stated and provide distinct evidence for startup and peripherals.
+
+```sh
+p=research/runtime-and-systems/RT-37/MCU-GPIO-TIMER-UART-01
+w=$(mktemp -d)
+LC_ALL=C PYTHONHASHSEED=1 python3 -B "$p/fetch_arm.py" "$w/sources" > "$w/arm-source-pins.json"
+LC_ALL=C PYTHONHASHSEED=1 python3 -B "$p/stm32_build.py" --sources "$w/sources" \
+  --output "$w/arm-builds" --clang "$CLANG19" --linker "$LLD19" --ar "$LLVM_AR19" > "$w/stm32.json"
+LC_ALL=C PYTHONHASHSEED=1 python3 -B "$p/arm_emulator.py" \
+  --renode "$RENODE" --builds "$w/arm-builds" > "$w/renode.json"
+
+# Recreate timer.json using the command in the generic Cortex-M3 timer report.
+LC_ALL=C PYTHONHASHSEED=1 python3 -B "$p/audit_hosted.py" --timer "$w/timer.json" \
+  --stm32 "$w/stm32.json" --renode "$w/renode.json" --source-pins "$w/arm-source-pins.json" \
+  --qemu "$QEMU_ARM" --renode-bin "$RENODE" > "$w/hosted.json"
+cmp "$p/hosted-evidence.json" "$w/hosted.json"
+```
+
+A physical replay should first confirm the board revision, actual part, oscillator, GPIO mapping, UART settings and programmer. Use the board-specific manifest clock profile and retain the flash digest, build flags, map, reset trace and pinned reference C output. Read back the six UART records, verify the final stable GPIO level and capture all expected transitions against a known external time base. Record calibration source, resolution and uncertainty. Repeat under the stated interrupt policy and observe whether the timer continues under load. The current pilot programs no DMA transfer. A DMA follow-up needs a separate buffer ownership and completion case with count, cache-maintenance conditions and an independent buffer digest. Leave missing hardware fields unmeasured. Any exact UART or GPIO mismatch on the stated device would limit portability beyond these emulator observations. [Generic timer replay](RT-37-CORTEX-M3-SYSTICK-GPIO-2026-11-24.md#reproduction-and-scope) · [Candidate hardware manifests](RT-37-MCU-TARGET-MANIFESTS-2026-11-25.md)

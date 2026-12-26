@@ -1,0 +1,1409 @@
+{
+  "adjacency": {
+    "all_adjacency_only": 494,
+    "eligible": [
+      357,
+      358,
+      359,
+      360,
+      365,
+      366,
+      368,
+      369,
+      370,
+      371,
+      372,
+      374,
+      377,
+      380,
+      381,
+      383,
+      384,
+      385,
+      386,
+      387,
+      389,
+      397,
+      403,
+      413,
+      445
+    ],
+    "endpoints": {
+      "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md": {
+        "changed": false,
+        "current": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6",
+        "original": "90d6b2891c992ee89bc5de919275d8234cc1bbf98e7370458eba6f15c10e33b6"
+      },
+      "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md": {
+        "changed": false,
+        "current": "54d7cab711c5d574fc383461955d7024a421baa5aaa73213c3d6c4c1f43a1fce",
+        "original": "54d7cab711c5d574fc383461955d7024a421baa5aaa73213c3d6c4c1f43a1fce"
+      },
+      "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md": {
+        "changed": true,
+        "current": "ba5dde9078644c5ae3e1fc3942a065455579e0106f4c1580b6f40c39744e0e41",
+        "original": "de01226670dc167442759d3167bea2029e32190fba853cd7ebaa2f12a8201dda"
+      },
+      "research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md": {
+        "changed": false,
+        "current": "dd6e755abd9d63a916fdb3268a1ea408eee326206a63648eba1f9099a3daa059",
+        "original": "dd6e755abd9d63a916fdb3268a1ea408eee326206a63648eba1f9099a3daa059"
+      },
+      "research/language-design/RT-01/RT-01-T08-ORDER-COMPOSITION.md": {
+        "changed": false,
+        "current": "43794edacbea0aed6afbf1380257235f2e17e6ed6192c2e12a251441c972ee54",
+        "original": "43794edacbea0aed6afbf1380257235f2e17e6ed6192c2e12a251441c972ee54"
+      },
+      "research/language-design/RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md": {
+        "changed": false,
+        "current": "c0bedfd7890b24d63460bbed26c600ff3a6342ba5b85745984d0df99d271c20e",
+        "original": "c0bedfd7890b24d63460bbed26c600ff3a6342ba5b85745984d0df99d271c20e"
+      },
+      "research/language-design/RT-01/RT-01-T25-HIERARCHICAL-QUOTAS.md": {
+        "changed": false,
+        "current": "76554837803bad5565d03cff3a84d048380bf88b6763ebba5d31d81ee64bf8a1",
+        "original": "76554837803bad5565d03cff3a84d048380bf88b6763ebba5d31d81ee64bf8a1"
+      },
+      "research/language-design/RT-01/RT-01-T26-TRANSITIVE-REBATE.md": {
+        "changed": false,
+        "current": "ecb7fdfe5a01a970cbdf678a9a61acf2c9fd333d4eb2742ad1a5282cb01da67b",
+        "original": "ecb7fdfe5a01a970cbdf678a9a61acf2c9fd333d4eb2742ad1a5282cb01da67b"
+      },
+      "research/language-design/RT-01/RT-01-T27-MANY-CONSUMERS.md": {
+        "changed": false,
+        "current": "a67d283081ee7d54aac5c3bdb115af5fc329fa40c9dbb76098b0ff65db146f0c",
+        "original": "a67d283081ee7d54aac5c3bdb115af5fc329fa40c9dbb76098b0ff65db146f0c"
+      },
+      "research/language-design/RT-01/RT-01-T32-BOUNDED-FIFO.md": {
+        "changed": false,
+        "current": "4a1b4be61eddab4d296f600919523a23651c70f8239fa706ecca79b2e0f712e9",
+        "original": "4a1b4be61eddab4d296f600919523a23651c70f8239fa706ecca79b2e0f712e9"
+      },
+      "research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md": {
+        "changed": false,
+        "current": "f7f030e0fb6240cf0018357755f2085c06bb7a68a4683530e2a5129804cf4a85",
+        "original": "f7f030e0fb6240cf0018357755f2085c06bb7a68a4683530e2a5129804cf4a85"
+      },
+      "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md": {
+        "changed": false,
+        "current": "144c466ff08cf8ff59b929e0091902fe77e9433bc21c20e52bdd50272bbef2d0",
+        "original": "144c466ff08cf8ff59b929e0091902fe77e9433bc21c20e52bdd50272bbef2d0"
+      },
+      "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md": {
+        "changed": false,
+        "current": "899d710327368c17dd5ea39b5f45a8164055d7695e8712f50d90977cca1bf8a4",
+        "original": "899d710327368c17dd5ea39b5f45a8164055d7695e8712f50d90977cca1bf8a4"
+      },
+      "research/language-design/RT-01/RT-01-T33-MOVABLE-CLEANUP.md": {
+        "changed": false,
+        "current": "b947438c37961a11703fd1fa1298f226f7e36044ef7c804becb0f576693b5ac3",
+        "original": "b947438c37961a11703fd1fa1298f226f7e36044ef7c804becb0f576693b5ac3"
+      },
+      "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md": {
+        "changed": true,
+        "current": "df797f778699d2e18552624fda083100f873fed33c4bb2166a5be72c27fbef14",
+        "original": "08db8601d110e0c16d18c62524e9807ef6fd55fa7208fee0c6c7ef17b022768e"
+      },
+      "research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md": {
+        "changed": true,
+        "current": "1c64bb2429417b3e37527c514378a8165246de74d8dbb275781a2577d653d7b5",
+        "original": "47e98684906ce8dc207ff4255ddd60fab40637140fa5318fb431a9cfe933cbbd"
+      },
+      "research/language-design/RT-01/RT-01-T41-CHECKED-ARRAY-SUM.md": {
+        "changed": true,
+        "current": "3694afe4a06a3e02d7eb1880f2fda0bf45a2821561d19e160dabc95bd5784e42",
+        "original": "b85a96f18d0a3cbf957cf1bafedf0b0e5f45780252db21c98b2738a2bf3005d1"
+      },
+      "research/language-design/RT-01/RT-01-T41-NATIVE-READ-ORDER.md": {
+        "changed": true,
+        "current": "dd151a2386f287c387ebcbe46d4145a4200cf7d6e0cf86029fe346be0ae9cce2",
+        "original": "af60a5a45ff857b178ec88dfe224531a37e71ddbc16ea0eaed45439cb88cb07c"
+      },
+      "research/language-design/RT-01/RT-01-T42-OPERATIONAL-COPY.md": {
+        "changed": false,
+        "current": "2653fa8b8293474d8bbb70c9e83b71c1386156379843d09b09d5710c7b7ecf45",
+        "original": "2653fa8b8293474d8bbb70c9e83b71c1386156379843d09b09d5710c7b7ecf45"
+      },
+      "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md": {
+        "changed": true,
+        "current": "0e8a338520da3673461c29f6b1cd9750b67a0dacd8e3662539d4d595f90197c6",
+        "original": "873a74f39bf17a58015cdf3d4def2dcecdf816db09051c82b5acba67b1a343f8"
+      },
+      "research/language-design/RT-01/RT-01-T49-CHECKED-DIVIDE-IR.md": {
+        "changed": true,
+        "current": "85722c95b081e60ab644e3339503c9dee9ab0f21778d691e917749c60c4bd77e",
+        "original": "232f0ffe493ff548c78345806ece6e18b01de1259eb562404294d8a6b611ec67"
+      },
+      "research/language-design/RT-01/RT-01-T49-ORGANIZER-CONTROLS.md": {
+        "changed": false,
+        "current": "a933457157868e7e024098ff239d6ace6c0f4114ab35abab7296ab717b534f2d",
+        "original": "a933457157868e7e024098ff239d6ace6c0f4114ab35abab7296ab717b534f2d"
+      },
+      "research/language-design/RT-01/RT-01-T50-LINKED-COPY.md": {
+        "changed": true,
+        "current": "b6e0d8a7c5a6813d82d1de3eafd58ce97a2eb31116e85bd8f942523793d7d3c7",
+        "original": "e61c1d0b9b3e50e3eef6e365f75e323fb11d23b946814d28ec513416c7210626"
+      },
+      "research/language-design/RT-01/RT-01-T50-ORGANIZER-CONTROLS.md": {
+        "changed": false,
+        "current": "cfc4f1442146cd6bded9123abdc30f0b9968a6f8534efdd9f506e5b1e4a11072",
+        "original": "cfc4f1442146cd6bded9123abdc30f0b9968a6f8534efdd9f506e5b1e4a11072"
+      },
+      "research/language-design/RT-01/RT-01-T50-STEP-CORRESPONDENCE.md": {
+        "changed": true,
+        "current": "44cafd733fb5b751b95ba7568af3f00ce053df2f6934ec249589bd15c24d5031",
+        "original": "ce8c2b0c33dcdf644fec1fc14e03cec32be68314aa85ebfa7cae62345bea299c"
+      },
+      "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md": {
+        "changed": true,
+        "current": "148752b4a3ecae10b828df4850ad0dd09255a3927369dfd3f2e4a974f2c808ff",
+        "original": "5cb660afcb8fb33f1a08a3e86f867a4479cd13dc53379d1f0ed400440e2e2b35"
+      },
+      "research/language-design/RT-01/RT-01-T51-OVERLAPPING-WRITERS.md": {
+        "changed": true,
+        "current": "6c08267be1a7d532b844b72a00f50453aa1ef8fa1a4e35938077279222416fa1",
+        "original": "46073ac49deb8c68f52d6e98458541cf81dea5738c21d4c03698a93f758a6f52"
+      },
+      "research/language-design/RT-01/RT-01-T52-GENERATION-QUEUE.md": {
+        "changed": false,
+        "current": "cc74f448666abf2ddc4af4938d37c2d04c01c91a4639e059bdd2a9caf8d4d7fc",
+        "original": "cc74f448666abf2ddc4af4938d37c2d04c01c91a4639e059bdd2a9caf8d4d7fc"
+      },
+      "research/language-design/RT-01/RT-01-T53-QUOTA-TRANSFERS.md": {
+        "changed": false,
+        "current": "e93b58be5d0c234bdb3fadc81d4b17ffeb0081b85fbf4aaeb06bab59be3f3655",
+        "original": "e93b58be5d0c234bdb3fadc81d4b17ffeb0081b85fbf4aaeb06bab59be3f3655"
+      },
+      "research/language-design/RT-01/RT-01-T55-ORGANIZER-CONTROLS.md": {
+        "changed": false,
+        "current": "78a1bff3232d518fe03a40823dcc3d404083924d0d5869c4dc59ed95d3c64402",
+        "original": "78a1bff3232d518fe03a40823dcc3d404083924d0d5869c4dc59ed95d3c64402"
+      },
+      "research/language-design/RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md": {
+        "changed": false,
+        "current": "fee30ab042af7eab0265e8fd24567c5e098db315d51618558831b8d86c13937e",
+        "original": "fee30ab042af7eab0265e8fd24567c5e098db315d51618558831b8d86c13937e"
+      },
+      "research/language-design/RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md": {
+        "changed": false,
+        "current": "2056e2ecc102c9450d652356119fd0efb62cdd296184b9b24907ca35da8d5b80",
+        "original": "2056e2ecc102c9450d652356119fd0efb62cdd296184b9b24907ca35da8d5b80"
+      },
+      "research/language-design/RT-02/RT-02-SEMANTIC-DIFFERENCE-DIRECTION-2026-11-25.md": {
+        "changed": false,
+        "current": "82837f03fc31a4693c546a171bea593b137603c0c1423224c971c6502b02e368",
+        "original": "82837f03fc31a4693c546a171bea593b137603c0c1423224c971c6502b02e368"
+      },
+      "research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md": {
+        "changed": false,
+        "current": "fc66e05359c29ec5115cca709cb0596c41649d443444ed1fa2ea8c36d33d2d6e",
+        "original": "fc66e05359c29ec5115cca709cb0596c41649d443444ed1fa2ea8c36d33d2d6e"
+      },
+      "research/language-design/RT-03/RT-03-FOUR-RESOURCE-PROFILES-2026-11-25.md": {
+        "changed": false,
+        "current": "58dd2e2bbd7bffc50d3d6100033e0898558f228ca58cccdd88c4b2f9f7907df9",
+        "original": "58dd2e2bbd7bffc50d3d6100033e0898558f228ca58cccdd88c4b2f9f7907df9"
+      },
+      "research/language-design/RT-03/RT-03-HANDLER-DOWNSTREAM-2026-11-25.md": {
+        "changed": false,
+        "current": "beb72b7f530e848e2b256528b412f0cee90017d52eae0f6c322942dfb7e818a3",
+        "original": "beb72b7f530e848e2b256528b412f0cee90017d52eae0f6c322942dfb7e818a3"
+      },
+      "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md": {
+        "changed": false,
+        "current": "40abe9652c95573d3c9c09ae3ad7cd7ff658865415b0e2e93669d65e401e4329",
+        "original": "40abe9652c95573d3c9c09ae3ad7cd7ff658865415b0e2e93669d65e401e4329"
+      }
+    },
+    "frozen_queue": "c85c8a892d035670601ee456259013083dc5a555",
+    "input_digests": {
+      "occurrences": "807fe937839a948d504376fe867b32721ac8a9884ba00e39d54d9dd6968ac38f",
+      "pairs": "8bcd5a49177d7bd32b844ac5c617f542dbf914ae833f4fc6bcfc2e6243e89415",
+      "scenario": "47d1d09a7d8ac9e991f324f394e46c34b1036713958d908c0e14b3a609330575",
+      "toolchain": "de17853383cfd5378d2dd0f937fe702dd629005f561f6563c793f7fd8ada3ed8"
+    },
+    "ledger_commit": "075f2166ff03b72d52c67579c9cfebe703611913",
+    "relations": {
+      "complement": 7,
+      "refinement": 17
+    },
+    "retained_outside": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13,
+      14,
+      17,
+      18,
+      19,
+      20,
+      21,
+      22,
+      23,
+      24,
+      25,
+      26,
+      27,
+      28,
+      29,
+      31,
+      33,
+      34,
+      35,
+      36,
+      37,
+      39,
+      40,
+      42,
+      43,
+      44,
+      45,
+      46,
+      47,
+      48,
+      49,
+      51,
+      54,
+      56,
+      57,
+      58,
+      59,
+      60,
+      61,
+      62,
+      65,
+      66,
+      67,
+      68,
+      69,
+      70,
+      71,
+      73,
+      74,
+      75,
+      76,
+      77,
+      80,
+      81,
+      82,
+      83,
+      84,
+      85,
+      86,
+      87,
+      88,
+      89,
+      100,
+      102,
+      103,
+      104,
+      105,
+      109,
+      111,
+      112,
+      114,
+      115,
+      117,
+      118,
+      123,
+      133,
+      134,
+      135,
+      136,
+      137,
+      138,
+      140,
+      143,
+      144,
+      145,
+      147,
+      148,
+      149,
+      150,
+      151,
+      152,
+      153,
+      154,
+      155,
+      157,
+      158,
+      159,
+      160,
+      161,
+      162,
+      163,
+      164,
+      165,
+      166,
+      167,
+      168,
+      178,
+      179,
+      180,
+      181,
+      182,
+      183,
+      184,
+      186,
+      187,
+      188,
+      189,
+      190,
+      191,
+      192,
+      193,
+      194,
+      195,
+      196,
+      197,
+      199,
+      200,
+      209,
+      210,
+      211,
+      212,
+      213,
+      250,
+      251,
+      252,
+      253,
+      254,
+      259,
+      260,
+      261,
+      262,
+      263,
+      264,
+      265,
+      266,
+      267,
+      268,
+      269,
+      270,
+      271,
+      272,
+      273,
+      277,
+      278,
+      279,
+      280,
+      283,
+      284,
+      285,
+      286,
+      287,
+      290,
+      291,
+      292,
+      293,
+      294,
+      295,
+      296,
+      297,
+      298,
+      300,
+      301,
+      304,
+      305,
+      306,
+      307,
+      308,
+      309,
+      310,
+      311,
+      312,
+      313,
+      314,
+      315,
+      316,
+      317,
+      318,
+      319,
+      320,
+      321,
+      322,
+      323,
+      324,
+      325,
+      326,
+      327,
+      328,
+      329,
+      330,
+      331,
+      332,
+      333,
+      334,
+      335,
+      336,
+      337,
+      338,
+      339,
+      340,
+      341,
+      342,
+      343,
+      344,
+      346,
+      347,
+      348,
+      349,
+      350,
+      351,
+      352,
+      353,
+      354,
+      356,
+      361,
+      362,
+      363,
+      364,
+      375,
+      376,
+      378,
+      390,
+      391,
+      398,
+      414,
+      416,
+      417,
+      442,
+      443,
+      444,
+      445,
+      451,
+      459,
+      460,
+      461,
+      462,
+      463,
+      464,
+      466,
+      467,
+      472,
+      473,
+      474,
+      477,
+      486,
+      488,
+      489,
+      491,
+      492,
+      493,
+      498,
+      499,
+      500,
+      502,
+      503,
+      504,
+      505,
+      515,
+      523,
+      524,
+      525,
+      526,
+      527,
+      528,
+      529,
+      530,
+      537,
+      540,
+      541,
+      544,
+      545,
+      546,
+      547,
+      548,
+      549,
+      550,
+      551,
+      552,
+      553,
+      554,
+      555,
+      556,
+      563,
+      564,
+      565,
+      566,
+      568,
+      569,
+      570,
+      571,
+      572,
+      573,
+      574,
+      575,
+      576,
+      577,
+      578,
+      579,
+      584,
+      585,
+      586,
+      587,
+      588,
+      589,
+      590,
+      591,
+      592,
+      594,
+      596,
+      597,
+      598,
+      599,
+      600,
+      601,
+      602,
+      603,
+      604,
+      606,
+      607,
+      608,
+      609,
+      610,
+      611,
+      612,
+      613,
+      614,
+      615,
+      616,
+      617,
+      620,
+      621,
+      622,
+      623,
+      624,
+      625,
+      626,
+      627,
+      628,
+      629,
+      630,
+      631,
+      632,
+      633,
+      634,
+      635,
+      636,
+      639,
+      641,
+      646,
+      647,
+      648,
+      649
+    ],
+    "reviewed": [
+      {
+        "affected_claim": "Calibration measures fixture rules while preflight checks isolation, acceptance accounting and unsupported outcomes.",
+        "endpoints": [
+          {
+            "heading": "## Project findings",
+            "line": 18,
+            "path": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md"
+          },
+          {
+            "heading": "## Contract-only workspace and pricing judge",
+            "line": 17,
+            "path": "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md"
+          }
+        ],
+        "limit": "Neither result supplies human author or auditor accuracy. A real participant assignment with sealed independent grading could change that boundary.",
+        "ordinal": 357,
+        "relation": "complement",
+        "source_cues": [
+          {
+            "id": 173,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "be1d55914770dbe1ba6a0eb32fe1c3843160ccba04b99b83dc8674957d9dc9ac",
+            "source": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The packed typed native transition represents the finite reference graph on its admitted requests.",
+        "endpoints": [
+          {
+            "heading": "## T33 reference scheduler and wait handoff",
+            "line": 5,
+            "path": "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md"
+          },
+          {
+            "heading": "## Results",
+            "line": 21,
+            "path": "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md"
+          }
+        ],
+        "limit": "A different status or successor on a shared reachable input would reject the correspondence. Direct transition calls do not establish runtime worker fairness.",
+        "ordinal": 358,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 192,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "672d80e3b8e854634a9c7171703db5bec4d8f288e9ae2369bbf9bcff56f459b1",
+            "source": "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The typed U64 copy adds exact Toolchain binding and native guard observations to the predecessor model.",
+        "endpoints": [
+          {
+            "heading": "## T42 copy invariant and access scope",
+            "line": 35,
+            "path": "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md"
+          },
+          {
+            "heading": "## Results",
+            "line": 19,
+            "path": "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md"
+          }
+        ],
+        "limit": "A mismatch of byte offset or admitted length rejects the scope join. The finite read and write guards leave the complete source-to-binary theorem open.",
+        "ordinal": 359,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 202,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "31e0d7f8fe4c8972cd857d0822a142db5e33f3c10ec4f4e0cae9d757b4496627",
+            "source": "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The joint ledger adds exact receipts and model-edge comparisons to the earlier local conservation and stale workspace demonstration.",
+        "endpoints": [
+          {
+            "heading": "## T51 stale publication and local conservation",
+            "line": 50,
+            "path": "research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md"
+          },
+          {
+            "heading": "## Finite correspondence and counterexamples",
+            "line": 22,
+            "path": "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md"
+          }
+        ],
+        "limit": "Conserved balance alone admits a stale overwrite. A different successor or receipt on an exact finite predecessor would contradict the joint result.",
+        "ordinal": 360,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 210,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "f3f2ccc180881ea4e3e34768d8537043240fd335f0254c19a3df7e5eca7cfbf4",
+            "source": "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The transitive adapter keeps the zero-inclusive caller contract despite the positive-domain provider replacement.",
+        "endpoints": [
+          {
+            "heading": "## Results",
+            "line": 24,
+            "path": "research/language-design/RT-01/RT-01-T05-T06-PROVIDER-REPLAY.md"
+          },
+          {
+            "heading": "## Findings",
+            "line": 19,
+            "path": "research/language-design/RT-01/RT-01-T26-TRANSITIVE-REBATE.md"
+          }
+        ],
+        "limit": "A zero call reaching the positive-only provider would break the claimed migration while leaving positive tests unchanged.",
+        "ordinal": 365,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 181,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "27a8b333ccb7bab0207b62b0542468ceb59d2a3b9313a98940c6faa6fffbec54",
+            "source": "research/language-design/RT-01/RT-01-T26-TRANSITIVE-REBATE.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "T09 adds exact command and reply identity and retry cases to the T08 lifecycle with stock and pricing.",
+        "endpoints": [
+          {
+            "heading": "## Results",
+            "line": 22,
+            "path": "research/language-design/RT-01/RT-01-T08-ORDER-COMPOSITION.md"
+          },
+          {
+            "heading": "## Findings",
+            "line": 23,
+            "path": "research/language-design/RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md"
+          }
+        ],
+        "limit": "A duplicate that changes the journal or reexecutes a stock write violates the added condition. Original T08 transition checks do not prove retry behavior.",
+        "ordinal": 366,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 179,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "ae70a8c5fce55308f9300b877874d365aad98d02d0aff3e3ff58936ec0173cc5",
+            "source": "research/language-design/RT-01/RT-01-T09-IDEMPOTENT-COMPOSITION.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "T53 adds sibling transfer, conserved root accounting and receipt precedence to T25 ancestor charges and settlement.",
+        "endpoints": [
+          {
+            "heading": "## Findings",
+            "line": 21,
+            "path": "research/language-design/RT-01/RT-01-T25-HIERARCHICAL-QUOTAS.md"
+          },
+          {
+            "heading": "# RT-01 T53 hierarchical quota transfers",
+            "line": 1,
+            "path": "research/language-design/RT-01/RT-01-T53-QUOTA-TRANSFERS.md"
+          }
+        ],
+        "limit": "The T25 single-ticket traces do not establish inter-job transfer. A transfer changing total root work would reject the T53 rule.",
+        "ordinal": 368,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 215,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "8dc3318dee60e379623c5934f5b307ae5e16eea7e2d3416b37863e0e3b146b16",
+            "source": "research/language-design/RT-01/RT-01-T53-QUOTA-TRANSFERS.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "T27 retains the local zero adapter while distinguishing live and historical consumers by exact role.",
+        "endpoints": [
+          {
+            "heading": "## Findings",
+            "line": 19,
+            "path": "research/language-design/RT-01/RT-01-T26-TRANSITIVE-REBATE.md"
+          },
+          {
+            "heading": "## Findings",
+            "line": 21,
+            "path": "research/language-design/RT-01/RT-01-T27-MANY-CONSUMERS.md"
+          }
+        ],
+        "limit": "Rebinding a legacy consumer or using display names rather than pinned call edges changes the task's requested behavior even when selected amounts agree.",
+        "ordinal": 369,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 182,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "b7400757cee763f5171313e0a64358589105d12c064bcb94afc13c3fbeb5baa3",
+            "source": "research/language-design/RT-01/RT-01-T27-MANY-CONSUMERS.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "T52 adds delayed readiness, cancelled reservations and generation checks to the bounded queue reference.",
+        "endpoints": [
+          {
+            "heading": "## Findings",
+            "line": 19,
+            "path": "research/language-design/RT-01/RT-01-T32-BOUNDED-FIFO.md"
+          },
+          {
+            "heading": "## Finite and native results",
+            "line": 21,
+            "path": "research/language-design/RT-01/RT-01-T52-GENERATION-QUEUE.md"
+          }
+        ],
+        "limit": "T32 sequential eligibility is insufficient to derive publication ordering when an earlier reservation is pending. A stale generation resolving a reused slot would reject T52's finite relation.",
+        "ordinal": 370,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 214,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "ae07870214bdf6950fb1cfc45cab1473e4e87be834e8654d1af04ddfa4b05f56",
+            "source": "research/language-design/RT-01/RT-01-T52-GENERATION-QUEUE.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The recorded invocation intervals add candidate-specific linearization witnesses to the cooperative cancellation phase checks.",
+        "endpoints": [
+          {
+            "heading": "## Results and falsifiers",
+            "line": 23,
+            "path": "research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md"
+          },
+          {
+            "heading": "## Measurements and controls",
+            "line": 25,
+            "path": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md"
+          }
+        ],
+        "limit": "An accepted post-selection cancellation or receipt value without a legal recorded order rejects the witness. Chosen race counts do not estimate scheduler probabilities.",
+        "ordinal": 371,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 184,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "9fc684863c3a562e4f385862cc794ef6fc63070def0c234e441f1ffc24531665",
+            "source": "research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md"
+          },
+          {
+            "id": 188,
+            "lines": [
+              43,
+              43
+            ],
+            "sha256": "961ccfcedeb15a18e86dbfb027586fe65cabf19cac18b5bfcee31737ade483af",
+            "source": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "Cancellation histories constrain a finite recorded body race; native handoff exercises ownership transfer during a protected cleanup wait.",
+        "endpoints": [
+          {
+            "heading": "## Recorded operations and model",
+            "line": 5,
+            "path": "research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md"
+          },
+          {
+            "heading": "## Observations and controls",
+            "line": 30,
+            "path": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md"
+          }
+        ],
+        "limit": "Liveness and overlap during handoff require an explicit joined trace. Neither demonstration measures the other operation across all admitted timings.",
+        "ordinal": 372,
+        "relation": "complement",
+        "source_cues": [
+          {
+            "id": 184,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "9fc684863c3a562e4f385862cc794ef6fc63070def0c234e441f1ffc24531665",
+            "source": "research/language-design/RT-01/RT-01-T33-CANCELLATION-HISTORIES.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The phase-aware adapter protects the selected outcome; the raw native comparison distinguishes parked cleanup from a synchronous destructor.",
+        "endpoints": [
+          {
+            "heading": "## Candidate and test scope",
+            "line": 5,
+            "path": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md"
+          },
+          {
+            "heading": "## Results",
+            "line": 34,
+            "path": "research/language-design/RT-01/RT-01-T33-MOVABLE-CLEANUP.md"
+          }
+        ],
+        "limit": "Raw cancellation and adapter cancellation have different visibility requirements. A refutation requires matching the public projection and cleanup state.",
+        "ordinal": 374,
+        "relation": "complement",
+        "source_cues": [
+          {
+            "id": 186,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "92c4f0d32f430dd734e2ba73425392e0bbadc30f6c39e1374bcf18756d1e2d28",
+            "source": "research/language-design/RT-01/RT-01-T33-COOPERATIVE-CLEANUP.md"
+          },
+          {
+            "id": 191,
+            "lines": [
+              49,
+              49
+            ],
+            "sha256": "a45ebad156d264b09810cbf9948d785a05eb7eeab5e36f799c22d1d08330e31f",
+            "source": "research/language-design/RT-01/RT-01-T33-MOVABLE-CLEANUP.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The hosted replay measures when the finite T33 cancellation rule differs and which API observations must be projected.",
+        "endpoints": [
+          {
+            "heading": "## Shipped runtime comparison and remaining obligations",
+            "line": 32,
+            "path": "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md"
+          },
+          {
+            "heading": "## Results",
+            "line": 21,
+            "path": "research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md"
+          }
+        ],
+        "limit": "Keeping either acknowledgment or the raw flag retains mismatches. The reduced projection leaves worker migration and overlapping calls outside the tested scope.",
+        "ordinal": 377,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 193,
+            "lines": [
+              34,
+              34
+            ],
+            "sha256": "5d344c3b5247998cba65fd926b6a8fec0296daf03dadb47c83307bc9fd386cb3",
+            "source": "research/language-design/RT-01/RT-01-T33-NATIVE-TRANSITIONS.md"
+          },
+          {
+            "id": 194,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "4c2a434abb7e1996ee333cb2f1b6b7ea7426ba1103413c664c35d0cb60b9e7d2",
+            "source": "research/language-design/RT-01/RT-01-T33-RUNTIME-CANCELLATION-PROJECTION.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The T41 loaded replay adds an exact per-call I64 read sequence to tagged results and protected-suffix observations.",
+        "endpoints": [
+          {
+            "heading": "## Native replay and controls",
+            "line": 22,
+            "path": "research/language-design/RT-01/RT-01-T41-CHECKED-ARRAY-SUM.md"
+          },
+          {
+            "heading": "## Results",
+            "line": 22,
+            "path": "research/language-design/RT-01/RT-01-T41-NATIVE-READ-ORDER.md"
+          }
+        ],
+        "limit": "An extra readable suffix access can leave the tag and index unchanged. It still refutes the loaded read claim even when no protection fault occurs.",
+        "ordinal": 380,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 200,
+            "lines": [
+              35,
+              35
+            ],
+            "sha256": "f265f389987a4d9cb8b5049d41448bec7ec08800c763c0b19034652daedf6ae4",
+            "source": "research/language-design/RT-01/RT-01-T41-CHECKED-ARRAY-SUM.md"
+          },
+          {
+            "id": 201,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "67fc2c1282976e888458fdc44d4e370c1bc7abf1f234f3b84ffd8b4a0fa56cbc",
+            "source": "research/language-design/RT-01/RT-01-T41-NATIVE-READ-ORDER.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The operational copy model derives ordered access semantics for two exact typed bodies; typed replay supplies the corresponding body publication and guard tests.",
+        "endpoints": [
+          {
+            "heading": "## Checks and limitations",
+            "line": 22,
+            "path": "research/language-design/RT-01/RT-01-T42-OPERATIONAL-COPY.md"
+          },
+          {
+            "heading": "## Results",
+            "line": 19,
+            "path": "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md"
+          }
+        ],
+        "limit": "Accepted typing and successful copies do not establish the exact trace theorem. A mismatch of the pinned body or observable read and store pair invalidates reuse.",
+        "ordinal": 381,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 203,
+            "lines": [
+              29,
+              29
+            ],
+            "sha256": "8a5b5dc903474afed7f38a5ba9515e9890af294a74c7a622b61b7f34d4d90230",
+            "source": "research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "T49's captured IR and execution check the conditional elimination of a second division. The organizer controls qualify separate input and acceptance judgments.",
+        "endpoints": [
+          {
+            "heading": "## Native and actual-IR observations",
+            "line": 29,
+            "path": "research/language-design/RT-01/RT-01-T49-CHECKED-DIVIDE-IR.md"
+          },
+          {
+            "heading": "## Observations",
+            "line": 25,
+            "path": "research/language-design/RT-01/RT-01-T49-ORGANIZER-CONTROLS.md"
+          }
+        ],
+        "limit": "A suitable return alone cannot validate a changed ordered event trace. Qualification of organizer controls does not make other arithmetic profiles eligible.",
+        "ordinal": 383,
+        "relation": "complement",
+        "source_cues": [
+          {
+            "id": 207,
+            "lines": [
+              50,
+              50
+            ],
+            "sha256": "e4fef3ad57437d03462a9d881a832fe3de04f42a1c0705f08b94b5d04cf346c6",
+            "source": "research/language-design/RT-01/RT-01-T49-ORGANIZER-CONTROLS.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The linked experiment binds exact machine accesses. The organizer gate tests declared byte or manifest changes separately from acceptance of reference outputs.",
+        "endpoints": [
+          {
+            "heading": "## Linked observations and controls",
+            "line": 22,
+            "path": "research/language-design/RT-01/RT-01-T50-LINKED-COPY.md"
+          },
+          {
+            "heading": "## Observations",
+            "line": 24,
+            "path": "research/language-design/RT-01/RT-01-T50-ORGANIZER-CONTROLS.md"
+          }
+        ],
+        "limit": "A passing sample with a wrong loaded entry must fail identity before contributing to the exact artifact claim.",
+        "ordinal": 384,
+        "relation": "complement",
+        "source_cues": [
+          {
+            "id": 208,
+            "lines": [
+              5,
+              5
+            ],
+            "sha256": "8f7a0a7d2ec2e1abe40a6c0b9a0705b0a02b5ae942f2e8e230e508e45d608227",
+            "source": "research/language-design/RT-01/RT-01-T50-ORGANIZER-CONTROLS.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The same linked copy entry is independently decoded to predict every observed instruction transition and a scoped unobserved branch premise.",
+        "endpoints": [
+          {
+            "heading": "## Linked observations and controls",
+            "line": 22,
+            "path": "research/language-design/RT-01/RT-01-T50-LINKED-COPY.md"
+          },
+          {
+            "heading": "## Results and limit",
+            "line": 21,
+            "path": "research/language-design/RT-01/RT-01-T50-STEP-CORRESPONDENCE.md"
+          }
+        ],
+        "limit": "Agreement on return and buffer bytes does not imply general instruction semantics. A changed flag, address or byte at a supported hardware step would falsify the local model.",
+        "ordinal": 385,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 209,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "33bbc3123c329b5323317849d90e58913363e311bcb227f42727da38ad5d4515",
+            "source": "research/language-design/RT-01/RT-01-T50-STEP-CORRESPONDENCE.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The organizer inspects publication and manifest controls; the step checker independently compares the admitted linked routine.",
+        "endpoints": [
+          {
+            "heading": "## Observations",
+            "line": 24,
+            "path": "research/language-design/RT-01/RT-01-T50-ORGANIZER-CONTROLS.md"
+          },
+          {
+            "heading": "## Exact subject and comparison",
+            "line": 5,
+            "path": "research/language-design/RT-01/RT-01-T50-STEP-CORRESPONDENCE.md"
+          }
+        ],
+        "limit": "The tests constrain different gates. A matched simulation does not authorize a stale manifest, and a correct manifest does not prove every modeled step.",
+        "ordinal": 386,
+        "relation": "complement",
+        "source_cues": [
+          {
+            "id": 208,
+            "lines": [
+              5,
+              5
+            ],
+            "sha256": "8f7a0a7d2ec2e1abe40a6c0b9a0705b0a02b5ae942f2e8e230e508e45d608227",
+            "source": "research/language-design/RT-01/RT-01-T50-ORGANIZER-CONTROLS.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The overlapping-writer follow-up joins separate WAL reader and writer connections with the same native decision and exact receipt scope.",
+        "endpoints": [
+          {
+            "heading": "## Finite correspondence and counterexamples",
+            "line": 22,
+            "path": "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md"
+          },
+          {
+            "heading": "## Controlled histories",
+            "line": 5,
+            "path": "research/language-design/RT-01/RT-01-T51-OVERLAPPING-WRITERS.md"
+          }
+        ],
+        "limit": "A stale write that preserves the balance sum can still destroy the current ledger. Deliberately ordered connection calls leave arbitrary contention and durability untested.",
+        "ordinal": 387,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 212,
+            "lines": [
+              36,
+              36
+            ],
+            "sha256": "2586fd45e2c48a2fd13b658b9da685b14ed606a211ff5355b982292bbbee3c4f",
+            "source": "research/language-design/RT-01/RT-01-T51-JOINT-LEDGER.md"
+          },
+          {
+            "id": 213,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "0f2dd855515cd396c5912a0641aa587f702cdeb685df77eb1408ad1b05f8e66d",
+            "source": "research/language-design/RT-01/RT-01-T51-OVERLAPPING-WRITERS.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "T55 binder and wake controls qualify the organizer; split-state refinement and native observation carry the scheduler claims.",
+        "endpoints": [
+          {
+            "heading": "## Results",
+            "line": 24,
+            "path": "research/language-design/RT-01/RT-01-T55-ORGANIZER-CONTROLS.md"
+          },
+          {
+            "heading": "## Finite and host evidence",
+            "line": 25,
+            "path": "research/language-design/RT-01/RT-01-T55-SCHEDULER-REFINEMENT.md"
+          }
+        ],
+        "limit": "A failed organizer control can invalidate grading without changing the fairness proof. A native timing observation alone cannot establish the modeled progress premise.",
+        "ordinal": 389,
+        "relation": "complement",
+        "source_cues": [
+          {
+            "id": 216,
+            "lines": [
+              7,
+              7
+            ],
+            "sha256": "2b0c0f3b6e2c2c59aaf20138fbd94555cbdf9185ce2c7f857ed453889408e73d",
+            "source": "research/language-design/RT-01/RT-01-T55-ORGANIZER-CONTROLS.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "Exact typed clause round trips and semantic difference are separate. The follow-up identifies strengthening, weakening and incomparable changes on the shared finite domain.",
+        "endpoints": [
+          {
+            "heading": "## Observations",
+            "line": 38,
+            "path": "research/language-design/RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md"
+          },
+          {
+            "heading": "## Results",
+            "line": 21,
+            "path": "research/language-design/RT-02/RT-02-SEMANTIC-DIFFERENCE-DIRECTION-2026-11-25.md"
+          }
+        ],
+        "limit": "Equal counts can mask conflicting directions. Incomplete rows that omit reverse witnesses cannot establish inclusion.",
+        "ordinal": 397,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 246,
+            "lines": [
+              5,
+              5
+            ],
+            "sha256": "9deaa05f85ff83828b522e7bacd79bf79842571e698691ef09e4b71e4f731060",
+            "source": "research/language-design/RT-02/RT-02-SEMANTIC-DIFFERENCE-DIRECTION-2026-11-25.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The downstream fixture shows how handler observations affect specific dependencies despite a stable public signature.",
+        "endpoints": [
+          {
+            "heading": "## 8. COR-10 \u2014 What a state handler exposes",
+            "line": 107,
+            "path": "research/language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md"
+          },
+          {
+            "heading": "## Dependency-map evidence",
+            "line": 25,
+            "path": "research/language-design/RT-03/RT-03-HANDLER-DOWNSTREAM-2026-11-25.md"
+          }
+        ],
+        "limit": "A changed write order or scope can break reuse with unchanged types. The shared corpus inventory does not establish every profile interaction.",
+        "ordinal": 403,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 255,
+            "lines": [
+              5,
+              5
+            ],
+            "sha256": "eff8de263a90f67e5673c7d90b772c8306de828869173aca257cfee569b37919",
+            "source": "research/language-design/RT-03/RT-03-HANDLER-DOWNSTREAM-2026-11-25.md"
+          }
+        ]
+      },
+      {
+        "affected_claim": "The parsed workload joins one grammar and typed occurrence set with four finite interpretations, where the prior comparison manually matched several implementations.",
+        "endpoints": [
+          {
+            "heading": "## Results and synthesis",
+            "line": 34,
+            "path": "research/language-design/RT-03/RT-03-FOUR-RESOURCE-PROFILES-2026-11-25.md"
+          },
+          {
+            "heading": "## Results",
+            "line": 23,
+            "path": "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md"
+          }
+        ],
+        "limit": "The 768-case parsed domain is distinct from the 1,536-input comparison. A common interpreter remains a shared premise and cannot establish cross-backend correspondence.",
+        "ordinal": 413,
+        "relation": "refinement",
+        "source_cues": [
+          {
+            "id": 256,
+            "lines": [
+              3,
+              3
+            ],
+            "sha256": "12e7529aec3a1e870db6dbcc8b541908e06aa503393f17679169ff576119f973",
+            "source": "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md"
+          }
+        ]
+      }
+    ],
+    "reviewed_scenario": 83,
+    "reviewed_toolchain": 18
+  },
+  "baseline": "489f4f227125481d5ae194185a82c8ef04a6b109",
+  "protocol": "50990e7941d69373e34791b7f355bb3eec0e1d2dfd2e80054131aeb944a5ac8f",
+  "review": "27ea80eedbfc5db5bfe7c83065b69f6a4b9662f9cee880c2462fc51911b0f041",
+  "t41": {
+    "alphabet_sha256": "1fbb1517197295d6554b5851559688edc6a55d2cb46290e0e6533da964e86198",
+    "counterexamples": [
+      [
+        9223372036854775807,
+        1,
+        -1
+      ],
+      [
+        -9223372036854775808,
+        -1,
+        1
+      ]
+    ],
+    "counts": {
+      "calls": 2586,
+      "instructions": 197992,
+      "loads": 11181,
+      "skipped_positions": 3852
+    },
+    "final_only_false_acceptances": 80,
+    "inputs": 862,
+    "overflow_inputs": 356,
+    "trace": "research/language-design/RT-01/T41-NATIVE-READ-ORDER-01/generated/trace.jsonl.gz",
+    "trace_sha256": "9e13bad050cf9b8c714197e5988218aaa3cd39ddbe9414e5229bfad7a15eea6b"
+  },
+  "t51": {
+    "conserved_stale_refusal_control": {
+      "after_y": [
+        1,
+        0
+      ],
+      "before_y": [
+        0,
+        1
+      ],
+      "faulty_force_publish": [
+        0,
+        1
+      ],
+      "preserved_sum": 1,
+      "required_revision": 1
+    },
+    "histories": 4608,
+    "original_receipt_sha256": "03ffc8bb8ace108ebed9686388163f239edc0fd61f7ac744f231d2920ee0bdfb",
+    "receipt_pairs": {
+      "Full/Full": 624,
+      "Full/Insufficient": 96,
+      "Full/Posted": 240,
+      "Insufficient/Full": 96,
+      "Insufficient/Insufficient": 1120,
+      "Insufficient/Posted": 704,
+      "Posted/Full": 240,
+      "Posted/Insufficient": 704,
+      "Posted/Posted": 784
+    },
+    "trace": "research/language-design/RT-01/T51-OVERLAPPING-WRITERS-01/observations.json.gz",
+    "trace_sha256": "3602036d41cce2967023aaf83d57f966d787611944f28cc1eea86b3c0e78e180"
+  }
+}

@@ -4932,7 +4932,14 @@ mod __llmlang_local_tasks {
         .await;
     }
 
+    // Private observer installed only by the hosted stream adapter. The
+    // observer follows the saved frame across handoffs. It must not enter
+    // the queue, call user code or retain the active context.
+    pub(crate) enum Boundary { Enter, Suspend, Cleanup }
+    type Observer = Box<dyn FnMut(usize, Boundary) + Send>;
+
     struct MovableTask<'a, T> {
+        observer: Option<Observer>,
         computation: Pin<Box<dyn Future<Output = T> + Send + 'a>>,
         errno: Box<UnsafeCell<i32>>,
         locals: TaskLocals,
@@ -4943,6 +4950,7 @@ mod __llmlang_local_tasks {
     impl<'a, T> MovableTask<'a, T> {
         fn new(computation: impl Future<Output = T> + Send + 'a) -> Self {
             Self {
+                observer: None,
                 computation: Box::pin(computation),
                 errno: Box::new(UnsafeCell::new(0)),
                 locals: TaskLocals::default(),
@@ -5042,7 +5050,7 @@ mod __llmlang_local_tasks {
             Worker::Foreground => unreachable!("the pinned probe has no movable foreground worker"),
         };
         while let Some(interval) = queue.next_on(worker) {
-            let MovableTask { mut computation, errno, locals, deferred_exit, receipt } =
+            let MovableTask { mut computation, errno, locals, deferred_exit, receipt, mut observer } =
                 tasks.lock().unwrap()[interval.task].take().expect("runnable task owns a frame");
             let context = TaskContext {
                 dispatch_end: Cell::new(DispatchEnd::Wait),
@@ -5069,6 +5077,7 @@ mod __llmlang_local_tasks {
                 interval,
             }));
             let active = context.enter();
+            if let Some(record) = &mut observer { record(interval.task, Boundary::Enter); }
             let outcome = match deferred_exit {
                 Poll::Ready(_) => deferred_exit,
                 // A suspended fiber observes cancellation on its own stack and returns through its frames.
@@ -5090,6 +5099,7 @@ mod __llmlang_local_tasks {
                             Execution::Cleaning,
                         );
                     }
+                    if let Some(record) = &mut observer { record(interval.task, Boundary::Cleanup); }
                     drop(active);
                     drop(context);
                     // The claim is ready before observers can see the terminal state.
@@ -5107,6 +5117,7 @@ mod __llmlang_local_tasks {
                 }
             }
 
+            if let Some(record) = &mut observer { record(interval.task, Boundary::Suspend); }
             drop(active);
             let end = context.dispatch_end.get();
             let TaskErrno::Movable(errno) = context.errno else {
@@ -5128,6 +5139,7 @@ mod __llmlang_local_tasks {
             // Publish the frame before releasing its dispatch right, retaining a decided exit
             // when a discarded receipt future leaves the foreign call running.
             let saved = MovableTask {
+                observer,
                 computation,
                 errno,
                 locals: context.locals,
@@ -5264,13 +5276,14 @@ mod __llmlang_local_tasks {
         scope: &MovableScope<'_>,
         computation: impl Future<Output = i64> + Send + 'static,
     ) -> bool {
-        submit_movable(scope, computation, None).is_some()
+        submit_movable(scope, computation, None, None).is_some()
     }
 
     fn submit_movable(
         scope: &MovableScope<'_>,
         computation: impl Future<Output = i64> + Send + 'static,
         receipt: Option<mpsc::SyncSender<Option<i64>>>,
+        observer: Option<Observer>,
     ) -> Option<usize> {
         let task = {
             let mut state = scope.queue.state.lock().unwrap();
@@ -5281,6 +5294,7 @@ mod __llmlang_local_tasks {
             let task = state.slots.len();
             scope.tasks.lock().unwrap().push(Some(MovableTask {
                 receipt,
+                observer,
                 ..MovableTask::new(computation)
             }));
             state.admit();
@@ -5303,8 +5317,16 @@ mod __llmlang_local_tasks {
         scope: &'scope MovableScope<'_>,
         computation: impl Future<Output = i64> + Send + 'static,
     ) -> Option<MovableChildI64<'scope>> {
+        submit_observed(scope, computation, None)
+    }
+
+    pub(crate) fn submit_observed<'scope>(
+        scope: &'scope MovableScope<'_>,
+        computation: impl Future<Output = i64> + Send + 'static,
+        observer: Option<Observer>,
+    ) -> Option<MovableChildI64<'scope>> {
         let (send, receipt) = mpsc::sync_channel(1);
-        let task = submit_movable(scope, computation, Some(send))?;
+        let task = submit_movable(scope, computation, Some(send), observer)?;
         Some(MovableChildI64 {
             completion: TaskCompletion { queue: Arc::clone(scope.queue), task },
             receipt,
@@ -5346,6 +5368,26 @@ mod __llmlang_local_tasks {
     }
 
     pub fn task_run_movable_scope_i64(body: impl FnOnce(&MovableScope<'_>) -> i64) -> Option<i64> {
+        run_dynamic_scope(false, body)
+    }
+
+    // The hosted read executor opts into a lazy blocking pool. Ordinary
+    // movable scopes keep their original admission and offload behavior.
+    pub(crate) fn task_run_movable_io_scope_i64(body: impl FnOnce(&MovableScope<'_>) -> i64) -> Option<i64> {
+        run_dynamic_scope(true, body)
+    }
+
+    pub(crate) fn movable_slot(child: &MovableChildI64<'_>) -> usize {
+        child.completion.task
+    }
+
+    pub(crate) fn movable_awaiting_offload(child: &MovableChildI64<'_>) -> bool {
+        let state = child.completion.queue.state.lock().unwrap();
+        let slot = &state.slots[child.completion.task];
+        slot.execution == Execution::Waiting && slot.blocking_pending()
+    }
+
+    fn run_dynamic_scope(offload: bool, body: impl FnOnce(&MovableScope<'_>) -> i64) -> Option<i64> {
         let _execution = ExecutionGuard::enter()?;
         let queue = Queue::with_state(State { admission_open: true, ..State::new(0) });
         let tasks = Mutex::new(Vec::new());
@@ -5356,7 +5398,8 @@ mod __llmlang_local_tasks {
                 let admitted_tasks = &tasks;
                 std::thread::Builder::new().spawn_scoped(scope, move || {
                     let _execution = ExecutionGuard::enter().expect("fresh task worker");
-                    drive_movable(admission_queue, admitted_tasks, worker, None, false, |_, _| {});
+                    let pool = offload.then(|| Rc::new(OnceCell::new()));
+                    drive_movable(admission_queue, admitted_tasks, worker, pool, false, |_, _| {});
                 })
             };
             let source = spawn(Worker::Source).ok()?;

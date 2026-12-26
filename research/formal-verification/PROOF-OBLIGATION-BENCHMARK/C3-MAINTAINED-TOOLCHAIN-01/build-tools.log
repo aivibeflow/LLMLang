@@ -1,0 +1,19 @@
+153976c60f209f761da543f3a8b7e3e3760287f9
+cargo 1.85.1 (d73d2caf9 2024-12-31)
+rustc 1.85.1 (4eb161250 2025-03-15)
+binary: rustc
+commit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181
+commit-date: 2025-03-15
+host: x86_64-unknown-linux-gnu
+release: 1.85.1
+LLVM version: 19.1.7
+cc (Debian 14.2.0-19) 14.2.0
+GNU ld (GNU Binutils for Debian) 2.44
+Python 3.12.14
+8.0.428
+Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.
+Z3 version 4.13.3 - 64 bit
+ea9db76288df58b696d713508d2745c8d8a7d12e8b1469bfe78a54035547f6aa  draft/build/server/Cargo.lock
+f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9  /workspace/.llmlang-tools/boogie/boogie
+1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c  /workspace/.llmlang-venv/bin/z3
+Linux 6.18.64 x86_64

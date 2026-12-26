@@ -1,0 +1,33 @@
+{
+  "baseline": "ad8b3581c1f4bf499921d878af320ab6bb0d26ca",
+  "checks": {
+    "controls": "Reject altered pseudo-descriptor, wrongly attributed register, handler offset, type/present/IST/DPL/reserved field and non-null LDTR. Ordinary unchanged ring-three endpoint follows startup.",
+    "idt": "After LIDT read all 4096 bytes at the pinned previously observed table base; decode 256 complete gates and compare offsets with distinct ELF symbols, field values with pinned source, and report coverage by profile. No vector delivery induced. The expected table location comes from the pinned prior state and must independently match the newly sampled operand and IDTR.",
+    "loads": "Observe LGDT, LIDT and LLDT immediately before and after exact single-instruction steps on both exact images with the original inert boot media. Read ten operand bytes for LGDT/LIDT and DI for LLDT, and compare the resulting registers. Keep null already-invalid LDTR as an explicitly nondiscriminating initial-state case."
+  },
+  "criterion": "c3",
+  "id": "RT38-PC99-DESCRIPTOR-LOADS-01",
+  "inputs": {
+    "PC99-M1-TRANSITION-CENSUS-01/REPORT.md": "0ed7293d9a4dd5a11f96a94a021785ca4ce51181a4a290fce04273ea469a30d4",
+    "PC99-M1-TRANSITION-CENSUS-01/elf.py": "aa54aa49c7741fd50728341f7b0069aaf1266d10eaff2a5668d6baa2845c53e5",
+    "PC99-TSS-IST-01/evidence.json": "a6fb355fed901cad97caf5dfe2f46e72fea3d502e4b237346befd20951da5aa4",
+    "PC99-TSS-IST-01/protocol.json": "21ec98d78e734083de1c7fb77ee472365dd1ee2b4683a07bff512ead9afeb121",
+    "PC99-TSS-IST-01/raw-observation.json": "6d06c65c71e9ace487ae5847618c93ef90d67bfb3bca6662dbbfd60536b1e6eb",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-XSAVE-BOOT-01/check.py": "53bc871a6c7f3109007929cf0fae9f8eb64cdc4b611d97e4f35baef6f132b63a"
+  },
+  "limits": "Unchanged normal boot; no debugger write, injected faults, alternate selectors, executable privilege probing, physical architecture claim or proof.",
+  "question": "Do the exact missing 64-bit descriptor sites load their selected pseudo-descriptors and null LDT, and does the installed 256-entry IDT select the exact linked stubs with P/type/DPL/IST and reserved fields matching pinned source?",
+  "source_blobs": {
+    "include/arch/x86/arch/64/mode/object/structures.h": "287820321aebc0e659d3dd4c8eec352259edc650",
+    "include/arch/x86/arch/object/structures.h": "ed54a4df89809708466d2fafd3ea9354df0490b4",
+    "include/plat/pc99/plat/machine.h": "aebcb55106763afedbe80b0cd22ccfd71952f24d",
+    "src/arch/x86/64/kernel/vspace.c": "bab7edd577de747f230a7acbbec7acaefdb7d0f8",
+    "src/arch/x86/64/machine_asm.S": "61a25c7cfb03207fa463ebd73516e28395401139",
+    "src/arch/x86/64/traps.S": "7bcc07f2ab07af6aa83866ef0b733c86c98b91b4"
+  },
+  "study": "x64-m1-machine-model",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7"
+}

@@ -1,0 +1,332 @@
+{
+  "counts": {
+    "evicted_learned": 17,
+    "learned": 91,
+    "sat": 353,
+    "unsat": 420
+  },
+  "development": {
+    "all": {
+      "calls_per_route_per_pass": 773,
+      "mean_paired_median_delta_ns": 9248.31,
+      "measured_total_ns": [
+        23467632,
+        31833670,
+        68159479
+      ],
+      "optimized_minus_cdcl_total_ns": [
+        11280318,
+        12951398,
+        12094093
+      ],
+      "resampled_input_range_ns": [
+        8013.19,
+        11014.32
+      ],
+      "totals_ns_including_warmup_first": [
+        [
+          10729909,
+          11359733,
+          25687784
+        ],
+        [
+          8596326,
+          13524638,
+          24804956
+        ],
+        [
+          6356590,
+          9223570,
+          22174968
+        ],
+        [
+          8514716,
+          9085462,
+          21179555
+        ]
+      ]
+    },
+    "controls": {
+      "calls_per_route_per_pass": 5,
+      "mean_paired_median_delta_ns": 13478.2,
+      "measured_total_ns": [
+        149801,
+        591623,
+        641826
+      ],
+      "optimized_minus_cdcl_total_ns": [
+        67391,
+        68100,
+        -85288
+      ],
+      "resampled_input_range_ns": [
+        720.8,
+        27957.8
+      ],
+      "totals_ns_including_warmup_first": [
+        [
+          49828,
+          124471,
+          192039
+        ],
+        [
+          50863,
+          126850,
+          194241
+        ],
+        [
+          49696,
+          161234,
+          229334
+        ],
+        [
+          49242,
+          303539,
+          218251
+        ]
+      ]
+    },
+    "three": {
+      "calls_per_route_per_pass": 256,
+      "mean_paired_median_delta_ns": 18244.92,
+      "measured_total_ns": [
+        13291186,
+        18678814,
+        47844426
+      ],
+      "optimized_minus_cdcl_total_ns": [
+        10767125,
+        10392617,
+        8005870
+      ],
+      "resampled_input_range_ns": [
+        14926.97,
+        23527.43
+      ],
+      "totals_ns_including_warmup_first": [
+        [
+          5378063,
+          8831436,
+          20111205
+        ],
+        [
+          4675037,
+          7199915,
+          17967040
+        ],
+        [
+          3877549,
+          5366941,
+          15759558
+        ],
+        [
+          4738600,
+          6111958,
+          14117828
+        ]
+      ]
+    },
+    "two": {
+      "calls_per_route_per_pass": 512,
+      "mean_paired_median_delta_ns": 4708.69,
+      "measured_total_ns": [
+        10026645,
+        12563233,
+        19673227
+      ],
+      "optimized_minus_cdcl_total_ns": [
+        445802,
+        2490681,
+        4173511
+      ],
+      "resampled_input_range_ns": [
+        4394.34,
+        5000.43
+      ],
+      "totals_ns_including_warmup_first": [
+        [
+          5302018,
+          2403826,
+          5384540
+        ],
+        [
+          3870426,
+          6197873,
+          6643675
+        ],
+        [
+          2429345,
+          3695395,
+          6186076
+        ],
+        [
+          3726874,
+          2669965,
+          6843476
+        ]
+      ]
+    }
+  },
+  "timing": {
+    "all": {
+      "calls_per_route_per_pass": 773,
+      "mean_paired_median_delta_ns": 11421.09,
+      "measured_total_ns": [
+        27386826,
+        39559940,
+        88672234
+      ],
+      "optimized_minus_cdcl_total_ns": [
+        12023978,
+        10025893,
+        27062423
+      ],
+      "resampled_input_range_ns": [
+        8808.42,
+        15484.93
+      ],
+      "totals_ns_including_warmup_first": [
+        [
+          14183140,
+          23270463,
+          26061098
+        ],
+        [
+          8264416,
+          14100302,
+          26124280
+        ],
+        [
+          12672012,
+          11630221,
+          21656114
+        ],
+        [
+          6450398,
+          13829417,
+          40891840
+        ]
+      ]
+    },
+    "controls": {
+      "calls_per_route_per_pass": 5,
+      "mean_paired_median_delta_ns": 12291.6,
+      "measured_total_ns": [
+        152724,
+        531329,
+        615199
+      ],
+      "optimized_minus_cdcl_total_ns": [
+        9288,
+        1402,
+        73180
+      ],
+      "resampled_input_range_ns": [
+        935.8,
+        23843.6
+      ],
+      "totals_ns_including_warmup_first": [
+        [
+          50905,
+          126756,
+          304524
+        ],
+        [
+          50816,
+          188928,
+          198216
+        ],
+        [
+          48974,
+          197277,
+          198679
+        ],
+        [
+          52934,
+          145124,
+          218304
+        ]
+      ]
+    },
+    "three": {
+      "calls_per_route_per_pass": 256,
+      "mean_paired_median_delta_ns": 24385.27,
+      "measured_total_ns": [
+        12575232,
+        26410648,
+        61833661
+      ],
+      "optimized_minus_cdcl_total_ns": [
+        4033217,
+        6284517,
+        25105279
+      ],
+      "resampled_input_range_ns": [
+        16957.07,
+        36139.48
+      ],
+      "totals_ns_including_warmup_first": [
+        [
+          10899140,
+          17766146,
+          15713986
+        ],
+        [
+          4249893,
+          10371695,
+          14404912
+        ],
+        [
+          4754606,
+          8572456,
+          14856973
+        ],
+        [
+          3570733,
+          7466497,
+          32571776
+        ]
+      ]
+    },
+    "two": {
+      "calls_per_route_per_pass": 512,
+      "mean_paired_median_delta_ns": 4930.5,
+      "measured_total_ns": [
+        14658870,
+        12617963,
+        26223374
+      ],
+      "optimized_minus_cdcl_total_ns": [
+        7981473,
+        3739974,
+        1883964
+      ],
+      "resampled_input_range_ns": [
+        4559.75,
+        5334.63
+      ],
+      "totals_ns_including_warmup_first": [
+        [
+          3233095,
+          5377561,
+          10042588
+        ],
+        [
+          3963707,
+          3539679,
+          11521152
+        ],
+        [
+          7868432,
+          2860488,
+          6600462
+        ],
+        [
+          2826731,
+          6217796,
+          8101760
+        ]
+      ]
+    }
+  }
+}

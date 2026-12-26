@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 218" role="img" aria-labelledby="title desc">
+<title id="title">Local inference wall under actual and route-specific stop rules</title>
+<desc id="desc">The actual shared pool is not added to the counterfactual route totals.</desc>
+<rect width="780" height="218" fill="white"/>
+<g font-family="system-ui" font-size="15" fill="#172554">
+<text x="14" y="51">Actual shared pool</text>
+<rect x="167" y="36" width="350.00" height="22" fill="#075985"/>
+<text x="526.00" y="51">114.72 s, 12 calls</text>
+<text x="14" y="97">BAML stop rule</text>
+<rect x="167" y="82" width="212.19" height="22" fill="#0e766e"/>
+<text x="388.19" y="97">69.55 s, 8 calls</text>
+<text x="14" y="143">Strict stop rule</text>
+<rect x="167" y="128" width="350.00" height="22" fill="#7c3aed"/>
+<text x="526.00" y="143">114.72 s, 12 calls</text>
+<text x="14" y="192">Route bars are overlapping subsets of one real request pool; do not sum them.</text>
+</g>
+</svg>

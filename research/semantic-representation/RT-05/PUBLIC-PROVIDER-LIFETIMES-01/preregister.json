@@ -1,0 +1,26 @@
+{
+  "checkpoint": "392073a00dc38b816ed86e3ba59c2dc0d38447de",
+  "criterion": "public-provider-binding/c3 bounded progress and resource-lifetime controls",
+  "route": "ordinary Toolchain MCP author, verify, commit and c_shared build with target-pinned static C import",
+  "sample_plan": "five provider archives x Toolchain O0 and O3 x four queued prefixes; 40 actual native calls",
+  "public_observation": {
+    "same_value": 42,
+    "progress": "exact sequential markers R then C present after operation returns, preserving the supplied prefix",
+    "cleanup": "both original owned file descriptors closed and separate observer sees EOF after draining"
+  },
+  "controls": [
+    "two provider implementations emit the same ordered progress using either one or two writes",
+    "omit the second marker while closing both descriptors",
+    "retain only the input/read descriptor with complete progress and EOF",
+    "retain only the output/write descriptor with complete progress and no EOF"
+  ],
+  "falsifiers": [
+    "Any provider returns a value other than 42",
+    "Either conforming provider has a nonconforming progress or cleanup observation",
+    "The omitted marker is invisible to the progress check, or changes a cleanup observation",
+    "Either resource leak is invisible to the cleanup check, or changes the progress observation",
+    "Toolchain compiler levels disagree on full categorical observations",
+    "A different loaded archive is used from the one declared in the receipt"
+  ],
+  "bounds": "Synchronous local pipe transfer. No hangs, sleep, elapsed-time metric, arbitrary scheduling or universal liveness claim. Foreign primitive assumption retained."
+}

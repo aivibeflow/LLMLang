@@ -1,0 +1,3023 @@
+{
+  "outcomes": {
+    "A": {
+      "finite_groundings": [
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 0) (= byte 0) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 0,
+          "capacity": 1,
+          "expected_after": [
+            0
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 0) (= byte 7) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 7,
+          "capacity": 1,
+          "expected_after": [
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 0) (= byte 17) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 17,
+          "capacity": 1,
+          "expected_after": [
+            17
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 1) (= byte 0) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 0,
+          "capacity": 1,
+          "expected_after": [
+            20
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 1) (= byte 7) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 7,
+          "capacity": 1,
+          "expected_after": [
+            20
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 1) (= byte 17) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 17,
+          "capacity": 1,
+          "expected_after": [
+            20
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 0) (= byte 0) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 0,
+          "capacity": 2,
+          "expected_after": [
+            0,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 0) (= byte 7) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 7,
+          "capacity": 2,
+          "expected_after": [
+            7,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 0) (= byte 17) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 17,
+          "capacity": 2,
+          "expected_after": [
+            17,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 1) (= byte 0) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 0,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            0
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 1) (= byte 7) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 7,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 1) (= byte 17) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 17,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            17
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 2) (= byte 0) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 0,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 2) (= byte 7) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 7,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 2) (= byte 17) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 17,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 0) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            0,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 0) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            7,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 0) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            17,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 1) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            0,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 1) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            7,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 1) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            17,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 2) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            0
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 2) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 2) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            17
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 3) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 3) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 3) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 0) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            0,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 0) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            7,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 0) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            17,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 1) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            0,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 1) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            7,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 1) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            17,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 2) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            0,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 2) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            7,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 2) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            17,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 3) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            0
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 3) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 3) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            17
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 4) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 4,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 4) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 4,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 4) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 4,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            23
+          ]
+        }
+      ],
+      "normalized_query": "c9e00b438b2ffb41d311592eb8682ced759b4d671a635fc09c6f9ee25c4899ee",
+      "sat": 0,
+      "unsat": 42
+    },
+    "B": {
+      "finite_groundings": [
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 0) (= byte 0) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 0,
+          "capacity": 1,
+          "expected_after": [
+            0
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 0) (= byte 7) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 7,
+          "capacity": 1,
+          "expected_after": [
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 0) (= byte 17) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 17,
+          "capacity": 1,
+          "expected_after": [
+            17
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 1) (= byte 0) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 0,
+          "capacity": 1,
+          "expected_after": [
+            20
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 1) (= byte 7) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 7,
+          "capacity": 1,
+          "expected_after": [
+            20
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 1) (= byte 17) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 17,
+          "capacity": 1,
+          "expected_after": [
+            20
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 0) (= byte 0) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 0,
+          "capacity": 2,
+          "expected_after": [
+            0,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 0) (= byte 7) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 7,
+          "capacity": 2,
+          "expected_after": [
+            7,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 0) (= byte 17) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 17,
+          "capacity": 2,
+          "expected_after": [
+            17,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 1) (= byte 0) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 0,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            0
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 1) (= byte 7) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 7,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 1) (= byte 17) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 17,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            17
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 2) (= byte 0) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 0,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 2) (= byte 7) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 7,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 2) (= byte 17) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 17,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 0) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            0,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 0) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            7,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 0) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            17,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 1) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            0,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 1) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            7,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 1) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            17,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 2) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            0
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 2) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 2) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            17
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 3) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 3) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 3) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 0) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            0,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 0) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            7,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 0) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            17,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 1) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            0,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 1) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            7,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 1) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            17,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 2) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            0,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 2) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            7,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 2) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            17,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 3) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            0
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 3) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 3) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            17
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 4) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 4,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 4) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 4,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 4) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 4,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            23
+          ]
+        }
+      ],
+      "normalized_query": "7e961d4626cd970330bf6ff2c47bd7cba4ccb9b51fe33377db4ac8ae2321c692",
+      "sat": 0,
+      "unsat": 42
+    },
+    "bad": {
+      "finite_groundings": [
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 0) (= byte 0) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 0,
+          "capacity": 1,
+          "expected_after": [
+            0
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 0) (= byte 7) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 7,
+          "capacity": 1,
+          "expected_after": [
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 0) (= byte 17) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 17,
+          "capacity": 1,
+          "expected_after": [
+            17
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 1) (= byte 0) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 0,
+          "capacity": 1,
+          "expected_after": [
+            20
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 1) (= byte 7) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 7,
+          "capacity": 1,
+          "expected_after": [
+            20
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20
+          ],
+          "bindings": "(assert (and (= len 1) (= cursor 1) (= byte 17) (= storage (store ((as const (Array Int Int)) 0) 0 20))))",
+          "byte": 17,
+          "capacity": 1,
+          "expected_after": [
+            20
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 0) (= byte 0) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 0,
+          "capacity": 2,
+          "expected_after": [
+            0,
+            21
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 0) (= byte 7) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 7,
+          "capacity": 2,
+          "expected_after": [
+            7,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 0) (= byte 17) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 17,
+          "capacity": 2,
+          "expected_after": [
+            17,
+            21
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 1) (= byte 0) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 0,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            0
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 1) (= byte 7) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 7,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 1) (= byte 17) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 17,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            17
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 2) (= byte 0) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 0,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 2) (= byte 7) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 7,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21
+          ],
+          "bindings": "(assert (and (= len 2) (= cursor 2) (= byte 17) (= storage (store (store ((as const (Array Int Int)) 0) 0 20) 1 21))))",
+          "byte": 17,
+          "capacity": 2,
+          "expected_after": [
+            20,
+            21
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 0) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            0,
+            21,
+            22
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 0) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            7,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 0) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            17,
+            21,
+            22
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 1) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            0,
+            22
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 1) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            7,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 1) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            17,
+            22
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 2) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            0
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 2) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 2) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            17
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 3) (= byte 0) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 0,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 3) (= byte 7) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 7,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22
+          ],
+          "bindings": "(assert (and (= len 3) (= cursor 3) (= byte 17) (= storage (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22))))",
+          "byte": 17,
+          "capacity": 3,
+          "expected_after": [
+            20,
+            21,
+            22
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 0) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            0,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 0) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            7,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 0) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            17,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 1,
+          "prefix": 0,
+          "wrong_byte_after": [
+            7,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 1) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            0,
+            22,
+            23
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 1) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            7,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 1) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            17,
+            22,
+            23
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 2,
+          "prefix": 1,
+          "wrong_byte_after": [
+            20,
+            7,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 2) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            0,
+            23
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 2) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            7,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 2) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            17,
+            23
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 3,
+          "prefix": 2,
+          "wrong_byte_after": [
+            20,
+            21,
+            7,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 3) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            0
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 4,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 3) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            7
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "sat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 3) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            17
+          ],
+          "expected_query_result": "sat",
+          "expected_result": 4,
+          "prefix": 3,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            7
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 4) (= byte 0) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 0,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 4,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 4) (= byte 7) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 7,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 4,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            23
+          ]
+        },
+        {
+          "actual_query_result": "unsat",
+          "before": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "bindings": "(assert (and (= len 4) (= cursor 4) (= byte 17) (= storage (store (store (store (store ((as const (Array Int Int)) 0) 0 20) 1 21) 2 22) 3 23))))",
+          "byte": 17,
+          "capacity": 4,
+          "expected_after": [
+            20,
+            21,
+            22,
+            23
+          ],
+          "expected_query_result": "unsat",
+          "expected_result": 4,
+          "prefix": 4,
+          "wrong_byte_after": [
+            20,
+            21,
+            22,
+            23
+          ]
+        }
+      ],
+      "normalized_query": "57c9d02e05b073556bdc90f197eaf2349fa5d7750432f79f58b37e9926448ea5",
+      "sat": 20,
+      "unsat": 22
+    }
+  },
+  "scope_evidence": {
+    "caller_scopes": {
+      "A": {
+        "callee_impl_hash": "26032c13019a7b3aa787422d9e1f4449cd90a9280e8756dd3ddcabb2d58caa30",
+        "caller_impl_hash": "10b5f57052f961674efbf1ab386ffdb8eadd4ab2f6df352bfa43cdf3a9475969",
+        "caller_required_contract_hash": "5592d786615230d0432f7d104cf125b4d64c99f5a7f6f2431bb39a4ed6a901bc",
+        "kind": "call_compatibility",
+        "obligation_hash": "644842af57fe10b89bde420ae896c71db2cc40478e0906b3f4441f955b7df0f1",
+        "verification_context_hash": "836c0f016d6e07d868f488ba54590fef6cf1f626aa9c82576f4839884332c3d0"
+      },
+      "B": {
+        "callee_impl_hash": "4c87e23bb8c784083ef157e1ead5de4878358940c8b72354b9ee52a5025749e2",
+        "caller_impl_hash": "10b5f57052f961674efbf1ab386ffdb8eadd4ab2f6df352bfa43cdf3a9475969",
+        "caller_required_contract_hash": "5592d786615230d0432f7d104cf125b4d64c99f5a7f6f2431bb39a4ed6a901bc",
+        "kind": "call_compatibility",
+        "obligation_hash": "fc943017dad28434511776a75db6d4be656d00a53e70b300ab3986b546370b21",
+        "verification_context_hash": "121b7c05c20b967f4de0666e0363def380138ed770c7db8e6089add252d10756"
+      }
+    },
+    "caller_solver_counts": {
+      "A_cold": 0,
+      "A_exact_repeat": 0,
+      "B_exact_repeat": 0,
+      "B_fresh": 1,
+      "B_rebound": 0,
+      "B_unselected_edit": 0
+    }
+  }
+}

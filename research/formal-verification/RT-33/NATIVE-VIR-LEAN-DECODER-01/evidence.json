@@ -1,0 +1,136 @@
+{
+  "case_theorems": [
+    "'stored_division' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'stored_guarded' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'stored_increment' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'stored_saturating' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'archived_refusal_0' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'archived_refusal_1' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'archived_refusal_2' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'archived_refusal_3' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'retain_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'retain_extra_return' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'noncanonical_whitespace' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'missing_left_arm_closer' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'noncanonical_decimal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'literal_below_lower' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'unreachable_arm_outside_range' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'upper_literal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'lower_literal' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'negative_zero' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'distinct_arm_literals' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "cases": {
+    "archived_refusal_0": {
+      "body": "{ if n <= 0 { return n; } return n + 1; }",
+      "expected": "none",
+      "signature": "(n: I64) -> I64"
+    },
+    "archived_refusal_1": {
+      "body": "{ return n + (1 + 1); }",
+      "expected": "none",
+      "signature": "(n: I64) -> I64"
+    },
+    "archived_refusal_2": {
+      "body": "{ return n + 9223372036854775808; }",
+      "expected": "none",
+      "signature": "(n: I64) -> I64"
+    },
+    "archived_refusal_3": {
+      "body": "{ return n; }",
+      "expected": "none",
+      "signature": "(n: U64) -> U64"
+    },
+    "distinct_arm_literals": {
+      "body": "{ if n < 0 { return n + -2; } return n + 3; }",
+      "expected": "some (.guarded .less (0) (.addition (-2)) (.addition (3)))",
+      "signature": "(n: I64) -> I64"
+    },
+    "literal_below_lower": {
+      "body": "{ return n + -9223372036854775809; }",
+      "expected": "none",
+      "signature": "(n: I64) -> I64"
+    },
+    "lower_literal": {
+      "body": "{ return n + -9223372036854775808; }",
+      "expected": "some (.direct (.addition (-9223372036854775808)))",
+      "signature": "(n: I64) -> I64"
+    },
+    "missing_left_arm_closer": {
+      "body": "{ if n < 0 { return n; return n + 1; }",
+      "expected": "none",
+      "signature": "(n: I64) -> I64"
+    },
+    "negative_zero": {
+      "body": "{ return n + -0; }",
+      "expected": "some (.direct (.addition (0)))",
+      "signature": "(n: I64) -> I64"
+    },
+    "noncanonical_decimal": {
+      "body": "{ return n + 0001; }",
+      "expected": "none",
+      "signature": "(n: I64) -> I64"
+    },
+    "noncanonical_whitespace": {
+      "body": "{  return n; }",
+      "expected": "none",
+      "signature": "(n: I64) -> I64"
+    },
+    "retain_extra_return": {
+      "body": "{ return n; return n; }",
+      "expected": "none",
+      "signature": "(n: I64) -> I64"
+    },
+    "retain_suffix": {
+      "body": "{ return n; } { return n; }",
+      "expected": "none",
+      "signature": "(n: I64) -> I64"
+    },
+    "stored_division": {
+      "body": "{ return n / 3; }",
+      "expected": "none",
+      "signature": "(n: I64) -> I64"
+    },
+    "stored_guarded": {
+      "body": "{ if n < 0 { return n; } return n + 1; }",
+      "expected": "some (.guarded .less (0) .unchanged (.addition (1)))",
+      "signature": "(n: I64) -> I64"
+    },
+    "stored_increment": {
+      "body": "{ return n + 1; }",
+      "expected": "some (.direct (.addition (1)))",
+      "signature": "(n: I64) -> I64"
+    },
+    "stored_saturating": {
+      "body": "{ if n == 9223372036854775807 { return n; } return n + 1; }",
+      "expected": "some (.guarded .equal (9223372036854775807) .unchanged (.addition (1)))",
+      "signature": "(n: I64) -> I64"
+    },
+    "unreachable_arm_outside_range": {
+      "body": "{ if n < -9223372036854775808 { return n + 9223372036854775808; } return n; }",
+      "expected": "none",
+      "signature": "(n: I64) -> I64"
+    },
+    "upper_literal": {
+      "body": "{ return n + 9223372036854775807; }",
+      "expected": "some (.direct (.addition (9223372036854775807)))",
+      "signature": "(n: I64) -> I64"
+    }
+  },
+  "generic_theorems": [
+    "'NativeVIRDecoder.signed_in_range' depends on axioms: [propext]",
+    "'NativeVIRDecoder.lower_terminal_exact' depends on axioms: [propext]",
+    "'NativeVIRDecoder.lower_body_exact' depends on axioms: [propext]",
+    "'NativeVIRDecoder.decoded_paths' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "pin": "392730738e5ed05f30ab59b3f098f4d8e04c91e8",
+  "python": "3.12.14",
+  "source_digests": {
+    "archived_decoder": "9d31b7aae5ed3f479796022b83480fcdfa642b8ff5786712c0199f1c731eb657",
+    "archived_stored_receipt": "0f275541b9c79fc0ad86601c0267d47a644cc575b29fbd043d02c9821c3a119f",
+    "decoder": "cf42a37278001a3d113204eb21c95d25c06282942a2e207d23ac69eeb7875eba",
+    "paths": "bec26903a7a8e14c66e2360dbee37fe768c5823d616541b778e73a609f4f93ce"
+  }
+}

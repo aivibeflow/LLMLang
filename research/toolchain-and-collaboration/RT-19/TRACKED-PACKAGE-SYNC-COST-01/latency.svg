@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 754 312" role="img">
+<title>Local Git request latency, three measured processes per strategy and scenario</title>
+<rect width="754" height="312" fill="white"/>
+<g fill="#202020" font-size="14" font-family="sans-serif">
+<text x="27" y="29" font-size="18">Local Git request latency (ms)</text>
+<path d="M298.0 53 V263" stroke="#dddddd"/>
+<text x="298.0" y="283" text-anchor="middle">0</text>
+<path d="M382.0 53 V263" stroke="#dddddd"/>
+<text x="382.0" y="283" text-anchor="middle">20</text>
+<path d="M466.0 53 V263" stroke="#dddddd"/>
+<text x="466.0" y="283" text-anchor="middle">40</text>
+<path d="M550.0 53 V263" stroke="#dddddd"/>
+<text x="550.0" y="283" text-anchor="middle">60</text>
+<path d="M634.0 53 V263" stroke="#dddddd"/>
+<text x="634.0" y="283" text-anchor="middle">80</text>
+<path d="M718.0 53 V263" stroke="#dddddd"/>
+<text x="718.0" y="283" text-anchor="middle">100</text>
+<text x="298" y="304" fill="#174f8a">Branch</text>
+<text x="421" y="304" fill="#a03122">Branch + receipt</text>
+<text x="27" y="84">Initial publication</text>
+<circle cx="502.39" cy="69" r="3.5" fill="#174f8a"/>
+<circle cx="539.11" cy="72" r="3.5" fill="#174f8a"/>
+<circle cx="511.16" cy="75" r="3.5" fill="#174f8a"/>
+<rect x="498.83" y="79.5" width="7" height="7" fill="#a03122"/>
+<rect x="508.75" y="82.5" width="7" height="7" fill="#a03122"/>
+<rect x="608.18" y="85.5" width="7" height="7" fill="#a03122"/>
+<text x="27" y="136">Recovery after process exit</text>
+<circle cx="540.08" cy="121" r="3.5" fill="#174f8a"/>
+<circle cx="523.57" cy="124" r="3.5" fill="#174f8a"/>
+<circle cx="538.06" cy="127" r="3.5" fill="#174f8a"/>
+<rect x="521.48" y="131.5" width="7" height="7" fill="#a03122"/>
+<rect x="495.67" y="134.5" width="7" height="7" fill="#a03122"/>
+<rect x="601.26" y="137.5" width="7" height="7" fill="#a03122"/>
+<text x="27" y="188">Initial request with stale parent</text>
+<circle cx="528.47" cy="173" r="3.5" fill="#174f8a"/>
+<circle cx="540.86" cy="176" r="3.5" fill="#174f8a"/>
+<circle cx="553.27" cy="179" r="3.5" fill="#174f8a"/>
+<rect x="571.31" y="183.5" width="7" height="7" fill="#a03122"/>
+<rect x="581.00" y="186.5" width="7" height="7" fill="#a03122"/>
+<rect x="540.92" y="189.5" width="7" height="7" fill="#a03122"/>
+<text x="27" y="240">Recovery after head moves</text>
+<circle cx="540.92" cy="225" r="3.5" fill="#174f8a"/>
+<circle cx="620.53" cy="228" r="3.5" fill="#174f8a"/>
+<circle cx="605.96" cy="231" r="3.5" fill="#174f8a"/>
+<rect x="497.40" y="235.5" width="7" height="7" fill="#a03122"/>
+<rect x="683.37" y="238.5" width="7" height="7" fill="#a03122"/>
+<rect x="597.67" y="241.5" width="7" height="7" fill="#a03122"/>
+</g>
+</svg>

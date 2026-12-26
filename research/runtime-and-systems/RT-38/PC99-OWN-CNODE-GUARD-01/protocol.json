@@ -1,0 +1,24 @@
+{
+  "id": "RT38-PC99-OWN-CNODE-GUARD-01",
+  "baseline": "b7613b228c28ca207c9b0a1570a987d4fd9a68c7",
+  "study": "x64-m4-security-properties/c1 (bounded concrete initial-authority fixture)",
+  "question": "Within the boot root task's own CSpace, does a CNode capability with an explicitly minted guard accept the matching source path and report a guard mismatch for the other path before inserting a capability?",
+  "scope": "Both unchanged stock single-core seL4 17.0.0 X64 PC99 kernel ELFs in Bochs; new benign generated-libsel4 user workload; own initial CNode and TCB and exactly three BootInfo empty slots. No additional actors, retype, device access, privilege or policy expansion.",
+  "workload": [
+    "Mint a root-CNode alias at first empty slot, expected guard 1 and guard width word bits minus root radix.",
+    "Copy own initial TCB through the alias with guard 1 to second empty slot.",
+    "Copy own initial TCB through the same alias with guard 0 to third empty slot. Expect FailedLookup with source GuardMismatch and consistent remaining bits, expected guard and width.",
+    "Repeat the third-slot copy with guard 1. Expect success through the same source and previously rejected destination."
+  ],
+  "controls": [
+    "Reject disagreement in source capability, slot numbers or guarded paths across copies.",
+    "Reject an insertion stop associated with the failed copy.",
+    "Reject an inconsistent source error record, mismatched linked entry bytes or a changed user-running privilege level."
+  ],
+  "falsifiers": [
+    "Mint or the matching guard cases do not succeed.",
+    "The refusal reports a different cause, reaches insertion, or the matching operation cannot reuse that destination.",
+    "Either exact kernel subject cannot be loaded with the fixture or selected source/ABI records cannot be tied to the observed entry points."
+  ],
+  "evidence": "Full archived inputs checked against the pinned seL4 Git tree, linked instruction bytes mapped with ELF segments, read-only monitor register and user-reply receipts, and independent replay and mutation checks. No M4 criterion closure or checked security theorem."
+}

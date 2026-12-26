@@ -1,0 +1,1076 @@
+{
+  "version": 1,
+  "studies": [
+    {
+      "id": "direct-and-normalized-lowering",
+      "goal": "Compare direct SPG lowering with a normalized ordered IR on the same typed inputs.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Both C emitters preserve the expected calls, effects, values and failure prefixes in 1,344 executions. The diagnostic checks recover original source lines, and the oracle detects reversed effects.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The study records the call and trace obligations and separate costs for direct emission, normalization, IR emission, compilation and linking.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "bidirectional-translation",
+      "goal": "Identify which importer and exporter guarantees survive a round trip through another language.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/compiler-and-translation/RT-30/RT-30-DIRECTIONAL-REPLAY-2026-11-25.md",
+        "r2": "research/compiler-and-translation/RT-30/RT-30-PROVENANCE-ROUTES-2026-11-25.md",
+        "r3": "research/compiler-and-translation/RT-30/RT-30-SHARED-OWNERSHIP-RUNTIME-2026-11-25.md",
+        "r4": "research/compiler-and-translation/RT-30/RT-30-OWNED-LIFECYCLE-ROUNDTRIP.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Restricted wrapping arithmetic preserved status, result slots and ordered callbacks across C, C++, Go and Rust. Separate studies tested provenance and serialized ownership.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Extend the matrix to an ownership or lifecycle case beyond wrapping arithmetic. Check exact source provenance, failure and cleanup in both directions and measure runtime dispatch and lifecycle costs.",
+          "status": "met",
+          "evidence": [
+            "r4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backend-effect-portability",
+      "goal": "Determine which effectful programs preserve reference observations across targets.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/compiler-and-translation/RT-13/RT-13-COMMON-SUBSET-BACKEND-RECEIPTS-2026-11-25.md",
+        "r2": "research/compiler-and-translation/RT-13/RT-13-ORDERED-ROLLBACK-CROSS-BACKEND-2026-11-25.md",
+        "r3": "research/compiler-and-translation/RT-13/RT-13-TARGET-SUPPORT-EVIDENCE-MATRIX-2026-11-25.md",
+        "r4": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LIFECYCLE.md",
+        "r5": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-LINUX-USER.md",
+        "r6": "research/compiler-and-translation/RT-13/RT-13-REAL-DESCRIPTOR-RAW-LINUX.md",
+        "r7": "research/compiler-and-translation/RT-13/RT-13-JS-HOST-DESCRIPTOR.md",
+        "r8": "research/compiler-and-translation/RT-13/RT-13-SHARED-SLOT-ATOMIC.md",
+        "r9": "research/compiler-and-translation/RT-13/RT-13-AARCH64-SHARED-SLOT.md",
+        "r10": "research/compiler-and-translation/RT-13/RT-13-RV64GC-SHARED-SLOT.md",
+        "r11": "research/compiler-and-translation/RT-13/RT-13-HOSTED-CANCEL-CLEANUP-PORTABILITY.md",
+        "r12": "research/compiler-and-translation/RT-13/RT-13-FENV-SCOPE-PORTABILITY.md",
+        "r13": "research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md",
+        "r14": "research/compiler-and-translation/RT-13/PIPE-EOF-PORTABILITY-01/REPORT.md",
+        "r15": "research/compiler-and-translation/RT-13/INHERITED-DESCRIPTOR-ALIAS-01/REPORT.md",
+        "r16": "research/compiler-and-translation/RT-13/INHERITED-CODEGEN-02/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The archived backends share a checked integer subset. A hosted rollback fixture compares status, effect order, ownership and cleanup errors.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Run the same extended effect and resource cases on two backends across the target matrix. Compare trace and rejection outcomes, distinguish artifact inspection from execution and prioritize unresolved disagreements.",
+          "status": "open",
+          "evidence": [
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r13",
+            "r14",
+            "r15",
+            "r16"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "llvm-workload-coverage",
+      "goal": "Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
+        "r2": "research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The pinned Linux x86-64 study exercises addition, division and shifts from Scenario 96A at O0 and O3 in AOT and ORC modes.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The study records compile and process times, artifact sizes, machine and compiler settings and distributions from 30 trials per workload and mode.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Run actual LLMLang repository examples alongside the generated boundary cases. Pin their source and expected behavior, repeat the matched builds and executions and report variability, artifact sizes and unsupported paths.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backend-mode-alternatives",
+      "goal": "Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
+        "r2": "research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md",
+        "r3": "research/compiler-and-translation/RT-13/RT-13-MODE-ORIGIN-REFRESH.md",
+        "r4": "research/compiler-and-translation/RT-13/RT-13-MODE-WARM-LOOP.md",
+        "r5": "research/compiler-and-translation/RT-13/RT-13-MODE-AARCH64-PORTABILITY.md",
+        "r6": "research/compiler-and-translation/RT-13/RT-13-MODE-ORC-REGISTERED-ORIGINS.md",
+        "r7": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-MATCHED-WARM-LOOP.md",
+        "r8": "research/compiler-and-translation/RT-13/RT-13-CRANELIFT-AARCH64-PORTABILITY.md",
+        "r9": "research/compiler-and-translation/RT-13/RT-13-SEPARATE-AOT-AARCH64.md",
+        "r10": "research/compiler-and-translation/RT-13/RT-13-MODE-COMPARISON-COMPLETION.md",
+        "r11": "research/compiler-and-translation/RT-13/BACKEND-C3-REQUALIFICATION-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Shared LLVM AOT and ORC routes agree with the reference at two optimization levels and detect the reordered-effect control. The separate ORC and Cranelift JIT comparison covers checked addition.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Compare mode-specific Debug and Release alternatives against the same reference, including debug information and diagnostics. Document missing capabilities and runnable inputs for unavailable modes.",
+          "status": "met",
+          "evidence": [
+            "r2"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "After checking correctness, compare performance, portability and maintenance costs across all three modes under matched workload and timing boundaries.",
+          "status": "met",
+          "evidence": [
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "backend-fallback-policy",
+      "goal": "Recommend an initial backend configuration and a safe fallback for unsupported combinations.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The study retains the Rust bootstrap, recommends evaluating shared typed lowering for native AOT and limits the optional Cranelift JIT experiment to qualified host workloads.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The recommendation falls back to a qualified native route or refuses unsupported operations. It identifies debug mapping, target coverage, ownership and larger workloads as reasons to revisit the choice.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "provider-selection-races",
+      "goal": "Test whether concurrent provider updates can invalidate an implementation choice before binding.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/semantic-representation/RT-35/RT-35-HARD-COMPATIBILITY-AND-AMBIGUITY-2026-11-25.md",
+        "r2": "research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md",
+        "r3": "research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md",
+        "r4": "research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md",
+        "r5": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md",
+        "r6": "research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md",
+        "r7": "research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md",
+        "r8": "research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/REPORT.md",
+        "r9": "research/semantic-representation/RT-35/LOCAL-DISCOVERY-DEPENDENCY-01/findings.md",
+        "r10": "research/semantic-representation/RT-35/PUBLISHED-RACES-01/REPORT.md",
+        "r11": "research/semantic-representation/RT-35/CONCURRENT-WRITES-01/REPORT.md",
+        "r12": "research/semantic-representation/RT-35/GUARDED-PUBLICATION-01/PROTOCOL.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The compatibility model separated ambiguity from missing evidence. The SQLite index experiment exercised freshness checks across publication.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Interleave selection, contract edits and binding under each policy. Compare against exhaustive resolution on the active revision and record stale, ambiguous or incompatible selections and their diagnostics.",
+          "status": "open",
+          "evidence": [
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "rv64-kernel-pilot",
+      "goal": "Determine which freestanding assumptions transfer to the RV64 kernel pilot and what further evidence multicore and device effects require.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The cohort replay distinguishes RT-37 entry assumptions from kernel obligations and checks allocation, isolation, scheduling and IPC observations across 25 single-core QEMU configurations.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The bounded reuse model distinguishes CPU acknowledgement from device drain and visibility. Separate physical replay cases specify timing, cross-core and DMA observations.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x64-m0-upstream-refinement",
+      "goal": "Reproduce the pinned upstream PC99 proof chain from the abstract specification through the design to C.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-BASELINE.md",
+        "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-UPSTREAM-CI.md",
+        "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-CSPEC-INPUT.md",
+        "r4": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-KERNEL-CONFIG.md",
+        "r5": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BITFIELD-DEFS.md",
+        "r6": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-INPUT-READY.md",
+        "r7": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PROOF-RUNNER-PREFLIGHT.md",
+        "r8": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-OFFICIAL-JOB-LOGS.md",
+        "r9": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-FRESH-RUNNER.md",
+        "r10": "research/runtime-and-systems/RT-38/X64-ISABELLE-HOSTED-SMOKE-01/REPORT.md",
+        "r11": "research/runtime-and-systems/RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md",
+        "r12": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md",
+        "r13": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md",
+        "r14": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-DOCUMENT-RETRY-01/REPORT.md",
+        "r15": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md",
+        "r16": "research/runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md",
+        "r17": "research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md",
+        "r18": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED.md",
+        "r19": "research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/DEPENDENCY-METHOD.md",
+        "r20": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REPORT.md",
+        "r21": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/PROTOCOL.md",
+        "r22": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REPRODUCE.md",
+        "r23": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REFINE-RESOURCE-RETRY.md",
+        "r24": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/continuation-01/RESULT.md",
+        "r25": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/continuation-01/PROTOCOL.md",
+        "r26": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-01/PROTOCOL.md",
+        "r27": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-01/RESULT.md",
+        "r28": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/PROTOCOL.md",
+        "r29": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/RESULT.md",
+        "r30": "research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/REBUILD.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The baseline identifies source revisions, theorem statements and sessions and records the storage limit on local replay. The audit checks six upstream CI success records.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The input studies reproduce C preprocessing, configuration and bitfield definitions, session selection and 72 generated X64 design inputs.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Run the complete pinned Isabelle refinement sessions independently without skipped or admitted proofs. Publish the actual theorem coverage, dependencies and results for the selected PC99 configuration.",
+          "status": "open",
+          "evidence": [
+            "r7",
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r13",
+            "r14",
+            "r15",
+            "r16",
+            "r17",
+            "r18",
+            "r19",
+            "r20",
+            "r21",
+            "r22",
+            "r23",
+            "r24",
+            "r25",
+            "r26",
+            "r27",
+            "r28",
+            "r29",
+            "r30"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x64-m1-machine-model",
+      "goal": "Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md",
+        "r2": "research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md",
+        "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BUILD-SCOPE.md",
+        "r4": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOOT-QUALIFICATION.md",
+        "r5": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-BOOT.md",
+        "r6": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-BOCHS-YIELD.md",
+        "r7": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-PAGE-WALK.md",
+        "r8": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-INVPCID.md",
+        "r9": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-XSAVE-BOOT.md",
+        "r10": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-PC99-TIMER-IRQ.md",
+        "r11": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SYSCALL-RETURN-FLAGS.md",
+        "r12": "research/runtime-and-systems/RT-38/PC99-TSS-IST-01/REPORT.md",
+        "r13": "research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md",
+        "r14": "research/runtime-and-systems/RT-38/PC99-IRQ-FS-CONTEXT-01/REPORT.md",
+        "r15": "research/runtime-and-systems/RT-38/PC99-M1-TRANSITION-CENSUS-01/REPORT.md",
+        "r16": "research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md",
+        "r17": "research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md",
+        "r18": "research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md",
+        "r19": "research/runtime-and-systems/RT-38/PC99-M1-BOUNDARIES-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The studies audit candidate model sources, test ELF layout controls and check the configurations and boot behavior of two upstream images.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Bochs traces cover user entry, a Yield round trip and completion of one INVPCID instruction. Independent page walks check the probe mapping and absent null page.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Bind a checked system model to the admitted instruction and feature set. Cover or explicitly exclude each reachable instruction, fault, privilege transition, trap, context and MMU or TLB behavior.",
+          "status": "open",
+          "evidence": [
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r13",
+            "r14",
+            "r15",
+            "r16",
+            "r17",
+            "r18",
+            "r19"
+          ]
+        },
+        {
+          "id": "c4",
+          "test": "Check boot, ELF and ABI closure against independent negative cases and simulator or hardware observations, including actual invalidation effects.",
+          "status": "open",
+          "evidence": [
+            "r9",
+            "r10",
+            "r17",
+            "r19"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x64-m2-source-refinement",
+      "goal": "Establish source refinement for the admitted kernel components and then for all reachable operations.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md",
+        "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md",
+        "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-QUEUE-HEAD.md",
+        "r4": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SCHEDULER-COMPOSE.md",
+        "r5": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md",
+        "r6": "research/runtime-and-systems/RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md",
+        "r7": "research/runtime-and-systems/RT-38/PC99-SELF-PRIORITY-01/REPORT.md",
+        "r8": "research/runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/REPORT.md",
+        "r9": "research/runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/PROTOCOL.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The linked replay follows the Yield branch and scheduler calls in both upstream images and distinguishes them from a no-op control.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Independently prove that the LLMLang source refines the upstream specification for lookup, allocation, mappings, revocation, scheduling and IPC, then cover every remaining reachable operation, error and invariant.",
+          "status": "open",
+          "evidence": [
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Check that the obligations are complete and nonvacuous. Discharge foreign premises or record the exact provider contracts and assumptions.",
+          "status": "open",
+          "evidence": [
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x64-m3-binary-refinement",
+      "goal": "Connect checked kernel source semantics to the exact linked and loaded single-core image.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md",
+        "r2": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md",
+        "r3": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-MULTIBOOT2-HANDOFF.md",
+        "r4": "research/runtime-and-systems/RT-38/PC99-LONG-MODE-01/REPORT.md",
+        "r5": "research/runtime-and-systems/RT-38/PC99-ROOT-ELF-01/REPORT.md",
+        "r6": "research/runtime-and-systems/RT-38/PC99-RUNTIME-IMAGE-01/REPORT.md",
+        "r7": "research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The emulator replay checks file bytes and zero-filled tails for three physical segments per upstream ELF at the GRUB handoff.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Lean checks conditions under which those segment observations determine one initial memory relation over their union.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Compose the upstream, machine and source results with checked translation and linking for the same LLMLang artifact. Cover the loader and boot premises, traps, ABI, context, effects and external assembly.",
+          "status": "open",
+          "evidence": [
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x64-m4-security-properties",
+      "goal": "Check integrity, access-control availability and confidentiality separately for the verified single-core binary.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SECURITY-SCOPE.md",
+        "r2": "research/runtime-and-systems/RT-38/PC99-OWN-CNODE-GUARD-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Specify the initial authority configuration, policy, permitted flows and observer model for the M3 binary.",
+          "status": "open",
+          "evidence": [
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Prove integrity, access-control availability and confidentiality under those assumptions. State declassification rules and distinguish policy guarantees from fairness, starvation and timing.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c3",
+          "test": "The upstream audit identified registered policy targets and observed the X64 selector refusal. It found no policy-proof transfer to the LLMLang binary through those routes.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x64-m5-smp-refinement",
+      "goal": "Establish concurrent refinement and security for the admitted x86-64 multiprocessor configuration.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-38/RT-38-X64-TWO-CORE-ACK.md",
+        "r2": "research/runtime-and-systems/RT-38/RT-38-X64-PC99-SMP-STARTUP.md",
+        "r3": "research/runtime-and-systems/RT-38/PC99-SMP-RESCHEDULE-01/REPORT.md",
+        "r4": "research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md",
+        "r5": "research/runtime-and-systems/RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md",
+        "r6": "research/runtime-and-systems/RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md",
+        "r7": "research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Two independent enumerations agree on the bounded two-core acknowledgement traces. Missing waits and late completion allow premature reuse in the controls.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Model the admitted cores, x86-TSO memory ordering, atomics, fences, locks, interrupts and remote translation invalidation with hardware ordering controls.",
+          "status": "open",
+          "evidence": [
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Prove refinement, race freedom, revocation and security for that topology and state the progress and deadlock assumptions.",
+          "status": "open",
+          "evidence": [
+            "r6",
+            "r7"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "x64-m6-virtualization-and-dma",
+      "goal": "Verify CPU virtualization and device address translation under distinct hardware profiles.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-38/RT-38-X64-VIRTUALIZATION-PROJECTION.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The PC99 source comparison checks VT-x and VT-d configuration switches, selected provider bodies and changes in invocation numbers when the features are combined.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Verify Intel VM entry and exit, EPT and VPID permissions and invalidation, guest faults and host isolation against an adversarial guest model.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c3",
+          "test": "Verify VT-d remapping, device quiescence, IOTLB completion and DMA ownership independently. Assess AMD SVM and IOMMU variants under their own assumptions.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "x64-m7-combined-profile",
+      "goal": "Independently qualify each claimed combination of kernel features and publish the limits of its guarantees.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/runtime-and-systems/RT-38/RT-38-X64-PROFILE-COMPOSITION-AUDIT.md",
+        "r2": "research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md",
+        "r3": "research/runtime-and-systems/RT-38/PC99-APIC-OBSERVER-01/REPORT.md",
+        "r4": "research/runtime-and-systems/RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The PC99 audit checked 58 evidence links, rejected nine scope mutations and compared the configured and realized core counts under five settings.",
+          "status": "met",
+          "evidence": [
+            "r1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Compose the SMP and virtualization or DMA results for the exact combined configuration. Check any claimed startup path, fast path, processor extension or timing behavior.",
+          "status": "open",
+          "evidence": [
+            "r3",
+            "r4"
+          ]
+        },
+        {
+          "id": "c3",
+          "test": "Replay the full manifest from a clean checkout and publish the coverage matrix, exclusions, remaining assumptions and trusted computing base.",
+          "status": "open",
+          "evidence": [
+            "r2",
+            "r3",
+            "r4"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "os-kernel-boundary",
+      "goal": "Can a seL4-compatible LLMLang kernel and its services share a precise, freestanding interface?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Rebuild the pinned PC99 control, account for BootInfo capacity and check the four C and LLMLang endpoint pairings against an independent ABI decoder, including a wrong layout and a hidden hosted import.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Compare LLMLang capability lookup and a privileged endpoint transition with the pinned seL4 specification for admitted success, fault, authority and scheduling cases. Distinguish source, linked execution and remaining X64 proof obligations.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-resource-domains",
+      "goal": "Can independently replaceable LLMLang components confine authority and account for all delegated resources?",
+      "status": "partial",
+      "reports": {
+        "alloc1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-ALLOC-01/REPORT.md",
+        "lease1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/REPORT.md",
+        "leaseaudit1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-AUDIT-01/REPORT.md",
+        "cqlease1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Run identical allocation and teardown traces under both policies. Independently reconcile untyped regions, kernel objects, slots, frames and outstanding leases after cancellation, quota exhaustion and partial construction.",
+          "status": "open",
+          "evidence": [
+            "alloc1",
+            "lease1",
+            "leaseaudit1",
+            "cqlease1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Reconfigure a sandbox and test restricted delegation, stale handles, writable aliases, sibling progress and zeroed reuse against an independently derived authority graph. Measure fragmentation and reclamation cost.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-async-ipc",
+      "goal": "When do asynchronous protocols improve on a synchronous seL4 call while preserving delivery and buffer ownership?",
+      "status": "partial",
+      "reports": {
+        "cq1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md",
+        "cq2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md",
+        "eventfd1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md",
+        "cqlease1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md",
+        "cqwake1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-WAKE-01/REPORT.md",
+        "cqcut1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REPORT.md",
+        "cqcut1-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REVIEW.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Replay reordered replies, coalesced notifications, wraparound, queue saturation, cancellation and peer death against a separate operation model. Check terminal outcomes, authority transfer and buffer lifetime.",
+          "status": "met",
+          "evidence": [
+            "cq1",
+            "cq2",
+            "eventfd1",
+            "cqlease1",
+            "cqwake1",
+            "cqcut1",
+            "cqcut1-review"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Compare all three transports on matched message sizes, outstanding work and copy strategies. Publish paired latency, throughput, CPU, memory and wakeup measurements on named hardware with failures and crossover regions.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-scheduling",
+      "goal": "Which policies preserve interactive response and fair service under mixed loads on each admitted CPU profile?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Compare priority scheduling, weighted user-level policy and a separately configured MCS budget experiment under contention and priority inversion. Independently reconstruct service shares, deadline misses and wait bounds from the schedule.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Measure one shared server versus sharded queues on pinned physical cores at fixed and increasing load. Separate queue contention, migration and kernel costs with local and remote IPC controls.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-namespace-routing",
+      "goal": "Can applications customize resource lookup without changing the authority or identity of existing open objects?",
+      "status": "completed",
+      "reports": {
+        "protocol1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md",
+        "model1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md",
+        "protocol2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md",
+        "linux2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/REPORT.md",
+        "activation": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/protocol.md",
+        "activation-trace": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/REPORT.md",
+        "activation-v2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md",
+        "activation-v2-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md",
+        "cost1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REPORT.md",
+        "cost-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REVIEW.md",
+        "live-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REPORT.md",
+        "live-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REVIEW.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Compare central and delegated lookup using two roots, active and passive translators, per-client remaps and cold and warm opens. Check routing, activation counts and lookup costs from an independent graph.",
+          "status": "met",
+          "evidence": [
+            "model1",
+            "activation-trace",
+            "activation-v2-results",
+            "cost1",
+            "cost-review"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Exercise cyclic delegation, parent traversal, symlinks, denied access and rebinding while a file is open. Compare old and new handles, rights and errors with a reference resolver.",
+          "status": "met",
+          "evidence": [
+            "linux2",
+            "live-results",
+            "live-review"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "os-recovery",
+      "goal": "Which service state and external effects can be recovered safely across a change of process generation?",
+      "status": "completed",
+      "reports": {
+        "append-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md",
+        "append-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md",
+        "quarantine-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/protocol.md",
+        "quarantine-setup": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/REPORT.md",
+        "quarantine-v2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-V2/protocol.md",
+        "quarantine-v2-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-V2/REPORT.md",
+        "handoff-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/protocol.md",
+        "handoff-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/REPORT.md",
+        "progress-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-PROGRESS-C2/protocol.md",
+        "progress-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-PROGRESS-C2/REPORT.md",
+        "retry-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-RETRY-C2/protocol.md",
+        "retry-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-RETRY-C2/REPORT.md",
+        "gap-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/protocol.md",
+        "gap-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/REPORT.md",
+        "c2-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/C2-REVIEW.md",
+        "matched-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/protocol.md",
+        "matched-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/REPORT.md",
+        "c1-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/C1-REVIEW.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Compare cold restart, reconstruction, checkpoint, journal, replica and planned migration on a counter and a device operation. Reconstruct retained state and rollback from independent logs.",
+          "status": "met",
+          "evidence": [
+            "append-results",
+            "quarantine-setup",
+            "quarantine-v2-results",
+            "handoff-results",
+            "matched-results",
+            "c1-review"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Inject failures before and after effects and replies, stalled progress and stale generations. Check retry limits, ambiguous outcomes, service recovery time and resource settlement against a separate effect ledger.",
+          "status": "met",
+          "evidence": [
+            "progress-results",
+            "retry-results",
+            "gap-results",
+            "c2-review"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "os-linux-abi",
+      "goal": "Which Linux binary interface can a user-space LLMLang service reproduce safely on the selected x86-64 profile?",
+      "status": "partial",
+      "reports": {
+        "entry1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ENTRY-01/REPORT.md",
+        "elf1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REPORT.md",
+        "elf-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REVIEW.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Map syscall and register conventions, test number collisions and native entry exposure, and document the interception strategy and required changes. Reject an unsafe route even when ordinary programs succeed.",
+          "status": "open",
+          "evidence": [
+            "entry1"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Compare a fixed unmodified ELF on Linux and the candidate using direct calls, errors, shared offsets and positioned reads. Independently check the result bytes and report unsupported operations and separate follow-up profiles.",
+          "status": "met",
+          "evidence": [
+            "elf1",
+            "elf-review"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "os-driver-isolation",
+      "goal": "Can devices and legacy stacks be replaced without leaking memory or authority across domains?",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Compare native and guest-backed device service against the same request oracle. Test blocked interrupt delivery, mid-transfer failure, buffer ownership and reset and account for porting cost and service overhead.",
+          "status": "open",
+          "evidence": []
+        },
+        {
+          "id": "c2",
+          "test": "Check CPU and device quiescence for each lease, including stale acknowledgements and a missing device drain. Separate emulated traces, actual hardware effects and the outstanding X64-M5 through M7 obligations.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "os-integrated-read",
+      "goal": "Can the complete system preserve open-file identity across replacement for both a native and an unmodified Linux client?",
+      "status": "partial",
+      "reports": {
+        "matrix-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/protocol.md",
+        "matrix-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/REPORT.md",
+        "c1-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/C1-REVIEW.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Replay the versioned read matrix for both clients against a separate reference store. Check identifiers, offsets, data, errors, late replies, cancellation and resource balances after each fault.",
+          "status": "met",
+          "evidence": [
+            "matrix-results",
+            "c1-review"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "Repeat the registered workloads on the admitted LLMLang kernel and the upstream control. Publish differences, missing profiles, change and revalidation costs and an independently checked recommendation per scope.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "ffi-toolchain-coverage",
+      "goal": "Identify the strongest import and export evidence available for each target and linkage mode.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+        "r2": "research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md",
+        "r3": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The target inventory distinguishes compiler, SDK and runner availability. Independently compiled C and LLVM IR consumers exercise both directions and both link modes across 16 hosted pairs.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The studies separate native Linux execution, user-mode emulation and cross-link inspection, and retain negative ABI, missing-provider and wrong-architecture controls.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3"
+          ]
+        }
+      ]
+    },
+    {
+      "id": "ffi-target-matrix",
+      "goal": "Audit the hosted and freestanding interoperability matrix and prioritize the next platform checks.",
+      "status": "completed",
+      "reports": {
+        "r1": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+        "r2": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-PROFILE-MATRIX-2026-11-25.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "The audit reconciles all 16 hosted pairs with separate Cortex-M, RISC-V and Xtensa evidence and records SDK, loader, deployment and execution limits.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        },
+        {
+          "id": "c2",
+          "test": "The comparison gives platform-specific follow-ups for unavailable modes and prioritizes exact-provider execution on Linux while retaining the other hosted artifact checks at their measured scope.",
+          "status": "met",
+          "evidence": [
+            "r1",
+            "r2"
+          ]
+        }
+      ]
+    }
+  ]
+}

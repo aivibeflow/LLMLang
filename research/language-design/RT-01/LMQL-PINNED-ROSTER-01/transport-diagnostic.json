@@ -1,0 +1,132 @@
+{
+  "native_bytes_chunks_16": [
+    {
+      "context": "body-only",
+      "arm": "broad",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "rruppppppppppppp",
+      "backend_invocations": 1
+    },
+    {
+      "context": "body-only",
+      "arm": "exact",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "",
+      "backend_invocations": 0
+    },
+    {
+      "context": "body-only",
+      "arm": "cut",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "",
+      "backend_invocations": 0
+    },
+    {
+      "context": "binding-only",
+      "arm": "broad",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "rupppppppppppppp",
+      "backend_invocations": 1
+    },
+    {
+      "context": "binding-only",
+      "arm": "exact",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "",
+      "backend_invocations": 0
+    },
+    {
+      "context": "binding-only",
+      "arm": "cut",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "",
+      "backend_invocations": 0
+    },
+    {
+      "context": "mixed",
+      "arm": "broad",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "rrupuuuuuuuuuuuu",
+      "backend_invocations": 1
+    },
+    {
+      "context": "mixed",
+      "arm": "exact",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "rrrrrrrppppppppp",
+      "backend_invocations": 1
+    },
+    {
+      "context": "mixed",
+      "arm": "cut",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "",
+      "backend_invocations": 0
+    }
+  ],
+  "native_bytes_chunks_1": [
+    {
+      "context": "body-only",
+      "arm": "broad",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "r",
+      "backend_invocations": 1
+    },
+    {
+      "context": "body-only",
+      "arm": "exact",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "",
+      "backend_invocations": 0
+    },
+    {
+      "context": "body-only",
+      "arm": "cut",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "",
+      "backend_invocations": 0
+    },
+    {
+      "context": "binding-only",
+      "arm": "broad",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "r",
+      "backend_invocations": 1
+    },
+    {
+      "context": "binding-only",
+      "arm": "exact",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "",
+      "backend_invocations": 0
+    },
+    {
+      "context": "binding-only",
+      "arm": "cut",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "",
+      "backend_invocations": 0
+    },
+    {
+      "context": "mixed",
+      "arm": "broad",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "r",
+      "backend_invocations": 1
+    },
+    {
+      "context": "mixed",
+      "arm": "exact",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "r",
+      "backend_invocations": 1
+    },
+    {
+      "context": "mixed",
+      "arm": "cut",
+      "failure": "The decoder returned a sequence that exceeds the provided max_len (max_len=128, sequence length=128). To increase the max_len, please provide a corresponding max_len argument to the decoder function.",
+      "offered_trace_preview": "",
+      "backend_invocations": 0
+    }
+  ]
+}

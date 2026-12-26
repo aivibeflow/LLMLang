@@ -1,0 +1,4 @@
+variable_key=$RT38_PARSER_INPUT_DIR/TargetNumbers.ML
+resolved_key=$RT38_PARSER_INPUT_DIR/TargetNumbers.ML
+same_key=true
+same_bytes=true

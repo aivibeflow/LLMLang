@@ -1,0 +1,487 @@
+{
+  "histories": {
+    "equal_deadline": [
+      [
+        4,
+        1,
+        [
+          0,
+          2,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        4,
+        2,
+        [
+          0,
+          1,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        8,
+        0,
+        null
+      ],
+      [
+        9,
+        3,
+        [
+          2,
+          2,
+          0,
+          0,
+          0
+        ]
+      ],
+      [
+        9,
+        1,
+        [
+          0,
+          2,
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "expiry_before_conflict": [
+      [
+        0,
+        1,
+        [
+          0,
+          1,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        0,
+        2,
+        [
+          0,
+          2,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        5,
+        1,
+        [
+          0,
+          1,
+          1,
+          1,
+          1
+        ]
+      ],
+      [
+        5,
+        2,
+        [
+          0,
+          2,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        5,
+        0,
+        null
+      ],
+      [
+        5,
+        1,
+        [
+          0,
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "outside_horizon_deadline": [
+      [
+        1000,
+        1,
+        [
+          0,
+          1,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        1000,
+        2,
+        [
+          0,
+          2,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        1000,
+        0,
+        null
+      ],
+      [
+        1000,
+        2,
+        [
+          0,
+          2,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        1000,
+        0,
+        null
+      ],
+      [
+        1000,
+        1,
+        [
+          0,
+          1,
+          1,
+          1,
+          0
+        ]
+      ]
+    ],
+    "single_retry": [
+      [
+        4,
+        1,
+        [
+          0,
+          2,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        8,
+        0,
+        null
+      ],
+      [
+        9,
+        1,
+        [
+          0,
+          2,
+          1,
+          1,
+          0
+        ]
+      ],
+      [
+        9,
+        0,
+        null
+      ]
+    ]
+  },
+  "negative_controls": [
+    {
+      "before": {
+        "deadlines": [
+          null,
+          null
+        ],
+        "history": [],
+        "journal": [],
+        "orders": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "stock": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tick": 0
+      },
+      "fully_committed": {
+        "deadlines": [
+          null,
+          9
+        ],
+        "history": [],
+        "journal": [
+          [
+            1,
+            [
+              0,
+              2,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              606
+            ]
+          ]
+        ],
+        "orders": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            606
+          ]
+        ],
+        "stock": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tick": 4
+      },
+      "mode": "ack_early",
+      "observed_acknowledgement": {
+        "events": [],
+        "reply": [
+          1,
+          606
+        ]
+      },
+      "recovered": {
+        "deadlines": [
+          null,
+          null
+        ],
+        "history": [],
+        "journal": [],
+        "orders": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "stock": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tick": 0
+      }
+    },
+    {
+      "before": {
+        "deadlines": [
+          null,
+          null
+        ],
+        "history": [],
+        "journal": [],
+        "orders": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "stock": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tick": 0
+      },
+      "fully_committed": {
+        "deadlines": [
+          null,
+          9
+        ],
+        "history": [],
+        "journal": [
+          [
+            1,
+            [
+              0,
+              2,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              606
+            ]
+          ]
+        ],
+        "orders": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            1,
+            1,
+            1,
+            0,
+            606
+          ]
+        ],
+        "stock": [
+          1,
+          1,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tick": 4
+      },
+      "mode": "split_journal",
+      "observed_acknowledgement": null,
+      "recovered": {
+        "deadlines": [
+          null,
+          null
+        ],
+        "history": [],
+        "journal": [
+          [
+            1,
+            [
+              0,
+              2,
+              1,
+              1,
+              0
+            ],
+            [
+              1,
+              606
+            ]
+          ]
+        ],
+        "orders": [
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ],
+          [
+            0,
+            0,
+            0,
+            0,
+            0
+          ]
+        ],
+        "stock": [
+          2,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "tick": 0
+      }
+    }
+  ],
+  "observations_sha256": "b113b403f0fb3576738a841d63c9e488b0ab58fecf116b8464a0628ad6a717d4",
+  "positions": {
+    "after_ack": 21,
+    "after_commit": 21,
+    "after_domain": 21,
+    "before_begin": 21,
+    "before_commit": 21,
+    "normal": 21
+  },
+  "python": "3.12.14",
+  "sources_sha256": {
+    "agent-test-tasks/examples/T12-crash-recovery.md": "896e11a6c7d014f92cf900c04c315fcde1bc3f6bb680430ef907b290f585f29b",
+    "research/language-design/RT-01/T11-EXPIRY-COMPOSITION-01/evidence.json": "919b8ee6743696736e1ed6e06d8318842d7d7e1ae0b0a4dc9e5e318d957532ff",
+    "research/language-design/RT-01/T11-EXPIRY-COMPOSITION-01/generated/reference.ndjson.gz": "c354ddf2352324ad8bf48cea8df8d397ccac2073c4265d920a30f74a7d96e1e5",
+    "research/language-design/RT-01/T11-EXPIRY-COMPOSITION-01/generated/traces.json.gz": "32717f2819464c4c6698688604c10aeb89dd4609889f214f818c5b3e07e39854",
+    "research/language-design/RT-01/T11-EXPIRY-COMPOSITION-01/run.py": "d2920376bf92e9d985fe77ee316312df4471457721d63e223c7af6fe5a9d2fae",
+    "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/ledger.py": "8a15acf839d3bfeccb7b67989a311bb524de58440b17a6415be1e881911da89d",
+    "research/language-design/RT-01/T12-DURABLE-EXPIRY-01/run.py": "88f5d3ae35f8fed61f3f7b86f7fcef22f638bb0cad6efaeaaa60f9ba4e67b85f"
+  },
+  "sqlite": "3.53.1",
+  "sqlite_source_id": "2026-05-05 10:34:17 c88b22011a54b4f6fbd149e9f8e4de77658ce58143a1af0e3785e4e6475127e9"
+}

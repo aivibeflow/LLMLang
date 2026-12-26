@@ -1,0 +1,17 @@
+{
+  "brackets": {
+    "delegated_provider": {
+      "count": 16,
+      "maximum_cpu_ns": 134562,
+      "minimum_cpu_ns": 16119
+    },
+    "task_observation": {
+      "count": 20,
+      "maximum_cpu_ns": 28563,
+      "minimum_cpu_ns": 404
+    }
+  },
+  "optimization_settings_per_replay": 2,
+  "replays": 2,
+  "two_corruption_controls_rejected_in_each_setting": true
+}

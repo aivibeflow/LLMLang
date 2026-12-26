@@ -1,0 +1,16 @@
+{
+  "study": "synthesis-specification-space",
+  "criterion": "c2",
+  "experiment": "SCHEDULE-SPECIFICATION-SPACE-01",
+  "baseline": "2c4fecc94ca989f2fc2994f4e8e3df7f38f589f0",
+  "question": "Which combinations of declared delivery scope, evidence delivery scope and observation demand remain internally coherent on the exact parsed resource workflow?",
+  "profiles": {"pure": "one archived fixed delivery", "linear_owner": "same fixed delivery", "actor": "every nonempty subset of six deliveries", "handler": "same fixed delivery"},
+  "evidence_choices": "All 64 labelled subsets, including an empty set. Exact declared equality is required for the experiment's envelope. A labelled proper superset is a separate scope and can be reissued explicitly.",
+  "demands": ["one complete outcome", "schedule-indexed complete outcomes", "uniform scalar diagnostic"],
+  "coverage_tests": [
+    "Enumerate all scope and packet masks per profile and disclose exact, empty, proper-subset, proper-superset and incomparable counts. Independently compare the algebraic counts for each declared scope size.",
+    "Rebuild actor traces from the pinned parsed corpus, cross-check the archived per-order digest and independent sequential reference, project outcomes by full and scalar views, and check the union over every declared schedule subset. Confirm the single-result and schedule-indexed demand on these observations and report false inferences from scalar agreement.",
+    "Retain exact excluded axes and complete-vs-missing requirements separately from bounded scope coherence. A previously equivalent scalar class with a differing complete trace must stay distinguishable."
+  ],
+  "unmeasured": ["production scheduler/liveness", "arbitrary cancellation", "native source translation and ABI", "source lexical, numeric and type choices", "remote authority, caches and immutable catalog integration for narrowed scopes"]
+}

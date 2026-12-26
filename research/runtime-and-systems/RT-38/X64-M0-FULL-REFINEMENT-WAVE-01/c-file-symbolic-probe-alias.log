@@ -1,0 +1,4 @@
+variable_key=$RT38_C_INPUT_DIR/kernel_all.c_pp
+resolved_key=$RT38_C_INPUT_DIR/kernel_all.c_pp
+same_key=true
+same_bytes=true

@@ -1,0 +1,15 @@
+{
+  "id": "ZIP-BOOLEAN-CERTIFICATE-01",
+  "study": "certificate-source-correspondence",
+  "criterion": "c2",
+  "baseline": "4f0908b796ada99484305135f31e53498825a714",
+  "question": "Does the ordinary iterator-zip body-conformance certificate bind the exact stored source, Boolean violation query, and witness against every valuation?",
+  "scope": "Maintained stdlib.zip fixture, two Boolean first-yield states in declaration order, original left-first and complete-pair body, and two ordinary maintained functional controls reversing the first pull or dropping a pair.",
+  "adapter": "Ordinary sequence proof backend, actual Z3 QF Boolean assertions with native llmlang-bool-enumeration/v1 proof checker and normal package history recheck.",
+  "archived_outputs": "Exact canonicalBody templates, stored identities, actual assertion streams, witness bytes, cold replay rows, and all 4 source observations for each body.",
+  "independent_expectations": "Interpret the ordered first pull and optional pair separately from the wire. The original has 0 violation valuations, the right-first source has 4, and the missing-pair source has 1 (both yield). Enumerate the wire independently and check each proof byte against the corresponding false assertion.",
+  "ordinary_checks": "Fresh author/verify/publish plus ordinary import/open/verify in an empty catalog for the reference. Retained certificate must be rechecked and avoid the selected fresh solver request. Neither faulty source may publish under the same rule.",
+  "offline_controls": "Independent checker must reject truncated payload, out-of-range witness, changed query key, same payload under either mutant wire even if its key is updated, and omission of the sole assertion. These controls do not alter production packages or bypass rejection.",
+  "falsifiers": ["Any mismatch between source-observed and wire violation on the exact 12 finite rows.", "Missing, invalid, or unbound reference certificate.", "Any malformed or missing-premise detached checked proof.", "The ordinary package hit skips native checking or a faulty source publishes."],
+  "limits": "No new solver or source semantics, no arbitrary iterators, native runtime trace, full independent built-in checker soundness, or broader profile/Logos CI qualification. Keep c2 open."
+}

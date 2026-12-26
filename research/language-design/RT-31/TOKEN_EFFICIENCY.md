@@ -89,6 +89,8 @@ A shorter textual representation does not necessarily use fewer tokens. For exam
 
 LLMLang should therefore evaluate candidate serializations with the actual tokenizers of its target models. Measurements should use representative SPG fragments and realistic tasks, not only synthetic examples.
 
+The [public packet tokenization experiment](RT-31-CONTEXT-TOKENIZATION.md) reports exact input-token differences for 73 released assignments and four pinned task–revision pairs. Retrieval and live model effects remain unmeasured.
+
 ## 8. Content Hashing and Cache Correctness
 
 Content-addressed caching is safe only when cache keys include every semantic input that can affect the result. A validation or generation cache key SHOULD include:

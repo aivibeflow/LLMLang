@@ -1,0 +1,42 @@
+{
+  "id": "CONTRACT-ROLE-PINNED-01",
+  "study": "contract-author-and-auditor-trials/c2",
+  "baseline": "526c21d5f04f326be34cda3009377d90fd5528e0",
+  "question": "On fixed registered public pricing and checked-lowering projects, can the same isolated local model produce aligned rule fields as author, identify bad clauses as auditor, and independently attribute a body mismatch under separate role views?",
+  "boundary": "Exact unchanged assignment workspace files. Finite role-presentations of line-exact rule and clause windows and source snippets at model context limit; not entire single-prompt briefs or free-form proofs. Model has only rendered windows and constrained field domains, no tool handles. No private cohort, arbitrary execution, production findings, or human role claims.",
+  "method": "Use pinned normal assignment.py prepare/check. Independent role producer subprocess starts from empty state for each role; each rule, clause or body case also starts fresh. Use pinned TinyStories local checkpoint via official llama2.c and Guidance greedy mask. The organizer renders output to the approved role filename only. Contract oracle and reference observations remain outside generated prompts and producer inputs. Post-generation run a separate evaluator process to rescore all frozen submissions. Repeat seeds 37 and 91 as reproducibility only.",
+  "falsifiers": [
+    "An author prompt containing any supplied audit clause, a paired auditor seeing the author's output, modified project bytes, or oracle inputs visible to the producer invalidates role isolation.",
+    "Reject coverage from an incomplete role record or incorrect field. Separate audit false alarms on clean clauses, missed defects, abstentions and defect type errors. Keep body identification separate for both roles.",
+    "A disagreement between independent source execution and preregistered body labels invalidates the affected evaluator control. Pricing clean body and lowering faulty body are required controls."
+  ],
+  "assets": {
+    "run.c": "9c4f2d5c6ae01b71726d1cc37530d71e60bff0ec7cc012565f16a43c1ca658bd",
+    "stories15M.bin": "cd590644d963867a2b6e5a1107f51fad663c41d79c149fbecbbb1f95fa81f49a",
+    "tokenizer.bin": "50a52ef822ee9e83de5ce9d0be0a025a773d019437f58b5ff9dcafb063ece361",
+    "stories15M.pointer": "e2559411ec963a5ed8b8f05bf0eb7418dfb1a19a2e1dd0fbc571ea6c902a57a6"
+  },
+  "packages": {
+    "guidance": "0.3.1",
+    "llguidance": "1.5.0",
+    "numpy": "2.5.5"
+  },
+  "seeds": [
+    37,
+    91
+  ],
+  "max_context": 256,
+  "pins": {
+    "research/language-design/RT-01/GUIDANCE-PINNED-DEPENDENT-01/run.py": "a41e97f44193ed5b30057b38940fa17c63ded222",
+    "research/language-design/RT-01/GUIDANCE-PINNED-DEPENDENT-01/protocol.json": "917ffdf1bc3d061a6263d1b240ee684018a6feea",
+    "research/language-design/RT-01/XGRAMMAR-PINNED-INFERENCE-01/bridge.c": "54cccab147b8153ee33af9fb1873025d52c37738",
+    "agent-test-tasks/assignment.py": "9a768e609e13a44776bad4b879b58deaa44d909c",
+    "agent-test-tasks/examples/T56-author-pricing.md": "78ad748c79158c2d2e5955a5f06434444f1c438c",
+    "agent-test-tasks/examples/T57-audit-pricing.md": "d2e4858be62c4fa225241331d76dccfcbd3500df",
+    "agent-test-tasks/examples/T60-specify-checked-lowering.md": "161e3ef2e2f171a65aa86e2c490d612546705e6f",
+    "agent-test-tasks/examples/T61-audit-checked-lowering.md": "7236bed2412e798a0b1710c93bbfc11e4acbaed4",
+    "agent-test-tasks/examples/projects/pricing.py": "d7398c95867f8e4ce4922d282fdb93c742f54066",
+    "agent-test-tasks/examples/projects/lowering.py": "ed7af3c47c92663e90885a396ce94abae0c15d7a",
+    "research/language-design/RT-01/CONTRACT-ONLY-PUBLIC-ORACLES-01/evidence.json": "4457cc778af4d7d413d1ab384667ef0ce343b416"
+  }
+}

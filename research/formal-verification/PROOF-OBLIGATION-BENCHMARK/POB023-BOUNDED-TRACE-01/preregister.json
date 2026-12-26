@@ -1,0 +1,32 @@
+{
+  "experiment": "POB023-BOUNDED-TRACE-01",
+  "study": "vcg-08-paired-benchmark",
+  "criterion": "c3",
+  "baseline": "615f369de38f4919b191ffd00b6828c0b21e1a6b",
+  "reference_case": "POB-023 revision 1",
+  "initial_states": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "max_transitions": 6,
+  "cases": {
+    "reference": "The exact countdown trace n..0, state zero reached after n transitions.",
+    "stutter": "If n=0 the empty transition prefix completes. For each positive n, descend to 1, then repeat 1 to fill six transitions. Bound exhaustion preserves unresolved completion with a concrete strict-decrease counterexample.",
+    "stutter_strict_claim": "Same one-step source as stutter under a distinct strict step contract. Ordinary publication must refuse with a source-confirmed witness at n=1."
+  },
+  "routing": "Truthful scalar one-step relations are separate required claims and may publish. The native trace harness is an explicit observational callable and does not assert a termination contract. Prefer the ordinary explicit-safe mutable body with a lexical call to the selected step provider. If the ordinary route refuses the harness, record that exact stage and any separately supported native alternative without changing the refused claim or suggesting production proof migration.",
+  "falsifiers": [
+    "Check both entire six-input profiles using native packed observations when published, an independent direct trace specification, and a Lean simulation. Early abandonment, padded final zero, wrong step count or mislabeling a nonzero bound as success falsifies the trace.",
+    "Bind ordinary tool verifier reports to the exact selected scalar body and its proof roles. Admitting the stutter provider under strict decrease or failing to distinguish its truthful local behavior falsifies the comparison.",
+    "Treating a separately checked one-step postcondition, a bounded native trace or no loop job as a proof of general termination falsifies the scope."
+  ],
+  "routing_amendment": {
+    "recorded_after": "First genuine linked reference stored successfully and resolved the scalar step. Ordinary verification reported UNSUPPORTED callee_precondition, with exact diagnostic: the source is outside the floating-point proof fragment.",
+    "before": "Any native build or observation of the new inline monitors.",
+    "scope": "Verify and attempt ordinary commit on both direct linked controls as separate known-unsupported subjects. For runtime traces author separate explicit-safe inline loops without proof-requiring calls, with exact transition expressions and the original six-transition cap. The local provider gets its own verified scalar route, with no proof edge joining it to the inline monitor. Never build a refused linked subject."
+  }
+}

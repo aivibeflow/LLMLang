@@ -1,0 +1,2245 @@
+{
+  "base": "f25b80b649f1b15fb717574890eefde24e694e25",
+  "options": "research/research-management/RESEARCH-OPTION-MATRIX-01.md",
+  "dependencies": "research/research-management/RESEARCH-DEPENDENCY-MAP.md",
+  "edges": {
+    "DEP-001": [
+      139,
+      "RT-01 → RT-02",
+      "Constrains"
+    ],
+    "DEP-002": [
+      140,
+      "RT-01 → RT-03",
+      "Constrains"
+    ],
+    "DEP-003": [
+      141,
+      "RT-02 → RT-03",
+      "Influences"
+    ],
+    "DEP-004": [
+      142,
+      "RT-03 → RT-04",
+      "Constrains"
+    ],
+    "DEP-005": [
+      143,
+      "RT-03 → RT-05",
+      "Constrains"
+    ],
+    "DEP-006": [
+      144,
+      "RT-04 → RT-05",
+      "Influences"
+    ],
+    "DEP-007": [
+      145,
+      "RT-03 → RT-07",
+      "Requires"
+    ],
+    "DEP-008": [
+      146,
+      "RT-04 → RT-07",
+      "Constrains"
+    ],
+    "DEP-009": [
+      147,
+      "RT-05 → RT-06",
+      "Requires"
+    ],
+    "DEP-010": [
+      148,
+      "RT-03 → RT-06",
+      "Requires"
+    ],
+    "DEP-011": [
+      149,
+      "RT-06 → RT-11",
+      "Requires"
+    ],
+    "DEP-012": [
+      150,
+      "RT-05 → RT-11",
+      "Requires"
+    ],
+    "DEP-013": [
+      151,
+      "RT-03 → RT-08",
+      "Constrains"
+    ],
+    "DEP-014": [
+      152,
+      "RT-07 → RT-08",
+      "Enables"
+    ],
+    "DEP-015": [
+      153,
+      "RT-05 → RT-09",
+      "Requires"
+    ],
+    "DEP-016": [
+      154,
+      "RT-03 → RT-09",
+      "Constrains"
+    ],
+    "DEP-017": [
+      155,
+      "RT-04 → RT-09",
+      "Constrains"
+    ],
+    "DEP-018": [
+      156,
+      "RT-03 → RT-10",
+      "Constrains"
+    ],
+    "DEP-019": [
+      157,
+      "RT-04 → RT-10",
+      "Constrains"
+    ],
+    "DEP-020": [
+      158,
+      "RT-10 → RT-12",
+      "Influences"
+    ],
+    "DEP-021": [
+      159,
+      "RT-05 → RT-12",
+      "Requires"
+    ],
+    "DEP-022": [
+      160,
+      "RT-07 → RT-12",
+      "Constrains"
+    ],
+    "DEP-023": [
+      161,
+      "RT-09 → RT-13",
+      "Requires"
+    ],
+    "DEP-024": [
+      162,
+      "RT-10 → RT-13",
+      "Influences"
+    ],
+    "DEP-025": [
+      163,
+      "RT-05 → RT-15",
+      "Requires"
+    ],
+    "DEP-026": [
+      164,
+      "RT-06 → RT-15",
+      "Influences"
+    ],
+    "DEP-027": [
+      165,
+      "RT-05 → RT-14",
+      "Requires"
+    ],
+    "DEP-028": [
+      166,
+      "RT-03 → RT-14",
+      "Constrains"
+    ],
+    "DEP-029": [
+      167,
+      "RT-08 → RT-14",
+      "Enables"
+    ],
+    "DEP-030": [
+      168,
+      "RT-16 → RT-10",
+      "Constrains"
+    ],
+    "DEP-031": [
+      169,
+      "RT-16 → RT-12",
+      "Constrains"
+    ],
+    "DEP-032": [
+      170,
+      "RT-16 → RT-14",
+      "Constrains"
+    ],
+    "DEP-033": [
+      171,
+      "RT-08 → RT-18",
+      "Enables"
+    ],
+    "DEP-034": [
+      172,
+      "RT-12 → RT-18",
+      "Influences"
+    ],
+    "DEP-035": [
+      173,
+      "RT-13 → RT-18",
+      "Influences"
+    ],
+    "DEP-036": [
+      174,
+      "RT-03 → RT-11",
+      "Influences"
+    ],
+    "DEP-037": [
+      175,
+      "RT-03 → RT-15",
+      "Influences"
+    ],
+    "DEP-038": [
+      176,
+      "RT-03 → RT-16",
+      "Influences"
+    ],
+    "DEP-039": [
+      177,
+      "RT-03 → RT-18",
+      "Influences"
+    ],
+    "DEP-040": [
+      178,
+      "RT-05 → RT-12",
+      "Requires"
+    ],
+    "DEP-041": [
+      179,
+      "RT-12 → RT-05",
+      "Influences"
+    ],
+    "DEP-042": [
+      180,
+      "RT-12 → RT-11",
+      "Influences"
+    ],
+    "DEP-043": [
+      181,
+      "RT-16 → RT-12",
+      "Constrains"
+    ],
+    "DEP-044": [
+      182,
+      "RT-12 → RT-17",
+      "Influences"
+    ],
+    "DEP-045": [
+      183,
+      "RT-14 → RT-19",
+      "Requires"
+    ],
+    "DEP-046": [
+      184,
+      "RT-05 → RT-19",
+      "Requires"
+    ],
+    "DEP-047": [
+      185,
+      "RT-15 → RT-19",
+      "Constrains"
+    ],
+    "DEP-048": [
+      186,
+      "RT-16 → RT-19",
+      "Constrains"
+    ],
+    "DEP-049": [
+      187,
+      "RT-19 → RT-17",
+      "Influences"
+    ],
+    "DEP-050": [
+      188,
+      "RT-19 → RT-11",
+      "Influences"
+    ],
+    "DEP-051": [
+      189,
+      "RT-02 → RT-20",
+      "Requires"
+    ],
+    "DEP-052": [
+      190,
+      "RT-05 → RT-20",
+      "Constrains"
+    ],
+    "DEP-053": [
+      191,
+      "RT-06 → RT-20",
+      "Requires"
+    ],
+    "DEP-054": [
+      192,
+      "RT-08 → RT-20",
+      "Requires"
+    ],
+    "DEP-055": [
+      193,
+      "RT-14 → RT-20",
+      "Influences"
+    ],
+    "DEP-056": [
+      194,
+      "RT-15 → RT-20",
+      "Constrains"
+    ],
+    "DEP-057": [
+      195,
+      "RT-16 → RT-20",
+      "Constrains"
+    ],
+    "DEP-058": [
+      196,
+      "RT-19 → RT-20",
+      "Enables"
+    ],
+    "DEP-059": [
+      197,
+      "RT-20 → RT-19",
+      "Influences"
+    ],
+    "DEP-060": [
+      198,
+      "RT-07 → RT-06",
+      "Constrains"
+    ],
+    "DEP-263": [
+      199,
+      "RT-19 → RT-15",
+      "Constrains"
+    ],
+    "DEP-264": [
+      200,
+      "RT-15 → RT-19",
+      "Constrains"
+    ],
+    "DEP-094": [
+      367,
+      "RT-03 → RT-21",
+      "Requires"
+    ],
+    "DEP-061": [
+      368,
+      "RT-05 → RT-21",
+      "Requires"
+    ],
+    "DEP-062": [
+      369,
+      "RT-09 → RT-21",
+      "Requires"
+    ],
+    "DEP-063": [
+      370,
+      "RT-10 → RT-21",
+      "Requires"
+    ],
+    "DEP-064": [
+      371,
+      "RT-11 → RT-21",
+      "Enables"
+    ],
+    "DEP-065": [
+      372,
+      "RT-19 → RT-21",
+      "Enables"
+    ],
+    "DEP-066": [
+      373,
+      "RT-20 → RT-21",
+      "Constrains"
+    ],
+    "DEP-067": [
+      386,
+      "RT-19 → RT-22",
+      "Requires"
+    ],
+    "DEP-068": [
+      387,
+      "RT-20 → RT-22",
+      "Constrains"
+    ],
+    "DEP-069": [
+      388,
+      "RT-15 → RT-22",
+      "Influences"
+    ],
+    "DEP-070": [
+      389,
+      "RT-16 → RT-22",
+      "Requires"
+    ],
+    "DEP-071": [
+      390,
+      "RT-22 → RT-21",
+      "Enables"
+    ],
+    "DEP-072": [
+      401,
+      "RT-05 → RT-23",
+      "Requires"
+    ],
+    "DEP-073": [
+      402,
+      "RT-19 → RT-23",
+      "Constrains"
+    ],
+    "DEP-074": [
+      403,
+      "RT-22 → RT-23",
+      "Constrains"
+    ],
+    "DEP-075": [
+      404,
+      "RT-11 → RT-23",
+      "Influences"
+    ],
+    "DEP-076": [
+      405,
+      "RT-16 → RT-23",
+      "Constrains"
+    ],
+    "DEP-077": [
+      406,
+      "RT-23 → RT-21",
+      "Enables"
+    ],
+    "DEP-078": [
+      415,
+      "RT-05 → RT-14",
+      "Requires"
+    ],
+    "DEP-079": [
+      416,
+      "RT-06 → RT-14",
+      "Constrains"
+    ],
+    "DEP-080": [
+      417,
+      "RT-02 → RT-14",
+      "Constrains"
+    ],
+    "DEP-081": [
+      418,
+      "RT-16 → RT-14",
+      "Requires"
+    ],
+    "DEP-082": [
+      419,
+      "RT-14 → RT-19",
+      "Requires"
+    ],
+    "DEP-083": [
+      420,
+      "RT-14 → RT-20",
+      "Constrains"
+    ],
+    "DEP-084": [
+      421,
+      "RT-19 → RT-14",
+      "Enables"
+    ],
+    "DEP-085": [
+      422,
+      "RT-20 → RT-14",
+      "Influences"
+    ],
+    "DEP-086": [
+      436,
+      "RT-03 → RT-24",
+      "Requires"
+    ],
+    "DEP-087": [
+      437,
+      "RT-05 → RT-24",
+      "Requires"
+    ],
+    "DEP-088": [
+      438,
+      "RT-06 → RT-24",
+      "Requires"
+    ],
+    "DEP-089": [
+      439,
+      "RT-15 → RT-24",
+      "Constrains"
+    ],
+    "DEP-090": [
+      440,
+      "RT-19 → RT-24",
+      "Enables"
+    ],
+    "DEP-091": [
+      441,
+      "RT-20 → RT-24",
+      "Requires"
+    ],
+    "DEP-092": [
+      442,
+      "RT-22 → RT-24",
+      "Influences"
+    ],
+    "DEP-093": [
+      443,
+      "RT-23 → RT-24",
+      "Enables"
+    ],
+    "DEP-095": [
+      461,
+      "RT-01 → RT-25",
+      "Constrains"
+    ],
+    "DEP-096": [
+      462,
+      "RT-04 → RT-25",
+      "Constrains"
+    ],
+    "DEP-097": [
+      463,
+      "RT-10 → RT-25",
+      "Requires"
+    ],
+    "DEP-098": [
+      464,
+      "RT-11 → RT-25",
+      "Influences"
+    ],
+    "DEP-099": [
+      465,
+      "RT-13 → RT-25",
+      "Constrains"
+    ],
+    "DEP-100": [
+      480,
+      "RT-03 → RT-26",
+      "Constrains"
+    ],
+    "DEP-101": [
+      481,
+      "RT-04 → RT-26",
+      "Constrains"
+    ],
+    "DEP-102": [
+      482,
+      "RT-10 → RT-26",
+      "Requires"
+    ],
+    "DEP-103": [
+      483,
+      "RT-13 → RT-26",
+      "Constrains"
+    ],
+    "DEP-104": [
+      484,
+      "RT-16 → RT-26",
+      "Constrains"
+    ],
+    "DEP-105": [
+      485,
+      "RT-18 → RT-26",
+      "Influences"
+    ],
+    "DEP-106": [
+      486,
+      "RT-19 → RT-26",
+      "Influences"
+    ],
+    "DEP-107": [
+      487,
+      "RT-20 → RT-26",
+      "Influences"
+    ],
+    "DEP-108": [
+      488,
+      "RT-25 → RT-26",
+      "Influences"
+    ],
+    "DEP-109": [
+      502,
+      "RT-05 → RT-27",
+      "Requires"
+    ],
+    "DEP-110": [
+      503,
+      "RT-11 → RT-27",
+      "Influences"
+    ],
+    "DEP-111": [
+      504,
+      "RT-15 → RT-27",
+      "Constrains"
+    ],
+    "DEP-112": [
+      505,
+      "RT-19 → RT-27",
+      "Constrains"
+    ],
+    "DEP-113": [
+      506,
+      "RT-22 → RT-27",
+      "Influences"
+    ],
+    "DEP-114": [
+      507,
+      "RT-23 → RT-27",
+      "Constrains"
+    ],
+    "DEP-115": [
+      508,
+      "RT-24 → RT-27",
+      "Requires"
+    ],
+    "DEP-116": [
+      520,
+      "RT-02 → RT-28",
+      "Requires"
+    ],
+    "DEP-117": [
+      521,
+      "RT-03 → RT-28",
+      "Constrains"
+    ],
+    "DEP-118": [
+      522,
+      "RT-04 → RT-28",
+      "Constrains"
+    ],
+    "DEP-119": [
+      523,
+      "RT-05 → RT-28",
+      "Requires"
+    ],
+    "DEP-120": [
+      524,
+      "RT-06 → RT-28",
+      "Requires"
+    ],
+    "DEP-121": [
+      525,
+      "RT-07 → RT-28",
+      "Constrains"
+    ],
+    "DEP-122": [
+      526,
+      "RT-08 → RT-28",
+      "Requires"
+    ],
+    "DEP-123": [
+      527,
+      "RT-09 → RT-28",
+      "Enables"
+    ],
+    "DEP-124": [
+      528,
+      "RT-10 → RT-28",
+      "Constrains"
+    ],
+    "DEP-125": [
+      529,
+      "RT-11 → RT-28",
+      "Influences"
+    ],
+    "DEP-126": [
+      530,
+      "RT-13 → RT-28",
+      "Requires"
+    ],
+    "DEP-127": [
+      531,
+      "RT-14 → RT-28",
+      "Influences"
+    ],
+    "DEP-128": [
+      532,
+      "RT-16 → RT-28",
+      "Constrains"
+    ],
+    "DEP-129": [
+      533,
+      "RT-18 → RT-28",
+      "Influences"
+    ],
+    "DEP-130": [
+      534,
+      "RT-19 → RT-28",
+      "Enables"
+    ],
+    "DEP-131": [
+      535,
+      "RT-20 → RT-28",
+      "Requires"
+    ],
+    "DEP-132": [
+      536,
+      "RT-22 → RT-28",
+      "Constrains"
+    ],
+    "DEP-133": [
+      537,
+      "RT-23 → RT-28",
+      "Enables"
+    ],
+    "DEP-134": [
+      538,
+      "RT-24 → RT-28",
+      "Requires"
+    ],
+    "DEP-135": [
+      539,
+      "RT-27 → RT-28",
+      "Constrains"
+    ],
+    "DEP-136": [
+      549,
+      "RT-03 → RT-29",
+      "Constrains"
+    ],
+    "DEP-137": [
+      550,
+      "RT-04 → RT-29",
+      "Requires"
+    ],
+    "DEP-138": [
+      551,
+      "RT-09 → RT-29",
+      "Influences"
+    ],
+    "DEP-139": [
+      552,
+      "RT-10 → RT-29",
+      "Influences"
+    ],
+    "DEP-140": [
+      553,
+      "RT-13 → RT-29",
+      "Constrains"
+    ],
+    "DEP-141": [
+      554,
+      "RT-18 → RT-29",
+      "Influences"
+    ],
+    "DEP-142": [
+      555,
+      "RT-25 → RT-29",
+      "Requires"
+    ],
+    "DEP-143": [
+      556,
+      "RT-29 → RT-03",
+      "Influences"
+    ],
+    "DEP-144": [
+      557,
+      "RT-29 → RT-04",
+      "Influences"
+    ],
+    "DEP-145": [
+      558,
+      "RT-29 → RT-09",
+      "Influences"
+    ],
+    "DEP-146": [
+      559,
+      "RT-29 → RT-10",
+      "Influences"
+    ],
+    "DEP-147": [
+      560,
+      "RT-29 → RT-13",
+      "Influences"
+    ],
+    "DEP-148": [
+      572,
+      "RT-03 → RT-30",
+      "Requires"
+    ],
+    "DEP-149": [
+      573,
+      "RT-04 → RT-30",
+      "Requires"
+    ],
+    "DEP-150": [
+      574,
+      "RT-05 → RT-30",
+      "Constrains"
+    ],
+    "DEP-151": [
+      575,
+      "RT-07 → RT-30",
+      "Requires"
+    ],
+    "DEP-152": [
+      576,
+      "RT-09 → RT-30",
+      "Requires"
+    ],
+    "DEP-153": [
+      577,
+      "RT-10 → RT-30",
+      "Requires"
+    ],
+    "DEP-154": [
+      578,
+      "RT-13 → RT-30",
+      "Requires"
+    ],
+    "DEP-155": [
+      579,
+      "RT-18 → RT-30",
+      "Influences"
+    ],
+    "DEP-156": [
+      580,
+      "RT-28 → RT-30",
+      "Influences"
+    ],
+    "DEP-157": [
+      581,
+      "RT-29 → RT-30",
+      "Influences"
+    ],
+    "DEP-158": [
+      582,
+      "RT-30 → RT-03",
+      "Influences"
+    ],
+    "DEP-159": [
+      583,
+      "RT-30 → RT-09",
+      "Influences"
+    ],
+    "DEP-160": [
+      584,
+      "RT-30 → RT-10",
+      "Influences"
+    ],
+    "DEP-161": [
+      585,
+      "RT-30 → RT-13",
+      "Influences"
+    ],
+    "DEP-162": [
+      598,
+      "RT-03 → RT-31",
+      "Requires"
+    ],
+    "DEP-163": [
+      599,
+      "RT-05 → RT-31",
+      "Constrains"
+    ],
+    "DEP-164": [
+      600,
+      "RT-07 → RT-31",
+      "Requires"
+    ],
+    "DEP-165": [
+      601,
+      "RT-08 → RT-31",
+      "Requires"
+    ],
+    "DEP-166": [
+      602,
+      "RT-09 → RT-31",
+      "Requires"
+    ],
+    "DEP-167": [
+      603,
+      "RT-14 → RT-31",
+      "Influences"
+    ],
+    "DEP-168": [
+      604,
+      "RT-16 → RT-31",
+      "Constrains"
+    ],
+    "DEP-169": [
+      605,
+      "RT-18 → RT-31",
+      "Constrains"
+    ],
+    "DEP-170": [
+      606,
+      "RT-19 → RT-31",
+      "Requires"
+    ],
+    "DEP-171": [
+      607,
+      "RT-22 → RT-31",
+      "Influences"
+    ],
+    "DEP-172": [
+      608,
+      "RT-24 → RT-31",
+      "Constrains"
+    ],
+    "DEP-173": [
+      609,
+      "RT-30 → RT-31",
+      "Influences"
+    ],
+    "DEP-174": [
+      610,
+      "RT-31 → RT-03",
+      "Influences"
+    ],
+    "DEP-175": [
+      611,
+      "RT-31 → RT-09",
+      "Influences"
+    ],
+    "DEP-176": [
+      612,
+      "RT-31 → RT-14",
+      "Influences"
+    ],
+    "DEP-177": [
+      613,
+      "RT-31 → RT-19",
+      "Influences"
+    ],
+    "DEP-178": [
+      626,
+      "RT-03 → RT-32",
+      "Requires"
+    ],
+    "DEP-179": [
+      627,
+      "RT-05 → RT-32",
+      "Requires"
+    ],
+    "DEP-180": [
+      628,
+      "RT-07 → RT-32",
+      "Requires"
+    ],
+    "DEP-181": [
+      629,
+      "RT-08 → RT-32",
+      "Requires"
+    ],
+    "DEP-182": [
+      630,
+      "RT-09 → RT-32",
+      "Requires"
+    ],
+    "DEP-183": [
+      631,
+      "RT-11 → RT-32",
+      "Influences"
+    ],
+    "DEP-184": [
+      632,
+      "RT-24 → RT-32",
+      "Constrains"
+    ],
+    "DEP-185": [
+      633,
+      "RT-32 → RT-07",
+      "Influences"
+    ],
+    "DEP-186": [
+      634,
+      "RT-32 → RT-09",
+      "Influences"
+    ],
+    "DEP-187": [
+      635,
+      "RT-32 → RT-11",
+      "Influences"
+    ],
+    "DEP-188": [
+      636,
+      "RT-05 → RT-32",
+      "Requires"
+    ],
+    "DEP-189": [
+      637,
+      "RT-32 → RT-11",
+      "Influences"
+    ],
+    "DEP-190": [
+      638,
+      "RT-32 → RT-08",
+      "Influences"
+    ],
+    "DEP-191": [
+      649,
+      "RT-03 → RT-33",
+      "Requires"
+    ],
+    "DEP-192": [
+      650,
+      "RT-05 → RT-33",
+      "Requires"
+    ],
+    "DEP-193": [
+      651,
+      "RT-07 → RT-33",
+      "Requires"
+    ],
+    "DEP-194": [
+      652,
+      "RT-08 → RT-33",
+      "Requires"
+    ],
+    "DEP-195": [
+      653,
+      "RT-09 → RT-33",
+      "Requires"
+    ],
+    "DEP-196": [
+      654,
+      "RT-11 → RT-33",
+      "Influences"
+    ],
+    "DEP-197": [
+      655,
+      "RT-32 → RT-33",
+      "Influences"
+    ],
+    "DEP-198": [
+      656,
+      "RT-33 → RT-07",
+      "Influences"
+    ],
+    "DEP-199": [
+      657,
+      "RT-33 → RT-08",
+      "Influences"
+    ],
+    "DEP-200": [
+      658,
+      "RT-33 → RT-11",
+      "Influences"
+    ],
+    "DEP-201": [
+      668,
+      "RT-03 → RT-34",
+      "Requires"
+    ],
+    "DEP-202": [
+      669,
+      "RT-04 → RT-34",
+      "Requires"
+    ],
+    "DEP-203": [
+      670,
+      "RT-05 → RT-34",
+      "Requires"
+    ],
+    "DEP-204": [
+      671,
+      "RT-07 → RT-34",
+      "Requires"
+    ],
+    "DEP-205": [
+      672,
+      "RT-08 → RT-34",
+      "Requires"
+    ],
+    "DEP-206": [
+      673,
+      "RT-11 → RT-34",
+      "Influences"
+    ],
+    "DEP-207": [
+      674,
+      "RT-26 → RT-34",
+      "Influences"
+    ],
+    "DEP-208": [
+      675,
+      "RT-32 → RT-34",
+      "Influences"
+    ],
+    "DEP-209": [
+      676,
+      "RT-33 → RT-34",
+      "Influences"
+    ],
+    "DEP-210": [
+      677,
+      "RT-34 → RT-09",
+      "Influences"
+    ],
+    "DEP-211": [
+      678,
+      "RT-34 → RT-33",
+      "Influences"
+    ],
+    "DEP-212": [
+      690,
+      "RT-03 → RT-35",
+      "Requires"
+    ],
+    "DEP-213": [
+      691,
+      "RT-04 → RT-35",
+      "Requires"
+    ],
+    "DEP-214": [
+      692,
+      "RT-05 → RT-35",
+      "Constrains"
+    ],
+    "DEP-215": [
+      693,
+      "RT-06 → RT-35",
+      "Influences"
+    ],
+    "DEP-216": [
+      694,
+      "RT-07 → RT-35",
+      "Requires"
+    ],
+    "DEP-217": [
+      695,
+      "RT-08 → RT-35",
+      "Requires"
+    ],
+    "DEP-218": [
+      696,
+      "RT-09 → RT-35",
+      "Influences"
+    ],
+    "DEP-219": [
+      697,
+      "RT-11 → RT-35",
+      "Constrains"
+    ],
+    "DEP-220": [
+      698,
+      "RT-12 → RT-35",
+      "Influences"
+    ],
+    "DEP-221": [
+      699,
+      "RT-14 → RT-35",
+      "Influences"
+    ],
+    "DEP-222": [
+      700,
+      "RT-16 → RT-35",
+      "Constrains"
+    ],
+    "DEP-223": [
+      701,
+      "RT-18 → RT-35",
+      "Constrains"
+    ],
+    "DEP-224": [
+      702,
+      "RT-19 → RT-35",
+      "Requires"
+    ],
+    "DEP-225": [
+      703,
+      "RT-20 → RT-35",
+      "Constrains"
+    ],
+    "DEP-226": [
+      704,
+      "RT-24 → RT-35",
+      "Constrains"
+    ],
+    "DEP-227": [
+      705,
+      "RT-31 → RT-35",
+      "Influences"
+    ],
+    "DEP-228": [
+      706,
+      "RT-35 → RT-05",
+      "Influences"
+    ],
+    "DEP-229": [
+      707,
+      "RT-35 → RT-09",
+      "Influences"
+    ],
+    "DEP-230": [
+      708,
+      "RT-35 → RT-11",
+      "Influences"
+    ],
+    "DEP-231": [
+      709,
+      "RT-35 → RT-12",
+      "Influences"
+    ],
+    "DEP-232": [
+      710,
+      "RT-35 → RT-19",
+      "Influences"
+    ],
+    "DEP-233": [
+      711,
+      "RT-35 → RT-20",
+      "Influences"
+    ],
+    "DEP-234": [
+      757,
+      "RT-07 → RT-36",
+      "Requires"
+    ],
+    "DEP-235": [
+      758,
+      "RT-05 → RT-36",
+      "Requires"
+    ],
+    "DEP-236": [
+      759,
+      "RT-32 → RT-36",
+      "Requires"
+    ],
+    "DEP-237": [
+      760,
+      "RT-33 → RT-36",
+      "Requires"
+    ],
+    "DEP-238": [
+      761,
+      "RT-13 → RT-36",
+      "Influences"
+    ],
+    "DEP-239": [
+      762,
+      "RT-16 → RT-36",
+      "Requires"
+    ],
+    "DEP-240": [
+      763,
+      "RT-08 → RT-36",
+      "Requires"
+    ],
+    "DEP-241": [
+      764,
+      "RT-36 → RT-11",
+      "Influences"
+    ],
+    "DEP-242": [
+      765,
+      "RT-36 → RT-20",
+      "Influences"
+    ],
+    "DEP-243": [
+      766,
+      "RT-36 → RT-28",
+      "Influences"
+    ],
+    "DEP-244": [
+      767,
+      "RT-36 → RT-34",
+      "Influences"
+    ],
+    "DEP-245": [
+      777,
+      "RT-03 → RT-37",
+      "Requires"
+    ],
+    "DEP-246": [
+      778,
+      "RT-04 → RT-37",
+      "Requires"
+    ],
+    "DEP-247": [
+      779,
+      "RT-09 → RT-37",
+      "Requires"
+    ],
+    "DEP-248": [
+      780,
+      "RT-10 → RT-37",
+      "Constrains"
+    ],
+    "DEP-249": [
+      781,
+      "RT-13 → RT-37",
+      "Requires"
+    ],
+    "DEP-250": [
+      782,
+      "RT-34 → RT-37",
+      "Requires"
+    ],
+    "DEP-251": [
+      783,
+      "RT-36 → RT-37",
+      "Requires"
+    ],
+    "DEP-252": [
+      784,
+      "RT-37 → RT-38",
+      "Requires"
+    ],
+    "DEP-253": [
+      785,
+      "RT-04 → RT-38",
+      "Requires"
+    ],
+    "DEP-254": [
+      786,
+      "RT-09 → RT-38",
+      "Requires"
+    ],
+    "DEP-255": [
+      787,
+      "RT-16 → RT-38",
+      "Requires"
+    ],
+    "DEP-256": [
+      788,
+      "RT-36 → RT-38",
+      "Requires"
+    ],
+    "DEP-257": [
+      789,
+      "RT-07 → RT-37",
+      "Requires"
+    ],
+    "DEP-258": [
+      790,
+      "RT-08 → RT-37",
+      "Requires"
+    ],
+    "DEP-259": [
+      791,
+      "RT-07 → RT-38",
+      "Requires"
+    ],
+    "DEP-260": [
+      792,
+      "RT-08 → RT-38",
+      "Requires"
+    ],
+    "DEP-261": [
+      793,
+      "RT-32 → RT-37",
+      "Influences"
+    ],
+    "DEP-262": [
+      794,
+      "RT-33 → RT-38",
+      "Influences"
+    ]
+  },
+  "families": {
+    "1": {
+      "title": "Source execution semantics",
+      "alternatives": "**S-A Pure strict core** with immutable values and explicit error data. **S-B Imperative state core** with ordered commands and explicit store. **S-C Isolated concurrent processes** with local state and message traces. **S-D Effectful functional core** with explicit effect operations and handlers.",
+      "line": 30,
+      "support_and_limits": "[COR-09–11](../language-design/RT-03/RT-03-04-SHARED-SEMANTICS-CORPUS.md) compare all four on one bounded scalar workload and record counterexamples for mutation order, handler behavior, and actor delivery. Lean proves preservation for a narrow Int/Bool expression subset. [Scenario 40](../language-design/RT-04/RESEARCH-SCENARIO-40-ASYNC-CANCELLATION-AND-CLEANUP.md) distinguishes cancellation signal, task termination, synchronous cleanup, and cleanup completion across Rust, Swift, and Go. | Compare a typed resource and message protocol that can block, fail, or transfer a reference. Determine where divergence, cleanup, and scheduling affect observations. Define whether cancellation completion waits for resource cleanup, and record peer-visible partial I/O. Compare API changes when a new recoverable error is introduced. A restricted [source cleanup CFG](../language-design/RT-03/RT-03-SOURCE-CLEANUP-CFG-2026-11-25.md) checks the distinction between Boolean evaluation, cleanup and actual return.",
+      "anchors": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-018"
+      ],
+      "shared_citations": []
+    },
+    "2": {
+      "title": "Expression/call evaluation and observable traces",
+      "alternatives": "**E-A Recursive left-to-right** for all operand classes; **E-B Selective sequencing** for effectful/communication events with explicitly relaxed pure work; **E-C Unspecified-but-sequenced** argument order; **E-D Reject conflicting unsequenced effects.**",
+      "line": 31,
+      "support_and_limits": "[Scenario 59](../language-design/RT-03/RESEARCH-SCENARIO-59-BOOLEAN-SHORT-CIRCUIT-AND-EVALUATION-ORDER.md) studies conditional Boolean evaluation; [Scenario 77](../language-design/RT-03/RESEARCH-SCENARIO-77-CALL-ARGUMENT-EVALUATION-ORDER.md) compares broader call/operand ordering. Rust's listed expressions recurse left-to-right; Go orders calls/receives/logical operations while leaving some other operand relations unspecified; Java fixes left-to-right with abrupt-completion short-circuit; C++ sequences argument computations before the body but leaves parameter initialization order open. These are primary-spec analytical comparisons, not LLMLang compiler measurements. | Run one trace corpus with mutation/read conflicts, receiver failure, recoverable errors, divergence, default arguments/conversions, async task start, and optimizers. Define which reads/traps/allocations count as observable and state exactly which order constraints apply before contracts and body entry.",
+      "anchors": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-018"
+      ],
+      "shared_citations": []
+    },
+    "3": {
+      "title": "Floating-point format, edge behavior, and reproducibility",
+      "alternatives": "**F-A Strict reproducible default** with explicit relaxed scopes; **F-B IEEE value semantics plus selected target latitude**; **F-C Fast/relaxed by default with explicit strict operations; F-D Multiple named format and math profiles.**",
+      "line": 32,
+      "support_and_limits": "[Scenario 45](../language-design/RT-03/RESEARCH-SCENARIO-45-NUMERIC-SEMANTICS-AND-OVERFLOW.md) lists float dimensions; [Scenario 78](../language-design/RT-03/RESEARCH-SCENARIO-78-FLOATING-POINT-REPRODUCIBILITY-AND-IEEE-EDGES.md) compares Rust, Go, Swift, and Zig specifications for NaNs, signed zero, fusion, and strict/optimized modes. Go permits fusion absent an explicit rounding boundary; Zig scopes strict/optimized modes; Rust documents non-preservation of arithmetic NaN payload bits. The [Binary64 contraction and raw NaNs](../compiler-and-translation/RT-13/RT-13-BINARY64-CONTRACTION-2026-11-25.md) fixture checks separate and fused rounding across six native or VM profiles. The contraction setting changes 77 of 6,859 value observations. The explicit fused result has divergent raw NaN bits for 114 inputs, so a guarantee of raw payload identity needs a separate rule. Three Clang and LLD pairs keep downward signed zero with a retained constrained call or volatile operands under native, full and ThinLTO links. Both LTO modes lose it for inlined literals. [Dynamic rounding through LTO](../compiler-and-translation/RT-13/RT-13-LLVM-DYNAMIC-ROUNDING-LTO-2026-11-25.md) | Run exact-bit fixtures across interpreter/VM and native backends, compiler versions, CPUs, and math libraries. Decide whether the contract covers primitive values, NaN payloads, formatting, transcendentals, exception flags, hashes, and serialized bytes. Include float mode/target/math library in semantic and evidence inputs where observable.",
+      "anchors": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-018"
+      ],
+      "shared_citations": [
+        "DEP-016",
+        "DEP-024"
+      ]
+    },
+    "4": {
+      "title": "String literal syntax and interpolation",
+      "alternatives": "**L-A Escaped text plus explicit Bytes; L-B paired escaped/raw text and byte forms; L-C typed interpolation; L-D explicit formatting APIs only; L-E context-typed safe templates.**",
+      "line": 33,
+      "support_and_limits": "[Scenario 46](../language-design/RT-03/RESEARCH-SCENARIO-46-STRINGS-UNICODE-AND-INDEXING.md) covers runtime string/Unicode semantics; [Scenario 79](../language-design/RT-03/RESEARCH-SCENARIO-79-STRING-LITERAL-SYNTAX-AND-INTERPOLATION.md) compares source spellings and template evaluation. Rust separates format macros from literals and provides hash-delimited raw/byte forms; Go uses interpreted/raw strings with byte escapes and no interpolation; Swift provides raw/multiline delimiters and overloadable typed interpolation; Zig uses byte-oriented and no-escape multiline forms. Analytical prior art only. | Prototype lexer/parser, formatter, and source emitter on quote/terminator/newline/escape/interpolation collisions. Define Text versus Bytes literal results, Unicode escape validity, multiline whitespace, interpolation conversion/effects/order, diagnostic recovery, and context-specific safe-template APIs. Verify generated literals round-trip exactly.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "5": {
+      "title": "Comments, documentation, and lexical trivia",
+      "alternatives": "**C-A Line comments only; C-B line and nested block comments; C-C line and non-nested block comments.** Treat doc comments as explicit attributes, adjacency-attached declarations, or structured source trivia; choose whether directives are language attributes or tool conventions.",
+      "line": 34,
+      "support_and_limits": "[Scenario 53](../language-design/RT-03/RESEARCH-SCENARIO-53-STATEMENT-TERMINATION-AND-NEWLINES.md) notes comment/newline interaction; [Scenario 80](../language-design/RT-31/RESEARCH-SCENARIO-80-COMMENTS-DOCS-AND-LEXICAL-TRIVIA.md) compares Rust, Go, Swift, and Zig comment/doc/directive rules. Evidence is specification-level. | Exercise nesting, delimiters inside literals, newline-sensitive tokenization, attachment/orphan errors, directive placement and trust, formatter/doc extraction, and source edits. Define retained trivia, source-map stability, and whether comments affect semantic hashes or only source artifacts.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "6": {
+      "title": "Recursion, termination, and execution budgets",
+      "alternatives": "**T Total-by-default** with structural/well-founded recursion; **P general recursion** with divergence; **D typed divergence effect**; **F source-semantic fuel**; **M VM operator gas**; **E external runtime limits**; combinations remain possible.",
+      "line": 35,
+      "support_and_limits": "[Scenario 36](../language-design/RT-03/RESEARCH-SCENARIO-36-RECURSION-TERMINATION-AND-FUEL.md) compares Lean, Koka/F*, Rust, WebAssembly, and Wasmtime. The abstract source-cost model derives `4*n+2` for one countdown and shows finite fuel cannot identify divergence alone. Koka's `div` flows through effect-polymorphic callbacks and its `hdiv` constraint prevents divergence hidden by self-referential functions in mutable heap; its built-in termination analysis recognizes only direct structural recursion. F* checks well-founded decreases across mutually recursive groups but limits arbitrary effect-polymorphic higher-order APIs. Bounded effect/scope, owned-return, and cleanup-reserve probes separate prior effects, outcomes, and owner debts. | Check divergence propagation through recursive SCCs, generic callbacks, heap-stored functions/unknown dispatch, and unsafe annotations; add recursive source programs and a common outcome model; compare source-fuel and VM-gas layers. Extend reserve results across body outcomes and cleanup divergence. Bind runtime engine/version, operator-cost schedule, imports, and interruption policy to evidence inputs. The [binary-search pilot](../formal-verification/RT-34/RT-34-BINARY-SEARCH-PROBE-BOUNDS-2026-11-25.md) separates strict progress, a tight probe bound and the functional input premise. The [balanced recursion pilot](../formal-verification/RT-34/RT-34-MERGE-RECURRENCE-2026-11-25.md) checks progress and separates exact output writes from a tight comparison envelope.",
+      "anchors": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-018"
+      ],
+      "shared_citations": []
+    },
+    "7": {
+      "title": "Type/effect/resource model",
+      "alternatives": "**T-A Explicit effects and capabilities over pure core;** **T-B Ownership/borrowing with imperative state;** **T-C Message/protocol types with isolated processes**",
+      "line": 36,
+      "support_and_limits": "The RT-04 study, [Scenario 37](../language-design/RT-04/RESEARCH-SCENARIO-37-EFFECT-ROWS-HANDLERS-AND-OBSERVATION.md), [Scenario 38](../language-design/RT-04/RESEARCH-SCENARIO-38-EFFECTS-CAPABILITIES-AND-AUTHORITY.md), [Scenario 39](../language-design/RT-04/RESEARCH-SCENARIO-39-CLEANUP-FAILURE-AND-OWNERSHIP-TRANSFER.md), [Scenario 40](../language-design/RT-04/RESEARCH-SCENARIO-40-ASYNC-CANCELLATION-AND-CLEANUP.md), and [Scenario 41](../language-design/RT-04/RESEARCH-SCENARIO-41-TYPED-ERRORS-AND-API-EVOLUTION.md) separate effect bounds, handlers, authority, runtime availability, observable traces, async cancellation, cleanup, and typed error evolution. Koka rows can retain duplicate labels for nested handler evidence; F* indexed effects show an operation-set bound that deliberately forgets order/multiplicity. Capability examples range from handler availability to scoped object handles and cryptographic permission tokens; none makes the effect bound a record of realized behavior. Scenario 41 compares closed `Result`/error sets and typed throws with Go's wrapped error values; adding an error case, widening/erasing types, and retaining classification are distinct API evolution choices. The limited declaration-level checker covers selected bounds, call-site checks, and scoped capabilities, but its open-row marker does not implement row unification or handler coverage. COR-13 shows that transfer-first cleanup failure needs an error-with-value result that current typed calls cannot represent; RT-04's checker accepts primitive `Result` but rejects nested `Owned` and `ErrorWithValue` descriptors as unknown. No profile is validated as a complete type system. | Preserve ordered effect traces and payloads separately from static effect bounds; check authority scope/delegation independently of effect permission; test handler introduction/elimination/forwarding/masking, aliasing/borrowing, resource transfer, typed error evolution and classification, cancellation requests versus task completion, asynchronous cleanup ownership, and inter-process protocols against the same RT-03 observations. Scenario 119 checks a bounded named call with inferred ownership obligations. Compare local recovery with forwarding and measure exact match burden as close contracts change. Establish source and API correspondence and obtain independent review before selecting a carrier. [Owned result matching](../language-design/RT-04/RESEARCH-SCENARIO-119-OWNED-RESULT-MATCHING.md)",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "8": {
+      "title": "Generics, constraints, dispatch, and inference",
+      "alternatives": "**G-A Nominal traits/protocols with coherence; G-B structural interfaces and bounded type sets; G-C type classes with instance resolution; G-D hybrid static generics plus explicit dynamic object/existential types.** Inference is a separate scope choice: I-A local forward, I-B bidirectional expression, I-C function-body, or I-D global/module inference.",
+      "line": 37,
+      "support_and_limits": "[Scenario 42](../language-design/RT-04/RESEARCH-SCENARIO-42-GENERICS-CONSTRAINTS-AND-DISPATCH.md) compares trait/protocol/type-set/class mechanisms; [Scenario 71](../language-design/RT-04/RESEARCH-SCENARIO-71-INTERFACE-IMPLEMENTATION-OWNERSHIP-AND-COHERENCE.md) isolates implementation ownership, overlap, retroactivity, and scoped lookup across Rust, Go, Swift, and Haskell. [Scenario 60](../language-design/RT-04/RESEARCH-SCENARIO-60-TYPE-INFERENCE-SCOPE-AND-ANNOTATIONS.md) compares Rust body-local inference and explicit item signatures, Go generic instantiation equations, and Swift contextual expression/statement inference. No common inference corpus run. | Implement matched generic and inference fixtures. Check associated-type relationships, downstream extension/conflicts, import-scoped selection, deterministic implementation choice, ambiguity/fallback, annotation burden, diagnostic locality, solver bounds, interface hashes, dependency invalidation, and separate-module compilation. Pin compiler versions and report inference acceptance separately from performance.",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "9": {
+      "title": "Optional values and nullability",
+      "alternatives": "**N-A Algebraic `Option<T>` for every payload and no nullable references; N-B nullable references plus optional value types; N-C typed `nil` for specified reference-bearing categories; N-D separate absence and failure types (`Option`/`Result`).**",
+      "line": 38,
+      "support_and_limits": "[Scenario 62](../language-design/RT-04/RESEARCH-SCENARIO-62-OPTIONAL-VALUES-AND-NULLABILITY.md) compares Rust `Option`, Swift `Optional`, Go's category-specific `nil`, and Zig `?T`. [Scenario 109](../packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-109-OPTIONAL-PRESENCE-ROUND-TRIP.md) runs a one-field JSON fixture: one-level optional collapses omitted/null under the chosen mapping, while nested optional and presence-tagged payload preserve absent/null/value; decode errors and uninitialized reads remain distinct. [Scenario 110](../packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-110-WIRE-SCHEMA-EVOLUTION-AND-DEFAULTS.md) checks 16 old/new producer-consumer policy combinations: new defaulted fields accept old payloads, strict old readers reject new keys, permissive readers drop them, and changing defaults changes old-message interpretation. No LLMLang schema, serializer, or ABI rule is established. | Test nested optionality, initialization, exhaustive handling, nil-capable operations, interface/typed-nil cases, absence vs failure vs omitted input, and FFI/serialization boundaries; test version-skew and default evolution separately from unknown-field behavior; state ABI guarantees only per payload and target.",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "10": {
+      "title": "Modules, imports, and initialization",
+      "alternatives": "**M-A Explicit namespace tree with privacy and re-exports; M-B package-wide declaration and import DAG; M-C distribution modules with layered access; M-D explicit readability/exports graph with dynamic service discovery.**",
+      "line": 39,
+      "support_and_limits": "[Scenario 43](../language-design/RT-03/RESEARCH-SCENARIO-43-MODULES-IMPORTS-AND-INITIALIZATION.md) compares Rust module visibility/re-exports, Go package scope and initialization order, Swift module/package access levels, and Java readability/exports/services. Sources show distinct grouping, visibility, and initialization models; no build or conformance experiment yet. | Probe canonical declarations versus public aliases, cycle behavior, test visibility, transitive initialization dependencies, file-order determinism, dynamic provider sets, and incremental invalidation. Decide whether namespace, package, compilation unit, and distribution module need separate identities.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "11": {
+      "title": "Source import binding and qualification",
+      "alternatives": "**IB-A Qualified module binding by default; IB-B explicit selective direct imports; IB-C selective imports with aliases; IB-D wildcard/on-demand imports; IB-E explicit public re-exports.** Relative versus package-root paths and source binding versus runtime loading are independent axes.",
+      "line": 40,
+      "support_and_limits": "[Scenario 43](../language-design/RT-03/RESEARCH-SCENARIO-43-MODULES-IMPORTS-AND-INITIALIZATION.md) addresses module/package graphs and initialization; [Scenario 81](../language-design/RT-31/RESEARCH-SCENARIO-81-IMPORT-BINDING-SYNTAX-AND-NAMESPACE-POLLUTION.md) compares source-level binding forms in Rust, Go, Swift, Java, and Python. Specification evidence only; no LLMLang resolver experiment. | Run duplicate-name, shadowing, alias, wildcard, facade/re-export, relative-path move, multi-file package, dynamic-load, and import-cycle fixtures. Record resolved declaration and local binding identity, diagnostics, public-path compatibility, and exact build invalidation.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "12": {
+      "title": "Source-file and compilation-unit grammar",
+      "alternatives": "**SF-A Explicit package header, import prelude, declarations only; SF-B optional package header with file-local imports; SF-C file-to-module declaration; SF-D script/compact top-level entry form.** File-to-package mapping, top-level executable code, and deterministic file ordering are separate choices.",
+      "line": 41,
+      "support_and_limits": "[Scenario 43](../language-design/RT-03/RESEARCH-SCENARIO-43-MODULES-IMPORTS-AND-INITIALIZATION.md) addresses module/package boundaries; [Scenario 81](../language-design/RT-31/RESEARCH-SCENARIO-81-IMPORT-BINDING-SYNTAX-AND-NAMESPACE-POLLUTION.md) addresses import bindings; [Scenario 82](../language-design/RT-31/RESEARCH-SCENARIO-82-SOURCE-FILE-STRUCTURE-AND-TOP-LEVEL-CODE.md) compares source-file grammar and entry forms across Go, Rust, Java, Swift, and Kotlin. Specification evidence only. | Compare one-file and multi-file units, file movement, import locality, parser metadata order, file enumeration, source entry selection, and script/library boundaries. Record how file identity, logical module identity, and compilation-unit identity affect resolver outputs and incremental builds.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "13": {
+      "title": "Compile-time execution and macros",
+      "alternatives": "**P-A Declarative token/syntax rules; P-B procedural host-code transforms; P-C typed syntax-tree macros; P-D ordinary compile-time evaluation; combinations remain possible.**",
+      "line": 42,
+      "support_and_limits": "[Scenario 44](../language-design/RT-03/RESEARCH-SCENARIO-44-COMPTIME-AND-MACRO-BOUNDARIES.md) compares Rust macro_rules/proc macros, Swift additive syntax-tree macros, Zig comptime, and C preprocessing as a textual lower bound. Sources distinguish hygiene, syntax/type checks, phase separation, and build trust; no LLMLang macro experiment or sandbox validation. | Implement matched declaration/schema/platform fixtures. Measure type awareness, output inspectability, hygiene, diagnostic spans, reproducibility, capability limits, cache invalidation, expansion termination/resource limits, and resulting artifact size. Treat determinism and sandboxing as separate evaluation axes.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "14": {
+      "title": "Numeric semantics and arithmetic modes",
+      "alternatives": "**N-A Fixed-width exact machine integers with trapping overflow; N-B defined modular/bit-vector overflow; N-C explicit checked/wrapping/saturating operation families; N-D profile-controlled safety and floating optimization modes.**",
+      "line": 43,
+      "support_and_limits": "[Scenario 45](../language-design/RT-03/RESEARCH-SCENARIO-45-NUMERIC-SEMANTICS-AND-OVERFLOW.md) compares Rust, Go, Swift, and Zig docs on overflow, division, width, and floating-point modes; [Scenario 73](../language-design/RT-03/RESEARCH-SCENARIO-73-NUMERIC-LITERAL-TYPING-AND-CONVERSIONS.md) isolates contextual/exact literals, runtime conversion, and mixed-operand typing. Build configuration can affect behavior in some languages; no cross-backend fixture has been run. | Pin width/signedness, division and remainder rules, literal exactness/defaulting, conversion safety and peer typing, float modes, target and build flags. Compare boundary outcomes across debug/release and two backends; align bit-vector/IEEE model assumptions with proofs.",
+      "anchors": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-018"
+      ],
+      "shared_citations": []
+    },
+    "15": {
+      "title": "Numeric literal lexical syntax",
+      "alternatives": "**NL-A Decimal and radix integer forms; NL-B grouped digits; NL-C decimal float point/exponent forms; NL-D hexadecimal floats; NL-E type suffixes; NL-F imaginary literal suffix; NL-G sign as separate operator or signed float form.** Token grammar is independent from contextual literal typing and runtime numeric semantics.",
+      "line": 44,
+      "support_and_limits": "[Scenario 73](../language-design/RT-03/RESEARCH-SCENARIO-73-NUMERIC-LITERAL-TYPING-AND-CONVERSIONS.md) studies typing/defaulting; [Scenario 83](../language-design/RT-31/RESEARCH-SCENARIO-83-NUMERIC-LITERAL-LEXICAL-SYNTAX.md) compares Rust, Go, Swift, and Zig token spellings and lexer boundaries. Evidence is specification-level; no LLMLang lexer corpus exists. | Run token boundary fixtures for `.5`, `1.`, `1..2`, radix/exponent collisions, separator positions, suffix/identifier adjacency, signs, and malformed runs. Record raw token, parser interpretation, diagnostics, and formatter round-trip.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "16": {
+      "title": "Function signature and call surface",
+      "alternatives": "**FS-A Positional names with declaration/body parameter identity; FS-B external argument labels distinct from body names; FS-C named arguments with declaration-order evaluation; FS-D default parameters; FS-E tuple/multiple results; FS-F variadic final parameter; FS-G contextual or explicit receiver.** Overloading and generic/effect/resource signature rules remain separate.",
+      "line": 45,
+      "support_and_limits": "[Scenario 77](../language-design/RT-03/RESEARCH-SCENARIO-77-CALL-ARGUMENT-EVALUATION-ORDER.md) studies evaluation sequencing; [Scenario 84](../language-design/RT-31/RESEARCH-SCENARIO-84-FUNCTION-SIGNATURE-AND-CALL-SURFACE.md) compares declaration and caller surface in Rust, Go, Swift, and Java. [Scenario 88](../packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-88-DEFAULT-ARGUMENT-EVALUATION-AND-API-COMPATIBILITY.md) separates default-expression evaluation epoch, order, environment, and dispatch/version source. No common API-evolution corpus run. | Test label/name changes, named argument order, default side effects, explicit/default order, caller/callee version behavior, overload/variadic ambiguity, bodyless declarations, method-to-function conversion, and exact client invalidation.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "17": {
+      "title": "Local binding declaration syntax",
+      "alternatives": "**BD-A Explicit immutable/mutable keywords; BD-B one declaration keyword with per-binding mutability marker; BD-C concise inferred declaration operator; BD-D destructuring declaration patterns; BD-E initializer-required versus definite/zero initialization.** New binding versus assignment/redeclaration is a distinct rule.",
+      "line": 46,
+      "support_and_limits": "[Scenario 50](../language-design/RT-03/RESEARCH-SCENARIO-50-NAMES-IDENTIFIERS-AND-SCOPE.md) studies scope/shadowing; [Scenario 67](../language-design/RT-04/RESEARCH-SCENARIO-67-MUTABILITY-AND-IMMUTABILITY-DEPTH.md) studies what mutability means; [Scenario 68](../language-design/RT-04/RESEARCH-SCENARIO-68-VALUE-CONSTRUCTION-AND-INITIALIZATION.md) studies initialization; [Scenario 85](../language-design/RT-31/RESEARCH-SCENARIO-85-LOCAL-BINDING-DECLARATION-SYNTAX.md) compares declaration forms in Rust, Go, Swift, and Zig. Syntax-level evidence only. | Exercise same-scope redeclaration, shadowing, inferred/annotated types, omitted initializers, destructuring and mismatch, closure capture, and declaration-versus-assignment identity. Record diagnostics, flow initialization, and incremental invalidation.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "18": {
+      "title": "Strings, Unicode, and indexing",
+      "alternatives": "**U-A Valid UTF-8 text with byte/scalar views; U-B arbitrary byte string with explicit decoding; U-C grapheme-cluster Character iteration; U-D separate Bytes and Text types with explicit normalization policy.**",
+      "line": 47,
+      "support_and_limits": "[Scenario 46](../language-design/RT-03/RESEARCH-SCENARIO-46-STRINGS-UNICODE-AND-INDEXING.md) compares Rust valid-UTF-8 strings, Go byte-sequence strings, Swift grapheme-oriented Character, and Unicode UAX #29/#15. Sources distinguish bytes, scalars, graphemes, canonical equivalence, and normalization; no performance or conformance run. | Fix invalid-encoding policy, indexing unit/complexity, normalization and equality/hash semantics, Unicode version, and byte/text boundary. Evaluate multilingual corpus, protocol round trips, concatenation normalization boundaries, and identifier-security cases.",
+      "anchors": [
+        "DEP-004",
+        "DEP-018",
+        "DEP-019"
+      ],
+      "shared_citations": []
+    },
+    "19": {
+      "title": "Regular-expression semantics and resource bounds",
+      "alternatives": "**RX-A Linear-time dialect by default; RX-B feature-rich backtracking with mandatory budgets; RX-C explicit bounded and rich engines; RX-D library-only engine choice.** Syntax capability, Unicode behavior, and complexity guarantee are independent.",
+      "line": 48,
+      "support_and_limits": "[Scenario 76](../language-design/RT-03/RESEARCH-SCENARIO-76-REGULAR-EXPRESSION-SEMANTICS-AND-RESOURCE-BOUNDS.md) compares Rust regex, Go RE2-compatible regexp, .NET dual engines, and Swift Foundation ICU; no shared adversarial corpus or LLMLang engine selected. | Measure worst-case search/iteration/captures, compile resource bounds, hostile patterns/inputs, Unicode classes and offsets, timeouts/cancellation, and semantic versioning.",
+      "anchors": [
+        "DEP-004",
+        "DEP-018",
+        "DEP-019"
+      ],
+      "shared_citations": []
+    },
+    "20": {
+      "title": "Public record and variant evolution",
+      "alternatives": "**E-A Closed/exhaustive types with major-version additions; E-B reserve openness at API introduction; E-C resilient library ABI with non-frozen layout/cases; E-D convention-based field evolution using keyed construction/default values.**",
+      "line": 49,
+      "support_and_limits": "[Scenario 47](../packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-47-PUBLIC-RECORD-EVOLUTION.md) compares Rust non_exhaustive/Cargo semver, Swift library evolution/frozen types, and Go keyed versus unkeyed literals. Documentation separates source, ABI, and behavior compatibility; no client/compiler experiment. | Test adding fields/cases and changing layout across recompilation, old binaries, serialization, and FFI. Evaluate fallback behavior, defaults/invariants, construction APIs, visibility, and whether openness/layout mode enters public interface identity.",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "21": {
+      "title": "Clocks, time, and deadlines",
+      "alternatives": "**C-A Separate wall-clock timestamps and monotonic instants; C-B combined wall+monotonic values; C-C clock-generic APIs with continuous/suspending clocks; C-D injected clock sources for deterministic tests.**",
+      "line": 50,
+      "support_and_limits": "[Scenario 48](../runtime-and-systems/RT-10/RESEARCH-SCENARIO-48-CLOCKS-TIME-AND-DEADLINES.md) compares Rust Instant/SystemTime, Go dual-reading Time, Swift Clock/ContinuousClock/SuspendingClock, and Java Instant/Clock/nanoTime. Documents separate wall time, elapsed measurement, suspend policy, and test injection; no cross-platform clock experiment yet. | Test wall-clock adjustment, suspend/resume, fake-clock timers, serialization, deadline overflow, sleep tolerance, and timezone-rule changes. State whether deadlines count sleep and whether values are process/clock-domain local.",
+      "anchors": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-018"
+      ],
+      "shared_citations": []
+    },
+    "22": {
+      "title": "Operators, conversions, and precedence",
+      "alternatives": "**O-A Fixed built-in operators/no overload; O-B fixed precedence with trait-based overload; O-C declaration-extensible precedence and custom operators; O-D fixed operators with explicit peer-type resolution/coercions.**",
+      "line": 51,
+      "support_and_limits": "[Scenario 49](../language-design/RT-03/RESEARCH-SCENARIO-49-OPERATORS-CONVERSIONS-AND-PRECEDENCE.md) compares precedence, evaluation order, overload surface, and conversions. [Scenario 59](../language-design/RT-03/RESEARCH-SCENARIO-59-BOOLEAN-SHORT-CIRCUIT-AND-EVALUATION-ORDER.md) compares intrinsic short-circuiting, strict operators, deferred operands and partial order guarantees in Rust, Go and Swift. No parser/runtime conformance fixture run. | Compare parse trees, effectful evaluation traces and optimizer rewrites, contextual literal typing, lossy conversions, and formatter/semantic-diff round trips. Decide whether imports can alter parsing, which operators may overload, and exactly which expression-order guarantees are normative.",
+      "anchors": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-018"
+      ],
+      "shared_citations": []
+    },
+    "23": {
+      "title": "Equality, identity, and hashing",
+      "alternatives": "**E-Q Structural equality with explicit identity; E-P user-defined equality protocol with lawful equivalence required for hash collections; E-C built-in comparability constraints; E-I separate value equality and reference identity operators.** Ordering is an independent capability.",
+      "line": 52,
+      "support_and_limits": "[Scenario 63](../language-design/RT-03/RESEARCH-SCENARIO-63-EQUALITY-IDENTITY-AND-HASHING.md) compares Rust `PartialEq`/`Eq`/`Hash`, Go type-directed comparability and interface runtime panics, Swift `Equatable`/`Hashable` and `===`, and Zig fixed operator semantics. [Scenario 90](../semantic-representation/RT-05/RESEARCH-SCENARIO-90-RUNTIME-HASHING-DETERMINISM-AND-PERSISTENT-IDENTITY.md) compares process-local table hashes, map iteration contracts, persistent fingerprints, and secure digests. No LLMLang conformance or collection benchmark run. | Test NaN and signed zero, equal-but-distinct references, cyclic/aliased structures, custom equality laws, hash consistency and mutable keys, Unicode canonical equivalence, dynamic comparability, and persistence of hash values across processes.",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "24": {
+      "title": "Persistent artifact address and digest migration",
+      "alternatives": "**D-A Algorithm-tagged addresses with one active write suite; D-B verified dual-address mapping; D-C explicit store/schema epoch and bulk readdressing; D-D stable lineage ID plus immutable versioned digest locators.** Canonical representation version and artifact/domain type are separate axes.",
+      "line": 53,
+      "support_and_limits": "[Scenario 90](../semantic-representation/RT-05/RESEARCH-SCENARIO-90-RUNTIME-HASHING-DETERMINISM-AND-PERSISTENT-IDENTITY.md) separates runtime and persistent hashes. [Scenario 91](../semantic-representation/RT-05/RESEARCH-SCENARIO-91-VERSIONED-CONTENT-ADDRESSES-AND-DIGEST-MIGRATION.md) compares Git transition mappings, OCI descriptors, and IPFS CID fields, then defines migration and SCC discriminators for LL-004/005. No migration prototype or performance run; no address format selected. | Test same canonical bytes under two digest suites; vary schema, domain, artifact kind, and semantic payload independently; exercise partial migration, interruption, recovery, old clients, recursive groups, caller references, signatures, GC, and mapping tampering. Keep lineage and trust distinct from content digests.",
+      "anchors": [
+        "DEP-009",
+        "DEP-012"
+      ],
+      "shared_citations": []
+    },
+    "25": {
+      "title": "Error propagation and recovery",
+      "alternatives": "**ER-A Explicit `Result`-like values with early-return propagation; ER-B typed throwing effect and scoped handlers; ER-C explicit checks with open error values and opt-in cause chains; ER-D typed internal failures with explicit erasure at API boundaries.**",
+      "line": 54,
+      "support_and_limits": "[Scenario 64](../language-design/RT-03/RESEARCH-SCENARIO-64-ERROR-PROPAGATION-AND-RECOVERY.md) compares Rust `Result`/`?`, Swift typed throws/catch, Go explicit return checks and wrapping, and Zig inferred/declared error sets with `try`/`catch`. [Scenario 41](../language-design/RT-04/RESEARCH-SCENARIO-41-TYPED-ERRORS-AND-API-EVOLUTION.md) covers type evolution. [Scenario 97](../language-design/RT-04/RESEARCH-SCENARIO-97-CLEANUP-ERROR-COMPOSITION-AND-OWNERSHIP.md) isolates primary versus secondary cleanup failures, ordered suppression/aggregation, and the independent owner/resource state; its corpus remains unrun. | Compare call-signature changes, error conversion/wrapping, cause privacy, exhaustive recovery after new cases, async aggregation, cancellation/fuel/panic separation, and primary-plus-cleanup error preservation across typed ownership boundaries. Require a separate owned-value carrier when a transferred resource and terminal error must reach the caller together.",
+      "anchors": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-018"
+      ],
+      "shared_citations": []
+    },
+    "26": {
+      "title": "Fatal failure and unwinding",
+      "alternatives": "**FF-A Always unwind and clean up before terminal failure; FF-B immediate abort; FF-C explicit profile-selected unwind/abort with constrained ABI crossings; FF-D isolate fatal failure to supervised task/process boundaries.**",
+      "line": 55,
+      "support_and_limits": "[Scenario 65](../language-design/RT-03/RESEARCH-SCENARIO-65-FATAL-FAILURE-AND-UNWINDING.md) compares Rust panic strategies, Go panic/recover scope, Swift throws versus assertion/precondition/fatalError, and Zig `unreachable` across safety modes. No LLMLang failure-profile or cleanup-on-fatal experiment. | Inject invariant failures, cleanup faults, cancellation and partial I/O under debug/optimized builds, child-task boundaries and FFI; specify whether checks may be optimized away and how terminal traces encode committed effects.",
+      "anchors": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-018"
+      ],
+      "shared_citations": []
+    },
+    "27": {
+      "title": "Names, identifiers, and lexical scope",
+      "alternatives": "**N-A Lexical scopes with shadowing; N-B lexical scopes with shadowing prohibited; N-C lexical scopes with narrow same-scope redeclaration; N-D runtime/dynamic namespace lookup.**",
+      "line": 56,
+      "support_and_limits": "[Scenario 50](../language-design/RT-03/RESEARCH-SCENARIO-50-NAMES-IDENTIFIERS-AND-SCOPE.md) compares Rust, Go, Python, and Zig references. Scope boundaries, shadowing, namespace separation, declaration order, and runtime lookup are distinct; no resolver prototype run. | Resolve binding identity in nested scopes, patterns, closures, labels, type/value contexts, imports and prelude changes; test rename/use graph, diagnostics, and incremental invalidation under candidate policies.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "28": {
+      "title": "Access control and API boundaries",
+      "alternatives": "**A-A Private-by-default hierarchical modules with restricted re-exports; A-B package boundary with export-by-name convention; A-C layered package/module/file/declaration access.**",
+      "line": 57,
+      "support_and_limits": "[Scenario 51](../language-design/RT-04/RESEARCH-SCENARIO-51-ACCESS-CONTROL-AND-API-BOUNDARIES.md) compares Rust, Go, and Swift on visibility, exports, re-export paths, and inaccessible signature types. No interface artifact or compatibility fixture run. | Separate resolution from access checks; measure public interface stability, signature leakage, facade re-exports, diagnostics, API compatibility, and downstream invalidation under moves/renames.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "29": {
+      "title": "Identifier repertoire and source safety",
+      "alternatives": "**U-A ASCII identifiers; U-B Unicode XID with NFC identity and advisory confusable checks; U-C Unicode identifiers with NFKC identity; U-D broad Unicode repertoire with versioned lexical rules and configurable source-security diagnostics.**",
+      "line": 58,
+      "support_and_limits": "[Scenario 52](../language-design/RT-03/RESEARCH-SCENARIO-52-UNICODE-IDENTIFIERS-AND-SOURCE-SAFETY.md) compares Rust, Go, Swift, Python, and Unicode UAX #31 / UTS #39 / UTS #55. Reproducibility and reviewability consequences are identified; no lexer corpus or usability experiment run. | Pin Unicode data/version, compare NFC/NFKC/equality, test mixed-script and single-script confusables, rendering and source maps, case/filesystem/mangling boundaries; measure false positives with multilingual reviewers.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "30": {
+      "title": "Statement termination and line breaks",
+      "alternatives": "**S-A Explicit semicolons; S-B finite token-based automatic semicolon insertion; S-C newline statement separation with grammar-controlled continuation.** Treat block result semantics as an orthogonal choice.",
+      "line": 59,
+      "support_and_limits": "[Scenario 53](../language-design/RT-03/RESEARCH-SCENARIO-53-STATEMENT-TERMINATION-AND-NEWLINES.md) compares Go, Rust, and Swift; [Scenario 89](../language-design/RT-31/RESEARCH-SCENARIO-89-ECMASCRIPT-AUTOMATIC-SEMICOLON-INSERTION.md) adds ECMAScript's grammar-driven ASI, restricted productions, and continuation cases. Specification evidence only; no LLMLang parser/formatter corpus run. | Test line-wrap/comment moves, operator and brace placement, EOF/newline variants, parse-tree stability, error localization, and formatter/AST round trips under each separator profile.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "31": {
+      "title": "Pattern matching and exhaustiveness",
+      "alternatives": "**M-A Exhaustive expression match on closed types; M-B exhaustive closed types with explicit forward-compatible unknown arm for open APIs; M-C non-exhaustive statement switch with optional default.** Pattern richness, guards, and branch ownership are additional axes.",
+      "line": 60,
+      "support_and_limits": "[Scenario 54](../language-design/RT-03/RESEARCH-SCENARIO-54-PATTERN-MATCHING-AND-EXHAUSTIVENESS.md) compares Rust, Swift, and Go on pattern expressiveness, coverage checking, and future variants; no matcher/type-checker prototype run. [Scenario 111](../packages-and-ecosystem/RT-18/RESEARCH-SCENARIO-111-UNKNOWN-WIRE-VARIANT-PRESERVATION.md) separately compares reject, lossy fallback, and opaque relay preservation for an unknown serialized sum case; it does not validate source matching behavior. Official Protocol Buffers documentation distinguishes open-enum numeric preservation from closed-enum unknown-field handling (where repeated-value order can change); Avro maps an unknown symbol to a declared reader default or errors; RFC 8949 recommends exposing or forwarding unknown tags/simple values. | Test missing/redundant cases, guards, nested destructuring, ownership transfer, open-world values, enum evolution, unknown wire cases, and statement/value joins; assess diagnostics and downstream breakage.",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "32": {
+      "title": "Refutable pattern failure and binding",
+      "alternatives": "**PF-A Irrefutable declarations only; PF-B branch-local binding; PF-C explicit exit-on-failure binding; PF-D Boolean pattern tests with flow-sensitive bindings; PF-E optional/result values.** Each form must specify definite assignment and partial cleanup.",
+      "line": 61,
+      "support_and_limits": "[Scenario 74](../language-design/RT-03/RESEARCH-SCENARIO-74-REFUTABLE-PATTERN-FAILURE-AND-BINDING.md) complements Scenario 54 with Rust, Swift, Go, and C# failure surfaces; no LLMLang binding/failure form is selected. | Test nested mismatch, binding scope under Boolean control flow, exiting else blocks, moved payload cleanup, recoverable versus fatal mismatch, and CFG/diagnostic behavior.",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "33": {
+      "title": "Automatic disposal and resource lifetime",
+      "alternatives": "**AD-A Ownership-bound deterministic drop; AD-B explicit lexical defers; AD-C ARC memory lifetime plus explicit external-resource close; AD-D GC with nondeterministic finalizer fallback only.** Memory reclamation and resource release are separate.",
+      "line": 62,
+      "support_and_limits": "[Scenario 75](../language-design/RT-04/RESEARCH-SCENARIO-75-AUTOMATIC-DISPOSAL-AND-LIFETIME.md) compares Rust, Zig, Swift, and Go triggers; async close and fatal-exit cleanup remain open. | Test nested acquisitions, early exits, ownership transfer, retained aliases/cycles, cancellation/unwind/abort, cleanup errors, and finalizer guarantees. A scoped Linux probe distinguishes local close, transport retention and receiver release. [Queued foreign ownership](../language-design/RT-04/RT-04-QUEUED-FOREIGN-OWNERSHIP-2026-11-25.md)",
+      "anchors": [
+        "DEP-004",
+        "DEP-018",
+        "DEP-019"
+      ],
+      "shared_citations": [
+        "DEP-004"
+      ]
+    },
+    "34": {
+      "title": "Closing resources with live dependents",
+      "alternatives": "**Require proof of no dependents. Recover from busy and preserve the open capability when local cleanup cannot finish. Consume the capability and defer destruction to its dependents.**",
+      "line": 63,
+      "support_and_limits": "A 510-plan corpus compares these policies with local and outside statement owners and checks 356 admitted traces against SQLite 3.46.1. [Scenario 121](../language-design/RT-04/RESEARCH-SCENARIO-121-SQLITE-LOCAL-CLOSE-RECOVERY.md) | Test how a source and FFI contract establish complete dependencies. Compare diagnostics and progress when outside owners or untracked foreign handles remain.",
+      "anchors": [
+        "DEP-004",
+        "DEP-018",
+        "DEP-019"
+      ],
+      "shared_citations": []
+    },
+    "35": {
+      "title": "Proof of no live dependents",
+      "alternatives": "**Prove complete coverage from source and call summaries. Check a complete and current runtime observation. Check the live set at a guarded close.**",
+      "line": 64,
+      "support_and_limits": "A 4,116-execution corpus finds busy counterexamples for incomplete local knowledge and stale observations. Complete source proof and a current snapshot admit no busy cases in the corpus. SQLite confirms the effect of an intervening prepare. [Scenario 122](../language-design/RT-04/RESEARCH-SCENARIO-122-CLOSE-EVIDENCE-FRESHNESS.md) | Test capability identity, scope of dependent kinds, FFI effect coverage, and how the implementation guards inspection through close.",
+      "anchors": [
+        "DEP-004",
+        "DEP-018",
+        "DEP-019"
+      ],
+      "shared_citations": []
+    },
+    "36": {
+      "title": "Loop results and control transfer",
+      "alternatives": "**L-A Statement-only loops with labeled exits; L-B result-producing infinite loops/labeled blocks plus statement condition/range loops; L-C all loop forms as expressions.** Label target categories and cleanup behavior are orthogonal.",
+      "line": 66,
+      "support_and_limits": "[Scenario 55](../language-design/RT-03/RESEARCH-SCENARIO-55-LOOP-RESULTS-LABELS-AND-CONTROL-TRANSFER.md) compares Rust, Go, and Swift on loop forms, labeled break/continue, loop result types, and control-target boundaries; no CFG/ownership prototype run. | Compare search/retry scaffolding, break-value joins, nested target clarity, cleanup/failure across exits, closure boundaries, and CFG/semantic graph fidelity.",
+      "anchors": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-018"
+      ],
+      "shared_citations": []
+    },
+    "37": {
+      "title": "Closures, capture, and escape",
+      "alternatives": "**C-A Inferred borrow/move capture with callable capability types; C-B implicit shared-variable capture with lifetime extension; C-C explicit capture lists and escape annotations.** Callable cardinality and thread-safety are separate type dimensions.",
+      "line": 67,
+      "support_and_limits": "[Scenario 56](../language-design/RT-04/RESEARCH-SCENARIO-56-CLOSURE-CAPTURE-AND-ESCAPE.md) compares Rust, Go, and Swift on capture mode, callable behavior, escaping, cycles, and concurrency; no closure type/lifetime prototype run. | Test capture precision, retained resources, once/mutable/reusable callbacks, stored/async closures, thread-safety, reference cycles, cancellation/drop, and inference stability.",
+      "anchors": [
+        "DEP-004",
+        "DEP-018",
+        "DEP-019"
+      ],
+      "shared_citations": []
+    },
+    "38": {
+      "title": "Structured concurrency and task lifetimes",
+      "alternatives": "**T-A Structured child scopes that join on exit; T-B structured by default with explicit supervised detach; T-C unstructured spawn with explicit owned task handles.** Cancellation, failure aggregation, and inherited context are independent decisions.",
+      "line": 68,
+      "support_and_limits": "[Scenario 57](../runtime-and-systems/RT-10/RESEARCH-SCENARIO-57-STRUCTURED-CONCURRENCY-AND-TASK-LIFETIMES.md) compares Swift task groups, Go goroutine conventions, and Rust scoped threads/runtime-dependent async tasks; no task-tree prototype run. | Inject child failure, noncooperative cancellation, early return, blocked resources and nested scopes; measure orphan tasks, exit latency, deterministic error handling, lifetime safety, and ability to supervise detached work.",
+      "anchors": [
+        "DEP-004",
+        "DEP-018",
+        "DEP-019"
+      ],
+      "shared_citations": []
+    },
+    "39": {
+      "title": "Async function types and scheduling",
+      "alternatives": "**A-A Async is a distinct function type/effect; A-B ordinary function returning explicit Future/Task; A-C async behavior arises only through explicit spawn. Invocation may be lazy, eager, or synchronous-unless-spawned; scheduler/executor is a separate choice.**",
+      "line": 69,
+      "support_and_limits": "[Scenario 58](../runtime-and-systems/RT-10/RESEARCH-SCENARIO-58-ASYNC-FUNCTION-TYPES-AND-SCHEDULING.md) compares Rust future construction/polling, Swift async function types and task APIs, and Go goroutine launch; no LLMLang runtime experiment. [Scenario 94](../runtime-and-systems/RT-10/RESEARCH-SCENARIO-94-SCHEDULER-FAIRNESS-AND-LIVENESS.md) compares runtime guarantees, and [Scenario 112](../runtime-and-systems/RT-10/RESEARCH-SCENARIO-112-WEAK-STRONG-AND-BOUNDED-FAIRNESS.md) exhausts two starvation cycles: weak fairness rejects continuous-enabled starvation but allows intermittent-enabled starvation; strong fairness rejects both. A two-task round-robin bound holds only under fixed always-runnable/returning-step premises. This remains an abstract model, not runtime evidence. | Trace start/suspension/drop semantics, compare sequential await and explicit parallel composition, and test blocking calls, executor affinity, sync/async typing, FFI, fairness and actual target parallelism. Decide whether fairness is unspecified at language level or given by a versioned executor profile; do not infer I/O completion, lock acquisition, or task termination from scheduler fairness.",
+      "anchors": [
+        "DEP-004",
+        "DEP-018",
+        "DEP-019"
+      ],
+      "shared_citations": []
+    },
+    "40": {
+      "title": "Async/await surface syntax and context",
+      "alternatives": "**AS-A Async declaration modifier/prefix; AS-B async marker in signature; AS-C explicit Future/Task type only. AW-A Postfix await on operand; AW-B prefix await expression; AW-C implicit suspension. CT-A async-only function contexts; CT-B async closures/blocks; CT-C module top-level await.** These grammar axes do not decide scheduling or task start.",
+      "line": 70,
+      "support_and_limits": "[Scenario 58](../runtime-and-systems/RT-10/RESEARCH-SCENARIO-58-ASYNC-FUNCTION-TYPES-AND-SCHEDULING.md) studies function types and start/scheduling; [Scenario 86](../language-design/RT-31/RESEARCH-SCENARIO-86-ASYNC-AWAIT-SYNTAX-AND-CONTEXTS.md) compares Rust, Swift, C#, and ECMAScript marker/await/context rules; [Scenario 87](../language-design/RT-31/RESEARCH-SCENARIO-87-ASYNC-AWAIT-PARSER-DIAGNOSTIC-CORPUS.md) specifies 18 proposed fixtures for parser/context/type-stage separation, precedence, module goals, recovery, and diagnostic spans. No LLMLang grammar has been validated. | Implement a version-pinned cross-language harness, then run each candidate LLMLang profile against the cases. Record syntax contexts and source mapping separately from runtime traces; keep task start/scheduling in Scenario 58.",
+      "anchors": [
+        "DEP-005",
+        "DEP-010"
+      ],
+      "shared_citations": []
+    },
+    "41": {
+      "title": "Concurrent mutable state and memory model",
+      "alternatives": "**C-S Ownership/transfer first; C-A actor/isolation first; C-M shared memory with synchronization and DRF-SC guarantees; C-H safe high-level model with explicit unsafe/shared-memory boundary.** Data-race policy, logical race behavior, and atomic orders are separate decisions.",
+      "line": 71,
+      "support_and_limits": "[Scenario 61](../language-design/RT-04/RESEARCH-SCENARIO-61-CONCURRENT-MUTABLE-STATE-AND-MEMORY-MODEL.md) compares Rust ownership/atomics and incomplete memory-model status, Go shared-memory DRF-SC plus race detector, and Swift actor isolation/Sendable with unchecked escape. [Scenario 113](../language-design/RT-04/RESEARCH-SCENARIO-113-STORE-BUFFERING-MEMORY-ORDERS.md) adds finite litmus relations and source-backed Rust/C++20 ordering-family versus Go's all-atomics-SC contract. Its independent-per-location row remains an abstract profile, not a claim about a concrete language. RMW counters distinguish per-object atomicity from unrelated-memory ordering; same-location read-read coherence is only one of four C++ coherence constraints and supplies no complete relaxed-memory semantics. [Scenario 114](../language-design/RT-04/RESEARCH-SCENARIO-114-RELEASE-SEQUENCES-AND-ACQUIRE-RELAY.md) isolates acquire/read-from relay and the C++20 removal of same-thread plain writes from release sequences. [Scenario 115](../language-design/RT-04/RESEARCH-SCENARIO-115-FENCES-AND-SEQUENTIAL-CONSISTENCY.md) documents fence synchronization through a linked atomic read-from and limits of the C++ `seq_cst` total order under mixed orders. [Scenario 116](../compiler-and-translation/RT-13/RESEARCH-SCENARIO-116-ATOMIC-BACKEND-LOWERING-OBLIGATIONS.md) links these source contracts to LLVM IR and target/width availability. It proposes validation of `Relaxed`→`monotonic` mapping rather than LLVM `unordered` and compares target-gated widths, lock fallback, and an explicit fallback API. Scenario 117 exercises write-write, read-write, and write-read coherence given explicit premises, complementing Scenario 113's read-read fixture. [Coherence relations](../language-design/RT-04/RESEARCH-SCENARIO-117-ATOMIC-WRITE-READ-COHERENCE.md) Scenario 118 derives those premises jointly for atomic loads and stores. It compares all-atomic sequential consistency with relaxed and direct release/acquire across 4,096 bounded programs, finding 98 with extra observations under the weaker rules. [Execution relations](../language-design/RT-04/RESEARCH-SCENARIO-118-ATOMIC-EXECUTION-RELATIONS.md) | Extend the comparison to RMW release sequences, fences, and mixtures of `SeqCst` with weaker orders. Compare with an independent weak-memory model. Prove source-to-IR mappings; choose width policy and specify fallback progress. Validate on multiple compilers/backends/targets. Exercise aliases/transfers/actor hops/FFI, distinguish data races from logic races, compare static diagnostics and dynamic detection, and validate backend behavior across targets.",
+      "anchors": [
+        "DEP-004",
+        "DEP-018",
+        "DEP-019"
+      ],
+      "shared_citations": [
+        "DEP-019",
+        "DEP-023"
+      ]
+    },
+    "42": {
+      "title": "Copy, move, and reference semantics",
+      "alternatives": "**CM-A Value copy by default with explicit references; CM-B move by default with implicit trivial `Copy` and explicit `Clone`; CM-C nominal value/reference categories with optional copy-on-write; CM-D uniform descriptor/reference model.** Source value semantics and physical copying are separate.",
+      "line": 72,
+      "support_and_limits": "[Scenario 66](../language-design/RT-04/RESEARCH-SCENARIO-66-COPY-MOVE-AND-REFERENCE-SEMANTICS.md) compares Rust move/`Copy`/`Clone`/borrow, Go by-value assignment including slice/map descriptors, Swift value/reference types and COW collections, and Zig values/pointers/result locations. No LLMLang aliasing or lowering experiment. | Test nested reference-bearing aggregates, mutation visibility, resource duplication/drop, generic copyability, COW identity, async capture, and ABI/copy elision while separating semantic observations from cost.",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "43": {
+      "title": "Mutability and immutability depth",
+      "alternatives": "**MU-A Binding-only constness; MU-B explicit mutable access capabilities with controlled interior mutability; MU-C value-category constness; MU-D transitive/deep immutability with declared synchronized exceptions.** Default mutability is separate.",
+      "line": 73,
+      "support_and_limits": "[Scenario 67](../language-design/RT-04/RESEARCH-SCENARIO-67-MUTABILITY-AND-IMMUTABILITY-DEPTH.md) compares Rust `mut`/borrows/cells, Go compile-time constants and runtime aliases, Swift `let` for value/reference types, and Zig declaration/pointer qualifiers. No LLMLang aliasing or deep-freeze experiment. | Test nested reachable graphs, unique versus shared aliases, generic and async access, lazy caches/COW, FFI objects, diagnostics, and effects on purity/dependency reuse; keep data-race safety distinct.",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "44": {
+      "title": "Value construction and initialization invariants",
+      "alternatives": "**IN-A Complete explicit aggregates; IN-B useful recursive zero/default value; IN-C controlled construction with definite initialization and no early `self` escape; IN-D aggregate syntax plus validated builder/finalize for invariant-bearing types.**",
+      "line": 74,
+      "support_and_limits": "[Scenario 68](../language-design/RT-04/RESEARCH-SCENARIO-68-VALUE-CONSTRUCTION-AND-INITIALIZATION.md) compares Rust complete struct literals and ordinary constructor functions, Go recursive zero values, Swift definite/two-phase initialization, and Zig comptime field defaults plus runtime init methods. No LLMLang partial-construction or API-evolution experiment. | Test invariant preservation, fallible construction after resource acquisition, partial cleanup, `self` escape/callback publication, recursive types, default safety, private fields, and client compatibility after field evolution.",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "45": {
+      "title": "Subtyping and generic variance",
+      "alternatives": "**SV-A Equality-only concrete types plus explicit interfaces; SV-B invariant nominal generics with bounded views; SV-C declaration-site variance annotations; SV-D inferred structural variance.** Function input/output variance and mutable-container write safety require separate rules.",
+      "line": 75,
+      "support_and_limits": "[Scenario 69](../language-design/RT-04/RESEARCH-SCENARIO-69-SUBTYPING-AND-VARIANCE.md) compares Rust's narrow lifetime/high-ranked subtyping, Java invariant generic instantiations plus wildcard/capture, Go identity/assignability/interfaces, and Swift generic/existential boundaries. No LLMLang substitution or variance evolution fixture. | Test mutable collections, producers/consumers, callback/function inputs and outputs, higher-order/effectful types, existential views, inference, API compatibility, and interface-hash invalidation.",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "46": {
+      "title": "Aliases, nominal wrappers, and opaque abstractions",
+      "alternatives": "**TI-A Identity-preserving aliases plus nominal records; TI-B dedicated newtype declarations; TI-C opaque public API identities with hidden implementation; TI-D separately declared transparent layout/ABI guarantee.** These dimensions can compose and must remain independent.",
+      "line": 76,
+      "support_and_limits": "[Scenario 70](../language-design/RT-04/RESEARCH-SCENARIO-70-TYPE-ALIASES-NEWTYPE-AND-OPAQUE-ABSTRACTIONS.md) compares Rust, Go, Swift, and Zig distinctions; no LLMLang identity, representation, or abstraction boundary is selected. | Probe assignment/inference/serialization, invariant bypass, separately compiled API evolution, opaque client operations, target ABI/layout, forwarding, optimizer behavior, and semantic artifact keys.",
+      "anchors": [
+        "DEP-004",
+        "DEP-006",
+        "DEP-008"
+      ],
+      "shared_citations": []
+    },
+    "47": {
+      "title": "Sum-type layout, ABI, and interoperability",
+      "alternatives": "**SA-A Compiler-private optimized layout plus explicit bridges; SA-B stable tagged-union ABI; SA-C resilient opaque ABI; SA-D per-type private/resilient/C-tagged representation controls.** Exhaustiveness policy and representation contract remain distinct.",
+      "line": 77,
+      "support_and_limits": "[Scenario 72](../compiler-and-translation/RT-13/RESEARCH-SCENARIO-72-SUM-TYPE-LAYOUT-ABI-AND-INTEROPERABILITY.md) compares Rust representations, Zig tagged/extern unions, Swift resilient/frozen enums, and C tagged-union practice; no LLMLang ABI profile or target measurement exists. | Test cross-target size/alignment/pass mode, version skew, unknown and invalid tags, C round trips, wire format, optimizer behavior, and explicit bridge overhead.",
+      "anchors": [
+        "DEP-017",
+        "DEP-023",
+        "DEP-024"
+      ],
+      "shared_citations": []
+    },
+    "48": {
+      "title": "Cache result validity and trust",
+      "alternatives": "**C-A Exact-action result reuse with complete closure and validation; C-B approximate material restore followed by exact validation/re-execution; C-C recompute across trust boundaries; C-D attested shared results under configured authority.** These policies can compose.",
+      "line": 78,
+      "support_and_limits": "[Scenario 93](../toolchain-and-collaboration/RT-11/RESEARCH-SCENARIO-93-CACHE-SOUNDNESS-RESULT-ENVELOPES-AND-TRUST.md) compares REAPI Action Cache/CAS and result records, Nix sandbox assumptions, and GitHub Actions prefix dependency restores plus writer scopes. No result schema, determinism rule, trust policy, or candidate is selected; LL-021 remains open. | Probe hidden env/network/clock dependencies, target/toolchain/timeout shifts, incomplete closure, nondeterminism, missing outputs, transient failures, forged blobs, untrusted writers, evidence scope drift, and prefix restore. Separate exact action applicability, byte integrity, producer authentication, and correctness.",
+      "anchors": [
+        "DEP-009",
+        "DEP-012"
+      ],
+      "shared_citations": []
+    },
+    "49": {
+      "title": "Operation identity and implementation binding",
+      "alternatives": "**O-A Contract-addressed OpHash with independent implementation and binding; O-B body-sealed operation hash; O-C contract OpHash plus explicit Binding Hash for reproducible realizations; O-D canonical typed tuple of interface/contract/context references.** These are claim boundaries, not spelling alternatives.",
+      "line": 79,
+      "support_and_limits": "[Scenario 92](../semantic-representation/RT-05/RESEARCH-SCENARIO-92-OPERATION-IDENTITY-AND-IMPLEMENTATION-BINDING.md) compares WIT interface contracts, Bazel execution Action identity, Nix derivation/output identity, and OCI byte digests. It distinguishes OpHash from Stable ID, Interface/Contract Hash, Implementation Hash, Binding Hash, Action Key, Artifact Hash and evidence. No vector is selected; LL-001/002/003/007/008/021 gates remain. | Test two implementations satisfying one contract but producing observably different allowed results; vary interface, effects, semantic profile, ABI, target, toolchain, timeout and capability binding independently. Decide whether calls pin abstract allowed behavior, one body, or both an OpHash and a Binding Hash; fail closed on incomplete contract/dependency evidence.",
+      "anchors": [
+        "DEP-009",
+        "DEP-012"
+      ],
+      "shared_citations": []
+    },
+    "50": {
+      "title": "Program representation and identity",
+      "alternatives": "**R-A Stable entity IDs with immutable values.** **R-B Content addresses with explicit lineage.** **R-C Optional occurrence and scoped slot identity.**",
+      "line": 80,
+      "support_and_limits": "The [lifecycle experiment](../semantic-representation/RT-05/RT-05-IDENTITY-LIFECYCLE-EXPERIMENT.md) compares continuity across moves. The [inline counterexample](../semantic-representation/RT-05/RT-05-RT-20-CALL-SITE-REFACTOR-EXPERIMENT.md) separates Contract conformance from equivalent behavior. The [recursive identity experiment](../semantic-representation/RT-05/RT-05-RECURSIVE-IDENTITY-EXPERIMENT.md) measures when explicit keys keep symmetric members distinct and when an SCC change propagates to callers. | Check authenticated lineage, real import, and scalable canonical labeling. Compare exact implementation dependencies with calls through typed `OpHash` and `ImplHash` envelopes. The [Rust macro binding fixture](../semantic-representation/RT-05/RT-05-MACRO-BINDING-IDENTITY-2026-11-25.md) distinguishes source provenance from resolved references and effect order.",
+      "anchors": [
+        "DEP-009",
+        "DEP-012"
+      ],
+      "shared_citations": [
+        "DEP-005"
+      ]
+    },
+    "51": {
+      "title": "Verification and evidence",
+      "alternatives": "**V-A One executable reference semantics with verified projections;** **V-B Formal semantics plus untrusted executable checker;** **V-C Test/model-checking evidence with conservative unknowns**",
+      "line": 81,
+      "support_and_limits": "Scenarios 25–34 and pinned Lean/Logos experiments establish a narrow CPC parser binding and expression/query correspondence scope. RT-20/CIP adds plan and obligation structure, not execution evidence or behavioral correctness. No complete source-program proof architecture exists. | Specify proposition, input manifest, assumptions, tool/environment identity, soundness claim, and trusted computing base for each evidence class. Test stale evidence and unknown dependency cases.",
+      "anchors": [
+        "DEP-007",
+        "DEP-008",
+        "DEP-014"
+      ],
+      "shared_citations": []
+    },
+    "52": {
+      "title": "Path feasibility and solver outcomes",
+      "alternatives": "**P-A Exact finite oracle; P-B tri-state solver with replayed SAT witnesses and conservative UNKNOWN; P-C bounded exact/solver hybrid; P-D solver UNSAT certificates checked independently.**",
+      "line": 82,
+      "support_and_limits": "[Scenarios 98–101](../semantic-representation/RT-06/RESEARCH-SCENARIO-98-FINITE-AST-PATH-COVERAGE.md) compare exhaustive finite assignments and SymPy DPLL2 on bounded immutable Boolean fixtures. [Scenario 102](../semantic-representation/RT-06/RESEARCH-SCENARIO-102-SOLVER-UNKNOWN-AND-SOUND-PATH-PRUNING.md) adds eight status-policy cases and 128 fixed-seed formula comparisons; untrusted UNSAT, timeout, malformed output, and backend errors do not prune. [Scenario 103](../semantic-representation/RT-06/RESEARCH-SCENARIO-103-REAL-SOLVER-TIMEOUT-ISOLATION.md) forces a real DPLL2 timeout in an isolated worker, kills/reaps it, and retains UNKNOWN. [Scenario 104](../semantic-representation/RT-06/RESEARCH-SCENARIO-104-MUTABLE-PREDICATE-IDENTITY.md) shows name-based identity can lose reachable routes after mutation; explicit state versions and transition constraints recover them. [Scenario 105](../semantic-representation/RT-06/RESEARCH-SCENARIO-105-CALL-MUTATION-SUMMARIES.md) shows incomplete call summaries need a conservative state transition. [Scenario 106](../semantic-representation/RT-06/RESEARCH-SCENARIO-106-CALL-ALIAS-SETS-AND-FIELD-SENSITIVE-PATHS.md) shows may-alias call-site targets require a union of state transitions. [Scenario 107](../semantic-representation/RT-06/RESEARCH-SCENARIO-107-SOURCE-DERIVED-CALL-ALIASES.md) derives a bounded alias set from AST branches, covering concrete routes but losing value/alias correlation at a non-relational join. [Scenario 108](../semantic-representation/RT-06/RESEARCH-SCENARIO-108-PATH-SENSITIVE-ALIAS-PRECISION.md) recovers the exact finite route set for a correlated case by path enumeration; it is not scalable symbolic analysis. No architecture selected. | Repeat across hard formula families and versions; test startup/crash/protocol failure, memory/concurrency limits, and exact-size cutoffs; check a proof-producing UNSAT path; bind translation to a versioned source CFG and alias-/call-aware mutation summaries; compare non-relational and path-sensitive aliases. Treat solver agreement as diagnostic corroboration rather than proof.",
+      "anchors": [
+        "DEP-007",
+        "DEP-008",
+        "DEP-014"
+      ],
+      "shared_citations": []
+    },
+    "53": {
+      "title": "Diagnostics and code repairs",
+      "alternatives": "**D-A Human-rendered text as primary output; D-B structured diagnostic records as the source of truth with CLI/JSON/LSP renderers; D-C structured records plus separately generated explanations; D-D structured records with explicit repair actions and applicability/preconditions.** These vectors compose.",
+      "line": 83,
+      "support_and_limits": "[Scenario 87](../language-design/RT-31/RESEARCH-SCENARIO-87-ASYNC-AWAIT-PARSER-DIAGNOSTIC-CORPUS.md) proposes parser/context cases but does not establish a general contract. [Scenario 95](../toolchain-and-collaboration/RT-17/RESEARCH-SCENARIO-95-DIAGNOSTICS-FOR-HUMANS-AND-AGENTS.md) compares Rust structured suggestions/tests, LSP fields, TypeScript phase-separated queries, Elm's error corpus, and mixed human/LLM study results. No LLMLang diagnostic corpus or agent repair study exists. | Specify stable identity, source/version coordinates, causal related locations, phase/recovery state, renderer/schema versioning, and stale/incremental behavior. Evaluate human and agent strata separately with randomized output arms; score correct fixes and regressions, not preference or compile success alone. Do not infer repair authorization from a diagnostic or applicability label.",
+      "anchors": [
+        "DEP-046",
+        "DEP-049"
+      ],
+      "shared_citations": []
+    },
+    "54": {
+      "title": "Runtime and backend",
+      "alternatives": "**B-A Interpreter/reference runtime first, with later native lowering;** **B-B Bytecode VM as primary execution contract;** **B-C Direct native/LLVM lowering with runtime services**",
+      "line": 84,
+      "support_and_limits": "Scenario 96 describes the independent source and LLVM contracts. Scenario 96A preserves bounded integer values, failures, and effects at O0 and O3. The verifier also accepts a negative control that loses the source overflow edge. Backend and profile selection remain open. [Scenario 96](../compiler-and-translation/RT-13/RESEARCH-SCENARIO-96-LLVM-UB-POISON-AND-SEMANTIC-PRESERVATION.md) · [Scenario 96A](../compiler-and-translation/RT-13/RESEARCH-SCENARIO-96A-LLVM-INTEGER-PRESERVATION.md) | Run the same vertical slice through two independently implemented backends against the reference semantics. Compare behavior, diagnostics, performance, ABI and unsupported cases. Extend the integer corpus with pointer bounds, provenance and optimization-sensitive assumptions. Track and validate the source preconditions for each emitted LLVM promise.",
+      "anchors": [
+        "DEP-017",
+        "DEP-023",
+        "DEP-024"
+      ],
+      "shared_citations": []
+    },
+    "55": {
+      "title": "Compilation and binding",
+      "alternatives": "**Exact implementation linkage.** **Separately linked stable ABI with pinned implementation selection.**",
+      "line": 85,
+      "support_and_limits": "In the [RT-11 C benchmark](../toolchain-and-collaboration/RT-11/RT-11-BINDING-INVALIDATION-BENCHMARK.md), changing one implementation reduces caller recompilations from 12 to 4 under separate linkage. Both strategies still link and verify twelve changed executables. Body-visible consumers recompile in both. | Evaluate actual LLMLang code generation and prove which conditions and bindings affect each action before relying on projected keys. Measure runtime, artifact size, and link cost.",
+      "anchors": [
+        "DEP-017",
+        "DEP-023",
+        "DEP-024"
+      ],
+      "shared_citations": []
+    },
+    "56": {
+      "title": "Security and authority",
+      "alternatives": "**Q-A Small trusted core with capability-mediated effects and untrusted LLM proposals;** **Q-B Sandboxed toolchain/runtime with signed evidence and explicit human authorization;** **Q-C Process isolation and declarative policy around execution**",
+      "line": 86,
+      "support_and_limits": "The concept excludes LLM output from the trusted execution chain. [RT-16 Threat Model 01](../security/RT-16/RT-16-THREAT-MODEL-01.md) now identifies lifecycle boundaries and tests 24 authorization/evidence decisions for principal, repository, action, base, target, expiry, verifier identity, result, and replay. [Scenario 38](../language-design/RT-04/RESEARCH-SCENARIO-38-EFFECTS-CAPABILITIES-AND-AUTHORITY.md) compares contextual effect handlers, scoped object capabilities, cryptographic authorization tokens, and runtime host imports. The evidence digest is unkeyed, so it does not authenticate a producer. Issuer, revocation, artifact trust, sandbox boundaries, and signed evidence remain unresolved. | Test the authorization rules in a persistent concurrent service, then validate authenticated evidence, package provenance, sandbox boundaries, and recovery. The [concurrent grant revocation fixture](../language-design/RT-04/RT-04-CONCURRENT-GRANT-REVOCATION-2026-11-25.md) compares child, ancestor and global gates for an atomically stored effect.",
+      "anchors": [
+        "DEP-030",
+        "DEP-043",
+        "DEP-048"
+      ],
+      "shared_citations": [
+        "DEP-030"
+      ]
+    },
+    "57": {
+      "title": "Toolchain persistence and acceptance boundary",
+      "alternatives": "**TS-A One embedded DB transaction coordinator** (one physical database with separately owned immutable-object and workspace-transaction contracts); **TS-B Object store plus workspace journal/outbox** (separate logical/durable contracts, which may initially share a DB); **TS-C Git commit as acceptance** (exact tree is the accepted record; local indexes rebuild).",
+      "line": 88,
+      "support_and_limits": "[RT-19 component recheck](../toolchain-and-collaboration/RT-19/RT-19-STORAGE-BACKEND-CONTRACT-RECHECK-2026-11-23.md) and [transaction/recovery protocol comparison](../toolchain-and-collaboration/RT-19/RT-19-TRANSACTION-RECOVERY-PROTOCOL-COMPARISON-2026-11-24.md) show 9/9 tests for each adjacent prototype and non-equivalent atomic units. The in-memory prototype lacks durable acceptance; SQLite lacks workspaces. | First test TS-B logical separation with one embedded DB coordinator and a durable outbox; inject crashes at object write, workspace CAS/accept, export, and Git ref/receipt boundaries. TS-A is a physical realization of TS-B, not a conflicting logical choice. TS-C can be the synchronization receipt but does not model a durable pre-publication workspace. Production schema, Git reconciliation, source completeness, security, realistic workloads and maintainer adoption remain open.",
+      "anchors": [
+        "DEP-047",
+        "DEP-048",
+        "DEP-058"
+      ],
+      "shared_citations": []
+    },
+    "58": {
+      "title": "Multi-file snapshot publication",
+      "alternatives": "**P-A Per-file replace plus generation manifest; P-B immutable generation directory plus atomic pointer; P-C private complete tree plus Git ref compare-and-swap.**",
+      "line": 89,
+      "support_and_limits": "The current Toolchain prototype uses temp-file, `fsync`, and replace for one file only; 9/9 tests pass, and README excludes multi-file and Git publication. ADR-014 requires repository-level validation and Git reconstruction. [RT-19 publication-boundary recheck](../toolchain-and-collaboration/RT-19/RT-19-MULTIFILE-PUBLICATION-BOUNDARY-RECHECK-2026-11-24.md) | Compare crash-visible states, stale external edits, concurrent publishers, deletions/modes/symlink policy, and supported filesystem/Git behavior. The recheck favors exact Git-tree/ref publication as the next experiment, coordinated with durable accepted-pending state; no production layout or adapter is selected.",
+      "anchors": [
+        "DEP-047",
+        "DEP-048",
+        "DEP-058"
+      ],
+      "shared_citations": []
+    },
+    "59": {
+      "title": "Workspace concurrency and retry semantics",
+      "alternatives": "**C-A Per-workspace revision CAS; C-B shared accepted-head CAS; C-C immutable branch acceptance plus semantic merge.**",
+      "line": 90,
+      "support_and_limits": "Prototype 01 allows two workspaces on one base to accept distinct roots, including competing updates to one Stable ID. Reapplying the same Change Set ID returns `StaleRevision`; there is no stored idempotency outcome. [RT-19 concurrent workspace CAS recheck](../toolchain-and-collaboration/RT-19/RT-19-CONCURRENT-WORKSPACE-CAS-RECHECK-2026-11-24.md) | Compare strict shared-head serialization with branch/merge concurrency in a persistent multi-process coordinator. Bind operation keys to actor, scope, expected parent/revision, and canonical request digest; test same-key retries, changed-payload reuse, races, and crash recovery. No acceptance policy is selected.",
+      "anchors": [
+        "DEP-047",
+        "DEP-048",
+        "DEP-058"
+      ],
+      "shared_citations": []
+    }
+  },
+  "profiles": {
+    "C1": {
+      "line": 125,
+      "bundle": "S-A + T-A + R-A or R-C + V-A + B-A then B-C + Q-A",
+      "core": [
+        1,
+        7,
+        50,
+        51,
+        54,
+        56
+      ]
+    },
+    "C2": {
+      "line": 126,
+      "bundle": "S-B + T-B + R-A + V-A/V-C + B-A or B-B then native + Q-A/Q-B",
+      "core": [
+        1,
+        7,
+        50,
+        51,
+        54,
+        56
+      ]
+    },
+    "C3": {
+      "line": 127,
+      "bundle": "S-C + T-C + R-A/R-C + V-A plus trace/model checking + B-B/B-C + Q-B/Q-C",
+      "core": [
+        1,
+        7,
+        50,
+        51,
+        54,
+        56
+      ]
+    },
+    "C4": {
+      "line": 128,
+      "bundle": "S-D + T-A with handlers + R-A/R-C + V-A or V-C + B-A with explicit runtime handlers + Q-A",
+      "core": [
+        1,
+        7,
+        50,
+        51,
+        54,
+        56
+      ]
+    }
+  },
+  "projections": {
+    "parsed": {
+      "families": [
+        1,
+        2,
+        7,
+        51,
+        54,
+        56
+      ],
+      "local_analogues": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "edges": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-047",
+        "DEP-048",
+        "DEP-054"
+      ],
+      "scope": "SAME-WORKLOAD-ASPECT-COMPOSITION-01 all inputs, orders, omitted clauses and current/crossed/retired local packets"
+    },
+    "caller": {
+      "families": [
+        7,
+        49,
+        50,
+        51
+      ],
+      "local_analogues": [
+        "C1",
+        "C2",
+        "C3",
+        "C4"
+      ],
+      "edges": [
+        "DEP-007",
+        "DEP-012",
+        "DEP-046",
+        "DEP-068",
+        "DEP-087",
+        "DEP-091",
+        "DEP-093"
+      ],
+      "scope": "TYPED-CALLER-PUBLICATION-01 entire keep/rebind grid and proof joins"
+    },
+    "rollback": {
+      "families": [
+        1,
+        2,
+        7,
+        25,
+        33
+      ],
+      "local_analogues": [
+        "C2",
+        "C4"
+      ],
+      "edges": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-018",
+        "DEP-019",
+        "DEP-030",
+        "DEP-039"
+      ],
+      "scope": "OWNED-EFFECT-ROLLBACK-01 all owner and handler results vs failed cleanup mutants"
+    },
+    "backend": {
+      "families": [
+        2,
+        14,
+        54,
+        55
+      ],
+      "local_analogues": [],
+      "edges": [
+        "DEP-007",
+        "DEP-012",
+        "DEP-016",
+        "DEP-023",
+        "DEP-024",
+        "DEP-035",
+        "DEP-039"
+      ],
+      "scope": "MATCHED-BACKEND-VECTOR-JOINS-01 archived arithmetic and callback vs warm, loaded and origin contexts"
+    },
+    "move": {
+      "families": [
+        2,
+        7,
+        42,
+        54
+      ],
+      "local_analogues": [],
+      "edges": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-019",
+        "DEP-024",
+        "DEP-039"
+      ],
+      "scope": "DESCRIPTOR-RENUMBER-INTERACTIONS-01 archived raw serial and cross-target traces"
+    },
+    "typed": {
+      "families": [
+        2,
+        7,
+        42,
+        49,
+        54,
+        55
+      ],
+      "local_analogues": [],
+      "edges": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-016",
+        "DEP-019",
+        "DEP-024",
+        "DEP-039"
+      ],
+      "scope": "TYPED-DESCRIPTOR-PROVIDER-01 archived typed receipts, live/vacant/self across providers"
+    },
+    "read": {
+      "families": [
+        1,
+        6,
+        7,
+        14,
+        33,
+        49
+      ],
+      "local_analogues": [
+        "C2",
+        "C4"
+      ],
+      "edges": [
+        "DEP-004",
+        "DEP-007",
+        "DEP-012",
+        "DEP-016",
+        "DEP-019",
+        "DEP-024",
+        "DEP-039"
+      ],
+      "scope": "CHECKED-READ-VECTOR-JOINS-01 entire ledger, including wrap, charge, receipt and unavailable routes"
+    }
+  }
+}

@@ -1,0 +1,507 @@
+{
+  "baseline": "63332860529c76b2b61fd88a741570d5d066aea8",
+  "ordinary": {
+    "artifacts": [
+      {
+        "artifact_sha256": "3cc9235d485473ce5cd2b1571058d93415ddb6fdda8a2a469fbea260da659e62",
+        "build_verification_status": "unchecked",
+        "export": "llmlang_source_d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+        "input_sha256": "41c59bc31f3a4935dbea4ebbf0644bced2d517d87d4942553569f7abdf37a9ef",
+        "instruction_digest": "8be539e3edb39f51fdf60aa547687d144a34fd48ddc11c1eeb8409c7267d8fa6",
+        "instruction_file": "instructions-O0.json",
+        "level": 0,
+        "native_cases": 131472,
+        "output_file": "native-O0.gz",
+        "output_sha256": "79cc30c7154d87b3ee35ce67b9e4f03d6ab1438126a12b4d3dbec77d2ccf435b",
+        "probe_source_sha256": "be21fc5d9bee4df835653e0e48ea1c11012e8be79f547f982e3635dd205cc352",
+        "reader_sha256": "fd0a77586b1cf4cf891068bcbc77accfd72a093050c9f615552f9c70c46cf45d"
+      },
+      {
+        "artifact_sha256": "825d91ee28d5e645f3abf5039b27719c7b07783566d8bc23e45b653478b63e96",
+        "build_verification_status": "unchecked",
+        "export": "llmlang_source_d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+        "input_sha256": "41c59bc31f3a4935dbea4ebbf0644bced2d517d87d4942553569f7abdf37a9ef",
+        "instruction_digest": "3efc03df3520a5c54f2d0b85ec757ad818ed41929c305a7c996ec030b2223699",
+        "instruction_file": "instructions-O3.json",
+        "level": 3,
+        "native_cases": 131472,
+        "output_file": "native-O3.gz",
+        "output_sha256": "79cc30c7154d87b3ee35ce67b9e4f03d6ab1438126a12b4d3dbec77d2ccf435b",
+        "probe_source_sha256": "be21fc5d9bee4df835653e0e48ea1c11012e8be79f547f982e3635dd205cc352",
+        "reader_sha256": "7f0d650490c63cdc99f9d064bc24368ea604f762efb2c8e6028f3776bcd224c4"
+      }
+    ],
+    "authoring": [
+      {
+        "diagnostic": "builtin__copysign_f80 has been retired. Use libm::copysign_f80",
+        "error": "ValidationFailed",
+        "identities": null,
+        "label": "retired-f80-copysign",
+        "ops": [
+          {
+            "id": "retired_contract",
+            "op": "put_contract",
+            "rules": [
+              {
+                "kind": "ensures",
+                "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)"
+              }
+            ]
+          },
+          {
+            "canonical_body": "{ builtin__copysign_f80(magnitude, sign) }",
+            "id": "retired",
+            "op": "put_function",
+            "provided_contract": {
+              "local": "retired_contract"
+            },
+            "signature": "(magnitude: F80, sign: F80) -> F80"
+          }
+        ]
+      },
+      {
+        "diagnostic": null,
+        "error": null,
+        "identities": {
+          "copy_sign": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+          "copy_sign_api": "0d6ff1d35e3cdf99cccdc1ed56d17cfc745e6f0f9e550c61a958ccceaec5d625",
+          "copy_sign_contract": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9"
+        },
+        "label": "f80_sign_copy",
+        "ops": [
+          {
+            "id": "copy_sign_contract",
+            "op": "put_contract",
+            "rules": [
+              {
+                "kind": "ensures",
+                "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)"
+              }
+            ]
+          },
+          {
+            "canonical_body": "{\n    let exponent = f80::sign_exponent(magnitude) & 0x7fffu16;\n    let sign_bit = f80::sign_exponent(sign) & 0x8000u16;\n    f80::from_words(exponent | sign_bit, f80::significand(magnitude))\n}",
+            "id": "copy_sign",
+            "op": "put_function",
+            "provided_contract": {
+              "local": "copy_sign_contract"
+            },
+            "signature": "(magnitude: F80, sign: F80) -> F80"
+          }
+        ]
+      },
+      {
+        "diagnostic": null,
+        "error": null,
+        "identities": {
+          "wrong_sign": "38c4d9e0db48a21c9d618e9f81fada2dd9738fcca5a7d7c93cdaa7f6b765416b",
+          "wrong_sign_api": "18cf60484444422d7aed3e780aca2c4b6417059c550081a2b6abba66c53b080b",
+          "wrong_sign_contract": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+          "wrong_significand": "36d7132d5f9fa7c3287c6fd65eaf2c2d6d2c1290280a9533ec193b82ce85e77e",
+          "wrong_significand_api": "cf89a2879da0842ab1dd67eee94b66f230b4f58f1b67e8534c44785bf0a28633",
+          "wrong_significand_contract": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9"
+        },
+        "label": "f80_sign_copy_mutants",
+        "ops": [
+          {
+            "id": "wrong_sign_contract",
+            "op": "put_contract",
+            "rules": [
+              {
+                "kind": "ensures",
+                "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)"
+              }
+            ]
+          },
+          {
+            "canonical_body": "{\n    let exponent = f80::sign_exponent(magnitude) & 0x7fffu16;\n    let sign_bit = f80::sign_exponent(magnitude) & 0x8000u16;\n    f80::from_words(exponent | sign_bit, f80::significand(magnitude))\n}",
+            "id": "wrong_sign",
+            "op": "put_function",
+            "provided_contract": {
+              "local": "wrong_sign_contract"
+            },
+            "signature": "(magnitude: F80, sign: F80) -> F80"
+          },
+          {
+            "id": "wrong_significand_contract",
+            "op": "put_contract",
+            "rules": [
+              {
+                "kind": "ensures",
+                "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)"
+              }
+            ]
+          },
+          {
+            "canonical_body": "{\n    let exponent = f80::sign_exponent(magnitude) & 0x7fffu16;\n    let sign_bit = f80::sign_exponent(sign) & 0x8000u16;\n    f80::from_words(exponent | sign_bit, f80::significand(magnitude) ^ 1u64)\n}",
+            "id": "wrong_significand",
+            "op": "put_function",
+            "provided_contract": {
+              "local": "wrong_significand_contract"
+            },
+            "signature": "(magnitude: F80, sign: F80) -> F80"
+          }
+        ]
+      }
+    ],
+    "checks": [
+      {
+        "error": null,
+        "label": "verified-reference",
+        "obligations": [
+          {
+            "certificate": null,
+            "obligation": {
+              "caller_impl_hash": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+              "kind": "public_refinement",
+              "obligation_hash": "70d3a8947fb6eeb64cd52d9a6a1e01e75560da73262fb9c91d2a6ae0e976c7eb",
+              "public_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "verification_context_hash": "6efea13d9152c0432dca0ef2200788b03bf5a65e8bfadf9b234c2cb160d815fc"
+            },
+            "status": "VERIFIED"
+          },
+          {
+            "certificate": null,
+            "obligation": {
+              "caller_impl_hash": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+              "kind": "body_conformance",
+              "obligation_hash": "f882a0b979106685bce39af4c7cef30d61148c99fbc77a59bfae348deb0dc19c",
+              "verification_context_hash": "150879dc57a6bbf42401f9feba9dc07acd395303adf16cf45a731b58005cfc57"
+            },
+            "status": "VERIFIED"
+          }
+        ],
+        "report": {
+          "failures": [],
+          "floating_checks": [
+            {
+              "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "implementation_hash": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+              "kind": "body_conformance",
+              "provided_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "status": "VERIFIED"
+            },
+            {
+              "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "implementation_hash": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+              "interface_hash": "0d6ff1d35e3cdf99cccdc1ed56d17cfc745e6f0f9e550c61a958ccceaec5d625",
+              "kind": "public_refinement",
+              "provided_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "status": "VERIFIED"
+            }
+          ],
+          "solver": {
+            "name": "Z3",
+            "version": "4.13.3"
+          },
+          "status": "VERIFIED"
+        },
+        "wires": {
+          "checks": {
+            "36172d4d90f64a1447e7201800d163c767cb1249a50c9af9ff2662f7c8104fdb": 1,
+            "77742a015bdf67ea3f77e86a1b6795c0b5f4c54ce642336516b93c0ee5cf3e32": 1,
+            "b59f67fa268e46260c79d65b0b14abcaf56262fef5b9e5c57d8e2ad907f92922": 1,
+            "bd5be471a8b933645b7747366206a1015ac09f0ad655f2b3fbc26eb6c44bf5c5": 1,
+            "f07feb9b8e8b2ce2046f1fa0bc609a880a68c1c3fb70c0e12ae83c400f332717": 1
+          },
+          "normalized_wire_sha256": [
+            "c439bea4b1b09f838fd5f0d44dc157e65ac24b3952fb7b93f69c594194bd766a"
+          ],
+          "wire_sha256": [
+            "f9e8c0cc90a6b10388e135b5bed2d8f76a8f4af86e49c027b53319769f612dbe"
+          ]
+        }
+      },
+      {
+        "error": null,
+        "label": "published-reference",
+        "obligations": [],
+        "report": {
+          "failures": [],
+          "floating_checks": [],
+          "solver": null,
+          "status": null
+        },
+        "wires": {
+          "checks": {},
+          "normalized_wire_sha256": [],
+          "wire_sha256": []
+        }
+      },
+      {
+        "error": "VerificationFailed",
+        "label": "refused-mutants",
+        "obligations": [],
+        "report": {
+          "failures": [
+            {
+              "contract": {
+                "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                "contract_kind": "function",
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                    "kind": "ensures",
+                    "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)",
+                    "rule_hash": "a8e0a9dc55b9ffe4b6f6426bb0c27ab438eef145953dbcaad74199d3dd92d839"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "contract_role": "provided",
+              "evidence": {
+                "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                "counterexample": {
+                  "magnitude": {
+                    "bits": "0x00000000000000000000",
+                    "type": "F80"
+                  },
+                  "result": {
+                    "bits": "0x00000000000000000001",
+                    "type": "F80"
+                  },
+                  "sign": {
+                    "bits": "0x00000000000000000000",
+                    "type": "F80"
+                  }
+                },
+                "failed": "body-postcondition",
+                "implementation_hash": "36d7132d5f9fa7c3287c6fd65eaf2c2d6d2c1290280a9533ec193b82ce85e77e",
+                "kind": "body_conformance",
+                "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)",
+                "provided_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                "rule_hash": "a8e0a9dc55b9ffe4b6f6426bb0c27ab438eef145953dbcaad74199d3dd92d839",
+                "status": "REJECTED"
+              },
+              "function": {
+                "arch": "",
+                "canonical_body": "{\n    let exponent = f80::sign_exponent(magnitude) & 0x7fffu16;\n    let sign_bit = f80::sign_exponent(sign) & 0x8000u16;\n    f80::from_words(exponent | sign_bit, f80::significand(magnitude) ^ 1u64)\n}",
+                "function_signature": {
+                  "function_signature_content": "(magnitude: F80, sign: F80) -> F80",
+                  "function_signature_hash": "dcdedd865f6d74f83ca6e78d75ef0732550cd3f76f824ba11c6cd5c569ae8914",
+                  "typed_signature": {
+                    "parameters": [
+                      {
+                        "name": "magnitude",
+                        "type": "F80"
+                      },
+                      {
+                        "name": "sign",
+                        "type": "F80"
+                      }
+                    ],
+                    "result": "F80"
+                  }
+                },
+                "function_signature_hash": "dcdedd865f6d74f83ca6e78d75ef0732550cd3f76f824ba11c6cd5c569ae8914",
+                "impl_hash": "36d7132d5f9fa7c3287c6fd65eaf2c2d6d2c1290280a9533ec193b82ce85e77e",
+                "os": "",
+                "provided_contract": {
+                  "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                  "contract_kind": "function",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                      "kind": "ensures",
+                      "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)",
+                      "rule_hash": "a8e0a9dc55b9ffe4b6f6426bb0c27ab438eef145953dbcaad74199d3dd92d839"
+                    }
+                  ],
+                  "user_request_texts": []
+                },
+                "provided_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9"
+              },
+              "kind": "body-postcondition"
+            },
+            {
+              "contract": {
+                "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                "contract_kind": "function",
+                "review_records": [],
+                "rules": [
+                  {
+                    "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                    "kind": "ensures",
+                    "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)",
+                    "rule_hash": "a8e0a9dc55b9ffe4b6f6426bb0c27ab438eef145953dbcaad74199d3dd92d839"
+                  }
+                ],
+                "user_request_texts": []
+              },
+              "contract_role": "provided",
+              "evidence": {
+                "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                "counterexample": {
+                  "magnitude": {
+                    "bits": "0x80000000000000000000",
+                    "type": "F80"
+                  },
+                  "result": {
+                    "bits": "0x80000000000000000000",
+                    "type": "F80"
+                  },
+                  "sign": {
+                    "bits": "0x00000000000000000000",
+                    "type": "F80"
+                  }
+                },
+                "failed": "body-postcondition",
+                "implementation_hash": "38c4d9e0db48a21c9d618e9f81fada2dd9738fcca5a7d7c93cdaa7f6b765416b",
+                "kind": "body_conformance",
+                "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)",
+                "provided_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                "rule_hash": "a8e0a9dc55b9ffe4b6f6426bb0c27ab438eef145953dbcaad74199d3dd92d839",
+                "status": "REJECTED"
+              },
+              "function": {
+                "arch": "",
+                "canonical_body": "{\n    let exponent = f80::sign_exponent(magnitude) & 0x7fffu16;\n    let sign_bit = f80::sign_exponent(magnitude) & 0x8000u16;\n    f80::from_words(exponent | sign_bit, f80::significand(magnitude))\n}",
+                "function_signature": {
+                  "function_signature_content": "(magnitude: F80, sign: F80) -> F80",
+                  "function_signature_hash": "dcdedd865f6d74f83ca6e78d75ef0732550cd3f76f824ba11c6cd5c569ae8914",
+                  "typed_signature": {
+                    "parameters": [
+                      {
+                        "name": "magnitude",
+                        "type": "F80"
+                      },
+                      {
+                        "name": "sign",
+                        "type": "F80"
+                      }
+                    ],
+                    "result": "F80"
+                  }
+                },
+                "function_signature_hash": "dcdedd865f6d74f83ca6e78d75ef0732550cd3f76f824ba11c6cd5c569ae8914",
+                "impl_hash": "38c4d9e0db48a21c9d618e9f81fada2dd9738fcca5a7d7c93cdaa7f6b765416b",
+                "os": "",
+                "provided_contract": {
+                  "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                  "contract_kind": "function",
+                  "review_records": [],
+                  "rules": [
+                    {
+                      "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+                      "kind": "ensures",
+                      "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)",
+                      "rule_hash": "a8e0a9dc55b9ffe4b6f6426bb0c27ab438eef145953dbcaad74199d3dd92d839"
+                    }
+                  ],
+                  "user_request_texts": []
+                },
+                "provided_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9"
+              },
+              "kind": "body-postcondition"
+            }
+          ],
+          "floating_checks": [
+            {
+              "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "counterexample": {
+                "magnitude": {
+                  "bits": "0x00000000000000000000",
+                  "type": "F80"
+                },
+                "result": {
+                  "bits": "0x00000000000000000001",
+                  "type": "F80"
+                },
+                "sign": {
+                  "bits": "0x00000000000000000000",
+                  "type": "F80"
+                }
+              },
+              "failed": "body-postcondition",
+              "implementation_hash": "36d7132d5f9fa7c3287c6fd65eaf2c2d6d2c1290280a9533ec193b82ce85e77e",
+              "kind": "body_conformance",
+              "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)",
+              "provided_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "rule_hash": "a8e0a9dc55b9ffe4b6f6426bb0c27ab438eef145953dbcaad74199d3dd92d839",
+              "status": "REJECTED"
+            },
+            {
+              "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "implementation_hash": "36d7132d5f9fa7c3287c6fd65eaf2c2d6d2c1290280a9533ec193b82ce85e77e",
+              "interface_hash": "cf89a2879da0842ab1dd67eee94b66f230b4f58f1b67e8534c44785bf0a28633",
+              "kind": "public_refinement",
+              "provided_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "status": "VERIFIED"
+            },
+            {
+              "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "counterexample": {
+                "magnitude": {
+                  "bits": "0x80000000000000000000",
+                  "type": "F80"
+                },
+                "result": {
+                  "bits": "0x80000000000000000000",
+                  "type": "F80"
+                },
+                "sign": {
+                  "bits": "0x00000000000000000000",
+                  "type": "F80"
+                }
+              },
+              "failed": "body-postcondition",
+              "implementation_hash": "38c4d9e0db48a21c9d618e9f81fada2dd9738fcca5a7d7c93cdaa7f6b765416b",
+              "kind": "body_conformance",
+              "predicate": "sign_exponent(result) == ((sign_exponent(magnitude) & 0x7fff) | (sign_exponent(sign) & 0x8000)) and significand(result) == significand(magnitude)",
+              "provided_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "rule_hash": "a8e0a9dc55b9ffe4b6f6426bb0c27ab438eef145953dbcaad74199d3dd92d839",
+              "status": "REJECTED"
+            },
+            {
+              "contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "implementation_hash": "38c4d9e0db48a21c9d618e9f81fada2dd9738fcca5a7d7c93cdaa7f6b765416b",
+              "interface_hash": "18cf60484444422d7aed3e780aca2c4b6417059c550081a2b6abba66c53b080b",
+              "kind": "public_refinement",
+              "provided_contract_hash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9",
+              "status": "VERIFIED"
+            }
+          ],
+          "solver": {
+            "name": "Z3",
+            "version": "4.13.3"
+          },
+          "status": "REJECTED"
+        },
+        "wires": {
+          "checks": {
+            "28b856aab22a75e6a1d61ad3a8d4d8f31b0f42a5bce8fb66e48de4551d859676": 1,
+            "36172d4d90f64a1447e7201800d163c767cb1249a50c9af9ff2662f7c8104fdb": 2,
+            "62587143ab801497c1e197f9852a8ad9d16ec0c54a7cde38c2c19f679bcedf26": 1,
+            "6b2cc369f09a2f6ea956fa0887776d6c60ad7c435b802d02bbc1ce300fc5f063": 1,
+            "77742a015bdf67ea3f77e86a1b6795c0b5f4c54ce642336516b93c0ee5cf3e32": 2,
+            "abeed4966e5df2dd76d8ce350b14c3dd3ea76a25e0f7dae81a627bcb80f7e9f7": 1,
+            "bd5be471a8b933645b7747366206a1015ac09f0ad655f2b3fbc26eb6c44bf5c5": 2
+          },
+          "normalized_wire_sha256": [
+            "ca4522850230ea21f5c54efe4bd04b49a7bc6c779da929e1c07728dbad732ce4"
+          ],
+          "wire_sha256": [
+            "4cb3e0a6b72e7817269fbc6dbb9dd26d7d70489e5bf23e4ec2b413030846ce78"
+          ]
+        }
+      }
+    ],
+    "snapshot": "f42e1343f6f2a50979a71307dabc00cafabc8d94bacdd114383029d97d1ceade",
+    "stored_subject": {
+      "arch": "",
+      "canonicalBody": "{\n    let exponent = f80::sign_exponent(magnitude) & 0x7fffu16;\n    let sign_bit = f80::sign_exponent(sign) & 0x8000u16;\n    f80::from_words(exponent | sign_bit, f80::significand(magnitude))\n}",
+      "functionSignatureHash": "dcdedd865f6d74f83ca6e78d75ef0732550cd3f76f824ba11c6cd5c569ae8914",
+      "implHash": "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a",
+      "os": "",
+      "providedContractHash": "ddcedde493c036497aeb51252c6e9b596cce8c8a4c7b6410064faa89dd46d7f9"
+    }
+  },
+  "required_selector_line": 2492,
+  "tools": {
+    "rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "server": "407a1085a4d5986383528a9bcd37e916fc7aab7e277051bec7b823603e1175b9",
+    "solver": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  }
+}

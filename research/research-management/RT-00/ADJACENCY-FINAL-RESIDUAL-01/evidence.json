@@ -1,0 +1,2471 @@
+{
+  "protocol": "f6f86987392db1594a7d0a4a698f7190dd1afcb5",
+  "previous": "6c4f26a57a24a2dda5fdfac44d191005c6c5c1ce",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "outcomes": 76,
+  "pass": 74,
+  "open_ordinals": [
+    88,
+    89
+  ],
+  "control": {
+    "root_direct": 8,
+    "files": 15,
+    "non_root_files": 14,
+    "edges": 23,
+    "archived_omissions": 3,
+    "rejected_controls": [
+      "missing reachable target",
+      "duplicate root edge",
+      "false omission"
+    ],
+    "raw_receipt": "research/research-management/RT-00/REAPI-IMPORT-CLOSURE-01/evidence.json",
+    "raw_blob": "a4a9ee0969ba78a32a3d7f6938e933c7fc021542",
+    "accounting": {
+      "pre_mechanical": 7,
+      "mechanical_cohort": 322,
+      "previous": [
+        47,
+        48,
+        151
+      ],
+      "matched_ordinals": 322,
+      "total_with_prior": 329
+    }
+  },
+  "adjudications": [
+    {
+      "ordinal": 5,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Hosted archive and native profile comparison instantiate the cross-platform FFI research question, not cross-target conformance.",
+      "source": {
+        "path": "research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md",
+        "blob": "0045b318265c490cf0f563a6ae9831109adc083d",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "PLAN.md",
+        "fragment": [
+          "66-cross-platform-native-interoperability-and-bidirectional-ffi-cross-cutting"
+        ],
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "recorded_prior_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "passage": [
+          819,
+          828
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "target",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "observed_prior_line": 637,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 58,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Parsed publication fixture compares bounded combined profiles; no full language choice.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
+        "blob": "b681e45b5810ca85657251444308c6236e2941a2",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "PLAN.md",
+        "fragment": [
+          "64-synthesis-from-vectors-to-complete-specifications"
+        ],
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "recorded_prior_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "passage": [
+          1201,
+          1210
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "target",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "observed_prior_line": 951,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 59,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Held-fixed publication gate supports integrated profile synthesis, not overall model ranking.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md",
+        "blob": "8863f9264e3eb1ffe1e34f1f461e3582039e82e5",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "PLAN.md",
+        "fragment": [
+          "64-synthesis-from-vectors-to-complete-specifications"
+        ],
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "recorded_prior_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "passage": [
+          1201,
+          1210
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "target",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "observed_prior_line": 951,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 65,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "The typed dependency relation measures which roles must be recorded; it does not establish complete production discovery.",
+      "source": {
+        "path": "research/semantic-representation/RT-06/RT-06-DEPENDENCY-ROLE-CLOSURE-2026-11-25.md",
+        "blob": "86880e8fc464e0499985472036e37bcaa4ba5030",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "PLAN.md",
+        "fragment": [
+          "31-semantic-dependency-model"
+        ],
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "recorded_prior_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "passage": [
+          470,
+          479
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "target",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "observed_prior_line": 359,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 66,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Local catalog evaluation measures a declared corpus and does not admit suggestions as exact implementations.",
+      "source": {
+        "path": "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md",
+        "blob": "acfadc1d5c35d2a7c0f16f6925a5759a5cf30660",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "PLAN.md",
+        "fragment": [
+          "710-semantic-function-discovery-and-retrieval-rt-35"
+        ],
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "recorded_prior_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "passage": [
+          1076,
+          1085
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "target",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "observed_prior_line": 844,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 67,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Template points to the plan's unavailable-input protocol; the checklist is not evidence that missing inputs were obtained.",
+      "source": {
+        "path": "research/templates/REPORT-TEMPLATE.md",
+        "blob": "a29c97dfb628d0bb7063aae864902038152dd7fe",
+        "line": 102,
+        "prior_lines": [
+          60,
+          60
+        ]
+      },
+      "target": {
+        "path": "PLAN.md",
+        "fragment": [
+          "external-evidence-and-approval-dependencies"
+        ],
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "recorded_prior_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "passage": [
+          1436,
+          1445
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "source",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "a8ce2eda28517dd221eb5307f6533775708033e6",
+          "observed_prior_line": 60,
+          "disposition": "exact reviewed line present at earlier revision"
+        },
+        {
+          "side": "target",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "observed_prior_line": 1164,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 68,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Exact native metadata observation addresses the invalidation experiment, not a complete action cache spec.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-ELF-METADATA-REUSE-2026-11-25.md",
+        "blob": "f6ef826807ca3f0946e1284613d182ad9500a002",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "PLAN.md",
+        "fragment": [
+          "32-incremental-analysis-and-invalidation"
+        ],
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "recorded_prior_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "passage": [
+          481,
+          490
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "target",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "observed_prior_line": 368,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 69,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Three-edit path tests broaden the bounded two-edit comparator; do not infer arbitrary commuting edits.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-THREE-EDIT-INTERFERENCE-2026-11-25.md",
+        "blob": "6f4b27cd8d9be020a9dac5ed4f5b73b94f288c5b",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "PLAN.md",
+        "fragment": [
+          "32-incremental-analysis-and-invalidation"
+        ],
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "recorded_prior_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "passage": [
+          481,
+          490
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "target",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "observed_prior_line": 368,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 70,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Indexed journal replay fits end-to-end lifecycle as a bounded recovery component; not distributed publication proof.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-23/RT-23-INDEXED-JOURNAL-RECOVERY-2026-11-25.md",
+        "blob": "d2e1c91c531289e7c811deabdb95194467339955",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "PLAN.md",
+        "fragment": [
+          "45-end-to-end-semantic-merge-and-synchronized-commit-lifecycle"
+        ],
+        "blob": "db90c7182dc1c7c0a737f2a1bc42735532d1558b",
+        "recorded_prior_blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+        "passage": [
+          558,
+          567
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "target",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "ed0e2b3cac6adbc0734654ac54a1f09e20b78682",
+          "observed_prior_line": 427,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 88,
+      "status": "open",
+      "kind": "unreviewed-organizer-target",
+      "finding": "The public report asserts ten linked-copy organizer rows. Target contents intentionally not accessed here; compare only released public calibration roster in a separately scoped review.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T50-ORGANIZER-CONTROLS.md",
+        "blob": "84c31fb0023302f1b9f392b18dc6398bd51d22fc",
+        "line": 5,
+        "prior_lines": [
+          5,
+          5
+        ]
+      },
+      "target": {
+        "path": "agent-test-tasks/secret.md",
+        "fragment": [
+          "t50-linked-range-copy"
+        ],
+        "blob": null,
+        "recorded_prior_blob": "c91e4eea1786c3778012951889cdb1cb1bba1ad0",
+        "passage": null,
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 89,
+      "status": "open",
+      "kind": "unreviewed-organizer-target",
+      "finding": "The public report asserts ten scheduler-refinement organizer rows. Target contents intentionally not accessed here; no held-out evaluation or completeness claim.",
+      "source": {
+        "path": "research/language-design/RT-01/RT-01-T55-ORGANIZER-CONTROLS.md",
+        "blob": "a3e0e9a940186cdc48222143125ab815c67e2a27",
+        "line": 7,
+        "prior_lines": [
+          7,
+          7
+        ]
+      },
+      "target": {
+        "path": "agent-test-tasks/secret.md",
+        "fragment": [
+          "t55-scheduler-refinement"
+        ],
+        "blob": null,
+        "recorded_prior_blob": "c91e4eea1786c3778012951889cdb1cb1bba1ad0",
+        "passage": null,
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 100,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Retained Rust seed boundary reflects accepted ADR-016; experimental native mode comparison does not replace its bootstrap gates.",
+      "source": {
+        "path": "research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md",
+        "blob": "84cd9fc7cf348763e0c521e87f284c81a8f20beb",
+        "line": 38,
+        "prior_lines": [
+          38,
+          38
+        ]
+      },
+      "target": {
+        "path": "draft/adr/016-compiler-bootstrap.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "b15f0dd30578714b330be5d1c6d02747f88efb82",
+        "recorded_prior_blob": "b15f0dd30578714b330be5d1c6d02747f88efb82",
+        "passage": [
+          52,
+          54
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 102,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "ADR-018 migration is scoped by ADR-082; recommendations record policy, not completed replacement of legacy checking.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+        "blob": "519cb9ce9903f65b3b642402c27a5c6e8fed425b",
+        "line": 11,
+        "prior_lines": [
+          64,
+          64
+        ]
+      },
+      "target": {
+        "path": "draft/adr/018-formal-verification-backends.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "8672bbeee851081be776f98fd064d2a2ccee7fad",
+        "recorded_prior_blob": "8672bbeee851081be776f98fd064d2a2ccee7fad",
+        "passage": [
+          55,
+          64
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "source",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "3bd9ee124b41ecc073a89bfce0bc692da8530f10",
+          "observed_prior_line": null,
+          "disposition": "changed passage; current reviewed scope only"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 103,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Immutable exact implementation and required-contract pins are a normative input distinct from candidate abstract call dependency inference.",
+      "source": {
+        "path": "research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md",
+        "blob": "a7845c4f0a5e10616aaa9258bec4342f3bb83e63",
+        "line": 5,
+        "prior_lines": [
+          5,
+          5
+        ]
+      },
+      "target": {
+        "path": "draft/adr/020-immutable-objects-and-implhash-calls.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "d23c5ef57913910bd64b61e815e79cae59921563",
+        "recorded_prior_blob": "d23c5ef57913910bd64b61e815e79cae59921563",
+        "passage": [
+          23,
+          32
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 104,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Historical explicit ADR-024 link pins authoritative indexed Protobuf representation, not correctness of untested merges or a shard layout.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+        "blob": "14ce11aa4a1b1c26c92fbf3ca9bde49e4090c7d4",
+        "line": 9,
+        "prior_lines": [
+          9,
+          9
+        ]
+      },
+      "target": {
+        "path": "draft/adr/024-package-directory-and-protobuf-dumps.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "6d1f17935cce7435cc7243cacc4361525e6ca7fe",
+        "recorded_prior_blob": "5bbb11b02d58d98c7def01c4cbd64d5dee4dcd33",
+        "passage": [
+          3,
+          12
+        ],
+        "exact_historical_ref": "523cb96d38dce567e42341a256f8a9af6e1c67be"
+      },
+      "historical_context": [
+        {
+          "side": "target",
+          "revision": "523cb96d38dce567e42341a256f8a9af6e1c67be",
+          "blob": "5bbb11b02d58d98c7def01c4cbd64d5dee4dcd33",
+          "observed_prior_line": 3,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 105,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Historical explicit ADR-030 link pins the physical per-table profile; it does not prove repository-wide native behavior.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-15/GIT-REPRESENTATION-AND-SEMANTIC-MERGE.md",
+        "blob": "14ce11aa4a1b1c26c92fbf3ca9bde49e4090c7d4",
+        "line": 9,
+        "prior_lines": [
+          9,
+          9
+        ]
+      },
+      "target": {
+        "path": "draft/adr/030-per-table-package-dumps.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "49689466ffb2e4f61f49275800abc0d52ad5a1f6",
+        "recorded_prior_blob": "a9b0407539961057a4abcf850028cc2fe95ac467",
+        "passage": [
+          3,
+          12
+        ],
+        "exact_historical_ref": "523cb96d38dce567e42341a256f8a9af6e1c67be"
+      },
+      "historical_context": [
+        {
+          "side": "target",
+          "revision": "523cb96d38dce567e42341a256f8a9af6e1c67be",
+          "blob": "a9b0407539961057a4abcf850028cc2fe95ac467",
+          "observed_prior_line": 3,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 123,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "SCW-04/15 module boundary evidence closes a specific decoupling path; it neither retests every scenario nor proves later coverage.",
+      "source": {
+        "path": "research/research-management/RESEARCH-CORPUS-PROTOTYPE-EVIDENCE-DEPENDENCY-GRAPH-01-2026-11-20.md",
+        "blob": "2399d5efc94dadef1c829b9dce99ea80917898e6",
+        "line": 34,
+        "prior_lines": [
+          34,
+          34
+        ]
+      },
+      "target": {
+        "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/logos_binding/SCW-04-MODULE-BOUNDARY-AUDIT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "d0953b872cf1344532ff6e7cf6a724401505dc6c",
+        "recorded_prior_blob": "d0953b872cf1344532ff6e7cf6a724401505dc6c",
+        "passage": [
+          75,
+          78
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 193,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Exact archived driver source role resolves basename ambiguity; it does not establish equivalence of current LLVM premises.",
+      "source": {
+        "path": "research/compiler-and-translation/RT-13/RT-13-LLVM-FP-FLAGS-2026-11-25.md",
+        "blob": "c62eca2b71aeaa2da8d67c47abde6f30c07f683a",
+        "line": 42,
+        "prior_lines": [
+          42,
+          42
+        ]
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "a707d6ec3ac8c26a6dc23cd16159e5b1887764cd",
+        "recorded_prior_blob": "a707d6ec3ac8c26a6dc23cd16159e5b1887764cd",
+        "passage": [
+          31,
+          40
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 194,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Proposed migration policy cites RT-36 assumptions. No design adoption or external-source equivalence from this reference.",
+      "source": {
+        "path": "research/compiler-and-translation/RT-28/RT-28-INCREMENTAL-POLYGLOT-MIGRATION-AND-SEMANTIC-MIRRORING.md",
+        "blob": "b3af117c27505fd3e046a13795246a3a130fee4e",
+        "line": 304,
+        "prior_lines": [
+          304,
+          304
+        ]
+      },
+      "target": {
+        "path": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "recorded_prior_blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "passage": [
+          204,
+          209
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 195,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Mutation matrix tests discrimination relative to the finite CNL review profile, not completeness of controlled language.",
+      "source": {
+        "path": "research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md",
+        "blob": "51813a7b1e558c97dcd21859eede67145c2a1585",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "dcbce2ed337e1bfd83b145b5f04cffd52bc60824",
+        "recorded_prior_blob": "dcbce2ed337e1bfd83b145b5f04cffd52bc60824",
+        "passage": [
+          74,
+          83
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 196,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Analytical CF-007/008 receive bounded Lean/fixture evidence; exact native prefix observations and syscall assumptions are separate.",
+      "source": {
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md",
+        "blob": "9c6e924eb16c28817f93ff449b7b6f818584c92a",
+        "line": 35,
+        "prior_lines": [
+          35,
+          35
+        ]
+      },
+      "target": {
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "014117de8b6b4776feb911e0740449ae732456f1",
+        "recorded_prior_blob": "74a4fefea40ed39391143f2f6d18f42f3cbab916",
+        "passage": [
+          37,
+          46
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "target",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "74a4fefea40ed39391143f2f6d18f42f3cbab916",
+          "observed_prior_line": 37,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 197,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "CF-008 is one representative assumed-syscall claim for trust modeling. The older analytical case is not a native query or proof replay.",
+      "source": {
+        "path": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "line": 196,
+        "prior_lines": [
+          196,
+          196
+        ]
+      },
+      "target": {
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-008-linux-pipe-transfer.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "2e9072b392f96faeadc7195679442650f36f229d",
+        "recorded_prior_blob": "2e9072b392f96faeadc7195679442650f36f229d",
+        "passage": [
+          304,
+          313
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 200,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "SEL4-X64-B01–B12 names planned cohorts, not observed X64 proof or execution results.",
+      "source": {
+        "path": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/README.md",
+        "blob": "762354a402453145cd833c20a744a8dac3154bbf",
+        "line": 139,
+        "prior_lines": [
+          81,
+          81
+        ]
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md",
+        "fragment": [
+          "5-required-benchmark-cohort-sel4-x64-planned"
+        ],
+        "blob": "e22d4267aecad25eb007ab0f491ef4b5406284a8",
+        "recorded_prior_blob": "d142f812a49e5833cfd588139c9389b61503b5a7",
+        "passage": [
+          148,
+          153
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "source",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "a880fd872a09e1319c06a58fd63b49418dd67012",
+          "observed_prior_line": 81,
+          "disposition": "exact reviewed line present at earlier revision"
+        },
+        {
+          "side": "target",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "d142f812a49e5833cfd588139c9389b61503b5a7",
+          "observed_prior_line": 130,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 250,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Certificate trust replay frames current architectural judgement on evidence, not removing all external/native trusted components.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+        "blob": "519cb9ce9903f65b3b642402c27a5c6e8fed425b",
+        "line": 77,
+        "prior_lines": [
+          64,
+          64
+        ]
+      },
+      "target": {
+        "path": "research/formal-verification/RT-07/RT-07-CERTIFICATE-TRUST-REPLAY.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "64b16a17f8a8ad205bba94772570c31b78e92aad",
+        "recorded_prior_blob": "64b16a17f8a8ad205bba94772570c31b78e92aad",
+        "passage": [
+          44,
+          53
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "source",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "3bd9ee124b41ecc073a89bfce0bc692da8530f10",
+          "observed_prior_line": null,
+          "disposition": "changed passage; current reviewed scope only"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 347,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Complexity claims need cost-model premises and authority; RT-36 candidate treatment is a design input, not a runtime bound.",
+      "source": {
+        "path": "research/formal-verification/RT-34/RT-34-AUTOMATIC-COMPLEXITY-INFERENCE.md",
+        "blob": "dbe4310876a4ff3d5455114bca192a66cc603dde",
+        "line": 162,
+        "prior_lines": [
+          162,
+          162
+        ]
+      },
+      "target": {
+        "path": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "recorded_prior_blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "passage": [
+          204,
+          209
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 348,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "A provider proof may improve a resource claim only under compatible scopes; finite functional refinement does not prove complexity.",
+      "source": {
+        "path": "research/formal-verification/RT-34/RT-34-AUTOMATIC-COMPLEXITY-INFERENCE.md",
+        "blob": "dbe4310876a4ff3d5455114bca192a66cc603dde",
+        "line": 158,
+        "prior_lines": [
+          158,
+          158
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 350,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "POSIX runtime assumptions remain visible and distinct from checked provider behavior.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md",
+        "blob": "ea4e91d5fa65fb5e9c344caeb326541ae686b5da",
+        "line": 466,
+        "prior_lines": [
+          466,
+          466
+        ]
+      },
+      "target": {
+        "path": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "recorded_prior_blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "passage": [
+          204,
+          209
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 351,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Threat-model report cites typed premise governance; not a production security guarantee or implementation.",
+      "source": {
+        "path": "research/security/RT-16/RT-16-THREAT-MODEL-01.md",
+        "blob": "716602f68a2178555d381e5561b7747fab375e63",
+        "line": 107,
+        "prior_lines": [
+          107,
+          107
+        ]
+      },
+      "target": {
+        "path": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "recorded_prior_blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "passage": [
+          204,
+          209
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 352,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Public-provider conformance and refinement can depend on recorded premises. RT-36 proposals do not discharge those premises.",
+      "source": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "line": 215,
+        "prior_lines": [
+          215,
+          215
+        ]
+      },
+      "target": {
+        "path": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "recorded_prior_blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "passage": [
+          204,
+          209
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 353,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Development workflow uses conditional authorization and evidence scope; architectural reference does not adopt an alternate authority.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-14/RFC-DEVELOPMENT-ENGINE.md",
+        "blob": "0c1641506090409717485710134836c4ba3c0fed",
+        "line": 691,
+        "prior_lines": [
+          691,
+          691
+        ]
+      },
+      "target": {
+        "path": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "recorded_prior_blob": "d26af35f97838575d12add57904f4d233f92739d",
+        "passage": [
+          204,
+          209
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 354,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Pinned verdict replay discriminates verified, refused and injected deadline outcomes; no broad guarantee for arbitrary adapters.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
+        "blob": "519cb9ce9903f65b3b642402c27a5c6e8fed425b",
+        "line": 64,
+        "prior_lines": [
+          64,
+          64
+        ]
+      },
+      "target": {
+        "path": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "6c9c4e91c812628d8c190de13415d036304ef16c",
+        "recorded_prior_blob": "6c9c4e91c812628d8c190de13415d036304ef16c",
+        "passage": [
+          18,
+          27
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "source",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "3bd9ee124b41ecc073a89bfce0bc692da8530f10",
+          "observed_prior_line": null,
+          "disposition": "changed passage; current reviewed scope only"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 391,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Typed CLI workload supplies stable finite observer for clean import/rebuild; replay is not universal archive completeness.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-CLEAN-CLONE-CLI-2026-11-25.md",
+        "blob": "1cae2572526ea24d9968275c62d112b910de01e1",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/language-design/RT-01/RT-01-TYPED-CLI-VERTICAL-SLICE-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "812b358385cbadbc50cf5ba26e9b61775defd90c",
+        "recorded_prior_blob": "812b358385cbadbc50cf5ba26e9b61775defd90c",
+        "passage": [
+          28,
+          37
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 398,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Candidate interface/refinement constraints complement semantics options without choosing a language profile.",
+      "source": {
+        "path": "research/language-design/RT-03/CORE-LANGUAGE-SEMANTICS.md",
+        "blob": "b4063ce21ab018743a85a879b9a09d29a6c40a5e",
+        "line": 360,
+        "prior_lines": [
+          360,
+          360
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "source",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "1f6abb8b5d97c2d06c135a48aa6ffae6192f839f",
+          "observed_prior_line": 360,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 414,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "The 768 exact resource cases provide parsed source observations as input to publication comparison; not production evolution data.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
+        "blob": "b681e45b5810ca85657251444308c6236e2941a2",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "cc48a39651d1c7f5c6396f87604a85066c935ba5",
+        "recorded_prior_blob": "cc48a39651d1c7f5c6396f87604a85066c935ba5",
+        "passage": [
+          25,
+          34
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 416,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "COR-13 transfers typed cleanup obligations only for bounded mechanisms; source-semantics crosswalk does not cover all ownership.",
+      "source": {
+        "path": "research/preparation/RT-03-04-SOURCE-SEMANTICS-AND-OWNERSHIP.md",
+        "blob": "3f125a18354eb0980d5254d788a5a337a1e9274f",
+        "line": 21,
+        "prior_lines": [
+          21,
+          21
+        ]
+      },
+      "target": {
+        "path": "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "558d01c282020502216e1f824302bf4cd6b7377d",
+        "recorded_prior_blob": "558d01c282020502216e1f824302bf4cd6b7377d",
+        "passage": [
+          236,
+          245
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 417,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Research State Gate A references exact fixtures and open limits; the older state is synthesis, not current acceptance authority.",
+      "source": {
+        "path": "research/language-design/RT-04/RESEARCH-COR-13-TYPED-OWNERSHIP-ACROSS-CALLS.md",
+        "blob": "558d01c282020502216e1f824302bf4cd6b7377d",
+        "line": 73,
+        "prior_lines": [
+          73,
+          73
+        ]
+      },
+      "target": {
+        "path": "research/research-management/RESEARCH-STATE-2026-11-19.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "ef732717fa76af832a083d2e923b252918b4aacd",
+        "recorded_prior_blob": "ef732717fa76af832a083d2e923b252918b4aacd",
+        "passage": [
+          252,
+          261
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 445,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Parsed effect row makes the bounded rule fixtures executable over a source profile; separate oracle test is not a formal semantics proof.",
+      "source": {
+        "path": "research/language-design/RT-04/RT-04-PARSED-EFFECT-ROW.md",
+        "blob": "a6f1442ae12514e68b62e8605f5f84400b79ef85",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/language-design/RT-04/RT-04-RT-03-CROSS-PROFILE-TRACES.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "5180ce1b887290d799685290ad5453778b52081a",
+        "recorded_prior_blob": "5180ce1b887290d799685290ad5453778b52081a",
+        "passage": [
+          150,
+          154
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 451,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Effect, ownership and provider refinement need matched observation model. Candidate links do not prove profile soundness.",
+      "source": {
+        "path": "research/language-design/RT-04/RT-04-TYPE-EFFECT-OWNERSHIP-AND-CAPABILITY-ALTERNATIVES.md",
+        "blob": "e1b14aad20b1cc8231ce5e15ac3f1347128ea9a0",
+        "line": 362,
+        "prior_lines": [
+          362,
+          362
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [
+        {
+          "side": "source",
+          "revision": "c85c8a892d035670601ee456259013083dc5a555",
+          "blob": "c3801657ab03eac6050c47ac31f7bc55acb481d6",
+          "observed_prior_line": 362,
+          "disposition": "exact reviewed line present at earlier revision"
+        }
+      ],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 467,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Language version input is distinct from operation and provider identity; this follow-up is a design relationship, not a schema revision.",
+      "source": {
+        "path": "research/packages-and-ecosystem/RT-18/LANGUAGE-VERSIONING.md",
+        "blob": "c6058d194477f7ecd7a14af1d49d85068eef74c4",
+        "line": 102,
+        "prior_lines": [
+          102,
+          102
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 472,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Exact MCP bundle and named schemas tested in two validators; root definition catalog is not an arbitrary request checker.",
+      "source": {
+        "path": "research/references/README.md",
+        "blob": "8f9cea29938b9765ee5e933689eb9de93d9af287",
+        "line": 88,
+        "prior_lines": [
+          88,
+          88
+        ]
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-MCP-SCHEMA-PORTABILITY.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "9830e8edb5b49b872c14726a8d81e90f304946b9",
+        "recorded_prior_blob": "9830e8edb5b49b872c14726a8d81e90f304946b9",
+        "passage": [
+          19,
+          28
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 473,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Pinned local/GitHub renderings isolate a fragment discrepancy and bind historical omissions, not hosted origin availability.",
+      "source": {
+        "path": "research/references/README.md",
+        "blob": "8f9cea29938b9765ee5e933689eb9de93d9af287",
+        "line": 86,
+        "prior_lines": [
+          86,
+          86
+        ]
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-PINNED-SNAPSHOT-ROUTES-2026-11-25.md",
+        "fragment": [
+          "",
+          "rendered-mcp-fragment-follow-up"
+        ],
+        "blob": "7a7fbc91225383e89bcf176b656f8fc7a2d5fed7",
+        "recorded_prior_blob": "7a7fbc91225383e89bcf176b656f8fc7a2d5fed7",
+        "passage": [
+          51,
+          60
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 474,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Compiled full dependency fixture extends copied REAPI source reference. Snapshot itself still lacks imports.",
+      "source": {
+        "path": "research/references/README.md",
+        "blob": "8f9cea29938b9765ee5e933689eb9de93d9af287",
+        "line": 90,
+        "prior_lines": [
+          90,
+          90
+        ]
+      },
+      "target": {
+        "path": "research/research-management/RT-00/RT-00-REAPI-IMPORT-CLOSURE.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "1a261f40442340f67d9f43cc84cefdb8cb631db3",
+        "recorded_prior_blob": "1a261f40442340f67d9f43cc84cefdb8cb631db3",
+        "passage": [
+          3,
+          12
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 477,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Initial corpus relationship map is a historical classification pass, not all-corpus anchor or semantic closure.",
+      "source": {
+        "path": "research/research-management/RESEARCH-CORPUS-AUDIT-2026-11-20.md",
+        "blob": "f973caa835ef835fbbe47d16f9387af723c60c3a",
+        "line": 563,
+        "prior_lines": [
+          563,
+          563
+        ]
+      },
+      "target": {
+        "path": "research/research-management/RESEARCH-CORPUS-SEMANTIC-RELATIONSHIP-REVIEW-2026-11-20.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "17bc5e1db448627c28a20db0c182d9dbc2444912",
+        "recorded_prior_blob": "17bc5e1db448627c28a20db0c182d9dbc2444912",
+        "passage": [
+          127,
+          136
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 486,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Exact dependency map names local publication/authority relationships; cited schedule cuts are not arbitrary interleavings.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/CONCURRENT-RELEASE-2026-11-25.md",
+        "blob": "c46475946ebc519d5d3cc3933c6589e2e474f383",
+        "line": 56,
+        "prior_lines": [
+          56,
+          56
+        ]
+      },
+      "target": {
+        "path": "research/research-management/RESEARCH-DEPENDENCY-MAP.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "78d21376a7bf7ff3a732457739b06881b672c49b",
+        "recorded_prior_blob": "78d21376a7bf7ff3a732457739b06881b672c49b",
+        "passage": [
+          747,
+          756
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 586,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Four-candidate assessment supplies common comparison criteria, not integrated proof or acceptance.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md",
+        "blob": "8863f9264e3eb1ffe1e34f1f461e3582039e82e5",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "b75bb202b0d3324a734b4d9c5490bae35c9b7758",
+        "recorded_prior_blob": "b75bb202b0d3324a734b4d9c5490bae35c9b7758",
+        "passage": [
+          37,
+          46
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 587,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Local provider replacement and stale-input fixtures are predecessor inputs; same-host concurrent control does not prove distributed authorization.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/CONCURRENT-RELEASE-2026-11-25.md",
+        "blob": "c46475946ebc519d5d3cc3933c6589e2e474f383",
+        "line": 9,
+        "prior_lines": [
+          9,
+          9
+        ]
+      },
+      "target": {
+        "path": "research/research-management/planning-and-synthesis/EXACT-PROVIDER-RELEASE-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "a20b99f9dbb621b18c4e4119fe4d51fb7fa2b050",
+        "recorded_prior_blob": "a20b99f9dbb621b18c4e4119fe4d51fb7fa2b050",
+        "passage": [
+          43,
+          52
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 588,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Fixed ordered behavior, authority and current exact selection are separate. Revocation schedule guards cannot prove arbitrary concurrency.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md",
+        "blob": "8863f9264e3eb1ffe1e34f1f461e3582039e82e5",
+        "line": 22,
+        "prior_lines": [
+          22,
+          22
+        ]
+      },
+      "target": {
+        "path": "research/research-management/planning-and-synthesis/CONCURRENT-RELEASE-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "c46475946ebc519d5d3cc3933c6589e2e474f383",
+        "recorded_prior_blob": "c46475946ebc519d5d3cc3933c6589e2e474f383",
+        "passage": [
+          42,
+          51
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 589,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Native release fixture shows independent cache/evidence/publication predicates, not complete build input discovery.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md",
+        "blob": "8863f9264e3eb1ffe1e34f1f461e3582039e82e5",
+        "line": 22,
+        "prior_lines": [
+          22,
+          22
+        ]
+      },
+      "target": {
+        "path": "research/research-management/planning-and-synthesis/EXACT-PROVIDER-RELEASE-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "a20b99f9dbb621b18c4e4119fe4d51fb7fa2b050",
+        "recorded_prior_blob": "a20b99f9dbb621b18c4e4119fe4d51fb7fa2b050",
+        "passage": [
+          43,
+          52
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 590,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Earlier enumeration supplies a 576-design finite comparison; parsed follow-up evaluates a different local gate, not whole-language viability.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
+        "blob": "b681e45b5810ca85657251444308c6236e2941a2",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "5e3933bd0196552c0c22f659e1af8107b03874ac",
+        "recorded_prior_blob": "5e3933bd0196552c0c22f659e1af8107b03874ac",
+        "passage": [
+          60,
+          69
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 591,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "576 source-to-publication alternatives are input to the later four-profile audit; no joint authority inferred.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md",
+        "blob": "8863f9264e3eb1ffe1e34f1f461e3582039e82e5",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "5e3933bd0196552c0c22f659e1af8107b03874ac",
+        "recorded_prior_blob": "5e3933bd0196552c0c22f659e1af8107b03874ac",
+        "passage": [
+          60,
+          69
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 592,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Fixed four-profile benchmark separates observed result and exact publicity conditions; choosing scoring weights cannot waive constraints.",
+      "source": {
+        "path": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
+        "blob": "b681e45b5810ca85657251444308c6236e2941a2",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "8863f9264e3eb1ffe1e34f1f461e3582039e82e5",
+        "recorded_prior_blob": "8863f9264e3eb1ffe1e34f1f461e3582039e82e5",
+        "passage": [
+          45,
+          54
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 594,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Runtime identity experiment makes helper dependency observable even with unchanged wrapper; finite local closure not generic host dependency proof.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-10/RT-10-EXACT-NATIVE-CALL-CLOSURE-2026-11-25.md",
+        "blob": "37d71e8d853a18ac151d8964c896ad11e62e62c2",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-10/RT-10-RUNTIME-VERSION-IDENTITY-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "eabe9e59f8ad8cdacc2b4160625c471241c42cd6",
+        "recorded_prior_blob": "eabe9e59f8ad8cdacc2b4160625c471241c42cd6",
+        "passage": [
+          24,
+          33
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 596,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Cross-libc report supplies exact sysroot commands and two Linux profiles; does not prove all libc process status behavior.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-10/RT-10-POSIX-WAIT-STATUS-2026-11-25.md",
+        "blob": "5a7b715d1ea5124ee23b66f01e5c75b2e9bb86dc",
+        "line": 27,
+        "prior_lines": [
+          27,
+          27
+        ]
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-10/RT-10-POSIX-CROSS-LIBC-2026-11-25.md",
+        "fragment": [
+          "reproduction"
+        ],
+        "blob": "be29ecad2be004b4bdb74127b21f55340ecf7d3f",
+        "recorded_prior_blob": "be29ecad2be004b4bdb74127b21f55340ecf7d3f",
+        "passage": [
+          9,
+          18
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 597,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Cooperative six-unit witness distinguishes overcommit from five-unit cap; native atomic continuation does not generalize across reservation models.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-26/RT-26-ATOMIC-AND-LOCK-FREE-RESERVATION-2026-11-30.md",
+        "blob": "dd9f61e10c81b5178add9f32e344a11a3f22a845",
+        "line": 17,
+        "prior_lines": [
+          17,
+          17
+        ]
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-26/RT-26-COOPERATIVE-BUDGET-RESERVATION.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "77925b436f5fd016158883784b88db0fa7317c2e",
+        "recorded_prior_blob": "77925b436f5fd016158883784b88db0fa7317c2e",
+        "passage": [
+          29,
+          34
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 598,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Atomic/lock-free comparison extends tested native cases but leaves task-lifetime and exactly-once obligations.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-26/RT-26-HIERARCHICAL-RESOURCE-ACCOUNTING-AND-ENFORCEMENT.md",
+        "blob": "3ce81242ab7d4d5fdc1a50a9a0b9ff38bb291cd4",
+        "line": 121,
+        "prior_lines": [
+          121,
+          121
+        ]
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-26/RT-26-ATOMIC-AND-LOCK-FREE-RESERVATION-2026-11-30.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "dd9f61e10c81b5178add9f32e344a11a3f22a845",
+        "recorded_prior_blob": "dd9f61e10c81b5178add9f32e344a11a3f22a845",
+        "passage": [
+          112,
+          121
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 599,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Nested exception case extends one-basic-MSP-frame predecessor; cannot reuse single-interrupt bound under arbitrary nesting.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-37/RT-37-CORTEX-M3-NESTED-EXCEPTION-STACK-2026-11-25.md",
+        "blob": "a44da6ff4260308a730ba0ff64d8d7d3dd621345",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-37/RT-37-CORTEX-M3-STACK-BOUND-2026-11-24.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "451346aa6a173e330bf76c9c58a2db90fb89b3e4",
+        "recorded_prior_blob": "451346aa6a173e330bf76c9c58a2db90fb89b3e4",
+        "passage": [
+          14,
+          23
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 600,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Pinned QEMU timer/GPIO single-pending-event model is one controlled route, not physical board or cross-MCU equivalence.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md",
+        "blob": "a765169ac6129bd48f08b28ed1167a71f823e609",
+        "line": 68,
+        "prior_lines": [
+          68,
+          68
+        ]
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-37/RT-37-CORTEX-M3-SYSTICK-GPIO-2026-11-24.md",
+        "fragment": [
+          "reproduction-and-scope"
+        ],
+        "blob": "89c3af04d00b2a801cea5904a1a99214327abd62",
+        "recorded_prior_blob": "89c3af04d00b2a801cea5904a1a99214327abd62",
+        "passage": [
+          38,
+          47
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 601,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Manifest supplies exact part/ABI and board features. Family name does not establish same physical device or execution result.",
+      "source": {
+        "path": "research/runtime-and-systems/RT-37/RT-37-CROSS-MCU-GPIO-TIMER-UART-2026-11-25.md",
+        "blob": "a765169ac6129bd48f08b28ed1167a71f823e609",
+        "line": 68,
+        "prior_lines": [
+          68,
+          68
+        ]
+      },
+      "target": {
+        "path": "research/runtime-and-systems/RT-37/RT-37-MCU-TARGET-MANIFESTS-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "79961b89a70a8af16a79c165c05a057ef61ac2ba",
+        "recorded_prior_blob": "79961b89a70a8af16a79c165c05a057ef61ac2ba",
+        "passage": [
+          11,
+          20
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 615,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Public contract/implementation distinction is relevant to agent authority; no threat finding or protection claim follows.",
+      "source": {
+        "path": "research/security/RT-16/RT-16-THREAT-MODEL-01.md",
+        "blob": "716602f68a2178555d381e5561b7747fab375e63",
+        "line": 103,
+        "prior_lines": [
+          103,
+          103
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 624,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Semantic search only suggests candidates; public contract refinement and exact execution admission remain separate.",
+      "source": {
+        "path": "research/semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md",
+        "blob": "adaacb6007a39ea7ac62a31c9a811209077fcee3",
+        "line": 211,
+        "prior_lines": [
+          211,
+          211
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 625,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Synthetic binding benchmark points to independent public/provider contract revisions as follow-up rather than results already measured.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-11/RT-11-BINDING-INVALIDATION-BENCHMARK.md",
+        "blob": "14ee3fb5b7bec23e2fb6eaac2e6cf2bc9658ac05",
+        "line": 60,
+        "prior_lines": [
+          60,
+          60
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 626,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Cache follow-up requires exact contract/route plus evidence role. Merely matching candidate signatures is not admissible reuse.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-11/SEMANTIC-COMPILATION-CACHE.md",
+        "blob": "ec7e622de3753b57314c504407e42b402b94fd9f",
+        "line": 400,
+        "prior_lines": [
+          400,
+          400
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 627,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Development Engine design references explicit provider/refinement constraints without changing exact repository binding semantics.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-14/RFC-DEVELOPMENT-ENGINE.md",
+        "blob": "0c1641506090409717485710134836c4ba3c0fed",
+        "line": 687,
+        "prior_lines": [
+          687,
+          687
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 628,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Toolchain API references the candidate relation. Availability or explanation does not permit mutation or deployment.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-19/RT-19-TOOLCHAIN-SERVER-AND-SEMANTIC-DEVELOPMENT-API.md",
+        "blob": "7bb807f6b6bd21361c7088628209b784635cc2e3",
+        "line": 551,
+        "prior_lines": [
+          551,
+          551
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 629,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Call-site validation may use exact provider evidence; direct body conformance must not be confused with refinement of wider declaration.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-CALL-SITE-VALIDATION.md",
+        "blob": "719b9780fa1669e600a182ad594955ba61f24719",
+        "line": 58,
+        "prior_lines": [
+          58,
+          58
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 630,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Migration logic may reuse requirements only through resolved exact contracts; this citation does not establish general impact coverage.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-20/RT-20-LLM-PATCH-PLANNING-AND-HASH-PROPAGATION.md",
+        "blob": "2336d710edecd6e1644739e316f6ec38abfdcaea",
+        "line": 491,
+        "prior_lines": [
+          491,
+          491
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 631,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Interface mapping merge refers to separate ABI names, public identities and selected implementation; candidate behaviors do not transfer across profiles by name.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-23/RT-23-INTERFACE-MAPPING-MERGE.md",
+        "blob": "e19424428cbbe175759d3069c66516ad5b42bd2b",
+        "line": 47,
+        "prior_lines": [
+          47,
+          47
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 632,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Multi-worktree processing must bind exact snapshot and providers; same name or public hash is insufficient for pooled verification reuse.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-23/RT-23-SINGLE-INSTANCE-TOOLCHAIN-AND-INCREMENTAL-MULTI-WORKTREE.md",
+        "blob": "9590fcfeafd04cfbafdab4c82af51ac8ed8967de",
+        "line": 472,
+        "prior_lines": [
+          472,
+          472
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 633,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Call target merge depends on exact distinct bindings. Linked public-interface study is a model, not a merge production theorem.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-CALL-TARGET-MERGE.md",
+        "blob": "282fae9aa9cdff78d4f78973b5e2e864ca904ac4",
+        "line": 51,
+        "prior_lines": [
+          51,
+          51
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 634,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Canonical SPG merge scope and contract refinement are separate; normalized same shape cannot establish compatible behavior.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-CANONICAL-SEMANTIC-REPRESENTATION-DIFF-AND-MERGE.md",
+        "blob": "899998d825cf15700cf0fb0c188e52a9540590d7",
+        "line": 384,
+        "prior_lines": [
+          384,
+          384
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 635,
+      "status": "pass-scoped-relation",
+      "kind": "composition-or-prerequisite",
+      "finding": "Identity reconciliation gives selection rules, not equivalence across historical codings or admission of a provider.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-IDENTITY-AND-SPG-RECONCILIATION.md",
+        "blob": "baae9f279ed4c49194b08240ec75a0f2d63df7e1",
+        "line": 290,
+        "prior_lines": [
+          290,
+          290
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 636,
+      "status": "pass-scoped-relation",
+      "kind": "navigation-or-roadmap",
+      "finding": "Matrix comparison cites candidate public interface model, not a new identity decision.",
+      "source": {
+        "path": "research/toolchain-and-collaboration/RT-24/RT-24-IDENTITY-DECISION-MATRIX.md",
+        "blob": "9f4adb38d01873890b66edb24938dfe79c1bbe74",
+        "line": 210,
+        "prior_lines": [
+          210,
+          210
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-05/PUBLIC-INTERFACES-AND-CONTRACT-REFINEMENT.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "recorded_prior_blob": "3e2aa8f1208900f2dffa1a5367f7ef32309dfcb7",
+        "passage": [
+          234,
+          243
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 646,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Bounded fallback builds on specific repeated diamond paths; visit counts are not runtime asymptotics for all graphs.",
+      "source": {
+        "path": "research/semantic-representation/RT-06/RT-06-BOUNDED-TRAVERSAL-FALLBACK-2026-11-25.md",
+        "blob": "464ae99bd016dcac0953ae91f146737c67179793",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-06/RT-06-DIAMOND-TRAVERSAL-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "55b21e1808e6452b697d61c934b3dec40543c6c8",
+        "recorded_prior_blob": "55b21e1808e6452b697d61c934b3dec40543c6c8",
+        "passage": [
+          30,
+          39
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 647,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Exact bound-call replay exercises the Toolchain under selected profiles; does not establish completeness of all dynamic dependencies.",
+      "source": {
+        "path": "research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md",
+        "blob": "a7845c4f0a5e10616aaa9258bec4342f3bb83e63",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "890fedc239d47a911fb82bebf5f006fa72900602",
+        "recorded_prior_blob": "890fedc239d47a911fb82bebf5f006fa72900602",
+        "passage": [
+          29,
+          38
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 648,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Local scale extends six-family ranker baseline. Synthetic metrics are not production retrieval accuracy.",
+      "source": {
+        "path": "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md",
+        "blob": "acfadc1d5c35d2a7c0f16f6925a5759a5cf30660",
+        "line": 3,
+        "prior_lines": [
+          3,
+          3
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "100eb4b2191bed97b21be76216b43f72ea8125e1",
+        "recorded_prior_blob": "100eb4b2191bed97b21be76216b43f72ea8125e1",
+        "passage": [
+          31,
+          40
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    },
+    {
+      "ordinal": 649,
+      "status": "pass-scoped-relation",
+      "kind": "bounded-evidence-extension",
+      "finding": "Cutoff experiment varies the prior fixed shortlist length; trade-offs are fixture-specific, not default ranker policy.",
+      "source": {
+        "path": "research/semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md",
+        "blob": "cd13be4389b031fc80d354ecb875331373b501aa",
+        "line": 13,
+        "prior_lines": [
+          13,
+          13
+        ]
+      },
+      "target": {
+        "path": "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md",
+        "fragment": [
+          ""
+        ],
+        "blob": "100eb4b2191bed97b21be76216b43f72ea8125e1",
+        "recorded_prior_blob": "100eb4b2191bed97b21be76216b43f72ea8125e1",
+        "passage": [
+          31,
+          40
+        ],
+        "exact_historical_ref": null
+      },
+      "historical_context": [],
+      "authority": "Relation scope only; no linked evidence validation or normative authority inferred."
+    }
+  ]
+}

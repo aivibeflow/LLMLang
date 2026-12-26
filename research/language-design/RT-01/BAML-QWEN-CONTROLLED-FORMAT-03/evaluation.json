@@ -1,0 +1,194 @@
+[
+  {
+    "id": "hold_lantern",
+    "format": "bare",
+    "family": "reservation",
+    "brief": "Ticket ID: hold_lantern. Graph before: meadow uses fig; hedge uses kiwi. The only editable area is hedge. Its requested binding is pear. Stage 1 reserves the requested binding; its named effects, in order, are (1) inspect, (2) hold. Stage 2 activates the same binding and has effects (1) place, (2) receipt. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "meadow": "fig",
+        "hedge": "kiwi"
+      },
+      "target": "hedge",
+      "selected": "pear",
+      "ordered_traces": [
+        [
+          "inspect",
+          "hold"
+        ],
+        [
+          "place",
+          "receipt"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "hold_sparrow",
+    "format": "fenced",
+    "family": "relay",
+    "brief": "Ticket ID: hold_sparrow. Graph before: alley uses rain; terrace uses wind. The only editable area is alley. Its requested binding is sun. Stage 1 reserves the requested binding; its named effects, in order, are (1) clear, (2) grant. Stage 2 activates the same binding and has effects (1) push, (2) signal. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "alley": "rain",
+        "terrace": "wind"
+      },
+      "target": "alley",
+      "selected": "sun",
+      "ordered_traces": [
+        [
+          "clear",
+          "grant"
+        ],
+        [
+          "push",
+          "signal"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "hold_slate",
+    "format": "bare",
+    "family": "index",
+    "brief": "Ticket ID: hold_slate. Graph before: niche uses topaz; sill uses onyx. The only editable area is niche. Its requested binding is agate. Stage 1 reserves the requested binding; its named effects, in order, are (1) check, (2) lease. Stage 2 activates the same binding and has effects (1) replace, (2) journal. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "niche": "topaz",
+        "sill": "onyx"
+      },
+      "target": "niche",
+      "selected": "agate",
+      "ordered_traces": [
+        [
+          "check",
+          "lease"
+        ],
+        [
+          "replace",
+          "journal"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "hold_ember",
+    "format": "fenced",
+    "family": "dispatch",
+    "brief": "Ticket ID: hold_ember. Graph before: ledge uses elm; berth uses ash. The only editable area is berth. Its requested binding is yew. Stage 1 reserves the requested binding; its named effects, in order, are (1) count, (2) reserve. Stage 2 activates the same binding and has effects (1) attach, (2) send. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "ledge": "elm",
+        "berth": "ash"
+      },
+      "target": "berth",
+      "selected": "yew",
+      "ordered_traces": [
+        [
+          "count",
+          "reserve"
+        ],
+        [
+          "attach",
+          "send"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "hold_cloud",
+    "format": "fenced",
+    "family": "reservation",
+    "brief": "Ticket ID: hold_cloud. Graph before: atrium uses lime; annex uses mint. The only editable area is atrium. Its requested binding is basil. Stage 1 reserves the requested binding; its named effects, in order, are (1) survey, (2) claim. Stage 2 activates the same binding and has effects (1) commit, (2) notify. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "atrium": "lime",
+        "annex": "mint"
+      },
+      "target": "atrium",
+      "selected": "basil",
+      "ordered_traces": [
+        [
+          "survey",
+          "claim"
+        ],
+        [
+          "commit",
+          "notify"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "hold_stone",
+    "format": "bare",
+    "family": "relay",
+    "brief": "Ticket ID: hold_stone. Graph before: bay uses navy; dock uses gold. The only editable area is dock. Its requested binding is rose. Stage 1 reserves the requested binding; its named effects, in order, are (1) test, (2) select. Stage 2 activates the same binding and has effects (1) connect, (2) ack. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "bay": "navy",
+        "dock": "gold"
+      },
+      "target": "dock",
+      "selected": "rose",
+      "ordered_traces": [
+        [
+          "test",
+          "select"
+        ],
+        [
+          "connect",
+          "ack"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "hold_fern",
+    "format": "fenced",
+    "family": "index",
+    "brief": "Ticket ID: hold_fern. Graph before: hall uses beige; loft uses black. The only editable area is loft. Its requested binding is ivory. Stage 1 reserves the requested binding; its named effects, in order, are (1) read, (2) allocate. Stage 2 activates the same binding and has effects (1) switch, (2) register. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "hall": "beige",
+        "loft": "black"
+      },
+      "target": "loft",
+      "selected": "ivory",
+      "ordered_traces": [
+        [
+          "read",
+          "allocate"
+        ],
+        [
+          "switch",
+          "register"
+        ]
+      ]
+    }
+  },
+  {
+    "id": "hold_glass",
+    "format": "bare",
+    "family": "dispatch",
+    "brief": "Ticket ID: hold_glass. Graph before: cove uses dawn; span uses dusk. The only editable area is cove. Its requested binding is noon. Stage 1 reserves the requested binding; its named effects, in order, are (1) locate, (2) queue. Stage 2 activates the same binding and has effects (1) deploy, (2) record. Do not add, rename, or reorder the effects.",
+    "oracle": {
+      "before": {
+        "cove": "dawn",
+        "span": "dusk"
+      },
+      "target": "cove",
+      "selected": "noon",
+      "ordered_traces": [
+        [
+          "locate",
+          "queue"
+        ],
+        [
+          "deploy",
+          "record"
+        ]
+      ]
+    }
+  }
+]

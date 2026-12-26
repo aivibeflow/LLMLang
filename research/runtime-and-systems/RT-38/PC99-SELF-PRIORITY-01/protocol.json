@@ -1,0 +1,42 @@
+{
+  "baseline": "8b162e7541b5c85ab3c05909d80cb536e8c660c5",
+  "checks": {
+    "falsifiers": "Wrong TCB identity, altered threshold, wrong return or a refused request executing the same store must fail. There is no novel authority layout, forged capability, exception or attack.",
+    "live": "Bind compare/conditional branch/priority store instructions to exact unchanged ELFs. Read MCP operand, requested value, current and authority TCB identities, actual priority word at compare and after any linked store, and generated user error/bounds. Stop in normal kernel and user context without writing any guest memory.",
+    "source": "Pin exact source and released generated API. Independently derive the ordinary non-MCS predicate and success store. The authority and target are the initial task's own boot-granted TCB."
+  },
+  "criteria": [
+    "c2",
+    "c3"
+  ],
+  "id": "RT38-PC99-SELF-PRIORITY-01",
+  "inputs": {
+    "PC99-M1-TRANSITION-CENSUS-01/elf.py": "aa54aa49c7741fd50728341f7b0069aaf1266d10eaff2a5668d6baa2845c53e5",
+    "PC99-TWO-READY-QUEUE-01/check.py": "8bdb82346fd39c7bbc53a813ec1e0628a9176890df8ca308e421f0fd1c141896",
+    "PC99-TWO-READY-QUEUE-01/probe.ld": "aa920e595023c504e9001951889006c404af335d61cb1b2302123b160bfcef7c",
+    "SEL4-X64-BOCHS-BOOT-01/check.py": "d3085229148c6b1c69dd21e9c0a359068ae5fb988d0cedb1557ded640128a9e9",
+    "SEL4-X64-BOCHS-BOOT-01/evidence.json": "ba51ad6a89712104ffdb88c2e80518dda5f29a456c67274c04d46fbb43052e55",
+    "SEL4-X64-BOOT-QUALIFICATION-01/check.py": "ecbd10a7269aee2542e6bc100298fd9517937b29ef9539499e69a61ad8a577fe",
+    "SEL4-X64-BOOT-QUALIFICATION-01/early.cfg": "491f602fd4a42331f99d4fd298dbdb681fe66a3031ea4b84427deb2a648d17ee",
+    "SEL4-X64-BUILD-SCOPE-01/check.py": "749624bba5ea735169695e49c819d5c537447777b87a0930b99632d806e0cd62",
+    "SEL4-X64-BUILD-SCOPE-01/evidence.json": "41dc5e1fd44ee179fdd2016ba2cb399f72c9830ec3c3eaeb4c695ad92a182c4b"
+  },
+  "limits": "One ordinary self-authorized TCB, no other runnable sibling, no general scheduling or lookup proof, hardware claim, adoption or checked upstream Isabelle/LLMLang refinement.",
+  "question": "Does the normal self-authorized root task TCB_SetPriority range predicate agree with linked compare, priority-store effects and generated API reply on both stock single-core PC99 ELFs?",
+  "source_blobs": {
+    "libsel4/include/interfaces/sel4.xml": "fd00352d8353b0bfed75b6898e778db56f2a72e1",
+    "libsel4/include/interfaces/object-api.xml": "cb4c00001a3d374e73178c0d2bb6214c9885d15d",
+    "src/kernel/thread.c": "581327f645df5530f67c176c045bfe45453d3172",
+    "src/object/tcb.c": "6bfcdd7fa1d08ed1d67ca2ede3265fa281f88170"
+  },
+  "study": "x64-m2-source-refinement",
+  "upstream": "62e345c240a15671484530b4e6e069ce266c28d7",
+  "workload": {
+    "expected": "Initially priority=MCP=255. Lower to 250, refuse 256 with RangeError and bounds 0..255 without a priority store or state change, restore 255.",
+    "requests": [
+      250,
+      256,
+      255
+    ]
+  }
+}

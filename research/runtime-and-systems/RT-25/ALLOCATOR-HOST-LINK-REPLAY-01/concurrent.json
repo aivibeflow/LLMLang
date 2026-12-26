@@ -1,0 +1,1546 @@
+{
+  "counter_delta_churn_only": {
+    "burst_usec": 0,
+    "nice_usec": 0,
+    "nr_bursts": 0,
+    "nr_periods": 97,
+    "nr_throttled": 0,
+    "system_usec": 2918263,
+    "throttled_usec": 0,
+    "usage_usec": 17498333,
+    "user_usec": 14580069
+  },
+  "cpu": [
+    3,
+    4
+  ],
+  "cpu_model": "Intel(R) Xeon(R) Platinum 8370C CPU @ 2.80GHz",
+  "kernel": "6.18.64",
+  "libraries": {
+    "glibc": {
+      "filename": "libc.so.6",
+      "sha256": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+    },
+    "google": {
+      "filename": "libllmlang_tcmalloc.so",
+      "sha256": "b1471ea864eebc4b21597df9a462d99e55929ea920b8a7f3aa09cbd1b3b50955"
+    },
+    "gperftools": {
+      "filename": "libtcmalloc_minimal.so.4.5.18",
+      "sha256": "684f9f1240bb581d5d74a1bca5f1ab1119bc722a79bc62b3d6530d64aeae6123"
+    },
+    "jemalloc": {
+      "filename": "libjemalloc.so.2",
+      "sha256": "51952ffe97354b56197c9b765582023d435cfbe1930b0c03b778bdb5faa1fff5"
+    },
+    "mimalloc": {
+      "filename": "libmimalloc.so.2.0",
+      "sha256": "6be283f8dd7676fa9a27654845c28c6ae84fbb0d3ae43b07324c5352343e3925"
+    }
+  },
+  "pressure": {
+    "glibc": [
+      {
+        "bytes_per_chunk": 4194304,
+        "cap_mib": 96,
+        "outcome": "allocation-refused",
+        "peak_kib": 95456,
+        "retained_chunks": 23,
+        "retry_after_drop": true
+      },
+      {
+        "bytes_per_chunk": 4194304,
+        "cap_mib": 192,
+        "outcome": "allocation-refused",
+        "peak_kib": 193848,
+        "retained_chunks": 47,
+        "retry_after_drop": true
+      }
+    ],
+    "google": [
+      {
+        "bytes_per_chunk": 4194304,
+        "cap_mib": 96,
+        "outcome": "allocation-refused",
+        "peak_kib": 79456,
+        "retained_chunks": 18,
+        "retry_after_drop": true
+      },
+      {
+        "bytes_per_chunk": 4194304,
+        "cap_mib": 192,
+        "outcome": "allocation-refused",
+        "peak_kib": 179112,
+        "retained_chunks": 42,
+        "retry_after_drop": true
+      }
+    ],
+    "gperftools": [
+      {
+        "bytes_per_chunk": 4194304,
+        "cap_mib": 96,
+        "outcome": "allocation-refused",
+        "peak_kib": 83936,
+        "retained_chunks": 19,
+        "retry_after_drop": true
+      },
+      {
+        "bytes_per_chunk": 4194304,
+        "cap_mib": 192,
+        "outcome": "allocation-refused",
+        "peak_kib": 182240,
+        "retained_chunks": 43,
+        "retry_after_drop": true
+      }
+    ],
+    "jemalloc": [
+      {
+        "bytes_per_chunk": 4194304,
+        "cap_mib": 96,
+        "outcome": "allocation-refused",
+        "peak_kib": 64256,
+        "retained_chunks": 15,
+        "retry_after_drop": true
+      },
+      {
+        "bytes_per_chunk": 4194304,
+        "cap_mib": 192,
+        "outcome": "allocation-refused",
+        "peak_kib": 150460,
+        "retained_chunks": 36,
+        "retry_after_drop": true
+      }
+    ],
+    "mimalloc": [
+      {
+        "bytes_per_chunk": 4194304,
+        "cap_mib": 96,
+        "outcome": "allocation-refused",
+        "peak_kib": 58780,
+        "retained_chunks": 14,
+        "retry_after_drop": true
+      },
+      {
+        "bytes_per_chunk": 4194304,
+        "cap_mib": 192,
+        "outcome": "allocation-refused",
+        "peak_kib": 144932,
+        "retained_chunks": 35,
+        "retry_after_drop": true
+      }
+    ]
+  },
+  "python": "3.12.14",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+  "samples": [
+    {
+      "after_drop_kib": 2008,
+      "block": 0,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 53951128,
+      "payload_bytes": 15161344,
+      "peak_kib": 1984,
+      "position": 0,
+      "producers": 1,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 2064,
+      "block": 0,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 89830190,
+      "payload_bytes": 60651856,
+      "peak_kib": 2196,
+      "position": 1,
+      "producers": 4,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 5244,
+      "block": 0,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 28270209,
+      "payload_bytes": 15161344,
+      "peak_kib": 5232,
+      "position": 2,
+      "producers": 1,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 6044,
+      "block": 0,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 180996949,
+      "payload_bytes": 60651856,
+      "peak_kib": 6036,
+      "position": 3,
+      "producers": 4,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 7628,
+      "block": 0,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 114267379,
+      "payload_bytes": 60651856,
+      "peak_kib": 7624,
+      "position": 4,
+      "producers": 4,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 3548,
+      "block": 0,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 31177619,
+      "payload_bytes": 15161344,
+      "peak_kib": 3864,
+      "position": 5,
+      "producers": 1,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 1400,
+      "block": 0,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 21807382,
+      "payload_bytes": 15161344,
+      "peak_kib": 1408,
+      "position": 6,
+      "producers": 1,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 3520,
+      "block": 0,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 112638260,
+      "payload_bytes": 60651856,
+      "peak_kib": 3492,
+      "position": 7,
+      "producers": 4,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 5256,
+      "block": 0,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 121926995,
+      "payload_bytes": 60651856,
+      "peak_kib": 5916,
+      "position": 8,
+      "producers": 4,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 6708,
+      "block": 0,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 26112053,
+      "payload_bytes": 15161344,
+      "peak_kib": 6704,
+      "position": 9,
+      "producers": 1,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 3548,
+      "block": 1,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 43435294,
+      "payload_bytes": 15161344,
+      "peak_kib": 3864,
+      "position": 0,
+      "producers": 1,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 5164,
+      "block": 1,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 20904103,
+      "payload_bytes": 15161344,
+      "peak_kib": 5156,
+      "position": 1,
+      "producers": 1,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 1524,
+      "block": 1,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 41033430,
+      "payload_bytes": 15161344,
+      "peak_kib": 1520,
+      "position": 2,
+      "producers": 1,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 3428,
+      "block": 1,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 96538275,
+      "payload_bytes": 60651856,
+      "peak_kib": 3400,
+      "position": 3,
+      "producers": 4,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 6624,
+      "block": 1,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 17457538,
+      "payload_bytes": 15161344,
+      "peak_kib": 6620,
+      "position": 4,
+      "producers": 1,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 5872,
+      "block": 1,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 85272176,
+      "payload_bytes": 60651856,
+      "peak_kib": 5864,
+      "position": 5,
+      "producers": 4,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 2000,
+      "block": 1,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 18009283,
+      "payload_bytes": 15161344,
+      "peak_kib": 1976,
+      "position": 6,
+      "producers": 1,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 2076,
+      "block": 1,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 93699427,
+      "payload_bytes": 60651856,
+      "peak_kib": 2092,
+      "position": 7,
+      "producers": 4,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 7524,
+      "block": 1,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 83654411,
+      "payload_bytes": 60651856,
+      "peak_kib": 7520,
+      "position": 8,
+      "producers": 4,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 4524,
+      "block": 1,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 185577828,
+      "payload_bytes": 60651856,
+      "peak_kib": 5672,
+      "position": 9,
+      "producers": 4,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 5424,
+      "block": 2,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 18333763,
+      "payload_bytes": 15161344,
+      "peak_kib": 5416,
+      "position": 0,
+      "producers": 1,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 6632,
+      "block": 2,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 20305784,
+      "payload_bytes": 15161344,
+      "peak_kib": 6628,
+      "position": 1,
+      "producers": 1,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 3468,
+      "block": 2,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 100339576,
+      "payload_bytes": 60651856,
+      "peak_kib": 3440,
+      "position": 2,
+      "producers": 4,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 1948,
+      "block": 2,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 18354338,
+      "payload_bytes": 15161344,
+      "peak_kib": 1924,
+      "position": 3,
+      "producers": 1,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 2128,
+      "block": 2,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 126114666,
+      "payload_bytes": 60651856,
+      "peak_kib": 2196,
+      "position": 4,
+      "producers": 4,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 7624,
+      "block": 2,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 85247752,
+      "payload_bytes": 60651856,
+      "peak_kib": 7620,
+      "position": 5,
+      "producers": 4,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 6032,
+      "block": 2,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 100496445,
+      "payload_bytes": 60651856,
+      "peak_kib": 6024,
+      "position": 6,
+      "producers": 4,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 3644,
+      "block": 2,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 22793641,
+      "payload_bytes": 15161344,
+      "peak_kib": 3996,
+      "position": 7,
+      "producers": 1,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 1464,
+      "block": 2,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 22300661,
+      "payload_bytes": 15161344,
+      "peak_kib": 1460,
+      "position": 8,
+      "producers": 1,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 4992,
+      "block": 2,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 100673834,
+      "payload_bytes": 60651856,
+      "peak_kib": 5796,
+      "position": 9,
+      "producers": 4,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 1912,
+      "block": 3,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 99810789,
+      "payload_bytes": 60651856,
+      "peak_kib": 2056,
+      "position": 0,
+      "producers": 4,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 4464,
+      "block": 3,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 190368698,
+      "payload_bytes": 60651856,
+      "peak_kib": 6016,
+      "position": 1,
+      "producers": 4,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 6156,
+      "block": 3,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 103640627,
+      "payload_bytes": 60651856,
+      "peak_kib": 6148,
+      "position": 2,
+      "producers": 4,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 5164,
+      "block": 3,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 23039509,
+      "payload_bytes": 15161344,
+      "peak_kib": 5152,
+      "position": 3,
+      "producers": 1,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 1928,
+      "block": 3,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 22829255,
+      "payload_bytes": 15161344,
+      "peak_kib": 1904,
+      "position": 4,
+      "producers": 1,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 3104,
+      "block": 3,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 110556431,
+      "payload_bytes": 60651856,
+      "peak_kib": 3288,
+      "position": 5,
+      "producers": 4,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 7628,
+      "block": 3,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 107311180,
+      "payload_bytes": 60651856,
+      "peak_kib": 7624,
+      "position": 6,
+      "producers": 4,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 3704,
+      "block": 3,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 21785132,
+      "payload_bytes": 15161344,
+      "peak_kib": 3880,
+      "position": 7,
+      "producers": 1,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 6616,
+      "block": 3,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 19749570,
+      "payload_bytes": 15161344,
+      "peak_kib": 6612,
+      "position": 8,
+      "producers": 1,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 1520,
+      "block": 3,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 15673585,
+      "payload_bytes": 15161344,
+      "peak_kib": 1516,
+      "position": 9,
+      "producers": 1,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 6720,
+      "block": 4,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 19336594,
+      "payload_bytes": 15161344,
+      "peak_kib": 6716,
+      "position": 0,
+      "producers": 1,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 3708,
+      "block": 4,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 18404876,
+      "payload_bytes": 15161344,
+      "peak_kib": 3868,
+      "position": 1,
+      "producers": 1,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 7444,
+      "block": 4,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 94133697,
+      "payload_bytes": 60651856,
+      "peak_kib": 7440,
+      "position": 2,
+      "producers": 4,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 5920,
+      "block": 4,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 86787591,
+      "payload_bytes": 60651856,
+      "peak_kib": 5912,
+      "position": 3,
+      "producers": 4,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 5080,
+      "block": 4,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 83871785,
+      "payload_bytes": 60651856,
+      "peak_kib": 5968,
+      "position": 4,
+      "producers": 4,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 1440,
+      "block": 4,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 31432531,
+      "payload_bytes": 15161344,
+      "peak_kib": 1444,
+      "position": 5,
+      "producers": 1,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 5260,
+      "block": 4,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 22647660,
+      "payload_bytes": 15161344,
+      "peak_kib": 5252,
+      "position": 6,
+      "producers": 1,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 1916,
+      "block": 4,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 20432828,
+      "payload_bytes": 15161344,
+      "peak_kib": 1892,
+      "position": 7,
+      "producers": 1,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 3528,
+      "block": 4,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 93305316,
+      "payload_bytes": 60651856,
+      "peak_kib": 3500,
+      "position": 8,
+      "producers": 4,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 1972,
+      "block": 4,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 97490443,
+      "payload_bytes": 60651856,
+      "peak_kib": 2020,
+      "position": 9,
+      "producers": 4,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 6004,
+      "block": 5,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 92724031,
+      "payload_bytes": 60651856,
+      "peak_kib": 5996,
+      "position": 0,
+      "producers": 4,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 1876,
+      "block": 5,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 94470237,
+      "payload_bytes": 60651856,
+      "peak_kib": 1936,
+      "position": 1,
+      "producers": 4,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 1536,
+      "block": 5,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 21086012,
+      "payload_bytes": 15161344,
+      "peak_kib": 1532,
+      "position": 2,
+      "producers": 1,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 3588,
+      "block": 5,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 23150720,
+      "payload_bytes": 15161344,
+      "peak_kib": 3864,
+      "position": 3,
+      "producers": 1,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 7588,
+      "block": 5,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 181930210,
+      "payload_bytes": 60651856,
+      "peak_kib": 7584,
+      "position": 4,
+      "producers": 4,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 5312,
+      "block": 5,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 22799366,
+      "payload_bytes": 15161344,
+      "peak_kib": 5304,
+      "position": 5,
+      "producers": 1,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 6636,
+      "block": 5,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 19658596,
+      "payload_bytes": 15161344,
+      "peak_kib": 6632,
+      "position": 6,
+      "producers": 1,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 2000,
+      "block": 5,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 15898560,
+      "payload_bytes": 15161344,
+      "peak_kib": 1976,
+      "position": 7,
+      "producers": 1,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 4884,
+      "block": 5,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 111495155,
+      "payload_bytes": 60651856,
+      "peak_kib": 5668,
+      "position": 8,
+      "producers": 4,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 2672,
+      "block": 5,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 116111806,
+      "payload_bytes": 60651856,
+      "peak_kib": 3160,
+      "position": 9,
+      "producers": 4,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 5180,
+      "block": 6,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 27852885,
+      "payload_bytes": 15161344,
+      "peak_kib": 5168,
+      "position": 0,
+      "producers": 1,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 3532,
+      "block": 6,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 91525027,
+      "payload_bytes": 60651856,
+      "peak_kib": 3504,
+      "position": 1,
+      "producers": 4,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 3640,
+      "block": 6,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 16164286,
+      "payload_bytes": 15161344,
+      "peak_kib": 3868,
+      "position": 2,
+      "producers": 1,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 4732,
+      "block": 6,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 97985254,
+      "payload_bytes": 60651856,
+      "peak_kib": 5912,
+      "position": 3,
+      "producers": 4,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 2120,
+      "block": 6,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 107708361,
+      "payload_bytes": 60651856,
+      "peak_kib": 2116,
+      "position": 4,
+      "producers": 4,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 6048,
+      "block": 6,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 85384014,
+      "payload_bytes": 60651856,
+      "peak_kib": 6040,
+      "position": 5,
+      "producers": 4,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 1916,
+      "block": 6,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 19548429,
+      "payload_bytes": 15161344,
+      "peak_kib": 1892,
+      "position": 6,
+      "producers": 1,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 7492,
+      "block": 6,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 93219558,
+      "payload_bytes": 60651856,
+      "peak_kib": 7488,
+      "position": 7,
+      "producers": 4,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 1468,
+      "block": 6,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 18537641,
+      "payload_bytes": 15161344,
+      "peak_kib": 1464,
+      "position": 8,
+      "producers": 1,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 6704,
+      "block": 6,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 19450300,
+      "payload_bytes": 15161344,
+      "peak_kib": 6700,
+      "position": 9,
+      "producers": 1,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 1528,
+      "block": 7,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 16324628,
+      "payload_bytes": 15161344,
+      "peak_kib": 1524,
+      "position": 0,
+      "producers": 1,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 2008,
+      "block": 7,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 19141508,
+      "payload_bytes": 15161344,
+      "peak_kib": 1984,
+      "position": 1,
+      "producers": 1,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 6704,
+      "block": 7,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 18731766,
+      "payload_bytes": 15161344,
+      "peak_kib": 6700,
+      "position": 2,
+      "producers": 1,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 5848,
+      "block": 7,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 120088324,
+      "payload_bytes": 60651856,
+      "peak_kib": 5840,
+      "position": 3,
+      "producers": 4,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 3532,
+      "block": 7,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 93968114,
+      "payload_bytes": 60651856,
+      "peak_kib": 3504,
+      "position": 4,
+      "producers": 4,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 2064,
+      "block": 7,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 91747669,
+      "payload_bytes": 60651856,
+      "peak_kib": 2144,
+      "position": 5,
+      "producers": 4,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 3712,
+      "block": 7,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 18367042,
+      "payload_bytes": 15161344,
+      "peak_kib": 3996,
+      "position": 6,
+      "producers": 1,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 5172,
+      "block": 7,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 117225507,
+      "payload_bytes": 60651856,
+      "peak_kib": 5740,
+      "position": 7,
+      "producers": 4,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 5280,
+      "block": 7,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 28594166,
+      "payload_bytes": 15161344,
+      "peak_kib": 5268,
+      "position": 8,
+      "producers": 1,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 7572,
+      "block": 7,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 106775449,
+      "payload_bytes": 60651856,
+      "peak_kib": 7568,
+      "position": 9,
+      "producers": 4,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 7396,
+      "block": 8,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 100520365,
+      "payload_bytes": 60651856,
+      "peak_kib": 7392,
+      "position": 0,
+      "producers": 4,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 3024,
+      "block": 8,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 104059626,
+      "payload_bytes": 60651856,
+      "peak_kib": 3136,
+      "position": 1,
+      "producers": 4,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 4900,
+      "block": 8,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 101992084,
+      "payload_bytes": 60651856,
+      "peak_kib": 5708,
+      "position": 2,
+      "producers": 4,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 1516,
+      "block": 8,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 17901062,
+      "payload_bytes": 15161344,
+      "peak_kib": 1512,
+      "position": 3,
+      "producers": 1,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 5180,
+      "block": 8,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 26292106,
+      "payload_bytes": 15161344,
+      "peak_kib": 5172,
+      "position": 4,
+      "producers": 1,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 2080,
+      "block": 8,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 91332809,
+      "payload_bytes": 60651856,
+      "peak_kib": 2184,
+      "position": 5,
+      "producers": 4,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 2004,
+      "block": 8,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 19008545,
+      "payload_bytes": 15161344,
+      "peak_kib": 1980,
+      "position": 6,
+      "producers": 1,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 6116,
+      "block": 8,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 90961551,
+      "payload_bytes": 60651856,
+      "peak_kib": 6108,
+      "position": 7,
+      "producers": 4,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 3632,
+      "block": 8,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 20755220,
+      "payload_bytes": 15161344,
+      "peak_kib": 3880,
+      "position": 8,
+      "producers": 1,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 6620,
+      "block": 8,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 19503392,
+      "payload_bytes": 15161344,
+      "peak_kib": 6616,
+      "position": 9,
+      "producers": 1,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 5276,
+      "block": 9,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 21216214,
+      "payload_bytes": 15161344,
+      "peak_kib": 5264,
+      "position": 0,
+      "producers": 1,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 1532,
+      "block": 9,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 32527831,
+      "payload_bytes": 15161344,
+      "peak_kib": 1572,
+      "position": 1,
+      "producers": 1,
+      "provider": "glibc"
+    },
+    {
+      "after_drop_kib": 6712,
+      "block": 9,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 18600240,
+      "payload_bytes": 15161344,
+      "peak_kib": 6708,
+      "position": 2,
+      "producers": 1,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 4672,
+      "block": 9,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 88010984,
+      "payload_bytes": 60651856,
+      "peak_kib": 5916,
+      "position": 3,
+      "producers": 4,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 3524,
+      "block": 9,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 89140931,
+      "payload_bytes": 60651856,
+      "peak_kib": 3496,
+      "position": 4,
+      "producers": 4,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 7504,
+      "block": 9,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 89889904,
+      "payload_bytes": 60651856,
+      "peak_kib": 7500,
+      "position": 5,
+      "producers": 4,
+      "provider": "gperftools"
+    },
+    {
+      "after_drop_kib": 5972,
+      "block": 9,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 88398848,
+      "payload_bytes": 60651856,
+      "peak_kib": 5964,
+      "position": 6,
+      "producers": 4,
+      "provider": "google"
+    },
+    {
+      "after_drop_kib": 3620,
+      "block": 9,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 18966857,
+      "payload_bytes": 15161344,
+      "peak_kib": 3864,
+      "position": 7,
+      "producers": 1,
+      "provider": "jemalloc"
+    },
+    {
+      "after_drop_kib": 2000,
+      "block": 9,
+      "checksum": 7861725308,
+      "count": 1024,
+      "elapsed_ns": 20539478,
+      "payload_bytes": 15161344,
+      "peak_kib": 1976,
+      "position": 8,
+      "producers": 1,
+      "provider": "mimalloc"
+    },
+    {
+      "after_drop_kib": 2164,
+      "block": 9,
+      "checksum": 125339911956,
+      "count": 4096,
+      "elapsed_ns": 102189161,
+      "payload_bytes": 60651856,
+      "peak_kib": 2232,
+      "position": 9,
+      "producers": 4,
+      "provider": "glibc"
+    }
+  ],
+  "seed": 2526,
+  "sources_sha256": {
+    "compatibility_probe": "f19188d110aa54729a159812067644c939859dd47c29731c964ee96fd02774dc",
+    "probe.rs": "e07be3a7d65c7956cdf27ddf9fa4dd38deab1ea8d67b5615edf6024ea2ec8fcc",
+    "run.py": "b0b5b40535a489efa77fbed63ab6698f97f4da85799e62f0135dcabaecc1c55b"
+  },
+  "summary": {
+    "glibc/1": {
+      "after_drop_kib": {
+        "median": 1518.0,
+        "n": 10,
+        "p10": 1436.0,
+        "p90": 1532.4
+      },
+      "elapsed_ns": {
+        "median": 21446697.0,
+        "n": 10,
+        "p10": 16259523.7,
+        "p90": 33378390.9
+      },
+      "peak_kib": {
+        "median": 1514.0,
+        "n": 10,
+        "p10": 1440.4,
+        "p90": 1536.0
+      }
+    },
+    "glibc/4": {
+      "after_drop_kib": {
+        "median": 2070.0,
+        "n": 10,
+        "p10": 1908.4,
+        "p90": 2131.6
+      },
+      "elapsed_ns": {
+        "median": 95980340.0,
+        "n": 10,
+        "p10": 91182547.1,
+        "p90": 109548991.5
+      },
+      "peak_kib": {
+        "median": 2130.0,
+        "n": 10,
+        "p10": 2011.6,
+        "p90": 2199.6
+      }
+    },
+    "google/1": {
+      "after_drop_kib": {
+        "median": 5252.0,
+        "n": 10,
+        "p10": 5164.0,
+        "p90": 5323.2
+      },
+      "elapsed_ns": {
+        "median": 22919437.5,
+        "n": 10,
+        "p10": 20647069.0,
+        "p90": 28302604.7
+      },
+      "peak_kib": {
+        "median": 5242.0,
+        "n": 10,
+        "p10": 5155.6,
+        "p90": 5315.2
+      }
+    },
+    "google/4": {
+      "after_drop_kib": {
+        "median": 6018.0,
+        "n": 10,
+        "p10": 5869.6,
+        "p90": 6120.0
+      },
+      "elapsed_ns": {
+        "median": 91842791.0,
+        "n": 10,
+        "p10": 85372830.2,
+        "p90": 126179186.5
+      },
+      "peak_kib": {
+        "median": 6010.0,
+        "n": 10,
+        "p10": 5861.6,
+        "p90": 6112.0
+      }
+    },
+    "gperftools/1": {
+      "after_drop_kib": {
+        "median": 6670.0,
+        "n": 10,
+        "p10": 6619.6,
+        "p90": 6712.8
+      },
+      "elapsed_ns": {
+        "median": 19476846.0,
+        "n": 10,
+        "p10": 18485969.8,
+        "p90": 20886410.9
+      },
+      "peak_kib": {
+        "median": 6666.0,
+        "n": 10,
+        "p10": 6615.6,
+        "p90": 6708.8
+      }
+    },
+    "gperftools/4": {
+      "after_drop_kib": {
+        "median": 7548.0,
+        "n": 10,
+        "p10": 7439.2,
+        "p90": 7628.0
+      },
+      "elapsed_ns": {
+        "median": 97327031.0,
+        "n": 10,
+        "p10": 85088417.9,
+        "p90": 121033662.1
+      },
+      "peak_kib": {
+        "median": 7544.0,
+        "n": 10,
+        "p10": 7435.2,
+        "p90": 7624.0
+      }
+    },
+    "jemalloc/1": {
+      "after_drop_kib": {
+        "median": 3636.0,
+        "n": 10,
+        "p10": 3548.0,
+        "p90": 3708.4
+      },
+      "elapsed_ns": {
+        "median": 21270176.0,
+        "n": 10,
+        "p10": 18146766.4,
+        "p90": 32403386.5
+      },
+      "peak_kib": {
+        "median": 3868.0,
+        "n": 10,
+        "p10": 3864.0,
+        "p90": 3996.0
+      }
+    },
+    "jemalloc/4": {
+      "after_drop_kib": {
+        "median": 4892.0,
+        "n": 10,
+        "p10": 4518.0,
+        "p90": 5180.4
+      },
+      "elapsed_ns": {
+        "median": 106743619.5,
+        "n": 10,
+        "p10": 87597064.1,
+        "p90": 186056915.0
+      },
+      "peak_kib": {
+        "median": 5854.0,
+        "n": 10,
+        "p10": 5671.6,
+        "p90": 5972.8
+      }
+    },
+    "mimalloc/1": {
+      "after_drop_kib": {
+        "median": 2000.0,
+        "n": 10,
+        "p10": 1916.0,
+        "p90": 2008.0
+      },
+      "elapsed_ns": {
+        "median": 19344968.5,
+        "n": 10,
+        "p10": 17798210.7,
+        "p90": 25941442.3
+      },
+      "peak_kib": {
+        "median": 1976.0,
+        "n": 10,
+        "p10": 1892.0,
+        "p90": 1984.0
+      }
+    },
+    "mimalloc/4": {
+      "after_drop_kib": {
+        "median": 3494.0,
+        "n": 10,
+        "p10": 2988.8,
+        "p90": 3532.0
+      },
+      "elapsed_ns": {
+        "median": 98438925.5,
+        "n": 10,
+        "p10": 91286617.4,
+        "p90": 112985614.6
+      },
+      "peak_kib": {
+        "median": 3466.0,
+        "n": 10,
+        "p10": 3157.6,
+        "p90": 3504.0
+      }
+    }
+  },
+  "trials": 10
+}

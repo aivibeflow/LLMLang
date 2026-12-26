@@ -1,0 +1,53 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="820" height="357" viewBox="0 0 820 357">
+<title>Mixed archive storage growth after an edit</title>
+<desc>Paired horizontal bars compare new encoded addresses and SQLite file growth in KiB.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" fill="#1f292c" font-size="12">
+<text x="16" y="27" font-size="19">Mixed archive storage growth after an edit</text>
+<rect x="16" y="44" width="14" height="8" fill="#27647d"/><text x="37" y="52">New encoded addresses</text>
+<rect x="240" y="44" width="14" height="8" fill="#a44522"/><text x="261" y="52">SQLite file growth</text>
+<text x="200" y="85" text-anchor="middle">whole</text>
+<path d="M101.00,98V302" stroke="#dbe3e6"/>
+<text x="101.00" y="319" text-anchor="middle">0</text>
+<path d="M200.00,98V302" stroke="#dbe3e6"/>
+<text x="200.00" y="319" text-anchor="middle">350</text>
+<path d="M299.00,98V302" stroke="#dbe3e6"/>
+<text x="299.00" y="319" text-anchor="middle">700</text>
+<text x="16" y="133">recursive</text>
+<rect x="101" y="119" width="187.73" height="10" fill="#27647d"/>
+<rect x="101" y="132" width="187.82" height="10" fill="#a44522"/>
+<text x="16" y="198">foreign</text>
+<rect x="101" y="184" width="187.71" height="10" fill="#27647d"/>
+<rect x="101" y="197" width="187.82" height="10" fill="#a44522"/>
+<text x="16" y="263">proof</text>
+<rect x="101" y="249" width="187.72" height="10" fill="#27647d"/>
+<rect x="101" y="262" width="187.82" height="10" fill="#a44522"/>
+<text x="440" y="85" text-anchor="middle">by-kind</text>
+<path d="M341.00,98V302" stroke="#dbe3e6"/>
+<text x="341.00" y="319" text-anchor="middle">0</text>
+<path d="M440.00,98V302" stroke="#dbe3e6"/>
+<text x="440.00" y="319" text-anchor="middle">350</text>
+<path d="M539.00,98V302" stroke="#dbe3e6"/>
+<text x="539.00" y="319" text-anchor="middle">700</text>
+<rect x="341" y="119" width="182.26" height="10" fill="#27647d"/>
+<rect x="341" y="132" width="182.16" height="10" fill="#a44522"/>
+<rect x="341" y="184" width="187.79" height="10" fill="#27647d"/>
+<rect x="341" y="197" width="188.95" height="10" fill="#a44522"/>
+<rect x="341" y="249" width="181.08" height="10" fill="#27647d"/>
+<rect x="341" y="262" width="181.03" height="10" fill="#a44522"/>
+<text x="680" y="85" text-anchor="middle">by-record</text>
+<path d="M581.00,98V302" stroke="#dbe3e6"/>
+<text x="581.00" y="319" text-anchor="middle">0</text>
+<path d="M680.00,98V302" stroke="#dbe3e6"/>
+<text x="680.00" y="319" text-anchor="middle">350</text>
+<path d="M779.00,98V302" stroke="#dbe3e6"/>
+<text x="779.00" y="319" text-anchor="middle">700</text>
+<rect x="581" y="119" width="181.99" height="10" fill="#27647d"/>
+<rect x="581" y="132" width="182.16" height="10" fill="#a44522"/>
+<rect x="581" y="184" width="187.01" height="10" fill="#27647d"/>
+<rect x="581" y="197" width="187.82" height="10" fill="#a44522"/>
+<rect x="581" y="249" width="181.24" height="10" fill="#27647d"/>
+<rect x="581" y="262" width="181.03" height="10" fill="#a44522"/>
+<text x="437" y="344" text-anchor="middle">Additional storage (KiB)</text>
+</g>
+</svg>

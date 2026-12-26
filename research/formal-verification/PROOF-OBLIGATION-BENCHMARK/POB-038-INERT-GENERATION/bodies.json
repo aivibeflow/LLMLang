@@ -1,0 +1,14 @@
+{
+  "reference": {
+    "canonicalBody": "{ if live == 0 { return -1; } if enabled == 0 { return generation; } if handle != generation { return -1; } return generation; }"
+  },
+  "paired": {
+    "canonicalBody": "{ if enabled == 0 { if live == 1 { return generation; } return -1; } let actual = 3 * live + handle; let required = 3 + generation; if actual == required { return generation; } return -1; }"
+  },
+  "live_only": {
+    "canonicalBody": "{ if live == 1 { return generation; } return -1; }"
+  },
+  "zero_present": {
+    "canonicalBody": "{ if live == 0 { return -1; } if enabled == 0 { return generation; } if handle != generation { return -1; } return 0; }"
+  }
+}

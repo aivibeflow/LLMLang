@@ -1,0 +1,185 @@
+{
+  "axioms": [
+    "'ModularScalarCall.increment_matches_decoded_guard' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ModularScalarCall.compose' does not depend on any axioms",
+    "'ModularScalarCall.increment_conforms' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'ModularScalarCall.outcomeVC' depends on axioms: [propext, Quot.sound]",
+    "'ModularScalarCall.successful_replay_at_penultimate' does not depend on any axioms",
+    "'forward_overflow_provider' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'forward_overflow_pre' does not depend on any axioms",
+    "'forward_overflow_modular' depends on axioms: [propext, Quot.sound]",
+    "'forward_overflow_replay' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'forward_overflow_composed' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'omit_caller_overflow_provider' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'omit_caller_overflow_pre' does not depend on any axioms",
+    "'omit_caller_overflow_modular' depends on axioms: [propext, Quot.sound]",
+    "'omit_caller_overflow_replay' depends on axioms: [propext, Quot.sound]",
+    "'call_outside_required_domain_provider' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'call_outside_required_domain_pre' depends on axioms: [propext]",
+    "'call_outside_required_domain_modular' depends on axioms: [propext, Quot.sound]",
+    "'call_outside_required_domain_replay' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'abstract_extra_overflow_provider' depends on axioms: [propext, Classical.choice, Quot.sound]",
+    "'abstract_extra_overflow_pre' does not depend on any axioms",
+    "'abstract_extra_overflow_modular' depends on axioms: [propext, Quot.sound]",
+    "'abstract_extra_overflow_replay' depends on axioms: [propext, Classical.choice, Quot.sound]"
+  ],
+  "base_revision": "6ef25f869f710c6882549a8f9e5c6c270c471fab",
+  "lean": "Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)",
+  "lean_sha256": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "legacy_receipt_sha256": "e76547a11099913186a20530c9e75a00bd3c1e388dfe2f0deba7a829d0c58888",
+  "model_sha256": "fdac4ea225db5b9bb696e85faf6090bde130b435a035d1893242d0fd3723a84f",
+  "python": "3.12.14",
+  "rows": {
+    "abstract_extra_overflow": {
+      "archived_identity": {
+        "api": "966b4d43c67a3a2e35042cba037843086002350ebc34be7ec16f3c46f3edd4f3",
+        "caller": "66f94a3d6631c119dba8e611c75f92003079770cb9e000d8b8a6584e59521c58",
+        "caller_goal": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b",
+        "provided": "05dcf16419eee0090deb09a392029e57e7c57090ad5e109ad66d1d677534fe6d",
+        "required": "7d2a9e56c3a27a0a87a94ceba341a3dda6efa7b8a445aa33a7467c1738266440",
+        "step": "e7701a98f41e856b6da9e5c627c63faf4339577ef9f660ed0453c7bdd725498e"
+      },
+      "boogie_sha256": "9c5fa60f8f15e7a39de18521c3c14c8e0b80ca07f454c66abf1bb9ff37dae8ea",
+      "changed_forwarding_refused": true,
+      "decoded": [
+        9223372036854775805,
+        9223372036854775805,
+        9223372036854775807,
+        9223372036854775806,
+        9223372036854775807
+      ],
+      "proved": {
+        "modular": false,
+        "pre": true,
+        "replay": true
+      },
+      "published": false,
+      "witnesses": [
+        {
+          "arguments": {
+            "n": 9223372036854775806
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": null,
+            "value": 9223372036854775807
+          },
+          "status": "unconfirmed"
+        }
+      ],
+      "workspace_status": "UNKNOWN"
+    },
+    "call_outside_required_domain": {
+      "archived_identity": {
+        "api": "966b4d43c67a3a2e35042cba037843086002350ebc34be7ec16f3c46f3edd4f3",
+        "caller": "5bc1399f869a1fdc514c9dcf6b9fc897253bb2712b7d9ed4e37cfafa2ea17f02",
+        "caller_goal": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b",
+        "provided": "05dcf16419eee0090deb09a392029e57e7c57090ad5e109ad66d1d677534fe6d",
+        "required": "2e18a8311a9969f4313f99533a4f18ba482b820891079bde61b3be1478c0b8eb",
+        "step": "e7701a98f41e856b6da9e5c627c63faf4339577ef9f660ed0453c7bdd725498e"
+      },
+      "boogie_sha256": "3ddbe557c1bae12dbfa995c44885b0eece165262e59ce634fb79c5666cb8c162",
+      "changed_forwarding_refused": true,
+      "decoded": [
+        9223372036854775805,
+        9223372036854775805,
+        9223372036854775806,
+        9223372036854775807,
+        9223372036854775807
+      ],
+      "proved": {
+        "modular": true,
+        "pre": false,
+        "replay": true
+      },
+      "published": false,
+      "witnesses": [
+        {
+          "arguments": {
+            "n": 9223372036854775807
+          },
+          "invalid_call": {
+            "arguments": {
+              "n": 9223372036854775807
+            },
+            "callee": "function_01a4890f64fc0e5ee7d26ef584fb082be67046368d1629a8344d1d2ebd82787c"
+          },
+          "kind": "callee-precondition",
+          "observed_outcome": {
+            "error": "ArithmeticOverflow",
+            "value": null
+          },
+          "status": "confirmed-source"
+        }
+      ],
+      "workspace_status": "REJECTED"
+    },
+    "forward_overflow": {
+      "archived_identity": {
+        "api": "966b4d43c67a3a2e35042cba037843086002350ebc34be7ec16f3c46f3edd4f3",
+        "caller": "0dc66f325944dda83b3ab976ece24f83fd467658b26b4dca2b8b5296e45a9a22",
+        "caller_goal": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b",
+        "provided": "05dcf16419eee0090deb09a392029e57e7c57090ad5e109ad66d1d677534fe6d",
+        "required": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b",
+        "step": "e7701a98f41e856b6da9e5c627c63faf4339577ef9f660ed0453c7bdd725498e"
+      },
+      "boogie_sha256": "a3d8f32f01a73f35db44dc24f454da576849773a820081fe609f4a02c68390cc",
+      "changed_forwarding_refused": true,
+      "decoded": [
+        9223372036854775805,
+        9223372036854775805,
+        9223372036854775807,
+        9223372036854775807,
+        9223372036854775807
+      ],
+      "proved": {
+        "modular": true,
+        "pre": true,
+        "replay": true
+      },
+      "published": true,
+      "witnesses": [],
+      "workspace_status": "VERIFIED"
+    },
+    "omit_caller_overflow": {
+      "archived_identity": {
+        "api": "85ac2945cec0106f16b701e787575226c5cbe13d743000a6393e0dc644ff03be",
+        "caller": "56b82a04d50fbf21c97fed9c48e05885536d8fa9dbf8bafbb779f11a21650414",
+        "caller_goal": "193dd8a05ea3da356804fc535fef5e38161664f03b7b42dda021e3cb4afc2884",
+        "provided": "05dcf16419eee0090deb09a392029e57e7c57090ad5e109ad66d1d677534fe6d",
+        "required": "0a7baa5283b91d30bc865789f1dd21be74159d5e1759288a725306d589c3962b",
+        "step": "e7701a98f41e856b6da9e5c627c63faf4339577ef9f660ed0453c7bdd725498e"
+      },
+      "boogie_sha256": "2846cb5e675acaa558b4f620af2cd678f7809d8cb783fd3c22584b51f61403ea",
+      "changed_forwarding_refused": true,
+      "decoded": [
+        9223372036854775805,
+        9223372036854775805,
+        9223372036854775807,
+        9223372036854775807,
+        null
+      ],
+      "proved": {
+        "modular": false,
+        "pre": true,
+        "replay": false
+      },
+      "published": false,
+      "witnesses": [
+        {
+          "arguments": {
+            "n": 9223372036854775807
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": "ArithmeticOverflow",
+            "value": null
+          },
+          "status": "confirmed-source"
+        }
+      ],
+      "workspace_status": "REJECTED"
+    }
+  },
+  "theory": "import Call\nopen ModularScalarCall\ntheorem forward_overflow_provider (n : Int) (input : domain 9223372036854775805 9223372036854775807 n) :\n    contract (some 9223372036854775807) n (increment n).1 (increment n).2 :=\n  increment_conforms 9223372036854775805 9223372036854775807 9223372036854775807 (by decide) (by decide) (by decide) n input\n#print axioms forward_overflow_provider\ntheorem forward_overflow_pre : (\u2200 n, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775807 n) := by\n  intro n hn\n  simp [domain, top] at *\n  omega\n#print axioms forward_overflow_pre\ntheorem forward_overflow_modular : (\u2200 n value tag, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775807 n \u2192 contract (some 9223372036854775807) n value tag \u2192 contract (some 9223372036854775807) n (forwarded value tag) tag) := by\n  rw [outcomeVC]\n  intro n _ hc hg\n  simp [domain, top] at * <;> omega\n#print axioms forward_overflow_modular\ntheorem forward_overflow_replay : (\u2200 n, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775807 n \u2192 contract (some 9223372036854775807) n (forwarded (increment n).1 (increment n).2) (increment n).2) := by\n  intro n hn hc\n  unfold increment\n  split <;> simp [contract, forwarded, domain, low, top] at * <;> omega\n#print axioms forward_overflow_replay\ntheorem forward_overflow_composed (n : Int) (input : domain 9223372036854775805 top n) : contract (some 9223372036854775807) n (forwarded (increment n).1 (increment n).2) (increment n).2 := by\n  exact compose (domain 9223372036854775805 top) (domain 9223372036854775805 9223372036854775807) (contract (some 9223372036854775807))\n    (contract (some 9223372036854775807)) increment forward_overflow_pre forward_overflow_modular\n    (increment_conforms 9223372036854775805 9223372036854775807 9223372036854775807 (by decide) (by decide) (by decide)) n input\n#print axioms forward_overflow_composed\ntheorem omit_caller_overflow_provider (n : Int) (input : domain 9223372036854775805 9223372036854775807 n) :\n    contract (some 9223372036854775807) n (increment n).1 (increment n).2 :=\n  increment_conforms 9223372036854775805 9223372036854775807 9223372036854775807 (by decide) (by decide) (by decide) n input\n#print axioms omit_caller_overflow_provider\ntheorem omit_caller_overflow_pre : (\u2200 n, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775807 n) := by\n  intro n hn\n  simp [domain, top] at *\n  omega\n#print axioms omit_caller_overflow_pre\ntheorem omit_caller_overflow_modular : \u00ac (\u2200 n value tag, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775807 n \u2192 contract (some 9223372036854775807) n value tag \u2192 contract none n (forwarded value tag) tag) := by\n  rw [outcomeVC]\n  intro h\n  have bad := h 9223372036854775807 (by unfold domain; decide) (by unfold domain; decide) (by decide)\n  simp at bad\n#print axioms omit_caller_overflow_modular\ntheorem omit_caller_overflow_replay : \u00ac (\u2200 n, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775807 n \u2192 contract none n (forwarded (increment n).1 (increment n).2) (increment n).2) := by\n  intro h\n  have bad := h top (by unfold domain; decide) (by unfold domain; decide)\n  simp [increment, contract, top] at bad\n#print axioms omit_caller_overflow_replay\ntheorem call_outside_required_domain_provider (n : Int) (input : domain 9223372036854775805 9223372036854775806 n) :\n    contract (some 9223372036854775807) n (increment n).1 (increment n).2 :=\n  increment_conforms 9223372036854775805 9223372036854775806 9223372036854775807 (by decide) (by decide) (by decide) n input\n#print axioms call_outside_required_domain_provider\ntheorem call_outside_required_domain_pre : \u00ac (\u2200 n, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775806 n) := by\n  intro h\n  have bad := h top (by unfold domain; decide)\n  simp [domain, top] at bad\n#print axioms call_outside_required_domain_pre\ntheorem call_outside_required_domain_modular : (\u2200 n value tag, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775806 n \u2192 contract (some 9223372036854775807) n value tag \u2192 contract (some 9223372036854775807) n (forwarded value tag) tag) := by\n  rw [outcomeVC]\n  intro n _ hc hg\n  simp [domain, top] at * <;> omega\n#print axioms call_outside_required_domain_modular\ntheorem call_outside_required_domain_replay : (\u2200 n, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775806 n \u2192 contract (some 9223372036854775807) n (forwarded (increment n).1 (increment n).2) (increment n).2) := by\n  intro n hn hc\n  unfold increment\n  split <;> simp [contract, forwarded, domain, low, top] at * <;> omega\n#print axioms call_outside_required_domain_replay\ntheorem abstract_extra_overflow_provider (n : Int) (input : domain 9223372036854775805 9223372036854775807 n) :\n    contract (some 9223372036854775806) n (increment n).1 (increment n).2 :=\n  increment_conforms 9223372036854775805 9223372036854775807 9223372036854775806 (by decide) (by decide) (by decide) n input\n#print axioms abstract_extra_overflow_provider\ntheorem abstract_extra_overflow_pre : (\u2200 n, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775807 n) := by\n  intro n hn\n  simp [domain, top] at *\n  omega\n#print axioms abstract_extra_overflow_pre\ntheorem abstract_extra_overflow_modular : \u00ac (\u2200 n value tag, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775807 n \u2192 contract (some 9223372036854775806) n value tag \u2192 contract (some 9223372036854775807) n (forwarded value tag) tag) := by\n  rw [outcomeVC]\n  intro h\n  have bad := h 9223372036854775806 (by unfold domain; decide) (by unfold domain; decide) (by decide)\n  simp at bad\n#print axioms abstract_extra_overflow_modular\ntheorem abstract_extra_overflow_replay : (\u2200 n, domain 9223372036854775805 top n \u2192 domain 9223372036854775805 9223372036854775807 n \u2192 contract (some 9223372036854775807) n (forwarded (increment n).1 (increment n).2) (increment n).2) := by\n  intro n hn hc\n  unfold increment\n  split <;> simp [contract, forwarded, domain, low, top] at * <;> omega\n#print axioms abstract_extra_overflow_replay\n"
+}

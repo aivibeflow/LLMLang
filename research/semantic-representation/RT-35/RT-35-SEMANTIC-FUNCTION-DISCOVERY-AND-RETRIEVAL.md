@@ -5,6 +5,8 @@
 **Research area:** RT-35 — Semantic Function Discovery and Retrieval\
 **Related:** RT-03 core semantics; RT-04 types, effects, ownership, and capabilities; RT-05 SPG and semantic identity; RT-06 dependencies; RT-07 formal verification; RT-08 testing and evidence; RT-09 compiler/frontends/IR; RT-11 incremental computation and caching; RT-12 libraries and artifact reuse; RT-14 AI-native authoring/context; RT-16 security and trust; RT-18 evolution; RT-19 Toolchain Server; RT-20 call-site compatibility and hash propagation; RT-24 canonical semantic representation and identity; RT-31 syntax and Toolchain optimization.
 
+The [concurrent provider write study](CONCURRENT-WRITES-01/REPORT.md) distinguishes current discovery, checked publication and explicit overrides on three local stores. Automatic policy enforcement remains open.
+
 ## 1. Goal
 
 Research a Toolchain-level mechanism for discovering callable functions by semantic intent and requirements when source-level name search is unavailable, insufficient, or deliberately not used.

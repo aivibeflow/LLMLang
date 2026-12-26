@@ -1,0 +1,313 @@
+{
+  "baseline": "6de89b69ef3b4bad73126441299ebdd29230b9ef",
+  "counts": {
+    "build-refused": 16,
+    "emit-only": 2,
+    "native-executed": 2,
+    "selector-control-uses-positive": 16
+  },
+  "lanes": [
+    {
+      "matches": 54,
+      "object_types": [
+        "ELF64-X86_64"
+      ],
+      "opt": 0,
+      "stage": "consumer",
+      "status": "native-executed",
+      "swap_mismatches": 12,
+      "target": "linux-x86_64",
+      "variant": "positive"
+    },
+    {
+      "code": "BuildFailed",
+      "opt": 0,
+      "rustc_error": "E0594",
+      "stage": "build",
+      "status": "build-refused",
+      "target": "linux-x86_64",
+      "variant": "invalid_shared"
+    },
+    {
+      "code": "BuildFailed",
+      "opt": 0,
+      "rustc_error": "E0499",
+      "stage": "build",
+      "status": "build-refused",
+      "target": "linux-x86_64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "matches": 54,
+      "object_types": [
+        "ELF64-X86_64"
+      ],
+      "opt": 3,
+      "stage": "consumer",
+      "status": "native-executed",
+      "swap_mismatches": 12,
+      "target": "linux-x86_64",
+      "variant": "positive"
+    },
+    {
+      "code": "BuildFailed",
+      "opt": 3,
+      "rustc_error": "E0594",
+      "stage": "build",
+      "status": "build-refused",
+      "target": "linux-x86_64",
+      "variant": "invalid_shared"
+    },
+    {
+      "code": "BuildFailed",
+      "opt": 3,
+      "rustc_error": "E0499",
+      "stage": "build",
+      "status": "build-refused",
+      "target": "linux-x86_64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "object_types": [
+        "Mach-O64-ARM64"
+      ],
+      "opt": 0,
+      "stage": "artifact",
+      "status": "emit-only",
+      "target": "macos-aarch64",
+      "variant": "positive"
+    },
+    {
+      "code": "BuildFailed",
+      "opt": 0,
+      "rustc_error": "E0594",
+      "stage": "build",
+      "status": "build-refused",
+      "target": "macos-aarch64",
+      "variant": "invalid_shared"
+    },
+    {
+      "code": "BuildFailed",
+      "opt": 0,
+      "rustc_error": "E0499",
+      "stage": "build",
+      "status": "build-refused",
+      "target": "macos-aarch64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "object_types": [
+        "Mach-O64-ARM64"
+      ],
+      "opt": 3,
+      "stage": "artifact",
+      "status": "emit-only",
+      "target": "macos-aarch64",
+      "variant": "positive"
+    },
+    {
+      "code": "BuildFailed",
+      "opt": 3,
+      "rustc_error": "E0594",
+      "stage": "build",
+      "status": "build-refused",
+      "target": "macos-aarch64",
+      "variant": "invalid_shared"
+    },
+    {
+      "code": "BuildFailed",
+      "opt": 3,
+      "rustc_error": "E0499",
+      "stage": "build",
+      "status": "build-refused",
+      "target": "macos-aarch64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "opt": 0,
+      "stage": "build",
+      "status": "build-refused",
+      "target": "linux-aarch64",
+      "variant": "positive"
+    },
+    {
+      "opt": 0,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "linux-aarch64",
+      "variant": "invalid_shared"
+    },
+    {
+      "opt": 0,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "linux-aarch64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "opt": 3,
+      "stage": "build",
+      "status": "build-refused",
+      "target": "linux-aarch64",
+      "variant": "positive"
+    },
+    {
+      "opt": 3,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "linux-aarch64",
+      "variant": "invalid_shared"
+    },
+    {
+      "opt": 3,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "linux-aarch64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "opt": 0,
+      "stage": "build",
+      "status": "build-refused",
+      "target": "linux-riscv64",
+      "variant": "positive"
+    },
+    {
+      "opt": 0,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "linux-riscv64",
+      "variant": "invalid_shared"
+    },
+    {
+      "opt": 0,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "linux-riscv64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "opt": 3,
+      "stage": "build",
+      "status": "build-refused",
+      "target": "linux-riscv64",
+      "variant": "positive"
+    },
+    {
+      "opt": 3,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "linux-riscv64",
+      "variant": "invalid_shared"
+    },
+    {
+      "opt": 3,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "linux-riscv64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "opt": 0,
+      "stage": "build",
+      "status": "build-refused",
+      "target": "wasm32-wasi",
+      "variant": "positive"
+    },
+    {
+      "opt": 0,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "wasm32-wasi",
+      "variant": "invalid_shared"
+    },
+    {
+      "opt": 0,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "wasm32-wasi",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "opt": 3,
+      "stage": "build",
+      "status": "build-refused",
+      "target": "wasm32-wasi",
+      "variant": "positive"
+    },
+    {
+      "opt": 3,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "wasm32-wasi",
+      "variant": "invalid_shared"
+    },
+    {
+      "opt": 3,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "wasm32-wasi",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "opt": 0,
+      "stage": "build",
+      "status": "build-refused",
+      "target": "windows-x86_64",
+      "variant": "positive"
+    },
+    {
+      "opt": 0,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "windows-x86_64",
+      "variant": "invalid_shared"
+    },
+    {
+      "opt": 0,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "windows-x86_64",
+      "variant": "invalid_overlap"
+    },
+    {
+      "code": "UnsupportedProfile",
+      "opt": 3,
+      "stage": "build",
+      "status": "build-refused",
+      "target": "windows-x86_64",
+      "variant": "positive"
+    },
+    {
+      "opt": 3,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "windows-x86_64",
+      "variant": "invalid_shared"
+    },
+    {
+      "opt": 3,
+      "stage": "selector",
+      "status": "selector-control-uses-positive",
+      "target": "windows-x86_64",
+      "variant": "invalid_overlap"
+    }
+  ],
+  "planted_controls": {
+    "duplicate-row": "observation roster/order",
+    "missing-row": "observation count",
+    "same-result-order-mutation": "ordered observation"
+  },
+  "verification": {
+    "invalid_overlap": "NO_OBLIGATIONS",
+    "invalid_shared": "NO_OBLIGATIONS",
+    "positive": "NO_OBLIGATIONS"
+  }
+}

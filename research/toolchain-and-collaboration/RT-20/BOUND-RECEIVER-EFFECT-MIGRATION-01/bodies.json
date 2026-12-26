@@ -1,0 +1,9 @@
+{
+  "direct_read": {"canonicalBody": "{ self.value }"},
+  "host_read": {"canonicalBody": "{ rt20_bound_provider::join_worker() }"},
+  "join_worker": {"canonicalBody": "{ match builtin::thread_spawn_i64(move || 23i64) { Ok(worker) => match builtin::thread_join_i64(worker) { Ok(value) => value, Err(_) => -1i64 }, Err(_) => -2i64 } }"},
+  "bound_observation": {"canonicalBody": "{ let entry = record::rt20_bound_provider::Entry { value: 7i64 }; let bound = bind_method(&entry, \"read\"); call_bound(bound) }"},
+  "offloaded_observation": {"canonicalBody": "{ match builtin::task_offload_i64(move || rt20_bound_consumer::bound_host()).await { Some(receipt) => receipt.value, None => -3i64 } }"},
+  "sibling": {"canonicalBody": "{ 17i64 }"},
+  "entrypoint": {"canonicalBody": "{ match builtin::task_run_pair_i64(rt20_bound_consumer::worker(), rt20_bound_consumer::sibling()) { Some(pair) if pair.second == 17i64 && pair.first == 7i64 => 7, Some(pair) if pair.second == 17i64 && pair.first == 23i64 => 23, _ => 99 } }"}
+}
