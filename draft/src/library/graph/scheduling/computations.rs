@@ -204,6 +204,14 @@ impl Graph {
                 continue;
             };
             let mut signature = self.pinned_signature(&f.function_signature_hash)?;
+            if f.canonical_body["body"]["kind"] == crate::canonical_ast::hosted::KIND {
+                crate::canonical_ast::hosted::check(&f.canonical_body)?;
+                continue;
+            }
+            if f.canonical_body["body"]["kind"] == crate::primitive::HOSTED {
+                crate::primitive::check_hosted_body(&f.canonical_body)?;
+                continue;
+            }
             signature.check_unified_computation_signature()?;
             let kind = signature.callable_kind();
             if kind == CallableKind::Async {

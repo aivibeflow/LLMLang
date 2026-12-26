@@ -889,6 +889,24 @@ fn check_semantic_record(
                 {
                     return Err(invalid("functions: checked byte construction requires exact named Linux x86-64 source"));
                 }
+                if function.canonical_body["body"]["kind"] == canonical_ast::hosted::KIND {
+                    let text = function.named_text.as_ref().ok_or_else(|| invalid("missing hosted execution text"))?;
+                    if (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || canonical_ast::hosted::replay(text)? != function.canonical_body
+                    {
+                        return Err(invalid("hosted execution requires named Linux x86-64 scope"));
+                    }
+                    resolve_function_signature(manifest, &function.function_signature_hash,
+                        text.scalar_signature.as_deref().ok_or_else(||invalid("missing hosted signature"))?)?;
+                    for reference in &text.package_references {
+                        let name = canonical_ast::hosted::registration(&reference.qualified_interface)
+                            .ok_or_else(|| invalid("missing hosted registration"))?;
+                        primitive::reference(&name, &reference.required_contract_hash)?;
+                        resolve_function_signature(manifest, &reference.function_signature_hash,
+                            primitive::hosted_signature(&name).unwrap())?;
+                    }
+                }
                 if function.canonical_body["body"]["kind"] == canonical_ast::errno_adapter::KIND {
                     let (op, _) = canonical_ast::errno_adapter::Op::decode(&function.canonical_body)?;
                     if manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION

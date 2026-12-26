@@ -118,7 +118,20 @@ use byte_control::ByteControl;
 pub(crate) const TEXT_VERSION: u32 = 1;
 const SYSCALL_TAIL: &str = "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }";
 const SYSCALL: &str = "builtin__syscall";
-const PRIMITIVE_TAILS: [(&str, &str, &str); 4] = [
+pub(crate) const PRIMITIVE_TAILS: [(&str, &str, &str); 17] = [
+    ("builtin__task_yield", "{ builtin__task_yield() }", "async () -> Unit"),
+    ("builtin__task_cancel_new", "{ builtin__task_cancel_new() }", "() -> TaskCancel"),
+    ("builtin__task_cancel", "{ builtin__task_cancel(control) }", "(control: TaskCancelRef) -> Bool"),
+    ("builtin__task_completion", "{ builtin__task_completion(control) }", "(control: TaskCancelRef) -> Option<TaskCompletion>"),
+    ("builtin__task_completion_is_ready", "{ builtin__task_completion_is_ready(completion) }", "(completion: TaskCompletionRef) -> Bool"),
+    ("builtin__task_completion_wait", "{ builtin__task_completion_wait(completion) }", "async (completion: TaskCompletionRef) -> Unit"),
+    ("builtin__task_completion_wait_for", "{ builtin__task_completion_wait_for(completion, timeout_ms) }", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool"),
+    ("builtin__task_completion_wait_yield_for", "{ builtin__task_completion_wait_yield_for(completion, timeout_ms) }", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool"),
+    ("builtin__task_run_cancellable_pair_i64", "{ builtin__task_run_cancellable_pair_i64(first_control, first, second_control, second) }", "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64) -> Option<TaskPairOutcomeI64>"),
+    ("builtin__thread_run_scoped_i64", "{ builtin__thread_run_scoped_i64(entry, parent) }", "(entry: ScopedThreadEntryI64, parent: ScopedThreadParent) -> Result<I64,ScopedThreadError>"),
+    ("builtin__atomic_new_i64", "{ builtin__atomic_new_i64(value) }", "(value: I64) -> Atomic<I64>"),
+    ("builtin__atomic_load_i64", "{ builtin__atomic_load_i64(cell, order) }", "(cell: AtomicRef<I64>, order: AtomicOrder) -> I64"),
+    ("builtin__atomic_store_i64", "{ builtin__atomic_store_i64(cell, value, order) }", "(cell: AtomicRef<I64>, value: I64, order: AtomicOrder) -> Unit"),
     (SYSCALL, SYSCALL_TAIL, crate::primitive::SYSCALL_I64_SIGNATURE),
     ("builtin__trap", "{ builtin__trap() }", "() -> Never"),
     ("builtin__libc_task_errno_slot", "{ builtin__libc_task_errno_slot() }", "() -> CMutPtr<I32>"),
@@ -2158,6 +2171,9 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if crate::canonical_ast::hosted::recognizes(self) {
+            return crate::canonical_ast::hosted::replay(self);
+        }
         if self.package_references.iter().any(|r| r.qualified_interface == crate::canonical_ast::errno_adapter::TASK) {
             let op = self.scalar_signature.as_deref().and_then(|sig| crate::canonical_ast::errno_adapter::Op::recognize(sig, &self.text))
                 .ok_or_else(|| invalid("invalid errno prototype"))?;
@@ -2363,6 +2379,12 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if crate::canonical_ast::hosted::recognizes(self) {
+            if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
+                return Err(invalid("hosted prototype mismatch"));
+            }
+            return Ok(());
+        }
         if sum_call::replay(self)?.is_some() || parametric_sum::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("generic sum named signature mismatch"));
