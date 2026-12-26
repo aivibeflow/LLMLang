@@ -135,12 +135,32 @@ pub(super) enum Subject {
     Forward(Reference),
     Word(WordReceipt),
     CheckedInteger,
+    ByteSearch,
     NominalForward(String),
     NominalPackage(Reference),
     Sum(Value),
 }
 
 mod checked_integer;
+mod leaf;
+pub(super) use leaf::prove as prove_leaf;
+
+fn search_shape(row: &Value) -> bool {
+    row["canonical_body"]["body"]["result"] == "Option<Usize>"
+        && row["canonical_body"]["body"]["parameters"] == json!(["Sequence<U8>", "u8"])
+}
+
+// Include the classifier even for unsupported bodies. A future expansion
+// must invalidate incomplete summaries of the same signature as well.
+pub(super) fn leaf_context(row: &Value) -> Option<&'static str> {
+    if search_shape(row) {
+        Some("adr-076/direct-byte-search/v1")
+    } else if checked_integer::shape(row) {
+        Some("adr-076/direct-checked-integer/v1")
+    } else {
+        None
+    }
+}
 
 pub(super) fn direct(
     package: &Package,
@@ -153,7 +173,8 @@ pub(super) fn direct(
     let forward = record_call::covers(row);
     let word = uses_words(&row["canonical_body"]);
     let checked_integer = checked_integer::covers(package, row)?;
-    if !checked_integer && !record && sum.is_none() && !constructor && !forward && !word {
+    let search = search_shape(row);
+    if !search && !checked_integer && !record && sum.is_none() && !constructor && !forward && !word {
         return Ok(None);
     }
     let typed = package.function_signature(row).map_err(validation)?;
@@ -164,6 +185,15 @@ pub(super) fn direct(
         || typed.typed.get("type_parameters").is_some()
     {
         return Err(unsupported());
+    }
+    if search {
+        if !crate::byte_search::covers(&typed.typed) {
+            return Err(unsupported());
+        }
+        crate::byte_search::check_row(package, row, &typed.typed)?;
+        // ADR-080 USize scan bounds, induction variable and Option payload.
+        scalar("U64", features)?;
+        return Ok(Some(Subject::ByteSearch));
     }
     if checked_integer {
         checked_integer::effects(&row["canonical_body"]["body"], features)?;
@@ -401,8 +431,8 @@ pub(super) fn prove(
     if matches!(subject, Subject::Sum(_) | Subject::NominalForward(_) | Subject::NominalPackage(_)) {
         return super::super::prove_provider_in(server, owner, root, public, deps);
     }
-    if matches!(subject, Subject::CheckedInteger) {
-        return checked_integer::prove(server, owner, root, public, deps);
+    if matches!(subject, Subject::CheckedInteger | Subject::ByteSearch) {
+        return Err(unsupported());
     }
     if let Subject::Word(receipt) = subject {
         let package = server.combine_selected(owner, deps)?;

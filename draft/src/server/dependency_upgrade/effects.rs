@@ -153,7 +153,8 @@ fn resolve_subject<'a>(
         {
             features.extend(direct);
             match subject {
-                concrete::Subject::CheckedInteger
+                concrete::Subject::ByteSearch
+                | concrete::Subject::CheckedInteger
                 | concrete::Subject::Record
                 | concrete::Subject::Constructor
                 | concrete::Subject::Word(_) => continue,
@@ -1087,7 +1088,9 @@ fn function_features_availability_is_separate_from_grants() {
 
 fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
     hash(&(
-        if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
+        if let Some(context) = concrete::leaf_context(row) {
+            context
+        } else if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
             "adr-076/direct-nominal/v1"
         } else if record_call::covers(row)
             || row["named_text"]["record_constructor_type_hash"].is_string()
@@ -1334,6 +1337,9 @@ pub(crate) fn eligible(
         }
     }
     let proof = match &subject {
+        Some(s @ (concrete::Subject::CheckedInteger | concrete::Subject::ByteSearch)) =>
+            concrete::prove_leaf(server, owner, root, &pin.required_contract_hash,
+                &pin.interface_hash, &dependencies, s)?,
         Some(s) => concrete::prove(
             server,
             owner,

@@ -137,8 +137,13 @@ def discover(c, selection):
     assert first["function_signature_content"] == "(bytes: ByteSlice, needle: U8) -> Option<USize>"
     assert first["interface_hash"] == "55aa115f24d8222fd03f9cd71c241518b30d6ae6c01b792f3b86b4a883bcad66"
     assert not query(c, selection, [exact("Result<Bool, I32>")])["matches"]
-    assert not query(c, selection, [exact("ByteSlice"), exact("U8")], runtime_profile="auto")["matches"]
-    return rows, first
+    selected = [exact("ByteSlice"), exact("U8")]
+    assert not query(c, selection, selected, runtime_profile="auto", only_features=[])["matches"]
+    available, = query(c, selection, selected[::-1], runtime_profile="auto",
+                       only_features=["lang.type.u64"])["matches"]
+    assert available["eligibility"]["required_features"] == ["lang.type.u64"]
+    assert available == dict(first, eligibility=available["eligibility"])
+    return rows, available
 
 
 def native(c, work, level, rows, first):
