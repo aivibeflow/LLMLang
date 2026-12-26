@@ -197,15 +197,23 @@ pub(super) fn retain(
             && b["target_abi_profile"]["abi"] == llmlang_spg::LINUX_X86_64_C_ABI
             && b["target_abi_profile"]["version"] == 1
     });
-    if d.cleanup.is_some()
-        || d.resource.is_some()
-        || !selected.next().is_some_and(|b| b["type_hash"] == ty)
+    if !selected.next().is_some_and(|b| b["type_hash"] == ty)
         || selected.next().is_some()
         || exact_type(&provider.package(), pin)? != ty
     {
         return Err(validation(
             "expected exact selected provider structure type",
         ));
+    }
+    // Exact layout agreement alone cannot retain a foreign package's
+    // ownership or release obligations in the local caller.
+    if d.resource.is_some() {
+        return Err(validation("cannot retain imported resource ownership for a record call"));
+    }
+    if d.cleanup.is_some() {
+        return Err(validation(format!(
+            "cannot retain {name} for a record call without imported cleanup evidence"
+        )));
     }
     // A constructor result is not a mutation receiver. Retain only this
     // by-value result prototype, without extending retained_layout's

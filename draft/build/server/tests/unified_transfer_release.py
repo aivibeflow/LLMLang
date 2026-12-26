@@ -5,6 +5,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
+from mcp_e2e import local
 from unified_mixed_relations import (
     MOVE, TARGET, apply, call, clean_git_package, create, digest, public_function,
     publish, run_native_witness, scope, session,
@@ -192,6 +193,19 @@ def false_promises(binary,work,store):
             assert c.call("commit_workspace",scope(ws),succeeds=False)["code"]=="VerificationFailed"
 
 
+def refuse_import(c, ids, pub):
+    # Matching logical identity, layout and public mapping do not carry
+    # the selected release across a native package boundary.
+    client = create(c,"nestedclient")
+    retained = [o for o in definitions(PROMISE) if o["op"]!="bind_structure"]
+    pin = dict(op="put_import",type="native_package",library="nested",version=pub["version_hash"])
+    requirement = dict(function(ids,"step",MOVE)[1],public_contract=local("mapping"))
+    error = apply(c,client,"retain",retained+[pin,requirement],succeeds=False)
+    assert error["code"]=="ValidationFailed" and error["message"]==(
+        "cannot retain nested.Pair for a record call without imported cleanup evidence"
+    ), error
+
+
 def run(binary,work,store):
     false_promises(binary,work,store)
     with session(binary,work/"author",store) as c:
@@ -218,6 +232,7 @@ def run(binary,work,store):
         assert c.call("import_package",dict(path=str(path)))["version_hash"]==pub["version_hash"]
         ws=c.call("open_workspace",dict(package_name="nested"))
         assert verify(c,ws,ids)==after
+        refuse_import(c,ids,pub)
         rows=c.call("inspect_spg",dict(package_name="nested",mode="raw"))["tables"]["functions"]
         for key in ("relay","step"):
             row=rows[ids[key]]

@@ -35,6 +35,10 @@ preservation equation names the other argument explicitly.
   borrows, noCopy transfers, implicit ancestor extraction, new conditional
   forms and teardown. No managed runtime or cleanup ordering rule changes.
 
+For the later extensions see [mixed modes](implementation-074-mixed-relations.md)
+and [local single-release transfer](implementation-074-transfer-release.md).
+The following measurements cover the homogeneous cases only.
+
 ## Evidence
 
 Build the locked unified-conformance server and run

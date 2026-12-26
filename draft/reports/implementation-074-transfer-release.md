@@ -32,3 +32,26 @@ once after Err and once after explicit destruction of the returned value.
 Stale build inputs, invalid release, broken early invariant, duplicate
 moves and conflicting argument bindings failed. No imported release,
 nested cleanup or managed receipt extension is implied.
+
+## Imported caller boundary
+
+The `refuse_import` case in the script above starts after cold Git
+recovery of the revised selection. It gives nestedclient the exact
+native package version, retained Part and Pair declarations, layouts,
+types, and the same public step requirement. The intended tail call is
+`nested::step(&*peer, origin, &*audit)`. Admission stops earlier, when
+applying the requirement. [record_call::retain](../src/server/record_call.rs)
+checks the selected type and then rejects nested.Pair because its release
+evidence cannot be retained across that package boundary. Reporting a
+type mismatch for this case obscured the actual missing dependency.
+
+The [release selector](../src/server/parent_record.rs) checks a local
+provider and the [emitter](../src/server/native_record.rs) consumes the
+selected cleanup map. Removing the retention guard would leave no check
+that an importing caller selected the same operation. A positive extension
+must bind the imported interface, target ABI, provider implementation,
+contract and independent proof to the transferred owner. Exercise a
+compatible provider replacement, reject a stale release at build and
+verify the source and destination never both release the moved value.
+The existing inert imported caller remains a separate
+[positive control](implementation-074-mixed-relations.md).

@@ -12002,15 +12002,16 @@ adds a nonempty contract case for direct and imported whole-record
 tails. The adopted flat unsigned `record_result` fragment requires one
 complete mapping, exact contract identity and independent provider
 proof. Signed and nested state invariants continue to work separately.
-Signed or nested function mappings and additional requires clauses
-are outside the specified contract fragment.
+The later [typed-path extension](draft/reports/implementation-074-typed-result-paths.md)
+adds signed and nested mappings. Additional requires clauses remain outside this fragment.
 
 U147 [multiple copyable record values](draft/reports/implementation-074-record-multiplicity.md)
 covers repeated and different flat record declarations with per-slot
 invariants, a distinct public result role and exact direct or imported
 bindings. Mixed arguments use the existing unsigned scalar mapping.
-Copy-forbidden arguments cannot enter this path. A public relation
-between record argument fields and results remains unsupported.
+Copy-forbidden arguments cannot enter this path. The separate
+[typed record route](draft/reports/implementation-074-inherited-relations.md)
+relates explicit input fields to result leaves.
 
 U147 [ordered copies of composed children](draft/reports/implementation-074-multiple-parents.md)
 extends invariant-only direct and imported calls to multiple selected
@@ -12119,7 +12120,7 @@ Parent extraction and implicit conversion remain refused.
 bind each qualified read to its record parameter. Explicit copyable
 construction and direct or pinned forwarding now support multiple
 by-value records or immutable shared sources under the complete
-typed integer mapping. Outstanding cleanup order is unchanged.
+typed integer mapping. Guarded construction follows ADR-063 separately.
 
 [U147 mixed record inputs](draft/reports/implementation-074-mixed-relations.md)
 combine one by-value argument with shared sources. Fresh construction
@@ -12134,3 +12135,8 @@ mixed call. The separate fallible consumer checks both exit dispositions.
 [U147 repeated diamond cleanup](draft/reports/implementation-074-owned-assembly.md#repeated-diamonds-across-a-guarded-exit)
 checks two mixed failure boundaries, preserving the complete release tree
 of each staged and outstanding owner across an exact Base.release repin.
+
+For current C03/C05/C08 acceptance and the remaining imported-release
+caller case, see [class scope](plan-classes.md#current-c03-c05-and-c08-scope).
+The local static release check and the guarded multi-owner destruction
+order cover different exits. Neither supplies an imported cleanup proof.
