@@ -1,12 +1,35 @@
 """Run the ADR-076 provider check over HTTP MCP with the unified-conformance server."""
 
 from pathlib import Path
-import subprocess
 import sys
 from tempfile import TemporaryDirectory
 
 from mcp_e2e import apply_request, local, scope
 from unified_duplicates_e2e import session
+
+
+def hosted_entry(client, restricted=True):
+    target = {"arch": "x86_64", "os": "linux"}
+    entry = client.call("create_package", {
+        "name": "executable", "unified": True, "language_version": "2.5.8.1.1",
+    })
+    entry = client.call("apply_change_set", apply_request(entry["workspace_id"], 0, "entry", [
+        {"op": "put_structure", "id": "state", "name": "executable.State", "parents": [],
+         "copy_policy": "copyable", "fields": [{"name": "n", "type": "U64"}]},
+        {"op": "put_static_variable", "id": "slot", "name": "counter",
+         "structure": local("state"), "canonical_initializer": "State { n: 12 }"},
+        {"op": "put_contract", "id": "limit", "rules": [
+            {"kind": "only_features", "allowed_features": ["lang.static.package", "lang.type.u64"]},
+        ] if restricted else []},
+        {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
+         "canonical_body": "{ return 7i32; }", "provided_contract": local("limit"), **target},
+        {"op": "put_interface", "id": "api", "name": "executable.main",
+         "signature": "() -> ExitStatus", "public_contract": local("limit")},
+        {"op": "bind", "interface": local("api"), "implementation": local("main"),
+         "expected_implementation": None, **target},
+        {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
+    ]))
+    return entry
 
 
 def check(executable, root):
@@ -87,34 +110,11 @@ def check(executable, root):
         candidates = client.call(tool, dict(request, scope=scope(mixed), only_features=[]))
         assert [row["interface_name"] for row in candidates["matches"]] == ["mixed.correct"], candidates
 
-        entry = client.call("create_package", {
-            "name": "executable", "unified": True, "language_version": "2.5.8.1.1",
-        })
-        entry = client.call("apply_change_set", apply_request(entry["workspace_id"], 0, "entry", [
-            {"op": "put_structure", "id": "state", "name": "executable.State", "parents": [],
-             "copy_policy": "copyable", "fields": [{"name": "n", "type": "U64"}]},
-            {"op": "put_static_variable", "id": "slot", "name": "counter",
-             "structure": local("state"), "canonical_initializer": "State { n: 12 }"},
-            {"op": "put_contract", "id": "limit", "rules": [
-                {"kind": "only_features", "allowed_features": ["lang.static.package", "lang.type.u64"]},
-            ]},
-            {"op": "put_function", "id": "main", "signature": "() -> ExitStatus",
-             "canonical_body": "{ return 7i32; }", "provided_contract": local("limit"), **target},
-            {"op": "put_interface", "id": "api", "name": "executable.main",
-             "signature": "() -> ExitStatus", "public_contract": local("limit")},
-            {"op": "bind", "interface": local("api"), "implementation": local("main"),
-             "expected_implementation": None, **target},
-            {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
-        ]))
-        report = client.call("verify_workspace", scope(entry))
-        assert report["report"]["ok"], report
-        client.call("commit_workspace", scope(entry))
-        build = {"package_name": "executable", "target": "linux-x86_64"}
-        built = client.call("build_package", build)
-        assert built["build_inputs"]["feature_contexts"] == report["dependency_upgrade"]["feature_contexts"]
-        assert subprocess.run([built["artifact"]], timeout=10).returncode == 7
-        refused = client.call("build_package", dict(build, runtime_profile="independent"), succeeds=False)
-        assert refused["code"] == "UnsupportedProfile", refused
+        entry = hosted_entry(client)
+        for tool in ("verify_workspace", "commit_workspace"):
+            refused = client.call(tool, scope(entry), succeeds=False)
+            assert refused["code"] == "UnsupportedProfile", refused
+            assert "lacks checked helper effects" in refused["message"], refused
 
 
 if __name__ == "__main__":

@@ -5473,7 +5473,13 @@ impl Server {
             dependency_upgrade::effects::check_runtime(&output, program.selection.entry_point.is_some())?;
         }
         let native_receipt = unified_native::receipt(&output)?;
-        let build_inputs = if program.unified {
+        // Only the final linked executable identifies backend-introduced
+        // imports. Candidate preparation is C shared and never links.
+        let hosted_scalar = program.unified && target == native::LINUX_X86_64
+            && args.runtime_profile == RuntimeProfile::Auto && output.executable
+            && output.scalar_runtime_free && output.imports.is_empty()
+            && output.native_resolutions.is_empty() && pinned_heavy_loop.is_none();
+        let mut build_inputs = if program.unified {
             if target == native::LINUX_I686 && (output.words.is_empty() || !output.imports.is_empty()
                 || output.calls.keys().any(|id| !output.words.contains_key(id))) {
                 return Err(validation("linux-i686 requires a closed scalar word package"));
@@ -5505,7 +5511,14 @@ impl Server {
                     inputs["refinement_contexts"] = json!(refinements.contexts);
                 }
             }
-            if args.expected_build_inputs.as_ref().is_some_and(|expected| *expected != inputs) {
+            // Check every known input before compilation. Only the final
+            // hosted link digest is unavailable until after rustc returns.
+            if args.expected_build_inputs.as_ref().is_some_and(|expected| {
+                if !hosted_scalar { return *expected != inputs; }
+                let mut expected = expected.clone();
+                expected.as_object_mut().and_then(|o| o.remove("hosted_link_sha256")).is_none()
+                    || expected != inputs
+            }) {
                 return Err(ServerError::new("MissingDependency",
                     "recorded build inputs differ from the resolved build"));
             }
@@ -5522,6 +5535,14 @@ impl Server {
             return build_inputs.ok_or_else(|| validation("missing unified candidate inputs"));
         }
         let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, Some(&self.root))?;
+        if hosted_scalar {
+            let inputs = build_inputs.as_mut().ok_or_else(|| validation("missing hosted inputs"))?;
+            inputs["hosted_link_sha256"] = json!(unified_native::inventory::hosted::digest(&staged, target, args.optimize)?);
+            if args.expected_build_inputs.as_ref().is_some_and(|expected| expected != inputs) {
+                return Err(ServerError::new("MissingDependency",
+                    "recorded build inputs differ from the resolved hosted build"));
+            }
+        }
         let instruction_review = match &build_inputs {
             Some(inputs) if target == native::LINUX_X86_64 =>
                 primitive_contracts::instruction::linked(&package, &output, inputs, &staged)?,

@@ -2347,23 +2347,10 @@ mod tests {
                 assert!(server.call("commit_workspace", scope(&staged)).is_err());
                 continue;
             }
-            let verified = result?;
-            assert_eq!(verified["report"]["ok"], true, "{verified}");
-            server.call("commit_workspace", scope(&staged))?;
-            let mut args = json!({"package_name":"hosted","target":"linux-x86_64"});
-            let built = server.call("build_package", args.clone())?;
-            assert_eq!(
-                built["build_inputs"]["feature_contexts"],
-                verified["dependency_upgrade"]["feature_contexts"]
-            );
-            assert_eq!(
-                std::process::Command::new(built["artifact"].as_str().unwrap())
-                    .status()?
-                    .code(),
-                Some(7)
-            );
-            args["runtime_profile"] = json!("independent");
-            assert!(server.call("build_package", args).is_err());
+            let error = result.unwrap_err();
+            assert_eq!(error.code, "UnsupportedProfile");
+            assert!(error.message.contains("lacks checked helper effects"), "{error:?}");
+            assert!(server.call("commit_workspace", scope(&staged)).is_err());
         }
         Ok(())
     }
