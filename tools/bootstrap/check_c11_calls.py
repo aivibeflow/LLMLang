@@ -16,6 +16,7 @@ from bootstrap_callable_body_e2e import ERROR_ABI
 from current_compiler_selfbuild import FIXTURE, COMPILER
 
 ROLES = ("binary", "operator", "scan")
+OPERANDS = ("call_operands", "quoted_pin", "operator", "scan")
 
 
 def verify(server, work, expected):
@@ -45,10 +46,10 @@ def typed_calls(sites):
     return Counter(json.dumps(site, sort_keys=True) for site in sites)
 
 
-def check_graph(unit, members, table, ids):
+def check_graph(unit, members, table, ids, roles=ROLES):
     graph = unit["graph"]
-    assert unit["root"] == ids["binary"] and set(graph) == {ids[k] for k in ROLES}
-    for role in ROLES:
+    assert unit["root"] == ids[roles[0]] and set(graph) == {ids[k] for k in roles}
+    for role in roles:
         pin = ids[role]
         node = graph[pin]
         row = table["functions"][pin]
@@ -63,7 +64,7 @@ def check_graph(unit, members, table, ids):
         assert typed_calls(node["calls"]) == typed_calls(call_sites(row["semanticBody"]))
 
 
-def rust_reference(catalog, work, expected, ids):
+def rust_reference(catalog, work, expected, ids, roles=ROLES):
     # Run the ordinary artifact, then use exactly the digest-checked member
     # bytes as in current_compiler_parser.native_parser.
     build = json.loads((catalog / "build.json").read_bytes())
@@ -71,15 +72,19 @@ def rust_reference(catalog, work, expected, ids):
     fixture = json.loads(FIXTURE.read_bytes())
     assert proofs.digest(owned) == fixture["owned"] == expected["emitted"]
     parts = [ERROR_ABI]
-    for role in ROLES:
+    for role in roles:
         symbol = "llmlang_source_" + ids[role]
         start = owned.index(("pub fn " + symbol).encode())
         part = owned[start:owned.index(b"pub fn llmlang_source_", start + 1)]
         assert proofs.digest(part) == fixture["members"][COMPILER + "." + role]
         parts.append(part)
-        if role != "scan":
+        if role == roles[0] or (roles == ROLES and role == "operator"):
             parts.append(f"use {symbol} as owned_{role};".encode())
-    parts.append(b"""
+    if roles == OPERANDS:
+        from c11_operands import DRIVER
+        parts.append(DRIVER)
+    else:
+        parts.append(b"""
 fn main() {
     use std::io::{Read, Write};
     let mut frame = Vec::new();
@@ -114,39 +119,57 @@ def cases():
                 yield body[:i] + bytes([byte]) + body[i + 1:]
 
 
-def generate(emitter, work, ids):
+def generate(emitter, work, ids, roles=ROLES):
     from concurrent.futures import ThreadPoolExecutor
-    roster = [ids[role] for role in ROLES]
+    root = roles[0]
+    roster = [ids[role] for role in roles]
     requests = [
-        [ids["binary"], "--closure", *roster],
-        [ids["binary"], "--closure", *reversed(roster)],
-        [ids["binary"], "--closure", *roster[:-1], "0" * 64],
-        [ids["binary"], "--closure", *roster, ids["field_end"]],
+        [ids[root], "--closure", *roster],
+        [ids[root], "--closure", *reversed(roster)],
+        [ids[root], "--closure", *roster[:-1], "0" * 64],
+        [ids[root], "--closure", *roster, ids["field_end"]],
         [ids["field_end"]],
     ]
+
+    if roles == OPERANDS:
+        rows = json.loads(PUBLICATION.read_bytes())["rows"]
+        # The next caller owns a vector result. Never substitute the scalar ABI.
+        caller = rows["project_call"]["implementation"]
+        requests.append([caller, "--closure", caller, rows["binary"]["implementation"],
+                         ids["field_end"], *roster])
 
     def emit(args):
         return subprocess.run([emitter, PACKAGE, *args], capture_output=True, timeout=240)
 
     with ThreadPoolExecutor(max_workers=2) as pool:
-        first, repeat, missing, extra, control = pool.map(emit, requests)
+        first, repeat, missing, extra, control, *unsupported = pool.map(emit, requests)
+    if roles == OPERANDS:
+        rejected, = unsupported
+        assert rejected.returncode == 1 and not rejected.stdout and b"unsupported leaf type" in rejected.stderr
     for run in (first, repeat, control):
         run.check_returncode()
     assert first.stdout == repeat.stdout
     for run, message in ((missing, b"unselected implementation"), (extra, b"extra or duplicate implementation")):
         assert run.returncode == 1 and not run.stdout and message in run.stderr
     unit = json.loads(first.stdout)
-    (work / "binary.c").write_text(unit.pop("source"))
+    (work / (root + ".c")).write_text(unit.pop("source"))
     (work / "field_end.c").write_bytes(control.stdout)
     return unit
 
 
-def compare(work, ids):
+def compare(work, ids, roles, contract):
     gcc = Path(shutil.which("gcc")).resolve()
     rustc = os.environ.get("RUSTC", "rustc")
     commands, links = [], {}
-    samples = list(cases())
-    frames = b"".join(len(x).to_bytes(2, "little") + x for x in samples)
+    if roles == OPERANDS:
+        import c11_operands
+        samples = list(c11_operands.cases(ids, contract))
+        frames = b"".join(map(c11_operands.encode, samples))
+        size = sum(1 + sample[3] for sample in samples)
+    else:
+        samples = list(cases())
+        frames = b"".join(len(x).to_bytes(2, "little") + x for x in samples)
+        size = 2 * len(samples)
     (work / "inputs.bin").write_bytes(frames)
     baseline = None
 
@@ -159,11 +182,11 @@ def compare(work, ids):
         run(rustc, "--edition=2021", "--error-format=short", "-C", "overflow-checks=yes", "-C", "opt-level=" + level,
             "reference.rs", "-o", rust)
         expected = run("./" + rust, data=frames)
-        assert len(expected) == 2 * len(samples) and (baseline is None or expected == baseline)
+        assert len(expected) == size and (baseline is None or expected == baseline)
         baseline = expected
         (work / (rust + ".bin")).write_bytes(expected)
         objects = []
-        for name in ("binary", "field_end"):
+        for name in (roles[0], "field_end"):
             obj = name + level + ".o"
             run(gcc, "-std=c11", "-pedantic-errors", "-Wall", "-Wextra", "-Werror",
                 "-fPIC", "-O" + level, "-c", name + ".c", "-o", obj)
@@ -174,20 +197,47 @@ def compare(work, ids):
         links[image] = [(p, digest(work / p)) for p in trace]
         lib = c.CDLL(str(work / image))
         exercise(lib, ids)
-        op, binary = (getattr(lib, "ll_" + ids[k]) for k in ("operator", "binary"))
-        byte = c.c_uint8()
-        op.argtypes = [Span, WORD, c.POINTER(c.c_uint8)]
-        binary.argtypes = [Span, c.POINTER(c.c_uint8)]
-        op.restype = binary.restype = c.c_bool
-        actual = bytearray()
-        for data in samples:
-            assert op(Span.of(data), 0, c.byref(byte))
-            actual.append(byte.value)
-            assert binary(Span.of(data), c.byref(byte))
-            actual.append(byte.value)
+        if roles == OPERANDS:
+            actual = c11_operands.exercise(lib, ids, samples)
+        else:
+            op, binary = (getattr(lib, "ll_" + ids[k]) for k in ("operator", "binary"))
+            byte = c.c_uint8()
+            op.argtypes = [Span, WORD, c.POINTER(c.c_uint8)]
+            binary.argtypes = [Span, c.POINTER(c.c_uint8)]
+            op.restype = binary.restype = c.c_bool
+            actual = bytearray()
+            for data in samples:
+                assert op(Span.of(data), 0, c.byref(byte))
+                actual.append(byte.value)
+                assert binary(Span.of(data), c.byref(byte))
+                actual.append(byte.value)
         assert actual == expected
         (work / ("actual" + level + ".bin")).write_bytes(actual)
     return dict(commands=commands, links=links, gcc=digest(gcc), frames=len(samples))
+
+
+def selected_edge(inputs, tables, pin, call):
+    candidates = [(key, row) for key, row in tables[COMPILER]["verification_obligations"].items()
+                  if row["kind"] == "call_compatibility" and row["callerImplHash"] == pin
+                  and row["calleeImplHash"] == call["callee_impl_hash"]
+                  and row["callerRequiredContractHash"] == call["required_contract_hash"]]
+    (key, stored), = candidates
+    assert key == stored["obligationHash"] == proofs.call_id(inputs, pin, call, tables, stored)
+    return dict(call, obligation=key)
+
+
+def operand_path(build, tables, rows):
+    inputs = build["build_inputs"]
+    graph = proofs.call_graph(build["bootstrap_package_entry"]["members"], inputs["bindings"])
+    path = []
+    for caller, callee in (("main", "project_call"), ("project_call", "call_operands")):
+        pin = rows[caller]["implementation"]
+        target = rows[callee]
+        call, = (r for r in graph[COMPILER + "." + caller] if r["owner"] == COMPILER
+                 and r["callee_impl_hash"] == target["implementation"])
+        assert call["required_contract_hash"] == target["contract"]
+        path.append(dict(selected_edge(inputs, tables, pin, call), caller=pin))
+    return path
 
 
 def parser_subjects(build, expected, evidence, ids):
@@ -217,31 +267,30 @@ def parser_subjects(build, expected, evidence, ids):
         assert {(r["callee_impl_hash"], r["required_contract_hash"]) for r in calls} == {
             (r["callee_impl_hash"], r["required_contract_hash"]) for r in item["providers"]
         }
-        edges = []
-        for call in calls:
-            candidates = [(key, row) for key, row in table["verification_obligations"].items()
-                          if row["kind"] == "call_compatibility" and row["callerImplHash"] == pin
-                          and row["calleeImplHash"] == call["callee_impl_hash"]
-                          and row["callerRequiredContractHash"] == call["required_contract_hash"]]
-            (key, stored), = candidates
-            assert key == stored["obligationHash"] == proofs.call_id(inputs, pin, call, tables, stored)
-            edges.append(dict(call, obligation=key))
+        edges = [selected_edge(inputs, tables, pin, call) for call in calls]
         members[role] = dict(item, calls=edges)
     return members
 
 
-def qualify(emitter, server, catalog, work, expected, evidence, unit, ids):
+def qualify(emitter, server, catalog, work, expected, evidence, unit, ids, roles=ROLES):
     tables, replies, facts = evidence
     build = json.loads((catalog / "build.json").read_bytes())
     members = parser_subjects(build, expected, evidence, ids)
-    check_graph(unit, members, tables[COMPILER], ids)
-    artifact = rust_reference(catalog, work, expected, ids)
-    result = compare(work, ids)
+    check_graph(unit, members, tables[COMPILER], ids, roles)
+    artifact = rust_reference(catalog, work, expected, ids, roles)
+    result = compare(work, ids, roles, unit["graph"][ids[roles[0]]]["contract"])
+    if roles == OPERANDS:
+        result["operand_checker"] = digest(Path(__file__).with_name("c11_operands.py"))
+        result["selected_path"] = operand_path(build, tables, expected["rows"])
+        fixture = json.loads(FIXTURE.read_bytes())
+        result["member_sources"] = {role: fixture["members"][COMPILER + "." + role] for role in roles}
+        bundle = catalog / "bundle"
+        result["bundle"] = {str(p.relative_to(bundle)): digest(p) for p in sorted(bundle.rglob("*")) if p.is_file()}
     result.update(
         compiler=artifact, emitter=digest(emitter), server=digest(server),
         rustc=subprocess.check_output([os.environ.get("RUSTC", "rustc"), "-V"], text=True).strip(),
         target=build["target"], solver=subprocess.check_output([os.environ.get("Z3", "z3"), "--version"], text=True).strip(),
-        generator_roster=[ids[k] for k in ROLES],
+        generator_roster=[ids[k] for k in roles],
         checker=digest(Path(__file__)), leaf_checker=digest(Path(__file__).with_name("check_c11_leaves.py")),
         source=digest(ROOT / "draft/build/library/examples/bootstrap_c11_leaf.rs"),
         publication=digest(PUBLICATION), build=digest(catalog / "build.json"),
@@ -270,18 +319,20 @@ def qualify(emitter, server, catalog, work, expected, evidence, unit, ids):
     (work / "receipt.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")
 
 
-def main(emitter, server, catalog, work):
+def main(emitter, server, catalog, work, roles=ROLES):
     from concurrent.futures import ThreadPoolExecutor
     if not __debug__:
         raise RuntimeError("assertions required")
     work.mkdir()
     expected = json.loads(PUBLICATION.read_bytes())
-    ids = {k: expected["rows"][k]["implementation"] for k in (*ROLES, "field_end")}
+    ids = {k: expected["rows"][k]["implementation"] for k in (*roles, "field_end")}
     with ThreadPoolExecutor(1) as pool:
-        generation = pool.submit(generate, emitter, work, ids)
+        generation = pool.submit(generate, emitter, work, ids, roles)
         evidence = verify(server, work, expected)
-        qualify(emitter, server, catalog, work, expected, evidence, generation.result(), ids)
+        qualify(emitter, server, catalog, work, expected, evidence, generation.result(), ids, roles)
 
 
 if __name__ == "__main__":
-    main(*(Path(arg).resolve() for arg in sys.argv[1:]))
+    operands = sys.argv[1:2] == ["--operands"]
+    args = sys.argv[2:] if operands else sys.argv[1:]
+    main(*(Path(arg).resolve() for arg in args), roles=OPERANDS if operands else ROLES)

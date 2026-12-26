@@ -1,7 +1,9 @@
 //! Experimental Linux x86-64 C11 backend for synchronous SPG call closures.
 //! Inputs are borrowed for the call. A nonempty span must point to that many
 //! readable bytes. The output must be writable and disjoint. Status zero
-//! denotes a failed checked operation and leaves the output untouched.
+//! denotes a failed checked operation and leaves the scalar output untouched.
+//! Exclusive byte spans must be writable and disjoint from every other
+//! argument. Earlier element writes remain visible on later failure.
 //! No graph admission, proof, or public ABI approval is implied.
 use llmlang_spg::{
     canonical_ast::*, load, semantic_identity::SemanticFunction, LoadOptions,
@@ -15,6 +17,14 @@ const WORD: Ty = "uint64_t";
 const BYTE: Ty = "uint8_t";
 const BOOL: Ty = "bool";
 const SPAN: Ty = "ll_span";
+const MUT: Ty = "ll_mut_span";
+const MUT_HEADER: &str = "typedef struct { uint8_t *data; uint64_t len; } ll_mut_span;
+static bool ll_overlap(ll_mut_span dst, const void *src, uint64_t n) {
+    if (!dst.len || !n) return false;
+    uintptr_t a = (uintptr_t)dst.data, b = (uintptr_t)src;
+    return a <= b ? b - a < dst.len : a - b < n;
+}
+";
 const HEADER: &str = "#include <stdint.h>
 #include <stdbool.h>
 #include <string.h>
@@ -142,6 +152,9 @@ impl Emitter {
                 ));
                 return Ok(out);
             }
+            E::Binding { id } if self.slots.get(id) == Some(&MUT) => {
+                return Err("exclusive span requires a checked place or length".into());
+            }
             E::Binding { id } => {
                 return Ok((*self.slots.get(id).ok_or("unbound slot")?, format!("v{id}")))
             }
@@ -152,7 +165,13 @@ impl Emitter {
                     format!("UINT64_C({})", value.parse::<u64>()?),
                 ))
             }
-            E::SliceLen { operand } => (WORD, format!("{}.len", self.expr(operand)?.1)),
+            E::SliceLen { operand } => {
+                let span = match operand.as_ref() {
+                    E::Binding { id } if self.slots.get(id) == Some(&MUT) => format!("v{id}"),
+                    _ => self.expr(operand)?.1,
+                };
+                (WORD, format!("{span}.len"))
+            }
             E::Index { base, index } => {
                 let b = self.expr(base)?.1;
                 let i = self.expr(index)?.1;
@@ -278,8 +297,29 @@ impl Emitter {
                     place: Place::Local { id },
                     value,
                 } => {
-                    let v = self.expr(value)?.1;
+                    let (t, v) = self.expr(value)?;
+                    if t == SPAN || self.slots.get(id) != Some(&t) {
+                        return Err("expected scalar local assignment".into());
+                    }
                     self.line(format!("v{id} = {v};"));
+                }
+                S::Assign {
+                    place: Place::Element { base, index },
+                    value,
+                } => {
+                    let Expression::Binding { id } = base.as_ref() else {
+                        return Err("expected a directly borrowed byte destination".into());
+                    };
+                    if self.slots.get(id) != Some(&MUT) {
+                        return Err("expected an exclusive byte destination".into());
+                    }
+                    let (t, v) = self.expr(value)?;
+                    let (u, i) = self.expr(index)?;
+                    if t != BYTE || u != WORD {
+                        return Err("expected byte store with usize index".into());
+                    }
+                    self.line(format!("if ({i} >= v{id}.len) return false;"));
+                    self.line(format!("v{id}.data[{i}] = {v};"));
                 }
                 S::While {
                     condition, body, ..
@@ -296,6 +336,33 @@ impl Emitter {
                     else_branch,
                 } => {
                     let c = self.expr(condition)?.1;
+                    // Both arms are immutable literals. Keep their arrays in
+                    // the enclosing block so the selected view survives the join.
+                    if let (
+                        [S::TempLet {
+                            id,
+                            ty: t,
+                            initializer: Expression::ByteString { bytes: yes, .. },
+                        }],
+                        [S::TempLet {
+                            id: j,
+                            ty: u,
+                            initializer: Expression::ByteString { bytes: no, .. },
+                        }],
+                    ) = (&then_branch[..], &else_branch[..])
+                    {
+                        if id != j
+                            || t != u
+                            || ty(t)? != SPAN
+                            || self.slots.insert(*id, SPAN).is_some()
+                        {
+                            return Err("invalid literal view join".into());
+                        }
+                        let a = self.byte_span(yes.iter().map(u8::to_string).collect()).1;
+                        let b = self.byte_span(no.iter().map(u8::to_string).collect()).1;
+                        self.line(format!("ll_span v{id} = {c} ? {a} : {b};"));
+                        continue;
+                    }
                     self.line(format!("if ({c}) {{"));
                     self.block(then_branch)?;
                     self.line("} else {");
@@ -399,8 +466,20 @@ fn emit(f: SemanticFunction, closure: bool) -> Result<Unit> {
         ..Default::default()
     };
     let mut args = Vec::new();
+    let mut exclusive = None;
     for (i, p) in b.parameters.iter().enumerate() {
-        let t = ty(p)?;
+        let t = match p {
+            BodyType::Sequence {
+                role: BorrowRole::Exclusive,
+                element,
+            } if closure && **element == BodyType::Scalar(ScalarType::U8) => {
+                if exclusive.replace(i).is_some() {
+                    return Err("multiple exclusive parameters unsupported".into());
+                }
+                MUT
+            }
+            _ => ty(p)?,
+        };
         e.slots.insert(i as u32, t);
         args.push(format!("{t} v{i}"));
     }
@@ -408,11 +487,24 @@ fn emit(f: SemanticFunction, closure: bool) -> Result<Unit> {
     let prototype = format!("bool ll_{}({})", f.impl_hash, args.join(", "));
     e.line(format!("{prototype} {{"));
     e.line("if (!out) return false;");
-    for (i, p) in b.parameters.iter().enumerate() {
-        if ty(p)? == SPAN {
+    for i in 0..b.parameters.len() {
+        let t = e.slots[&(i as u32)];
+        if t == SPAN || t == MUT {
             e.line(format!(
                 "if (v{i}.len > INT64_MAX || (v{i}.len && !v{i}.data)) return false;"
             ));
+        }
+    }
+    if let Some(dst) = exclusive {
+        e.line(format!(
+            "if (ll_overlap(v{dst}, out, sizeof *out)) return false;"
+        ));
+        for i in 0..b.parameters.len() {
+            if e.slots[&(i as u32)] == SPAN {
+                e.line(format!(
+                    "if (ll_overlap(v{dst}, v{i}.data, v{i}.len)) return false;"
+                ));
+            }
         }
     }
     e.block(&b.statements)?;
@@ -469,6 +561,12 @@ fn closure(
         return Err("extra or duplicate implementation".into());
     }
     let mut source = HEADER.to_owned();
+    if units
+        .values()
+        .any(|u| u.emitter.slots.values().any(|&t| t == MUT))
+    {
+        source.push_str(MUT_HEADER);
+    }
     let mut graph = BTreeMap::new();
     for (id, unit) in &units {
         for (reference, sig) in &unit.emitter.calls {

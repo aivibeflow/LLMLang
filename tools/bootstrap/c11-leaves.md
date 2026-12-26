@@ -124,3 +124,53 @@ checker write a qualified receipt. The diagnostic records 1,338 frames
 and two caller results per frame at each level. The independent scanner
 and field reader ABI controls also run at each level. These observations
 do not close the catalog or self-build gate.
+
+## Exclusive output in the selected operand parser
+
+The maintained path from `main` through `project_call` reaches
+`call_operands`. The latter closes over `quoted_pin`, `operator` and
+`scan`. The [operand diagnostic](c11-operands-diagnostic.json) records
+the two incoming edges and their stored obligations, all 26 typed call
+occurrences within this four-member closure, its exact parser subjects
+and the ordinary compiler bundle and Rust member digests. Only the
+four-member closure is translated here. The field reader remains a
+separate control. The preceding caller returns an owned vector, which
+the private scalar result ABI still rejects before emitting any C.
+
+The [accepted AST rules](../../draft/adr/implementation-073-075-ast.md)
+require writes through an exclusive result slice to stay visible even
+when a later scan rejects the source. The private closure ABI accepts
+one writable byte span with a 64-bit length. Its backing allocation must
+cover the declared length and be disjoint from the other arguments.
+On Linux x86-64 the emitted code checks length, null pointers and
+overlap with all shared spans and the scalar output before executing
+the body. A store requires an exclusive parameter, Usize index and U8
+value. Bounds are checked before each store. An ordinary parse rejection
+writes a false scalar result and returns successful execution status.
+A checked failure leaves the scalar output alone. Neither rolls back
+earlier byte writes. The emitter refuses to forward an exclusive span.
+
+For a branch selecting two immutable byte literals, the arrays live
+in the enclosing block through the subsequent scanner call. Only the
+selected view is bound. Other temporary joins remain unsupported.
+
+Run the following with the build and catalog paths above and a new
+output directory. The same strict publication and ledger gates apply.
+
+```sh
+python3 -B tools/bootstrap/check_c11_calls.py --operands \
+  draft/build/library/target/debug/examples/bootstrap_c11_leaf \
+  "$bin/llmlang-server" "$work/catalog" "$work/operands"
+```
+
+The recorded comparison reused the retained cold catalog, File cold
+and reopened reports, and isolated parser facts from the earlier check.
+It reran the ordinary compiler artifact over its bundle, validated
+the full output and each extracted member, and compiled both sides at
+O0 and O3. The [driver](c11_operands.py) compares the Boolean result
+and every destination byte for 1,608 frames, including truncated calls,
+wrong pins, unsupported operators, malformed suffixes and destination
+widths of zero, one, two, three, four and eight. It also checks guard bytes and invalid
+or overlapping spans. The launcher mismatch still blocks a qualified
+receipt. This result supplies neither a compiler build nor a proof of
+the C translation.
