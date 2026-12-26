@@ -160,6 +160,36 @@ development check, then run
 `python3 -B draft/build/server/tests/event_inventory_target.py "$SERVER"`.
 The issuer policy remains independently configured by the state owner.
 
+### Guarding a provider at publication
+
+For a workspace opened from a published snapshot, optionally pass
+`provider_selection` to `commit_workspace`. Read the qualified free interface
+from the base snapshot and the current draft through `inspect_spg`. Use
+`find_functions_by_parameter_types` on the base with the same target to
+obtain its selected implementation and public contract. Supply all fields
+in the advertised schema. The outer revision must still be current.
+
+| Field | Required meaning |
+|---|---|
+| base_snapshot | Exact workspace parent snapshot |
+| interface_name, target | Qualified free interface, registered build target such as linux-x86_64 |
+| base_impl_hash, base_contract_hash | Original target winner and public contract |
+| interface_hash, contract_hash | Expected current interface and its public contract |
+| policy | fresh, candidate or retained |
+
+All modes resolve normal binding priority on the base and draft, require
+an unchanged function signature hash and run ordinary commit verification.
+Fresh accepts the resolved draft implementation. Candidate additionally
+requires the original implementation to win. Retained also requires the
+original interface revision. To prioritize an eligible lower row the
+author must explicitly bind it in a separate change set first. No mode
+adds rows, resolves a tie by order or substitutes for failed verification.
+A stale revision, conflicting identity or ambiguous binding prevents
+publication. An omitted guard preserves ordinary behavior. A null guard
+is invalid. The optional response field of the same name identifies the
+request, scoped revision, version hash, selected axes, implementation,
+signature and provided contract. It is a response to this commit only.
+
 ### Requiring a Boolean replay during preview
 
 An optional `required_boolean_replay` object on `verify_workspace` requires
