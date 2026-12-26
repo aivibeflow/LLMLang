@@ -1,0 +1,58 @@
+{
+  "first": {
+    "body_sha256": "b970f4bbd0639c676939d27e602dcf7880e894935ecbecadb127eefdc659a27b",
+    "external_assumptions": [],
+    "key": "d5728530ab9acfe4d8481a62fff4c89a1a83a8901e6a7a019f05dcacf70f1fa8",
+    "manifest": {
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "2.5.8.1.1"
+    },
+    "obligation": {
+      "callerImplHash": "64af36a1ebdac06dde640e795d66d4c77a9a6dfbefd0e891a76a1eaa5c331745",
+      "kind": "body_conformance",
+      "obligationHash": "9ccd785e3f0805efb16bab98c28225f824a0dc67cb1786e38c82488efa0331d2",
+      "verificationContextHash": "723dfddf09465ee0ad1849e71d111230d99647ec641984114c942a11917c09be"
+    },
+    "payload_sha256": "44715d6183caf70b8f09517a72b02e849d5ac31075e842b00eef0782bf3dd484",
+    "run": {
+      "certificate": {
+        "format": "llmlang-bool-enumeration/v1",
+        "payload": "ZDU3Mjg1MzBhYjlhY2ZlNGQ4NDgxYTYyZmZmNGM4OWExYTgzYTg5MDFlNmE3YTAxOWYwNWRjYWNmNzBmMWZhOAAA"
+      },
+      "checkedAt": "1796846024599078000",
+      "obligationHash": "9ccd785e3f0805efb16bab98c28225f824a0dc67cb1786e38c82488efa0331d2",
+      "runId": "1d946a0cb6df5dae1ef601b9800b7472dceb7f11e7edb58173a410c10254963e",
+      "status": "VERIFIED",
+      "toolchainDigest": "4ded00dd67f7265c580cd34a5b9a4453f91aad6cff4a2d87ccebaa11a54a0dd0"
+    },
+    "wire": "(declare-const yielded Bool)\n        (assert (or (and yielded (not yielded)) (and (not yielded) (not (not yielded)))))"
+  },
+  "zip": {
+    "body_sha256": "78d9871206886f56543df3bda7c30d4f1c7047a7fd2c3bbf731d56851f2909fe",
+    "external_assumptions": [],
+    "key": "441e176e646cd06adde03880dfe0f04e93781653ba02eea1f0010d8cada2a048",
+    "manifest": {
+      "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "language_version": "2.5.8.1.1"
+    },
+    "obligation": {
+      "callerImplHash": "59cf0eff4d86cc9cd2f17e852b09ff70aa7dffbfc4b7192397ff3ab6ed92407e",
+      "kind": "body_conformance",
+      "obligationHash": "a3e59db039b76abde93a0df7b8ba01688b42d3fc19be7460be61eacbdf88476a",
+      "verificationContextHash": "6014bd996676dc5e5738486a2a84985c354a481138b4092367034f1c1b932c05"
+    },
+    "payload_sha256": "511ddae26ae33d64c05ddd7ab04000d111da12ed393984c44b8a7998e75df58b",
+    "run": {
+      "certificate": {
+        "format": "llmlang-bool-enumeration/v1",
+        "payload": "NDQxZTE3NmU2NDZjZDA2YWRkZTAzODgwZGZlMGYwNGU5Mzc4MTY1M2JhMDJlZWExZjAwMTBkOGNhZGEyYTA0OAAAAAA="
+      },
+      "checkedAt": "1796846024599078000",
+      "obligationHash": "a3e59db039b76abde93a0df7b8ba01688b42d3fc19be7460be61eacbdf88476a",
+      "runId": "4623f530ca1b40f8e3021b1588487b3c9908b87b44dec8fd48dfa0d7b5857511",
+      "status": "VERIFIED",
+      "toolchainDigest": "4ded00dd67f7265c580cd34a5b9a4453f91aad6cff4a2d87ccebaa11a54a0dd0"
+    },
+    "wire": "(declare-const left_yields Bool)\n         (declare-const right_yields Bool)\n         (assert (or (not true)\n                     (not (= left_yields left_yields))\n                     (and left_yields right_yields (not true))))"
+  }
+}
