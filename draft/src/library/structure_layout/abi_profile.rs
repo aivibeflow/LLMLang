@@ -54,7 +54,12 @@ const ABI_PROFILES: &[AbiProfileSpec] = &[
         abi: MACOS_AARCH64_C_ABI,
         version: 1,
         selected_for_native: true,
-        word: None,
+        // Apple arm64 LP64. Resolve ABI integers independently from
+        // pointers and from the outgoing variadic argument slot size.
+        word: Some(AbiWordLayout {
+            width: AbiWordWidth::Bits64,
+            alignment_bytes: 8,
+        }),
     },
     AbiProfileSpec {
         // Pure scalar cross-builds only. C import support is independent.
@@ -89,7 +94,9 @@ impl TargetAbiProfile {
     pub fn for_word_target(target: (&str, &str)) -> Result<Self> {
         let profile = match target {
             ("i686", "linux") => Self { abi: "linux-i686-sysv".into(), version: 1 },
-            _ => Self::for_native_target(target)?,
+            // Layout metadata alone cannot enable a new proof/lowering target.
+            ("x86_64", "linux") => Self::for_native_target(target)?,
+            _ => return Err(invalid("unsupported word verification target")),
         };
         profile.word_layout()?;
         Ok(profile)
@@ -146,7 +153,10 @@ mod tests {
             json!(mac),
             json!({"abi": MACOS_AARCH64_C_ABI, "version": 1})
         );
-        assert!(mac.word_layout().is_err());
+        let word = mac.word_layout().unwrap();
+        assert_eq!((word.width.bits(), word.size_bytes(), word.alignment_bytes), (64, 8, 8));
+        assert!(TargetAbiProfile::for_word_target(("aarch64", "macos")).is_err());
+        assert!(TargetAbiProfile { version: 2, ..mac }.word_layout().is_err());
         for target in [("i686", "linux"), ("x86_64", "macos"), ("x86_64", "")] {
             assert!(TargetAbiProfile::for_native_target(target).is_err());
         }

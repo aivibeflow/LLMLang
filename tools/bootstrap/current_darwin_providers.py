@@ -6,7 +6,8 @@ from pathlib import Path
 
 import regenerate_size_roster as roster
 from current_core_providers import CORE, REPORT as CORE_REPORT, SOURCES, VERSIONS, io, read, save, package_tables, catalog
-from unified_cycle_e2e import publish, verify, scope
+from unified_cycle_e2e import publish, verify
+from unified_size_spelling_e2e import digest
 from bootstrap_current_unified_boundary_e2e import archived_function_rows, check_source_identities
 
 ROOT = CORE.parent / "darwin"
@@ -104,6 +105,37 @@ def io_shapes():
     return types
 
 
+ABI = dict(abi="macos-aarch64-c", version=1)
+
+
+def layouts(tables):
+    # Independent descriptor vectors. FileAccess, IoError and creation mode
+    # have a U32 discriminant, and transferred is U64.
+    vectors = {
+        "stdlib.File": ([0, 4], 8, 4, [], 0),
+        "stdlib.OpenOptions": ([0, 4, 8, 9], 12, 4, [], 2),
+        "stdlib.TransferError": ([0, 8], 16, 8, [dict(offset=4, size=4)], 0),
+    }
+    assert len(tables["structure_layouts"]) == len(tables["structure_types"]) == len(vectors)
+    result = {}
+    for pin, row in tables["structures"].items():
+        name = row["canonicalDeclaration"]["name"]
+        offsets, size, alignment, padding, trailing = vectors[name]
+        geometry = dict(field_offsets=offsets, size=size, alignment=alignment, internal_padding=padding,
+                        trailing_padding=trailing, array_stride=size)
+        layout = digest("llmlang-structure-layout/v2", [pin, ABI, geometry])
+        nominal = digest("llmlang-structure-type/v3", [layout])
+        descriptor = dict(fieldOffsets=list(map(str, offsets)), size=str(size), alignment=str(alignment),
+                          arrayStride=str(size), trailingPadding=str(trailing))
+        if padding:
+            descriptor["internalPadding"] = [dict(offset="4", size="4")]
+        assert tables["structure_layouts"][layout] == dict(layoutHash=layout, structImplHash=pin,
+            targetAbiProfile=dict(ABI, version="1"), layoutDescriptor=descriptor)
+        assert tables["structure_types"][nominal] == dict(typeHash=nominal, layoutHash=layout)
+        result[name] = dict(layout=layout, type=nominal, geometry=geometry)
+    return result
+
+
 def probe(client):
     ws = client.call("open_workspace", {"package_name": "stdlib"})
     tables = package_tables(client, "stdlib")
@@ -113,10 +145,18 @@ def probe(client):
     alias = {v["structImplHash"]: current[v["canonicalDeclaration"]["name"]] for v in read(old / "structures.json")
              if v["canonicalDeclaration"]["name"] in current
              and v["canonicalDeclaration"].get("resource", {}).get("profile") != "linux_file_descriptor"}
-    ops = io.record_layout(current["stdlib.File"])
-    ops[0]["target_abi_profile"] = dict(abi="macos-aarch64-c", version=1)
-    error = io.apply(client, ws, "layout", ops, succeeds=False)
-    assert error["message"] == "unsupported exact layout target ABI profile"
+    file = current["stdlib.File"]
+    for key, abi, message in [
+            ("version", dict(ABI, version=2), "unsupported exact layout target ABI profile"),
+            ("linux", io.LINUX_ABI, "resource profile does not match exact layout target ABI")]:
+        ops = io.record_layout(file)
+        ops[0]["target_abi_profile"] = abi
+        error = io.apply(client, ws, key, ops, succeeds=False)
+        assert error["message"] == message, error
+    selection = dict(op="bind_structure_type", name="stdlib.File", target_abi_profile=ABI,
+                     chosen_type=layouts(tables)["stdlib.File"]["type"], expected_type=None)
+    error = io.apply(client, ws, "cleanup", [selection], succeeds=False)
+    assert error["message"] == "File structure selection requires its exact Linux descriptor layout", error
     ops = [dict(op="put_import", library="darwin_io", type="native_package", version=roster.DECLARATIONS)]
     ops += [contract(k, provider["contract_rules"].values()) for k in provider["contracts"]]
     for api in provider["interfaces"].values():
@@ -154,7 +194,7 @@ def probe(client):
         assert refused[name]["code"] in ("ValidationFailed", "InvalidArguments")
         refused[name]["labeled"] = b["implHash"]
     assert len(refused) == 11
-    return dict(layout=error, stale=wrong, candidates=refused)
+    return dict(selection=error, stale=wrong, candidates=refused)
 
 
 STD = "6831691c6ed2f47d0d2e9b5b39b488f43ab0ef19b7e435f14dd7960050e54d41"
@@ -162,7 +202,7 @@ REPORT = CORE_REPORT.with_name("darwin_publication.json")
 PACKAGES = {"darwin_io": (roster.DECLARATIONS, roster.SHARED), "stdlib": (STD, {})}
 
 
-def regenerate(server, work):
+def regenerate(server, work, store):
     # Keep the Linux graph in its own daemon. Copy only unscoped named functions.
     with io.session(server, work / "core") as client:
         for name in ("builtin", "syscalls", "stdlib"):
@@ -170,12 +210,17 @@ def regenerate(server, work):
             pub = client.call("import_package", dict(path=str(SOURCES[name])))
             assert pub["version_hash"] == VERSIONS[name]
         core = package_tables(client, "stdlib")
-    with io.session(server, work / "author") as client:
+    with io.session(server, work / "author", store) as client:
         provider = declarations(client)
         staged = io.apply(client, io.create(client, "stdlib"), "portable", portable_ops(core))
         shapes = io_shapes()
         staged = io.apply(client, staged, "enums", shapes[:5])
         staged = io.apply(client, staged, "structures", shapes[5:])
+        records = staged["identities"]
+        for name in ("File", "OpenOptions", "TransferError"):
+            ops = io.record_layout(records[name])
+            ops[0]["target_abi_profile"] = ABI
+            staged = io.apply(client, staged, "layout-" + name, ops)
         assert verify(client, staged)["report"]["report"]["status"] == "VERIFIED"
         pub = publish(client, staged)
         assert pub["version_hash"] == STD and pub["imports"] == {}
@@ -214,7 +259,9 @@ def replay(server, work, store):
             selected = {pin for pin, r in core.items() if r["scope"] == ["", ""]}
             assert len(selected) == 21 and tables["functions"].keys() == selected
             assert all(b["versionHash"] == STD and not b["arch"] and not b["os"] for b in tables["bindings"].values())
-            assert not tables["structure_bindings"] and not tables["structure_layouts"]
+            assert not tables["structure_bindings"]
+            item["layouts"] = layouts(tables)
+            item["profile"] = ABI
             item["structures"] = {v["canonicalDeclaration"]["name"]: k for k, v in tables["structures"].items()}
             assert len(item["structures"]) == 3 and len(tables["constants"]) == 5
             assert proof["status"] == "VERIFIED" and all(r["status"] == "VERIFIED" for r in runs)
@@ -253,7 +300,8 @@ if __name__ == "__main__":
             continue
         raise AssertionError("accepted stale Darwin evidence")
     if args.regenerate:
-        regenerate(server, work)
+        for backend in ("file", "sqlite"):
+            regenerate(server, work / ("regenerate-" + backend), backend)
     receipt = replay(server, work, "file")
     save(work / "receipt.json", receipt)
     assert receipt == replay(server, work, "sqlite")

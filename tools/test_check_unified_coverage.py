@@ -89,8 +89,13 @@ class CatalogTests(unittest.TestCase):
         base = ROOT / "draft"
         original = Path.read_bytes
         path = base / "build/server/tests/fixtures/darwin_publication.json"
+        bad = json.loads(original(path))["stdlib"]["layouts"]
+        bad["stdlib.TransferError"]["geometry"]["field_offsets"][1] = 4
         for name, key, value, error in (
+                ("stdlib", "layouts", bad, "layout identity differs"),
                 ("darwin_io", "verification", "VERIFIED", "changed authority"),
+                ("stdlib", "profile", {"abi": "linux-x86_64-sysv", "version": 1}, "layout scope differs"),
+                ("stdlib", "layouts", {}, "layout scope differs"),
                 ("stdlib", "imports", {"darwin_io:native_package": "00" * 32}, "portable stdlib closure")):
             report = json.loads(original(path))
             report[name][key] = value

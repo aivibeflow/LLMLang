@@ -2,7 +2,7 @@
 //!
 //! The legacy package graph does not read or write these identities.
 
-use super::c_abi::{record_layout, RecordLayout, LINUX_X86_64_C_ABI};
+use super::c_abi::{record_layout, RecordLayout, LINUX_X86_64_C_ABI, MACOS_AARCH64_C_ABI};
 use super::{c_scalar_type, constant, invalid, Result, Tables};
 use super::structure::{exact_digest, variant_layout, Declaration, MemberType};
 use serde::de::{MapAccess, Visitor};
@@ -155,8 +155,14 @@ impl ExactLayout {
                 "exact layout requires a structure declaration digest",
             ));
         }
-        if profile.abi != LINUX_X86_64_C_ABI || profile.version != 1 {
-            return Err(invalid("unsupported exact layout target ABI profile"));
+        use super::structure::ResourceProfile;
+        let descriptor = match (profile.abi.as_str(), profile.version) {
+            (LINUX_X86_64_C_ABI, 1) => ResourceProfile::LinuxFileDescriptor,
+            (MACOS_AARCH64_C_ABI, 1) => ResourceProfile::DarwinFileDescriptor,
+            _ => return Err(invalid("unsupported exact layout target ABI profile")),
+        };
+        if declaration.resource.as_ref().is_some_and(|r| r.profile != descriptor) {
+            return Err(invalid("resource profile does not match exact layout target ABI"));
         }
         let mut options = options.0;
         let mut fields = BTreeMap::new();
@@ -185,11 +191,27 @@ impl ExactLayout {
                             "scalar field {name} cannot select a nested layout"
                         )));
                     }
-                    c_scalar_type(kind)
-                        .map(|(_, size, alignment)| (size, alignment))
+                    // Apple arm64 fundamental data types, limited to the
+                    // edition's fixed C scalar fields. Memory alignment is
+                    // independent of ADR-073 formula 2 argument slots.
+                    let geometry = if profile.abi == MACOS_AARCH64_C_ABI {
+                        match kind.as_str() {
+                            "Bool" | "I8" | "U8" => Some((1, 1)),
+                            "I16" | "U16" => Some((2, 2)),
+                            "I32" | "U32" | "F32" => Some((4, 4)),
+                            "I64" | "U64" | "F64" => Some((8, 8)),
+                            _ => None,
+                        }
+                    } else {
+                        c_scalar_type(kind).map(|(_, size, alignment)| (size, alignment))
+                    };
+                    geometry
                         .ok_or_else(|| invalid(format!("unsupported exact layout scalar {kind}")))?
                 }
                 MemberType::FixedArray { fixed_array } => {
+                    if profile.abi != LINUX_X86_64_C_ABI {
+                        return Err(invalid("fixed array layout requires Linux x86-64 SysV"));
+                    }
                     if field.layout_hash.is_some() {
                         return Err(invalid(format!("fixed array field {name} cannot select a nested layout")));
                     }
@@ -753,6 +775,33 @@ mod tests {
     }
 
     #[test]
+    fn darwin_arm64_geometry_and_profile_identity() -> Result<()> {
+        let mac = TargetAbiProfile::for_native_target(("aarch64", "macos"))?;
+        let kinds = ["Bool", "I8", "U8", "I16", "U16", "I32", "U32", "F32", "I64", "U64", "F64", "U8"];
+        let record = declaration("Values", kinds.iter().enumerate()
+            .map(|(i, k)| scalar(&format!("f{i}"), k)).collect());
+        let derive = |abi| ExactLayout::derive_record(INNER, &record, abi, options("{}"), |_| None);
+        let layout = derive(mac.clone())?;
+        let g = layout.geometry();
+        assert_eq!(g.field_offsets, [0, 1, 2, 4, 6, 8, 12, 16, 24, 32, 40, 48]);
+        assert_eq!((g.size, g.alignment, g.array_stride, g.trailing_padding), (56, 8, 56, 7));
+        let linux = derive(profile())?;
+        assert_ne!(layout.layout_hash(), linux.layout_hash());
+        assert_ne!(layout.type_hash()?, linux.type_hash()?);
+        assert!(derive(TargetAbiProfile { version: 2, ..mac.clone() }).is_err());
+
+        let mut outer = declaration("Outer", vec![scalar("flag", "U8")]);
+        outer.parents.push(Parent { name: "base".into(), struct_impl_hash: INNER.into() });
+        let parent = |selected: &ExactLayout| {
+            let fields = serde_json::from_value(json!({"base": {"layout_hash": selected.layout_hash()}})).unwrap();
+            ExactLayout::derive_record(OUTER, &outer, mac.clone(), fields, |_| Some(selected))
+        };
+        assert_eq!(parent(&layout)?.geometry().field_offsets, [0, 56]);
+        assert!(parent(&linux).is_err());
+        Ok(())
+    }
+
+    #[test]
     fn exact_layout_normalizes_host_and_retains_fixed_orders() {
         let record = declaration(
             "Socket",
@@ -934,6 +983,8 @@ pub(crate) mod fixed_array_layout_tests {
         let row = exact_declaration_row(&declaration, |_| unreachable!())?;
         let pin = row["struct_impl_hash"].as_str().unwrap();
         let abi = TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 };
+        let mac = TargetAbiProfile::for_native_target(("aarch64", "macos"))?;
+        assert!(ExactLayout::derive_record(pin, &declaration, mac, FieldLayouts::default(), |_| None).is_err());
         let layout = ExactLayout::derive_record(pin, &declaration, abi.clone(), FieldLayouts::default(), |_| None)?;
         assert_eq!(layout.geometry().field_offsets, [0, 8, 32]);
         assert_eq!((layout.geometry().size, layout.geometry().alignment, layout.geometry().array_stride), (40, 8, 40));

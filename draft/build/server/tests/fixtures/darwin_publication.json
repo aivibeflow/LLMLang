@@ -170,9 +170,9 @@
         "message": "named File write_all requires Linux x86-64 scope"
       }
     },
-    "layout": {
-      "code": "ValidationFailed",
-      "message": "unsupported exact layout target ABI profile"
+    "selection": {
+      "code": "InvalidArguments",
+      "message": "File structure selection requires its exact Linux descriptor layout"
     },
     "stale": {
       "code": "MissingDependency",
@@ -243,20 +243,74 @@
       "static_variables.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
       "structure_bindings.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
       "structure_bindings.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "structure_layouts.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
-      "structure_layouts.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "structure_types.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
-      "structure_types.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "structure_layouts.dump": "195e77932487d3fba4be6ee4c9c6dfd6d8057468bbc2a3a17904cf2b9129ad3d",
+      "structure_layouts.index.pb": "d1c1278b2d36c44a0a48576896d765d66c46f0c84929b13ccf4e66672b7826de",
+      "structure_types.dump": "fc36fc3cad26a4bd9b38c537482670b7d9a84b0869a0f1e0b00b82900ce588ad",
+      "structure_types.index.pb": "cba60af060a26e1c26ea000aa55706c9e61af92cffae47380e924ff73634a1bc",
       "structures.dump": "3db84c16331d0b3cf8d2a82ffc6256b6a86c73722efcd49c0bbccdc8ddf8435a",
       "structures.index.pb": "fb241780c5aca57bd3cea9eabc169850dc71b633cff0c2ed5a493b74e99341ae",
-      "verification_obligations.dump": "d946d8aa15f9d958c68d9719455a081619537d58d16cf9709d5571b73f7bacb0",
-      "verification_obligations.index.pb": "07005fe6f981373ce63c2b00f52d9762819fdfd5f7560232e6724a9ef032f017",
-      "verification_runs.dump": "7cd0c999d5aa34dd77a0cef4ea1865e586f3a609fbf5b6ed9e702e5e06442b1a",
-      "verification_runs.index.pb": "2d0ee6e65946d1761749c401686a0a4eb73ff7f90f69bd3a91c60e73e85664ec",
+      "verification_obligations.dump": "6467a435eec1c3c310260ce3da6d2292868f119cadaf8f416e3dc3de50cee8fd",
+      "verification_obligations.index.pb": "dd50a5f0a9826d5bc61878a288f1be4815f8ba3a875ab941f0c6e8278a93b90d",
+      "verification_runs.dump": "c8b28aa3c705bbd67a8f3adb49b543e689c9c1ac18a9684107d7363a5677565e",
+      "verification_runs.index.pb": "c41e0a303a61a2d850b2974414d914ba336ed25f99205a6c0bd0ca16ff4eab4a",
       "versions.dump": "703f1e0aebffa6766a49f1779eb8cf36ba8d6db78c91d6fa2c4d68e5aa546247",
       "versions.index.pb": "7d5d4f79e6867e5648071cf7f6f9e3560ee306e81af3c43b93eee3d67fddf495"
     },
     "imports": {},
+    "layouts": {
+      "stdlib.File": {
+        "geometry": {
+          "alignment": 4,
+          "array_stride": 8,
+          "field_offsets": [
+            0,
+            4
+          ],
+          "internal_padding": [],
+          "size": 8,
+          "trailing_padding": 0
+        },
+        "layout": "259935ec2055b4ecf13dbcd69d73bf3c7f4f95cd52c4dd147328bd118a25978c",
+        "type": "5c36a937749d95e160d5c9c27ffd4b615fb4f10fa9e5da375f8769a1c3375e19"
+      },
+      "stdlib.OpenOptions": {
+        "geometry": {
+          "alignment": 4,
+          "array_stride": 12,
+          "field_offsets": [
+            0,
+            4,
+            8,
+            9
+          ],
+          "internal_padding": [],
+          "size": 12,
+          "trailing_padding": 2
+        },
+        "layout": "afc1283e6838f517b611d01e432c51c50b8fe586ae75490956396f69d5d24c6d",
+        "type": "59e8efd2ada8cfcada3854162d184a7c0bd3e0e85350f83222524aec6a2251d1"
+      },
+      "stdlib.TransferError": {
+        "geometry": {
+          "alignment": 8,
+          "array_stride": 16,
+          "field_offsets": [
+            0,
+            8
+          ],
+          "internal_padding": [
+            {
+              "offset": 4,
+              "size": 4
+            }
+          ],
+          "size": 16,
+          "trailing_padding": 0
+        },
+        "layout": "a1596ac780c3ef7c7b788f1279fbb6a2275223498ee12d15014d1cbffcbc092b",
+        "type": "be40f8d8731b1d758d6611972dad25bfdead084c741687905c36c18753cf036b"
+      }
+    },
     "linux": {
       "inputs": "da697478d9e2f30f6defcc0c2bbed25f42ae79cd6ca9b9372d882459aa60869a",
       "status": "unchecked"
@@ -265,11 +319,15 @@
       "body_conformance": 32,
       "public_refinement": 18
     },
+    "profile": {
+      "abi": "macos-aarch64-c",
+      "version": 1
+    },
     "proofs": {
       "checks": "cd20c1f9cef3340d6f895544411b5a5048795e9de86e35675c8377026f8d18f2",
       "generic_arithmetic_checks": "8427955b4f19ff189ec55833c679617e65c326eaf6348bc5d34f86edf04f2541",
       "no_behavioral_obligations": "dd3b290c9ec7cf78d465bf110acdd762610ad6876be07266e93be15d1b7d71d9",
-      "sequence_checks": "74e6345e14f278f0757d4704b50b945d6d0c5c07a43d746260735b26a6ccf97f"
+      "sequence_checks": "bcf63c5efcfd5aed98e0e7bd0c1d060864d273eb7bea40c4e4c024890c4b98d7"
     },
     "runs": {
       "VERIFIED": 86

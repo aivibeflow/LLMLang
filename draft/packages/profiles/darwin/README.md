@@ -22,14 +22,57 @@ obligations verified on both stores. The 86 stored runs are verified.
 Linux O0 selected only these 21 implementations, with no imports,
 resolved dependencies or native resolutions. Native status is `unchecked`.
 
-Five enums and the File, OpenOptions and TransferError declarations
-are present. File retains its noncopyable Darwin descriptor and dispose
-requirement. No exact Darwin layout or structure binding is selected.
-The current exact layout implementation admits only Linux x86-64.
-A separate uncommitted workspace pins darwin_io and probes each
-of the eleven labeled macOS candidates. The current frontend rejects
-dispose, stdin, stdout, stderr, read, write, close, write_all, read_exact,
-seek and open. The receipt records each first diagnostic. The original
+## Apple arm64 record metadata
+
+[ADR-021](../../../adr/021-structures-and-data-layout.md) and
+[ADR-068](../../../adr/068-network-byte-order-in-structure-layouts.md)
+separate target layout identity from the
+[ADR-073](../../../adr/073-unified-imports-and-foreign-calling-conventions.md)
+calling convention. The recorded `macos-aarch64-c` version 1 uses the
+[registered LP64 profile](../../../src/library/abi_contract.rs). The
+[ABI word](../../../adr/080-target-abi-word-integers.md) is 64 bits
+with eight-byte alignment. Pointer representation is checked independently
+through the C classifier. Formula 2 places the promoted anonymous I32
+argument of open in an eight-byte stack slot. Its storage size remains
+four bytes. No word lowering target is enabled by these metadata checks.
+
+Each unit enum stores its U32 discriminant. The following values are
+bytes. Array stride equals size in each case.
+
+| Record | Field offsets in declaration order | Size | Alignment | Padding |
+| --- | --- | ---: | ---: | --- |
+| File | fd 0, access 4 | 8 | 4 | None |
+| OpenOptions | access 0, creation 4, truncate 8, append 9 | 12 | 4 | Two trailing bytes |
+| TransferError | cause 0, transferred 8 | 16 | 8 | Four bytes after cause |
+
+Exact layout and type rows are stored without a structure binding.
+The binding VersionHash therefore stays unchanged. Replay independently
+recomputes each geometry digest and type identity, including target
+and version. The Linux descriptor profile cannot select the Darwin File.
+
+## Remaining callable gates
+
+All eleven probes now run with these records available. The exact
+Darwin File still requires a consuming dispose binding. Structure
+selection currently accepts only the Linux descriptor lifecycle.
+A separate uncommitted workspace selects the exact darwin_io version.
+The [receipt](../../../build/server/tests/fixtures/darwin_publication.json)
+records the first diagnostic for every labeled candidate.
+
+| Candidates | Remaining ordinary authoring refusal |
+| --- | --- |
+| dispose | Record mutation requires a qualified tail call and rejects this release closure |
+| stdin, stdout, stderr | Structural Result rejects a branch statement in descriptor acquisition |
+| read | Named read Result requires Linux x86-64 scope |
+| write | Unsupported structural Result payload |
+| close | Explicit File close requires Linux x86-64 scope |
+| write_all | Named File write_all requires Linux x86-64 scope |
+| read_exact | Exact read requires its scoped stdlib owner |
+| seek | File seek requires the Linux callable-effects owner |
+| open | Named structural Result exceeds the text budget |
+
+These are first refusals. Passing a layout check establishes no
+descriptor effects, pointer permissions or loan proofs. The original
 [stdlib](../../stdlib) and [darwin_io](../../darwin_io) remain available
 for their existing consumers.
 

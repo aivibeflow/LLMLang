@@ -200,6 +200,21 @@ def darwin_inventory(base, archived_function_rows):
     if (len(portable) != 21 or portable != {k: v for k, v in core.items() if v[3:5] == ("", "")}
             or report["stdlib"]["imports"] or report["stdlib"]["verification"] != "VERIFIED"):
         raise ValueError("portable stdlib closure differs")
+    std = report["stdlib"]
+    profile = {"abi": "macos-aarch64-c", "version": 1}
+    names = {"stdlib.File", "stdlib.TransferError", "stdlib.OpenOptions"}
+    if std["profile"] != profile or std["layouts"].keys() != names or std["structures"].keys() != names:
+        raise ValueError("Darwin exact layout scope differs")
+
+    def digest(domain, value):
+        material = json.dumps(value, sort_keys=True, separators=(",", ":"))
+        return sha256((domain + "\0" + material).encode()).hexdigest()
+
+    for name in names:
+        row = std["layouts"][name]
+        layout = digest("llmlang-structure-layout/v2", [std["structures"][name], profile, row["geometry"]])
+        if row["layout"] != layout or row["type"] != digest("llmlang-structure-type/v3", [layout]):
+            raise ValueError(f"{name}: Darwin layout identity differs")
     rows = json.loads((base / "packages/stdlib/functions.json").read_bytes())
     mac = {f["implHash"] for f in rows if (f["arch"], f["os"]) == ("aarch64", "macos")}
     if len(mac) != 11 or mac != {v["labeled"] for v in report["refusals"]["candidates"].values()}:
