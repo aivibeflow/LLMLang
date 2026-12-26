@@ -4017,6 +4017,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-025 — isolate the ordinary typed record-result signature gate](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-SIGNATURE-LADDER-01/REPORT.md)
   - [POB-006 — ordinary cleanup subject for one user-defined abstract owner](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-LOCAL-ABSTRACT-OWNER-01/REPORT.md)
   - [Which benchmark obligations reach ordinary verification?](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-FULL-ROSTER-01/REPORT.md)
+  - [POB-025 signed index diagnostics in ordinary workspace verification](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-NATIVE-INDEX-01/REPORT.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
