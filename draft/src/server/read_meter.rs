@@ -24,6 +24,20 @@ pub struct Usage {
     pub dequeued: u64,
     pub starts: u64,
     pub revoked: bool,
+    pub buffers: BufferUsage,
+}
+
+/// Grant-local observations. Cumulative byte samples count each read once,
+/// even when the allocator reuses pages. They are not an RSS estimate.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub struct BufferUsage {
+    pub live_capacity: usize,
+    pub peak_capacity: usize,
+    pub initialized_bytes: u128,
+    pub sampled_bytes: u128,
+    pub resident_bytes: u128,
+    /// Includes buffers with no complete interior page.
+    pub unsampled_buffers: u64,
 }
 
 struct State {
@@ -199,6 +213,13 @@ impl Meter {
         let mut buf = Vec::new();
         buf.try_reserve_exact(n).map_err(|_| error(ErrorKind::OutOfMemory))?;
         buf.resize(n, 0u8);
+        let capacity = buf.capacity();
+        {
+            let mut state = self.authority.state.lock().unwrap();
+            let usage = &mut state.usage.buffers;
+            usage.live_capacity += capacity;
+            usage.peak_capacity = usage.peak_capacity.max(usage.live_capacity);
+        }
         let result = file.read(&mut buf);
         // Only full, live interior pages. No addresses escape the observation.
         const PAGE: usize = 4096;
@@ -215,6 +236,20 @@ impl Meter {
             sampled_span: pages * PAGE, resident });
         // Copy only the actual payload. Release the staging allocation
         // before returning capacity. The result Vec is a separate owner.
-        result.map(|count| buf[..count].to_vec()).map_err(|e| error(e.kind()))
+        let payload = result.map(|count| buf[..count].to_vec()).map_err(|e| error(e.kind()));
+        // Serialize deallocation with new registrations so a recycled range
+        // cannot be counted twice. No blocking read runs under this lock.
+        let mut state = self.authority.state.lock().unwrap();
+        drop(buf);
+        let usage = &mut state.usage.buffers;
+        usage.live_capacity -= capacity;
+        usage.initialized_bytes += n as u128;
+        if let Some(bytes) = resident {
+            usage.sampled_bytes += (pages * PAGE) as u128;
+            usage.resident_bytes += bytes as u128;
+        } else {
+            usage.unsampled_buffers += 1;
+        }
+        payload
     }
 }

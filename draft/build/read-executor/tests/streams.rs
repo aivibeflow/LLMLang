@@ -82,3 +82,39 @@ fn no_implicit_fallback() {
         0
     }), Some(0));
 }
+
+#[test]
+fn concurrent_capacity_and_uncovered_tail() {
+    assert_eq!(run(20000, |scope| {
+        let grant = scope.streams(limits());
+        let (a, mut left) = UnixStream::pair().unwrap();
+        let (b, mut right) = UnixStream::pair().unwrap();
+        let (mut first, trace) = grant.submit(a, 12289).unwrap();
+        let (mut second, _) = grant.submit(b, 39).unwrap();
+        let deadline = Instant::now() + Duration::from_secs(8);
+        while grant.usage().buffers.live_capacity != 12328 {
+            assert!(Instant::now() < deadline);
+            std::thread::yield_now();
+        }
+        right.write_all(b"short").unwrap();
+        assert_eq!(take(&mut second).unwrap(), b"short");
+        let partial = grant.usage().buffers;
+        assert_eq!(partial.live_capacity, 12289);
+        assert_eq!(partial.unsampled_buffers, 1);
+        assert_eq!(partial.initialized_bytes, 39);
+        assert_eq!(partial.sampled_bytes, 0);
+        left.write_all(b"data").unwrap();
+        assert_eq!(take(&mut first).unwrap(), b"data");
+        let usage = grant.usage().buffers;
+        assert_eq!(usage.live_capacity, 0);
+        assert_eq!(usage.peak_capacity, 12328);
+        assert_eq!(usage.initialized_bytes, 12328);
+        assert_eq!(usage.unsampled_buffers, 1);
+        assert_eq!(scope.balance().spent, 9);
+        assert!(trace.snapshot().iter().any(|e| matches!(e, Event::Buffer {
+            sampled_span, resident: Some(bytes), ..
+        } if usage.sampled_bytes == *sampled_span as u128
+            && usage.resident_bytes == *bytes as u128 && *sampled_span >= 8192)));
+        0
+    }), Some(0));
+}
