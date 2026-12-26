@@ -2116,6 +2116,7 @@ impl NamedFunctionText {
     pub fn from_foreign(declaration: &crate::unified_imports::ForeignDeclaration) -> Result<Self> {
         declaration.validate()?;
         use proc_macro2::Literal;
+        let convention = Literal::string(&declaration.calling_convention);
         let library = Literal::string(&declaration.library);
         let symbol = Literal::string(&declaration.symbol);
         let policy = declaration.kind.as_str();
@@ -2123,7 +2124,7 @@ impl NamedFunctionText {
             version: TEXT_VERSION,
             record_field_type: None,
             record_constructor_type_hash: None,
-            text: format!("extern \"C\" from {library} using {policy} symbol {symbol};"),
+            text: format!("extern {convention} from {library} using {policy} symbol {symbol};"),
             primitive_reference: None,
             adapter_reference: None,
             vector_clone_trap: None,
@@ -2137,8 +2138,10 @@ impl NamedFunctionText {
     /// accepts trivia. The stored reader below requires exact printer output.
     pub fn authored_foreign(source: &str) -> Result<Option<crate::unified_imports::ForeignDeclaration>> {
         use crate::unified_imports::{ForeignDeclaration, ImportType};
-        let start = source.trim_start();
-        if !start.starts_with("extern") && !start.starts_with('/') {
+        // Skip obvious blocks without lexing them twice. For everything
+        // else let the source lexer decide the first token, including
+        // comments and Pattern_White_Space outside Rust's trim_start.
+        if source.trim_start().starts_with('{') {
             return Ok(None);
         }
         if source.len() > crate::MAX_RECORD {
@@ -2146,18 +2149,17 @@ impl NamedFunctionText {
         }
         let tokens: TokenStream = source.parse()
             .map_err(|_| invalid("invalid foreign function text"))?;
-        if !matches!(tokens.clone().into_iter().next(), Some(TokenTree::Ident(name)) if name == "extern") {
+        let mut tokens = tokens.into_iter();
+        if !matches!(tokens.next(), Some(TokenTree::Ident(name)) if name == "extern") {
             return Ok(None);
         }
-        let items: Vec<_> = tokens.into_iter().collect();
-        let [external, convention, from, library, using, policy, symbol_key, symbol, end] =
-            items.as_slice()
+        let items: Vec<_> = tokens.take(9).collect();
+        let [convention, from, library, using, policy, symbol_key, symbol, end] = items.as_slice()
         else {
             return Err(invalid("invalid foreign function text fields"));
         };
         let keyword = |actual: &TokenTree, expected| matches!(actual, TokenTree::Ident(name) if name == expected);
-        if !keyword(external, "extern")
-            || !keyword(from, "from")
+        if !keyword(from, "from")
             || !keyword(using, "using")
             || !keyword(symbol_key, "symbol")
             || !matches!(end, TokenTree::Punct(p) if p.as_char() == ';')

@@ -13,11 +13,13 @@ struct State {
     path: Path,
     locals: BTreeMap<u32, (T, String)>,
     reads: Vec<String>,
+    origins: BTreeMap<u32, (Path, String)>,
 }
 
 #[derive(Default)]
 struct Generator {
     vcs: Conditions,
+    sentinel: Option<i128>,
     sites: Vec<Value>,
     observations: std::collections::BTreeSet<String>,
 }
@@ -36,6 +38,22 @@ fn fits(ty: T, term: &str) -> Result<String> {
         "(and (<= {} {term}) (<= {term} {max}))",
         integer(min)
     ))
+}
+
+const VALID: &str = "(and (<= 0 request) (< request len))";
+
+/// Trace transparent copies and proof conversions to the point where
+/// the final numeric slot was computed. A later guard cannot justify it.
+fn origin<'a>(expr: &E, state: &'a State) -> Option<&'a (Path, String)> {
+    match expr {
+        E::Binding { id } => state.origins.get(id),
+        E::IntegerConversion {
+            mode: ConversionMode::Proof,
+            operand,
+            ..
+        } => origin(operand, state),
+        _ => None,
+    }
 }
 
 impl Generator {
@@ -114,6 +132,16 @@ impl Generator {
             }
             E::Index { base, index } if matches!(**base, E::Binding { id: 0 }) => {
                 let (_, k) = self.expr(index, state, &format!("{at}/index"))?;
+                if let Some((path, site)) = origin(index, state) {
+                    let mut computed = path.clone();
+                    if self.sentinel.is_some() {
+                        computed.assumptions.push(VALID.into());
+                    }
+                    self.vcs
+                        .require(&computed, &format!("(and (<= 0 {k}) (< {k} len))"));
+                    self.sites
+                        .push(json!({"path":site,"kind":"pre_redirect","load":at}));
+                }
                 self.require(
                     state,
                     at,
@@ -157,6 +185,10 @@ impl Generator {
                     } => {
                         let local =
                             self.expr(initializer, &mut state, &format!("{at}/initializer"))?;
+                        let site = origin(initializer, &state)
+                            .cloned()
+                            .unwrap_or_else(|| (state.path.clone(), format!("{at}/initializer")));
+                        state.origins.insert(*id, site);
                         state.locals.insert(*id, local);
                         next.push(state);
                     }
@@ -185,6 +217,37 @@ impl Generator {
                     }
                     S::Return { value } => {
                         let (_, result) = self.expr(value, &mut state, &format!("{at}/value"))?;
+                        if let Some(sentinel) = self.sentinel {
+                            // Exactly one read when valid and none on rejected inputs.
+                            // Each read carries its own short-circuit execution path.
+                            let mut invalid = state.clone();
+                            invalid.path.assumptions.push(format!("(not {VALID})"));
+                            self.require(
+                                &invalid,
+                                &at,
+                                "rejection",
+                                format!("(= {result} {})", integer(sentinel)),
+                            );
+                            self.require(
+                                &invalid,
+                                &at,
+                                "no_load",
+                                format!("(not (or false {}))", state.reads.join(" ")),
+                            );
+                            state.path.assumptions.push(VALID.into());
+                            for (i, read) in state.reads.iter().enumerate().skip(1) {
+                                self.vcs.step()?;
+                                self.require(
+                                    &state,
+                                    &at,
+                                    "unique_load",
+                                    format!(
+                                        "(not (and {read} (or {})))",
+                                        state.reads[..i].join(" ")
+                                    ),
+                                );
+                            }
+                        }
                         self.require(
                             &state,
                             &at,
@@ -205,6 +268,15 @@ impl Generator {
 /// A lookup on its valid-request domain. The caller owns the resolved
 /// contract, including any length restriction and the typed result expression.
 pub(crate) fn generate(body: &ScalarBody, cap: Option<u64>, expected: &E) -> Result<Value> {
+    generate_lookup(body, Goal::Conditional { cap, expected })
+}
+
+enum Goal<'a> {
+    Conditional { cap: Option<u64>, expected: &'a E },
+    Guarded { sentinel: i128 },
+}
+
+fn generate_lookup(body: &ScalarBody, goal: Goal<'_>) -> Result<Value> {
     body.validate().map_err(crate::validation)?;
     let [BodyType::Sequence {
         element,
@@ -222,32 +294,42 @@ pub(crate) fn generate(body: &ScalarBody, cap: Option<u64>, expected: &E) -> Res
         return Err(unsupported());
     }
 
-    // Validate the postcondition in the entry environment, never in the
-    // implementation's local scope.
-    let mut spec = body.clone();
-    spec.statements = vec![S::Return {
-        value: expected.clone(),
-    }];
-    spec.validate().map_err(crate::validation)?;
     let mut state = State {
         path: Path {
             cursor: "request".into(),
             calls: String::new(),
             indices: String::new(),
-            assumptions: vec![
-                fits(ty, "request")?,
-                fits(T::Usize, "len")?,
-                "(and (<= 0 request) (< request len))".into(),
-            ],
+            assumptions: vec![fits(ty, "request")?, fits(T::Usize, "len")?],
         },
         locals: BTreeMap::from([(1, (ty, "request".into()))]),
         reads: vec![],
+        origins: BTreeMap::new(),
     };
-    if let Some(cap) = cap {
-        state.path.assumptions.push(format!("(<= len {cap})"));
-    }
     let mut g = Generator::default();
-    let (_, expected) = g.expr(expected, &mut state.clone(), "/ensures/result")?;
+    let expected = match goal {
+        Goal::Conditional { cap, expected } => {
+            let mut spec = body.clone();
+            spec.statements = vec![S::Return {
+                value: expected.clone(),
+            }];
+            spec.validate().map_err(crate::validation)?;
+            state.path.assumptions.push(VALID.into());
+            if let Some(cap) = cap {
+                state.path.assumptions.push(format!("(<= len {cap})"));
+            }
+            g.expr(expected, &mut state.clone(), "/ensures/result")?.1
+        }
+        Goal::Guarded { sentinel: invalid } => {
+            g.sentinel = Some(invalid);
+            let result = body.result.integer_scalar().ok_or_else(unsupported)?;
+            if invalid >= 0 || !result.integer_contains(invalid) || !result.integer_contains(255) {
+                return Err(unsupported());
+            }
+            // No entry guard. Even the first conversion must be justified by
+            // actual control flow on the full input type domain.
+            "(at0 request)".into()
+        }
+    };
     if !g
         .block(&body.statements, vec![state], "/body/statements", &expected)?
         .is_empty()
@@ -266,6 +348,27 @@ pub(crate) fn generate(body: &ScalarBody, cap: Option<u64>, expected: &E) -> Res
         json!({"admitting":false,"body_hash":body.body_hash().map_err(crate::validation)?,
         "obligations":g.sites, "query":query}),
     )
+}
+
+/// Independently certify a total sentinel lookup on an immutable byte
+/// slice. The caller supplies the exact empty-contract subject. Nothing
+/// here grants public refinement or changes modular assumptions.
+pub(crate) fn checked_guarded(body: &ScalarBody, sentinel: i128, subject: &Value) -> Result<Value> {
+    use crate::{proof_receipts::digest, sequence_certificates};
+    let report = generate_lookup(body, Goal::Guarded { sentinel })?;
+    let key =
+        digest(json!(["guarded-lookup/v1", subject, sentinel, report])).ok_or_else(unsupported)?;
+    let mut evidence = json!({});
+    sequence_certificates::record(
+        report["query"].as_str().ok_or_else(unsupported)?,
+        &key,
+        &mut evidence,
+        false,
+    );
+    if evidence.get("checked_certificate").is_none() {
+        return Err(unsupported());
+    }
+    Ok(json!({"sentinel":sentinel,"vc":report,"evidence":evidence}))
 }
 
 /// Report a conditional lookup query separately from any admission evidence.
@@ -387,6 +490,57 @@ mod tests {
                 index: Box::new(convert(T::I32, T::Usize, E::Binding { id: 1 })),
             },
         )
+    }
+
+    #[test]
+    fn total_reader_covers_both_rejections_and_early_computation() {
+        let mut body = signed_read_body();
+        let proof = checked_guarded(&body, -1, &json!("typed source")).unwrap();
+        let sites = proof["vc"]["obligations"].as_array().unwrap();
+        assert!(sites.contains(&json!({"kind":"pre_redirect",
+            "path":"/body/statements/1/initializer","load":"/body/statements/3/value/operand"})));
+        let changed = checked_guarded(&body, -1, &json!("changed subject")).unwrap();
+        assert_ne!(proof["evidence"], changed["evidence"]);
+        assert!(checked_guarded(&body, -2, &json!("typed source")).is_err());
+        // Hoisting the conversion preserves the successful return but
+        // leaves the negative request without a dominating sign test.
+        body.statements.swap(0, 1);
+        body.validate().unwrap();
+        assert!(checked_guarded(&body, -1, &json!("typed source")).is_err());
+    }
+
+    #[test]
+    #[ignore = "requires Z3"]
+    fn full_domain_counterexamples() {
+        use crate::z3_solver::{Outcome, Solver};
+        use std::time::{Duration, Instant};
+        let mut solver = Solver::spawn().unwrap();
+        let mut solve = |body: &ScalarBody| {
+            let vc = generate_lookup(body, Goal::Guarded { sentinel: -1 }).unwrap();
+            solver
+                .check(
+                    vc["query"].as_str().unwrap(),
+                    &[],
+                    false,
+                    Instant::now() + Duration::from_secs(5),
+                )
+                .unwrap()
+        };
+        let mut body = signed_read_body();
+        assert!(matches!(solve(&body), Outcome::Unsat(_)));
+        body.statements.swap(0, 1);
+        assert!(matches!(solve(&body), Outcome::Sat(_)));
+        body.statements.swap(0, 1);
+        let S::If {
+            condition: E::Compare { operator, .. },
+            ..
+        } = &mut body.statements[2]
+        else {
+            panic!()
+        };
+        *operator = C::Greater;
+        assert!(matches!(solve(&body), Outcome::Sat(_)));
+        assert!(checked_guarded(&body, -1, &json!("changed guard")).is_err());
     }
 
     #[test]

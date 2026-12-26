@@ -246,19 +246,28 @@ def owned_control(c, work):
                       status=check["status"], source=check["boogie_source_sha256"])
 
 
-def published_runs(c):
-    return c.call("inspect_spg", {"package_name": "stdlib", "include_record_graph": True})["tables"]["verification_runs"]
+def published_history(c):
+    tables = c.call("inspect_spg", {"package_name": "stdlib", "include_record_graph": True})["tables"]
+    return tables["verification_runs"], tables["verification_obligations"]
 
 
-def check_constructor_replay(authored, restored, runs):
+def check_constructor_replay(authored, restored, prior, runs, obligations):
     # Authoring generates the witness. The clean import must independently
     # recheck the very same certificate from this committed package.
     expected = deepcopy(authored)
     body, = (r for r in expected["checks"] if r["kind"] == "body_conformance")
-    replay, = (r for r in restored["checks"] if r["kind"] == "body_conformance")
     assert body["certificate_evidence"]["source"] == "generated"
     assert "verification_run_reuse" not in body and body["solver_check"] is False
-    run = runs[replay["verification_run_reuse"]["run_id"]]
+    assert body["certificate_evidence"]["query_digest"] == body["history_query_digest"]
+    # A source edit clears history. Derive the new witness independently
+    # of the reuse receipt, even when older contexts share certificate bytes.
+    run_id, = (key for key in runs.keys() - prior
+               if runs[key].get("certificate") == body["checked_certificate"])
+    run = runs[run_id]
+    assert run["runId"] == run_id
+    subject = obligations[run["obligationHash"]]
+    assert subject["obligationHash"] == run["obligationHash"]
+    assert subject["kind"] == body["kind"] and subject["callerImplHash"] == body["implementation_hash"]
     assert run["status"] == "VERIFIED" and run["certificate"] == body["checked_certificate"]
     body["certificate_evidence"]["source"] = "replayed"
     body["verification_run_reuse"] = dict(
@@ -299,8 +308,9 @@ def run(server, base, graph, store):
         pub = publish(c, staged)
         path = io.clean_git_package(work / "git-control", pub)
         prepared = packet["startup"]["lowering"]["path"]
+        prior = set(published_history(c)[0])
         clean, checked = conversion.author(c, work, prepared)
-        runs = published_runs(c)
+        runs, obligations = published_history(c)
         print(store, packet["query_hash"], len(failures), flush=True)
     with group.session(server, work, store, request_timeout=600) as c:
         assert replay(c, ws) == packet
@@ -308,8 +318,9 @@ def run(server, base, graph, store):
         restored_graph = dict(graph, stdlib=dict(graph["stdlib"], package_path=clean))
         group.restore(c, restored_graph)
         opened = c.call("open_workspace", {"package_name": "stdlib"})
-        assert published_runs(c) == runs
-        check_constructor_replay(checked, conversion.verify_constructor(c, opened, prepared), runs)
+        assert published_history(c) == (runs, obligations)
+        restored_checks = conversion.verify_constructor(c, opened, prepared)
+        check_constructor_replay(checked, restored_checks, prior, runs, obligations)
         checked["version"] = group.VERSIONS["stdlib"]
         checked["native"] = {str(level): conversion.observe(c, work / f"path-O{level}", level,
                                                            restored_graph, prepared) for level in (0, 3)}

@@ -1396,6 +1396,16 @@ mod unified_function_wire_tests {
         let wire = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
         let (key, row) = decode_unified_function_row(&bytes).unwrap();
         assert_eq!(encode_unified_function_row(&key, &row).unwrap(), bytes);
+        for prefix in ["\u{200e}", "\u{200f}", "\u{200f}/* receipt */\n\u{200e}"] {
+            let authored = format!("{prefix}{}", named.text);
+            let restored = NamedFunctionText::authored_foreign(&authored).unwrap().unwrap();
+            assert_eq!(restored, declaration);
+            assert_eq!(NamedFunctionText::from_foreign(&restored).unwrap(), named);
+            let mut forged = wire.clone();
+            forged.canonical_text.as_mut().unwrap().text = Some(authored);
+            assert!(decode_unified_function_row(&forged.encode_to_vec()).is_err());
+        }
+        assert!(NamedFunctionText::authored_foreign("\u{200e}/* extern */ { true }").unwrap().is_none());
         for wrong in [
             named.text.replace("\"C\"", ""),
             named.text.replace("\"C\"", "\"system\""),
