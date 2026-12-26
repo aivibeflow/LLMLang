@@ -71,13 +71,32 @@ class CatalogTests(unittest.TestCase):
 
         result = catalog_inventory(ROOT / "draft")
         self.assertEqual((result["roots"], result["bound"], result["private"], result["unified"]),
-                         (26, 580, 19, 306))
+                         (28, 580, 19, 337))
+        self.assertEqual(result["darwin"], dict(declarations=10, portable=21, refused=11))
         self.assertEqual(result["libm"], dict(stored=121, hardware=13))
         self.assertEqual(result["core"], dict(stored=66, selected=61))
         self.assertEqual(result["compiler_replaced"], 33)
         self.assertEqual(result["stdio_replaced"], 4)
         self.assertEqual({name: [pin[:8] for pin in pins] for name, pins in result["detached"].items()},
                          {"packages/syscalls": ["20e8194f", "b3922bab", "ce9b2060"]})
+
+    def test_reject_darwin_authority_or_linux_import_drift(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        import json
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        original = Path.read_bytes
+        path = base / "build/server/tests/fixtures/darwin_publication.json"
+        for name, key, value, error in (
+                ("darwin_io", "verification", "VERIFIED", "changed authority"),
+                ("stdlib", "imports", {"darwin_io:native_package": "00" * 32}, "portable stdlib closure")):
+            report = json.loads(original(path))
+            report[name][key] = value
+            with patch.object(Path, "read_bytes", lambda p: json.dumps(report).encode() if p == path else original(p)):
+                with self.assertRaisesRegex(ValueError, error):
+                    catalog_inventory(base)
 
     def test_reject_libm_deadline_and_replaced_pin(self):
         from pathlib import Path

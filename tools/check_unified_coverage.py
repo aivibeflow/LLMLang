@@ -169,6 +169,44 @@ def libm_inventory(base, archived_function_rows):
     return dict(stored=len(wire), hardware=len(source) - len(wire))
 
 
+def darwin_inventory(base, archived_function_rows):
+    """Tie all declaration identities and refused Darwin bodies to their live selections."""
+    root = base / "packages/profiles/darwin"
+    fixture = base / "build/server/tests/fixtures"
+    report = json.loads((fixture / "darwin_publication.json").read_bytes())
+    for name in ("darwin_io", "stdlib"):
+        files = {p.name: sha256(p.read_bytes()).hexdigest() for p in (root / name).iterdir() if p.is_file()}
+        if files != report[name]["files"]:
+            raise ValueError(f"{name}: Darwin archive differs")
+    system = report["darwin_io"]
+    if (system["imports"] != {"System:shared_library_only": None} or system["verification"] != "NO_OBLIGATIONS"
+            or system["runs"] or system["obligations"]):
+        raise ValueError("Darwin declarations changed authority")
+    wire = archived_function_rows(root / "darwin_io")
+    source = json.loads((base / "packages/darwin_io/functions.json").read_bytes())
+    mapping = system["declarations"]
+    if (len(source) != 10 or len(wire) != 10 or mapping.keys() != {f["implHash"] for f in source}
+            or wire.keys() != {d["implementation"] for d in mapping.values()}):
+        raise ValueError("Darwin declaration mapping differs")
+    for f in source:
+        d = mapping[f["implHash"]]
+        signature, _, contract, arch, os, _ = wire[d["implementation"]]
+        if ((arch, os) != ("aarch64", "macos") or (arch, os) != (f["arch"], f["os"])
+                or signature != f["functionSignatureHash"] or signature != d["signature"]
+                or contract != f["providedContractHash"] or d["symbol"] != f["canonicalBody"]["foreign"]["symbol"]):
+            raise ValueError("Darwin declaration scope or signature differs")
+    portable = archived_function_rows(root / "stdlib")
+    core = archived_function_rows(base / "packages/profiles/linux-core/stdlib")
+    if (len(portable) != 21 or portable != {k: v for k, v in core.items() if v[3:5] == ("", "")}
+            or report["stdlib"]["imports"] or report["stdlib"]["verification"] != "VERIFIED"):
+        raise ValueError("portable stdlib closure differs")
+    rows = json.loads((base / "packages/stdlib/functions.json").read_bytes())
+    mac = {f["implHash"] for f in rows if (f["arch"], f["os"]) == ("aarch64", "macos")}
+    if len(mac) != 11 or mac != {v["labeled"] for v in report["refusals"]["candidates"].values()}:
+        raise ValueError("Darwin File alternatives differ")
+    return dict(declarations=len(wire), portable=len(portable), refused=len(mac))
+
+
 def catalog_inventory(base):
     """Count stored occurrences per selection, including independent provider profiles."""
     tests = base / "build/server/tests"
@@ -281,6 +319,7 @@ def catalog_inventory(base):
                     raise ValueError(f"{label}: unexpected historical implementation in labeled body")
     return dict(totals, core=core_inventory(base, archived_function_rows),
                 libm=libm_inventory(base, archived_function_rows),
+                darwin=darwin_inventory(base, archived_function_rows),
                 detached=detached, compiler_replaced=len(original),
                 stdio_replaced=len(proofs))
 
