@@ -350,28 +350,30 @@ fn read_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, 
 /// lookup or index rebuild only needs the manifest and its own table.
 fn read_package_manifest(path: &Path, supported_versions: &[&str]) -> Result<(Manifest, WireProfile)> {
     let (result, profile) = read_manifest(path, supported_versions)?;
-    if profile == WireProfile::Unified {
-        // T-1: the unified table set is closed. A missing table fails when
-        // the scan reaches it; an extra table is rejected before any record
-        // is read. Non-table files, including the optional text dumps, stay
-        // outside the check.
-        let expected: std::collections::BTreeSet<&str> = profile.tables().collect();
-        for entry in fs::read_dir(path)? {
-            let name = entry?.file_name().to_string_lossy().into_owned();
-            if let Some(table) = name
-                .strip_suffix(".dump")
-                .or_else(|| name.strip_suffix(".index.pb"))
-                .or_else(|| name.strip_suffix(".index.json"))
-            {
-                if !expected.contains(table) {
-                    return Err(invalid(format!(
-                        "unified profile package carries the unexpected table {table}"
-                    )));
-                }
-                if name.ends_with(".index.json") {
-                    return Err(invalid(format!("unexpected JSON index for unified table {table}")));
-                }
+    // Dispatch is complete before examining filenames. A complete read
+    // must not silently discard another registered profile's table or
+    // companion index. Historical packages may still carry unrelated files.
+    let expected: std::collections::BTreeSet<&str> = profile.tables().collect();
+    for entry in fs::read_dir(path)? {
+        let name = entry?.file_name();
+        let name = name.to_string_lossy();
+        let Some(table) = name.strip_suffix(".dump")
+            .or_else(|| name.strip_suffix(".index.pb"))
+            .or_else(|| name.strip_suffix(".index.json"))
+        else { continue };
+        if profile == WireProfile::Unified {
+            if !expected.contains(table) {
+                return Err(invalid(format!(
+                    "unified profile package carries the unexpected table {table}"
+                )));
             }
+            if name.ends_with(".index.json") {
+                return Err(invalid(format!("unexpected JSON index for unified table {table}")));
+            }
+        } else if WireProfile::Unified.tables().any(|registered| registered == table)
+            && (!expected.contains(table) || name.ends_with(".index.pb"))
+        {
+            return Err(invalid(format!("{} cannot carry {name}", profile.name())));
         }
     }
     Ok((result, profile))

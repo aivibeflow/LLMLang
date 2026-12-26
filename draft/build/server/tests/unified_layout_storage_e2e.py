@@ -1,4 +1,5 @@
 """Cross-store Git replay of admitted V16 and unified layout, export and data roots."""
+from hashlib import sha256
 import json
 from pathlib import Path
 import shutil
@@ -19,6 +20,94 @@ from unified_stdlib_byte_sequence_e2e import clean_git_package
 PLAIN = {"op": "put_contract", "id": "plain", "rules": []}
 LIMIT = {"op": "put_constant", "id": "limit", "name": "statics.limit", "type": "I32", "value": "17"}
 FAMILIES = ("structures", "structure_layouts", "structure_types", "structure_bindings", "exports")
+
+
+# Retained publications include their original verification history.
+# Newly timed runs vary independently of the selected declaration bytes.
+RETAINED = {
+    "linux_net": ("v15", "29a22c8ec5b03134256c98ee758b8715f29359a9823ff10f357ea3ffc17864c4"),
+    "darwin_io": ("v17", "ef37ccba3c10209756d44018be66800a7a78e15e6e3e202c683415d992d8ec6b"),
+}
+AUTHORED = {
+    "exact_wire": ("v16", "2a0c0011a9802981da4d5b9feeac4722a11a4047266cf9163edb8fe9f061d3d9"),
+    "linux_net": ("unified", "c14488b5c231c04545ebc85b4b8d868d8aecef21dd534c8f648f672131b52f24"),
+    "statics": ("unified", "0f6eef0fd92964db68a6882ed0d3f83dea69edbf994c44853ee366ab342939d6"),
+}
+
+
+def check_wire(path, vector, *, retained):
+    profile, expected = vector
+    manifest = "manifest.pb" if profile == "unified" else "manifest.json"
+    if profile != "unified":
+        assert json.loads((path / manifest).read_bytes())["profile"] == "llmlang.spg.tables." + profile
+    names = sorted(f.name for f in path.iterdir()
+                   if (f.name == manifest or f.suffix == ".dump" or ".index." in f.name)
+                   and (retained or not f.name.startswith("verification_runs.")))
+    tables = {"v15": 15, "v16": 15, "v17": 16, "unified": 17}[profile]
+    assert len(names) == 1 + 2 * (tables - int(not retained)), names
+    digest = sha256()
+    for name in names:
+        digest.update(name.encode() + b"\0" + sha256((path / name).read_bytes()).digest())
+    assert digest.hexdigest() == expected, (path, profile, digest.hexdigest())
+
+
+def historical_state(state, store):
+    if store == "file":
+        assert not any((state / name).exists() for name in ("state.pb", "pending.pb", "pending.json"))
+        return (state / "state.json").read_bytes()
+    payload = durable_state(state, store)
+    assert payload.startswith(b"{")
+    return payload
+
+
+def retained_exchange(binary, root):
+    """Import historical declarations without native target execution."""
+    sources = {}
+    for name, vector in RETAINED.items():
+        path = Path(__file__).resolve().parents[3] / "packages" / name
+        checkout = clean_git_package(root / name, dict(package_name=name, package_path=path))
+        check_wire(checkout, vector, retained=True)
+        sources[name] = checkout
+    expected = {}
+    for store in ("file", "sqlite"):
+        state = root / store
+        with session(binary, state, store) as client:
+            for name, checkout in sources.items():
+                metadata = json.loads((checkout / "package.json").read_bytes())
+                package = client.call("import_package", {"path": str(checkout)})
+                assert package["snapshot_id"] == metadata["snapshot_id"]
+                rows = inspect(client, package)
+                assert expected.setdefault(name, rows) == rows
+                if name == "darwin_io":
+                    provider, = rows["imports"].values()
+                    assert provider["provider"] == dict(abi="macos-aarch64-c", library="System",
+                                                        linkage="system_library")
+                    assert len(rows["functions"]) == 10
+                else:
+                    assert "imports" not in rows and len(rows["structure_bindings"]) == 1
+            saved = historical_state(state, store)
+            bad = root / ("mixed-" + store)
+            shutil.copytree(sources["linux_net"], bad)
+            for file in ("imports.dump", "imports.index.json"):
+                shutil.copyfile(sources["darwin_io"] / file, bad / file)
+                err = client.call("import_package", {"path": str(bad)}, succeeds=False)
+                assert err["code"] == "ValidationFailed" and "v15 cannot carry " + file in err["message"], err
+                assert historical_state(state, store) == saved
+                (bad / file).unlink()
+            # A stale V15 profile name must not hide the V17 provider table.
+            mixed = root / ("relabel-" + store)
+            shutil.copytree(sources["darwin_io"], mixed)
+            manifest = mixed / "manifest.json"
+            manifest.write_bytes(manifest.read_bytes().replace(b"tables.v17", b"tables.v15"))
+            err = client.call("import_package", {"path": str(mixed)}, succeeds=False)
+            assert "v15 cannot carry imports." in err["message"], err
+            assert historical_state(state, store) == saved
+        with session(binary, state, store) as client:
+            for name, path in sources.items():
+                metadata = json.loads((path / "package.json").read_bytes())
+                assert inspect(client, metadata) == expected[name]
+                check_wire(path, RETAINED[name], retained=True)
+        print(store, "restored V15 and V17, refused three mixed-profile imports")
 
 
 def selector(package):
@@ -177,6 +266,7 @@ def exercise(binary, root):
             rows = [inspect(client, p) for p in packages]
             paths = [clean_git_package(work / p["package_name"], p) for p in packages]
             for p, path in zip(packages, paths):
+                check_wire(path, AUTHORED[p["package_name"]], retained=False)
                 stable = {k: v for k, v in files(path).items()
                           if not k.startswith("verification_runs.") and k != "package.json"}
                 assert previous.setdefault(p["package_name"], stable) == stable
@@ -222,4 +312,6 @@ def exercise(binary, root):
 
 if __name__ == "__main__":
     with TemporaryDirectory() as directory:
-        exercise(Path(sys.argv[1]).resolve(), Path(directory))
+        binary = Path(sys.argv[1]).resolve()
+        retained_exchange(binary, Path(directory) / "retained")
+        exercise(binary, Path(directory))

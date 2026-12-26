@@ -2822,3 +2822,130 @@ fn unified_superfluous_rows_vector() {
 
 #[path = "support/unified_vectors.rs"]
 mod unified_vectors;
+
+#[test]
+fn historical_manifest_cannot_discard_another_profiles_tables() {
+    use llmlang_spg::{load_graph, GraphLoadOptions};
+    let root = tempfile::tempdir().unwrap();
+    let versions = SUPPORTED_LANGUAGE_VERSIONS;
+    for (wire, edition) in [
+        ("v15", CALLABLE_EFFECTS_LANGUAGE_VERSION),
+        ("v16", EXACT_LAYOUTS_LANGUAGE_VERSION),
+        ("v17", CALLABLE_EFFECTS_LANGUAGE_VERSION),
+    ] {
+        let mut package = Package::empty(Manifest {
+            language_version: edition.into(),
+            language_component_registry_digest: language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        if wire == "v17" {
+            package.tables.insert("imports".into(), Default::default());
+        }
+        let path = root.path().join(wire);
+        save(&path, &package, SaveOptions::default()).unwrap();
+        // Text sidecars and unrelated files have no role in selection.
+        fs::write(path.join("static_variables.json"), "[]").unwrap();
+        fs::write(path.join("notes.txt"), "ignored").unwrap();
+        for file in ["imports.dump", "imports.index.json", "static_variables.dump",
+                     "static_variables.index.json", "structures.index.pb"] {
+            if wire == "v17" && file.starts_with("imports.") {
+                continue;
+            }
+            let foreign = path.join(file);
+            fs::write(&foreign, if file.ends_with(".dump") { DUMP_MAGIC } else { b"{}" }).unwrap();
+            let output = root.path().join("text");
+            let error = load(&path, versions, LoadOptions {
+                write_text_dump: true, text_dump_dir: Some(&output),
+            }).unwrap_err();
+            assert!(error.to_string().contains(file), "{wire}: {error}");
+            assert!(!output.exists());
+            assert!(load_graph(&path, versions, GraphLoadOptions::default()).is_err());
+            fs::remove_file(foreign).unwrap();
+        }
+        assert_eq!(load(&path, versions, LoadOptions::default()).unwrap(), package);
+        package.tables.insert("static_variables".into(), Default::default());
+        let invalid = root.path().join(format!("bad-{wire}"));
+        assert!(save(&invalid, &package, SaveOptions::default()).is_err());
+        assert!(!invalid.exists());
+    }
+}
+
+#[test]
+fn retained_examples_and_bootstrap_controls_keep_their_historical_wire() {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
+    let mut packages = Vec::new();
+    for parent in ["draft/examples", "draft/build/server/tests/fixtures"] {
+        for entry in fs::read_dir(root.join(parent)).unwrap() {
+            let path = entry.unwrap().path();
+            if path.join("manifest.json").exists() {
+                packages.push(path);
+            }
+        }
+    }
+    for relative in [
+        "native-call/scalar_call_fixture", "provider-guard/package", "provider-record/package",
+        "replay/scalar_bridge_fixture", "v24-front-end-route-gate-spg", "v24-row-policy-spg",
+        "v24-spg-export-spg",
+    ] {
+        packages.push(root.join("tools/bootstrap").join(relative));
+    }
+    let dir = tempfile::tempdir().unwrap();
+    for (i, path) in packages.iter().enumerate() {
+        let package = load(path, SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default())
+            .unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+        assert!(!package.is_unified_profile());
+        let copy = dir.path().join(i.to_string());
+        save(&copy, &package, SaveOptions::default()).unwrap();
+        for file in fs::read_dir(&copy).unwrap() {
+            let entry = file.unwrap();
+            let original = path.join(entry.file_name());
+            assert!(fs::read(&original).unwrap() == fs::read(entry.path()).unwrap(),
+                "historical bytes changed in {}", original.display());
+        }
+    }
+    let invalid = root.join("tools/bootstrap/invalid-profile");
+    let error = load(&invalid, SUPPORTED_LANGUAGE_VERSIONS, LoadOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("unsupported repository profile"), "{error}");
+}
+
+#[test]
+fn historical_editions_select_only_the_registered_table_sets() {
+    let root = tempfile::tempdir().unwrap();
+    let supported = SUPPORTED_LANGUAGE_VERSIONS;
+    for &edition in supported {
+        let mut package = Package::empty(Manifest {
+            language_version: edition.into(),
+            language_component_registry_digest: language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        let base = if edition == EXACT_LAYOUTS_LANGUAGE_VERSION { "v16" } else { "v15" };
+        for (imports, expected) in [(false, base), (true, "v17")] {
+            let path = root.path().join(format!("{edition}-{expected}"));
+            if imports {
+                package.tables.insert("imports".into(), Default::default());
+            }
+            if imports && edition != CALLABLE_EFFECTS_LANGUAGE_VERSION {
+                let error = save(&path, &package, SaveOptions::default()).unwrap_err();
+                assert!(error.to_string().contains("imports require"), "{edition}: {error}");
+                assert!(!path.exists());
+                continue;
+            }
+            save(&path, &package, SaveOptions::default()).unwrap();
+            let manifest = path.join("manifest.json");
+            let bytes = fs::read(&manifest).unwrap();
+            let value: serde_json::Value = serde_json::from_slice(&bytes).unwrap();
+            assert_eq!(value["profile"], format!("llmlang.spg.tables.{expected}"));
+            assert_eq!(load(&path, supported, LoadOptions::default()).unwrap(), package);
+            // Explicitly wrong registrations must fail even with empty tables.
+            for profile in ["v15", "v16", "v17"] {
+                if profile == expected {
+                    continue;
+                }
+                let name = format!("llmlang.spg.tables.{profile}");
+                fs::write(&manifest, historical_manifest(&name, edition)).unwrap();
+                assert!(load(&path, supported, LoadOptions::default()).is_err(), "{edition} {profile}");
+            }
+            fs::write(manifest, bytes).unwrap();
+        }
+    }
+}
