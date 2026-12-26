@@ -53,6 +53,7 @@ class AcceptanceTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, "call delegation"):
             audit.source_checks(code.replace("self.call_inner(tool, args)", "Ok(Value::Null)"))
         for call in ("self.build_selected(args, key, program, false)",
+                     "self.issuer_build(&key, program)?",
                      "self.build_selected(build, catalog_key(program)?, program, true)?"):
             with self.assertRaisesRegex(ValueError, "build delegation"):
                 audit.source_checks(code.replace(call, "Ok(Value::Null)"))

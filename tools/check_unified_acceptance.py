@@ -222,6 +222,8 @@ def source_checks(source):
                 let program = self.state.snapshots.get(&key)
                     .filter(|program| program.unified || program.selection.binding_version.is_some())
                     .ok_or_else(|| missing("unknown committed package"))?;
+                #[cfg(feature = "issuer-admission")]
+                let _issuer_lock = self.issuer_build(&key, program)?;
                 self.build_selected(args, key, program, false)
             }"""
             plan.require(body.split() == wrapper.split()
