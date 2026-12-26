@@ -1,0 +1,103 @@
+{
+  "examples/profiles/linux-descriptors/0001-hello-world": {
+    "version": "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc",
+    "imports": {
+      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+    },
+    "rows": 1,
+    "functions_dump": "8eff21aae18a046463698fea071c7f0b9f81398484263d694e977fe8e0a6f2fb"
+  },
+  "examples/profiles/linux-descriptors/0002-echo": {
+    "version": "1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0",
+    "imports": {
+      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+    },
+    "rows": 1,
+    "functions_dump": "81932a2e4911470e2e4a07c73e4f6f92ed8f9674458a08d9d4abdacd6f3eea6b"
+  },
+  "examples/profiles/linux-descriptors/0003-calculator": {
+    "version": "2d625062059689ddae8281b73d0e1bd4c54c28c03a41ac4aa0e10a14078e8af8",
+    "imports": {
+      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438",
+      "calculator_ops:native_package": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737"
+    },
+    "rows": 1,
+    "functions_dump": "90f473ff76b95bf8b7c2e6ac1b3d3a3f6a6ef1e7acafa490ffd8c5d50c367196"
+  },
+  "examples/profiles/linux-descriptors/0009-syscall-hello-world": {
+    "version": "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc",
+    "imports": {
+      "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+    },
+    "rows": 1,
+    "functions_dump": "70938ff3397e845a6649d44358277f53b177aebc43461bbe51b692b0b9cc3f28"
+  },
+  "examples/profiles/linux-descriptors/0010-balance-transfer": {
+    "version": "b4f3e7a1f908b699440282ecc60d7d24d39888233302ac755bbf55b4fe71ed88",
+    "imports": {
+      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438",
+      "balance_ops:native_package": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335"
+    },
+    "rows": 1,
+    "functions_dump": "809b1be706bfbe767fb82f6a8490a3d33ecbb47a6eaed6608f641113878b47a9"
+  },
+  "packages/profiles/linux-descriptor-bootstrap/bootstrap_scalar_stdio": {
+    "version": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7",
+    "imports": {
+      "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+    },
+    "rows": 4,
+    "functions_dump": "8de315b9345369a9176e9598d71ec63631acda13597bbd17652e0256ec4c170d"
+  },
+  "packages/profiles/linux-descriptor-bootstrap/stdlib": {
+    "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+    },
+    "rows": 25,
+    "functions_dump": "83566feefec7a64dd3f06caf56e1a6909e51d157a9b80a9d010ab6a34aeb53fc"
+  },
+  "packages/profiles/linux-descriptors/libc": {
+    "version": "9b3af87aa29504033e921cf66cb08c9b63a2e7a3d8481d86dd3ac92852692f47",
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+    },
+    "rows": 14,
+    "functions_dump": "ea379e060714d573d22bfb1a02e8800c55871f10621d8bf21723274bcbcdfb81"
+  },
+  "packages/profiles/linux-descriptors/stdlib": {
+    "version": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438",
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+    },
+    "rows": 43,
+    "functions_dump": "9347450692b21656c3091f11f4c651a3b1dc72c7e2bff91dcd1f851091db0f12"
+  },
+  "packages/profiles/linux-descriptors/syscalls": {
+    "version": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1",
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+    },
+    "rows": 14,
+    "functions_dump": "a77715dc010319133e3150c64df4576a4c3157044bcea112e66b8383c1143eae"
+  },
+  "packages/profiles/linux-syscall-examples/child_frame": {
+    "version": "38690e424cef1d3e7610e7d861b53e94b1074dd0e2d882d81516afce866643e8",
+    "imports": {
+      "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+    },
+    "rows": 5,
+    "functions_dump": "b09ce96aeb657c4a524766567b69aab33780a1e3328b3e46e0ae8e53c5b7fab7"
+  },
+  "packages/profiles/linux-syscall-examples/stream_frame": {
+    "version": "3be057dae6580a764d52a8687939dc8ea7c1cbe435496a23dc26a3e09bc13019",
+    "imports": {
+      "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+    },
+    "rows": 7,
+    "functions_dump": "a99428429d18c647598a3efea094cb2a16d77d8a24ead80d1156dbf87d17880c"
+  }
+}

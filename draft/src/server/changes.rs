@@ -5730,10 +5730,23 @@ fn active_named_reauthor() {
 #[test]
 #[ignore = "wave 7 named profile replay"]
 fn profile_named_reauthor() {
-    let index: Value = serde_json::from_str(include_str!(
-        "../../build/server/tests/fixtures/active_named_profiles.json"
-    ))
-    .unwrap();
+    reauthor_profiles(
+        include_str!("../../build/server/tests/fixtures/active_named_profiles.json"),
+        303,
+    );
+}
+
+#[test]
+fn wave9_named_reauthor() {
+    reauthor_profiles(
+        include_str!("../../build/server/tests/fixtures/wave9_named_profiles.json"),
+        117,
+    );
+}
+
+#[cfg(test)]
+fn reauthor_profiles(fixture: &str, expected: usize) {
+    let index: Value = serde_json::from_str(fixture).unwrap();
     let mut count = 0;
     for (path, selection) in index.as_object().unwrap() {
         let checked = reauthor_named_rows(path);
@@ -5744,5 +5757,5 @@ fn profile_named_reauthor() {
         );
         count += checked;
     }
-    assert_eq!(count, 303);
+    assert_eq!(count, expected);
 }
