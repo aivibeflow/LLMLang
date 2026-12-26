@@ -1,5 +1,7 @@
 # Formal verification and evidence
 
+- [Forwarded public-domain startup](RT-33/FORWARDED-PUBLIC-DOMAIN-01/REPORT.md) records a pre-RPC refusal and the unexecuted reuse controls.
+
 - [F80 copysign correspondence](RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md) checks exact ordinary proof roles, paired native artifact outputs, and the word effects of one linked O3 symbol.
 
 - [Durable F32 verifier restart replay](RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md) compares retained exact verified roles with fresh runs when restarting JSON and SQLite catalogs with the same or a different verifier artifact.

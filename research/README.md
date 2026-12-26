@@ -164,6 +164,8 @@ The [RT-03 cleanup study](language-design/RT-03/RT03-TYPED-CANCEL-UNWIND-01/find
 
 The [detached construction encoder study](formal-verification/RT-33/CONSTRUCTION-ENCODER-SLICE-01/REPORT.md) measures exact assertion-string extraction on a bounded fixture; full in-server cold/warm serialization and memory remain open.
 
+The [forwarded public-domain attempt](formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-01/REPORT.md) stopped before MCP initialization because the daemon rejected its state directory.
+
 The [backend route study](formal-verification/RT-33/RT-33-BACKEND-ROUTES.md) compares seeded and fresh verification across 44 paired previews per seed and checks imported package evidence.
 
 The [floating verification study](formal-verification/RT-33/RT-33-SMT-FLOAT-BOUNDARY.md) checks MCP argument rejection and mid-request receipt reuse across five formats.

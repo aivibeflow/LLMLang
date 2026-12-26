@@ -1,0 +1,24 @@
+{
+  "argv": [
+    "timeout",
+    "-k",
+    "5s",
+    "300s",
+    "sh",
+    "/workspace/scratch/rt11-qualification-58a180fd/with-tools.sh",
+    "python3",
+    "-B",
+    "research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-01/run.py",
+    "5320897c6166566d369ac4dc0012a422824bfaf4",
+    "first",
+    "/workspace/scratch/rt33-domain-5320897c/out/first.json.gz"
+  ],
+  "cwd": "/tmp/llmlang-rt11",
+  "elapsed_ns": 1368380167,
+  "exit": 1,
+  "stdout": "",
+  "stderr": "Traceback (most recent call last):\n  File \"/tmp/llmlang-rt11/research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-01/run.py\", line 125, in <module>\n    with session(root, \"warm\", env) as warm:\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/llmlang-rt11/research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-01/run.py\", line 51, in session\n    with daemon(B[\"binary\"][\"path\"], \"--state-store\", \"json\", \"--state-dir\", state,\n         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n  File \"/opt/codex/runtimes/codex-primary-runtime/dependencies/python/lib/python3.12/contextlib.py\", line 137, in __enter__\n    return next(self.gen)\n           ^^^^^^^^^^^^^^\n  File \"/tmp/llmlang-rt11/draft/build/server/tests/mcp_test_daemon.py\", line 25, in daemon\n    assert startup.startswith(prefix), startup\n           ^^^^^^^^^^^^^^^^^^^^^^^^^^\nAssertionError: llmlang-server: AccessDenied: state directory must be private to its owner\n",
+  "archives": {
+    "first.json.gz": "5c4bfdf8476027ca621d1c6778042280b35eca97d7c5daecf87926128e1aa762"
+  }
+}
