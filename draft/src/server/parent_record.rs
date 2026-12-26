@@ -1188,6 +1188,7 @@ pub(super) fn frame_release(package: &Package, pin: &str) -> Result<Value> {
     let mut plan = Plan {
         package, available: changes::exact_layouts(package, &[])?,
         used: BTreeMap::new(), jobs: Vec::new(), cleanups: Vec::new(),
+        move_types: None,
     };
     let layout = plan.selected(&native_record::declaration(package, pin)?.name)?;
     let abi = llmlang_spg::structure_layout::TargetAbiProfile::for_native_target(native::LINUX_X86_64)
