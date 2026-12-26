@@ -65,7 +65,7 @@ CASES = {"run": RUN, "park": PARK, "precancel": PRE, "refuse": REFUSE,
          "selfstop": SELF, "winner": WIN, "early": EARLY}
 
 
-def witness(root, built, ids, rustc, level, tree=None):
+def witness(root, built, ids, rustc, level, tree=None, mixed=False):
     calls = []
     for amount, key in enumerate(CASES, 1):
         fn = built["exports"][NAME+"."+key]
@@ -79,6 +79,8 @@ def witness(root, built, ids, rustc, level, tree=None):
     source = (root / f"input{level}.rs").read_text()
     for key in (("partrelease", "hold", "branchrelease", "leafrelease") if tree else ("partrelease", "hold")):
         pattern = r"(fn\s+llmlang_source_" + ids[key] + r"\s*\(\s*(\w+)\s*:[^{}]*?\{)"
+        if mixed and key == "hold":
+            pattern = pattern.replace(r"\(\s*", r"\([^,]+,\s*")
         member = {"branchrelease":"branch_amount", "leafrelease":"leaf_amount"}.get(key,"amount")
         source, hits = re.subn(pattern, lambda m: m[1] + f'crate::trace("{key}", {m[2]}.{member});', source)
         assert hits == 1, (key, hits)
@@ -116,7 +118,7 @@ def controls(c, w, ids, sig):
         assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
 
 
-def evidence(report, ids, tree=None):
+def evidence(report, ids, tree=None, mixed=False):
     assert report["primitive_boundaries"] and all(b["status"] == "ASSUMED" for b in report["primitive_boundaries"])
     checks = report["concurrency_checks"]
     assert all(r["status"] == "VERIFIED" for r in checks)
@@ -136,13 +138,21 @@ def evidence(report, ids, tree=None):
             assert edge["struct_impl_hash"] == ids["part"] and edge["invariant_contract"] == ids["partrules"]
             if tree:
                 tree.check_edge(edge,ids)
+            if mixed and key in CASES:
+                target = {"selfstop": "stop", "winner": "win"}.get(key, "hold")
+                worker = row["completion"]["workers"][NAME + "." + target]
+                assert worker["implementation_hash"] == ids[target]
+                assert worker["ownership"]["unpolled_drop"] == 1
+                assert all(s["cancel_drop_parameter"] == 1 for s in worker["ownership"]["suspension_sites"])
             owned[key] = ledger
     for key in ("hold", "stop", "win"):
-        slot = int(key != "hold")
+        slot = int(mixed or key != "hold")
         assert owned[key]["unpolled_drop"] == slot
         assert all(e["drop_parameter"] == slot for e in owned[key]["lexical_exit_sites"])
         if key != "win":
             assert owned[key]["suspension_sites"][0]["cancel_drop_parameter"] == slot
+    if mixed:
+        tree.check_mixed(owned)
     before, submitted = owned["precancel"]["pair_sites"]
     assert before["on_owner_exit"] == "drop_driver_parameter"
     assert submitted["on_owner_exit"] == "drop_in_frame"
@@ -153,7 +163,7 @@ def evidence(report, ids, tree=None):
     return checks
 
 
-def release_controls(binary, root, store, tree=None):
+def release_controls(binary, root, store, tree=None, mixed=False):
     with session(binary, root/"controls", store) as c:
         runtime = c.call("import_package", {"path": str(ROOT/"builtin")})
         for index, (required, provided, reason) in enumerate([
@@ -189,13 +199,15 @@ def release_controls(binary, root, store, tree=None):
                     drops.extend(release)
             w = apply(c,w,"release",drops)
             sig = 'async (owner: {"struct_impl_hash":"' + ids["part"] + '"}) -> I64'
+            if mixed:
+                sig = sig.replace("(owner:", "(peer: TaskCancelRef, owner:")
             op = definition(NAME,"hold",sig,"{ builtin::task_yield().await; 7i64 }")[0]
             refused = apply(c,w,"hold",[dict(op,provided_contract=ids["seven"])],succeeds=False)
             assert reason in refused["message"], refused
 
 
-def exercise(binary, root, store, tree=None):
-    release_controls(binary,root,store,tree)
+def exercise(binary, root, store, tree=None, mixed=False):
+    release_controls(binary, root, store, tree, mixed)
     with session(binary, root/"author", store) as c:
         runtime = c.call("import_package", {"path": str(ROOT/"builtin")})
         if tree:
@@ -223,13 +235,18 @@ def exercise(binary, root, store, tree=None):
         ids.update(w["identities"])
         sig = '(owner: {"struct_impl_hash":"' + ids["part"] + '"}) -> I64'
         two = "async (peer: TaskCancelRef, " + sig[1:]
+        hold = ("hold", "async " + sig, "{ builtin::task_yield().await; 7i64 }", "seven")
+        cases = CASES
+        if mixed:
+            hold = ("hold", two, tree.RESUME, "stopped")
+            cases = tree.mixed_cases()
         ops = []
         for name, signature, source, key in [
                 ("stop", two, STOP, "stopped"), ("win", two, CANCEL, "cancelled"),
-                ("hold", "async " + sig, "{ builtin::task_yield().await; 7i64 }", "seven"),
+                hold,
                 ("peer", "async () -> I64", "{ builtin::task_yield().await; 19i64 }", "nineteen"),
                 ("cancel", "async (peer: TaskCancelRef) -> I64", CANCEL, "cancelled"),
-                *((key, sig, body, "out") for key, body in CASES.items())]:
+                *((key, sig, body, "out") for key, body in cases.items())]:
             rows = definition(NAME, name, signature, source)
             rows[0]["provided_contract"] = rows[1]["public_contract"] = ids[key]
             ops.extend(rows)
@@ -238,12 +255,14 @@ def exercise(binary, root, store, tree=None):
         controls(c,w,ids,sig)
         if tree:
             tree.controls(c, w, ids, sig)
+            if mixed:
+                tree.mixed_controls(c, w, ids, sig, cases["run"])
         checks = verify(c, w)["report"]["report"]
-        expected = evidence(checks,ids,tree)
+        expected = evidence(checks,ids,tree,mixed)
         pub = publish(c, w)
         checkout = clean_git_package(root/"git", pub)
         if tree:
-            pub, expected = tree.repin(c,pub,ids,expected)
+            pub, expected = tree.repin(c,pub,ids,expected,mixed)
             checkout = clean_git_package(root/"updated",pub)
         else:
             # The consumer AST stays unchanged when the selected release changes.
@@ -264,18 +283,20 @@ def exercise(binary, root, store, tree=None):
     with patch.dict(os.environ, {"RUSTC":compiler}), session(binary, root/"restore",store) as c:
         c.call("import_package", {"path":str(ROOT/"builtin")})
         assert c.call("import_package", {"path":str(checkout)})["version_hash"] == pub["version_hash"]
-        assert evidence(verify(c,c.call("open_workspace",{"package_name":NAME}))["report"]["report"],ids,tree) == expected
+        assert evidence(verify(c,c.call("open_workspace",{"package_name":NAME}))["report"]["report"],ids,tree,mixed) == expected
     row = next(r for r in expected if r["implementation_hash"] == ids["run"])
     change = ("first", "right") if tree else ("frame_release", "frame_releasX")
+    if mixed:
+        change = ("detached", "retained")
     path, raw = damage(root/"restore"/"proof-cache", row, *change)
     with patch.dict(os.environ, {"RUSTC":compiler}), session(binary, root/"restore",store) as c:
         rebuilt = verify(c,c.call("open_workspace",{"package_name":NAME}))["report"]["report"]
-        assert evidence(rebuilt,ids,tree) == expected and path.read_bytes() == raw
+        assert evidence(rebuilt,ids,tree,mixed) == expected and path.read_bytes() == raw
         assert rebuilt["reused_concurrency_checks"] == len(expected)-1
         for level in (0,3):
             built = c.call("build_package",dict(package_name=NAME,target="linux-x86_64",expected_version_hash=pub["version_hash"],optimize=bool(level)))
             assert built["verification_status"] == "unchecked"
-            witness(root,built,ids,rustc,level,tree)
+            witness(root,built,ids,rustc,level,tree,mixed)
             stale = deepcopy(built["build_inputs"])
             if level:
                 stale["feature_contexts"].pop()

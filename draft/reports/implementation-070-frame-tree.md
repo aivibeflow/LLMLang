@@ -53,3 +53,36 @@ Native observations are **UNCHECKED**. Hosted primitive boundaries remain
 The error path is a driver return. T07b remains partial for throwing
 workers, partial ownership, multiple independent owners, foreign resources,
 callbacks and stackful or cross-executor capture.
+
+## Mixed control and owner
+
+The existing mixed signature takes a borrowed `TaskCancelRef` in frame
+slot 0 and one complete owned value in slot 1. The driver's parameter 0
+moves into slot 1 at cold construction. The driver keeps the cancellation
+control alive until the pair settles or refuses admission. The worker may
+use the borrow after yielding. The borrow is never a second release target.
+This uses the existing typed projection, ownership ledger, selected worker
+check and cleanup lowering unchanged.
+
+Run the following in `draft/build/server` to exercise this combination.
+
+```sh
+python3 -B tests/unified_frame_tree_e2e.py target/debug/llmlang-server --mixed
+```
+
+The normal path yields and then requests cancellation of a separate local
+control. Its success value distinguishes a fresh request from a failed
+one. The peer-cancel path enters the same worker but cancels it while
+parked. Self-request cases instead borrow the submitting slot's control.
+The other paths cover pre-cancel, non-admission and driver failure before
+capture. No borrow is acquired on that last path. A forged receipt
+reclassifies a detached borrow as retained, with its integrity hash
+recomputed. Reopening must reconstruct that check while reusing the other
+39. The fixture also checks a forward reference, a mutable borrow, reversed
+arguments, owner aliasing, repeated transfer and reuse of a moved token.
+This adds evidence for the existing shared control only. No constructor
+ordering change applies to the complete owner.
+
+The mixed fixture recovered the same VersionHash on File and SQLite,
+`5d38a5f616bc277e1d91604135d480691c5b1b49075e440612c1135681fdb794`.
+The hosted **ASSUMED** and native **UNCHECKED** boundaries above apply.
