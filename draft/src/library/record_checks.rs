@@ -1,5 +1,5 @@
-//! Request-local reuse of pure function and named signature validation. This does not
-//! validate a manifest, package selection, graph edge or proof receipt.
+//! Request-local reuse of pure parsing and function validation. A parse
+//! hit cannot establish package selection, graph membership or a proof.
 use crate::{semantic_identity::SemanticFunction, Result};
 use proc_macro2::TokenStream;
 use std::{cell::RefCell, collections::{BTreeMap, BTreeSet}, time::Instant};
@@ -9,6 +9,9 @@ struct Scope {
     functions: BTreeMap<String, SemanticFunction>,
     signatures: BTreeSet<Vec<u8>>,
     signature_bytes: usize,
+    forms: BTreeMap<String, ParsedForm>,
+    prototypes: BTreeMap<Vec<u8>, crate::FunctionSignature>,
+    parsed_bytes: usize,
     grammar: BTreeMap<&'static str, TokenStream>,
     retained_bytes: usize,
     timing: Option<BTreeMap<&'static str, (usize, u64)>>,
@@ -65,8 +68,8 @@ pub(super) fn measure<T>(name: &'static str, operation: impl FnOnce() -> T) -> T
     result
 }
 
-/// Only built-in templates enter this map. The matcher still consumes
-/// fresh input tokens and a fresh capture map on every attempt. The
+/// Only built-in templates enter this map. When parsing a new form the
+/// matcher consumes fresh input tokens and a fresh capture map. The
 /// source comes from the finite grammar compiled into this binary.
 pub(super) fn grammar(source: &'static str) -> TokenStream {
     if let Some(tokens) = measure("lookup grammar", || {
@@ -83,6 +86,70 @@ pub(super) fn grammar(source: &'static str) -> TokenStream {
         }
     });
     tokens
+}
+
+type ParsedForm = (crate::named_function_text::Form, BTreeMap<String, String>);
+
+// Neither table grants membership or verifies a call. They contain pure
+// parser outputs only. Bound the combined encoded inputs plus output data.
+impl Scope {
+    fn reserve_parse(&mut self, bytes: usize) -> bool {
+        const LIMIT: usize = 2 * 1024 * 1024;
+        if self.forms.len() + self.prototypes.len() >= 512 || bytes > LIMIT - self.parsed_bytes {
+            return false;
+        }
+        self.parsed_bytes += bytes;
+        true
+    }
+}
+
+// The caller has checked TEXT_VERSION and size. The token matcher reads
+// only the spelling, including whitespace and binder names. Reference
+// pins, body projection, signature agreement and contracts remain separate.
+pub(super) fn named_form(text: &str, parse: impl FnOnce() -> Result<ParsedForm>) -> Result<ParsedForm> {
+    if !CURRENT.with_borrow(Option::is_some) {
+        return parse();
+    }
+    if let Some(form) = measure("lookup named form", || {
+        CURRENT.with_borrow(|s| s.as_ref()?.forms.get(text).cloned())
+    }) {
+        return measure("reuse named form", || Ok(form));
+    }
+    let form = measure("parse named form", parse)?;
+    CURRENT.with_borrow_mut(|s| {
+        let Some(s) = s else { return };
+        let captures = form.1.iter().map(|(k, v)| k.len() + v.len()).sum::<usize>();
+        if s.reserve_parse(text.len() + captures) {
+            s.forms.insert(text.to_owned(), form.clone());
+        }
+    });
+    Ok(form)
+}
+
+// Use the actual manifest after any legacy edition adjustment. A digest
+// supplied by a row is never a lookup key and is still checked per edge.
+pub(super) fn prototype(manifest: &crate::Manifest, text: &str) -> Result<crate::FunctionSignature> {
+    let parse = || crate::signature::parse_function_signature(manifest, text);
+    if !CURRENT.with_borrow(Option::is_some) {
+        return parse();
+    }
+    let key = measure("encode prototype", || serde_json::to_vec(&(manifest, text)).ok());
+    let Some(key) = key else { return measure("parse signature", parse) };
+    if let Some(signature) = measure("lookup prototype", || {
+        CURRENT.with_borrow(|s| s.as_ref()?.prototypes.get(&key).cloned())
+    }) {
+        return measure("reuse prototype", || Ok(signature));
+    }
+    let signature = measure("parse signature", parse)?;
+    CURRENT.with_borrow_mut(|s| {
+        let Some(s) = s else { return };
+        if let Ok(output) = serde_json::to_vec(&signature.typed) {
+            if s.reserve_parse(key.len() + output.len()) {
+                s.prototypes.insert(key, signature.clone());
+            }
+        }
+    });
+    Ok(signature)
 }
 
 // Only the pure named-text/signature agreement check is reusable. The
@@ -152,6 +219,71 @@ mod tests {
     use super::*;
     use serde_json::json;
     use sha2::{Digest, Sha256};
+
+    #[test]
+    fn parsed_prototypes_recheck_hash_and_partition_exact_manifests() {
+        use crate::signature::{digest, resolve_function_signature};
+        let mut manifest = crate::Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let text = "() -> I64";
+        let pin = digest(&manifest, text);
+        let mut stats = BTreeMap::new();
+        with_record_checks(true, || {
+            let mut first = resolve_function_signature(&manifest, &pin, text).unwrap();
+            first.typed = json!(null);
+            assert_ne!(resolve_function_signature(&manifest, &pin, text).unwrap(), first);
+            assert!(resolve_function_signature(&manifest, "wrong", text).is_err());
+            assert!(resolve_function_signature(&manifest, &pin, "() -> Bool").is_err());
+            manifest.dependencies.insert("provider".into(), "a".repeat(64));
+            resolve_function_signature(&manifest, &pin, text).unwrap();
+            manifest.dependencies.insert("provider".into(), "b".repeat(64));
+            resolve_function_signature(&manifest, &pin, text).unwrap();
+            let mut invalid = manifest.clone();
+            invalid.language_version = "unsupported".into();
+            assert!(prototype(&invalid, text).is_err());
+            manifest.language_component_registry_digest.clear();
+            for _ in 0..2 {
+                assert!(prototype(&manifest, text).is_err());
+            }
+        }, |step, count, _| { stats.insert(step.to_owned(), count); });
+        assert_eq!(stats["reuse prototype"], 2);
+        assert_eq!(stats["parse signature"], 7);
+    }
+
+    #[test]
+    fn named_form_reuse_requires_exact_canonical_text_and_encoding() {
+        let make = |name: &str| crate::named_function_text::NamedFunctionText::from_source_tokens(
+            format!("{{ vector::reserve(out, 1); vector::push(out, {name}); }}").parse().unwrap()
+        ).unwrap();
+        let mut stats = BTreeMap::new();
+        let a = make("value");
+        let b = make("other");
+        with_record_checks(true, || {
+            a.source_rewrite().unwrap();
+            a.authenticated_rewrite().unwrap();
+            b.source_rewrite().unwrap();
+            let mut wrong = a.clone();
+            wrong.version += 1;
+            assert!(wrong.source_rewrite().is_err());
+            let mut bad = a.clone();
+            bad.text.push(' ');
+            for _ in 0..2 {
+                assert!(bad.source_rewrite().is_err());
+            }
+            with_record_checks(true, || a.source_rewrite().unwrap(),
+                |step, _, _| assert_ne!(step, "reuse named form"));
+            CURRENT.with_borrow_mut(|s| s.as_mut().unwrap().parsed_bytes = 2 * 1024 * 1024);
+            let c = make("third");
+            for _ in 0..2 {
+                c.source_rewrite().unwrap();
+            }
+        }, |step, count, _| { stats.insert(step.to_owned(), count); });
+        assert_eq!(stats["reuse named form"], 1);
+        assert_eq!(stats["parse named form"], 6);
+    }
 
     #[test]
     fn only_exact_successful_named_signature_pairs_repeat_within_one_scope() {
