@@ -1,5 +1,6 @@
 //! Check one logical parent occurrence against both its declared revision and
 //! its physical slot. Repeated declarations in a diamond have distinct paths.
+mod assembly;
 mod expressions;
 mod joins;
 mod scalars;
@@ -25,6 +26,7 @@ struct Plan<'a> {
     used: BTreeMap<String, ExactLayout>,
     jobs: Vec<Value>,
     cleanups: Vec<Value>,
+    move_types: Option<Vec<String>>,
 }
 
 impl Plan<'_> {
@@ -210,7 +212,7 @@ impl Plan<'_> {
                 return Err(validation("initialize host-order fields in declaration order"));
             }
             let MemberType::Scalar(kind)=&field.kind else {return Err(validation("expected a scalar field"))};
-            fields.insert(name.clone(), joins::scalar(value,inputs,kind,exact.target_abi_profile())?);
+            fields.insert(name.clone(), joins::scalar(value,inputs.or(self.move_types.as_deref()),kind,exact.target_abi_profile())?);
         }
         if let Some(contract) = d.contract_hash {
             let state = self.package.tables["contracts"]
@@ -368,6 +370,7 @@ pub(super) fn project(
         used: BTreeMap::new(),
         jobs: Vec::new(),
         cleanups: Vec::new(),
+        move_types: None,
     };
     let root = sig.typed["result"]["struct_impl_hash"]
         .as_str()
@@ -559,12 +562,16 @@ pub(super) fn project(
         }
         evidence = Some(call);
     }
+    let (owners, node) = match &node {
+        Initializer::Assembly {owners, value} => (Some(owners.as_slice()), value.as_ref()),
+        other => (None, other),
+    };
     let mut failure = None;
     let complete = if let Initializer::Fallible {
         complete,
         initialized,
         error,
-    } = &node
+    } = node
     {
         let owned = declaration
             .fields
@@ -577,7 +584,7 @@ pub(super) fn project(
         failure = Some((*initialized, *error));
         complete.as_ref()
     } else {
-        &node
+        node
     };
     if relation && !matches!(&node, Initializer::Projected {guard:false,..}) {
         return Err(validation("typed record_result needs a direct projected constructor"));
@@ -585,7 +592,9 @@ pub(super) fn project(
     if relation {
         super::record_result::validate_projection(package,&sig.typed,rules[0])?;
     }
-    if let Initializer::Projected { struct_impl_hash, guard, value } = complete {
+    if let Some(owners) = owners {
+        plan.assemble(root, &layout, owners, complete)?;
+    } else if let Initializer::Projected { struct_impl_hash, guard, value } = complete {
         plan.projected(sig, root, &layout, struct_impl_hash, *guard, value, &mut syntax, relation)?;
     } else if let Initializer::Conditional { parameters, value } = complete {
         let args = sig.typed["parameters"].as_array().ok_or_else(|| validation("missing constructor parameters"))?;
@@ -729,6 +738,7 @@ fn mutation_inner(
         used: BTreeMap::new(),
         jobs: Vec::new(),
         cleanups: Vec::new(),
+        move_types: None,
     };
     let root_layout = plan.selected(&native_record::declaration(package, root)?.name)?;
     let whole = body.steps.is_empty() && projections.is_empty() && !cleanup && !body.qualified();

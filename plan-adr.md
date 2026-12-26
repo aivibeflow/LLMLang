@@ -12105,3 +12105,9 @@ remain assumptions and compatibility stays deferred.
 now requires an exact local run for every property or fresh verification.
 Both stores exercised an equivalent local rebind and a distinct receipt
 layout. No public receipt or machine concurrency guarantee follows.
+
+[U147 complete owner inputs](draft/reports/implementation-074-owned-assembly.md)
+cover multiple explicit forbidden-copy moves into parent slots and reverse
+cleanup of the staged prefix on Result failure. The admission boundary
+requires all incoming owners to be staged before the failure guard.
+Parent extraction and implicit conversion remain refused.
