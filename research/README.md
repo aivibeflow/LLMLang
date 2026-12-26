@@ -6,6 +6,8 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 # LLMLang Research Index
 
+The [RT-11 fixed-toolchain trial](toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/REPORT.md) observed rollback and redo hits after a consumed contract edit. All 14 successful warm and fresh pairs matched ELF and header bytes.
+
 The [offline Boolean client study](formal-verification/RT-33/CLIENT-BOOL-01/REPORT.md) checks certificate identity, evidence selection and interruption through the typed client and command line.
 
 The [public assignment results](language-design/RT-01/DEV-DISCRIMINATION-01/REPORT.md) trace 69 unreviewed cards and show how equal converted totals can hide line allocation and refund errors.
