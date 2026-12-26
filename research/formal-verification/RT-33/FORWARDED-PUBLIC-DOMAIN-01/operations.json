@@ -1,0 +1,107 @@
+{
+  "1": {
+    "provider": [
+      {"op":"set_version","version":"1","expected_version":null},
+      {"op":"put_contract","id":"public","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_contract","id":"normal_rules","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result == value"}]},
+      {"op":"put_function","id":"normal","canonicalBody":"{ return value; }","signature":"(value: I32) -> I32","provided_contract":{"local":"normal_rules"}},
+      {"op":"put_contract","id":"special_rules","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_function","id":"special","canonicalBody":"{ if value < 81i32 { return 81i32; } return value; }","signature":"(value: I32) -> I32","provided_contract":{"local":"special_rules"},"arch":"aarch64","os":"macos"},
+      {"op":"put_interface","id":"api","name":"read","public_contract":{"local":"public"}},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"normal"},"expected_implementation":null},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"special"},"expected_implementation":null,"arch":"aarch64","os":"macos"}
+    ],
+    "consumer": [
+      {"op":"set_version","version":"1","expected_version":null},
+      {"op":"pin_dependency","name":"domain_provider","version":"1","expected_version":null},
+      {"op":"put_contract","id":"public","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_function","id":"caller","canonicalBody":"{ domain_provider::read(value) }","signature":"(value: I32) -> I32","provided_contract":{"local":"public"}},
+      {"op":"put_interface","id":"api","name":"run","public_contract":{"local":"public"}},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"caller"},"expected_implementation":null}
+    ]
+  },
+  "2": {
+    "provider": [
+      {"op":"set_version","version":"2","expected_version":null},
+      {"op":"put_contract","id":"public","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_contract","id":"normal_rules","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result == value"}]},
+      {"op":"put_function","id":"normal","canonicalBody":"{ return value; }","signature":"(value: I32) -> I32","provided_contract":{"local":"normal_rules"}},
+      {"op":"put_contract","id":"special_rules","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_function","id":"special","canonicalBody":"{ if value < 81i32 { return 81i32; } return value; }","signature":"(value: I32) -> I32","provided_contract":{"local":"special_rules"},"arch":"aarch64","os":"macos"},
+      {"op":"put_interface","id":"api","name":"read","public_contract":{"local":"public"}},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"normal"},"expected_implementation":null},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"special"},"expected_implementation":null,"arch":"aarch64","os":"macos"}
+    ],
+    "consumer": [
+      {"op":"set_version","version":"2","expected_version":null},
+      {"op":"pin_dependency","name":"domain_provider","version":"2","expected_version":null},
+      {"op":"put_contract","id":"public","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_function","id":"caller","canonicalBody":"{ domain_provider::read(value) }","signature":"(value: I32) -> I32","provided_contract":{"local":"public"}},
+      {"op":"put_interface","id":"api","name":"run","public_contract":{"local":"public"}},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"caller"},"expected_implementation":null}
+    ]
+  },
+  "3": {
+    "provider": [
+      {"op":"set_version","version":"3","expected_version":null},
+      {"op":"put_contract","id":"public","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_contract","id":"normal_rules","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_function","id":"normal","canonicalBody":"{ if value < 81i32 { return 81i32; } return value; }","signature":"(value: I32) -> I32","provided_contract":{"local":"normal_rules"}},
+      {"op":"put_contract","id":"special_rules","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result == value"}]},
+      {"op":"put_function","id":"special","canonicalBody":"{ return value; }","signature":"(value: I32) -> I32","provided_contract":{"local":"special_rules"},"arch":"aarch64","os":"macos"},
+      {"op":"put_interface","id":"api","name":"read","public_contract":{"local":"public"}},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"normal"},"expected_implementation":null},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"special"},"expected_implementation":null,"arch":"aarch64","os":"macos"}
+    ],
+    "consumer": [
+      {"op":"set_version","version":"3","expected_version":null},
+      {"op":"pin_dependency","name":"domain_provider","version":"3","expected_version":null},
+      {"op":"put_contract","id":"public","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_function","id":"caller","canonicalBody":"{ domain_provider::read(value) }","signature":"(value: I32) -> I32","provided_contract":{"local":"public"}},
+      {"op":"put_interface","id":"api","name":"run","public_contract":{"local":"public"}},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"caller"},"expected_implementation":null}
+    ]
+  },
+  "4": {
+    "provider": [
+      {"op":"set_version","version":"4","expected_version":null},
+      {"op":"put_contract","id":"public","rules":[{"kind":"requires","predicate":"value > 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_contract","id":"normal_rules","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_function","id":"normal","canonicalBody":"{ if value < 81i32 { return 81i32; } return value; }","signature":"(value: I32) -> I32","provided_contract":{"local":"normal_rules"}},
+      {"op":"put_contract","id":"special_rules","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result == value"}]},
+      {"op":"put_function","id":"special","canonicalBody":"{ return value; }","signature":"(value: I32) -> I32","provided_contract":{"local":"special_rules"},"arch":"aarch64","os":"macos"},
+      {"op":"put_interface","id":"api","name":"read","public_contract":{"local":"public"}},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"normal"},"expected_implementation":null},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"special"},"expected_implementation":null,"arch":"aarch64","os":"macos"}
+    ],
+    "consumer": [
+      {"op":"set_version","version":"4","expected_version":null},
+      {"op":"pin_dependency","name":"domain_provider","version":"4","expected_version":null},
+      {"op":"put_contract","id":"public","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_function","id":"caller","canonicalBody":"{ domain_provider::read(value) }","signature":"(value: I32) -> I32","provided_contract":{"local":"public"}},
+      {"op":"put_interface","id":"api","name":"run","public_contract":{"local":"public"}},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"caller"},"expected_implementation":null}
+    ]
+  },
+  "5": {
+    "provider": [
+      {"op":"set_version","version":"5","expected_version":null},
+      {"op":"put_contract","id":"public","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_contract","id":"normal_rules","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_function","id":"normal","canonicalBody":"{ if value < 81i32 { return 81i32; } return value; }","signature":"(value: I32) -> I32","provided_contract":{"local":"normal_rules"}},
+      {"op":"put_contract","id":"special_rules","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result == value"}]},
+      {"op":"put_function","id":"special","canonicalBody":"{ return value; }","signature":"(value: I32) -> I32","provided_contract":{"local":"special_rules"},"arch":"aarch64","os":"macos"},
+      {"op":"put_interface","id":"api","name":"read","public_contract":{"local":"public"}},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"normal"},"expected_implementation":null},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"special"},"expected_implementation":null,"arch":"aarch64","os":"macos"}
+    ],
+    "consumer": [
+      {"op":"set_version","version":"5","expected_version":null},
+      {"op":"pin_dependency","name":"domain_provider","version":"5","expected_version":null},
+      {"op":"put_contract","id":"public","rules":[{"kind":"requires","predicate":"value >= 0"},{"kind":"ensures","predicate":"result >= value"}]},
+      {"op":"put_function","id":"caller","canonicalBody":"{ domain_provider::read(value) }","signature":"(value: I32) -> I32","provided_contract":{"local":"public"}},
+      {"op":"put_interface","id":"api","name":"run","public_contract":{"local":"public"}},
+      {"op":"bind","interface":{"local":"api"},"implementation":{"local":"caller"},"expected_implementation":null}
+    ]
+  }
+}
