@@ -804,8 +804,12 @@ For example, author `(x: U8) -> U8` with body `{ return x + 1u8; }`,
 `requires` predicate `x <= 41` and `ensures` predicate `result == x + 1`.
 Use `call("implementation_hash", "required_contract_hash", 41u8)` in
 the field, replacing both placeholders with the exact returned hashes.
-The constructor itself still takes no arguments. The direct helper must
-have no target restriction, no further calls and no other clauses.
+The constructor itself still takes no arguments. Each selected helper
+must have no target restriction and no other clauses. Its single return
+may compose checked additions of U8 literals and exact calls to other
+such helpers, starting at `x`. The server rejects cycles and checks all
+intermediate ranges and call preconditions over the entire declared
+input range, including repeated calls to the same provider.
 
 The owner-approved AG-1 rule identifies a variable by package and local
 name. The returned object key is the canonical JSON string

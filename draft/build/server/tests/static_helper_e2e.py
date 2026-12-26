@@ -7,7 +7,7 @@ from tempfile import TemporaryDirectory
 
 from mcp_e2e import local, scope
 from static_certificate_scope import check_construction, git_recovery, tables
-from static_initializer import constructor, initialize, slot
+from static_initializer import constructor, initialize, layouts, slot
 from static_result_e2e import OWNER, prepare
 from unified_cycle_e2e import apply, publish, verify
 from unified_duplicates_e2e import session
@@ -64,6 +64,8 @@ def inspect(client, workspace, selected, generated, phase, package=None):
             assert run["certificate"] == state["checked_certificate"]
             assert package["verification_obligations"][run["obligationHash"]]["callerImplHash"] == init
         proof, _, _ = check_construction(ids, workspace["manifest"], state, init in generated, 42, 5)
+        if "dag" in ids:
+            proof["dag"] = ids["dag"]
         proofs.append(dict(proof, helper=ids["bump"], required=ids["inc"], slot=ids["counter"]))
     return proofs
 
@@ -136,14 +138,112 @@ def refusals(binary, root, store):
         client.call("commit_workspace", scope(w), succeeds=False)
 
 
-def exercise(binary, root, store, damage):
-    refusals(binary, root, store)
+def dag_refusals(binary, root, store):
+    with session(binary, root / "bad-chain", store) as client:
+        w, ids = prepare(client)
+
+        def make(name, step, limit, expression=None):
+            nonlocal w
+            body = "{ return " + expression + "; }" if expression else None
+            w = apply(client, w, name, *helper(step, limit, body))
+            return w["identities"]
+
+        def reject(key, h):
+            # All calls below would fit at the actual constructor arguments.
+            # A leaf or wrapper can still fail elsewhere in its declared domain.
+            fields = "n: " + call(h, "40u8") + ", other: 5u8"
+            error = client.call("apply_change_set", {**scope(w), "idempotency_key": key,
+                                "operations": [constructor(ids, fields)]}, succeeds=False)
+            assert "unsupported closed constructor helper" in error["message"], error
+
+        leaf = make("leaf", 1, 41)
+        # At x = 41 the inner result is 42, too large for the second call.
+        twice = make("wide", 2, 41, call(leaf, call(leaf, "x")))
+        reject("invalid-second-use", twice)
+        failed = client.call("verify_workspace", scope(w))
+        assert not failed["report"]["ok"]
+        client.call("commit_workspace", scope(w), succeeds=False)
+
+        unsafe = make("overflow", 1, 255)
+        reject("unsafe-leaf", make("unsafe-wrapper", 2, 40, call(unsafe, "x") + " + 1u8"))
+        wrong = make("wrong", 1, 41, "x + 2u8")
+        reject("wrong-leaf", make("wrong-wrapper", 2, 40, call(wrong, "x") + " + 1u8"))
+        reject("wrong-result", make("wrapper-claim", 3, 40, call(leaf, "x") + " + 1u8"))
+        reject("intermediate", make("unchecked-range", 2, 254, call(leaf, "x") + " + 1u8"))
+        other = make("other", 1, 40)
+        swapped = dict(leaf, inc=other["inc"])
+        mismatch = helper(2, 40, "{ return " + call(swapped, "x") + " + 1u8; }")
+        error = client.call("apply_change_set", {**scope(w), "idempotency_key": "mismatch",
+                            "operations": mismatch}, succeeds=False)
+        assert "nonidentical required contract" in error["message"], error
+
+        # Exercise both ordinary record_result boundaries before static selection.
+        w = apply(client, w, "signed", {"op": "put_structure", "id": "state",
+                  "name": OWNER + ".Signed", "parents": [], "copy_policy": "copyable",
+                  "fields": [{"name": k, "type": "I8"} for k in ("n", "other")]}, *layouts())
+        signed = dict(ids, state=w["identities"]["state"])
+        error = client.call("apply_change_set", {**scope(w), "idempotency_key": "signed-result",
+                            "operations": [constructor(signed, "n: 42i8, other: 5i8")]}, succeeds=False)
+        assert "unsigned literal projection" in error["message"], error
+        w = apply(client, w, "wrapper", {"op": "put_structure", "id": "state",
+                  "name": OWNER + ".Wrapper", "parents": [], "copy_policy": "copyable",
+                  "fields": [{"name": "pair", "type": {"struct_impl_hash": ids["state"]}}]})
+        outer = dict(ids, state=w["identities"]["state"])
+        nested = "pair: Record_" + ids["state"] + " { n: 42u8, other: 5u8 }"
+        error = client.call("apply_change_set", {**scope(w), "idempotency_key": "nested-result",
+                            "operations": [constructor(outer, nested)]}, succeeds=False)
+        assert "empty function contract" in error["message"], error
+
+
+def diamond(client, workspace, bound):
+    """Reauthor the exact callers after changing only the leaf precondition."""
+    def make(name, increment, limit, expression=None):
+        nonlocal workspace
+        body = None if expression is None else "{ return " + expression + "; }"
+        workspace = apply(client, workspace, f"{name}-{bound}", *helper(increment, limit, body))
+        return workspace["identities"]
+
+    leaf = make("leaf", 1, bound)
+    left = make("left", 2, 247, call(leaf, "x") + " + 1u8")
+    right = make("right", 3, 246, call(leaf, "x + 2u8"))
+    top = make("top", 5, 244, call(right, call(left, "x")))
+    return workspace, dict(top, dag=dict(leaf=leaf, left=left, right=right, top=top))
+
+
+def check_diamond(package, ids):
+    data = ids["dag"]
+    obligations = list(package["verification_obligations"].values())
+    runs = list(package["verification_runs"].values())
+    for name, children in {"top": ("left", "right"), "left": ("leaf",),
+                           "right": ("leaf",), "leaf": ()}.items():
+        owner = data[name]["bump"]
+        assert package["functions"][owner]["providedContractHash"] == data[name]["inc"]
+        rows = [o for o in obligations if o["callerImplHash"] == owner]
+        assert len([o for o in rows if o["kind"] == "body_conformance"]) == 1
+        edges = [o for o in rows if o["kind"] == "call_compatibility"]
+        assert len(edges) == len(children)
+        assert {(r["calleeImplHash"], r["callerRequiredContractHash"]) for r in edges} == {
+            (data[c]["bump"], data[c]["inc"]) for c in children}
+        for row in rows:
+            hits = [r for r in runs if r["obligationHash"] == row["obligationHash"]]
+            assert hits and all(r["status"] == "VERIFIED" for r in hits)
+
+
+def exercise(binary, root, store, damage, dag=False):
+    if dag:
+        dag_refusals(binary, root, store)
+    else:
+        refusals(binary, root, store)
     with session(binary, root / "source", store) as client:
         w, ids = prepare(client)
-        w = apply(client, w, "first-helper", *helper(1, 41))
-        ids.update(w["identities"])
-        w, first = initialize(client, w, ids, fields(ids, 1))
-        ids.update(w["identities"], init=first, arguments=[40, 41, 4])
+        if dag:
+            w, chain = diamond(client, w, 248)
+            ids.update(chain)
+        else:
+            w = apply(client, w, "first-helper", *helper(1, 41))
+            ids.update(w["identities"])
+        w, first = initialize(client, w, ids, fields(ids, 5 if dag else 1))
+        ids.update(w["identities"], init=first, arguments=[32, 37, 0] if dag else [40, 41, 4])
         w = apply(client, w, "shared", slot(ids, first, "shared"))
         original = inspect(client, w, [ids], {first}, "first")
         assert inspect(client, w, [ids], set(), "warm") == original
@@ -151,10 +251,15 @@ def exercise(binary, root, store, damage):
         before = tables(client)
         check_history(before, ids)
         w = client.call("open_workspace", {"package_name": OWNER})
-        w = apply(client, w, "second-helper", *helper(2, 40))
-        changed = {**ids, **w["identities"]}
-        w, second = initialize(client, w, changed, fields(changed, 2), previous=ids["counter"])
-        changed.update(w["identities"], init=second, arguments=[38, 40, 3])
+        if dag:
+            check_diamond(before, ids)
+            w, chain = diamond(client, w, 249)
+            changed = {**ids, **chain}
+        else:
+            w = apply(client, w, "second-helper", *helper(2, 40))
+            changed = {**ids, **w["identities"]}
+        w, second = initialize(client, w, changed, fields(changed, 5 if dag else 2), previous=ids["counter"])
+        changed.update(w["identities"], init=second, arguments=[32, 37, 0] if dag else [38, 40, 3])
         assert first != second and ids["counter"] != changed["counter"]
         expected = [ids, changed]
         evidence = inspect(client, w, expected, {second}, "change")
@@ -169,6 +274,15 @@ def exercise(binary, root, store, damage):
             check_history(after, identity)
         assert before["functions"][ids["bump"]]["bodyHash"] != after["functions"][changed["bump"]]["bodyHash"]
         assert after["functions"][first]["bodyHash"] != after["functions"][second]["bodyHash"]
+        if dag:
+            for identity in expected:
+                check_diamond(after, identity)
+            for name, prior in ids["dag"].items():
+                new = changed["dag"][name]
+                assert prior["bump"] != new["bump"]
+                assert (prior["inc"] == new["inc"]) == (name != "leaf")
+                bodies = [after["functions"][r["bump"]]["bodyHash"] for r in (prior, new)]
+                assert (bodies[0] == bodies[1]) == (name == "leaf")
         clean = git_recovery(root, updated)
     for restart in (False, True):
         with session(binary, root / "target", store) as client:
@@ -195,8 +309,9 @@ if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
     parser.add_argument("--damage", type=Path, required=True)
+    parser.add_argument("--dag", action="store_true")
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
-        a, b = [exercise(args.binary.resolve(), Path(tmp) / store, store, args.damage) for store in ("file", "sqlite")]
+        a, b = [exercise(args.binary.resolve(), Path(tmp) / store, store, args.damage, args.dag) for store in ("file", "sqlite")]
         assert a == b
         print(json.dumps(a, sort_keys=True, indent=2))

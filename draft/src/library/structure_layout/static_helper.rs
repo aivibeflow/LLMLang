@@ -19,9 +19,21 @@ fn unsupported() -> crate::Error {
     invalid("unsupported closed constructor helper or precondition")
 }
 
-// Match the entire helper, including its unqualified signature, body and
-// both clauses. For every x <= limit, x + increment <= 255. A helper
-// cannot itself call another function, read storage or fail to return.
+enum Step {
+    Add(u8),
+    Invoke(DirectCall),
+}
+
+struct Definition {
+    limit: u8,
+    expected: u8,
+    // In evaluation order, starting with the single read of x.
+    steps: Vec<Step>,
+}
+
+// Keep the existing unary contract. Accept only the spine of a checked
+// addition or a direct unary call. In particular a promise of purity
+// cannot authorize discarded statements, another argument or a loop.
 fn check(
     reference: &DirectCall,
     signature: &str,
@@ -30,7 +42,7 @@ fn check(
     os: &str,
     body: &Value,
     rules: Vec<(&str, &str)>,
-) -> Option<(u8, u8)> {
+) -> Option<Definition> {
     if signature != "(x: U8) -> U8"
         || provided != reference.required_contract_hash
         || (arch, os) != ("", "")
@@ -38,24 +50,152 @@ fn check(
     {
         return None;
     }
-    let value = body["body"]["statements"][0]["value"]["right"]["value"].as_str()?;
-    let increment = value.parse::<u8>().ok()?;
-    if *body
-        != json!({"encoding_version":1,"body":{"parameters":["u8"],"result":"u8",
-        "statements":[{"kind":"return","value":{"kind":"checked_arithmetic","operator":"add",
-        "left":{"kind":"binding","id":0},"right":{"kind":"integer","ty":"u8","value":increment.to_string()}}}]}})
-    {
-        return None;
-    }
     let bound = rules.iter().find(|(k, _)| *k == "requires")?.1;
     let limit = bound.strip_prefix("x <= ")?.parse::<u8>().ok()?;
-    if bound != format!("x <= {limit}")
-        || !rules.contains(&("ensures", &format!("result == x + {increment}")))
+    let claim = rules.iter().find(|(k, _)| *k == "ensures")?.1;
+    let expected = claim.strip_prefix("result == x + ")?.parse::<u8>().ok()?;
+    if bound != format!("x <= {limit}") || claim != format!("result == x + {expected}") {
+        return None;
+    }
+
+    let value = &body["body"]["statements"][0]["value"];
+    if *body
+        != json!({"encoding_version":1,"body":{"parameters":["u8"],"result":"u8",
+        "statements":[{"kind":"return","value":value}]}})
     {
         return None;
     }
-    limit.checked_add(increment)?;
-    Some((limit, increment))
+    let expr: Expression = serde_json::from_value(value.clone()).ok()?;
+    if serde_json::to_value(&expr).ok()? != *value {
+        return None;
+    }
+    let mut cursor = &expr;
+    let mut steps = Vec::new();
+    loop {
+        match cursor {
+            Expression::Binding { id: 0 } => break,
+            Expression::CheckedArithmetic {
+                operator: CheckedArithmetic::Add,
+                left,
+                right,
+            } => {
+                let Expression::Integer {
+                    ty: ScalarType::U8,
+                    value,
+                } = right.as_ref()
+                else {
+                    return None;
+                };
+                let n = value.parse::<u8>().ok()?;
+                if n.to_string() != *value {
+                    return None;
+                }
+                steps.push(Step::Add(n));
+                cursor = left;
+            }
+            Expression::DirectCall {
+                reference,
+                signature,
+                arguments,
+            } => {
+                let [arg] = arguments.as_slice() else {
+                    return None;
+                };
+                let ty = ScalarCallSignature {
+                    parameters: vec![ScalarType::U8],
+                    result: ScalarType::U8,
+                };
+                if *signature != ty.into() {
+                    return None;
+                }
+                reference.validate().ok()?;
+                steps.push(Step::Invoke(reference.clone()));
+                cursor = arg;
+            }
+            _ => return None,
+        }
+    }
+    if steps.is_empty() {
+        return None;
+    }
+    steps.reverse();
+    Some(Definition {
+        limit,
+        expected,
+        steps,
+    })
+}
+
+// A completed node proves f(x) = x + increment over 0..=limit, with
+// every intermediate defined. Never memoize a declaration's claim before
+// checking its body. The memo lives only within one immutable resolution.
+#[derive(Default)]
+struct Dag {
+    complete: std::collections::BTreeMap<String, (String, u8, u8)>,
+}
+
+impl Dag {
+    fn lookup(&self, r: &DirectCall) -> Option<(u8, u8)> {
+        let (pin, limit, increment) = self.complete.get(&r.impl_hash)?;
+        (pin == &r.required_contract_hash).then_some((*limit, *increment))
+    }
+
+    fn prove(
+        &mut self,
+        root: &DirectCall,
+        resolve: &impl Fn(&DirectCall) -> Option<Definition>,
+    ) -> Option<(u8, u8)> {
+        // Explicit postorder stack: graph depth is not Rust stack depth.
+        // Reuse completed nodes in diamonds, but check every call site.
+        let mut active = std::collections::BTreeSet::new();
+        let mut work = vec![(root.clone(), None::<Definition>)];
+        while let Some((r, pending)) = work.pop() {
+            if let Some(def) = pending {
+                let mut offset = 0u8;
+                for step in def.steps {
+                    let increment = match step {
+                        Step::Add(n) => n,
+                        Step::Invoke(child) => {
+                            let (bound, increment) = self.lookup(&child)?;
+                            // Monotonicity of x + offset makes the upper
+                            // endpoint sufficient for the entire domain.
+                            if def.limit.checked_add(offset)? > bound {
+                                return None;
+                            }
+                            increment
+                        }
+                    };
+                    offset = offset.checked_add(increment)?;
+                    def.limit.checked_add(offset)?;
+                }
+                if offset != def.expected {
+                    return None;
+                }
+                active.remove(&r.impl_hash);
+                self.complete
+                    .insert(r.impl_hash, (r.required_contract_hash, def.limit, offset));
+            } else if self.complete.contains_key(&r.impl_hash) {
+                self.lookup(&r)?;
+            } else {
+                if !active.insert(r.impl_hash.clone()) {
+                    return None;
+                }
+                let def = resolve(&r)?;
+                let children: Vec<_> = def
+                    .steps
+                    .iter()
+                    .rev()
+                    .filter_map(|step| match step {
+                        Step::Invoke(child) => Some((child.clone(), None)),
+                        Step::Add(_) => None,
+                    })
+                    .collect();
+                work.push((r, Some(def)));
+                work.extend(children);
+            }
+        }
+        self.lookup(root)
+    }
 }
 
 pub fn expand(ast: &mut AstEnvelope, tables: &Tables) -> Result<Vec<Site>> {
@@ -119,11 +259,11 @@ pub(super) fn expand_graph(ast: &mut AstEnvelope, graph: &crate::Graph) -> Resul
 
 fn project(
     ast: &mut AstEnvelope,
-    resolve: impl Fn(&DirectCall) -> Option<(u8, u8)>,
+    resolve: impl Fn(&DirectCall) -> Option<Definition>,
 ) -> Result<Vec<Site>> {
     fn visit(
         expr: &mut Expression,
-        resolve: &impl Fn(&DirectCall) -> Option<(u8, u8)>,
+        resolve: &mut impl FnMut(&DirectCall) -> Option<(u8, u8)>,
         sites: &mut Vec<Site>,
     ) -> Result<()> {
         use Expression as E;
@@ -178,17 +318,112 @@ fn project(
         }
         Ok(())
     }
+    let mut dag = Dag::default();
     let mut sites = Vec::new();
     if let [Statement::Return {
         value: Expression::RecordLiteral { fields, .. },
     }] = ast.body.statements.as_mut_slice()
     {
         for field in fields {
-            visit(&mut field.value, &resolve, &mut sites)?;
+            visit(
+                &mut field.value,
+                &mut |r| dag.prove(r, &resolve),
+                &mut sites,
+            )?;
         }
     }
     if !sites.is_empty() && !ast.body.parameters.is_empty() {
         return Err(unsupported());
     }
     Ok(sites)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // Synthetic graph at the resolver boundary. Ordinary publication cannot
+    // create hash cycles, so exercise traversal rejection directly as well.
+    fn pin(id: usize) -> DirectCall {
+        DirectCall {
+            impl_hash: format!("{id:064x}"),
+            required_contract_hash: "e".repeat(64),
+        }
+    }
+
+    fn identity(steps: Vec<Step>) -> Option<Definition> {
+        Some(Definition {
+            limit: 255,
+            expected: 0,
+            steps,
+        })
+    }
+
+    #[test]
+    fn static_dag_cycles_missing_and_stale_edges_refuse() {
+        assert!(Dag::default()
+            .prove(&pin(0), &|_| identity(vec![Step::Invoke(pin(0))]))
+            .is_none());
+        assert!(Dag::default()
+            .prove(&pin(0), &|r| {
+                let child = if *r == pin(1) { 0 } else { 1 };
+                identity(vec![Step::Invoke(pin(child))])
+            })
+            .is_none());
+        assert!(Dag::default()
+            .prove(&pin(0), &|r| {
+                if *r == pin(1) {
+                    return None;
+                }
+                identity(vec![Step::Invoke(pin(1))])
+            })
+            .is_none());
+        let mut wrong = pin(1);
+        wrong.required_contract_hash = "f".repeat(64);
+        assert!(Dag::default()
+            .prove(&pin(0), &|r| {
+                if *r == pin(1) {
+                    return identity(vec![Step::Add(0)]);
+                }
+                identity(vec![Step::Invoke(pin(1)), Step::Invoke(wrong.clone())])
+            })
+            .is_none());
+    }
+
+    #[test]
+    fn static_dag_repeated_edges_visit_once_and_check_every_use() {
+        use std::cell::Cell;
+        let visits = Cell::new(0);
+        let mut dag = Dag::default();
+        let result = dag.prove(&pin(4096), &|r| {
+            visits.set(visits.get() + 1);
+            let id = usize::from_str_radix(&r.impl_hash, 16).ok()?;
+            if id == 0 {
+                return identity(vec![Step::Add(0)]);
+            }
+            identity(vec![Step::Invoke(pin(id - 1)), Step::Invoke(pin(id - 1))])
+        });
+        assert_eq!(result, Some((255, 0)));
+        assert_eq!(visits.get(), 4097);
+
+        // Calling the same helper a second time crosses its entry bound.
+        let twice = |limit| {
+            Dag::default().prove(&pin(0), &|r| {
+                if *r == pin(1) {
+                    return Some(Definition {
+                        limit: 41,
+                        expected: 1,
+                        steps: vec![Step::Add(1)],
+                    });
+                }
+                Some(Definition {
+                    limit,
+                    expected: 2,
+                    steps: vec![Step::Invoke(pin(1)), Step::Invoke(pin(1))],
+                })
+            })
+        };
+        assert_eq!(twice(40), Some((40, 2)));
+        assert_eq!(twice(41), None);
+    }
 }

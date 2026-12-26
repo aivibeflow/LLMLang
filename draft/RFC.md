@@ -3541,7 +3541,9 @@ each proof-mode conversion. A flat direct constructor with this result
 guarantee may use the closed U8 helper calls described in the
 [typed AST implementation](adr/implementation-073-075-ast.md#initializers-for-package-statics).
 Resolve every exact required pin, check each actual argument against
-the precondition and verify the helper over its entire declared domain.
+the precondition and verify each selected helper over its entire declared
+domain. Require a finite acyclic graph of these helpers and check every
+intermediate width and call precondition in evaluation order.
 Reject all other initializer calls.
 The supported Linux x86-64 profile checks one direct typed record
 return or a closed nested record tail expression. Require exact layout

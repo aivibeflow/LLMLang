@@ -197,16 +197,24 @@ mod tests {
 
     #[test]
     fn native_static_closed_arithmetic_matches_checked_projection() -> Result<()> {
-        probe_closed_constructor(false)
+        probe_closed_constructor(Probe::Arithmetic)
     }
 
     #[test]
     fn native_static_checked_helper_matches_checked_projection() -> Result<()> {
-        probe_closed_constructor(true)
+        probe_closed_constructor(Probe::Leaf)
     }
 
-    fn probe_closed_constructor(with_helper: bool) -> Result<()> {
+    #[test]
+    fn native_static_helper_chain_matches_checked_projection() -> Result<()> {
+        probe_closed_constructor(Probe::Chain)
+    }
+
+    enum Probe { Arithmetic, Leaf, Chain }
+
+    fn probe_closed_constructor(probe: Probe) -> Result<()> {
         use crate::changes::initializer_fixture as init;
+        let with_helper = !matches!(probe, Probe::Arithmetic);
         for store in [crate::StateStore::File, crate::StateStore::Sqlite] {
             let dir = crate::tests::private_state_directory();
             let mut server = Server::open_with_store(dir.path(), store)?;
@@ -246,14 +254,29 @@ mod tests {
             let types = stage("types", json!(0), json!(ops))?;
             let pin = types["identities"]["state"].as_str().unwrap();
             let claim = types["identities"]["claim"].as_str().unwrap();
-            let fields = if with_helper {
+            let mut revision = types["revision"].clone();
+            let fields = if matches!(probe, Probe::Chain) {
+                let helper = &types["identities"]["helper"];
+                let required = &types["identities"]["requires"];
+                let inner = format!("call({helper}, {required}, x)");
+                let wrapper = format!("{{ return call({helper}, {required}, {inner}); }}");
+                let chain = stage("wrapper", revision, json!([
+                    {"op":"put_contract","id":"twice","rules":[
+                        {"kind":"requires","predicate":"x <= 40"},
+                        {"kind":"ensures","predicate":"result == x + 2"}]},
+                    {"op":"put_function","id":"wrapper","signature":"(x: U8) -> U8",
+                        "provided_contract":{"local":"twice"},"canonical_body":wrapper}
+                ]))?;
+                revision = chain["revision"].clone();
+                format!("n: call({}, {}, 5u8 * 8u8)", chain["identities"]["wrapper"], chain["identities"]["twice"])
+            } else if with_helper {
                 let helper = &types["identities"]["helper"];
                 let required = &types["identities"]["requires"];
                 format!("n: call({helper}, {required}, call({helper}, {required}, 5u8 * 8u8))")
             } else {
                 "n: (6u8 * 8u8) - 6u8".into()
             };
-            let body = stage("body", types["revision"].clone(),
+            let body = stage("body", revision,
                 json!([init::constructor(pin, &fields, claim)]))?;
             let selected = stage("slot", body["revision"].clone(),
                 json!([init::slot(pin, body["identities"]["init"].as_str().unwrap(), claim)]))?;
