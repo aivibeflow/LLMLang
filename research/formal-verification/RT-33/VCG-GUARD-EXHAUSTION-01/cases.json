@@ -1,0 +1,6 @@
+{
+  "normal": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index < length {\n        if bytes[index] == needle { return Some(index); }\n        index = index + 1;\n    }\n    None\n}",
+  "reverse": "{\n    let mut position: Usize = 0;\n    let limit = slice::len(bytes);\n    while limit > position {\n        if needle == bytes[position] { return Some(position); }\n        position = position + 1;\n    }\n    None\n}",
+  "inclusive": "{\n    let mut index: Usize = 0;\n    let length = slice::len(bytes);\n    while index <= length {\n        if bytes[index] == needle { return Some(index); }\n        index = index + 1;\n    }\n    None\n}",
+  "premature": "{\n    let mut position: Usize = 0;\n    let limit = slice::len(bytes);\n    while limit < position {\n        if needle == bytes[position] { return Some(position); }\n        position = position + 1;\n    }\n    None\n}"
+}
