@@ -420,7 +420,11 @@ impl<'a> Job<'a> {
                         Some("unresolved floating-point call site"),
                     ));
                 }
-            } else {
+            } else if !prover.prove_public_root_group(
+                self.provided_domain,
+                &self.provided_guarantees,
+                &with_result,
+            )? {
                 for (rule, guarantee) in self.provided_guarantees {
                     if let Some(failure) = prover.prove_body_guarantee(
                         self.provided_domain,
@@ -571,6 +575,46 @@ impl<'a, 'b> Prover<'a, 'b> {
             receipt,
             unsat,
         })
+    }
+
+    // A bound F32 root exposes a small public relation. Ask whether that
+    // relation entails *all* caller cases together, keeping the actual
+    // operand, path guards and caller domain. This is a scheduling hint only.
+    // SAT and inconclusive results need the ordinary per-rule diagnostics.
+    fn prove_public_root_group(
+        &mut self,
+        domain: Symbol,
+        guarantees: &[Rule<'_>],
+        values: &Environment,
+    ) -> Result<bool> {
+        if self.row["kind"] != "body_conformance"
+            || self.body.bound_premises.len() != 1
+            || !self.body.exact_calls.is_empty()
+            || !self.body.primitive_assumptions.is_empty()
+            || values.len() != 2
+            || !values.values().all(|v| v.kind == Kind("F32"))
+            || guarantees.len() < 2
+            || !guarantees.iter().any(|(rule, _)| {
+                rule["predicate"].as_str().is_some_and(|p| p.contains("sqrt("))
+            })
+        {
+            return Ok(false);
+        }
+        let mut premises = self.body.constraints.clone();
+        premises.push(domain);
+        let assumptions = self.formula.and(&premises);
+        let goal = self.formula.and(&guarantees.iter().map(|(_, g)| *g).collect::<Vec<_>>());
+        let negated = self.formula.not(goal);
+        let query = self.formula.specialize_input_assertions([assumptions, negated]);
+        let deadline = self.deadline.min(Instant::now() + Duration::from_secs(2));
+        let outcome = self.solver.check(&query, &[], false, deadline)?;
+        if self.solver.stopped() && Instant::now() < self.deadline {
+            resume_solver(self.solver, self.deadline)?;
+        }
+        if matches!(outcome, Outcome::Unsat(_)) {
+            return run_timing::measure("backend-detail", "public F32 root group UNSAT", || Ok(true));
+        }
+        Ok(false)
     }
 
     fn prove_body_guarantee(
