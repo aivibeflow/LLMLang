@@ -4378,6 +4378,13 @@ It separates unpublished syntax subjects from verified package evidence.
 This leaves the full clean bootstrap gate, production compiler proof
 ledger and runtime assumptions unchanged.
 
+The [installed launcher audit](draft/packages/bootstrap_rust_compiller/README.md#installed-scalar-launcher-acceptance-u128-and-u147)
+links this scope to both frozen Linux images through archive, callable
+AST, repeat link and actual MCP receipt checks. U128 and U147 retain
+their independent requirements. Only the selected input carries a
+VERIFIED verdict. The conditional source argument leaves executable
+simulation, ownership, I/O and termination open.
+
 ### Bootstrap length-field reader and ordered byte dispatch (018, 128, 149, 150)
 
 The complete shipped `d74cc35d` body agrees with the independent

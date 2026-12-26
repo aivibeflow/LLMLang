@@ -16,7 +16,7 @@ MAIN = "44a576484edf27d873af343bbecd606148f94f671c6a5f1b2936f7589ab6c233"
 BRANCH = "79999071a38e2aaef5e4a7aa4f87d7f44a38c17fd01caca80219f676990f79a4"
 SERVER = ADAPTER.parents[1]
 PINS = {
-    "verified_scalar.rs": "9bf766ef3ff4e297f5bddbc52061410e517d325f83842666eb5128d227d346cf",
+    "verified_scalar.rs": "11ab9f994130ef7775fb60ab89e63c1a633b58a2f0efe968596a72beb71d6f4f",
     "verified_scalar/adapter.rs": "2d59dac5e3a0ba5f614f3d8a92478b17f5ffb60d81d82b97ae2d4ce684c9763f",
     "verified_scalar/unit.rs": "ef0a9b6b008acb37d7d6d67a300abfe3475cf6f2f1f3e3639586f4fea98a191b",
     "verified_scalar/channel.rs": "f95bc6fb13cc0762a237f66a4b498b994efb6b50e8a83d2920ba088e425655d3",

@@ -1205,10 +1205,11 @@ fn tools() -> Vec<Value> {
         #[cfg(all(feature="verified-scalar-host",target_os="linux",target_arch="x86_64"))]
         tool("emit_verified_scalar_unit", "Recheck a committed portable scalar unit and emit Rust with the configured hosted compiler.",
             record(&[("package_name", string()), ("expected_version_hash",mcp_schema::digest()),
-                ("target",string()), ("stage",json!({"enum":["stage1","stage2"]})),
+                ("target",json!({"const":"linux-x86_64"})), ("stage",json!({"enum":["stage1","stage2"]})),
                 ("expected_unit_digest",mcp_schema::digest())], &["expected_unit_digest"],false),
             record(&[("rust",string()),("rust_sha256",mcp_schema::digest()),("unit_digest",mcp_schema::digest()),
-                ("stage_sha256",mcp_schema::digest()),("evidence",json!({"type":"object"}))],&[],false)),
+                ("stage_sha256",mcp_schema::digest()),("evidence",json!({"type":"object"})),
+                ("cache_stats",cache_stats_schema())],&[],false)),
         tool(
             "build_package",
             "Build the current unified package by name or a historical snapshot. For exact replay of a unified build, repeat the request with build_inputs as expected_build_inputs.",

@@ -849,7 +849,7 @@ impl Server {
                 self.import_snapshot_expected(program, id, args.expected_current.as_ref())
             }
             #[cfg(all(feature="verified-scalar-host",target_os="linux", target_arch="x86_64"))]
-            "emit_verified_scalar_unit" => self.emit_verified_scalar_unit(serde_json::from_value(args)?),
+            "emit_verified_scalar_unit" => self.emit_verified_scalar_unit(args),
             "build_package" => self.build(serde_json::from_value(args)?),
             _ => Err(invalid("unknown tool")),
         }
