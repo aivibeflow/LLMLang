@@ -4971,6 +4971,7 @@ impl Server {
             manifest: package.manifest,
             tables: package.tables,
         };
+        verification_runs::check_identities(&program)?;
         let id = if let Some(pin) = expected {
             run_timing::measure("mcp-stage", "import_package/check snapshot identity", || {
                 let id = snapshot_id(&program)?;
@@ -5850,6 +5851,7 @@ fn check_current_state(state: &State) -> Result<()> {
         .chain(state.workspaces.values().map(|workspace| &workspace.program))
     {
         verification_runs::check_layout(program)?;
+        verification_runs::check_identities(program)?;
     }
     let versions: BTreeSet<_> = state
         .snapshots

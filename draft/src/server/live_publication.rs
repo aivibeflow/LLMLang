@@ -221,6 +221,7 @@ impl Server {
     ) -> Result<()> {
         let phase = |name: &str| format!("{operation}/{name}");
         let program = &next.snapshots[id];
+        verification_runs::check_identities(program)?;
         let replacing = path.try_exists()?;
         if !replacing && program.unified && self.active_unified(&program.name)?.is_some() {
             return Err(conflict(

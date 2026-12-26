@@ -50,11 +50,45 @@ def damaged_functions(dump, entry):
     ]:
         assert raw.count(before) == 1
         edited = raw.replace(before, after)
-        repeat, rest = divmod(len(edited) - 15, 255)
-        block = b"\xf0" + b"\xff" * repeat + bytes([rest]) + edited
-        frame = struct.pack("<II", len(block), len(edited)) + dump[offset + 8:offset + 40] + block
-        assert decode(MAGIC + frame) == edited
-        yield dump[:offset] + frame + dump[end:]
+        yield replace_frame(dump, offset, end, edited)
+
+
+def replace_frame(dump, offset, end, edited):
+    assert len(edited) >= 15
+    repeat, rest = divmod(len(edited) - 15, 255)
+    block = b"\xf0" + b"\xff" * repeat + bytes([rest]) + edited
+    frame = struct.pack("<II", len(block), len(edited)) + dump[offset + 8:offset + 40] + block
+    assert independent_decoder()(MAGIC + frame) == edited
+    return dump[:offset] + frame + dump[end:]
+
+
+def semantic_variants(path):
+    """Exercise canonical decoding before frame hashes and graph checks after them."""
+    unknown = b"\xf8\x07\x01"  # unknown field 127, varint 1
+    manifest = (path / "manifest.pb").read_bytes()
+    current, other = b"2.5.8.1.1", b"2.5.9.1.1"
+    assert manifest.count(current) == 2
+    for changed, reason in (
+        (manifest + unknown, "noncanonical unified manifest"),
+        (manifest.replace(current, other, 1), "profile must equal language_version"),
+        (manifest.replace(current, other), "function signature hash mismatch"),
+        (manifest[:-1], "unreadable Protobuf"),
+    ):
+        yield {"manifest.pb": changed}, reason
+    for table in ("imports", "bindings", "interfaces", "contracts", "contract_rules",
+                  "function_signatures", "versions", "verification_obligations", "verification_runs"):
+        name = table + ".dump"
+        dump = (path / name).read_bytes()
+        start = len(MAGIC)
+        size, = struct.unpack_from("<I", dump, start)
+        end = start + 40 + size
+        raw = independent_decoder()(dump[:end])
+        yield {name: replace_frame(dump, start, end, raw + unknown)}, "noncanonical"
+    # Well-formed empty tables with matching indexes leave dangling references.
+    for table, reason in (("contracts", "contract_rules["),
+                          ("verification_obligations", "verification run references a missing obligation"),
+                          ("bindings", "selected binding")):
+        yield {table + ".dump": MAGIC, table + ".index.pb": b""}, reason
 
 
 def durable_state(state, store):
@@ -92,21 +126,24 @@ def exercise(binary, work):
             client.call("import_package", {"path": str(paths[0])})
             before = client.call("inspect_spg", {})["packages"]
             durable = durable_state(state, store)
-            for file in ("functions.dump", "functions.index.pb", "function_features.pb",
-                         "versions.dump", "verification_runs.dump", "package.pb", "imports.index.pb"):
-                original = (bad / file).read_bytes()
-                variants = [original[:-1]]
-                if file == "functions.dump":
-                    variants.extend(damaged_functions(original, entry))
-                for damaged in variants:
+            variants = [({file: (bad / file).read_bytes()[:-1]}, None) for file in (
+                "functions.dump", "functions.index.pb", "function_features.pb",
+                "versions.dump", "verification_runs.dump", "package.pb", "imports.index.pb")]
+            variants.extend(({"functions.dump": damaged}, None) for damaged in
+                            damaged_functions((bad / "functions.dump").read_bytes(), entry))
+            variants.extend(semantic_variants(bad))
+            for changes, reason in variants:
+                for file, damaged in changes.items():
                     (bad / file).write_bytes(damaged)
-                    error = client.call("import_package", {"path": str(bad)}, succeeds=False)
-                    assert error["code"] == "ValidationFailed", (file, error)
-                    assert "content hash mismatch" not in error["message"], error
-                    assert client.call("inspect_spg", {})["packages"] == before
-                    assert durable_state(state, store) == durable
-                    assert not live.exists() and not (state / "pending-package").exists()
-                (bad / file).write_bytes(original)
+                error = client.call("import_package", {"path": str(bad)}, succeeds=False)
+                assert error["code"] == "ValidationFailed", (list(changes), error)
+                assert "content hash mismatch" not in error["message"], error
+                assert reason is None or reason in error["message"], error
+                assert client.call("inspect_spg", {})["packages"] == before
+                assert durable_state(state, store) == durable
+                assert not live.exists() and not (state / "pending-package").exists()
+                for file in changes:
+                    shutil.copyfile(paths[1] / file, bad / file)
             imported = client.call("import_package", {"path": str(paths[1])})
             assert imported["verification_status"] == "unchecked"
             assert tables(client, consumer) == expected
@@ -139,7 +176,8 @@ def exercise(binary, work):
             assert tables(client, consumer) == expected
             for file in paths[1].iterdir():
                 assert file.read_bytes() == (live / file.name).read_bytes(), file
-        print(store, "restored exact graph, history and native exit 3, refused 19 imports and 3 receipts")
+        print(store, "restored exact graph, history and native exit 3, refused", len(variants) + 2,
+              "imports and 3 receipts")
 
 
 if __name__ == "__main__":

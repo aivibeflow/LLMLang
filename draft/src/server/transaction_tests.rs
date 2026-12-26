@@ -463,30 +463,36 @@ fn switched_unified_import_needs_the_selected_provider_before_replay() {
     }
 }
 
+fn stage_proof(server: &mut Server) -> (String, u64) {
+    let ws = server.call("create_package", json!({
+        "name": "proof", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        "unified": true,
+    })).unwrap();
+    let id = ws["workspace_id"].as_str().unwrap();
+    let revision = server.call("apply_change_set", json!({
+        "workspace_id": id, "expected_revision": 0, "idempotency_key": "proof",
+        "operations": [
+            {"op": "put_contract", "id": "seven",
+             "rules": [{"kind":"ensures", "predicate":"result == 7"}]},
+            {"op": "put_function", "id": "seven_impl", "signature": "() -> I32",
+             "canonical_body": "{ return 7i32; }", "provided_contract": {"local":"seven"}},
+            {"op": "put_interface", "signature":"() -> I32", "id":"api",
+             "name":"proof.seven", "public_contract":{"local":"seven"}},
+            {"op": "bind", "interface":{"local":"api"}, "implementation":{"local":"seven_impl"},
+             "expected_implementation": null}
+        ],
+    })).unwrap()["revision"].as_u64().unwrap();
+    (id.to_owned(), revision)
+}
+
 #[test]
 fn switched_unified_commit_keeps_new_proof_run_receipts() {
     for store in [StateStore::File, StateStore::Sqlite] {
         let directory = private_state_directory();
         let root = directory.path();
         let mut server = Server::open_with_store(root, store).unwrap();
-        let ws = server.call("create_package", json!({
-            "name": "proof", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
-            "unified": true,
-        })).unwrap();
-        let id = ws["workspace_id"].as_str().unwrap();
-        let revision = server.call("apply_change_set", json!({
-            "workspace_id": id, "expected_revision": 0, "idempotency_key": "proof",
-            "operations": [
-                {"op": "put_contract", "id": "seven",
-                 "rules": [{"kind":"ensures", "predicate":"result == 7"}]},
-                {"op": "put_function", "id": "seven_impl", "signature": "() -> I32",
-                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local":"seven"}},
-                {"op": "put_interface", "signature":"() -> I32", "id":"api",
-                 "name":"proof.seven", "public_contract":{"local":"seven"}},
-                {"op": "bind", "interface":{"local":"api"}, "implementation":{"local":"seven_impl"},
-                 "expected_implementation": null}
-            ],
-        })).unwrap()["revision"].as_u64().unwrap();
+        let (workspace, revision) = stage_proof(&mut server);
+        let id = workspace.as_str();
         drop(server);
         interrupt(root, "publication-switched", json!({
             "sqlite": store == StateStore::Sqlite, "tool": "commit_workspace",
@@ -508,5 +514,63 @@ fn switched_unified_commit_keeps_new_proof_run_receipts() {
         drop(server);
         let recovered = Server::open_with_store(root, store).unwrap();
         assert!(recovered.state == valid.state && !recovered.storage.has_pending().unwrap());
+    }
+}
+
+#[test]
+fn unified_evidence_identities_survive_only_exact_publication_and_restart() {
+    for store in [StateStore::File, StateStore::Sqlite] {
+        let directory = private_state_directory();
+        let root = directory.path();
+        let mut server = Server::open_with_store(root, store).unwrap();
+        let (workspace, revision) = stage_proof(&mut server);
+        let scope = json!({"workspace_id": workspace, "expected_revision": revision});
+        server.call("verify_workspace", scope.clone()).unwrap();
+        server.call("commit_workspace", scope).unwrap();
+        let before = server.state.clone();
+        let (id, program) = before.snapshots.first_key_value().unwrap();
+        let path = server.package_path(program).unwrap();
+        let inputs = program.publication_inputs().unwrap();
+        for (table, field, replacement, reason) in [
+            ("verification_obligations", "verification_context_hash", "a".repeat(64), "obligation identity"),
+            ("verification_runs", "status", "UNKNOWN".into(), "run identity"),
+            ("verification_runs", "toolchain_digest", "b".repeat(64), "run identity"),
+            ("verification_runs", "checked_at", "1".into(), "run identity"),
+        ] {
+            // Rebuild the physical hashes and indexes. Only the server evidence
+            // key is stale. VersionHash deliberately excludes this history.
+            let mut changed = before.clone();
+            let candidate = changed.snapshots.get_mut(id).unwrap();
+            let row = candidate.tables.get_mut(table).unwrap().values_mut().next().unwrap();
+            assert_ne!(row[field], replacement);
+            row[field] = json!(replacement);
+            assert_eq!(candidate.publication_inputs().unwrap(), inputs);
+            let archive = root.join(field);
+            llmlang_spg::save(&archive, &candidate.package(), SaveOptions::default()).unwrap();
+            write_package_metadata(&archive, candidate).unwrap();
+            let err = server.call("import_package", json!({
+                "path": archive, "expected_current": inputs,
+            })).unwrap_err();
+            assert!(err.message.contains(reason), "{err}");
+            let err = server.persist_publication(changed.clone(), id, &path, "commit_workspace").unwrap_err();
+            assert!(err.message.contains(reason), "{err}");
+            assert!(server.state == before && server.storage.state().unwrap() == before);
+            assert!(!server.storage.has_pending().unwrap());
+            assert_eq!(Server::load_snapshot(&path).unwrap().0.package(), program.package());
+
+            // A stale workspace is separate from the valid live publication.
+            let mut draft = before.clone();
+            draft.workspaces.get_mut(&workspace).unwrap().program = changed.snapshots[id].clone();
+            server.storage.save_state(&draft).unwrap();
+            drop(server);
+            let err = Server::open_with_store(root, store).err().unwrap();
+            assert!(err.message.contains(reason), "{err}");
+            let recovery = Server::open_state(root, store).unwrap();
+            assert!(recovery.storage.state().unwrap() == draft);
+            recovery.storage.save_state(&before).unwrap();
+            drop(recovery);
+            server = Server::open_with_store(root, store).unwrap();
+            assert!(server.state == before);
+        }
     }
 }
