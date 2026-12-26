@@ -243,7 +243,7 @@ fn historical_verification_record(item: &syn::ItemFn, calls: &ByteVectors, push:
 #[test]
 fn verification_record_preserves_bytes_window_and_checker() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let row = &package.tables["functions"][VERIFICATION_RECORD];
     let source = row["canonical_body"].as_str().unwrap();
     let project = |source: &str| verification_record_source(&package, row, source)?.body_hash().map_err(validation);
@@ -274,7 +274,7 @@ fn field_bytes_rejects_changed_pin_and_keeps_copy_operands() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
     use llmlang_spg::canonical_ast::BOOTSTRAP_FIELD_SPAN;
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let mut row = package.tables["functions"][FIELD_BYTES].clone();
     let source = row["canonical_body"].as_str().unwrap().to_owned();
     assert_eq!(source_field_bytes(&package, &row)?.body_hash().map_err(validation)?, FIELD_BYTES_HASH);
@@ -554,7 +554,7 @@ pub(super) fn historical(
 
 #[test]
 fn rejects_wrong_path_borrows_and_source_order() -> Result<()> {
-    let path = std::path::Path::new(super::native_projection::PACKAGES).join(OWNER);
+    let path = std::path::Path::new(super::native_projection::PACKAGES).join(crate::framing_projection::ARCHIVE);
     let package = super::Server::load_snapshot(&path)?.0.package();
     let mut bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;

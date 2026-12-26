@@ -230,7 +230,7 @@ fn archived_hexadecimal_key_decodes_every_byte_in_order() -> Result<()> {
     use quote::quote;
     use std::{fs, path::Path, process::Command};
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?
         .0
         .package();
     compare(&package)?;

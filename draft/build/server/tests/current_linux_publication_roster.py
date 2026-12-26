@@ -16,7 +16,7 @@ from unified_first_block_e2e import (
     author_framing_decimal, author_framing_utf8, check_search, execute_framing, execute_framing_decimal,
     execute_framing_utf8, framing_utf8_oracle, package_tables,
 )
-from unified_framing_vector_e2e import FRAMING, author_callers, header_cases, vector_sources
+from unified_framing_vector_e2e import FRAMING, author_callers, header_cases, historical_package, vector_sources
 from unified_stdlib_byte_sequence_e2e import clean_git_package
 
 import unified_roster_receipt as receipt
@@ -42,6 +42,8 @@ def source_roster():
     history = {(row["package"], row["impl_hash"]): row["status"] for row in coverage["rows"]}
     for category in ("packages", "examples"):
         for root in sorted((DRAFT / category).iterdir()):
+            if category == "packages" and root.name == FRAMING:
+                root = historical_package(FRAMING)
             if not (root / "manifest.json").is_file():
                 continue
             declaration = read_json(root / "package.json")

@@ -145,7 +145,7 @@ fn quoted_length_scan_keeps_cap_and_reserved_names() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
 
     let package = Server::load_snapshot(
-        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+        &std::path::Path::new(PACKAGES).join(framing_projection::ARCHIVE),
     )?.0.package();
     let mut row = package.tables["functions"][QUOTED_LENGTH].clone();
     let original = row["canonical_body"].as_str().unwrap().to_owned();
@@ -329,7 +329,7 @@ fn bounded_wire_span_keeps_tag_limit_and_remainder_checks() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
 
     let package = Server::load_snapshot(
-        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+        &std::path::Path::new(PACKAGES).join(framing_projection::ARCHIVE),
     )?.0.package();
     let mut row = package.tables["functions"][WIRE_SPAN].clone();
     let original = row["canonical_body"].as_str().unwrap().to_owned();
@@ -491,7 +491,7 @@ fn wire_field_reader_keeps_varint_and_wire_guards() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
 
     let package = Server::load_snapshot(
-        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+        &std::path::Path::new(PACKAGES).join(framing_projection::ARCHIVE),
     )?.0.package();
     let mut row = package.tables["functions"][WIRE_FIELD].clone();
     let original = row["canonical_body"].as_str().unwrap().to_owned();
@@ -619,7 +619,7 @@ fn varint_decoder_checks_mask_stride_and_updates() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
 
     let package = Server::load_snapshot(
-        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+        &std::path::Path::new(PACKAGES).join(framing_projection::ARCHIVE),
     )?.0.package();
     let mut row = package.tables["functions"][VARINT].clone();
     let original = row["canonical_body"].as_str().unwrap().to_owned();
@@ -661,7 +661,7 @@ pub(super) fn compare_span(
 fn span_reader_keeps_lane_layout_and_packed_result() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
     let package = Server::load_snapshot(
-        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+        &std::path::Path::new(PACKAGES).join(framing_projection::ARCHIVE),
     )?.0.package();
     let mut row = package.tables["functions"][SPAN].clone();
     let source = row["canonical_body"].as_str().unwrap().to_owned();
@@ -930,7 +930,7 @@ fn length_call_keeps_the_exact_pin_contract_and_roles() -> Result<()> {
 #[test]
 fn header_rejects_unbounded_shifts_and_distinguishes_byte_order() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(framing_projection::OWNER))?
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(framing_projection::ARCHIVE))?
         .0
         .package();
     let row = &package.tables["functions"][HEADER];

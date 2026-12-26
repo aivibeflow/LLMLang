@@ -5528,7 +5528,7 @@ mod published_rows_tests {
         let repository = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
         let mut directories: Vec<(String, std::path::PathBuf)> = SHIPPED_PACKAGES
             .iter()
-            .map(|name| (format!("packages/{name}"), repository.join("packages").join(name)))
+            .map(|name| (format!("packages/{name}"), crate::native_projection::archive_path(name)))
             .collect();
         let mut examples = std::fs::read_dir(repository.join("examples"))
             .expect("the example directories")

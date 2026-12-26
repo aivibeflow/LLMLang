@@ -202,7 +202,7 @@ fn archived_digest_match_checks_provider_success_and_all_bytes() -> Result<()> {
     use quote::quote;
     use std::{fs, path::Path, process::Command};
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?
         .0
         .package();
     compare(&package)?;

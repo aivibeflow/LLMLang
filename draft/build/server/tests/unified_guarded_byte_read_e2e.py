@@ -16,7 +16,7 @@ from unified_size_spelling_e2e import apply, public_function
 
 PACKAGES = Path(__file__).resolve().parents[3] / "packages"
 COMPILER = PACKAGES / "bootstrap_rust_compiller"
-FRAMING = PACKAGES / "bootstrap_spg_framing"
+FRAMING = Path(__file__).resolve().parent / "fixtures/bootstrap_spg_framing"
 ROWS = {
     "read": (COMPILER, "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c",
              index_hash(), 2),

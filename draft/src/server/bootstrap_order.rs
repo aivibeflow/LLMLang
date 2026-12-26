@@ -69,7 +69,7 @@ pub(super) fn compare_order(
 #[test]
 fn byte_order_keeps_signed_results_and_both_length_arms() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(framing_projection::OWNER))?
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(framing_projection::ARCHIVE))?
         .0
         .package();
     let row = &package.tables["functions"][ORDER];
@@ -583,7 +583,7 @@ pub(super) fn compare_search(
 fn exact_framing_binary_search_projects_the_shared_window_and_loop_measure() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
     let package = Server::load_snapshot(
-        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+        &std::path::Path::new(PACKAGES).join(framing_projection::ARCHIVE),
     )?.0.package();
     let row = &package.tables["functions"][SEARCH];
     let signature = package.function_signature(row).map_err(validation)?;

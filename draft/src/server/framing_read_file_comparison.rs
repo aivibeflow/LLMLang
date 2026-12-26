@@ -357,7 +357,7 @@ fn archived_framing_file_reader_preserves_prefix_status_and_cleanup() -> Result<
     use quote::{format_ident, quote};
     use std::{fs, process::Command};
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?
         .0
         .package();
     let (output, providers) = lower(&package)?;

@@ -13,7 +13,7 @@ from bootstrap_scalar_e2e import COMPILER, COMPILER_BINDINGS, PACKAGES
 from bootstrap_scalar_own_validator_e2e import observe_functions
 from bootstrap_scalar_recursive_emitter_e2e import pins
 from bootstrap_scalar_recursive_validator_e2e import VALIDATOR_PROJECTORS
-from bootstrap_spg_framing_e2e import make_byte_observer
+from bootstrap_spg_framing_e2e import historical_package, make_byte_observer
 from unified_duplicates_e2e import session
 
 
@@ -57,7 +57,7 @@ def obsolete_pin_closure(functions):
 def check_gate(client):
     imports = {}
     for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing"):
-        imports[name] = client.call("import_package", {"path": str(PACKAGES / name)})
+        imports[name] = client.call("import_package", {"path": str(historical_package(name))})
     snapshot = imports[COMPILER]["snapshot_id"]
     graph = client.call("inspect_spg", {"snapshot_id": snapshot, "mode": "raw"})
     versions = graph["manifest"]["dependencies"]
