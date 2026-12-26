@@ -95,19 +95,32 @@ fn typed_foreign_tail_imported_record_refusals() {
     exercise(Case::UnprovedInvocation);
 }
 
-enum Case { TransformExclusive, WrongField, StrongerPremise, MissingGuarantee, UnprovedInvocation, Transform, TransformNested, TransformCopy, CheckedNested, CheckedAggregate, NestedCallback, AggregateCallback, BorrowedPointer, Borrowed, Function, Record, Pointer, Closed, ClosedRecord, MixedWidth, RecordChoice, PointerChoice }
+#[test]
+fn typed_foreign_tail_rebuild_owned() { exercise(Case::RebuildOwned) }
+
+#[test]
+fn typed_foreign_tail_rebuild_shared() { exercise(Case::RebuildShared) }
+
+#[test]
+fn typed_foreign_tail_rebuild_exclusive() { exercise(Case::RebuildExclusive) }
+
+#[test]
+fn typed_foreign_tail_rebuild_counterexample() { exercise(Case::RebuildWrong) }
+
+enum Case { RebuildOwned, RebuildShared, RebuildExclusive, RebuildWrong, TransformExclusive, WrongField, StrongerPremise, MissingGuarantee, UnprovedInvocation, Transform, TransformNested, TransformCopy, CheckedNested, CheckedAggregate, NestedCallback, AggregateCallback, BorrowedPointer, Borrowed, Function, Record, Pointer, Closed, ClosedRecord, MixedWidth, RecordChoice, PointerChoice }
 
 fn exercise(case: Case) {
+    let rebuild = matches!(case, Case::RebuildOwned | Case::RebuildShared | Case::RebuildExclusive | Case::RebuildWrong);
     let borrowed_pointer = matches!(case, Case::BorrowedPointer);
     let borrowed = matches!(case, Case::Borrowed);
     let choice = matches!(case, Case::RecordChoice | Case::PointerChoice);
-    let exclusive = matches!(case, Case::TransformExclusive);
-    let copied = exclusive || matches!(case, Case::TransformCopy);
+    let exclusive = matches!(case, Case::TransformExclusive | Case::RebuildExclusive);
+    let copied = exclusive || matches!(case, Case::TransformCopy | Case::RebuildShared);
     let borrow_mode = if exclusive { "exclusive" } else { "shared" };
-    let wrong_field = matches!(case,Case::WrongField);
+    let wrong_field = matches!(case,Case::WrongField | Case::RebuildWrong);
     let incompatible = matches!(case,Case::StrongerPremise | Case::MissingGuarantee | Case::UnprovedInvocation);
-    let transform = wrong_field || incompatible || copied || matches!(case,Case::Transform | Case::TransformNested);
-    let checked_nested = matches!(case, Case::CheckedNested | Case::TransformNested);
+    let transform = rebuild || wrong_field || incompatible || copied || matches!(case,Case::Transform | Case::TransformNested);
+    let checked_nested = rebuild || matches!(case, Case::CheckedNested | Case::TransformNested);
     let checked_record = transform || checked_nested || matches!(case, Case::CheckedAggregate);
     let nested = checked_nested || matches!(case, Case::NestedCallback);
     let aggregate = checked_record || nested || matches!(case, Case::AggregateCallback);
@@ -120,7 +133,19 @@ fn exercise(case: Case) {
     let fixtures = tempfile::tempdir().unwrap();
     let source = fixtures.path().join("provider.c");
     let object = fixtures.path().join("provider.o");
-    fs::write(&source, if checked_nested {
+    fs::write(&source, if rebuild {
+        "#include <stddef.h>
+         typedef struct { int x,y; } Pair;
+         typedef struct { Pair p; long a,b; } Frame;
+         _Static_assert(sizeof(Pair)==8 && _Alignof(Pair)==4 && offsetof(Pair,y)==4, \"Pair layout\");
+         _Static_assert(sizeof(Frame)==24 && _Alignof(Frame)==8 && offsetof(Frame,p)==0 &&
+             offsetof(Frame,a)==8 && offsetof(Frame,b)==16, \"Frame layout\");
+         Pair adapt(Frame (*fn)(Frame), Pair p) {
+             Frame q = fn((Frame){{p.y+11, p.x-11},100,200});
+             if(q.p.x!=p.x-11 || q.p.y!=p.y+11 || q.a!=200 || q.b!=100) __builtin_abort();
+             return (Pair){q.p.y + q.b+2, q.p.x + p.x + q.a+3};
+         }"
+    } else if checked_nested {
         "typedef struct { int x,y; } Pair;
          typedef struct { Pair p; long a,b; } Frame;
          Pair adapt(Frame (*fn)(Frame), Pair p) {
@@ -171,8 +196,10 @@ fn exercise(case: Case) {
     }).unwrap();
     assert!(Command::new("cc").args(["-fPIC","-c"]).arg(&source).arg("-o").arg(&object).status().unwrap().success());
     for (policy, linkage) in [("static_library_first","static"),("shared_library_first","shared")] {
+        // Reopen each persistent backend for a different provider preference.
+        let store = if rebuild && linkage == "shared" { StateStore::Sqlite } else { StateStore::File };
         let state = private_state_directory();
-        let mut server = Server::open_with_store(state.path(), StateStore::File).unwrap();
+        let mut server = Server::open_with_store(state.path(), store).unwrap();
         let dir = state.path().join("native-libraries/linux-x86_64");
         fs::create_dir_all(&dir).unwrap();
         assert!(Command::new("ar").arg("rcs").arg(dir.join("libforeign_tail_fixture.a")).arg(&object).status().unwrap().success());
@@ -184,6 +211,7 @@ fn exercise(case: Case) {
         let mut frame = String::new();
         let mut verified = Value::Null;
         let mut candidate = Value::Null;
+        let mut record_proof = Value::Null;
         for owner in ["vendor", "client"] {
             let workspace = server.call("create_package", json!({
                 "name":owner, "language_version":llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,"unified":true
@@ -214,8 +242,8 @@ fn exercise(case: Case) {
                 let mut rules=if nested {
                     vec![json!({"kind":"ensures","predicate":"result.a == value.b"}),
                         json!({"kind":"ensures","predicate":"result.b == value.a"}),
-                        json!({"kind":"ensures","predicate":"result.p.x == value.p.x"}),
-                        json!({"kind":"ensures","predicate":"result.p.y == value.p.y"})]
+                        json!({"kind":"ensures","predicate":if rebuild {"result.p.x == value.p.y"} else {"result.p.x == value.p.x"}}),
+                        json!({"kind":"ensures","predicate":if rebuild {"result.p.y == value.p.x"} else {"result.p.y == value.p.y"}})]
                 } else {
                     vec![json!({"kind":"ensures","predicate":"result.x == value.y"}),
                         json!({"kind":"ensures","predicate":"result.y == value.x"})]
@@ -504,13 +532,36 @@ fn exercise(case: Case) {
                 let operand = if nested { frame.as_str() } else { pair.as_str().unwrap() };
                 let ty = json!({"struct_impl_hash":operand});
                 let sig = format!("unsafe (value: {ty}) -> {ty}");
-                let fields = if nested {"p: value.p, a: value.b, b: value.a"} else {"x: value.y, y: value.x"};
+                let embedded;
+                let fields = if rebuild {
+                    embedded = format!("p: Record_{} {{ x: value.p.y, y: value.p.x }}, a: value.b, b: value.a",pair.as_str().unwrap());
+                    &embedded
+                } else if nested {"p: value.p, a: value.b, b: value.a"} else {"x: value.y, y: value.x"};
                 let behavior=&setup["identities"]["behavior"];
                 let target=json!({"op":"put_function","id":"transform","signature":sig,
                     "canonical_body":format!("{{ return Record_{operand} {{ {fields} }}; }}"),"provided_contract":behavior});
+                if rebuild {
+                    let body=target["canonical_body"].as_str().unwrap();
+                    for (key,invalid) in [
+                        ("different_record",body.replace(pair.as_str().unwrap(),operand)),
+                        ("wrong_base",body.replace("value.p.y","value.a.y")),
+                        ("effect",body.replace("value.p.y","helper(value.p.y)")),
+                        ("missing_member",body.replace(", y: value.p.x","")),
+                        ("duplicate_member",body.replace("y: value.p.x","x: value.p.x")),
+                        ("unknown_projection",body.replace("value.p.y","value.p.z")),
+                        ("wrong_width",body.replace("a: value.b","a: value.p")),
+                    ] {
+                        assert_ne!(invalid,body);
+                        let mut bad=target.clone();
+                        bad["canonical_body"]=json!(invalid);
+                        server.call("apply_change_set",json!({"workspace_id":id,"expected_revision":setup["revision"],
+                            "idempotency_key":key,"operations":[bad]})).unwrap_err();
+                    }
+                }
                 let mut wrong=target.clone();
-                wrong["canonical_body"]=json!(wrong["canonical_body"].as_str().unwrap()
-                    .replace("x: value.y","x: value.x").replace("a: value.b","a: value.a"));
+                wrong["canonical_body"]=if rebuild {json!(target["canonical_body"].as_str().unwrap().replace("x: value.p.y","x: value.p.x"))}
+                    else {json!(wrong["canonical_body"].as_str().unwrap()
+                    .replace("x: value.y","x: value.x").replace("a: value.b","a: value.a"))};
                 let target=if wrong_field {wrong} else {target};
                 ops.extend([target,
                     json!({"op":"put_interface","id":"compute","name":"vendor.compute","signature":sig,"public_contract":behavior}),
@@ -603,7 +654,8 @@ fn exercise(case: Case) {
                 if wrong_field {
                     assert_eq!(report["report"]["ok"],false);
                     let bad=checks.iter().find(|check|check["status"]=="REJECTED").unwrap();
-                    assert_ne!(bad["arguments"]["value.y"],bad["result"]["result.x"]);
+                    let (input,result)=if rebuild {("value.p.y","result.p.x")} else {("value.y","result.x")};
+                    assert_ne!(bad["arguments"][input],bad["result"][result]);
                     server.call("commit_workspace",scope).unwrap_err();
                     assert!(server.active_unified("vendor").unwrap().is_none());
                     return;
@@ -627,6 +679,16 @@ fn exercise(case: Case) {
                         assert_eq!(selection["status"],"VERIFIED");
                         assert_ne!(selection["required_contract_hash"],selection["candidate_contract_hash"]);
                         assert_eq!(selection["candidate_contract_hash"],selection["provided_contract_hash"]);
+                        if rebuild {
+                            record_proof = json!({"refinement_proof":selection["refinement_proof"],
+                                "implementation_proof":selection["implementation_proof"]});
+                            let effects=&record_proof["implementation_proof"]["record_effects"];
+                            assert_eq!(effects["layouts"][&frame],geometry);
+                            assert_eq!(effects["layouts"].as_object().unwrap().len(),2);
+                            assert_eq!(effects["cleanup"],json!([]));
+                            assert_eq!(effects["calls"],json!([]));
+                            assert_eq!(effects["features"],json!(["lang.type.i64"]));
+                        }
                         for proof in ["refinement_proof","implementation_proof"] {
                             assert_eq!(selection[proof]["backend"],"Boogie");
                         }
@@ -669,7 +731,33 @@ fn exercise(case: Case) {
             }
         }
         drop(server);
-        let mut server = Server::open_with_store(state.path(), StateStore::File).unwrap();
+        let mut server = Server::open_with_store(state.path(), store).unwrap();
+        if rebuild {
+            let (_,client)=server.active_unified("client").unwrap().unwrap();
+            let members=publication::target_members(&server,client,native::LINUX_X86_64,true).unwrap();
+            let (site,selected)=members.links.iter().find(|((_,edge),_)| edge.qualified_interface=="vendor.compute").unwrap();
+            let binding=&members.dependent_bindings[site];
+            assert!(members.callbacks.admits(site,selected,binding));
+            assert!(members.callbacks.admits_record(site,&record_proof));
+            for path in ["/implementation_proof/query_hash","/refinement_proof/query_hash",
+                         "/implementation_proof/record_effects/features","/implementation_proof/record_effects/layouts","/implementation_proof/record_effects/cleanup",
+                         "/implementation_proof/record_effects/body_hash","/implementation_proof/record_effects/calls"] {
+                let mut damaged=record_proof.clone();
+                *damaged.pointer_mut(path).unwrap()=json!("stale");
+                assert!(!members.callbacks.admits_record(site,&damaged));
+            }
+            let mut stale=binding.clone();
+            stale.provider_inputs_hash=Some("00".repeat(32));
+            assert!(!members.callbacks.admits(site,selected,&stale));
+            let (_,vendor)=server.active_unified("vendor").unwrap().unwrap();
+            for (key,value) in [("cleanup",json!("release")),("contract_hash",json!("00".repeat(32))),
+                                ("copy_policy",json!("forbidden"))] {
+                let mut damaged=vendor.package();
+                let declarations=damaged.tables.get_mut("structures").unwrap();
+                declarations.get_mut(pair.as_str().unwrap()).unwrap()["canonical_declaration"][key]=value;
+                assert!(dependency_upgrade::callbacks::records::implementation(&damaged,&vendor.tables["functions"][selected]).is_err());
+            }
+        }
         let args = json!({"package_name":"client","target":"linux-x86_64","artifact_kind":"c_shared",
             "expected_native_resolutions":[verified]});
         for optimize in [false,true].into_iter().take(if aggregate { 2 } else { 1 }) {
@@ -683,6 +771,7 @@ fn exercise(case: Case) {
                 assert_eq!(server.call("build_package",stale).unwrap_err().code,"MissingDependency");
             }
             let built = server.call("build_package", args.clone()).unwrap();
+            if rebuild { assert_eq!(built["verification_status"], "unchecked"); }
             assert_eq!(built["native_resolutions"][0]["owners"]["vendor"],version);
             assert_eq!(built["native_resolutions"][0]["contract"]["calling_convention"],"C");
             if closed {
@@ -762,7 +851,7 @@ fn exercise(case: Case) {
                     Pair *bad = argv[1][0]=='n' ? 0 : (Pair*)((char*)&p+1);
                     return llmlang_c_adapt(bad).llmlang_field_x;
                 }"#} else {""};
-                let (x,y,a,b)=if nested {(108,261,95,225)} else {(41,23,18,-3)};
+                let (x,y,a,b)=if rebuild {(143,226,120,200)} else if nested {(108,261,95,225)} else {(41,23,18,-3)};
                 format!(r#"typedef struct {tag} Pair;
                     int main(int argc, char **argv) {{
                         Pair p = {{17,30}};
