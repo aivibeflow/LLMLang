@@ -130,6 +130,9 @@ prerequisites, not language obligations.
 | `toolchain-workspace-recovery` (c3) | Toolchain/Storage | Persistent semantic API with isolated workspaces, atomic Git/SPG coordination, distinct principals, scoped authorization and recoverable staged publication. | Two genuinely distinct authorized actors and independent MCP clients; controlled interruptions and restart, separate permission checks. | [ADR-015](draft/adr/015-toolchain-server-semantic-api.md); [trusted Toolchain](plan-trusted-toolchain.md) |
 | `syntax-profile-trials` (c2) | Toolchain/Evaluation | Comparable supported parser/authoring profiles producing identical semantic checks and real accepted edits, with traceable profile identity. | Three matched live profiles; independent evaluator, exactly one changed variable and held-out regressions. | [adoption](plan-adoption.md); [verification](plan-verification.md) |
 | `vllm-sglang-prefix-reuse` (c3) | Serving infrastructure | No language change required. A reproducible Toolchain authoring request trace with exact prefix/semantic identity and telemetry is the input. | Authorized matching hardware, served model/tokenizer, decoding/concurrency/reset settings and cold/warm cache metrics from both engines. | [model-assisted authoring registry](research/research-management/registry/model-assisted-authoring.json) |
+| `sail-compiler-preservation` (c1) | Compiler/Proof | Reproducible actual LLMLang compiler and formal profile; machine-checked semantic preservation through encoding, linking and loading. | Both self-build and booted, functionally tested LLMLang seL4 port must exist; pinned Sail semantics and proof-checking environment. | [SAIL-01](#653-sail-based-machine-code-verification-deferred) |
+| `sail-kernel-boundary` (c1) | Kernel/Compiler proof | Actual source-level seL4 trap entry/return contract and compiler theorem applicable to that scope. | Both start milestones and SAIL-01; pinned single-core configuration, matching register, privilege and memory assumptions. | [SAIL-02](#653-sail-based-machine-code-verification-deferred) |
+| `sail-isa-coverage` (c1) | ISA model/Proof | Reachable instruction-form inventory from the proved compiler and kernel pilots. | Both start milestones and the pilots; pinned reviewed ISA models and public vendor specifications. | [SAIL-03](#653-sail-based-machine-code-verification-deferred) |
 
 Reassess the affected dependency when its actual implementation or external
 qualification changes. Use the completed mechanism as the subject of a
@@ -945,6 +948,16 @@ The [RT-38 research plan](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/
   [Study `os-driver-isolation`](research/research-management/registry/stage-6.json)
 - [ ] [OS-09 Integrated read across replacement](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-09-integrated-read-across-replacement) — Replay a versioned read across namespace rebinding, server failure and delayed completion for native and Linux clients. The [host matrix review](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/C1-REVIEW.md) closes c1 for the native broker API and interpreted ELF. Direct Linux covered normal rebinding. The admitted kernel and upstream comparison with revalidation costs remains open under c2.
   [Study `os-integrated-read`](research/research-management/registry/stage-6.json)
+
+### 6.5.3 Sail-based machine-code verification (deferred)
+
+**Start only after both milestones:** the LLMLang compiler demonstrably rebuilds itself, and a seL4 port implemented in LLMLang boots and passes its functional smoke tests on a named configuration. Record the exact evidence for both. This study is not a prerequisite for either milestone and does not replace the existing RT-38 or X64 roadmap.
+
+- [ ] SAIL-01: Prove semantic preservation for the actual compiler on a declared LLMLang-to-RV64 profile, for every admitted program that compiles successfully. Connect the proof to the exact linked and loaded bytes. [Study `sail-compiler-preservation`](research/research-management/registry/stage-6.json)
+- [ ] SAIL-02: On the working seL4 port, verify one synchronous trap entry and return with explicit register, privilege and memory conditions. Keep component evidence separate from whole-kernel refinement. [Study `sail-kernel-boundary`](research/research-management/registry/stage-6.json)
+- [ ] SAIL-03: Audit gaps per target profile and instruction form before proposing any additions to ISA models. Extend only what the experiments actually need. [Study `sail-isa-coverage`](research/research-management/registry/stage-6.json)
+
+See the [RT-38 protocol](research/runtime-and-systems/RT-38/README.md#11-deferred-sail-experiments) for evidence, non-claims and exit criteria.
 
 ## 6.6 Cross-platform native interoperability and bidirectional FFI (cross-cutting)
 

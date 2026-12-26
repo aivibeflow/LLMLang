@@ -213,3 +213,32 @@ The [X64 roadmap](RT-38-SEL4-X64-END-TO-END.md) extends KRN-01–14 and the spec
 ## 10. General-purpose OS and LLMLang kernel
 
 The [general-purpose OS research plan](GENERAL-PURPOSE-OS/README.md) adds nine open studies to [Stage 6.5.2](../../../PLAN.md#652-general-purpose-os-on-a-sel4-compatible-llmlang-kernel). OS-01 compares a privileged LLMLang kernel transition with the seL4 specification and uses services on upstream seL4 as a control. OS-02 through OS-08 vary resource delegation, IPC, scheduling, namespaces, recovery, binary compatibility and drivers. OS-09 tests whether an open file retains its identity and rights across a service restart and namespace change. The X64 proof gates above remain separate.
+
+## 11. Deferred Sail experiments
+
+**Status: planned, not started.** Begin only after a reproducible LLMLang compiler self-build and a working seL4 port implemented in LLMLang are both demonstrated. Record the self-build lineage and the port's exact configuration, linked image, boot and functional smoke-test evidence. A booting port is a prerequisite, not evidence of formal refinement. These experiments do not block self-hosting or the port, and do not change [the existing X64 roadmap](RT-38-SEL4-X64-END-TO-END.md).
+
+Sail supplies an architectural semantics for instructions, not the LLMLang semantics or the seL4 specification. The primary goal is a general machine-checked compiler theorem for a declared profile, rather than artifact-by-artifact validation.
+
+**Theorem target.** For every well-defined LLMLang program in the admitted profile, if the actual compiler succeeds and the pinned runtime, linking and loading premises hold, every observable behavior of the resulting loaded machine image under the Sail model must be permitted by the formal LLMLang semantics. Relate source and machine initial states, results, errors, externally visible effects and progress where specified. Use an explicit observation model to identify which source-proved contracts transfer. Pin the compiler implementation, pass pipeline, ABI, target features and Sail revision. Treat any unsupported language construct, unproved optimization or link configuration as outside the proved profile.
+
+**Proof strategy.** Start with a small RV64 subset. Prove the compiler's transformations compose and justify their correspondence to the implementation that actually runs. If a proof stops at assembly, complete the encoding, relocation, linking and loading link or label the result assembly-level only. LLVM may remain on profiles outside the theorem; an LLVM-based pipeline is covered only for stages whose semantics are justified. Compare an external, optional adapter to the [Sail RISC-V model](https://github.com/riscv/sail-riscv) with standalone simulator tests and, if needed, a small reviewed model of the same instruction forms. Tests are useful for coverage and diagnostics; they do not replace a machine-checked correspondence claim. Keep LLMLang semantics and proof obligations independent of Sail, following [ADR-082](../../../draft/adr/082-native-verification-ir-and-vcg.md). [Islaris](https://people.mpi-sws.org/~dreyer/papers/islaris/paper.pdf) is a precedent for checking machine code against Sail-derived semantics, not proof of this pipeline.
+
+```mermaid
+flowchart LR
+  A["Reproducible compiler self-build"] --> G["Both milestones demonstrated"]
+  B["Working seL4 port on LLMLang"] --> G
+  G --> C["SAIL-01: compiler theorem for RV64"]
+  C --> D["SAIL-02: scoped trap entry and return"]
+  D --> E["SAIL-03: audit actual coverage gaps"]
+```
+
+The diagram shows the start gate and experiment order, not evidence that a milestone has been met.
+
+| Pilot | Experiment and exit criterion |
+| --- | --- |
+| **SAIL-01: compiler semantic preservation** | Publish the general theorem and machine-checked proof for the declared profile. Establish that the instruction forms reachable under the declared profile have modeled semantics or exclude the unsupported cases from the profile. |
+| **SAIL-02: kernel boundary** | Pin a single-core configuration of the working port and one synchronous trap entry/return path. Prove the source-level entry/return contract and use the compiler theorem to transfer it to loaded machine code where the profile and assumptions match. Check saved/restored registers, return PC, privilege, and allowed memory changes. Track source refinement to the pinned seL4 design separately; this pilot does not establish whole-kernel, SMP or hardware correctness. Explicitly model or exclude MMU/TLB, interrupts, device and DMA effects as applicable to the claim. |
+| **SAIL-03: coverage and extensions** | Inventory reachable instruction forms, extensions and privilege modes used by the pilots. For later targets, audit existing models first (e.g. [Sail x86 from ACL2](https://github.com/rems-project/sail-x86-from-acl2) or [ACL2 X86ISA](https://acl2.org/doc/index-seo.php?xkey=X86ISA____IMPLEMENTED-OPCODES)). Distinguish decoding from execution semantics. Propose missing forms from pinned public vendor documentation, independently review them, and compare against an independent simulator or hardware where feasible. Treat implementation-specific and undocumented behavior as outside scope unless separately justified. |
+
+**Replay and evidence.** Record the compiler revision, theorem statement, source semantics, target and ABI, model and checker revisions, link/load assumptions, supported forms, and the trusted computing base. Evaluate whether the theorem and its scope can be referenced through `verification_runs` without changing its schema now. A change to the proof subject, model, checker or relevant premise must not silently inherit the previous theorem's applicability. Keep observed tests, conditional results and independently checked proofs distinct. Publish replay instructions and the remaining gaps; no experiments are claimed by this plan.
