@@ -62,6 +62,30 @@ has no approval. Provider correspondence, caller obligations and
 publication still require their own checks. The dedicated adapter remains
 a comparison representation. [Exact review packet](../reports/implementation-073-075-linux-transfer-review.md)
 
+On December 26 at 08:57 MSK the owner approved the five comparison
+entries in catalog
+`071720bd75682603180532986d6b461091e6d4dacec9c92f474b62e5635e5843`
+for correspondence with the [exact ordinary wrappers and builtin](../reports/implementation-080-scalar-approved.json).
+This assumes native Linux v6.12 x86-64 LP64 standard dispatch without
+argument or result interposition, ordinary returns after restart
+processing and conforming kernel, security and filesystem implementations.
+The signed I64 result is an encoded errno in `[-4095,-1]` or success.
+Success is in `[0,2147483647]` for `dup` and `dup3` and zero for `fsync`,
+`ftruncate` and `fchmod`. Recorded effects are possible effects only.
+The catalog grants no general registry admission, ownership, foreign
+memory access, loan, durability or liveness guarantee. Other scalars
+and File `read_exact` require separate premises.
+
+The corresponding ordinary Linux libc adapters must independently
+check the selected bindings, error interval, active errno slot and
+success conversion. On error they store the negated raw word as I32
+and return −1. On success they return the exact I32 value and leave
+errno unchanged. This conclusion depends on the wrapper and storage
+assumptions and exclusive access to an unchanged current slot selection
+with no interfering writer. The [original review](../reports/implementation-080-scalar-review.md)
+records the pre-approval state. The [focused publication checks](../reports/implementation-080-scalar-publication.md)
+cover the exact bindings and obligations.
+
 ### Registry
 
 Contract facts are based on public Linux behavior declarations, primarily

@@ -1453,6 +1453,10 @@ impl Server {
             let interface_hash = binding["interface_hash"].as_str().unwrap();
             let interface = &local.tables["interfaces"][interface_hash];
             let name = interface["name"].as_str().unwrap();
+            if program.unified {
+                syscall_contracts::scalar::check_binding(&program.name, function, interface_hash, binding,
+                    program.native_export(interface_hash).is_some())?;
+            }
             if foreign_tail::covers(function)
                 && (interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64)
@@ -3891,6 +3895,9 @@ impl Server {
             }).ok_or_else(|| validation("ordinary transfer requires the resolved syscall primitive premise"))?;
             let correspondence = dependent_syscall::ordinary_review(package, &function, &edge)?
                 .ok_or_else(|| validation("ordinary transfer verification requires reviewed correspondence"))?;
+            if correspondence.get("conditional_scalar").is_some() && program.name != "syscalls" {
+                return Err(validation("scalar wrapper requires the syscalls owner"));
+            }
             let evidence = json!({
                 "status": "CONDITIONAL", "implementation_hash": implementation, "obligation_hash": id,
                 "correspondence": correspondence, "primitive_contract_hash": primitive["primitive_contract_hash"],

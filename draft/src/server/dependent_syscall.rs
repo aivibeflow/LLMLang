@@ -145,8 +145,11 @@ pub(super) fn ordinary_review(
         evidence["query_hash"] = json!(hash(&("llmlang-ordinary-lseek-correspondence/v1", &evidence, edge))?);
         return Ok(Some(evidence));
     }
+    if matches!(call.arguments[0], Operand::Literal { value: 32 | 74 | 77 | 91 | 292 }) {
+        return super::syscall_contracts::scalar::correspondence(ordinary, &comparison, edge, &row);
+    }
     let comparison_row = serde_json::to_value(&comparison)?;
-    if matches!(call.arguments[0], Operand::Literal { value: 2 | 3 | 32 | 72 | 74 | 77 | 91 | 257 | 292 }) {
+    if matches!(call.arguments[0], Operand::Literal { value: 2 | 3 | 72 | 257 }) {
         let Some((catalog_digest, descriptor)) = super::syscall_contracts::approved_descriptor(
             &comparison_row, &binding.interface.version_hash, &edge.callee_impl_hash, binding.provider_inputs_hash.as_deref(),
         )? else { return Ok(None) };
@@ -456,7 +459,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn scalar_descriptor_vectors_are_typed_but_unapproved() -> Result<()> {
+    fn scalar_descriptor_vectors_require_separate_correspondence() -> Result<()> {
         let manifest = llmlang_spg::Manifest {
             language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
             language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
@@ -472,6 +475,21 @@ mod tests {
             seek["wrapper"]["ordinary"]["canonical_ast"]["body"]["statements"][0]["value"]["reference"].clone()
         )?;
         let builtin = &packet["builtin"];
+        let edge = obligations::ResolvedCall {
+            callee_impl_hash: builtin["implementations"]["builtin.syscall"].as_str().unwrap().into(),
+            required_contract_hash: reference.required_contract_hash.clone(),
+            binding: Some(obligations::ResolvedBinding {
+                target_arch: "x86_64".into(), target_os: "linux".into(),
+                binding_arch: "x86_64".into(), binding_os: "linux".into(),
+                interface: native::InterfacePin {
+                    name: reference.qualified_interface.clone(),
+                    version_hash: builtin["version_hash"].as_str().unwrap().into(),
+                    interface_hash: reference.required_interface_hash.clone(),
+                    required_contract_hash: reference.required_contract_hash.clone(),
+                },
+                provider_inputs_hash: Some(builtin["provider_inputs_hash"].as_str().unwrap().into()),
+            }),
+        };
         for (name, args) in [
             ("dup", "fildes"), ("dup3", "oldfd, newfd, flags"), ("fsync", "fd"),
             ("ftruncate", "fd, length"), ("fchmod", "fd, mode"),
@@ -494,6 +512,30 @@ mod tests {
             assert_eq!(row["proposed"]["impl_hash"], ordinary.impl_hash);
             let adapter = make(decoded.comparison_body()?)?;
             assert_eq!(row["comparison"], adapter.impl_hash);
+            let (_, obligation) = obligations::compatibility_row(&manifest, &ordinary.impl_hash,
+                &ordinary.provided_contract_hash, &edge.required_contract_hash, &edge)?;
+            let check = |edge: &obligations::ResolvedCall, obligation: &Value| crate::syscall_contracts::scalar::correspondence(
+                &ordinary, &adapter, edge, obligation);
+            let evidence = check(&edge, &obligation)?.unwrap();
+            assert_eq!(evidence["conditional_scalar"]["rule"]["syscall"], name);
+            assert_eq!(evidence["catalog_digest"], packet["pending"]["comparison_catalog"]);
+            let mut altered = obligation.clone();
+            altered["verification_context_hash"] = json!("0".repeat(64));
+            assert!(check(&edge, &altered)?.is_none());
+            for field in ["implementation", "version", "inputs", "role", "target", "binding", "contract"] {
+                let mut changed = edge.clone();
+                let binding = changed.binding.as_mut().unwrap();
+                match field {
+                    "implementation" => changed.callee_impl_hash = "0".repeat(64),
+                    "version" => binding.interface.version_hash = "0".repeat(64),
+                    "inputs" => binding.provider_inputs_hash = None,
+                    "role" => binding.interface.name = "builtin.trap".into(),
+                    "target" => binding.target_os = "darwin".into(),
+                    "binding" => binding.binding_arch = "i686".into(),
+                    _ => changed.required_contract_hash = "0".repeat(64),
+                }
+                assert!(check(&changed, &obligation)?.is_none(), "accepted {field}");
+            }
             assert!(crate::syscall_contracts::approved_descriptor(
                 &serde_json::to_value(adapter)?, builtin["version_hash"].as_str().unwrap(),
                 builtin["implementations"]["builtin.syscall"].as_str().unwrap(),

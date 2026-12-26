@@ -1,0 +1,73 @@
+{
+  "libc": {
+    "bindings": "1b321e99f1710a0621f50271995d9ea8bca1e0a08441d746f13c361543e72a51",
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls:native_package": "dcecb5001e22b5c8fb927ef3f2d7534e9821c000b38639c1a5ad29eb9a0ad008"
+    },
+    "obligations": "63bdcaad717891c4187ad908c084d0b913fb2a1330db5f8d0fc88a29135edc77",
+    "operations": {
+      "dup": {
+        "implementation": "94553f8ae0f3f497c9c0c531d5cfa3dcc42cfd3f287d0211296e845e9dde68ec",
+        "interface": "97993c66b7648e2734d49fcd1a76c3f4b1a7a288455d2c3599aec7e150efbea0",
+        "query": "020142d208b9434982bc91e8f6cb3d0f4264f76b472047a234e2d101f976b7c5"
+      },
+      "dup3": {
+        "implementation": "892434279e1cc2be372c4d87a0ed005b4d06fc715b052776f8cf2b59709dc4f7",
+        "interface": "5d02e6d25d1f8f17366d6cbe954d16c57db543a42ce595b364ce4d51b35b45ef",
+        "query": "1132581a6c93b449d7dfb756082100f9c99e9ec210f2b2a96ed86cd08827e4db"
+      },
+      "fchmod": {
+        "implementation": "2aa1d6c9ed29eb428e0c6ab9984002f697efec27e0f9f68ee564614d8ff7f581",
+        "interface": "8a8beaddbf6858b3ae4bb365c3975d40c8273cda000667de7e6c38eaa761b6cb",
+        "query": "ece6fcd9c470a2ce55b9e389297dfad4060553e9f975ccac132d1e1d74c1c259"
+      },
+      "fsync": {
+        "implementation": "0e5df0cb14c5899df86f83db6150a5d481ed9988396bcf2b02b7ffe0a85253c6",
+        "interface": "b5f25a6648f8b55d10f4a7f257ccb37a30f94eca45ab208a15875a4e557edfc7",
+        "query": "d0dc8a07547443f927500f5c0cdc2d631fadcf74fc1efdb9b33578b2e2723f41"
+      },
+      "ftruncate": {
+        "implementation": "1728b49b5da0f132a48334bbab9e4d798c9a84958c27922d75df21a87015ddce",
+        "interface": "56474b8b40f156ff4528267d4497c6552573af2cf5d0e58cdf3cf53d9ea2b18a",
+        "query": "a5fa13da34420e654216ad2e1b299b099ef72435781e5e2a18e2d6357087b809"
+      }
+    },
+    "version": "9c96324d8d3f5cb204f570ffbf51f8025ea8bb2f4c00663c63b6f26515b02c34"
+  },
+  "syscalls": {
+    "bindings": "4251f94e645afffdb68778ef7ecda8e0714090a3ba5bca577041d40027cfdf3f",
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+    },
+    "obligations": "26912396990fa073c967dddfa05e78027279a05557d912be0c04dc90aeb79e85",
+    "operations": {
+      "dup": {
+        "implementation": "50936240791d74927d6c2c484cd6caff37f40a53db5858f38495d543c8fae794",
+        "interface": "6981c87d525e4645a095573e95d32bcbacd1d645cec49e9b965c99caf9151be8",
+        "query": "b9259800d115b69bcfe46f5ceb817753e12aeb784ec5275d172c2faee1233396"
+      },
+      "dup3": {
+        "implementation": "379b0a330e864d361d1500685d0c0c35f4b2a46925950891edf8c52de8ae53bb",
+        "interface": "1817d7888d357c933bd6135fa41819d65bff4f586619be34483ed9ea29f23779",
+        "query": "45ab83cea2b2aa1a2be31fbff9a0295c401f41bb9f3077b8940befe333d18b50"
+      },
+      "fchmod": {
+        "implementation": "cdb9e78d14b69780582bbdd9072174515c276ec339c5d1221514e93d566bf8c8",
+        "interface": "011459195b21aa95402af221ce4133afa9237b31bce8abab233a1a3629957c88",
+        "query": "e9a83acc4b7de95e85d2d06019b98320d0ec4c1fd111c5e6e9b551959b13fd3f"
+      },
+      "fsync": {
+        "implementation": "02409564876fd6fb4599afef1130769fa4e8f88c6b4dd88289e2273e9badb26d",
+        "interface": "68e46090d67c1b76d6898272bc87337cbf844498c8d89a8e3b585d6ad13e8bb1",
+        "query": "fd5ace386d6a03f8e96bc521432fe7e95f27972dd0683a7aa22998976d0b16f8"
+      },
+      "ftruncate": {
+        "implementation": "33d59a2b0937ba0be6034f57222a4ae006e309677094cd2c57f91e75624ccbe3",
+        "interface": "29776ea515d5afd05e0a5392ab72cc972b319e61c15ad87689090d32f5f60620",
+        "query": "50b0baa21414d91a41dbd6e3fec76febfe1db734617f47dbfc1f53d32dbf183c"
+      }
+    },
+    "version": "dcecb5001e22b5c8fb927ef3f2d7534e9821c000b38639c1a5ad29eb9a0ad008"
+  }
+}

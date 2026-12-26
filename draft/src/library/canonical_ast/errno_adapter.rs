@@ -20,6 +20,11 @@ pub enum Op {
     Set,
     Close,
     Seek,
+    Fchmod,
+    Ftruncate,
+    Fsync,
+    Dup3,
+    Dup,
 }
 impl Op {
     pub fn name(self) -> &'static str {
@@ -29,6 +34,11 @@ impl Op {
             Self::Set => "libc.errno_set",
             Self::Close => "libc.close",
             Self::Seek => "libc.lseek",
+            Self::Fchmod => "libc.fchmod",
+            Self::Ftruncate => "libc.ftruncate",
+            Self::Fsync => "libc.fsync",
+            Self::Dup3 => "libc.dup3",
+            Self::Dup => "libc.dup",
         }
     }
     pub fn signature(self) -> &'static str {
@@ -38,6 +48,11 @@ impl Op {
             Self::Set => "safe (value: I32) -> Unit",
             Self::Close => "(fd: I32) -> I32",
             Self::Seek => "(fd: I32, offset: I64, whence: I32) -> I64",
+            Self::Fchmod => "(fd: I32, mode: U32) -> I32",
+            Self::Ftruncate => "(fd: I32, length: I64) -> I32",
+            Self::Fsync => "(fd: I32) -> I32",
+            Self::Dup3 => "(oldfd: I32, newfd: I32, flags: I32) -> I32",
+            Self::Dup => "(fd: I32) -> I32",
         }
     }
     pub fn predicate(self) -> &'static str {
@@ -47,23 +62,48 @@ impl Op {
             Self::Set => "writes_current_errno(value)",
             Self::Close => "close_with_errno(fd)",
             Self::Seek => "seek_with_errno(fd, offset, whence)",
+            Self::Fchmod => "fchmod_with_errno(fd, mode)",
+            Self::Ftruncate => "ftruncate_with_errno(fd, length)",
+            Self::Fsync => "fsync_with_errno(fd)",
+            Self::Dup3 => "dup3_with_errno(oldfd, newfd, flags)",
+            Self::Dup => "dup_with_errno(fd)",
         }
     }
-    pub fn recognize(signature: &str) -> Option<Self> {
+    fn operations() -> [Self; 10] {
         [
             Self::Location,
             Self::Get,
             Self::Set,
             Self::Close,
             Self::Seek,
+            Self::Fchmod,
+            Self::Ftruncate,
+            Self::Fsync,
+            Self::Dup3,
+            Self::Dup,
         ]
-        .into_iter()
-        .find(|op| op.signature() == signature)
+    }
+    /// Several descriptors share a prototype. Resolve the complete named body.
+    pub fn recognize(signature: &str, source: &str) -> Option<Self> {
+        let text = syn::parse_str::<syn::Block>(source)
+            .ok()?
+            .to_token_stream()
+            .to_string();
+        Self::operations().into_iter().find(|op| {
+            op.signature() == signature
+                && syn::parse_str::<syn::Block>(&op.source())
+                    .is_ok_and(|b| b.to_token_stream().to_string() == text)
+        })
     }
     pub fn syscall(self) -> Option<&'static str> {
         match self {
             Self::Close => Some("syscalls.close"),
             Self::Seek => Some("syscalls.lseek"),
+            Self::Fchmod => Some("syscalls.fchmod"),
+            Self::Ftruncate => Some("syscalls.ftruncate"),
+            Self::Fsync => Some("syscalls.fsync"),
+            Self::Dup3 => Some("syscalls.dup3"),
+            Self::Dup => Some("syscalls.dup"),
             _ => None,
         }
     }
@@ -76,15 +116,32 @@ impl Op {
             Self::Location => slot.to_owned(),
             Self::Get => format!("{{ let slot = {slot}; *slot }}"),
             Self::Set => format!("{{ let slot = {slot}; *slot = value; }}"),
-            Self::Close | Self::Seek => {
-                let (call, failed, success) = if self == Self::Close {
-                    ("syscalls::close(fd as U32)", "-1i32", "0i32")
-                } else {
-                    (
+            _ => {
+                let (call, failed, success) = match self {
+                    Self::Close => ("syscalls::close(fd as U32)", "-1i32", "0i32"),
+                    Self::Seek => (
                         "syscalls::lseek(fd as U32, offset, whence as U32)",
                         "-1i64",
                         "raw",
-                    )
+                    ),
+                    Self::Dup => ("syscalls::dup(fd as U32)", "-1i32", "raw as I32"),
+                    Self::Dup3 => (
+                        "syscalls::dup3(oldfd as U32, newfd as U32, flags)",
+                        "-1i32",
+                        "raw as I32",
+                    ),
+                    Self::Fsync => ("syscalls::fsync(fd as U32)", "-1i32", "raw as I32"),
+                    Self::Ftruncate => (
+                        "syscalls::ftruncate(fd as U32, length)",
+                        "-1i32",
+                        "raw as I32",
+                    ),
+                    Self::Fchmod => (
+                        "syscalls::fchmod(fd as U32, mode as U16)",
+                        "-1i32",
+                        "raw as I32",
+                    ),
+                    _ => unreachable!(),
                 };
                 format!("{{ let raw = {call}; if raw >= -4095i64 && raw < 0i64 {{ let slot = {slot}; *slot = (-raw) as I32; {failed} }} else {{ {success} }} }}")
             }
@@ -144,10 +201,16 @@ impl Op {
             }
             calls.push(json!({"kind":"package_call","reference":reference}));
         }
+        let scalar = |operands: Value| json!({"operands": operands,"errno_interval":[-4095,-1],"error":["select_current","store_negated_errno_i32","return_minus_one"],"otherwise":["preserve_errno","return_raw_as_i32"]});
         let effect = match self {
             Self::Location => json!("return_current_pointer"),
             Self::Get => json!("load_current_i32"),
             Self::Set => json!("store_current_i32"),
+            Self::Dup => scalar(json!(["fd_as_u32"])),
+            Self::Dup3 => scalar(json!(["oldfd_as_u32", "newfd_as_u32", "flags_i32"])),
+            Self::Fsync => scalar(json!(["fd_as_u32"])),
+            Self::Ftruncate => scalar(json!(["fd_as_u32", "length_i64"])),
+            Self::Fchmod => scalar(json!(["fd_as_u32", "mode_as_u16"])),
             Self::Close | Self::Seek => {
                 json!({"operands":if self==Self::Close {vec!["fd_as_u32"]}else{vec!["fd_as_u32","offset_i64","whence_as_u32"]},"errno_interval":[-4095,-1],"error":["select_current","store_negated_errno_i32","return_minus_one"],"otherwise":["preserve_errno",if self==Self::Close{"return_zero"}else{"return_raw"}]})
             }
@@ -157,7 +220,12 @@ impl Op {
         )
     }
     pub fn decode(ast: &Value) -> Result<(Self, Vec<PackageCall>)> {
-        let op = Self::recognize(ast["body"]["signature"].as_str().unwrap_or_default())
+        let op = Self::operations()
+            .into_iter()
+            .find(|op| {
+                ast["body"]["signature"] == op.signature()
+                    && ast["body"]["ensures"] == op.predicate()
+            })
             .ok_or_else(|| invalid("unknown errno adapter"))?;
         let calls = ast["body"]["calls"]
             .as_array()
@@ -177,7 +245,18 @@ mod tests {
     use super::*;
     #[test]
     fn errno_source_and_ir_reject_changed_access_and_boundary() {
-        for op in [Op::Location, Op::Get, Op::Set, Op::Seek, Op::Close] {
+        for op in [
+            Op::Location,
+            Op::Get,
+            Op::Set,
+            Op::Dup,
+            Op::Dup3,
+            Op::Fsync,
+            Op::Ftruncate,
+            Op::Fchmod,
+            Op::Seek,
+            Op::Close,
+        ] {
             let refs = op
                 .roles()
                 .into_iter()
@@ -197,6 +276,7 @@ mod tests {
                     }
                 })
                 .collect::<Vec<_>>();
+            assert_eq!(Op::recognize(op.signature(), &op.source()), Some(op));
             let (named, body) = op.project(&op.source(), refs.clone()).unwrap();
             assert_eq!(named.project("unused").unwrap(), body);
             assert_eq!(Op::decode(&body).unwrap(), (op, refs.clone()));
@@ -212,6 +292,7 @@ mod tests {
                 Op::Seek => ("else { raw }", "else { 0i64 }"),
                 Op::Close => ("-4095", "-4096"),
                 Op::Location => ("else { task }", "else { thread_slot }"),
+                _ => ("raw as I32", "0i32"),
             };
             assert!(op.project(&op.source().replace(old, new), refs).is_err());
         }
