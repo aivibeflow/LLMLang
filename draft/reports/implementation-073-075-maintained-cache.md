@@ -54,6 +54,20 @@ sums 11 workspace requests, excluding imports and open calls.
 | Commit | 512.533 | 457.724 | 414.54 | 385.33 | 144 | 0 | 0 |
 | Restart verify | 479.063 | 427.606 | 390.41 | 315.17 | 144 | 0 | 0 |
 
+Both arms recorded the same hit/miss pairs below. The disk column is a
+subset of generation. History lookups use verification_runs. Each of
+the 52 successes used a local row. Package rows, generated certificates,
+replayed certificates and certificate rechecks were all zero on these
+workspace requests. The separate certificate fixtures below exercise
+those routes.
+
+| Phase | Generation | Disk | Verdicts | History |
+| --- | ---: | ---: | ---: | ---: |
+| First verify | 46/25 | 0/14 | 76/68 | 0/64 |
+| Warm verify | 60/0 | 0/0 | 144/0 | 52/12 |
+| Commit | 60/0 | 0/0 | 144/0 | 52/12 |
+| Restart verify | 44/28 | 37/0 | 144/0 | 52/12 |
+
 Across imports each arm also started one batch and 31 direct checks.
 Restart had 37 disk hits and no disk misses. Warm projection fell from
 39.178 to 20.246 s. Dependency upgrade still accounted for 192.282 s
@@ -174,7 +188,7 @@ local rows still avoid the associated checks after reopening.
 
 ### Additional authoring evidence
 
-No paired compiler or libm results are included. The baseline libm
+The above totals exclude libm and the compiler. The baseline libm
 authoring recipe staged all 121 implementations and checked the 118
 common prior pins. The ordinary `numbers` loop completed 101, 161,
 346, 353, 355, 357, 360 and 360 of 362 floating checks. The last
@@ -191,6 +205,41 @@ verification used 1,141 new direct checks, 471 verdict hits and 11 local
 rows. The recipe checked 22 lanes and committed exactly the maintained
 libm version `a8d5a70d86c5d6d0570a61fd490a5e162ecbf9cfc1adb94796917dffa4313a27`.
 This prior work is excluded from the timing totals.
+
+### Paired libm checkpoint
+
+The [libm trace](implementation-073-075-maintained-libm.csv) keeps
+separate rows for each arm because of deadline-dependent progress.
+Both isolated stores imported that same libm publication, passed the
+121-function and 113-binding inventory checks and opened the workspace.
+Together with the 11 complete packages that covers 239 functions and
+227 bound implementations through import. The first three baseline
+and four candidate verification responses all returned UNKNOWN. They
+shared the complete projection digest. Each failed only with pending
+floating deadline checks. No repeat, commit or restart result is claimed.
+The running processes received no seeded receipts.
+
+The first baseline request took 327.743 s with 1,085 direct checks and
+724 verdict misses. The first candidate request took 297.101 s with
+1,046 direct checks and 736 misses. Each had zero verdict hits. The
+projection stage took 37.349 and 5.818 s respectively. The solver took
+236.161 and 236.814 s. The next requests each used 11 local rows.
+There were no Boogie batches or certificate rechecks. Comparing the
+time of one incomplete pass cannot establish a speedup to verification.
+
+To reproduce, run the commands below on a new authoring directory.
+If the recipe stops after a deadline-only pass without increasing its
+verified count, the same recipe supports the resume command shown.
+Use the published tree only after the recipe has written libm.json
+with the expected version and checks.
+
+```sh
+python -Bu tools/bootstrap/active_size_closure.py "$base" "$out/numbers" numbers --store sqlite
+# Only on an interrupted deadline series with an existing staged.json
+python -Bu tools/bootstrap/active_size_closure.py "$base" "$out/numbers" resume --store sqlite
+# Run the paired driver below with set -- libm and the following root
+archives="$out/numbers/state/packages"
+```
 
 The 35-function compiler requires the
 final guarded launcher publication. A partial compiler is ineligible.
