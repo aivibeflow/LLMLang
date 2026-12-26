@@ -983,15 +983,17 @@
       "status": "partial",
       "reports": {
         "matrix-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/protocol.md",
-        "matrix-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/REPORT.md"
+        "matrix-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/REPORT.md",
+        "c1-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/C1-REVIEW.md"
       },
       "criteria": [
         {
           "id": "c1",
           "test": "Replay the versioned read matrix for both clients against a separate reference store. Check identifiers, offsets, data, errors, late replies, cancellation and resource balances after each fault.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "matrix-results"
+            "matrix-results",
+            "c1-review"
           ]
         },
         {

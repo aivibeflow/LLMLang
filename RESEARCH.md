@@ -4636,6 +4636,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **os-integrated-read** (partial) — Can the complete system preserve open-file identity across replacement for both a native and an unmodified Linux client?
   - [OS-09-READ-C1 · Two positioned reads through a service replacement](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/protocol.md)
   - [OS-09 · Versioned reads through rebinding and replacement](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/REPORT.md)
+  - [OS-09 · Review of versioned reads across replacement](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/C1-REVIEW.md)
 - **ffi-toolchain-coverage** (completed) — Identify the strongest import and export evidence available for each target and linkage mode.
   - [Hosted FFI replay and SDK dependency boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md)
   - [RT-13 Bidirectional hosted FFI build and conformance boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md)

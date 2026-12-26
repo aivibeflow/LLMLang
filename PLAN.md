@@ -868,7 +868,7 @@ The [RT-38 research plan](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/
   [Study `os-linux-abi`](research/research-management/registry/stage-6.json)
 - [ ] [OS-08 Drivers and virtualization](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-08-drivers-and-virtualization) — Compare a native device server and an isolated driver VM with explicit interrupt, DMA and reset boundaries.
   [Study `os-driver-isolation`](research/research-management/registry/stage-6.json)
-- [ ] [OS-09 Integrated read across replacement](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-09-integrated-read-across-replacement) — Replay a versioned read across namespace rebinding, server failure and delayed completion for native and Linux clients.
+- [ ] [OS-09 Integrated read across replacement](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-09-integrated-read-across-replacement) — Replay a versioned read across namespace rebinding, server failure and delayed completion for native and Linux clients. The [host matrix review](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/C1-REVIEW.md) closes c1 for the native broker API and interpreted ELF. Direct Linux covered normal rebinding. The admitted kernel and upstream comparison with revalidation costs remains open under c2.
   [Study `os-integrated-read`](research/research-management/registry/stage-6.json)
 
 ## 6.6 Cross-platform native interoperability and bidirectional FFI (cross-cutting)
