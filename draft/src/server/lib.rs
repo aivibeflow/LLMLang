@@ -301,6 +301,7 @@ mod memory_read;
 mod structural_result;
 mod record_call;
 mod sum_call;
+mod iterator_chain;
 mod record_mutation;
 mod parent_record;
 mod decimal_write;
@@ -3915,6 +3916,11 @@ impl Server {
             }
             let mut frame_proofs = BTreeSet::new();
             for &hash in &checked {
+                let row = &package.tables["functions"][hash];
+                if iterator_chain::covers(row) {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(iterator_chain::job(package, hash, row)?);
+                }
                 if memory_read::kind(&package.tables["functions"][hash]) == Some(true) {
                     frame_proofs.insert(hash);
                     sequence_checks.push(memory_read::loop_job(package, hash, &package.tables["functions"][hash])?);

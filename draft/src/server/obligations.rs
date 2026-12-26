@@ -170,7 +170,10 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
             if let Some(pin) = argument {
                 llmlang_spg::check_hash(pin).map_err(validation)?;
             }
-            let (id, row) = if super::sum_call::covers(row) {
+            let (id, row) = if super::iterator_chain::covers(row) {
+                let args = super::iterator_chain::argument(row, call)?;
+                compatibility_instance(&package.manifest, caller, caller_provided, provided, call, Some(args))?
+            } else if super::sum_call::covers(row) {
                 sum_instance(&package.manifest, row, caller, caller_provided, provided, call)?
             } else {
                 compatibility_instance(&package.manifest, caller, caller_provided, provided, call, argument.map(|arg| json!([arg])))?

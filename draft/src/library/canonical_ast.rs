@@ -354,6 +354,9 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         vector_extend_body()
     } else if ast["body"]["kind"] == crate::named_function_text::parametric_move::KIND {
         crate::named_function_text::parametric_move::body()
+    } else if ast["body"]["kind"] == crate::named_function_text::iterator_chain::KIND {
+        crate::named_function_text::iterator_chain::decode(ast)?;
+        ast.clone()
     } else if ast["body"]["kind"] == "generic_vector_push" {
         vector_push_body()
     } else if let Some(form) = owned_text::Form::of_body(ast) {
