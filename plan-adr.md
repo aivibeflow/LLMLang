@@ -12323,3 +12323,13 @@ The selected report SHA-256 is
 No migration, grammar change or owner decision is needed for these 87
 exceptions. The 383 bodies outside the selected comparison, ten foreign
 declarations and 92 retired rows retain their preceding classifications.
+
+### U035 wave 9 call-run reconciliation
+
+[Current coverage](draft/reports/implementation-074-wave9-call-coverage.md)
+checks 178 live edges without historical call runs, representing 130
+obligation hashes and 160 current premise combinations. There are 168
+empty requirements and ten arithmetic calls covered by six selected
+provider body/refinement pairs. Keep all 178 separate call verdicts
+absent. Nine process workspaces retain 115 NOT_RUN attempts regardless
+of archived passes. Optional process execution remains separate.
