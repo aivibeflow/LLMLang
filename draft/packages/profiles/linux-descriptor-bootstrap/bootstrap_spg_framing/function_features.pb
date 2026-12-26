@@ -1,6 +1,6 @@
 HR%
 package_name:bootstrap_spg_framingRS
-registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfR¬≥
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfR˛≤
 rowsHR•
 Å00007c546c4a1020657c5077109ac5033da0d93fa84a9e6e6da94e07f441d266:90f1f369801c4b242a6745c60584c6eb8e491ea4046207d8e32fd86d4e1e00b8HR[
 analysis_context_digest:@90f1f369801c4b242a6745c60584c6eb8e491ea4046207d8e32fd86d4e1e00b8RF
@@ -83,14 +83,13 @@ incompleteR•
 direct_featuresRM
 	impl_hash:@2eb3667f2d474a146cd6e5e65177d8081cfdb9cd71917addbe112f1a12ae8759R
 status:
-incompleteRß
-Å30750f1df424836de81a39129740349b6ef8c1ea0391581a71a06702fe4f84ac:b0704524baaf89bc236888dd39b119bb82b0a7f3db7a80ca4422dd60c2c2d1cdHR[
-analysis_context_digest:@b0704524baaf89bc236888dd39b119bb82b0a7f3db7a80ca4422dd60c2c2d1cdRH
-diagnostics@R7:5UnsupportedProfile: unclassified byte body expressionR
-direct_featuresRM
-	impl_hash:@30750f1df424836de81a39129740349b6ef8c1ea0391581a71a06702fe4f84acR
-status:
-incompleteR•
+incompleteR˝
+Å30750f1df424836de81a39129740349b6ef8c1ea0391581a71a06702fe4f84ac:209d832c197db01e93ebfca9aeca6eff71521ca59f4fb866cc14a1f7d0527098HR[
+analysis_context_digest:@209d832c197db01e93ebfca9aeca6eff71521ca59f4fb866cc14a1f7d0527098R
+diagnostics@R$
+direct_features@R:lang.type.u64RM
+	impl_hash:@30750f1df424836de81a39129740349b6ef8c1ea0391581a71a06702fe4f84acR
+status:completeR•
 Å3208fc29d85b056181b6e3cec3fb490bd7e8bcec67cb028100d617f6d4053511:e843e4974e248aef47af0336ef74433eeba1167ab1369a2496e6cad951b6000bHR[
 analysis_context_digest:@e843e4974e248aef47af0336ef74433eeba1167ab1369a2496e6cad951b6000bRF
 diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
@@ -247,14 +246,13 @@ incompleteR˝
 direct_featuresRM
 	impl_hash:@a08f6e5be8be51c6740d46d52b90c717ffd7f65b84bf86d28951f32da1c1c2b2R
 status:
-incompleteRß
-Åa8072f7132100f8616c46d43d9f0979d7050455bb8ecb080f108df5add0facb4:41db2baf7000b20efc449883c2f9f51e1523775b826404f77a2032dbf252f91eHR[
-analysis_context_digest:@41db2baf7000b20efc449883c2f9f51e1523775b826404f77a2032dbf252f91eRH
-diagnostics@R7:5UnsupportedProfile: unclassified byte body expressionR
-direct_featuresRM
-	impl_hash:@a8072f7132100f8616c46d43d9f0979d7050455bb8ecb080f108df5add0facb4R
-status:
-incompleteR•
+incompleteRç
+Åa8072f7132100f8616c46d43d9f0979d7050455bb8ecb080f108df5add0facb4:cf4e54b33c174bae94e7c8d6ee6b6e0436eb90cd9892ae0453c77aff15098fd5HR[
+analysis_context_digest:@cf4e54b33c174bae94e7c8d6ee6b6e0436eb90cd9892ae0453c77aff15098fd5R
+diagnostics@R4
+direct_features@R:lang.cleanupR:lang.type.u64RM
+	impl_hash:@a8072f7132100f8616c46d43d9f0979d7050455bb8ecb080f108df5add0facb4R
+status:completeR•
 Åab592d162595e938207da1f540838465da9ccc069f09304d85ab7c1db668f04b:5434a1f2143bf6615637febf60cbfc9f0927dbdeb6b2982fce4a2b2e8ba6603dHR[
 analysis_context_digest:@5434a1f2143bf6615637febf60cbfc9f0927dbdeb6b2982fce4a2b2e8ba6603dRF
 diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR

@@ -35,6 +35,23 @@ pub(super) fn covers(row: &Value) -> bool {
     }
 }
 
+// Select the changed inference context even if an additional operation
+// keeps the row incomplete. Only the typed walk below derives features.
+pub(super) fn context(row: &Value) -> &'static str {
+    fn uses_and(node: &Value) -> bool {
+        match node {
+            Value::Object(fields) => node["kind"] == "bitwise_and" || fields.values().any(uses_and),
+            Value::Array(items) => items.iter().any(uses_and),
+            _ => false,
+        }
+    }
+    if uses_and(&row["canonical_body"]["body"]["statements"]) {
+        "adr-076/direct-byte-body/v2"
+    } else {
+        "adr-076/direct-byte-body/v1"
+    }
+}
+
 fn unsupported(what: &str) -> ServerError {
     ServerError::new(
         "UnsupportedProfile",
@@ -235,6 +252,7 @@ impl Walk<'_> {
             }
             E::Compare { left, right, .. }
             | E::CheckedArithmetic { left, right, .. }
+            | E::BitwiseAnd { left, right }
             | E::BitwiseOr { left, right }
             | E::LogicalAnd { left, right }
             | E::LogicalOr { left, right } => {

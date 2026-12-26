@@ -29,6 +29,8 @@ mod static_image;
 mod cleanup_tests;
 #[cfg(test)]
 mod callback_tests;
+#[cfg(test)]
+mod compiler_closure_tests;
 
 use super::{hash, missing, obligations, scalar_source, unified_source, validation, Program, Result, Server};
 use llmlang_spg::canonical_ast::PackageCall;

@@ -1247,7 +1247,7 @@ fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
         if let Some(context) = concrete::leaf_context(row) {
             context
         } else if byte_body::covers(row) {
-            "adr-076/direct-byte-body/v1"
+            byte_body::context(row)
         } else if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
             "adr-076/direct-nominal/v1"
         } else if record_call::covers(row)
