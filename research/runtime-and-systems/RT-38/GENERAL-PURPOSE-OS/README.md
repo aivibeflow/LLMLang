@@ -111,7 +111,7 @@ The diagram illustrates a legal completion order. The queue holds the count. Not
 
 Sweep 16 B, 4 KiB and 1 MiB at depths 1, 8 and 64. Match useful work and offered concurrency across arms. Charge worker stacks and queue storage separately under the same memory limit. Compare fragmented copies and pre-mapped buffers at sizes requiring them. Separate setup, mapping and steady-state transfer. Record p50/p99/p99.9 latency, useful bytes/s, CPU time per operation, copies, wakeups and retained pages. Keep the simple call where the alternatives show no reliable benefit.
 
-The [single-slot model](CQ-ARM-01/REPORT.md) used three conditional signals versus six unconditional signals across six schedules. Both policies directly woke the client twice. The stock seL4 comparison remains open. The [two-generation protocol](CQ-ARM-02/protocol.md) tests stale signals, cancellation and reuse after a drain.
+The [single-slot model](CQ-ARM-01/REPORT.md) used three conditional signals versus six unconditional signals across six schedules. Both policies directly woke the client twice. The stock seL4 comparison remains open. In the [two-generation model](CQ-ARM-02/REPORT.md), four of six histories required another wait cycle after an empty inspection. Omitting the recheck left a blocked client with a ready reply in the rearm-gap control.
 
 ## OS-04 CPU policy and scaling
 

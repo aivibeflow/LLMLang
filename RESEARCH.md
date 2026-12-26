@@ -4583,6 +4583,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 passive PC99 startup across Bochs quantum and IPS](research/runtime-and-systems/RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md)
 - **os-async-ipc** (partial) — When do asynchronous protocols improve on a synchronous seL4 call while preserving delivery and buffer ownership?
   - [RT-38 OS-03 · Conditional signalling in a single-slot completion queue](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md)
+  - [RT-38 OS-03 · Repeated waits across two generations](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md)
 - **os-namespace-routing** (partial) — Can applications customize resource lookup without changing the authority or identity of existing open objects?
   - [RT-38 OS-05 · os-namespace-routing/c1 · protocol 1](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md)
   - [RT-38 OS-05 · Two client roots and translator launches](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md)
