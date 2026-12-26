@@ -1,6 +1,6 @@
 HR%
 package_name:bootstrap_spg_framingRS
-registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfR†∂
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfR¬≥
 rowsHR•
 Å00007c546c4a1020657c5077109ac5033da0d93fa84a9e6e6da94e07f441d266:90f1f369801c4b242a6745c60584c6eb8e491ea4046207d8e32fd86d4e1e00b8HR[
 analysis_context_digest:@90f1f369801c4b242a6745c60584c6eb8e491ea4046207d8e32fd86d4e1e00b8RF
@@ -8,14 +8,13 @@ HR%
 direct_featuresRM
 	impl_hash:@00007c546c4a1020657c5077109ac5033da0d93fa84a9e6e6da94e07f441d266R
 status:
-incompleteR•
-Å07094f99e4b68e12dc519934472df5905601a46cdd3385e890cda73a045d4f91:88390925c6e02f657c489339afd6af13020b0cdddba873e09cadd3b14431b0a8HR[
-analysis_context_digest:@88390925c6e02f657c489339afd6af13020b0cdddba873e09cadd3b14431b0a8RF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
-direct_featuresRM
-	impl_hash:@07094f99e4b68e12dc519934472df5905601a46cdd3385e890cda73a045d4f91R
-status:
-incompleteR•
+incompleteR˝
+Å07094f99e4b68e12dc519934472df5905601a46cdd3385e890cda73a045d4f91:329ab27a247194fd8339370b05464aabc2f10d83203b6ec2910a8af69c46b5fcHR[
+analysis_context_digest:@329ab27a247194fd8339370b05464aabc2f10d83203b6ec2910a8af69c46b5fcR
+diagnostics@R$
+direct_features@R:lang.type.u64RM
+	impl_hash:@07094f99e4b68e12dc519934472df5905601a46cdd3385e890cda73a045d4f91R
+status:completeR•
 Å0b9a1cc61c9c48ce044cf70ea240dd61a96e163df38274812002aab6e5d4631b:42e0baed7e0fa1ef59ca8ef02b519dd53575a5c52e3fc9305d25b1184380b176HR[
 analysis_context_digest:@42e0baed7e0fa1ef59ca8ef02b519dd53575a5c52e3fc9305d25b1184380b176RF
 diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
@@ -57,14 +56,13 @@ incompleteR•
 direct_featuresRM
 	impl_hash:@22ad450e4e939fd2192c0e160c6572d225f87c92453660754e14c28c20c59503R
 status:
-incompleteR•
-Å22d6b64c657c765756bb55ec86d46d9da29d224a6b449f7c3ca23f06e0522fa2:fbd288a3fece2820a016aae77a27523cd7b01f2d39313d4f91d565fcab89745cHR[
-analysis_context_digest:@fbd288a3fece2820a016aae77a27523cd7b01f2d39313d4f91d565fcab89745cRF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
-direct_featuresRM
-	impl_hash:@22d6b64c657c765756bb55ec86d46d9da29d224a6b449f7c3ca23f06e0522fa2R
-status:
-incompleteR•
+incompleteRÏ
+Å22d6b64c657c765756bb55ec86d46d9da29d224a6b449f7c3ca23f06e0522fa2:17298456b8ecb1892d792ffd3eb43f1232e9f1bf2f5c35646d2220ecc56c1e2aHR[
+analysis_context_digest:@17298456b8ecb1892d792ffd3eb43f1232e9f1bf2f5c35646d2220ecc56c1e2aR
+diagnostics@R
+direct_features@RM
+	impl_hash:@22d6b64c657c765756bb55ec86d46d9da29d224a6b449f7c3ca23f06e0522fa2R
+status:completeR•
 Å289b7810acb9c4f85e4ef499be977ad5a6f1969cb7d316c1de284d3d6b0747b9:3d22a30d7c53a64cd68b120a533c855ea79dda41b9bc9832875b9579ae678b70HR[
 analysis_context_digest:@3d22a30d7c53a64cd68b120a533c855ea79dda41b9bc9832875b9579ae678b70RF
 diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
@@ -85,10 +83,10 @@ incompleteR•
 direct_featuresRM
 	impl_hash:@2eb3667f2d474a146cd6e5e65177d8081cfdb9cd71917addbe112f1a12ae8759R
 status:
-incompleteR•
-Å30750f1df424836de81a39129740349b6ef8c1ea0391581a71a06702fe4f84ac:f7782724c27d2bd2a7df6f7e2ce76a6d735bf7a900b4fceabde735acdf12d5fbHR[
-analysis_context_digest:@f7782724c27d2bd2a7df6f7e2ce76a6d735bf7a900b4fceabde735acdf12d5fbRF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
+incompleteRß
+Å30750f1df424836de81a39129740349b6ef8c1ea0391581a71a06702fe4f84ac:b0704524baaf89bc236888dd39b119bb82b0a7f3db7a80ca4422dd60c2c2d1cdHR[
+analysis_context_digest:@b0704524baaf89bc236888dd39b119bb82b0a7f3db7a80ca4422dd60c2c2d1cdRH
+diagnostics@R7:5UnsupportedProfile: unclassified byte body expressionR
 direct_featuresRM
 	impl_hash:@30750f1df424836de81a39129740349b6ef8c1ea0391581a71a06702fe4f84acR
 status:
@@ -120,14 +118,13 @@ incompleteR•
 direct_featuresRM
 	impl_hash:@4b741ecf4fce02339194368fea54515e45b3e0cb342469ad7393e05fbd74e787R
 status:
-incompleteR•
-Å52d02e0b18d989dab634d22ceba4c94f19668cb0967c89ec7209389f98e40945:022932390bb4c6ece7463a759ce740b6460b1d8fcd9b287f8558e0cf325bde4aHR[
-analysis_context_digest:@022932390bb4c6ece7463a759ce740b6460b1d8fcd9b287f8558e0cf325bde4aRF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
-direct_featuresRM
-	impl_hash:@52d02e0b18d989dab634d22ceba4c94f19668cb0967c89ec7209389f98e40945R
-status:
-incompleteR•
+incompleteR˝
+Å52d02e0b18d989dab634d22ceba4c94f19668cb0967c89ec7209389f98e40945:729be24fcb6664589268af24c83df425df88bee231a1b0b46e3e949a10ccd699HR[
+analysis_context_digest:@729be24fcb6664589268af24c83df425df88bee231a1b0b46e3e949a10ccd699R
+diagnostics@R$
+direct_features@R:lang.type.u64RM
+	impl_hash:@52d02e0b18d989dab634d22ceba4c94f19668cb0967c89ec7209389f98e40945R
+status:completeR•
 Å537cb6e5e7facffb1423dab132f692e68e86fe67fee50e8beccd7096438e2233:2f0adc7b028ebd9978260b5d41997c05b1af5758aacb378699af309c4bca03bbHR[
 analysis_context_digest:@2f0adc7b028ebd9978260b5d41997c05b1af5758aacb378699af309c4bca03bbRF
 diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
@@ -155,21 +152,19 @@ incompleteR•
 direct_featuresRM
 	impl_hash:@709272cb733c1a09ca3f8e0cdb8d8258e9c9ac2012822442ca228f29d11bd96fR
 status:
-incompleteR•
-Å70ec1672d4a2b9337ab41ce047345ea5e9a399a92cf0a90b9156327c4b427dc4:b1d3dc45ba5a4416a8cc83d9ce4904555c6193960fe303c21f4524ea4085c59aHR[
-analysis_context_digest:@b1d3dc45ba5a4416a8cc83d9ce4904555c6193960fe303c21f4524ea4085c59aRF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
-direct_featuresRM
-	impl_hash:@70ec1672d4a2b9337ab41ce047345ea5e9a399a92cf0a90b9156327c4b427dc4R
-status:
-incompleteR•
-Å74abb4e6bd87b3a8915192be89c2a47bb4bcb716bacc0ac8b99d1ab18d54de93:f96e55ff0dbb9af5ce214d051980b9dca130bd727e923a5b5db9056f22b79bd7HR[
-analysis_context_digest:@f96e55ff0dbb9af5ce214d051980b9dca130bd727e923a5b5db9056f22b79bd7RF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
-direct_featuresRM
-	impl_hash:@74abb4e6bd87b3a8915192be89c2a47bb4bcb716bacc0ac8b99d1ab18d54de93R
-status:
-incompleteR•
+incompleteR˝
+Å70ec1672d4a2b9337ab41ce047345ea5e9a399a92cf0a90b9156327c4b427dc4:ee51f8bde5eafc329f9a3d995d82cb9ec8a2dbe8efcd01153c9c34e61b18c945HR[
+analysis_context_digest:@ee51f8bde5eafc329f9a3d995d82cb9ec8a2dbe8efcd01153c9c34e61b18c945R
+diagnostics@R$
+direct_features@R:lang.type.u64RM
+	impl_hash:@70ec1672d4a2b9337ab41ce047345ea5e9a399a92cf0a90b9156327c4b427dc4R
+status:completeRÏ
+Å74abb4e6bd87b3a8915192be89c2a47bb4bcb716bacc0ac8b99d1ab18d54de93:a03f21749fe90003d09c6f547f0ecaf01c020d2ff0af2c0d3dd66e97437551ceHR[
+analysis_context_digest:@a03f21749fe90003d09c6f547f0ecaf01c020d2ff0af2c0d3dd66e97437551ceR
+diagnostics@R
+direct_features@RM
+	impl_hash:@74abb4e6bd87b3a8915192be89c2a47bb4bcb716bacc0ac8b99d1ab18d54de93R
+status:completeR•
 Å75c8d3909de1e288682c6f97350402d56750916590e18eaa426548be2accfb55:78c7432db313d8b3896f8b5fa769250c4c943d3e0f83a4b678bb4c04dbcefd49HR[
 analysis_context_digest:@78c7432db313d8b3896f8b5fa769250c4c943d3e0f83a4b678bb4c04dbcefd49RF
 diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
@@ -232,24 +227,23 @@ incompleteR•
 direct_featuresRM
 	impl_hash:@967f3065954f94277fbbceda0b7aadecea76a979dbb188feffb40a5b4f3420efR
 status:
-incompleteR•
-Åa043a3ec683192cac982304bcca1cd4dac50e5b49a6d2a8e208d8585d01a01fa:30bbeeb019c78f86e97670e8f08e63455e793edbfafe6e158f2aad3b3ca3d659HR[
-analysis_context_digest:@30bbeeb019c78f86e97670e8f08e63455e793edbfafe6e158f2aad3b3ca3d659RF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
-direct_featuresRM
-	impl_hash:@a043a3ec683192cac982304bcca1cd4dac50e5b49a6d2a8e208d8585d01a01faR
-status:
-incompleteR•
+incompleteR˝
+Åa043a3ec683192cac982304bcca1cd4dac50e5b49a6d2a8e208d8585d01a01fa:22c6b6fdbb35ddd9b3bae1e57c01992e973005e08097ec13e6e3628da838d474HR[
+analysis_context_digest:@22c6b6fdbb35ddd9b3bae1e57c01992e973005e08097ec13e6e3628da838d474R
+diagnostics@R$
+direct_features@R:lang.type.u64RM
+	impl_hash:@a043a3ec683192cac982304bcca1cd4dac50e5b49a6d2a8e208d8585d01a01faR
+status:completeR•
 Åa08f6e5be8be51c6740d46d52b90c717ffd7f65b84bf86d28951f32da1c1c2b2:3f30a92330734716e73426ea6fbb12142651fd6cb525d6f39e5976fe734da36bHR[
 analysis_context_digest:@3f30a92330734716e73426ea6fbb12142651fd6cb525d6f39e5976fe734da36bRF
 diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
 direct_featuresRM
 	impl_hash:@a08f6e5be8be51c6740d46d52b90c717ffd7f65b84bf86d28951f32da1c1c2b2R
 status:
-incompleteR•
-Åa8072f7132100f8616c46d43d9f0979d7050455bb8ecb080f108df5add0facb4:9f7569bb728a80e582e69cc9b2eef4c144f1db6a58e0b7a0211e260dedd9a30fHR[
-analysis_context_digest:@9f7569bb728a80e582e69cc9b2eef4c144f1db6a58e0b7a0211e260dedd9a30fRF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
+incompleteRß
+Åa8072f7132100f8616c46d43d9f0979d7050455bb8ecb080f108df5add0facb4:41db2baf7000b20efc449883c2f9f51e1523775b826404f77a2032dbf252f91eHR[
+analysis_context_digest:@41db2baf7000b20efc449883c2f9f51e1523775b826404f77a2032dbf252f91eRH
+diagnostics@R7:5UnsupportedProfile: unclassified byte body expressionR
 direct_featuresRM
 	impl_hash:@a8072f7132100f8616c46d43d9f0979d7050455bb8ecb080f108df5add0facb4R
 status:
@@ -302,14 +296,13 @@ incompleteR•
 direct_featuresRM
 	impl_hash:@c669fcd0199476e68a08f2fe422030156ef6a893c7056aee83036e5be3fc36cdR
 status:
-incompleteR•
-Åc767d9e5763eb0dd923489561df0fea52e34cb0f3e75779c1fa6a55a786bb435:25b4fbb461ab95f2f7cf9ed86e3f4f1ea33775c30b2d7455da7ed2f8ddce501eHR[
-analysis_context_digest:@25b4fbb461ab95f2f7cf9ed86e3f4f1ea33775c30b2d7455da7ed2f8ddce501eRF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
-direct_featuresRM
-	impl_hash:@c767d9e5763eb0dd923489561df0fea52e34cb0f3e75779c1fa6a55a786bb435R
-status:
-incompleteR•
+incompleteR˝
+Åc767d9e5763eb0dd923489561df0fea52e34cb0f3e75779c1fa6a55a786bb435:a015d0d02c7fbc6cff5cdea8770528c97ceef1c947f67bb9ba1da69260b695f4HR[
+analysis_context_digest:@a015d0d02c7fbc6cff5cdea8770528c97ceef1c947f67bb9ba1da69260b695f4R
+diagnostics@R$
+direct_features@R:lang.type.u64RM
+	impl_hash:@c767d9e5763eb0dd923489561df0fea52e34cb0f3e75779c1fa6a55a786bb435R
+status:completeR•
 Åc8d27d97222685ce7712f99c8517e3ce7ee41de02dc9c99ad6519ae414263e3f:bb860f2280244d460b5302532367eed8e7d7631d74e6f8910cc195284ffd36a2HR[
 analysis_context_digest:@bb860f2280244d460b5302532367eed8e7d7631d74e6f8910cc195284ffd36a2RF
 diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
@@ -330,14 +323,13 @@ incompleteR•
 direct_featuresRM
 	impl_hash:@d5029c2eb8d546b00f6a68ba6449c8b2f9213064f46196276c66050c3f191844R
 status:
-incompleteR•
-Åd808b6db429e86d55cc9ed51d6b0c1bd22c87e1a65b13dbd3d390c0dd2d9f117:ffa70d1df04daf86758d0c9b93028174ebbf48c71f037c16dfbc0e09bd281ac5HR[
-analysis_context_digest:@ffa70d1df04daf86758d0c9b93028174ebbf48c71f037c16dfbc0e09bd281ac5RF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
-direct_featuresRM
-	impl_hash:@d808b6db429e86d55cc9ed51d6b0c1bd22c87e1a65b13dbd3d390c0dd2d9f117R
-status:
-incompleteR•
+incompleteR˝
+Åd808b6db429e86d55cc9ed51d6b0c1bd22c87e1a65b13dbd3d390c0dd2d9f117:0296748aaf9cb5a41adb40b975e691e303c1e99f7c7526d2c59362345b3b0eeaHR[
+analysis_context_digest:@0296748aaf9cb5a41adb40b975e691e303c1e99f7c7526d2c59362345b3b0eeaR
+diagnostics@R$
+direct_features@R:lang.type.u64RM
+	impl_hash:@d808b6db429e86d55cc9ed51d6b0c1bd22c87e1a65b13dbd3d390c0dd2d9f117R
+status:completeR•
 Åd9de9789a80cc06c4ea301064a4d22db82aa8e1053cc0ea9d32da677421b8ea3:317ab3bb81c6f9ed46498fce3b2a60e9a52f953cd152a63999daacdf72649b88HR[
 analysis_context_digest:@317ab3bb81c6f9ed46498fce3b2a60e9a52f953cd152a63999daacdf72649b88RF
 diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR

@@ -1,6 +1,7 @@
 //! Reconstruct typed source effects for selected scalar and concrete implementations.
 //! Resolve source facts independently of allowlists. The separate static
 //! gate also replays lowering and compiles each restricted scalar closure.
+mod byte_body;
 mod concrete;
 pub(crate) mod cleanup;
 pub(super) mod scheduling;
@@ -1078,6 +1079,9 @@ pub(crate) fn projection(
             if concrete::direct(&package, row, &mut features)?.is_some() {
                 return Ok(());
             }
+            if byte_body::covers(row) {
+                return byte_body::direct(&package, row, &mut features);
+            }
             direct_types(&package, row, id, &mut features)?;
             let ir = unified_source::proof_ir(&package, row)?;
             intermediates(&ir, &mut features)?;
@@ -1242,6 +1246,8 @@ fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
     hash(&(
         if let Some(context) = concrete::leaf_context(row) {
             context
+        } else if byte_body::covers(row) {
+            "adr-076/direct-byte-body/v1"
         } else if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
             "adr-076/direct-nominal/v1"
         } else if record_call::covers(row)
@@ -1341,7 +1347,9 @@ pub(crate) fn eligible(
         .rows()
         .get(&format!("{root}:{context}"))
         .ok_or_else(|| validation("missing provider feature context"))?;
-    if summary.direct_features.is_none()
+    // A direct byte summary supplies no verifier or lowering eligibility.
+    if (byte_body::covers(row) && concrete::leaf_context(row).is_none())
+        || summary.direct_features.is_none()
         || llmlang_spg::checked_callback::invokes_callback(&row["canonical_body"])
     {
         return Ok(None);
