@@ -22,7 +22,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 type Result<T> = std::result::Result<T, ServerError>;
 
-#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Selection {
     /// Version label of the selected binding set.
@@ -2572,15 +2572,14 @@ fn stage_unified_function(
     function.named_text = named_text;
     let identity = function.impl_hash.clone();
     let row = function.to_row().map_err(crate::validation)?;
-    // ADR-074 idempotent insertion (plan 096): an existing FUNCTIONS row
-    // under the same immutable identity is reused only when its immutable
-    // content matches exactly; the existing identity is returned and no
-    // second row is staged, and a conflicting payload under an existing
-    // identity fails closed.
+    // Only a proposal inside this workspace may reuse its already
+    // staged spelling. Keep the actual stored row for inspection, proof
+    // and discovery. Import and catalog indexing still require exact bytes.
     if let Some(existing) = package.tables["functions"].get(&identity) {
-        // An already stored AST is the immutable representation
-        // for that identity. Reuse it only when every semantic field agrees.
-        if existing != &row && !super::unified_source::same_with_existing_ast(existing, &row) {
+        if existing != &row
+            && !super::unified_source::same_with_existing_ast(existing, &row)
+            && !function.reuses_named_row(existing).unwrap_or(false)
+        {
             return Err(invalid("conflicting immutable implementation"));
         }
         return Ok(identity);

@@ -47,11 +47,11 @@ def check_authoring(client, workspace):
 
     renamed = source.replace("element", "item")
     assert renamed != source
-    conflict = apply(client, workspace, "append-renamed-binding",
-                     operations(NAME, signature, renamed, CONTRACT)[:2], succeeds=False)
-    assert conflict["code"] == "InvalidArguments" and "conflicting immutable implementation" in conflict["message"]
-    assert client.call("inspect_workspace", address) == before
-    assert client.call("inspect_spg", raw)["tables"] == tables
+    workspace = apply(client, workspace, "append-renamed-binding",
+                      operations(NAME, signature, renamed, CONTRACT)[:2])
+    assert workspace["identities"][NAME] == APPEND
+    assert workspace["diagnostics"][0]["candidates"][0]["exact_identity"]
+    assert client.call("inspect_spg", raw)["tables"]["functions"] == tables["functions"]
 
     spaced = " \n" + source.replace("{", "{\n    ", 1) + "\n "
     staged = apply(client, workspace, "replay-exact-append", operations(NAME, signature, spaced, CONTRACT)[:2])

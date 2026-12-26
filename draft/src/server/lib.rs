@@ -381,7 +381,7 @@ fn validation(error: impl fmt::Display) -> ServerError {
     ServerError::new("ValidationFailed", error.to_string())
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 struct Program {
     name: String,
     selection: Selection,
@@ -457,7 +457,7 @@ impl Program {
     }
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 struct Workspace {
     base_snapshot: String,
     #[serde(default, skip_serializing_if = "std::ops::Not::not")]
@@ -515,7 +515,7 @@ impl RevisionVerification {
     }
 }
 
-#[derive(Clone, Serialize, Deserialize)]
+#[derive(Clone, Serialize, Deserialize, PartialEq)]
 struct Receipt {
     digest: String,
     principal_uid: u32,
@@ -523,7 +523,7 @@ struct Receipt {
     result: Value,
 }
 
-#[derive(Clone, Default, Serialize, Deserialize)]
+#[derive(Clone, Default, Serialize, Deserialize, PartialEq)]
 struct State {
     sequence: u64,
     snapshots: BTreeMap<String, Program>,
@@ -4544,6 +4544,23 @@ impl Server {
         Ok(RevisionVerification { portable, response })
     }
 
+    fn successful_commit_report(report: &Value) -> bool {
+        report["ok"] == true
+            && matches!(
+                report["report"]["status"].as_str(),
+                Some(
+                    "VERIFIED"
+                        | "NO_OBLIGATIONS"
+                        | "TESTED"
+                        | "VERIFIED_AND_TESTED"
+                        | "ASSUMPTIONS_RECORDED"
+                        | "PARTIALLY_VERIFIED"
+                        | "TESTED_WITH_ASSUMPTIONS"
+                        | "PARTIALLY_VERIFIED_AND_TESTED"
+                )
+            )
+    }
+
     fn commit(&mut self, args: RevisionInput) -> Result<Value> {
         let mut workspace = run_timing::measure("mcp-stage", "commit_workspace/clone candidate", || {
             Ok::<_, ServerError>(self.checked_workspace(&args)?.clone())
@@ -4633,21 +4650,7 @@ impl Server {
         })?;
         workspace.reports.insert(args.expected_revision, verification.clone());
         let report = &verification["report"];
-        if report["ok"] != true
-            || !matches!(
-                report["report"]["status"].as_str(),
-                Some(
-                    "VERIFIED"
-                        | "NO_OBLIGATIONS"
-                        | "TESTED"
-                        | "VERIFIED_AND_TESTED"
-                        | "ASSUMPTIONS_RECORDED"
-                        | "PARTIALLY_VERIFIED"
-                        | "TESTED_WITH_ASSUMPTIONS"
-                        | "PARTIALLY_VERIFIED_AND_TESTED"
-                )
-            )
-        {
+        if !Self::successful_commit_report(report) {
             let next = run_timing::measure("mcp-stage", "commit_workspace/stage rejected state", || -> Result<_> {
                 let mut next = self.state.clone();
                 next.workspaces.insert(args.workspace_id, workspace);
@@ -5350,6 +5353,29 @@ impl Server {
     /// Recheck content identities before using restored catalog rows. This
     /// does not require the other packages of a stale caller to be active.
     fn revalidate_catalog(&self, state: &State) -> Result<()> {
+        for (id, workspace) in &state.workspaces {
+            if !workspace.program.unified {
+                continue;
+            }
+            // Drafts have no live dump to compare. Replay their own typed
+            // text and the exact inputs to any retained idempotency receipt.
+            for (key, row) in &workspace.program.tables["functions"] {
+                llmlang_spg::semantic_identity::SemanticFunction::from_row(key, row)
+                    .map_err(|e| validation(format!("workspace {id}: {e}")))?;
+            }
+            let mut seen = BTreeSet::new();
+            for (key, receipt) in &workspace.requests {
+                let revision = receipt.result["revision"].as_u64()
+                    .filter(|r| *r > 0 && *r <= workspace.revision)
+                    .ok_or_else(|| validation("invalid workspace receipt revision"))?;
+                if key.is_empty() || !seen.insert(revision) || receipt.result["workspace_id"] != *id
+                    || receipt.result["package_name"] != workspace.program.name
+                    || receipt.digest != hash(&(revision - 1, &receipt.operations))?
+                {
+                    return Err(validation(format!("invalid workspace receipt for {id}")));
+                }
+            }
+        }
         for (id, program) in &state.snapshots {
             let check = || -> Result<()> {
                 if catalog_key(program)? != *id {
@@ -5357,6 +5383,7 @@ impl Server {
                 }
                 if program.unified {
                     self.check_version_hash_integrity(program)?;
+                    changes::check_identities(&program.name, &program.package(), &program.selection)?;
                     publication::check_import(self, program)?;
                     self.check_live_snapshot(program)?;
                 }
@@ -5385,9 +5412,18 @@ impl Server {
                     // an eligible daemon if this build can only inspect it.
                     require_profile(program.unified, &program.manifest.language_version)?;
                     if program.unified {
+                        self.check_binding_version(program, &pending.catalog_key)?;
                         if let Some((_, current)) = self.active_unified(&program.name)? {
                             current.check_retained_functions(program)?;
+                            if current.publication_inputs()? != program.publication_inputs()? {
+                                self.check_replacement_paths(program)?;
+                            }
                         }
+                        self.check_pending_transition(&pending, program)?;
+                        // Replay admission of the switched root against the
+                        // unchanged providers, including exact call ownership
+                        // and obligations. Other callers can have stale pins.
+                        self.validate(program)?;
                     }
                     self.revalidate_catalog(&pending.state)?;
                     let index = Self::rebuild_body_index(&pending.state.snapshots)?;
