@@ -13,7 +13,10 @@ pub(super) fn applies(package: &Package, body: &record_mutation::Body) -> Result
         receiver_type(&body.parameters[0]).ok_or_else(|| validation("missing record origin"))?;
     // Preserve existing single-root qualified observation and copy proofs.
     if mode != ReceiverMode::Owned {
-        return Ok(matches!(body.returned, Read::Field { .. }));
+        return Ok(matches!(body.returned, Read::Field { .. })
+            && !crate::parent_record::local_borrowed_leaf(
+                package, body, mode, &crate::native_record::declaration(package, pin)?,
+            ));
     }
     Ok(crate::native_record::declaration(package, pin)?.copy_policy == CopyPolicy::Forbidden)
 }

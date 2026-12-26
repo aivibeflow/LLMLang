@@ -248,7 +248,8 @@ def exercise(server, stage0, work):
         claimed = public_function(ACTIVE, "read", signature, source)
         claimed[0]["provided_contract"] = local("claim")
         error = apply(client, workspace, "false-provided", [plain, claim, *claimed], succeeds=False)
-        assert "requires the exact empty provided contract" in error["message"], error
+        assert error["code"] == "ValidationFailed", error
+        assert error["message"] == "unsupported guarded byte read contract or signature", error
         barriers = check_vectors(client, workspace, plain)
 
         rejected = create(client, "guarded_byte_bad_contract")
