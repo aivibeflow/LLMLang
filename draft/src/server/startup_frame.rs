@@ -26,6 +26,7 @@ mod renderer_typed_native;
 pub(super) mod reserved_output;
 pub(super) mod ordinary_output;
 pub(super) mod project_helper;
+pub(super) mod output_spans;
 pub(super) mod ordinary_launcher;
 mod window_proof;
 pub(super) mod launcher_receive;

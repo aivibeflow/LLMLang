@@ -838,8 +838,8 @@ fn visit_implementation<'a>(
             let body = &owner.tables["functions"][hash]["canonical_body"];
             if let Some(app) = llmlang_spg::checked_callback::Application::from_body(body).map_err(validation)? {
                 if let llmlang_spg::checked_callback::Target::DirectCall(reference) = app.target {
-                    members.semantic.lifecycle_features.extend(super::dependency_upgrade::callbacks::provider_closure(
-                        server, owner, &reference.impl_hash, target)?);
+                    members.semantic.lifecycle_features.extend(super::dependency_upgrade::callbacks::provider_closure_in(
+                        server, owner, &reference.impl_hash, target, view.replacement, None)?);
                 }
             }
         }
@@ -1073,13 +1073,12 @@ fn visit_requirements(
                         record_proof = Some(super::dependency_upgrade::callbacks::records::selection(&owner.package(),&provider.package(),
                             reference,&provider.tables["functions"][selected.implementation_hash],
                             &selected.pin.required_contract_hash)?);
-                    } else if selected.interface_hash != reference.required_interface_hash {
-                        super::dependency_upgrade::prove(server, owner, reference, provider,
-                            selected.implementation_hash, &selected.pin.required_contract_hash, &mut json!({}))?;
                     }
+                    let refinement = (record_proof.is_none() && selected.interface_hash != reference.required_interface_hash)
+                        .then_some((owner, reference, selected.pin.required_contract_hash.as_str()));
                     let hash = selected.implementation_hash;
-                    members.semantic.lifecycle_features.extend(super::dependency_upgrade::callbacks::provider_closure(
-                        server,provider,hash,target)?);
+                    members.semantic.lifecycle_features.extend(super::dependency_upgrade::callbacks::provider_closure_in(
+                        server,provider,hash,target,view.replacement,refinement)?);
                     let row = &provider.tables["functions"][hash];
                     let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(hash, row).map_err(validation)?;
                     let signature = provider.package().function_signature(row).map_err(validation)?;

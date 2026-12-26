@@ -153,7 +153,9 @@ fn resolve_subject<'a>(
         {
             features.extend(direct);
             match subject {
-                concrete::Subject::Record
+                concrete::Subject::ByteSearch
+                | concrete::Subject::CheckedInteger
+                | concrete::Subject::Record
                 | concrete::Subject::Constructor
                 | concrete::Subject::Word(_) => continue,
                 concrete::Subject::Release => {
@@ -536,6 +538,29 @@ impl SourceEffects {
             .map(Some)
     }
 
+    pub(super) fn selected_dependencies<'a>(
+        &self,
+        server: &'a Server,
+        program: &Program,
+        replacement: Option<&'a Program>,
+    ) -> Result<BTreeMap<String, &'a Program>> {
+        let mut deps = BTreeMap::new();
+        for (name, inputs) in &self.publication_inputs {
+            if name == &program.name {
+                continue;
+            }
+            let (snapshot, p) = server
+                .active_unified(name)?
+                .ok_or_else(|| validation("missing selected feature provider"))?;
+            let p = replacement.filter(|candidate| candidate.name == *name).unwrap_or(p);
+            if &p.publication_inputs()? != inputs {
+                return Err(validation("changed selected feature provider"));
+            }
+            deps.insert(snapshot.to_owned(), p);
+        }
+        Ok(deps)
+    }
+
     fn compile_context(
         &self,
         server: &Server,
@@ -555,23 +580,9 @@ impl SourceEffects {
             ));
         }
         let owned = matches!(selected, Some((concrete::Subject::Owned { .. }, _)));
-        let profile = native_profile(target, &self.features, executable, owned)?;
-        let mut deps = BTreeMap::new();
-        for (name, inputs) in &self.publication_inputs {
-            if name == &program.name {
-                continue;
-            }
-            let (snapshot, p) = server
-                .active_unified(name)?
-                .ok_or_else(|| validation("missing selected feature provider"))?;
-            let p = replacement
-                .filter(|candidate| candidate.name == *name)
-                .unwrap_or(p);
-            if &p.publication_inputs()? != inputs {
-                return Err(validation("changed selected feature provider"));
-            }
-            deps.insert(snapshot.to_owned(), p);
-        }
+        let integral = matches!(selected, Some((concrete::Subject::CheckedInteger, _)));
+        let profile = native_profile(target, &self.features, executable, owned, integral)?;
+        let deps = self.selected_dependencies(server, program, replacement)?;
         let package = server.combine_selected(program, &deps)?;
         let mut bindings = server.selected_catalogs(program, &deps)?;
         bindings.package_links = self.links.clone();
@@ -986,7 +997,7 @@ pub(crate) fn scalar_profile(
     target: native::Target<'_>,
     features: &BTreeSet<&str>,
 ) -> Result<Value> {
-    native_profile(target, features, false, false)
+    native_profile(target, features, false, false, false)
 }
 
 fn native_profile(
@@ -994,6 +1005,7 @@ fn native_profile(
     features: &BTreeSet<&str>,
     hosted: bool,
     owned: bool,
+    integral: bool,
 ) -> Result<Value> {
     let names = features.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     llmlang_spg::capabilities::validate(&names).map_err(validation)?;
@@ -1025,6 +1037,12 @@ fn native_profile(
         _ => return Err(unavailable()),
     };
     let mut available = vec!["lang.type.i64", "lang.type.u64"];
+    if integral {
+        if target != native::LINUX_X86_64 || hosted || owned {
+            return Err(unavailable());
+        }
+        available.insert(0, "lang.type.f80");
+    }
     if owned {
         if target != native::LINUX_X86_64 || hosted {
             return Err(unavailable());
@@ -1078,7 +1096,9 @@ fn function_features_availability_is_separate_from_grants() {
 
 fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
     hash(&(
-        if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
+        if let Some(context) = concrete::leaf_context(row) {
+            context
+        } else if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
             "adr-076/direct-nominal/v1"
         } else if record_call::covers(row)
             || row["named_text"]["record_constructor_type_hash"].is_string()
@@ -1261,7 +1281,8 @@ pub(crate) fn eligible(
             return Ok(None);
         }
     }
-    if let Err(error) = native_profile(target, &facts.features, false, owned) {
+    let integral = matches!(subject, Some(concrete::Subject::CheckedInteger));
+    if let Err(error) = native_profile(target, &facts.features, false, owned, integral) {
         if error.code == "UnsupportedProfile" {
             return Ok(None);
         }
@@ -1324,6 +1345,9 @@ pub(crate) fn eligible(
         }
     }
     let proof = match &subject {
+        Some(s @ (concrete::Subject::CheckedInteger | concrete::Subject::ByteSearch)) =>
+            concrete::prove_leaf(server, owner, root, &pin.required_contract_hash,
+                &pin.interface_hash, &dependencies, s)?,
         Some(s) => concrete::prove(
             server,
             owner,

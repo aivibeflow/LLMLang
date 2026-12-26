@@ -37,19 +37,23 @@ def runs(tables):
     )
 
 
+def extend_syscalls(c):
+    ws = workspace(c, "syscalls")
+    sources = scalar.sources()
+    ops = [io.PLAIN]
+    for role, row in scalar.PRIOR["pending"]["wrappers"].items():
+        body = sources[row["historical"]]["canonicalBody"]
+        ops.extend(io.linux_function("syscalls", role, row["signature"], body))
+    return io.apply(c, ws, "approved", ops)
+
+
 def author(server, work):
     with frames.graph_session(server, work, "file") as c:
         for name, version in errno.BASE.items():
             pub = c.call("import_package", dict(path=str(BASE / name)))
             assert pub["version_hash"] == version
         before = package_tables(c, "syscalls")
-        ws = workspace(c, "syscalls")
-        sources = scalar.sources()
-        ops = [io.PLAIN]
-        for role, row in scalar.PRIOR["pending"]["wrappers"].items():
-            body = sources[row["historical"]]["canonicalBody"]
-            ops.extend(io.linux_function("syscalls", role, row["signature"], body))
-        ws = io.apply(c, ws, "approved", ops)
+        ws = extend_syscalls(c)
         assert len(verify(c, ws)["report"]["report"]["ordinary_transfers"]) == 14
         syscalls = io.publish(c, ws)
         current = package_tables(c, "syscalls")

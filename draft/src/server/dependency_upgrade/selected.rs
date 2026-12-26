@@ -13,6 +13,7 @@ impl BuildRefinements {
     // trampoline plans. Compare each independently replayed edge against
     // its exact projection, retaining all declaration and ABI fields.
     pub(crate) fn check_native(&self, output: &native::Output) -> Result<()> {
+        let mut checked = BTreeSet::new();
         for (caller, expected) in &self.foreign {
             let implementation = expected["impl_hash"]
                 .as_str()
@@ -33,6 +34,23 @@ impl BuildRefinements {
                     "MissingDependency",
                     "lowered native selection differs from the selected foreign proof",
                 ));
+            }
+            checked.insert((implementation, caller.as_str()));
+        }
+        // Projection proves each expected edge. Check the reverse direction
+        // too, since filtering above hides unexpected callers of a shared
+        // declaration. A plan for another provider is not interchangeable.
+        for (implementation, receipt) in &output.native_resolutions {
+            for caller in receipt.record_reads.keys()
+                .chain(receipt.record_callbacks.keys())
+                .chain(receipt.pointer_callbacks.keys())
+            {
+                if !checked.contains(&(implementation.as_str(), caller.as_str())) {
+                    return Err(ServerError::new(
+                        "MissingDependency",
+                        format!("unproved native caller plan for {caller} -> {implementation}"),
+                    ));
+                }
             }
         }
         Ok(())

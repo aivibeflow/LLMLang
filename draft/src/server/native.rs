@@ -3482,6 +3482,9 @@ pub(super) struct Output {
     pub ordinary_launchers: super::frame_validator::ordinary_output::CheckedOutput,
     pub bootstrap_package_entry: Option<super::bootstrap_package_entry::Attachment>,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
+    // Keep the declared slots independently of resolved artifacts. Only
+    // historical C imports may use archive lookup without a receipt.
+    pub native_slots: BTreeMap<String, llmlang_spg::unified_imports::ImportType>,
     /// The resolved unified native imports of the reachable foreign
     /// declarations (plan item 054): the production resolution records the
     /// build receipt takes, keyed by implementation identity.
@@ -5010,6 +5013,7 @@ pub(super) fn lower(
     let main = exports.get(&main_name);
     let mut source = String::new();
     let mut imports = BTreeMap::new();
+    let mut native_slots = BTreeMap::new();
     let mut import_signatures = BTreeMap::new();
     let mut resolutions = BTreeMap::<String, super::unified_native::ResolvedNativeImport>::new();
     let mut main_wrapper = TokenStream::new();
@@ -5554,6 +5558,9 @@ pub(super) fn lower(
             }
             source.push_str(&c_abi::emit_import(package, row, &import, public_sources.contains(&implementation))?.to_string());
             imports.insert(implementation.clone(), import);
+            let slot = llmlang_spg::unified_imports::ForeignDeclaration::from_body(
+                &row["canonical_body"]).map_err(validation)?;
+            native_slots.insert(implementation.clone(), slot.kind);
             resolutions.insert(implementation.clone(), resolution);
             resolved_calls.insert(implementation, BTreeSet::new());
             requirements.requires_std = true;
@@ -6218,6 +6225,7 @@ pub(super) fn lower(
         ordinary_launchers: Default::default(),
         bootstrap_package_entry: None,
         words: requirements.words,
+        native_slots,
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,

@@ -11,7 +11,7 @@
     "contracts.index.pb": "6e3a239c07376cd5d0c13d6774562dd2d0366980280dded08541cd4d70383c29",
     "exports.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
     "exports.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-    "function_features.pb": "55c9d00a424485666fc6393092dffb595c8a68db783070f185358cd5e18dc47f",
+    "function_features.pb": "90801ffd4c0c9ac18730648f39f5f5fbf9c74057452127b10fa953897fdb9c4c",
     "function_signatures.dump": "fcaa732cb8f6da5a1fb8629b308b695f473bb436450bbee26cfa0c5ca845a63a",
     "function_signatures.index.pb": "4111fd9ecb18c30e54df0330dfae9f19520f96c9c55a22d025ddbf2dfdb39bcb",
     "functions.dump": "991df548a72dafe0e79231d59aabad573d02b9bdedabd836961ed1917f190986",
@@ -54,7 +54,7 @@
     "UNKNOWN": 375,
     "VERIFIED": 1144
   },
-  "semantic": "93d8f74feaf3ca193c164f05bfd12b269c4d7ebc56aa12c0a7d5119f61fb12e1",
+  "semantic": "e8bcf8a413deb278fbb6f2f2ba8e0f4bc6a4d0f76fc00a0d4ad96a8547eb174e",
   "tables": {
     "bindings": "ba159ab85c202eda993e3a90b082a78f5758abcfb06a609a2e6dcebaeab14fe8",
     "constants": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",

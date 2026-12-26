@@ -37,16 +37,19 @@ pub(super) fn metadata(path: &Path, artifact: &NativeArtifact) -> Result<Option<
 }
 
 pub(crate) fn recheck_metadata(r: &ResolvedNativeImport) -> Result<()> {
-    if let Some(expected) = &r.metadata_sha256 {
-        let mut name = r.path.as_os_str().to_owned();
-        name.push(".native.json");
-        if super::super::verification_runs::file_digest(Path::new(&name))
-            .ok()
-            .as_ref()
-            != Some(expected)
-        {
-            return Err(fail("selected native metadata changed after resolution"));
-        }
+    if !r.watches_metadata && r.metadata_sha256.is_none() {
+        return Ok(());
+    }
+    let mut name = r.path.as_os_str().to_owned();
+    name.push(".native.json");
+    let path = Path::new(&name);
+    let observed = match fs::symlink_metadata(path) {
+        Err(e) if e.kind() == std::io::ErrorKind::NotFound => None,
+        Ok(m) if m.is_file() => Some(super::super::verification_runs::file_digest(path)?),
+        _ => return Err(fail("unreadable selected native metadata")),
+    };
+    if observed != r.metadata_sha256 {
+        return Err(fail("selected native metadata changed after resolution"));
     }
     Ok(())
 }

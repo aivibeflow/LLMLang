@@ -116,21 +116,27 @@ pub fn project_source(
         &writer.required_contract_hash,
         proc_macro2::Span::call_site(),
     );
-    let local_call = if authored {
-        parse_quote!(stdlib::io::write(file, &src[transferred as USize..]))
-    } else {
-        parse_quote!(call(#implementation, #contract, file, &src[transferred as USize..]))
-    };
-    let expected = loop_body(local_call, &error_type, &cause_type);
-    if block.to_token_stream().to_string() != expected.to_token_stream().to_string() {
-        return Err(invalid(
-            "File write_all changed its shared suffix, progress update or error branches",
-        ));
-    }
+    // Stored calls are also legal author input, but only for the exact
+    // implementation and contract selected for this package. Never let
+    // hashes from the submitted text replace the resolved writer.
     let direct = parse_quote!(call(#implementation, #contract, file, &src[transferred as USize..]));
     let named = loop_body(direct, &error_type, &cause_type)
         .to_token_stream()
         .to_string();
+    let actual = block.to_token_stream().to_string();
+    if actual != named {
+        let qualified = parse_quote!(stdlib::io::write(file, &src[transferred as USize..]));
+        if !authored
+            || actual
+                != loop_body(qualified, &error_type, &cause_type)
+                    .to_token_stream()
+                    .to_string()
+        {
+            return Err(invalid(
+                "File write_all changed its writer, shared suffix, progress update or error branches",
+            ));
+        }
+    }
     Ok((
         named,
         FileWriteAll {
@@ -248,6 +254,17 @@ mod tests {
         };
         let (named, ast) =
             NamedFunctionText::from_file_write_all(&source, &signature, writer.clone()).unwrap();
+        let replay = named.text.replacen("while", "/* replay */ while", 1);
+        let (again, body) =
+            NamedFunctionText::from_file_write_all(&replay, &signature, writer.clone()).unwrap();
+        assert_eq!((again, body), (named.clone(), ast.clone()));
+        for pin in [&writer.impl_hash, &writer.required_contract_hash] {
+            let stale = replay.replace(pin, &"fe".repeat(32));
+            assert_ne!(stale, replay);
+            assert!(
+                NamedFunctionText::from_file_write_all(&stale, &signature, writer.clone()).is_err()
+            );
+        }
         named.check_signature(&signature).unwrap();
         let operation = FileWriteAll::from_body(&ast).unwrap();
         assert_eq!(operation.writer, writer);

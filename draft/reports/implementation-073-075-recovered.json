@@ -1,0 +1,257 @@
+{
+  "compiler": {
+    "frame": {
+      "evidence_digest": "1df2c08a18024fe2146149cda25e09669af6395128eb07e77e2a8a5eb77763e4",
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "version": "db34376851fbc1671ca6a4ed3d3e364b7cf96b914c695f858c10d5420d8da7cf"
+    },
+    "helper": {
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "version": "a1d7a5dbc480b708e457d1e2fda79fc4eea73f8376469fd7c149321294902aef"
+    },
+    "projectors": {
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "version": "e13c3823ab7ed786c16d822c573162dfa4f087417a97c63daba81628e91ecbcf"
+    },
+    "renderer": {
+      "evidence_digest": "3954b5dd052072f606a1b7c5e3dc4f952e9846f74aaeb6d722d1d09b173cbd9e",
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "version": "634743b93279d008634c38d30508e939bc562474934e075f144ebcff41c671c2"
+    },
+    "validator": {
+      "evidence_digest": "bd201a053b579711f54c4b218904614aa93cb625e53b3d89221fc3975fa6704a",
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "version": "be0c6c5b00fa5fada7ee03823c97af5180e33830ecf27b3ee6de15e456d4c633"
+    },
+    "version": {
+      "evidence_digest": "b599b13f0b949c45572f72bdd0b47efa1646a36022e4856daefebfaefe5186e3",
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "version": "2ef59756066084b94e0c534c9cb961df8762e9b61eb4b03215f57f47e8c3ed49"
+    }
+  },
+  "guarded_sha256": "a4fb8ffb86d11b532f457e25850026d78798cfe521c9b92bf8e7c05b55239d59",
+  "imports": {
+    "0001-hello-world": {
+      "archive_digest": "d4daeb2aaa8d8232f420a1a676f5d78ce19f64f46953dfc5240a089f5a9ea01e",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 2040000000,
+        "direct_z3": 0,
+        "wall_ns": 3002356816
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 2170000000,
+        "direct_z3": 0,
+        "wall_ns": 2809929773
+      },
+      "version": "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc"
+    },
+    "0009-syscall-hello-world": {
+      "archive_digest": "5774fb033ee8a4f6ca04006c891d789660912b2104ea37fff1c9068462a1ff51",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 160000000,
+        "direct_z3": 0,
+        "wall_ns": 440855702
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 180000000,
+        "direct_z3": 0,
+        "wall_ns": 423906989
+      },
+      "version": "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc"
+    },
+    "balance_ops": {
+      "archive_digest": "069b16dfdc2706d40d269f7192265af0fb1c5f6197393b7045f4fa7987fdfe16",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 180000000,
+        "direct_z3": 0,
+        "wall_ns": 352986878
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 170000000,
+        "direct_z3": 0,
+        "wall_ns": 330764349
+      },
+      "version": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335"
+    },
+    "bootstrap_rust_compiller": {
+      "archive_digest": "838315aa353c82c990cf172331e430550b62e272c310e981eb95eb4f4b931d9c",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 27860000000,
+        "direct_z3": 1,
+        "wall_ns": 37710377693
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 30560000000,
+        "direct_z3": 1,
+        "wall_ns": 43094815503
+      },
+      "version": "2ef59756066084b94e0c534c9cb961df8762e9b61eb4b03215f57f47e8c3ed49"
+    },
+    "bootstrap_scalar_stdio": {
+      "archive_digest": "c6e65cc7a831401ef7264a9172bbbdd90754fc868d8048f6419b99ff189a75eb",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 1920000000,
+        "direct_z3": 0,
+        "wall_ns": 4724882720
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 3000000000,
+        "direct_z3": 0,
+        "wall_ns": 4033631333
+      },
+      "version": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7"
+    },
+    "bootstrap_spg_framing": {
+      "archive_digest": "be3fdf0bf15493eb24d2f08f9f6442e27a9848eeb38407c06e367a8ad01fb7f6",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 14730000000,
+        "direct_z3": 0,
+        "wall_ns": 19002039994
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 18690000000,
+        "direct_z3": 0,
+        "wall_ns": 31441810335
+      },
+      "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a"
+    },
+    "builtin": {
+      "archive_digest": "518756d44de0fc3979b1b73c0c25c9d9ee7409a204c64ce9354b40496a958587",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 60000000,
+        "direct_z3": 0,
+        "wall_ns": 193967659
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 20000000,
+        "direct_z3": 0,
+        "wall_ns": 95052221
+      },
+      "version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+    },
+    "calculator_ops": {
+      "archive_digest": "e4008ff0d1a99688b85462da25b98d1610b8f46c15ab3804adb29f136461d032",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 60000000,
+        "direct_z3": 0,
+        "wall_ns": 172067692
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 70000000,
+        "direct_z3": 0,
+        "wall_ns": 286220756
+      },
+      "version": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737"
+    },
+    "libc": {
+      "archive_digest": "89bbe0b6e8c857a0394cc58c517ce00c91003facc49ede24b4f50d449e91e83e",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 570000000,
+        "direct_z3": 1,
+        "wall_ns": 1052096480
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 660000000,
+        "direct_z3": 1,
+        "wall_ns": 1557182279
+      },
+      "version": "4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589"
+    },
+    "libm": {
+      "archive_digest": "0df75884a32bd1707a5a534be3dc454d51f42c8b1f2e63bf41aa57dfc0dd2d04",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 5740000000,
+        "direct_z3": 0,
+        "wall_ns": 7275606177
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 9510000000,
+        "direct_z3": 0,
+        "wall_ns": 15016792860
+      },
+      "version": "a8d5a70d86c5d6d0570a61fd490a5e162ecbf9cfc1adb94796917dffa4313a27"
+    },
+    "linux_net": {
+      "archive_digest": "bc441570d521dc8ea41842a1406a03fad06476b2b35085b94d535d1ad2626ed1",
+      "file": {
+        "boogie_batches": 1,
+        "cpu_ns": 360000000,
+        "direct_z3": 0,
+        "wall_ns": 2865170128
+      },
+      "sqlite": {
+        "boogie_batches": 1,
+        "cpu_ns": 280000000,
+        "direct_z3": 0,
+        "wall_ns": 2366326650
+      },
+      "version": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091"
+    },
+    "stdlib": {
+      "archive_digest": "3dd1b92074c9a227034b5241da9a893978bdc1d700594facaf3e5587260469a0",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 3560000000,
+        "direct_z3": 10,
+        "wall_ns": 7398741501
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 2660000000,
+        "direct_z3": 10,
+        "wall_ns": 8250917329
+      },
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+    },
+    "syscalls": {
+      "archive_digest": "33f2f19610ef5aab762f23a72f52cbb434e2b211f43898a5bba467b2dcbc26fe",
+      "file": {
+        "boogie_batches": 0,
+        "cpu_ns": 170000000,
+        "direct_z3": 0,
+        "wall_ns": 460697980
+      },
+      "sqlite": {
+        "boogie_batches": 0,
+        "cpu_ns": 130000000,
+        "direct_z3": 0,
+        "wall_ns": 340971790
+      },
+      "version": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    }
+  },
+  "reopened_inventory_sha256": "32b3ddde7ff0f626bb88d630c7f74cf8e6fcd59d9722b26196f096aa15f5592c",
+  "server_sha256": "25e5282cb866199e48f27556ef2f6407cf724176dc893b1480b0eabe704f7dab"
+}

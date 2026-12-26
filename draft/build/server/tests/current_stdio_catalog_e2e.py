@@ -40,7 +40,7 @@ def replay(server, work):
     receipt = json.loads(RECEIPT.read_bytes())
     path = paths[stdio.OWNER]
     assert sha256((path / "verification_runs.dump").read_bytes()).hexdigest() == (
-        "602dd62cdf66dd6533a849bb6c826b8fe3282f2d1762eb90b6e2bf5adec5442a")
+        "312251ae7e46744a1ce775ab1c8b863e4631c3cc814913629c16cb7a9f2dd25f")
     wire = archived_function_rows(path)
     assert len(wire) == 4 and set(wire) == {item["implementation"] for item in receipt.values()}
 

@@ -1,0 +1,191 @@
+{
+  "combined": {
+    "O0": "442ca218206d0122f3449cc317a95f68e0e2a1e71992f7fd4c554c0ece9f5c06",
+    "O3": "0fe89b1ea323b049e06281854ac37ccd4260299933a2c8c2501c4d712293021a",
+    "bindings": [
+      {
+        "impl_hash": "ee366eca4a3f213d5d96c3b9f70fa59a3f0a2335045ada0793fc56a5f4fadf1e",
+        "interface_hash": "33e74931da4684f8f671caf4bf35ceb4ecffdee2f19470334716797449877a04",
+        "package_name": "bootstrap_scalar_stdio"
+      },
+      {
+        "impl_hash": "255521e443c13f4f3fe22c677e042cc9b1b009621201607c8f3f478fad3a906f",
+        "interface_hash": "7e45c6ad8e2ac754b2d14c586615f80a3738f466f50bdabc54fb67ac49017887",
+        "package_name": "bootstrap_scalar_stdio"
+      },
+      {
+        "impl_hash": "8b54b85a93923bde13e3e412a9be4c7e3bf5149198ccb45d07c90250bda581a5",
+        "interface_hash": "bffb6a98d3516d2d6e26441b38c0fe2429afb6d081293da0f3aa33c92778f417",
+        "package_name": "bootstrap_scalar_stdio"
+      },
+      {
+        "impl_hash": "b598e3b11ee8e537986fa41b08e6cb320f3618ee7a3b76075c3400ea2e7e2204",
+        "interface_hash": "de6f9cda8edf6ebc4c2d2008046bf47cdb8441ec7f205af94d2fdf9b19b1fb26",
+        "package_name": "bootstrap_scalar_stdio"
+      },
+      {
+        "impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+        "package_name": "builtin"
+      },
+      {
+        "impl_hash": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+        "interface_hash": "4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+        "interface_hash": "52eef3611e29807234f216901a5e9784c8155f0afc50dbf05caa14a1059ddc8b",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+        "interface_hash": "6b0c837ec4153365f82379cde86c322649c3dfe09f0961c212a25e64cdace5c8",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d",
+        "interface_hash": "e8bfb47b0494d2c58c54ae90de625193d03f17fd1f3d29c79f35ab186a17d6ee",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd",
+        "interface_hash": "ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "interface_hash": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+        "interface_hash": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+        "interface_hash": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd",
+        "interface_hash": "f07d74a2b8baa51677a4135b619ad5a0c50ee04c61c18aafb4cdc569f6a5f585",
+        "package_name": "syscalls"
+      }
+    ],
+    "descriptors": {
+      "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d": "f1fa478530ddbad83388a5497c7320aa482488862c3ef0c25b8b8d412f5a07d4",
+      "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd": "0460ef374e587f482e307abf17e94769be27604de879372d1a19cb928f68b330",
+      "e0e19cbed5707f9caec869ed3183e404d93a13f6b0b7667fedce23084b192e20": "5051fb1752696f1ad89dfedd3d884fbb16d795dddf2065dcdab32eac78848ea9"
+    },
+    "evidence": {
+      "read": "1ef18b7c86a8c9228a149a06d8a763cdaae8514fa166a4d122912175cffba480",
+      "stdin": "baeb15494f55499229ac0969becc42e6e55bf416c17b1756edc646633d1a4a8e",
+      "stdout": "5d5dcb7af5f811d1f653d0ce2001e6414d7acda0367ed53024913c072c8bd380",
+      "write_all": "c29846df12262a1bd3d45e5a039120918d1f8d898127c39e91ec59dcf7cfd0bd"
+    },
+    "forwards": {
+      "read": {
+        "assembly_query_hash": "9a5564bd448e16fc76a00f3b8f11456d6dcf371433bc1439803fd83130780530",
+        "implementation": "255521e443c13f4f3fe22c677e042cc9b1b009621201607c8f3f478fad3a906f",
+        "primitive_edge": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "provider": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+        "read_query_hash": "638146cbc1536d29768b3f172e2dc2bcd304167d16e877e380ad2d7976a15952",
+        "reader_edge": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627"
+      },
+      "stdin": {
+        "assembly_query_hash": "ee4a4e0a48eb555943744774dcdb7f4b0f451d22b655c2828831ff8239f1a85a",
+        "cleanup": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+        "implementation": "8b54b85a93923bde13e3e412a9be4c7e3bf5149198ccb45d07c90250bda581a5",
+        "ownership_query_hash": "e82599a7d7bbb72c5d56a8ee1b2110cc1a90689f076daa7f4293467d807921c7",
+        "provider": "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d"
+      },
+      "stdout": {
+        "assembly_query_hash": "16c8eb7989875ac9a39298baac381063559f0b424f3afa1158b45bfa6fc82539",
+        "cleanup": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+        "implementation": "b598e3b11ee8e537986fa41b08e6cb320f3618ee7a3b76075c3400ea2e7e2204",
+        "ownership_query_hash": "8d0bebb1cfce09d8dda0bce291e3e592ed0f3f6c6c5894b38b9486e99e8e844d",
+        "provider": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd"
+      },
+      "write_all": {
+        "assembly_query_hash": "6429a854d2b0990559dc357d516c1c6b3c508033e1810fc0375f3d3299b34095",
+        "cleanup": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+        "implementation": "ee366eca4a3f213d5d96c3b9f70fa59a3f0a2335045ada0793fc56a5f4fadf1e",
+        "loop_edge": "e32eed431d29857f2a603bb43421e1baabb931b4c11659e1b3b53b5214abbd52",
+        "primitive_edge": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "provider": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+        "write_query_hash": "bf76c53a68f56c18f5acd5fd50f7f12620d23d6299b0291b569f03174a11271e",
+        "writer_edge": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c"
+      }
+    },
+    "packages": {
+      "bootstrap_scalar_stdio": {
+        "bindings": 4,
+        "calls": 4,
+        "functions": 4,
+        "imports": {
+          "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+        },
+        "obligations": "60e14a951b2afe6e0c8995bbdf1d1cf510d0c46a5406e03e2796e96ce35720da",
+        "runs": "fcc28495798cf2f4297ccb830428b81e0f03f6f7d4018f2983b8c9ae184e0978",
+        "semantic_files": "12fd0b22f7272fa322376966cceb855977a4b1a991c5ed48d3491e7193fbabac",
+        "version": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7"
+      },
+      "builtin": {
+        "bindings": 4,
+        "calls": 0,
+        "functions": 4,
+        "imports": {},
+        "obligations": "cb2b534f59ce18d1f94af0c8c42dc608b289d6aa292275bce3886ce15aea72c3",
+        "runs": "51f2380811b3e3d77567e56e6ec0b7f9b12ab0b3dcc4c34f18c208b09dc2a5f1",
+        "semantic_files": "4bd089380fb5a12c2dedcc72f6359cf580dcf343c8c481567a28b59eaa30a532",
+        "version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      },
+      "libc": {
+        "bindings": 11,
+        "calls": 27,
+        "functions": 14,
+        "imports": {
+          "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+          "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+        },
+        "obligations": "9a66c977931717a188cc9df1737b4ac84050554c81fa935b05a44da3e692e19d",
+        "runs": "ff79024fcf03af585307e90cdbf2b4387aa6d625e8a970d6a5e5d15d496e5677",
+        "semantic_files": "00703bbe330a13bd274bde5466488bbfbe1efc472f8b351c92fb67f586313599",
+        "version": "9b3af87aa29504033e921cf66cb08c9b63a2e7a3d8481d86dd3ac92852692f47"
+      },
+      "stdlib": {
+        "bindings": 25,
+        "calls": 22,
+        "functions": 25,
+        "imports": {
+          "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+          "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+        },
+        "obligations": "6b6d1c1c8b2b67de14c4d4d38613d4649a5568a2b21136085d9d5e2fdea3a1d5",
+        "runs": "e8b3e346c59b8787fbf415b251abf77727f269227b72d2f879231a5d3d8d1b29",
+        "semantic_files": "9b2da3dc98270836da9e1d1e1f188b27bed908a72e85fa53afa151325df77ac5",
+        "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "syscalls": {
+        "bindings": 14,
+        "calls": 14,
+        "functions": 14,
+        "imports": {
+          "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+        },
+        "obligations": "5f3a9a86612ae6ed268b6cd3613d14f3f66a3b5c07bd6f313a8490e874ab6ad0",
+        "runs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "semantic_files": "8d16475bebff9d19601003844a81f9b936760bc115e00067cdff154a3f609c7d",
+        "version": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+      }
+    },
+    "upgrade": "a80d3b5515786391b9255d1a7af0443c37b8012ecf638f4bd8a5728f3de7f304"
+  },
+  "original": {
+    "compiler": "09eed73f74cc08064d3597f26e1511683078eb3b2046ebbdd7d3a321caedc3ec",
+    "framing": "c1382af670c9ff0276444561dfe19783b56f301ceaa4e4f4155d09f2571a8a8f",
+    "launcher": "35cdb734e8e0de7abf0b9cbbe6b8586ba88baa63e05209f823ae0e0265c0078f"
+  }
+}
