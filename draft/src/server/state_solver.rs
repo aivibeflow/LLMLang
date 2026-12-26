@@ -769,6 +769,27 @@ fn evaluate_composed_mutation(
     solver: &mut Solver,
     deadline: Instant,
 ) -> Result<Vec<Value>> {
+    // A single independent Boolean selects the prefix exit. Prove both
+    // operation boundaries from the same entry, including transitions.
+    if let Some(at) = job.get("early_exit_after") {
+        let mut path = job.clone();
+        path.as_object_mut().unwrap().remove("early_exit_after");
+        path["exit"] = json!("normal");
+        let mut reports = evaluate_composed_mutation(&path, structures, solver, deadline)?;
+        let writes = path["composed_mutation"]["writes"].as_array_mut().ok_or_else(|| invalid("missing record writes"))?;
+        let count = at.as_u64().and_then(|n| usize::try_from(n).ok())
+            .filter(|n| *n > 0 && *n <= writes.len()).ok_or_else(|| invalid("invalid early return boundary"))?;
+        writes.truncate(count);
+        path["exit"] = json!("early");
+        if let Some(code) = job.get("early_error") {
+            path["error_code"] = code.clone();
+            if path.get("selected_cleanups").is_some() {
+                path["owner_exit"] = json!("destroy");
+            }
+        }
+        reports.extend(evaluate_composed_mutation(&path, structures, solver, deadline)?);
+        return Ok(reports);
+    }
     let mutation = &job["composed_mutation"];
     let observation = mutation.get("observe");
     let exclusive_call = mutation.get("exclusive_call");
@@ -815,7 +836,12 @@ fn evaluate_composed_mutation(
         let mut updated = changes.last().expect("entry state present").clone();
         let value = if let Some(source) = write.get("source") {
             let key = list(source)?.iter().map(text).collect::<Result<Vec<_>>>()?.join(".");
-            if let Some(value) = updated.get(&key).or_else(|| before.get(&key)) {
+            let snapshot = match write.get("source_at") {
+                Some(at) => at.as_u64().and_then(|n| usize::try_from(n).ok())
+                    .and_then(|n| changes.get(n)).ok_or_else(|| invalid("missing scalar snapshot state"))?,
+                None => &updated,
+            };
+            if let Some(value) = snapshot.get(&key).or_else(|| before.get(&key)) {
                 value.clone()
             } else {
                 let value = variable(&mut script, format!("before_{}", before.len()), "I64")?;
@@ -912,6 +938,10 @@ fn evaluate_composed_mutation(
         result["contract_hash"] = scope["contract_hash"].clone();
         result["component_path"] = scope["component_path"].clone();
         result["root_struct_impl_hash"] = job["struct_impl_hash"].clone();
+        for key in ["exit","error_code","owner_exit","selected_cleanups"] {
+            if let Some(value) = job.get(key) { result[key] = value.clone(); }
+        }
+        if job["owner_exit"] == "destroy" { result["cleanup_sequence"] = job["selected_cleanups"].clone(); }
         result["rule_kind"] = rule["kind"].clone();
         if mutation["explicit_parent"] == true {
             for key in ["type_hash", "layout_hash"] { result[key] = scope[key].clone(); }

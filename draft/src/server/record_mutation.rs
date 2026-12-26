@@ -44,6 +44,9 @@ pub(super) fn project(
         ));
     }
     let (text, body) = record_mutation::project(&sig.typed, source).map_err(validation)?;
+    if body.qualified() && !claims.is_empty() {
+        return Err(validation("qualified record paths require an empty function contract"));
+    }
     if !claims.is_empty() {
         result_fields(&body, &sig.typed, package)?;
     }
@@ -51,18 +54,10 @@ pub(super) fn project(
     if cleanup
         && (body.parameters.len() != 1
             || body.result != "Unit"
-            || !matches!(
-                body.steps.as_slice(),
-                [Step::Write {
-                    slot: 0,
-                    value: Read::I64(_),
-                    ..
-                }]
-            ))
+            || !matches!(receiver_type(&body.parameters[0]),
+                Some((_, llmlang_spg::structure::ReceiverMode::Exclusive))))
     {
-        return Err(validation(
-            "legacy cleanup requires one synchronous scalar write",
-        ));
+        return Err(validation("cleanup requires one exclusive receiver and Unit result"));
     }
     let (checked, mut job) = plan(
         package,
@@ -93,7 +88,7 @@ pub(super) fn plan(
     } else {
         false
     };
-    if composed_cleanup || matches!(body.steps.first(), Some(Step::ParentWrite { .. })) {
+    if composed_cleanup || body.qualified() {
         return super::parent_record::mutation(package, body, syntax, &[], cleanup);
     }
     let contracts = &package.tables["contract_rules"];
@@ -164,6 +159,7 @@ pub(super) fn plan(
     let mut types = body.parameters.clone();
     let input = |read: &Read, types: &[Value]| -> Result<(Value, Value, Value)> {
         let (kind, value) = match read {
+            Read::Path(_) | Read::OkOwner(_) | Read::Error(_) => return Err(validation("unexpected nested scalar read")),
             Read::Field { slot, field } => {
                 let name = place(*slot, field);
                 return Ok((field_type(&name)?, json!({"field":name}), json!([[name]])));
@@ -185,7 +181,7 @@ pub(super) fn plan(
     let mut steps = Vec::new();
     for step in &body.steps {
         steps.push(match step {
-            Step::ParentWrite { .. } => return Err(validation("mixed parent and flat mutation")),
+            Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. } => return Err(validation("mixed parent and flat mutation")),
             Step::Bind(read) => {
                 let (ty, value, reads) = input(read, &types)?;
                 let name = format!("v{}", types.len());
@@ -239,13 +235,15 @@ pub(super) fn checked(package: &Package, row: &Value) -> Result<(CheckedRow, Val
     if job["cleanup_provider"] == true {
         let (receiver, _) = super::native_record::receiver_binding(package, row)?
             .ok_or_else(|| validation("missing cleanup receiver"))?;
-        let [syn::Stmt::Expr(syn::Expr::Assign(a), _)] = checked.body.stmts.as_mut_slice() else {
-            return Err(validation("missing cleanup assignment"));
-        };
-        let syn::Expr::Field(field) = &mut *a.left else {
-            return Err(validation("missing cleanup field"));
-        };
-        *field.base = syn::parse_quote!(#receiver);
+        // Only paths accepted by the typed place reader reach emission.
+        // Replace the receiver everywhere, including saved field reads.
+        struct Receiver(syn::Ident);
+        impl syn::visit_mut::VisitMut for Receiver {
+            fn visit_expr_path_mut(&mut self, path: &mut syn::ExprPath) {
+                if path.path.is_ident("self") { path.path = self.0.clone().into(); }
+            }
+        }
+        syn::visit_mut::VisitMut::visit_block_mut(&mut Receiver(receiver), &mut checked.body);
     }
     Ok((checked, job))
 }

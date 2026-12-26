@@ -391,6 +391,9 @@ fn project(
     }
     let (callee, _) = record_mutation::checked(package, provider)?;
     let mut body: Body = serde_json::from_value(provider["canonical_body"]["body"].clone())?;
+    if body.qualified() && (!paths.is_empty() || body.steps.iter().any(|s| !matches!(s,Step::ParentWrite {..}))) {
+        return Err(validation("qualified record bodies require their own direct verification"));
+    }
     let parameters = sig.typed["parameters"]
         .as_array()
         .ok_or_else(|| validation("missing record arguments"))?;
@@ -448,6 +451,7 @@ fn project(
         for step in &mut body.steps {
             match step {
                 Step::ParentWrite { .. } => {}
+                Step::WritePath { .. } | Step::ReturnIf { .. } => return Err(validation("unsupported projected body")),
                 Step::Bind(value) => remap(value),
                 Step::Write { slot, value, .. } => {
                     *slot = slots[*slot];

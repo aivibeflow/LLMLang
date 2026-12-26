@@ -3318,6 +3318,15 @@ impl Server {
                             {
                                 continue;
                             }
+                            if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
+                                let (_, job) = record_mutation::checked(package, row)?;
+                                if job["selected_cleanups"].as_array().is_some_and(|sequence|
+                                    sequence.iter().any(|op| op["struct_impl_hash"] == structure)
+                                    && sequence.iter().all(|op| op["callee_impl_hash"].as_str().is_some_and(|pin| checked.contains(pin))))
+                                {
+                                    continue;
+                                }
+                            }
                             state_checks.insert(hash);
                             unsupported.push(json!({
                                 "kind": "structure_cleanup",

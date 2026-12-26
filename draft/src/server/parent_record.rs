@@ -53,6 +53,48 @@ impl Plan<'_> {
             .ok_or_else(|| validation("missing selected parent type"))
     }
 
+    fn operation(&mut self, d: &llmlang_spg::structure::Declaration, pin: &str,
+        layout: &str, exact: &ExactLayout, path: &[String]) -> Result<()> {
+        if let Some(operation) = &d.cleanup {
+            // Complete 2.5.8.1.1 owners run their operation before
+            // recursively dropping parents and own fields in layout order.
+            if d.resource.is_some() || d.contract_hash.is_none() {
+                return Err(validation("only static non-resource cleanup is modeled"));
+            }
+            let name = format!("{}.{operation}", d.name);
+            let empty = changes::contract_identity(
+                &self.package.manifest,
+                "function",
+                &Value::Null,
+                std::iter::empty(),
+            )?;
+            let provider = super::decimal_write::provider(self.package, &name, &empty)?;
+            if provider["canonical_body"]["body"]["kind"]
+                != llmlang_spg::named_function_text::record_mutation::KIND
+            {
+                return Err(validation("unmodeled parent cleanup provider"));
+            }
+            let signature = self.package.function_signature(provider).map_err(validation)?;
+            if signature.typed["parameters"][0]["name"] != "self"
+                || llmlang_spg::structure::receiver_type(&signature.typed["parameters"][0]["type"])
+                    != Some((pin, llmlang_spg::structure::ReceiverMode::Exclusive))
+            {
+                return Err(validation("cleanup must borrow this exact receiver exclusively"));
+            }
+            let (_, job) = super::record_mutation::checked(self.package, provider)?;
+            if job["cleanup_provider"] != true
+                || (job["rules"][0]["struct_impl_hash"] != pin && job["struct_impl_hash"] != pin)
+            {
+                return Err(validation("wrong exact parent cleanup operation"));
+            }
+            self.cleanups
+                .push(json!({"component_path":path,"struct_impl_hash":pin,
+                "callee_impl_hash":provider["impl_hash"],"required_contract_hash":empty,
+                "type_hash":exact.type_hash().map_err(validation)?,"layout_hash":layout}));
+        }
+        Ok(())
+    }
+
     fn construct(
         &mut self,
         node: &Initializer,
@@ -81,36 +123,7 @@ impl Plan<'_> {
                 "stale parent declaration or layout at {path:?}"
             )));
         }
-        if let Some(operation) = &d.cleanup {
-            // Complete 2.5.8.1.1 owners run their operation before
-            // recursively dropping parents and own fields in layout order.
-            if d.resource.is_some() || d.contract_hash.is_none() {
-                return Err(validation("only static non-resource cleanup is modeled"));
-            }
-            let name = format!("{}.{operation}", d.name);
-            let empty = changes::contract_identity(
-                &self.package.manifest,
-                "function",
-                &Value::Null,
-                std::iter::empty(),
-            )?;
-            let provider = super::decimal_write::provider(self.package, &name, &empty)?;
-            if provider["canonical_body"]["body"]["kind"]
-                != llmlang_spg::named_function_text::record_mutation::KIND
-            {
-                return Err(validation("unmodeled parent cleanup provider"));
-            }
-            let (_, job) = super::record_mutation::checked(self.package, provider)?;
-            if job["cleanup_provider"] != true
-                || (job["rules"][0]["struct_impl_hash"] != pin && job["struct_impl_hash"] != pin)
-            {
-                return Err(validation("wrong exact parent cleanup operation"));
-            }
-            self.cleanups
-                .push(json!({"component_path":path,"struct_impl_hash":pin,
-                "callee_impl_hash":provider["impl_hash"],"required_contract_hash":empty,
-                "type_hash":exact.type_hash().map_err(validation)?,"layout_hash":layout}));
-        }
+        self.operation(&d, pin, layout, &exact, path)?;
         if d.resource.is_some()
             || d.variants.is_some()
             || members.len() != d.parents.len() + d.fields.len()
@@ -626,9 +639,9 @@ pub(super) fn mutation(
 ) -> Result<(CheckedRow, Value)> {
     use llmlang_spg::{
         named_function_text::record_mutation::Step,
-        structure::{receiver_type, CopyPolicy},
+        structure::{receiver_type, ReceiverMode},
     };
-    let (root, _) =
+    let (root, mode) =
         receiver_type(&body.parameters[0]).ok_or_else(|| validation("expected parent owner"))?;
     let mut plan = Plan {
         package,
@@ -638,6 +651,7 @@ pub(super) fn mutation(
         cleanups: Vec::new(),
     };
     let root_layout = plan.selected(&native_record::declaration(package, root)?.name)?;
+    let direct = projections.is_empty() && body.qualified();
     let mut pending = vec![(root.to_owned(), root_layout.clone(), Vec::<String>::new())];
     let mut fields = std::collections::BTreeSet::new();
     let mut scopes = Vec::new();
@@ -646,13 +660,12 @@ pub(super) fn mutation(
         let exact = plan
             .available
             .get(&layout)
-            .ok_or_else(|| validation("missing parent mutation layout"))?;
+            .ok_or_else(|| validation("missing parent mutation layout"))?.clone();
         if exact.declaration_hash() != pin
             || plan.selected(&decl.name)? != layout
             // Projected arguments are checked reborrows. Only the scalar
             // leaves are copied, even when their containing owner is linear.
-            || (!cleanup && decl.cleanup.is_some())
-            || (!cleanup && projections.is_empty() && decl.copy_policy != CopyPolicy::Copyable)
+            || (!cleanup && !direct && decl.cleanup.is_some())
             || (cleanup && path.is_empty() && decl.cleanup.is_none())
             || decl.resource.is_some()
             || decl.variants.is_some()
@@ -661,7 +674,10 @@ pub(super) fn mutation(
                 "parent mutation requires compatible selected parent layouts",
             ));
         }
-        for field in decl.fields {
+        if direct && !cleanup {
+            plan.operation(&decl, &pin, &layout, &exact, &path)?;
+        }
+        for field in decl.fields.into_iter().rev() {
             if let MemberType::Structure { struct_impl_hash } = field.kind {
                 let nested = exact
                     .nested_layout_hash(&field.name)
@@ -733,37 +749,101 @@ pub(super) fn mutation(
         Ok(path)
     };
     use llmlang_spg::named_function_text::record_mutation::Read;
-    for step in &body.steps {
-        match step {
-            Step::ParentWrite { path, value } if projections.is_empty() && !cleanup => {
-                if !fields.contains(path) {
-                    return Err(validation("unknown parent field path"));
+    let mut early = None;
+    let mut error = None;
+    let mut reads = Vec::new();
+    if direct {
+        // Local bindings snapshot the scalar at this write position.
+        // Keeping only the path would reread a later value after a swap.
+        let mut locals = Vec::<Value>::new();
+        let check_path = |path: &[String]| -> Result<()> {
+            if fields.contains(path) { Ok(()) } else { Err(validation("unknown parent field path")) }
+        };
+        let mut read = |v: &Read, locals: &[Value], at: usize| -> Result<Value> {
+            let path = match v {
+                Read::I64(value) => return Ok(json!({"value":value})),
+                Read::Slot(id) => return id.checked_sub(body.parameters.len())
+                    .and_then(|i| locals.get(i)).cloned().ok_or_else(|| validation("missing scalar snapshot")),
+                Read::Path(path) => path.clone(),
+                Read::Field {slot:0,field} => vec![field.clone()],
+                _ => return Err(validation("expected qualified I64 read")),
+            };
+            check_path(&path)?;
+            let input = json!({"source":path,"source_at":at});
+            reads.push(input.clone());
+            Ok(input)
+        };
+        for step in &body.steps {
+            let (path, mut input) = match step {
+                Step::Bind(v) => {
+                    let frozen = read(v, &locals, writes.len())?;
+                    locals.push(frozen);
+                    continue;
                 }
-                writes.push(json!({"path":path,"value":value}));
-            }
-            Step::Write { slot, field, value } => {
-                let path = place(*slot, field)?;
-                writes.push(match value {
-                    Read::I64(v) => json!({"path":path,"value":v}),
-                    Read::Field { slot, field } if !cleanup => {
-                        json!({"path":path,"source":place(*slot,field)?})
+                Step::ReturnIf {value,..} => {
+                    if body.result == "I64" { read(value, &locals, writes.len())?; }
+                    if let Read::Error(code) = value { error = Some(*code); }
+                    early = Some(writes.len());
+                    continue;
+                }
+                Step::ParentWrite {path,value} => (path.clone(),json!({"value":value})),
+                Step::WritePath {path,value} => (path.clone(),read(value,&locals,writes.len())?),
+                Step::Write {slot:0,field,value} => (vec![field.clone()],read(value,&locals,writes.len())?),
+                _ => return Err(validation("unexpected second record root")),
+            };
+            check_path(&path)?;
+            input["path"] = json!(path);
+            writes.push(input);
+        }
+        if body.result == "I64" { read(&body.returned, &locals, writes.len())?; }
+    } else {
+        for step in &body.steps {
+            match step {
+                Step::ParentWrite { path, value } if projections.is_empty() && !cleanup => {
+                    if !fields.contains(path) {
+                        return Err(validation("unknown parent field path"));
                     }
-                    _ => {
-                        return Err(validation(
-                            "expected direct I64 write or projected field read",
-                        ))
-                    }
-                });
+                    writes.push(json!({"path":path,"value":value}));
+                }
+                Step::Write { slot, field, value } => {
+                    let path = place(*slot, field)?;
+                    writes.push(match value {
+                        Read::I64(v) => json!({"path":path,"value":v}),
+                        Read::Field { slot, field } if !cleanup => {
+                            json!({"path":path,"source":place(*slot,field)?})
+                        }
+                        _ => {
+                            return Err(validation(
+                                "expected direct I64 write or projected field read",
+                            ))
+                        }
+                    });
+                }
+                _ => return Err(validation("expected direct projected writes")),
             }
-            _ => return Err(validation("expected direct projected writes")),
         }
     }
     let root_type = plan.used[root].type_hash().map_err(validation)?;
     if !scopes.iter().any(|s| s["struct_impl_hash"] == root) {
         return Err(validation("missing enclosing structure invariant"));
     }
-    let job = json!({"struct_impl_hash":root,"root_type_hash":root_type,"root_layout_hash":root_layout,"signature":{"roles":[]},
+    let mut job = json!({"struct_impl_hash":root,"root_type_hash":root_type,"root_layout_hash":root_layout,"signature":{"roles":[]},
         "composed_mutation":{"scopes":scopes,"writes":writes,"explicit_parent":true,"disjoint_parent_writes":writes.len()>1}});
+    if direct {
+        if let Some(at) = early { job["early_exit_after"] = json!(at); }
+        if writes.is_empty() {
+            job["composed_mutation"]["observe"] = json!({"reads":reads.iter().map(|r| &r["source"]).collect::<Vec<_>>()});
+        }
+        if let Some(code) = error { job["early_error"] = json!(code); }
+        if !cleanup && !plan.cleanups.is_empty() {
+            job["selected_cleanups"] = json!(plan.cleanups);
+            job["owner_exit"] = json!(match mode {
+                ReceiverMode::Owned if body.result == body.parameters[0] || error.is_some() => "transfer",
+                ReceiverMode::Owned => "destroy",
+                _ => "borrow",
+            });
+        }
+    }
     Ok((
         CheckedRow {
             body: syntax,
