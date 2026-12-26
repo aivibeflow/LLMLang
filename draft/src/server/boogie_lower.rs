@@ -500,6 +500,7 @@ pub(super) fn holds(clauses: &Value, names: &Map<String, Value>) -> Result<bool>
     Ok(true)
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub(super) struct Chunk {
     declarations: Vec<String>,
     check: Value,
@@ -777,7 +778,7 @@ fn lower_with_public_declarations(
             &manifest["language_version"], &manifest["language_component_registry_digest"],
             name, function, &contracts[name], premises, &errors,
         ))?;
-        let chunk = cache.get_or_generate(key, || {
+        let chunk = cache.get_or_restore(key, || {
             super::run_timing::measure("generator", "Boogie function obligations", || {
                 lower_function(name, function, &calls, &call_contracts, &errors)
             })

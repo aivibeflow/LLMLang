@@ -1351,7 +1351,7 @@ pub(super) fn evaluate(
         &request["package"]["manifest"]["language_component_registry_digest"],
         &request["state_composition"], structures,
     ))?;
-    let composition = compositions.get_or_generate(composition_key, || {
+    let composition = compositions.get_or_restore(composition_key, || {
         super::run_timing::measure("generator", "state composition obligations", || composition_jobs(request, structures))
     })?;
     for (section, output, jobs) in [

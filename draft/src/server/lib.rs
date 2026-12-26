@@ -734,15 +734,15 @@ impl Server {
             resolution_receipts: std::sync::Mutex::new(BTreeMap::new()),
             workspace_prefix,
             storage,
-            root,
             state_solver: std::sync::Mutex::new(None),
             verification_plans: Default::default(),
-            call_projections: Default::default(),
-            scalar_projections: Default::default(),
-            boogie_queries: Default::default(),
+            call_projections: proof_derivations::Derivations::local(&root),
+            scalar_projections: proof_derivations::Derivations::local(&root),
+            boogie_queries: proof_derivations::Derivations::local(&root),
             imported_cleanup_proofs: Default::default(),
             public_float_queries: Default::default(),
-            state_compositions: Default::default(),
+            state_compositions: proof_derivations::Derivations::local(&root),
+            root,
             principal_uid: metadata.uid(),
             _lock: lock,
         };
@@ -2296,7 +2296,7 @@ impl Server {
 
     fn call_rows(&self, program: &Program, package: &Package) -> Result<BTreeMap<String, Value>> {
         let key = self.generator_inputs("llmlang-resolved-calls-input/v1", program, None, None)?;
-        let rows = self.call_projections.get_or_generate(key, || {
+        let rows = self.call_projections.get_or_restore(key, || {
             run_timing::measure("generator", "resolved call obligations", || self.derive_call_rows(program, package))
         })?;
         Ok((*rows).clone())

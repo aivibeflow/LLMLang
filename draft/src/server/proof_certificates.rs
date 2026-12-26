@@ -1,6 +1,6 @@
 //! Produce and replay a checked Alethe certificate for exact QF_LIA input.
 
-use super::{boogie_process::run_bounded, proof_receipts::digest, verification_runs::file_digest};
+use super::{boogie_process::run_bounded, proof_receipts::digest, z3_solver::tracked_file_digest as file_digest};
 use llmlang_spg::VerificationCertificate;
 use serde_json::{json, Value};
 use std::cell::Cell;

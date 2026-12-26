@@ -421,6 +421,8 @@ fn cache_stats_schema() -> Value {
     record(&[
         ("direct_z3_checks_started", count()),
         ("generation", lookups()),
+        ("generation_disk", lookups()),
+        ("boogie_batches_started", count()),
         ("verdicts", lookups()),
         ("native_cleanup_proofs", lookups()),
         ("certificates", record(&[("generated", count()), ("replayed", count())], &[], false)),

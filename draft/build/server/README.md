@@ -375,13 +375,37 @@ verification, with the same keys even when all counts are zero:
 ```json
 {
   "generation": {"hits": 3, "misses": 0},
+  "generation_disk": {"hits": 1, "misses": 0},
+  "boogie_batches_started": 0,
+  "direct_z3_checks_started": 0,
   "verdicts": {"hits": 1, "misses": 0},
   "certificates": {"generated": 0, "replayed": 0},
-  "verification_runs": {"package_rows": 0, "local_rows": 1, "certificates_rechecked": 0, "solver_checks_avoided": 1}
+  "verification_runs": {
+    "package_rows": 0, "local_rows": 1, "certificates_rechecked": 0,
+    "solver_checks_avoided": 1, "package_solver_checks_avoided": 0,
+    "lookups": {"hits": 1, "misses": 0}
+  }
 }
 ```
 
 Generation counts lookups of prepared plans, projections and queries.
+Each lookup contributes once. `generation_disk` reports the subset which
+missed in memory and tried local storage. The server retains generated
+call rows, scalar projections, Boogie function chunks and state composition
+jobs in the private state directory under `generation-cache`. Each slot
+holds up to 512 KiB of Protobuf data. Up to four successive groups of
+three hex digits select candidate slots in a directory of 4,096 slots.
+Admission checks the complete digest of the generator input key and
+server image, plus the receipt integrity digest. Exhausted slots,
+corruption or unavailable storage lead to regeneration. Full plans remain
+in memory. Imported tables cannot populate this cache directly.
+
+`boogie_batches_started` counts successful proof process starts, excluding
+version probes. One batch can check many procedures. `direct_z3_checks_started`
+counts direct checks separately. Both counters cover the verification
+scope of the request, including provider checks. Neither counts work in
+earlier edits or catalog recovery.
+
 Verdicts count configured proof-cache lookups: a hit means the current
 checker path accepted a cached result, possibly a reusable part of a
 Boogie receipt; a miss means no applicable result at that lookup.

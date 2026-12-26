@@ -49,6 +49,7 @@ def check_scalar_verification_reuse(executable, root):
             preview = client.call("verify_workspace", scope(edit))
             assert preview["report"]["ok"] and count() == 1, preview
             cold = preview["cache_stats"]
+            assert cold["boogie_batches_started"] == 1, cold
             assert cold["generation"]["misses"] > 0 and cold["verdicts"]["misses"] > 0, cold
             assert cold["verdicts"]["hits"] == 0, cold
             assert cold["certificates"] == {"generated": 0, "replayed": 0}, cold
@@ -58,6 +59,7 @@ def check_scalar_verification_reuse(executable, root):
             assert count() == 1, "commit repeated proof search after preview"
             assert generations(journal) == generated, "commit regenerated obligations after preview"
             warm = commit["cache_stats"]
+            assert warm["boogie_batches_started"] == 0, warm
             assert warm["generation"]["hits"] > 0 and warm["generation"]["misses"] == 0, warm
             assert warm["verdicts"]["hits"] > 0 and warm["verdicts"]["misses"] == 0, warm
             assert warm["certificates"] == cold["certificates"], warm

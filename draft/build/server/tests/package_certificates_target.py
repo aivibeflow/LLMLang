@@ -212,7 +212,7 @@ def check_local_provenance(executable, root):
             assert first["report"]["ok"] and body_check(first)["solver_check"] is True
         stop_suite_daemon(state)
 
-        for variation in ("changed-row", "changed-toolchain"):
+        for variation in ("unchanged", "changed-row", "changed-toolchain"):
             # Copy the owner-private markers, leaving the ordinary cache empty.
             target = root / variation
             target.mkdir(mode=0o700)
@@ -222,15 +222,22 @@ def check_local_provenance(executable, root):
                 rows = seed["workspaces"][args["workspace_id"]]["program"]["tables"]["verification_runs"]
                 for key in first["run_ids"]:
                     rows[key]["checked_at"] = "1"
-            else:
+            elif variation == "changed-toolchain":
                 with wrapper.open("a") as stream:
                     stream.write("# different configured executable digest\n")
             (target / "state.json").write_text(json.dumps(seed))
             with server(executable, target, state_store="json") as client:
                 result = client.call("verify_workspace", args)
                 proof = body_check(result)
-                assert result["report"]["ok"] and proof["solver_check"] is True, proof
-                assert history_counts(result) == STATS
+                assert result["report"]["ok"], proof
+                if variation == "unchanged":
+                    assert proof["solver_check"] is False, proof
+                    assert proof["verification_run_reuse"]["run_id"] in first["run_ids"]
+                    assert history_counts(result) == {**STATS, "local_rows": 1, "solver_checks_avoided": 1}
+                    assert not (target / "proof-cache").exists()
+                else:
+                    assert proof["solver_check"] is True and history_counts(result) == STATS, proof
+                    assert result["cache_stats"]["direct_z3_checks_started"] > 0
 
 
 def test(executable, root):

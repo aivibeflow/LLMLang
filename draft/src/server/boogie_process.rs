@@ -88,7 +88,14 @@ fn run_tool(frame: &Value) -> io::Result<Value> {
                 command.arg(flag);
             }
             command.arg("obligations.bpl");
-            run_timing::measure("solver", "Boogie and Z3", || run_command(&mut command))
+            run_timing::measure("solver", "Boogie and Z3", || {
+                run_counted(
+                    &mut command,
+                    DEADLINE,
+                    MAX_OUTPUT,
+                    super::cache_stats::boogie_batch,
+                )
+            })
         }
         _ => Err(invalid("unexpected solver request")),
     }
@@ -103,6 +110,15 @@ pub(super) fn run_bounded(
     limit: Duration,
     max_output: u64,
 ) -> io::Result<Value> {
+    run_counted(command, limit, max_output, || {})
+}
+
+fn run_counted(
+    command: &mut Command,
+    limit: Duration,
+    max_output: u64,
+    started: impl FnOnce(),
+) -> io::Result<Value> {
     let mut stdout = tempfile::tempfile()?;
     let mut stderr = tempfile::tempfile()?;
     let mut child = command
@@ -111,6 +127,7 @@ pub(super) fn run_bounded(
         .stdout(stdout.try_clone()?)
         .stderr(stderr.try_clone()?)
         .spawn()?;
+    started();
     let deadline = Instant::now() + limit;
     let status = loop {
         match child.try_wait() {
