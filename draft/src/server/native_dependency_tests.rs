@@ -487,3 +487,109 @@ fn mixed_native_staging_requires_the_lowered_slots() -> Result<()> {
     stage(&output)?;
     Ok(())
 }
+
+#[test]
+fn switched_native_commit_preserves_verified_selection() -> Result<()> {
+    for store in [StateStore::File, StateStore::Sqlite] {
+        let dir = private_state_directory();
+        let root = dir.path();
+        let libs = root.join("native-libraries/linux-x86_64");
+        install(&libs, false, 3, "dispatch");
+        install(&libs, true, 7, "dispatch");
+        let mut server = Server::open_with_store(root, store)?;
+        let source = stage(&mut server, "vendor", None)?;
+        let vendor = server.call("commit_workspace", source)?;
+        let client = stage(
+            &mut server,
+            "client",
+            Some(("vendor", vendor["version_hash"].as_str().unwrap())),
+        )?;
+        server.call("commit_workspace", client)?;
+        let open = |s: &mut Server| s.call("open_workspace", json!({"package_name":"client"}));
+        let rival = open(&mut server)?;
+        let rival_scope = json!({"workspace_id":rival["workspace_id"],"expected_revision":0});
+        verify(&mut server, candidate(&rival_scope))?;
+        let edit = open(&mut server)?;
+        let key = edit["workspace_id"].as_str().unwrap();
+        let api = edit["exports"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|b| b["name"] == "client.loaded")
+            .unwrap()["interface_hash"]
+            .clone();
+        let staged = server.call(
+            "apply_change_set",
+            json!({
+                "workspace_id": key, "expected_revision":0, "idempotency_key":"remove",
+                "operations":[{"op":"remove_export","interface":api}]
+            }),
+        )?;
+        let args = json!({"workspace_id":key,"expected_revision":staged["revision"]});
+        let report = verify(&mut server, candidate(&args))?;
+        assert_eq!(
+            report["native_candidate"]["build_inputs"]["native_resolutions"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(foreign_tail::selections(&report).len(), 2);
+        let predecessor = server.state.clone();
+        drop(server);
+        transaction_tests::interrupt(
+            root,
+            "publication-switched",
+            json!({
+                "sqlite":store == StateStore::Sqlite,"tool":"commit_workspace","args":args
+            }),
+        );
+        let mut server = Server::open_state(root, store)?;
+        let valid = server.storage.pending()?.unwrap();
+        for field in ["candidate", "resolution", "providers"] {
+            let mut broken = valid.clone();
+            let winner = broken.state.workspaces.get_mut(key).unwrap();
+            let report = winner.reports.get_mut(&winner.revision).unwrap();
+            match field {
+                "candidate" => {
+                    report["native_candidate"]["build_inputs"]["native_resolutions"][0]
+                        ["identity"] = json!("ab".repeat(32));
+                }
+                "resolution" => {
+                    report["dependency_upgrade"]["checks"][0]["implementation_proof"]
+                        ["native_resolution"]["identity"] = json!("cd".repeat(32));
+                }
+                _ => report["dependency_upgrade"]["providers"] = json!({}),
+            }
+            server.storage.save_pending(broken)?;
+            drop(server);
+            let error = Server::open_with_store(root, store).err().expect(field);
+            assert!(error.message.contains("journal"), "{field}: {error}");
+            server = Server::open_state(root, store)?;
+            assert!(server.state == predecessor && server.storage.has_pending()?);
+        }
+        server.storage.save_pending(valid)?;
+        drop(server);
+        let mut server = Server::open_with_store(root, store)?;
+        assert!(!server.storage.has_pending()?);
+        assert_eq!(
+            server
+                .call("commit_workspace", rival_scope)
+                .unwrap_err()
+                .code,
+            "Conflict"
+        );
+        let built = server.call(
+            "build_package",
+            json!({
+                "package_name":"client", "target":"linux-x86_64","artifact_kind":"c_shared",
+                "expected_build_inputs":report["native_candidate"]["build_inputs"],
+            }),
+        )?;
+        assert_eq!(
+            built["build_inputs"],
+            report["native_candidate"]["build_inputs"]
+        );
+    }
+    Ok(())
+}

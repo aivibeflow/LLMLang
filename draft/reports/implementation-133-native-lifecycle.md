@@ -158,3 +158,96 @@ retention or ownership transfer is established.
 ```sh
 python3 -B draft/build/server/tests/unified_aggregate_receipt.py draft/build/server/target/debug/llmlang-server
 ```
+
+## Retaining a native selection across a rejected commit (U090, U133, U134)
+
+A workspace verification can select foreign implementations during
+dependency admission even when the client omits `native_candidate`.
+Previously a failed commit could replace that revision's successful report
+with a rejection. A retry after restart then had no earlier artifact
+identity to compare against. The [recording step](../src/server/lib.rs)
+now applies the same preservation check to verification and commit before
+writing either verification history or workspace state. The failed result
+is returned with its diagnostics. A successful explicit verification can
+still replace the selection.
+
+The [transaction test](../build/server/tests/unified_native_transaction.py)
+publishes a three-caller aggregate callback and reopens the client. It
+runs File with a static-only archive and SQLite with a shared-only object.
+Both environments include the competing linkage form. The test removes
+the selected provider before commit and restarts with a different valid
+provider. Both commits fail. The successful recheck keeps the public
+callback requirement, implication and implementation proof identities.
+Foreign edge obligation hashes stay fixed while their concrete query
+hashes change. This comparison concerns proof identity and makes no claim
+about solver cache hits.
+
+Adding a version report after candidate verification changes the selected
+inputs even when artifact bytes are unchanged. Commit refuses until the
+metadata is reverified. An unsupported Apple target request cannot clear
+the earlier selection. The test compares the raw draft and publication
+tables, including obligations, across failed retries and restarts.
+
+After re-verification the Linux O0 witness executes all three exports.
+An edited candidate can change the VersionHash before publication. Its
+feature index is derived from the edited graph. The stored index is checked
+against the active publication, which is still authenticated independently
+along with every selected provider. Corrupting the live base index blocks
+verification. Restoring it allows the edited candidate to be checked.
+
+Removing the shared-reference C export invalidates the old workspace
+revision. The O3 selection drops precisely that caller's copy and callback
+plans. Replaying either obsolete plan fails. The O3 consumer executes the
+remaining by-value and exclusive-copy exports and checks that the original
+record stays unchanged. These controls retain the existing conditional
+foreign assumptions and do not execute Darwin code.
+
+```sh
+python3 -B draft/build/server/tests/unified_native_transaction.py draft/build/server/target/debug/llmlang-server
+```
+
+## Independent workspaces and switched publications (U031, U090)
+
+A commit can exit after switching the package directory and before
+saving the winning workspace into the catalog. In that interval the
+predecessor and journal both carry reports for the committing revision.
+Recovery used to check the journal's status and proof-run references
+without comparing its native candidate against that earlier verification.
+A changed artifact identity could therefore survive journal replay.
+[Recovery](../src/server/live_publication.rs) and commit now share
+the [same selection comparison](../src/server/lib.rs) for a previously
+verified revision. It checks native candidate inputs, foreign resolutions
+and selected package providers. Recovery compares the durable observations
+from the transaction. Subsequent builds still discover and check their own
+provider environment.
+
+The [process-exit regression](../src/server/native_dependency_tests.rs)
+interrupts a commit after the directory switch with a second verified
+workspace open. On each store it independently changes the candidate
+artifact digest, the foreign proof's resolution and the selected provider
+map. Recovery must refuse each changed journal and retain the predecessor.
+The original journal recovers, closes the competing workspace to commit,
+and supplies the exact inputs for an ordinary build.
+
+The [MCP interleaving](../build/server/tests/unified_native_workspaces.py)
+opens two workspaces on one publication. The writer removes the C export
+taking a shared reference. The other workspace retains the original
+selection. Both verify before the provider artifact and metadata change.
+Neither can commit against those stale inputs. The test compares the live
+tables, obligations, package files and uncommitted workspace before and
+after the refusals. After re-verification the writer publishes a two-caller
+selection. The other workspace remains superseded across restart and
+after a fresh workspace restores the original export and VersionHash.
+
+The Linux archive case starts on File and imports into SQLite. The shared
+case starts on SQLite and imports into File. The O0 consumer observes
+(30, 17) and the O3 consumer observes (30, 21) after replacement. Both
+use the original copy and callback plans and preserve the input. The
+test compares every package file digest across the clean import, including
+the feature index, then replays the selected build inputs. This exercises
+interleaved workspaces under the existing single-writer rules. No native
+Apple execution or new foreign assumptions are involved.
+
+```sh
+python3 -B draft/build/server/tests/unified_native_workspaces.py draft/build/server/target/debug/llmlang-server
+```
