@@ -243,7 +243,8 @@
         "r8": "research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/REPORT.md",
         "r9": "research/semantic-representation/RT-35/LOCAL-DISCOVERY-DEPENDENCY-01/findings.md",
         "r10": "research/semantic-representation/RT-35/PUBLISHED-RACES-01/REPORT.md",
-        "r11": "research/semantic-representation/RT-35/CONCURRENT-WRITES-01/REPORT.md"
+        "r11": "research/semantic-representation/RT-35/CONCURRENT-WRITES-01/REPORT.md",
+        "r12": "research/semantic-representation/RT-35/GUARDED-PUBLICATION-01/PROTOCOL.md"
       },
       "criteria": [
         {
@@ -268,7 +269,8 @@
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         }
       ]
