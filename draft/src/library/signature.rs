@@ -1063,10 +1063,7 @@ impl Package {
             .ok_or_else(|| invalid("missing function signature content"))?;
         let signature = resolve_linked_signature(&self.manifest, self.legacy_signatures.contains(hash), hash, text)?;
         if let Some(text) = function.get("named_text") {
-            crate::record_checks::measure("check named signature", || {
-                serde_json::from_value::<crate::named_function_text::NamedFunctionText>(text.clone())?
-                    .check_signature(&signature)
-            })?;
+            crate::record_checks::named_signature(text, &signature)?;
         }
         Ok(signature)
     }
