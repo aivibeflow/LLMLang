@@ -512,9 +512,12 @@ fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
             }
             if callee.path.is_ident("call") {
                 fn hash(argument: Option<&Expr>) -> Result<String> {
-                    let Some(Expr::Lit(syn::ExprLit { lit: Lit::Str(value), .. })) = argument else {
+                    let Some(Expr::Lit(syn::ExprLit { lit: Lit::Str(value), attrs })) = argument else {
                         return Err(invalid("named scalar direct call requires exact hashes"));
                     };
+                    if !attrs.is_empty() || !value.suffix().is_empty() {
+                        return Err(invalid("expected plain named scalar call hashes"));
+                    }
                     let value = value.value();
                     crate::check_hash(&value)?;
                     Ok(value)
@@ -598,4 +601,30 @@ fn selected_named_trivia() {
         }
     }
     assert_eq!((checked, renamed), (15, 1));
+}
+
+#[test]
+fn guarded_direct_receipt_is_exact_even_when_repeated() {
+    let pin = "a".repeat(64);
+    let required = "b".repeat(64);
+    let reference: ScalarReference = serde_json::from_value(json!({
+        "kind":"direct",
+        "reference":{"impl_hash":pin,"required_contract_hash":required},
+        "signature":{"parameters":["u8"],"result":"u8"}
+    })).unwrap();
+    let call = format!("call(\"{pin}\", \"{required}\", saved)");
+    let body = format!("{{ let saved = value; if (saved == 0u8) {{ return {call}; }} return {call}; }}");
+    let sig = "(value: U8) -> U8";
+    let refs = std::slice::from_ref(&reference);
+    let ast = replay(sig, &body, refs).unwrap();
+    assert_eq!(references(&ast).unwrap(), refs);
+    assert!(replay(sig, &body, &[]).is_err());
+    assert!(replay(sig, &body, &[reference.clone(), reference.clone()]).is_err());
+    for field in [&pin, &required] {
+        let stale = body.replacen(field, &"c".repeat(64), 1);
+        assert!(replay(sig, &stale, refs).is_err());
+        let suffix = body.replacen(&format!("{field}\""), &format!("{field}\"suffix"), 1);
+        assert!(replay(sig, &suffix, refs).is_err());
+    }
+    assert!(replay(sig, "{ return value; }", refs).is_err());
 }
