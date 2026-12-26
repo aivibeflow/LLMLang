@@ -264,11 +264,12 @@ pub(super) fn project_constructor(
         if !model.arithmetic.is_empty() && (state.is_none() || has_result) {
             return Err(validation("guarded U64 constructor arithmetic requires a static invariant and empty function contract"));
         }
-        // The record_result adapter has unsigned integer domains only.
-        if has_result && (!model.unsigned_fields() || envelope.body.parameters.iter().any(|ty|
+        // Boolean and word expressions remain outside integer result mappings.
+        if has_result && (!model.boolean_fields().is_empty() || envelope.body.parameters.iter().any(|ty|
             !matches!(ty, BodyType::Scalar(canonical_ast::ScalarType::U8 | canonical_ast::ScalarType::U16
-                | canonical_ast::ScalarType::U32 | canonical_ast::ScalarType::U64)))) {
-            return Err(validation("record_result requires unsigned parameters and fields"));
+                | canonical_ast::ScalarType::U32 | canonical_ast::ScalarType::U64 | canonical_ast::ScalarType::I8
+                | canonical_ast::ScalarType::I16 | canonical_ast::ScalarType::I32 | canonical_ast::ScalarType::I64)))) {
+            return Err(validation("record_result requires fixed integer parameters and fields"));
         }
         let body = syn::parse_str(&text.text).map_err(validation)?;
         return Ok((text, envelope, CheckedRow {
@@ -301,12 +302,14 @@ pub(super) fn project_constructor(
                                 | canonical_ast::ScalarType::U16
                                 | canonical_ast::ScalarType::U32
                                 | canonical_ast::ScalarType::U64
+                                | canonical_ast::ScalarType::I8 | canonical_ast::ScalarType::I16
+                                | canonical_ast::ScalarType::I32 | canonical_ast::ScalarType::I64
                         )
                     )
                 }))
     {
         return Err(validation(
-            "record_result requires the unsigned literal projection",
+            "record_result requires the integer literal projection",
         ));
     }
     if fields.len() != declaration.fields.len() {
@@ -544,6 +547,9 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
     }
     if row["canonical_body"]["body"]["kind"] == named_function_text::parent_record::KIND {
         return Ok(Some(super::parent_record::checked(package, row)?.0));
+    }
+    if super::native_region::transaction::matches(row) {
+        return Ok(Some(super::native_region::transaction::check(package,row)?.0));
     }
     if super::native_region::observes(row) {
         return Ok(Some(super::native_region::observation(package,row)?.0));

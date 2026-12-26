@@ -123,6 +123,13 @@ fn requirements(local: &Package, slot: &str, pin: &str) -> Result<Vec<PackageCal
             .flatten()
             .filter_map(|p| receiver_type(&p["type"]).map(|(h, _)| h.to_owned()))
             .collect::<Vec<_>>();
+        if pending.len() == 1 && local.tables["contract_rules"].values()
+            .any(|r| r["contract_hash"] == interface["public_contract_hash"] && super::record_result::is_record_result(r))
+        {
+            if let Some(result) = signature.typed["result"]["struct_impl_hash"].as_str() {
+                pending.push(result.into());
+            }
+        }
         let mut visited = std::collections::BTreeSet::new();
         while let Some(h) = pending.pop() {
             if !visited.insert(h.clone()) {
@@ -246,7 +253,9 @@ pub(super) fn retain(
             "function_signature_hash":reference.function_signature_hash
         })).map_err(validation)?;
         let copies = multiple_values(&signature);
-        if retained && !copies {
+        let relation = local.tables["contract_rules"].values().any(|r|
+            r["contract_hash"] == reference.required_contract_hash && super::record_result::is_record_result(r));
+        if retained && !copies && !relation {
             continue;
         }
         let qualified = &reference.qualified_interface;
@@ -265,7 +274,16 @@ pub(super) fn retain(
         {
             record_mutation::checked(&provider.package(), callee)?;
             retained = true;
-        } else if copies {
+        } else if binding.interface_hash == reference.required_interface_hash
+            && callee["provided_contract_hash"] == reference.required_contract_hash
+            && callee["function_signature_hash"] == reference.function_signature_hash
+            && callee["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND
+            && provider.tables["contract_rules"].values().any(|r|
+                r["contract_hash"] == reference.required_contract_hash && super::record_result::is_record_result(r))
+        {
+            super::parent_record::checked(&provider.package(),callee)?;
+            retained = true;
+        } else if copies || relation {
             return Err(validation("changed selected multi-value record contract or provider"));
         }
     }
@@ -327,25 +345,32 @@ pub(super) fn multiple_values(sig: &FunctionSignature) -> bool {
 }
 
 // Multiple explicit copies can carry just their public state invariants.
-// Additional scalar inputs require the complete unsigned field mapping.
+// Additional scalar inputs require the complete integer field mapping.
 pub(super) fn value_call(package: &Package, sig: &FunctionSignature, provided: &str) -> Result<bool> {
     let rules = package.tables["contract_rules"].values()
         .filter(|r| r["contract_hash"] == provided).collect::<Vec<_>>();
     let args = sig.typed["parameters"].as_array().ok_or_else(|| validation("missing parameters"))?;
-    let unsigned = |v: &Value| matches!(v.as_str(), Some("U8" | "U16" | "U32" | "U64"));
+    let fixed_integer = |v: &Value| matches!(v.as_str(), Some("U8" | "U16" | "U32" | "U64" | "I8" | "I16" | "I32" | "I64"));
     let records = args.iter().map(|a| &a["type"])
         .filter(|ty| ty["struct_impl_hash"].is_string()).collect::<Vec<_>>();
-    if rules.is_empty() && records.len() <= 1 && !args.iter().any(|a| unsigned(&a["type"])) {
+    if rules.is_empty() && records.len() <= 1 && !args.iter().any(|a| fixed_integer(&a["type"])) {
         return Ok(false);
     }
     let result = &sig.typed["result"];
     let mapping = matches!(rules.as_slice(), [r] if super::record_result::is_record_result(r));
+    if mapping && records.len() == 1 && args.len() == 1 && result["struct_impl_hash"].is_string() {
+        for ty in [records[0], result] {
+            let shape = Body::whole(ty).map_err(validation)?;
+            super::parent_record::mutation(package, &shape, syn::parse_quote!({}), &[], false)?;
+        }
+        return Ok(true);
+    }
     if !records.contains(&result)
-        || (mapping && !args.iter().any(|a| unsigned(&a["type"])))
+        || (mapping && !args.iter().any(|a| fixed_integer(&a["type"])))
         || (!mapping && (!rules.is_empty() || records.len() != args.len()))
-        || args.iter().any(|a| !a["type"]["struct_impl_hash"].is_string() && !unsigned(&a["type"]))
+        || args.iter().any(|a| !a["type"]["struct_impl_hash"].is_string() && !fixed_integer(&a["type"]))
     {
-        return Err(validation("expected whole record values or an exact record_result with unsigned inputs"));
+        return Err(validation("expected whole record values or an exact record_result with integer inputs"));
     }
     for ty in records {
         let pin = ty["struct_impl_hash"].as_str().ok_or_else(|| validation("missing record input"))?;
@@ -363,9 +388,9 @@ pub(super) fn value_call(package: &Package, sig: &FunctionSignature, provided: &
         if d.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable
             || d.contract_hash.is_none()
             || (mapping && d.fields.iter().any(|f| !matches!(&f.kind,
-                llmlang_spg::structure::MemberType::Scalar(k) if unsigned(&json!(k)))))
+                llmlang_spg::structure::MemberType::Scalar(k) if fixed_integer(&json!(k)))))
         {
-            return Err(validation("expected copyable static records with unsigned fields for record_result"));
+            return Err(validation("expected copyable static records with integer fields for record_result"));
         }
     }
     Ok(true)
@@ -519,6 +544,7 @@ fn project(
     };
     if provider["canonical_body"]["body"]["kind"]
         != llmlang_spg::named_function_text::record_mutation::KIND
+        && !(public_values && provider["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND)
     {
         return Err(validation(
             "record call requires a checked mutation provider",

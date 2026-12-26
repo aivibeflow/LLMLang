@@ -109,8 +109,9 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
     let fields = &construction["fields"];
     let field_arguments = obj(&construction["field_arguments"])?;
     let joined = construction.get("component_inputs").is_some();
+    let mut arithmetic = Vec::new();
     let mut values = if joined {
-        components::values(&mut script, job, &arguments)?
+        components::values(&mut script, job, &mut arithmetic, &arguments)?
     } else {
         obj(fields)?.iter().map(|(field, value)| Ok((field.clone(), constant(value)?)))
             .collect::<Result<BTreeMap<_, _>>>()?
@@ -119,7 +120,6 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
         values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
     }
     let mut sites = Vec::new();
-    let mut arithmetic = Vec::new();
     let mut boolean_fields = BTreeSet::new();
     if let Some(body) = construction.get("record_expression") {
         let inputs = list(&construction["ordered_inputs"])?.iter()
@@ -129,7 +129,7 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
         boolean_fields = model.boolean_fields();
         values = model.result;
         sites = model.sites;
-        arithmetic = model.arithmetic;
+        arithmetic.extend(model.arithmetic);
     }
     // Bind the premise in the checked formula itself. Even when two
     // revisions have identical projected fields, their assumptions differ.

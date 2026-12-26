@@ -333,6 +333,9 @@ impl<'a> Records<'a> {
         let pointer_forward = llmlang_spg::checked_callback::pointer_shape(&typed)
             && matches!(function["canonical_body"]["body"]["kind"].as_str(), Some("pointer_identity" | "checked_apply"));
         let checked_scalar = pointer_forward || (self.package.manifest.language_version != EXACT_LAYOUTS_LANGUAGE_VERSION
+            // The structural managed lowerer returns the publication
+            // decision directly. It has no scalar error channel.
+            && !super::native_region::unified(function)
             && scalar_source::supported_signature(self.package, function)
             && !scalar_source::is_total_source(self.package, function));
         if function["canonical_body"]

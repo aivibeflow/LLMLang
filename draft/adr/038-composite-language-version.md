@@ -18,6 +18,8 @@ coordinates stay stable as the language grows.
 
 ## Decision
 
+LLMLang has one current language. Component versions and registry digests identify evidence and encodings. They do not let a package opt into parallel semantics. Historical fixtures remain evidence only. Migrate current bindings and all consumers together, recheck changed premises and remove superseded live rows only after checking reverse references.
+
 [ADR-076](076-target-profile-capability-bitset.md) separates target feature availability from the meaning of the edition. The language version and its component registry choose source semantics; an admitted target profile pins an additional feature registry and the optional capabilities it implements. `only_features` is edition-gated. Neither a profile name nor a feature set substitutes for the language version or component registry digest.
 
 ### Component registry

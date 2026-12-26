@@ -172,7 +172,7 @@ def negatives(client):
     items[0]["provided_contract"] = items[1]["public_contract"] = local("mapping")
     result = apply(client, base, "bad", [dict(op="put_contract", id="mapping", rules=[
         dict(kind="ensures", predicate="record_result(low = x, high = y)")]), *items], succeeds=False)
-    assert "record_result requires unsigned" in result["message"], result
+    assert "record_result requires fixed integer" in result["message"], result
 
 
 def component_controls(client):

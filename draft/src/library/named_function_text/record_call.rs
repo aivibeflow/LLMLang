@@ -129,9 +129,9 @@ impl Body {
             .iter()
             .zip(&self.call.signature.parameters)
         {
-            if !projected && self.parameters.get(slot).is_some_and(unsigned) {
+            if !projected && self.parameters.get(slot).is_some_and(fixed_integer) {
                 if !slots.insert(slot) || !self.result["struct_impl_hash"].is_string()
-                    || self.parameters.iter().any(|p| !unsigned(p) && !p["struct_impl_hash"].is_string())
+                    || self.parameters.iter().any(|p| !fixed_integer(p) && !p["struct_impl_hash"].is_string())
                     || !self.parameters.contains(&self.result)
                     || crate::canonical_ast::parse_body_type_annotation(self.parameters[slot].as_str().unwrap())? != *ty
                 {
@@ -172,6 +172,13 @@ impl Body {
         match owner {
             Some((i, ty))
                 if self.result == self.parameters[i] && ty == &self.call.signature.result => {}
+            Some((0, _)) if self.parameters.len() == 1 && !projected
+                && self.parameters[0]["struct_impl_hash"].is_string()
+                && self.result != self.parameters[0] && self.result["struct_impl_hash"].is_string() => {
+                    crate::check_hash(self.result["struct_impl_hash"].as_str().unwrap())?;
+                    let BodyType::Record(pin) = &self.call.signature.result else {return Err(invalid("expected exact constructed result"))};
+                    crate::check_hash(pin)?;
+                }
             None if self.result == "Unit" && self.call.signature.result == BodyType::Unit => {}
             None if super::record_mutation::scalar(&self.result)
                 && crate::canonical_ast::parse_body_type_annotation(
@@ -351,15 +358,15 @@ fn split_arms(sig: &Value, syntax: &syn::Block) -> Result<Option<Arms>> {
     }))
 }
 
-fn unsigned(ty: &Value) -> bool {
-    matches!(ty.as_str(), Some("U8" | "U16" | "U32" | "U64"))
+fn fixed_integer(ty: &Value) -> bool {
+    matches!(ty.as_str(), Some("U8" | "U16" | "U32" | "U64" | "I8" | "I16" | "I32" | "I64"))
 }
 
 pub fn candidate(sig: &Value, source: &str) -> bool {
     sig["parameters"].as_array().is_some_and(|args| {
         (sig["result"]["struct_impl_hash"].is_string()
             && args.iter().any(|a| a["type"] == sig["result"])
-            && args.iter().all(|a| a["type"]["struct_impl_hash"].is_string() || unsigned(&a["type"])))
+            && args.iter().all(|a| a["type"]["struct_impl_hash"].is_string() || fixed_integer(&a["type"])))
         || !args.is_empty() && receiver_type(&args[0]["type"]).is_some() &&
             args.iter().enumerate().all(|(i,a)|receiver_type(&a["type"]).is_some() || (i+1==args.len() && a["type"]=="Bool"))
     }) && compound::parse(source).is_ok_and(|block| block.stmts.iter().any(|stmt| {
@@ -468,7 +475,7 @@ pub fn arguments(
             mode
         };
         if receiver_type(&params[i]["type"]).map(|(_, m)| m) != Some(required)
-            && !(unsigned(&params[i]["type"]) && required == ReceiverMode::Owned) {
+            && !(fixed_integer(&params[i]["type"]) && required == ReceiverMode::Owned) {
             return Err(invalid("record argument passing mode mismatch"));
         }
         paths.push(path);

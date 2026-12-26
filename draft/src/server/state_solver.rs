@@ -1,6 +1,9 @@
 //! Lower checked state obligations to SMT-LIB and record exact successful receipts.
 
+mod region_protocol;
+pub(crate) use region_protocol::{bind_protocol,verified_protocol};
 mod components;
+pub(super) use components::values as component_values;
 use super::{
     z3_solver::{Outcome, Solver},
     Result, ServerError,
@@ -59,7 +62,7 @@ pub(super) fn constant(value: &Value) -> Result<String> {
         .ok_or_else(|| invalid("state rule has an invalid literal"))
 }
 
-fn integer_bounds(kind: &str) -> Result<(String,u128)> {
+pub(super) fn integer_bounds(kind: &str) -> Result<(String,u128)> {
     let signed = kind.starts_with('I');
     let width = match kind {
         "I8" | "U8" => 8,
@@ -87,7 +90,7 @@ fn variable(script: &mut String, name: String, kind: &str) -> Result<String> {
     Ok(name)
 }
 
-fn arguments(script: &mut String, parameters: &Value) -> Result<BTreeMap<String, String>> {
+pub(super) fn arguments(script: &mut String, parameters: &Value) -> Result<BTreeMap<String, String>> {
     obj(parameters)?
         .iter()
         .enumerate()
@@ -100,7 +103,7 @@ fn arguments(script: &mut String, parameters: &Value) -> Result<BTreeMap<String,
         .collect()
 }
 
-fn term(
+pub(super) fn term(
     predicate: &Value,
     read_field: &mut impl FnMut(&Value) -> Result<String>,
 ) -> Result<String> {
@@ -1621,6 +1624,7 @@ fn verified_rows(rows: &[Value]) -> bool {
 // The receipt key binds the complete query. Also check that the returned
 // rows cover the same destination and every expected invariant exactly once.
 fn projected_rows(job: &Value, rows: &[Value]) -> bool {
+    if job.get("protocol").is_some() { return verified_protocol(job, rows); }
     let Some(source) = job.get("projected_input") else { return true };
     let Ok(pin) = digest(source.clone()) else { return false };
     let Some(rules) = job["rules"].as_array() else { return false };
@@ -1820,6 +1824,7 @@ pub(super) fn evaluate(
                 "state_construction_jobs" => evaluate_construction(&inputs, job, solver, deadline, certificates.as_ref(), history)?,
                 "record_result_jobs" => evaluate_record_result(job, solver, deadline, decimal.as_ref().zip(history))?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
+                "managed_region_jobs" if job.get("protocol").is_some() => region_protocol::evaluate(job,solver,deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,
                 _ if job.get("composed_mutation").is_some() => {
                     evaluate_composed_mutation(job, structures, solver, deadline)?

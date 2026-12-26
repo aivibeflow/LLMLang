@@ -65,10 +65,22 @@ struct Reads<'a> {
     parameters: Value,
     calls: Vec<Value>,
     guards: Vec<Value>,
+    relation: bool,
 }
 impl Reads<'_> {
     fn lower(&mut self, node: &mut Initializer) -> Result<()> {
         match node {
+            Initializer::Arithmetic { left, right, .. } if self.relation => {
+                self.lower(left)?;
+                self.lower(right)?;
+            }
+            Initializer::Arithmetic { .. } => return Err(validation("projected arithmetic requires typed record_result")),
+            Initializer::Apply { .. } | Initializer::Guarded { .. } if self.relation =>
+                return Err(validation("typed record_result requires direct scalar expressions")),
+            Initializer::DirectField(name) if self.relation => {
+                *node = Initializer::Input(*self.slots.get(name)
+                    .ok_or_else(|| validation("expected a direct integer field"))?);
+            }
             Initializer::Physical(path) => {
                 let slot = self
                     .slots
@@ -163,6 +175,7 @@ impl Plan<'_> {
         guard: bool,
         value: &Initializer,
         syntax: &mut syn::Block,
+        relation: bool,
     ) -> Result<()> {
         use llmlang_spg::named_function_text::record_mutation::Body;
         let source = &sig.typed["parameters"][0];
@@ -178,7 +191,7 @@ impl Plan<'_> {
                 );
             }
         }
-        if !seen.contains(root) {
+        if !relation && !seen.contains(root) {
             return Err(validation("expected an exact ancestor constructor result"));
         }
         self.used.extend(checked.layouts);
@@ -205,7 +218,7 @@ impl Plan<'_> {
                 .as_str()
                 .and_then(|s| s.strip_prefix("p0_"))
                 .ok_or_else(|| validation("missing physical input"))?;
-            if decl
+            if relation || decl
                 .parents
                 .iter()
                 .any(|p| path.split('.').next() == Some(&p.name))
@@ -231,6 +244,7 @@ impl Plan<'_> {
             slots,
             calls: vec![],
             guards: vec![],
+            relation,
         };
         reads.lower(&mut lowered)?;
         let Reads {
@@ -262,6 +276,10 @@ pub(super) fn scalar(
     abi: &llmlang_spg::structure_layout::TargetAbiProfile,
 ) -> Result<Value> {
     let (kind, literal) = match value {
+        Initializer::Arithmetic { op, left, right } if llmlang_spg::scalar_integer_kind(expected).is_some() => {
+            return Ok(json!({"op":op,"integer":expected,
+                "left":scalar(left,inputs,expected,abi)?,"right":scalar(right,inputs,expected,abi)?}));
+        }
         Initializer::Choice { test, yes, no } if inputs.is_some() => {
             return Ok(json!([
                 test,

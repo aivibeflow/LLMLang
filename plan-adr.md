@@ -12856,3 +12856,28 @@ replay five logical 0010 reads, a consuming scalar projection and a shared
 snapshot on selected Linux layouts. The checks are structural. Static
 guarded publication retains its I64 limits. The complete fallible local
 transaction and its business guarantees remain separate gates.
+
+U147 [typed integer record results](draft/reports/implementation-074-typed-result-paths.md)
+extends the earlier flat unsigned mapping under the 2026-12-26 decision.
+Signed leaves and complete explicit physical paths now participate in
+separate mapping, checked arithmetic, state and public refinement checks.
+The fixture covers repeated parents, embedded values and exact replacement
+of a selected provider. The language signature remains logical. This
+work grants no transaction or ownership authority.
+
+### 1069 logical managed transfer
+
+The December 26 decision resolves the earlier edition question. Use one logical struct_impl_hash signature model and check selected layouts and Function ABI Contracts separately. Rebuild the managed 0010 graph with current pins and verify status, discard and observations under local exclusion.
+
+The [current 0010 selection](draft/reports/implementation-074-logical-transfer.md)
+now covers all three managed exports under one logical signature model.
+C05/C08 evidence includes both Account paths and rollback under local
+exclusion. Runtime compatibility remains deferred. Guarded public receipt
+relations and an integrated managed LLMLang executable remain outside
+this checkpoint.
+
+The [0010 writer check](draft/reports/implementation-074-managed-protocol.md)
+adds ten conditional state obligations to ordinary verification, with
+inverse lowering and exact emitted source checks. Public guarded receipt
+cases remain a proposal. Machine exclusion and Rust runtime semantics
+remain assumptions and compatibility stays deferred.
