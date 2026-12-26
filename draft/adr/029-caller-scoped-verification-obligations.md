@@ -164,3 +164,7 @@ Preserve original evidence and its input identities. Recompute caller-scoped obl
 - Reject invalid field combinations and mismatched pins. Check unchecked status, multiple attempts, and stale evidence after a changed premise.
 
 Physical SQL and implementation validation are pending.
+
+## Static initialization under ADR-062
+
+Use the exact initializer ImplHash as caller of its structure construction checks. No static subject or surrogate caller is admitted.

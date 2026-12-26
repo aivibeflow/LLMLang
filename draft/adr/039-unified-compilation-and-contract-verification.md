@@ -213,3 +213,7 @@ checks independent scalar obligations. The native trust policy and the
 distinction between formal evidence and finite process observations are
 specified in [ADR-040](040-native-primitive-contracts.md) and
 [ADR-041](041-entry-point-process-cases.md).
+
+## Static initialization under ADR-062
+
+Resolve the selected pure nullary call and verify its exact result, refinement, construction, termination and infallibility before installing any value. Track only consumed premises for reuse.
