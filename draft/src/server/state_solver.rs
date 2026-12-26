@@ -749,6 +749,7 @@ fn evaluate_construction(
         values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
     }
     let mut sites = Vec::new();
+    let mut arithmetic = Vec::new();
     let mut boolean_fields = BTreeSet::new();
     if let Some(body) = construction.get("record_expression") {
         let inputs = list(&construction["ordered_inputs"])?.iter()
@@ -758,6 +759,7 @@ fn evaluate_construction(
         boolean_fields = model.boolean_fields();
         values = model.result;
         sites = model.sites;
+        arithmetic = model.arithmetic;
     }
     // Bind the premise in the checked formula itself. Even when two
     // revisions have identical projected fields, their assumptions differ.
@@ -880,6 +882,11 @@ fn evaluate_construction(
         if let Some(calls) = job["projected_input"].get("calls") {
             predicate = components::call_conditions(construction,calls,&arguments,predicate)?;
             result["projected_calls"] = calls.clone();
+        }
+        // Definedness is a goal, never an assumption. Retain evaluated
+        // intermediates even when discarded before constructing the record.
+        if !arithmetic.is_empty() {
+            predicate = format!("(and {} {predicate})", arithmetic.join(" "));
         }
         let certificate_route = certificates.filter(|_| can_certify_construction(job));
         prove_with_certificate(solver, &query, predicate, &models, &mut result, deadline,

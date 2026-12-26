@@ -12063,3 +12063,9 @@ covers the ADR-054 guarded I64 admission and exclusive update, with
 transaction-commit proofs and an independent scalar preflight. The U64
 runtime transfer and mixed receipt remain outside this static profile.
 Rollback model checks and native observations carry no publication authority.
+
+C05/C08 [mixed transfer receipts and edition decision](draft/reports/implementation-074-managed-receipt.md)
+checks guarded U64 intermediates in immutable receipt construction. The
+separate original exact-layout transfer test exercises its local edit
+and five reads. Unified runtime admission, public mixed-result relations
+and proof of managed atomicity remain open.

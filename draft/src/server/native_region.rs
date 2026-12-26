@@ -15,6 +15,8 @@ use syn::{parse_quote, BinOp, Block, Expr, ExprCall, ExprClosure, Ident, Lit, Me
 mod unified;
 pub(super) use unified::{checked, unified};
 mod runtime_checked;
+#[cfg(test)]
+mod receipt;
 pub(super) use runtime_checked::lower_exact_runtime;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
@@ -1342,7 +1344,7 @@ mod exact_tests {
     use llmlang_spg::state_contract::{Kind, Rule, Signature};
     use llmlang_spg::structure_layout::{exact_declaration_row, TargetAbiProfile};
 
-    fn package() -> Package {
+    pub(super) fn package() -> Package {
         Package::empty(llmlang_spg::Manifest {
             language_version: EXACT_LAYOUTS_LANGUAGE_VERSION.into(),
             language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
@@ -1350,7 +1352,7 @@ mod exact_tests {
         })
     }
 
-    fn stage_record<'a>(
+    pub(super) fn stage_record<'a>(
         package: &mut Package,
         name: &str,
         field: Value,

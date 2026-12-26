@@ -255,6 +255,9 @@ pub(super) fn project_constructor(
         let model = super::record_values::Model::build(&envelope.body,
             (0..envelope.body.parameters.len()).map(|i| format!("record_input_{i}")).collect(),
             Some(&declaration))?;
+        if !model.arithmetic.is_empty() && (state.is_none() || has_result) {
+            return Err(validation("guarded U64 constructor arithmetic requires a static invariant and empty function contract"));
+        }
         // The record_result adapter has unsigned integer domains only.
         if has_result && (!model.unsigned_fields() || envelope.body.parameters.iter().any(|ty|
             !matches!(ty, BodyType::Scalar(canonical_ast::ScalarType::U8 | canonical_ast::ScalarType::U16
