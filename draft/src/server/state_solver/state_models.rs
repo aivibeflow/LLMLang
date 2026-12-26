@@ -331,8 +331,16 @@ mod tests {
         let key = cache.key(section, job, structures).unwrap();
         cache.save(&key, std::slice::from_ref(row));
         let deadline = Instant::now() + Duration::from_secs(5);
+        let inputs = super::super::generation::Inputs {
+            queries: &Default::default(),
+            structures,
+            manifest: &json!({
+                "language_version": cache.semantics[0],
+                "language_component_registry_digest": cache.semantics[1],
+            }),
+        };
         cache
-            .read(&key, section, job, structures, deadline)
+            .read(&key, section, job, &inputs, deadline)
             .is_some()
     }
 
