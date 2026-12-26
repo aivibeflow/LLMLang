@@ -6,6 +6,8 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 # LLMLang Research Index
 
+The [RT-11 primed withdrawal preflight](toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/REPORT.md) records the missing offline dependency that prevented the paired build trials.
+
 The [RT-11 local action register](toolchain-and-collaboration/RT-11/LOCAL-ACTION-REGISTER-01/REPORT.md) checks optimized native reuse against fresh delivery and policy changes. Remote admission remains open.
 
 Research documents are exploratory evidence and do not change the candidate or normative language specification unless a decision is explicitly accepted.
