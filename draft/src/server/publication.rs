@@ -192,9 +192,16 @@ fn projection(server: &Server, program: &Program) -> Result<Value> {
 /// per-target build closure is an independent diagnostic and is reported
 /// alongside the membership projection whether or not that projection is
 /// available.
+#[cfg(test)]
 pub(super) fn diagnostic(server: &Server, program: &Program) -> Value {
+    revision_diagnostic(server, program, None)
+}
+
+pub(super) fn revision_diagnostic(
+    server: &Server, program: &Program, checked: Option<Value>,
+) -> Value {
     let closures = build_closures(server, program);
-    let mut report = match projection(server, program) {
+    let mut report = match checked.map(Ok).unwrap_or_else(|| projection(server, program)) {
         Ok(report) => report,
         Err(error) => json!({"available": false, "reason": error.message}),
     };
@@ -1118,24 +1125,33 @@ fn slot_provider<'a>(
 /// Validate every unified candidate. The historical projection remains
 /// optional because historical structure bindings cannot always be expressed.
 pub(super) fn check_revision(server: &Server, program: &Program) -> Result<()> {
+    check_revision_projection(server, program).map(drop)
+}
+
+/// Reuse the projection computed by the mandatory gate only within this
+/// immutable verification call. Commit still checks the final stamped rows.
+pub(super) fn check_revision_projection(server: &Server, program: &Program) -> Result<Option<Value>> {
     if !program.unified && !program.selection.publication_projection {
-        return Ok(());
+        return Ok(None);
     }
     let graph = publication_view(server, program)?;
     let selection = publication_selection(program)?;
     let manifest = selected_manifest_from_graph(&graph, &selection).map_err(validation)?;
+    let mut checked = None;
     if program.unified {
         let version = Server::unified_version_hash(program)?;
-        if manifest.version_hash().map_err(validation)? != version
-            || manifest.projection().map_err(validation)?
-                != program.tables["versions"][version]["selected_manifest"]
-        {
+        if manifest.version_hash().map_err(validation)? != version {
             return Err(validation("unified publication selection differs from the stamped manifest"));
         }
+        let projection = manifest.projection().map_err(validation)?;
+        if projection != program.tables["versions"][version]["selected_manifest"] {
+            return Err(validation("unified publication selection differs from the stamped manifest"));
+        }
+        checked = Some(json!({"available": true, "version_hash": version, "projection": projection}));
     }
     validate_membership_closure(&graph, &manifest).map_err(validation)?;
     if program.unified { semantic::check_bound_lifecycle(&graph, program)?; }
-    Ok(())
+    Ok(checked)
 }
 
 /// Reconstruct the SelectedManifest of an imported unified package and

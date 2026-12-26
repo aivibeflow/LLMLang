@@ -4249,14 +4249,14 @@ impl Server {
             .map_err(|error| dependency_upgrade::with_verified_selection(self, workspace, error))?;
         self.check_live_inputs(program)?;
         // The same closure check runs again on the final stamped candidate.
-        run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
-            publication::check_revision(self, program)
+        let checked = run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
+            publication::check_revision_projection(self, program)
         })?;
         // Diagnostic-only ADR-075 publication projection: reported in the
         // verify response, never written to the wire or any publication path.
         let publication = run_timing::measure(
             "mcp-stage", "verify_revision/publication projection",
-            || Ok::<_, ServerError>(publication::diagnostic(self, program)),
+            || Ok::<_, ServerError>(publication::revision_diagnostic(self, program, checked)),
         )?;
         let scheduling = native::scheduling::projection(self, program, &package)?;
         let changed_pins = self.changed_package_pins_diagnostic(workspace, program);
