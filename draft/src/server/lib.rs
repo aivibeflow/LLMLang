@@ -2137,7 +2137,7 @@ impl Server {
             catalog.layout_sizes = layout_size::plans(self, program, dependencies,
                 package.tables["functions"].iter().filter(|(id, _)| members.reaches(id))
                     .map(|(id, row)| (id.as_str(), row)), target)?;
-            catalog.statics = members.static_plan()?;
+            catalog.statics = members.static_plan_for(target)?;
             catalog.callbacks = members.callbacks;
             catalog.package_links = members.links;
             catalog.dependent_bindings = members.dependent_bindings;
@@ -3293,6 +3293,7 @@ impl Server {
                             "struct_impl_hash":check.structure, "contract_hash":check.contract,
                             "signature":package.tables["contracts"][&check.contract]["state_signature"],
                             "rules":rules, "construction":{"fields":check.fields,
+                                "component_path":check.path, "root_struct_impl_hash":check.root_structure,
                                 "field_arguments":{}, "parameters":{}}
                         }));
                     }
@@ -5303,6 +5304,9 @@ impl Server {
                 inputs["word_receipts"] = json!(output.words);
             }
             inputs["capability_graph_digest"] = capability_graph["digest"].clone();
+            if let Some(startup) = capability_graph["inventory"].get("static_startup") {
+                inputs["static_startup"] = startup.clone();
+            }
             if !feature_contexts.is_empty() {
                 inputs["feature_contexts"] = json!(feature_contexts);
             }

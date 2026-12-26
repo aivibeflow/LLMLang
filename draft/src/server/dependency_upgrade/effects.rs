@@ -367,7 +367,7 @@ fn resolve_subject<'a>(
             ));
         }
         let members = publication::target_members_in(server, owner, target, false, replacement)?;
-        let plan = members.static_plan()?;
+        let plan = members.static_plan_for(target)?;
         let graph = members.capability_graph_in(server, owner, target, false, replacement)?;
         startup_graph = Some(
             graph["digest"]
@@ -581,7 +581,7 @@ impl SourceEffects {
         bindings.foreign = Some(BTreeMap::new());
         let owners = Server::selected_owners(program, &package, &deps)?;
         let export = if let Some(plan) = &self.startup {
-            bindings.statics = native_static::Plan(plan.0.clone());
+            bindings.statics = plan.clone();
             format!("{}.main", program.name)
         } else {
             format!("{}.feature_subject", program.name)

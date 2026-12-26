@@ -11605,3 +11605,105 @@ Each selected package version chooses one revision per declared local name. Sele
 An initializer change from 0 to 1 changes ContentHash and VersionHash and rebuilds startup initialization while preserving unchanged function ImplHash. Recheck proofs that consume the initial value against the selected ContentHash. Unrelated proofs and proofs using only type or invariant facts may replay when all exact consumed premises and other proof inputs still match. A VersionHash change alone does not invalidate them.
 
 Conformance and adoption review remain open.
+
+### AG-1 / AG-2 focused evidence for ADR-062 private startup
+
+The unified conformance path checks closed record literals, including explicit
+parents and repeated nested fields. Each contracted copyable occurrence has
+its own root declaration, component path, postorder ordinal, selected revision,
+contract, rule and concrete state. Cold admission evaluates the invariant.
+Verification checks the corresponding scalar construction obligations. Changing
+the leaf initializer from 0 to 1 invalidates all three consuming checks and
+preserves the function ImplHash. A locally rechecksummed receipt with the wrong
+parent path misses independently and is repaired on verification.
+
+For Linux x86-64, the selected closure derives private natural layouts from
+exact pins. The target-specific startup inventory commits to owner publication
+inputs, dependency edges, ordered revisions, literals, invariant projections
+and layouts. A shared leaf is emitted once. The generated Rust checks each
+record's size, alignment and offsets at compile time. Changing the serial
+field from U32 to U64 moves its offset from 4 to 8 and the record size from
+8 to 16. Repinning the left provider changes startup evidence and generated
+source even when the importing VersionHash remains unchanged. The declaration
+hash excludes these target facts and mutable runtime contents.
+
+Run from `draft/build/server` with `cargo build --locked --features unified-conformance --bin llmlang-server`
+and `PYTHONPATH=.:tests python tests/unified_static_selection_e2e.py target/debug/llmlang-server --evidence /tmp/static-evidence.json`.
+The HTTP MCP test compares File and SQLite publication, clean Git import,
+daemon restart and exact build replay. It rejects stale edits and build
+inputs, mismatched geometry, an absent provider, invalid inner and outer
+invariants, malformed literals, duplicate names and missing or damaged
+storage, index and selection data. The server tests also exercise omitted
+and reordered roots, a self-edge and a two-owner initialization cycle.
+
+| Startup order | Selected VersionHash | Selected counter ContentHash |
+| --- | --- | --- |
+| static_leaf | `ec608fe2473031dbc7ce68ee32aece96fdacc9caf0a315e60a15c6e0ae710de4` | `6de45c79cb0e58756486d64ee692b787f8af5e615ef94ec1b800f607fd489d68` |
+| static_left | `e40a2030c3566db9fb79877ead40e8b6fc63373605bfb415506b4d308b0c18a2` | `b53142b2b2c08b648f418e74f92875719ec32bfc0b582fd660580a669f849d0f` |
+| static_right | `e2ee7a52a10fcd750c7c178963332b54805a51b6133e1a0cfaf4e381885f4baf` | `398ca59f3a7d266da5e62a97801b1c6c5af39b0274411f5164bac7e511f85239` |
+| static_root | `7b0103d00299f471572134d9c9ab3691d796ad78e77247d78269e5e1455461e1` | `c32002fc0958af4b2d9b8cfa19476f19ccd300e886ced86dade8b39f257de91c` |
+
+Startup digest `5498798069c8bd2b44071f3514fe2d642094bdd47652d457def9803a7de40b1b`.
+Generated O0 source SHA-256 `35f915c0c3a4c19a567ff69f12b2510456467ae18022987acf49e9b53847ae01`.
+The focused run used rustc 1.85.1 and Z3 4.13.3. Native Linux O0 and O3
+executables exit 17. A separate controlled first-hook test checks the actual
+emitted private slots at both levels. Native observations remain unchecked.
+No source-level static access, mutation, borrowing, synchronization, call or
+failure in an initializer, resource shutdown, foreign ABI authority or new
+public binding is established. Broader adoption review remains open.
+
+### AG-1 / AG-2 follow-up on relay selection and interrupted startup publication
+
+A package can forward a call without declaring storage. The selected startup
+inventory now includes these owners and checks each resolved dependency
+receipt against the import pin and the selected provider's complete publication
+inputs. Re-derive the edges from these receipts and require exact equality with
+the graph used to order startup. Compare each reached owner's complete static
+table keys with the traversal result before accepting even an empty schedule.
+The schedule tests remove one slot, remove all slots, reorder them and inject
+both self and two-package cycles.
+
+The HTTP MCP case in `draft/build/server/tests/unified_static_recovery_e2e.py`
+constructs a three-owner chain. The leaf publishes two identical explicit
+`Pair` values under separate names. Each pair contains two nested records with
+their own parent and field invariants. Its outer rule compares the nested
+values and checks the ordering of signed and unsigned 64-bit fields. On both
+stores the tests compare independently computed logical ContentHashes with
+the selected manifest and check all 14 occurrence-specific construction
+results. The warm state count is 19. Editing one initializer drops reuse to
+12. Changing only the provider function restores reuse to 19 while changing
+the relay's import selection. The relay and root VersionHashes stay fixed.
+The test also damages the live provider dump and index separately, checks
+verification, commit and build refusal, then restores the files.
+
+For reproduction, build the same locked unified-conformance server as above.
+Use the test executable printed by
+`cargo test --locked --features unified-conformance --lib --no-run` as
+`$UNIT`. Run `PYTHONPATH=.:tests python tests/unified_static_recovery_e2e.py target/debug/llmlang-server "$UNIT" --evidence /tmp/static-recovery.json`
+from `draft/build/server`. Only the injected journal and switch exits use the
+test executable. Reopen through the ordinary conformance daemon and check
+the selected revision, exact two live keys, proof results and journal removal.
+Clean Git restore and Linux O0/O3 execution are independent of these injected
+exits. Native exit 17 and controlled first-hook reads of I64 minimum and U64
+maximum remain unchecked observations.
+
+The supported literal vocabulary stays within ADR-062. Its leaf restriction
+excludes even unit enum variants. ADR-068 explicitly excludes fixed scalar
+arrays from static initialization despite their staged declaration geometry.
+Both refusal paths have MCP controls. No new array notation, enum encoding,
+storage access, synchronization, initializer execution or shutdown policy is
+assumed.
+
+| HTTP MCP selection | Leaf VersionHash | Startup digest |
+| --- | --- | --- |
+| Original | `c1e5214968e99919f20ff5be124414b3632e7aed3a0bd9c5a97b3277a9b4c17a` | `ba01162e21704822c041c5700e8a077995274ca6b32901145a6c4004e613d216` |
+| Initializer edit | `b0cd51eaa772177025fcb295b454c0431b6e1b73eaef609631b512901241757b` | `ecc3765231a62f07e7eace5734df6a303e4a21bdd26ab0b48e042af99e37e0ef` |
+| Provider function edit | `c6928c1ae46724863748efde201b4bd254d2ca97816a0bd77f3c49587430475a` | `9a2a18faa9fb2562a8fddd5128e51f8d1d231ba26d450e08fef351dd25676ca4` |
+
+The counter ContentHash moved from `6dbeb0bf7d9a59b4f383502a15c7d6a70cd8121e0d1239b1f2e92a80d6d20f76`
+to `e0def0f4cfb9ac6c1e5a1ddd770a1c5c955e077d7fc9cf2a459bed8f6d1c88dd`.
+The spare stayed at `095da8a76e9aeb2b5b9f6949225a6cbd15bd8f3724027f6562b20e249b4de51d`.
+The relay stayed at `c53e0aa410d445ce73e87eb50fec32cdfdb20f8868495c7ac672944c2b861c62`
+and the root at `acf5f064f77b44789ac2c432b6120ea129ce542d3b79c22c5b0be17e80e251df`.
+All eight interruption cases restored the original selection after the journal
+write and the edited selection after the switch, according to the exit point.
