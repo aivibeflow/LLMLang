@@ -720,6 +720,14 @@ impl SourceEffects {
                 "only_features requires standalone scalar compilation",
             ));
         }
+        // The startup plan covers package statics, not Rust/GNU startup
+        // or shutdown. ELF identity cannot discharge an effect obligation.
+        if executable {
+            let link = unified_native::inventory::hosted::digest(&artifact, target, false)?;
+            return Err(ServerError::new("UnsupportedProfile", format!(
+                "only_features {root} -> hosted startup/shutdown -> GNU runtime lacks checked helper effects (link {link})"
+            )));
+        }
         let rustc = std::env::var_os("RUSTC").unwrap_or_else(|| "rustc".into());
         let compiler = std::process::Command::new(rustc).arg("-vV").output()?;
         if !compiler.status.success() || compiler.stdout.is_empty() {
@@ -1069,19 +1077,40 @@ fn native_profile(
         .map_err(validation)?
         .lines()
         .collect::<BTreeSet<_>>();
-    if !response.status.success()
-        || !cfg.contains("target_pointer_width=\"64\"")
-        || !cfg.contains("target_endian=\"little\"")
-        || !cfg.contains(format!("target_arch={:?}", target.0).as_str())
-        || !cfg.contains(format!("target_os={:?}", target.1).as_str())
-        || (target == native::LINUX_X86_64 && !cfg.contains("target_env=\"gnu\""))
-    {
+    if !response.status.success() || !matches_cfg(&cfg, target) {
         return Err(unavailable());
     }
     Ok(
         json!({"target":target,"triple":triple,"cpu":cpu,"configuration_digest":hash(&cfg)?,
         "available_features":available,"required_features":names,"hardware_grants":[],"runtime":if hosted {"hosted_main"}else{"scalar_library"}}),
     )
+}
+
+fn matches_cfg(cfg: &BTreeSet<&str>, target: native::Target<'_>) -> bool {
+    let exact = |key: &str, value: &str| {
+        cfg.iter().filter_map(|line| line.strip_prefix(key))
+            .eq([format!("{value:?}")])
+    };
+    exact("target_pointer_width=", "64")
+        && exact("target_endian=", "little")
+        && exact("target_arch=", target.0)
+        && exact("target_os=", target.1)
+        && (target != native::LINUX_X86_64 || exact("target_env=", "gnu"))
+}
+
+#[test]
+fn hosted_helper_target_pins() {
+    let cfg = BTreeSet::from([r#"target_pointer_width="64""#, r#"target_endian="little""#,
+        r#"target_arch="x86_64""#, r#"target_os="linux""#, r#"target_env="gnu""#]);
+    assert!(matches_cfg(&cfg, native::LINUX_X86_64));
+    assert!(!matches_cfg(&cfg, native::LINUX_I686));
+    for wrong in [r#"target_pointer_width="32""#, r#"target_arch="aarch64""#,
+        r#"target_os="other""#, r#"target_env="musl""#, r#"target_endian="big""#] {
+        let mut mixed = cfg.clone();
+        mixed.insert(wrong);
+        assert!(!matches_cfg(&mixed, native::LINUX_X86_64));
+    }
+    assert!(native_profile(native::LINUX_I686, &BTreeSet::new(), true, false, false).is_err());
 }
 
 #[test]

@@ -1,5 +1,6 @@
 //! Read the selected provider's prerequisites without loading any provider.
 //! Only content-addressed origin references can supply private dependencies.
+pub(crate) mod hosted;
 use super::*;
 use llmlang_spg::native_candidates::NativeArtifact;
 use std::{collections::BTreeSet, process::Command};
