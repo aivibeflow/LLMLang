@@ -336,7 +336,10 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
             _ => None,
         };
         let expr=match expr {Some(Expr::Return(ret))=>ret.expr.as_deref(),other=>other};
-        matches!(expr, Some(Expr::Call(call)) if matches!(&*call.func,Expr::Path(p) if p.path.segments.len()==2))
+        // A pinned enum tuple is a value constructor, not a provider.
+        matches!(expr, Some(Expr::Call(call)) if matches!(&*call.func,Expr::Path(p)
+            if p.path.segments.len()==2 && crate::constant::source_constant_pin(
+                &p.path.segments[0].ident.to_string()).is_none()))
     }))
 }
 

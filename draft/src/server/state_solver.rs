@@ -865,6 +865,72 @@ enum ComposedBoundary {
     OperationExit,
 }
 
+// A discriminant and independent scalar payload slots represent every
+// value of this exact closed enum. Only the selected arm observes its slots.
+// Repeated projections of the same occurrence share the same entry symbols.
+fn enum_selection(
+    job: &Value, calc: &Value, writes: &[Value], script: &mut String,
+    before: &mut BTreeMap<String,String>,
+) -> Result<String> {
+    let path = &calc["source"];
+    let key = list(path)?.iter().map(text).collect::<Result<Vec<_>>>()?.join(".");
+    let pin = text(&calc["constant_hash"])?;
+    let variants = list(&job["record_enums"][pin]["variants"])?;
+    let cases = list(&calc["cases"])?;
+    if variants.len() != cases.len() || cases.is_empty() { return Err(invalid("incomplete enum selection")); }
+    let at = calc["at"].as_u64().and_then(|n| writes.get(..n as usize))
+        .ok_or_else(|| invalid("missing enum snapshot"))?;
+    if let Some(write) = at.iter().rev().find(|w| w["path"] == *path) {
+        let v = &write["enum_value"];
+        let case = v["tag"].as_u64().and_then(|n| cases.get(n as usize))
+            .ok_or_else(|| invalid("missing enum constructor"))?;
+        let case = if let Some(n) = case["guard"].as_u64() {
+            match v["args"][n as usize].as_bool().ok_or_else(|| invalid("missing Boolean payload"))? {
+                true => &case["hit"],
+                false => &case["miss"],
+            }
+        } else { case };
+        return match case["slot"].as_u64() {
+            Some(i) => constant(&v["args"][i as usize]),
+            None => constant(&case["literal"]),
+        };
+    }
+    let mut symbol = |suffix:String,ty:&str| -> Result<String> {
+        let id = format!("{key}#{suffix}");
+        if let Some(name) = before.get(&id) { return Ok(name.clone()); }
+        let name = variable(script,format!("before_{}",before.len()),ty)?;
+        before.insert(id,name.clone());
+        Ok(name)
+    };
+    let tag = symbol("tag".into(),"U32")?;
+    let mut result = None;
+    for (i,case) in cases.iter().enumerate().rev() {
+        let mut project = |arm: &Value| match arm["slot"].as_u64() {
+            Some(n) => symbol(format!("{i}_{n}"),text(&variants[i]["payload"][n as usize])?),
+            None => constant(&arm["literal"]),
+        };
+        let value = if let Some(n) = case["guard"].as_u64() {
+            let hit = project(&case["hit"])?;
+            let miss = project(&case["miss"])?;
+            let guard = symbol(format!("{i}_{n}"),"Bool")?;
+            format!("(ite {guard} {hit} {miss})")
+        } else { project(case)? };
+        result = Some(match result {
+            None => value,
+            Some(other) => format!("(ite (= {tag} {i}) {value} {other})"),
+        });
+    }
+    writeln!(script,"(assert (< {tag} {}))",variants.len()).unwrap();
+    result.ok_or_else(|| invalid("empty enum projection"))
+}
+
+fn quotient(left: &str, right: &str, signed: bool) -> String {
+    if !signed { return format!("(div {left} {right})"); }
+    // SMT-LIB div rounds differently for negative dividends. Divide
+    // magnitudes and apply the quotient sign after integer division.
+    format!("(let ((x {left}) (y {right})) (let ((q (div (abs x) (abs y)))) (ite (= (< x 0) (< y 0)) q (- q))))")
+}
+
 fn evaluate_composed_mutation(
     job: &Value,
     structures: &Value,
@@ -936,7 +1002,8 @@ fn evaluate_composed_mutation(
     for calc in &calculations {
         let index = calc["temp"].as_u64().ok_or_else(|| invalid("missing expression slot"))?;
         let name = format!("calc_{index}");
-        writeln!(script,"(declare-const {name} Int)").unwrap();
+        let sort = if calc["kind"] == "Bool" { "Bool" } else { "Int" };
+        writeln!(script,"(declare-const {name} {sort})").unwrap();
         temps.insert(index,name);
     }
     for (write, path) in writes.iter().zip(&write_paths) {
@@ -944,6 +1011,11 @@ fn evaluate_composed_mutation(
         let leaf = |path: &[&str]| field_type(&shape, &path.iter().map(|s| s.to_string()).collect::<Vec<_>>(), structures);
         let kind = leaf(path)?;
         if write.get("kind").is_some_and(|ty| ty != kind) { return Err(invalid("wrong record write type")); }
+        if write.get("enum_value").is_some() {
+            // Enum projections use the last concrete write in this prefix.
+            changes.push(changes.last().expect("entry state").clone());
+            continue;
+        }
         if !before.contains_key(&field) {
             let name = record_variable(job,&mut script, format!("before_{}", before.len()), kind)?;
             before.insert(field.clone(), name);
@@ -977,6 +1049,14 @@ fn evaluate_composed_mutation(
     // range is a proof goal, including unused bindings and exit expressions.
     let mut bounds = Vec::new();
     for calc in &calculations {
+        let temp = &temps[&calc["temp"].as_u64().unwrap()];
+        if calc["op"] == "select" {
+            let expression = enum_selection(job,calc,writes,&mut script,&mut before)?;
+            writeln!(script,"(assert (= {temp} {expression}))").unwrap();
+            // The exact arm types and their source ranges were checked.
+            bounds.push("true".to_owned());
+            continue;
+        }
         let mut operand = |input: &Value| -> Result<String> {
             if let Some(temp) = input["temp"].as_u64() {
                 return temps.get(&temp).cloned().ok_or_else(|| invalid("inactive expression input"));
@@ -996,8 +1076,20 @@ fn evaluate_composed_mutation(
             constant(&input["value"])
         };
         let left = operand(&calc["left"])?;
+        let kind = storage_kind(job,text(&calc["kind"])?)?;
+        let (lo,hi) = integer_bounds(kind)?;
+        let mut defined = "true".to_owned();
         let expression = match text(&calc["op"])? {
             "convert" => left,
+            op @ ("div" | "rem") => {
+                let right = operand(&calc["right"])?;
+                let signed = kind.starts_with('I');
+                defined = if signed {
+                    format!("(and (distinct {right} 0) (not (and (= {left} {lo}) (= {right} (- 1)))))")
+                } else { format!("(distinct {right} 0)") };
+                let q = quotient(&left,&right,signed);
+                if op == "div" { q } else { format!("(- {left} (* {q} {right}))") }
+            }
             op => {
                 let op = match op {
                     "add" => "+", "sub" => "-", "mul" => "*",
@@ -1006,10 +1098,8 @@ fn evaluate_composed_mutation(
                 format!("({op} {left} {})",operand(&calc["right"])?)
             }
         };
-        let temp = &temps[&calc["temp"].as_u64().unwrap()];
-        let (lo,hi) = integer_bounds(storage_kind(job,text(&calc["kind"])?)?)?;
         writeln!(script,"(assert (= {temp} {expression}))").unwrap();
-        bounds.push(format!("(and (<= {lo} {temp}) (<= {temp} {hi}))"));
+        bounds.push(format!("(and {defined} (<= {lo} {temp}) (<= {temp} {hi}))"));
     }
     let mut guarantees = Vec::new();
     for scope in list(&mutation["scopes"])? {
@@ -1099,8 +1189,13 @@ fn evaluate_composed_mutation(
         if ranges["status"] == "REJECTED" {
             let failed = calculations.iter().find(|calc| ranges["in_range"][calc["temp"].to_string()] == false)
                 .ok_or_else(|| invalid("missing overflow counterexample"))?;
-            ranges["overflow"] = json!(failed);
-            ranges["reason"] = json!("record arithmetic exceeds the selected integer range");
+            if matches!(failed["op"].as_str(),Some("div"|"rem")) {
+                ranges["invalid_division"] = json!(failed);
+                ranges["reason"] = json!("record divisor may be zero or signed quotient may overflow");
+            } else {
+                ranges["overflow"] = json!(failed);
+                ranges["reason"] = json!("record arithmetic exceeds the selected integer range");
+            }
         }
     }
     let mut reports = Vec::new();

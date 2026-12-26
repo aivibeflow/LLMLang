@@ -1,5 +1,5 @@
 use super::{hash, invalid, missing, native, validation, Result, Server, ServerError};
-use llmlang_spg::{Manifest, Package};
+use llmlang_spg::Package;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
@@ -71,8 +71,22 @@ struct Match<'a> {
     function_signature_hash: &'a str,
     function_signature_content: &'a str,
     contract_hash: &'a str,
+    // Unified private rows have an owning publication but no binding.
+    // Keep the original ADR-054 sort keys above these additional pins.
+    #[serde(skip_serializing_if = "Option::is_none")]
+    version_hash: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    interface_hash: Option<&'a str>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    binding_target: Option<BindingTarget<'a>>,
     #[serde(skip_serializing_if="Option::is_none")]
     eligibility: Option<super::dependency_upgrade::effects::Eligibility>,
+}
+
+#[derive(Serialize, PartialEq, Eq, PartialOrd, Ord)]
+struct BindingTarget<'a> {
+    arch: &'a str,
+    os: &'a str,
 }
 
 impl Server {
@@ -126,7 +140,10 @@ impl Server {
             super::dependency_upgrade::effects::scalar_profile(target, &Default::default())?;
         }
         let dependencies = self.dependency_packages(program)?;
-        let package = self.combined_package(program)?;
+        // Resolve once so selectors, visible interfaces and continuation
+        // tokens all describe the same exact dependency closure.
+        let package = self.combine_selected(program, &dependencies)?;
+        let version_hash = program.unified.then(|| Self::unified_version_hash(program)).transpose()?;
         let mut selectors = Vec::with_capacity(query.parameters.len());
         let mut named_types = None;
         for parameter in query.parameters {
@@ -143,7 +160,7 @@ impl Server {
                     named_types.as_ref().unwrap().discovery_type(&package, &name, target)?
                 }
             };
-            check_descriptor(&program.manifest, &descriptor)?;
+            check_descriptor(&package, &descriptor)?;
             selectors.push((descriptor.to_string(), parameter.passing));
         }
         selectors.sort_unstable();
@@ -159,6 +176,7 @@ impl Server {
                     if let Some(contract) = function["provided_contract_hash"].as_str() {
                         matches.push(Match {
                             package_name: &program.name, binding_version: None, interface_name: None,
+                            version_hash, interface_hash: None, binding_target: None,
                             impl_hash: implementation, function_signature_hash: signature_hash,
                             function_signature_content: text, contract_hash: contract, eligibility: None,
                         });
@@ -188,12 +206,18 @@ impl Server {
         }
         for (owner, catalog) in &catalogs {
             for binding in catalog.values() {
-                let implementation = match binding.select(target, &package.tables["functions"]) {
-                    Ok((_, implementation)) => implementation,
+                let ((arch, os), implementation) = match binding.select(target, &owner.tables["functions"]) {
+                    Ok(selected) => selected,
                     Err(error) if matches!(error.code, "MissingImplementation" | "AmbiguousBinding") => continue,
                     Err(error) => return Err(error),
                 };
-                let function = &package.tables["functions"][implementation];
+                let function = &owner.tables["functions"][implementation];
+                if owner.unified {
+                    let interface = &owner.tables["interfaces"][&binding.pin.interface_hash];
+                    if interface["function_signature_hash"] != function["function_signature_hash"] {
+                        continue;
+                    }
+                }
                 if query.target.is_none() && native::requires_platform(&owner.name, function)? {
                     continue;
                 }
@@ -214,6 +238,9 @@ impl Server {
                         eligibility,
                         package_name: &owner.name,
                         binding_version: Some(&binding.version),
+                        version_hash: owner.unified.then_some(&binding.pin.version_hash),
+                        interface_hash: owner.unified.then_some(&binding.pin.interface_hash),
+                        binding_target: owner.unified.then_some(BindingTarget { arch, os }),
                         interface_name: Some(&binding.pin.name),
                         impl_hash: implementation,
                         function_signature_hash: signature_hash,
@@ -225,13 +252,15 @@ impl Server {
         }
 
         matches.sort_unstable();
-        // A live name may resolve to different rows between pages. Bind the
-        // cursor to the ordered matches, including unbound private functions.
-        let fingerprint = if filtered {
-            hash(&("llmlang-parameter-discovery/eligible/v1", &query.scope, program.publication_inputs()?,
-                target, &query.runtime_profile, &query.only_features, &selectors, &matches))?
-        } else if program.unified {
-            hash(&("llmlang-parameter-discovery/v2", &query.scope, target, &selectors, &matches))?
+        // Import pins are separate from a unified VersionHash. A repin
+        // can leave this entire page (including every local hash) unchanged.
+        // Retain the selected imports of each owner, including transitive ones.
+        let fingerprint = if program.unified {
+            let closure = dependencies.iter().map(|(id, owner)| {
+                Ok((id, owner.publication_inputs()?))
+            }).collect::<Result<BTreeMap<_, _>>>()?;
+            hash(&("llmlang-parameter-discovery/v3", &query.scope, program.publication_inputs()?,
+                closure, target, &query.runtime_profile, &query.only_features, &selectors, &matches))?
         } else {
             hash(&("llmlang-parameter-discovery/v1", &query.scope, target, &selectors))?
         };
@@ -269,7 +298,7 @@ fn identifier(name: &str) -> bool {
         && chars.all(|byte| byte.is_ascii_alphanumeric() || byte == b'_')
 }
 
-fn check_descriptor(manifest: &Manifest, kind: &Value) -> Result<()> {
+fn check_descriptor(package: &Package, kind: &Value) -> Result<()> {
     if kind.get("borrow").is_some()
         || kind.as_str().is_some_and(|name| name.starts_with('&'))
         || !descriptor_shape(kind)
@@ -278,7 +307,11 @@ fn check_descriptor(manifest: &Manifest, kind: &Value) -> Result<()> {
     }
     let signature = json!({"parameters": [{"name": "arg", "type": kind}], "result": "Unit"});
     let text = llmlang_spg::function_signature_text(&signature).map_err(|error| invalid(error.to_string()))?;
-    llmlang_spg::parse_function_signature(manifest, &text).map_err(|error| invalid(error.to_string()))?;
+    let parsed = llmlang_spg::parse_function_signature(&package.manifest, &text)
+        .map_err(|error| invalid(error.to_string()))?;
+    if package.is_unified_profile() {
+        parsed.check_unified_size_types().map_err(|error| invalid(error.to_string()))?;
+    }
     Ok(())
 }
 
@@ -286,6 +319,13 @@ fn descriptor_shape(kind: &Value) -> bool {
     match kind {
         Value::String(name) => {
             let name = legacy_borrow(name).map_or(name.as_str(), |(inner, _)| inner);
+            // Quoted signature descriptors can contain spaces and array
+            // separators. Parse the complete annotation, retaining its
+            // original spelling as the match key (including nested types).
+            if name.contains([' ', ';']) {
+                return llmlang_spg::canonical_ast::parse_unified_body_type_annotation_in(name, &[])
+                    .and_then(|ty| ty.unified_annotation()).is_ok_and(|canonical| canonical == name);
+            }
             let name = name.strip_prefix('[').and_then(|name| name.strip_suffix(']')).unwrap_or(name);
             name.as_bytes().first().is_some_and(|byte| byte.is_ascii_alphabetic() || *byte == b'_')
                 && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || b"_.:<>-,".contains(&byte))

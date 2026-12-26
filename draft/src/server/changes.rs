@@ -11,7 +11,7 @@ use llmlang_spg::{
     parse_authored_function_signature_with_constants, Package,
 };
 use llmlang_spg::structure_layout::{
-    admit_exact_structure_rows, admit_unified_structure_rows, exact_declaration_row, unit_enum_geometry,
+    admit_exact_structure_rows, admit_unified_structure_rows, exact_declaration_row, record_enum_geometry,
     ByteOrder, ExactLayout, TargetAbiProfile,
 };
 use proc_macro2::{TokenStream, TokenTree};
@@ -3056,7 +3056,7 @@ fn put(
                     }
                     std::iter::once(&package.tables).chain(dependencies.iter().copied())
                         .find_map(|tables| tables["constants"].get(hash))
-                        .map(|row| unit_enum_geometry(hash, row)).transpose()
+                        .map(|row| record_enum_geometry(hash, row)).transpose()
                 },
             ).map_err(crate::validation)?;
             let key = layout.layout_hash().to_owned();
