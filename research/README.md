@@ -92,7 +92,9 @@ The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-
 
 [ADR-076](../draft/adr/076-target-profile-capability-bitset.md) fixes the target feature and `only_features` model used by the translation, embedded and kernel research. Implementation and target-conformance evidence remain separate.
 
-The [ordinary signed-index diagnostic](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-NATIVE-INDEX-01/REPORT.md) detects three redirected requests and three wrong slots in the shifted body. Formal admission remains unsupported.
+The [ordinary signed-index diagnostic](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-NATIVE-INDEX-01/REPORT.md) detects three redirected requests and three wrong slots in the shifted body. That diagnostic route left all three bodies unsupported.
+
+The [checked signed-index replay](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-CHECKED-INDEX-01/REPORT.md) verifies and commits both correct bounded bodies and refuses the shifted load. Benchmark-wide comparison remains open.
 
 The [direct-source ByteSlice model](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md) distinguishes bounded computed indices, actual addresses and byte results for the open POB-025 obligations.
 
@@ -337,6 +339,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 
 - [RT-36 signed premise policies on a stored caller](formal-verification/RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md)
 - [RT-36 local claim publication after withdrawal](formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/REPORT.md)
+- [RT-36 signed premise review at package publication](formal-verification/RT-36/ISSUER-PUBLICATION-01/REPORT.md)
 - [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md) — P0 research on typed assumptions, foreign bindings, proof closure and discharge, independent evidence/status dimensions, policy-controlled admission and adversarial benchmark. [Issue #436](https://github.com/aivibeflow/LLMLang/issues/436).
 
 ## Freestanding, embedded and OS-kernel research

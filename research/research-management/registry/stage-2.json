@@ -4,7 +4,7 @@
     {
       "id": "conditional-proof-authority",
       "goal": "Determine when a conditional theorem can support a claim about the selected implementation.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
         "r2": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md",
@@ -15,7 +15,8 @@
         "r7": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md",
         "r8": "research/formal-verification/RT-36/RT-36-PREMISE-IMPACT.md",
         "r9": "research/formal-verification/RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md",
-        "r10": "research/formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/REPORT.md"
+        "r10": "research/formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/REPORT.md",
+        "r11": "research/formal-verification/RT-36/ISSUER-PUBLICATION-01/REPORT.md"
       },
       "criteria": [
         {
@@ -30,7 +31,7 @@
         {
           "id": "c2",
           "test": "Independently replay premise discharge and revocation against exact bindings under competing policies. Record local proof, transitive closure and publication outcomes separately for stale, missing and conflicting evidence.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r3",
             "r4",
@@ -39,7 +40,8 @@
             "r7",
             "r8",
             "r9",
-            "r10"
+            "r10",
+            "r11"
           ]
         }
       ]
