@@ -131,7 +131,7 @@ pub(super) fn replay(server: &Server, owner: &Program, id: &str, row: &Value) ->
 // Variables are offset, literal length and signed result. The while guard and
 // offset invariant bound subtraction. On the positive branch the reviewed
 // count bound gives offset + result <= length, even for a short write.
-fn progress(length: usize) -> Result<Value> {
+pub(super) fn suffix_bounds(length: usize) -> Result<Value> {
     let bound = |coefficients, upper| Inequality {
         coefficients,
         upper,
@@ -151,6 +151,11 @@ fn progress(length: usize) -> Result<Value> {
     {
         return Err(validation("write progress exceeds the suffix or USize"));
     }
+    Ok(json!(facts))
+}
+
+fn progress(length: usize) -> Result<Value> {
+    let facts = suffix_bounds(length)?;
     Ok(
         json!({"variables":["offset","length","signed_result"],"positive_branch":facts,
             "initial_offset":0,"retry_offset":"unchanged","failure":"remaining_nonpositive",

@@ -12,7 +12,7 @@ from check_syscall_examples import (
 from active_linux_open_acquisition_e2e import compile_rust
 
 COPY = "0005-syscall-copy"
-ROLES = ("stdlib.cstring_from_bytes", "syscalls.openat", "syscalls.close")
+ROLES = ("stdlib.cstring_from_bytes", "syscalls.openat", "syscalls.close", "syscalls.read", "syscalls.write")
 
 
 def witness(folder, level, libs):
@@ -55,6 +55,8 @@ def replay(server, work, graph, store):
         tables = {k: package_tables(c, k) for k in graph}
         selected_operands(c, tables)
         matrix = blocked(c, tables, mutations=True)
+        evidence["transfers"] = {k: v["transfer"] for k, v in matrix.items() if "transfer" in v}
+        assert len(evidence["transfers"]) == 2
         edges = matrix[COPY]["edges"]
         prior = json.loads((DRAFT / "reports/implementation-080-entry-matrix.json").read_bytes())[COPY]
         for role in ROLES:

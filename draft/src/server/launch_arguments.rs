@@ -499,11 +499,7 @@ pub(super) fn check_path_prefix(package: &Package, parameter: &str, source: &str
             return Err(validation(format!("copy requires the exact {role} contract")));
         }
     }
-    let [left, right] = paths;
-    Err(validation(format!(
-        "checked pathname inputs {args}[{}] -> {}, {args}[{}] -> {} require owned result cleanup and a checked continuation",
-        left.index, left.destination, right.index, right.destination
-    )))
+    super::bounded_transfer::copy(package, source, transfer)
 }
 
 #[test]
