@@ -2754,6 +2754,79 @@ PYTHONPATH=.:tests python tests/completion_wait_e2e.py target/debug/llmlang-serv
 PYTHONPATH=.:tests python tests/unified_hosted_e2e.py target/debug/llmlang-server --evidence /tmp/hosted.json
 ```
 
+### Completion contracts on the selected hosted task operations
+
+The [MCP source examples](draft/build/server/tests/unified_completion_contracts_e2e.py)
+author two fresh packages against the unchanged builtin selection above.
+They store and restore the published SPG through independent Git checkouts.
+The original 18 bodies and their roots remain available. The following
+VersionHashes identify the examples with result-only postconditions.
+
+| Package | VersionHash | Body, public and call checks per store |
+| --- | --- | --- |
+| waits | `33d62baf972a44918639eb2c661ec1b2b98d3fb43da03ae713aab33bd516c32a` | 17 |
+| wait_results | `a1504fe4c60233daf6cafc30e7096f63d15ec58df905247ce5e3e835674da9df` | 26 |
+
+Both report PARTIALLY_VERIFIED. The [completion checker](draft/src/server/completion.rs)
+uses the existing scalar contract language over all normal returns of
+the typed task and pair bodies. It admits arbitrary monotone peer progress
+between observations. A failed observation can time out without settling
+the peer. Terminal publication persists and wins over an expired deadline.
+The runtime checks the waiter for cancellation before and after a wait.
+Cancellation of that waiter has no normal return value. A request to
+cancel another task does not establish terminal publication.
+
+| Ordinary example | Admitted result bound | Interpretation |
+| --- | --- | --- |
+| require_ready | −1, 0, 1 | No view, observed pending, or observed terminal. A second zero-time wait after terminal cannot time out. |
+| require_completed | −1, 1 | No view or a normal continuation after acquisition, including a cancelled peer. |
+| require_ok | −1, 0, 1 | Runner unavailable, settled mismatch, or matched both successful values. |
+| cancelled | −1, 0 | To match both values each worker would have to observe the other terminal before its own return. |
+| unavailable | −1 | Identical controls cannot admit a pair. |
+| impossible | −1, 0 | The selected producer can return 19, never the required 18. |
+
+These are source functions. The checker recognizes operations and binding
+IDs independently of example names. To rule out cyclic terminal
+dependencies it computes a second return bound with terminal observations
+excluded and follows each borrowed control through moves into the runner.
+The pair runner owns settlement and the two outcomes. Outer None denotes
+non-admission. Inner None denotes cancellation. A completion view gives
+no right to take a result. No separate task error union, result-taking
+WaitFor, group wait or escaping Future is introduced. The selected providers
+have no such result or ownership surface. Thread start errors remain on
+the separate scoped thread path tested above.
+
+The job binds the worker implementation and interface, provider assumptions,
+runtime digest, Linux target and exact call obligations. Reopening both
+stores reuses 43 checked receipts per store. Rebinding the producer to
+return 18 violates its retained contract. The unchanged impossible driver
+then loses its proof. A possible match without a confirmed schedule is
+UNSUPPORTED. Concrete discrepancies on fixed source paths are REJECTED.
+The negative tests include a valid body whose public contract promises
+success on non-admission. Verification and commit both refuse it.
+
+The nine primitive boundaries remain ASSUMED, including cancellation
+checkpoints and publication after cleanup. The submitted workers retain
+known scheduling masks 2 or 6 and forbid thread blocking. The synchronous
+pair driver has mask 16. Kernel entry and thread switch remain unclassified.
+There is no progress guarantee or new Linux hosted authority. Native Linux
+x86-64 observations are **unchecked**. O0 and O3 run the executable and
+four library witnesses in each store. The native cancellation, deadline,
+waker, result retention and drop checks exercise the runtime separately.
+
+The focused run used rustc 1.85.1 (4eb161250) and the locked
+unified-conformance debug server with local executable SHA-256
+`9177a467670fa68cc7d66b927f958a213e08c87ae137564e73edf9dbb46cc0f7`.
+This is run evidence only. The cache uses the digest of the executing
+server. The proof tests also change the worker and server identities
+and replace a well-encoded receipt with an incorrect result bound.
+
+From `draft/build/server` with the same locked build, run
+
+```sh
+PYTHONPATH=.:tests python tests/unified_completion_contracts_e2e.py target/debug/llmlang-server --evidence /tmp/completion-contracts.json
+```
+
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
 
 The [implementation notes](draft/adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)

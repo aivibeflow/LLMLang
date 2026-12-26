@@ -41,13 +41,13 @@ pub(super) fn author(
     })
     .map_err(validation)?;
     if body["body"]["mode"] != "scope"
-        && text
-            .package_references
-            .iter()
-            .any(|r| r.required_contract_hash != contract)
+        && package.tables["contract_rules"].values().any(|r| {
+            r["contract_hash"] == contract
+                && (r["kind"] != "ensures" || !r["check_boundary"].is_null())
+        })
     {
         return Err(validation(
-            "hosted task requires its empty function contract",
+            "hosted completion contracts support result-only ensures",
         ));
     }
     Ok((text, body))

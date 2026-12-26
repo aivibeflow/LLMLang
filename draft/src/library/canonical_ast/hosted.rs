@@ -263,7 +263,7 @@ impl Parser {
                     json!({"kind":"scoped_result","value":call,"on_start_error":self.value(&no.body,"I64")?}),
                 )
             }
-            ("Option<TaskPairOutcomeI64>", "Unit" | "ExitStatus") => {
+            ("Option<TaskPairOutcomeI64>", "Unit" | "ExitStatus" | "I64") => {
                 let pair = binder(variant(yes, "Some")?)?;
                 let Expr::Match(inner) = &*yes.body else {
                     return Err(bad());
@@ -311,13 +311,22 @@ impl Parser {
                 let fail_value = |e: &Expr| {
                     if ty == "Unit" {
                         self.early(e, "ExitStatus")
+                    } else if ty == "I64" {
+                        signed(e)
                     } else {
                         status(e)
                     }
                 };
+                let mismatch = fail_value(&fail.body)?;
+                let unavailable = fail_value(&no.body)?;
+                let success = if ty == "I64" {
+                    signed(&ok.body)?
+                } else {
+                    self.value(&ok.body, ty)?
+                };
                 Ok(
-                    json!({"kind":"pair_result","value":call,"pattern":pattern,"mismatch":fail_value(&fail.body)?,
-                    "unavailable":fail_value(&no.body)?,"success":self.value(&ok.body,ty)?}),
+                    json!({"kind":"pair_result","value":call,"pattern":pattern,"mismatch":mismatch,
+                    "unavailable":unavailable,"success":success}),
                 )
             }
             _ => Err(bad()),
@@ -476,6 +485,23 @@ pub fn project(
         return Err(bad());
     }
     let syntax: syn::Block = syn::parse_str(source).map_err(|_| bad())?;
+    // The same synchronous pair runner may return a signed status from
+    // a library function. Select it by the tail operation, never by a name.
+    if parser.mode == "scope" {
+        if let Some(Stmt::Expr(Expr::Match(m), None)) = syntax.stmts.last() {
+            if let Expr::Call(c) = &*m.expr {
+                if path(&c.func)? == "builtin.task_run_cancellable_pair_i64" {
+                    parser.mode = "driver";
+                    if syntax.stmts[..syntax.stmts.len() - 1]
+                        .iter()
+                        .any(|s| !matches!(s, Stmt::Local(_)))
+                    {
+                        return Err(bad());
+                    }
+                }
+            }
+        }
+    }
     let statements = parser.block(&syntax, result)?;
     if parser.refs.is_empty()
         || parser.mode == "scope"
@@ -635,6 +661,7 @@ pub fn lowering(ast: &Value, prototype: Option<&str>) -> Result<String> {
     let b = &ast["body"];
     let sig = match b["mode"].as_str() {
         Some("scope") => "() -> I64",
+        Some("driver") if b["result"] == "I64" => "() -> I64",
         Some("driver") => "() -> ExitStatus",
         Some("task") if b["parameters"] == json!([]) => "async () -> I64",
         Some("task") => "async (slot0: TaskCancelRef) -> I64",

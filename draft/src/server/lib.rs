@@ -18,6 +18,7 @@ mod bitcast;
 mod builtin;
 mod callable_source;
 mod changes;
+mod completion;
 mod concurrency_checks;
 mod concurrency_execution;
 mod concurrency_verification;
@@ -3585,7 +3586,11 @@ impl Server {
                         .and_then(|id| rules_by_contract.get(id))
                         .map(Vec::as_slice)
                         .unwrap_or_default();
-                    if let Some((proof, premise_kind, native_read, errno_boundary, fact)) = prefix_proofs.get(hash) {
+                    if hosted::covers(row) && row["canonical_body"]["body"]["mode"] != "scope" {
+                        let catalog = catalogs.interfaces.get(hash)
+                            .ok_or_else(|| validation("missing completion binding catalog"))?;
+                        concurrency_jobs.push(completion::job(package, hash, &check, rules, &boundaries, catalog)?);
+                    } else if let Some((proof, premise_kind, native_read, errno_boundary, fact)) = prefix_proofs.get(hash) {
                         platform_premises.extend(proof_platform::Premise::from_check(hash, &check, *fact));
                         if let Some(rule) = rules.first() {
                             check["implementation_hash"] = json!(hash);

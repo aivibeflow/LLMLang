@@ -777,7 +777,9 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
         result["certificate_tools"] = json!(certificate_tools);
     }
     if report.get("concurrency_checks").is_some() {
-        result["concurrency_model"] = json!(super::concurrency_execution::MODEL_PROFILE);
+        let models = report["concurrency_checks"].as_array().into_iter().flatten()
+            .filter_map(|r| r["model"].as_str()).collect::<std::collections::BTreeSet<_>>();
+        result["concurrency_model"] = if models.len() == 1 { json!(models.first()) } else { json!(models) };
     }
     if report.get("state_solver").is_some() || report.get("floating_solver").is_some() {
         let state = server.state_solver.lock()
