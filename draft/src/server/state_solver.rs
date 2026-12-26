@@ -722,6 +722,20 @@ fn evaluate_construction(
     let construction = &job["construction"];
     let mut script = String::new();
     let arguments = arguments(&mut script, &construction["parameters"])?;
+    if let Some(source) = job.get("projected_input") {
+        let name = text(&source["name"])?;
+        for rule in list(&source["rules"])? {
+            let invariant = term(&rule["predicate"], &mut |operand| {
+                let path = list(&rule["component_path"])?.iter().chain(list(&operand["path"])?)
+                    .map(text).collect::<Result<Vec<_>>>()?;
+                value_at(&arguments, &format!("{name}.{}", path.join(".")))
+            })?;
+            writeln!(script, "(assert {invariant})").unwrap();
+        }
+        if !matches!(solver.check(&script, &[], false, deadline)?, Outcome::Sat(_)) {
+            return Err(invalid("cannot establish a satisfiable projected record input"));
+        }
+    }
     let fields = &construction["fields"];
     let field_arguments = obj(&construction["field_arguments"])?;
     let joined = construction.get("component_inputs").is_some();
@@ -812,6 +826,9 @@ fn evaluate_construction(
             if let Some(pin) = job.get(key) {
                 result[key] = pin.clone();
             }
+        }
+        if let Some(source) = job.get("projected_input") {
+            result["projected_input_digest"] = json!(digest(source.clone())?);
         }
         let scoped = construction.get("component_path");
         if let Some(path) = scoped {
@@ -1598,6 +1615,9 @@ fn structure_dependencies<'a>(
     structures: &'a Value,
 ) -> Result<BTreeMap<&'a str, &'a Value>> {
     let mut pending = Vec::new();
+    if let Some(source) = job.get("projected_input") {
+        pending.push(text(&source["struct_impl_hash"])?);
+    }
     for role in list(&job["signature"]["roles"])? {
         if let Some(revision) = role["shape"]["struct_impl_hash"].as_str() {
             pending.push(revision);
@@ -1638,6 +1658,46 @@ struct Cache {
 
 fn verified_rows(rows: &[Value]) -> bool {
     !rows.is_empty() && rows.iter().all(|row| row["status"] == "VERIFIED")
+}
+
+// The receipt key binds the complete query. Also check that the returned
+// rows cover the same destination and every expected invariant exactly once.
+fn projected_rows(job: &Value, rows: &[Value]) -> bool {
+    let Some(source) = job.get("projected_input") else { return true };
+    let Ok(pin) = digest(source.clone()) else { return false };
+    let Some(rules) = job["rules"].as_array() else { return false };
+    rows.len() == rules.len() && rows.iter().zip(rules).all(|(row, rule)| {
+        row["kind"] == "structure_construction" && row["projected_input_digest"] == pin
+            && row["rule_hash"] == rule["rule_hash"] && row["check_boundary"] == rule["check_boundary"]
+            && row["component_path"] == job["construction"]["component_path"]
+            && row["root_struct_impl_hash"] == job["construction"]["root_struct_impl_hash"]
+            && ["implementation_hash","struct_impl_hash","contract_hash","type_hash","layout_hash",
+                "root_type_hash","root_layout_hash"].iter().all(|key| row[*key] == job[*key])
+    })
+}
+
+#[test]
+fn projected_receipts_bind_source_path_layout_and_destination() {
+    let source = json!({"struct_impl_hash":"child","rules":[{"component_path":["left"],"layout_hash":"selected"}]});
+    let job = json!({"projected_input":source,"implementation_hash":"copy","layout_hash":"parent",
+        "construction":{"component_path":["base"]},"rules":[{"rule_hash":"rule","check_boundary":"write"}]});
+    let row = json!({"kind":"structure_construction","implementation_hash":"copy","layout_hash":"parent",
+        "component_path":["base"],"rule_hash":"rule","check_boundary":"write",
+        "projected_input_digest":digest(source.clone()).unwrap()});
+    let rows = std::slice::from_ref(&row);
+    assert!(projected_rows(&job, rows));
+    assert!(!projected_rows(&job, &[]));
+    for (path, changed) in [
+        ("/projected_input/rules/0/component_path/0","other"),
+        ("/projected_input/rules/0/layout_hash","stale"),
+        ("/construction/component_path/0","other"),
+        ("/layout_hash","other"),
+        ("/rules/0/check_boundary","operation_exit"),
+    ] {
+        let mut altered = job.clone();
+        *altered.pointer_mut(path).unwrap() = json!(changed);
+        assert!(!projected_rows(&altered, rows));
+    }
 }
 
 impl Cache {
@@ -1703,7 +1763,7 @@ impl Cache {
         {
             return None;
         }
-        verified_rows(&rows).then_some(rows)
+        (verified_rows(&rows) && projected_rows(job, &rows)).then_some(rows)
     }
 
     fn save(&self, key: &str, rows: &[Value]) {

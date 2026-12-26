@@ -53,3 +53,109 @@ impl Plan<'_> {
         join(test, a, b)
     }
 }
+
+// The only record argument occupies slot zero. Keep that slot reserved
+// while lowering individual scalar reads to distinct bounded symbols.
+// Resolve both arms before forming a join, including dead source arms.
+fn lower_reads(node: &mut Initializer, slots: &BTreeMap<String, usize>) -> Result<()> {
+    match node {
+        Initializer::Physical(path) => {
+            let slot = slots
+                .get(&path.join("."))
+                .ok_or_else(|| validation("missing qualified scalar parent path"))?;
+            *node = Initializer::Input(*slot);
+        }
+        Initializer::Record { members, .. } => {
+            for (_, value) in members {
+                lower_reads(value, slots)?;
+            }
+        }
+        Initializer::Choice { yes, no, .. } => {
+            lower_reads(yes, slots)?;
+            lower_reads(no, slots)?;
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+impl Plan<'_> {
+    pub(super) fn projected(
+        &mut self,
+        sig: &FunctionSignature,
+        root: &str,
+        layout: &str,
+        pin: &str,
+        guard: bool,
+        value: &Initializer,
+    ) -> Result<()> {
+        use llmlang_spg::named_function_text::record_mutation::Body;
+        let source = &sig.typed["parameters"][0];
+        let shape = Body::whole(&source["type"]).map_err(validation)?;
+        let (checked, input) = mutation(self.package, &shape, syn::parse_quote!({}), &[], false)?;
+        let decl = native_record::declaration(self.package, pin)?;
+        let mut seen = std::collections::BTreeSet::new();
+        let mut pending = decl.parents.clone();
+        while let Some(parent) = pending.pop() {
+            if seen.insert(parent.struct_impl_hash.clone()) {
+                pending.extend(
+                    native_record::declaration(self.package, &parent.struct_impl_hash)?.parents,
+                );
+            }
+        }
+        if !seen.contains(root) {
+            return Err(validation("expected an exact ancestor constructor result"));
+        }
+        self.used.extend(checked.layouts);
+        let name = source["name"]
+            .as_str()
+            .ok_or_else(|| validation("missing child name"))?;
+        let mut names = vec![name.to_owned()];
+        let mut types = vec![pin.to_owned()];
+        let mut parameters = json!({});
+        if guard {
+            let flag = sig.typed["parameters"][1]["name"]
+                .as_str()
+                .ok_or_else(|| validation("missing projection guard"))?;
+            names.push(flag.to_owned());
+            types.push("Bool".into());
+            parameters[flag] = json!("Bool");
+        }
+        let mut slots = BTreeMap::new();
+        for field in input["mutation"]["record_fields"]
+            .as_array()
+            .ok_or_else(|| validation("missing child fields"))?
+        {
+            let path = field["name"]
+                .as_str()
+                .and_then(|s| s.strip_prefix("p0_"))
+                .ok_or_else(|| validation("missing physical input"))?;
+            if decl
+                .parents
+                .iter()
+                .any(|p| path.split('.').next() == Some(&p.name))
+            {
+                slots.insert(path.to_owned(), names.len());
+            }
+            let key = format!("{name}.{path}");
+            parameters[&key] = field["type"].clone();
+            names.push(key);
+            types.push(
+                field["type"]
+                    .as_str()
+                    .ok_or_else(|| validation("missing leaf type"))?
+                    .into(),
+            );
+        }
+        let mut lowered: Initializer = serde_json::from_value(serde_json::to_value(value)?)?;
+        lower_reads(&mut lowered, &slots)?;
+        self.construct(&lowered, root, layout, &mut Vec::new(), Some(&types))?;
+        for job in &mut self.jobs {
+            job["construction"]["parameters"] = parameters.clone();
+            job["construction"]["component_inputs"] = json!(names);
+            job["projected_input"] =
+                json!({"name":name,"struct_impl_hash":pin,"rules":input["rules"]});
+        }
+        Ok(())
+    }
+}

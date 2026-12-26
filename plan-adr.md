@@ -12017,3 +12017,9 @@ extends invariant-only direct and imported calls to multiple selected
 copyable children and guarded argument permutations. The diamond check
 keeps each base occurrence and declared boundary distinct. Owned parent
 conversion and additional result relations remain outside this route.
+
+U147 [explicit parent construction](draft/reports/implementation-074-explicit-parent.md)
+supports independent copyable ancestor literals built from qualified
+child scalar paths. Whole and nested guarded choices preserve exact
+input premises and destination checks. Bare parent extraction and
+arbitrary nested calls within projected leaves remain refused.

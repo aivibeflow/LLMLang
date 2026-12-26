@@ -1989,6 +1989,7 @@ pub(super) fn put_unified_function(
     if let Some(pin) = parsed.typed["result"]["struct_impl_hash"].as_str().or(success_record) {
         let declaration = super::native_record::declaration(package, pin)?;
         if !declaration.parents.is_empty()
+            || llmlang_spg::named_function_text::parent_record::projection_candidate(&parsed.typed, source)
             || (declaration.fields.iter().any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }))
                 && llmlang_spg::named_function_text::parent_record::conditional_candidate(source))
         {

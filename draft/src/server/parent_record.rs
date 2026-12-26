@@ -388,6 +388,7 @@ pub(super) fn project(
         .ok_or_else(|| validation("missing parent record result"))?;
     let declaration = native_record::declaration(package, root)?;
     if declaration.parents.is_empty()
+        && !parent_record::projection_candidate(&sig.typed, source)
         && !(declaration.fields.iter().any(|f| matches!(f.kind, MemberType::Structure { .. }))
             && parent_record::conditional_candidate(source))
     {
@@ -588,7 +589,9 @@ pub(super) fn project(
     } else {
         &node
     };
-    if let Initializer::Conditional { parameters, value } = complete {
+    if let Initializer::Projected { struct_impl_hash, guard, value } = complete {
+        plan.projected(sig, root, &layout, struct_impl_hash, *guard, value)?;
+    } else if let Initializer::Conditional { parameters, value } = complete {
         let args = sig.typed["parameters"].as_array().ok_or_else(|| validation("missing constructor parameters"))?;
         let names = args.iter().map(|a| a["name"].as_str().ok_or_else(|| validation("missing constructor name")))
             .collect::<Result<Vec<_>>>()?;
