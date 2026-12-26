@@ -317,7 +317,7 @@ impl InputSat {
 
 #[cfg(test)]
 mod tests {
-    use super::super::Cache;
+    use super::super::{generation, Cache};
     use super::*;
     use std::time::Duration;
 
@@ -331,8 +331,16 @@ mod tests {
         let key = cache.key(section, job, structures).unwrap();
         cache.save(&key, std::slice::from_ref(row));
         let deadline = Instant::now() + Duration::from_secs(5);
+        let inputs = generation::Inputs {
+            queries: &crate::record_result::Cache::default(),
+            structures,
+            manifest: &json!({
+                "language_version": "language",
+                "language_component_registry_digest": "registry",
+            }),
+        };
         cache
-            .read(&key, section, job, structures, deadline)
+            .read(&key, section, job, &inputs, deadline)
             .is_some()
     }
 
