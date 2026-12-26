@@ -75,3 +75,40 @@ two contexts and retains the archive's two. Portable metadata tests exercise
 target-specific argument and return classification and layout mismatch.
 No native Darwin execution, arbitrary callback shapes, external library
 version discovery or complete transitive dynamic loader inventory is covered.
+
+## Mixed callback slots across cold imports (U057, U133)
+
+The [mixed callback witness](../build/server/tests/unified_native_callback_slots.py)
+publishes three bindings through HTTP MCP. Linux x86-64 selects two
+versioned providers for the same library and symbol, one static-only and
+one shared-only. The Apple arm64 binding selects a separate shared-only
+declaration in the publication metadata. Its absent provider is outside
+the Linux build. The C caller supplies a known doubling function.
+
+Lowering keeps each reachable unified declaration's exact import policy
+independent of its resolution. Receipt generation and staging require the
+same implementation keys and check the policy, linkage, provenance,
+symbol, target and C contract. This prevents a missing unified archive
+receipt from reaching the historical archive lookup. Legacy C imports
+keep their existing behavior. Staging rechecks state-directory metadata,
+including an observed absence. A newly appearing file or substitution of
+a symlink cannot satisfy that observation. The checks add no wire fields.
+
+The [staging test](../src/server/native_dependency_tests.rs) removes each
+resolution with both artifacts still installed and changes the policy,
+target, enclosing convention and nested callback convention independently.
+The HTTP test checks missing providers and version reports, stale and
+partial receipts, changed metadata bytes and optimization mismatch.
+Rejected builds preserve the prior output. Updating the shared provider
+under the same version assertion changes its artifact identity and keeps
+the static receipt. The Linux witness observes 23 and 27 before replacement,
+then 23 and 31 at O0 and O3. File and SQLite each restore the package in
+a fresh state directory, refuse a build without providers, then replay
+both optimization levels with the exact provider files and assertions.
+The package VersionHash is
+`782f63f9e3b747c4d853c4fd49f7204936db7f594785261f036c945d4c9019f4`.
+Foreign behavior remains assumed. Apple coverage is metadata only.
+
+```sh
+python3 -B draft/build/server/tests/unified_native_callback_slots.py draft/build/server/target/debug/llmlang-server
+```

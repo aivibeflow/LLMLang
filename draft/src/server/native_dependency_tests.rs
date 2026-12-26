@@ -385,3 +385,82 @@ fn native_candidate_filters_unreachable_policy() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn mixed_native_staging_requires_the_lowered_slots() -> Result<()> {
+    use llmlang_spg::unified_imports::ImportType;
+    let state = private_state_directory();
+    let mut server = Server::open(state.path())?;
+    let dir = state.path().join("native-libraries/linux-x86_64");
+    install(&dir, false, 3, "dispatch");
+    install(&dir, true, 7, "dispatch");
+    let vendor = stage(&mut server, "vendor", None)?;
+    server.call("commit_workspace", vendor)?;
+    let program = server.active_unified("vendor")?.unwrap().1;
+    let target = native::LINUX_X86_64;
+    let members = publication::target_members(&server, program, target, true)?;
+    let dependencies = server.selected_providers(&members)?;
+    let mut package = server.combine_selected(program, &dependencies)?;
+    let (mut output, _) = server.native_output_selected(
+        program,
+        &mut package,
+        target,
+        true,
+        RuntimeProfile::Auto,
+        None,
+        Some((&dependencies, members)),
+        None,
+        None,
+    )?;
+    assert_eq!(output.native_slots.len(), 2);
+    let scratch = tempfile::tempdir_in(state.path())?;
+    let stage = |o: &native::Output| {
+        c_abi::stage_archives(o, Some(state.path()), scratch.path(), target).map(drop)
+    };
+    assert!(c_abi::stage_archives(
+        &output,
+        Some(state.path()),
+        scratch.path(),
+        native::MACOS_AARCH64
+    )
+    .is_err());
+    for (key, kind) in output.native_slots.clone() {
+        // Both providers still exist. Neither can supply an absent receipt.
+        let original = output.native_resolutions.remove(&key).unwrap();
+        assert!(unified_native::receipt(&output).is_err());
+        assert!(stage(&output)
+            .unwrap_err()
+            .message
+            .contains("missing or unexpected"));
+        let mut policy = original.clone();
+        policy.kind = match kind {
+            ImportType::StaticLibraryOnly => ImportType::StaticLibraryFirst,
+            _ => ImportType::SharedLibraryFirst,
+        };
+        let mut convention = original.clone();
+        convention.contract.calling_convention = "stdcall";
+        let mut callback = original.clone();
+        callback.contract.callbacks[0].contract.calling_convention = "stdcall";
+        for bad in [policy, convention, callback] {
+            output.native_resolutions.insert(key.clone(), bad);
+            assert!(stage(&output)
+                .unwrap_err()
+                .message
+                .contains("inconsistent native"));
+        }
+        let sidecar = original
+            .path
+            .with_extension(if original.linkage == "static" {
+                "a.native.json"
+            } else {
+                "so.native.json"
+            });
+        fs::write(&sidecar, b"{}")?;
+        assert!(unified_native::inventory::recheck_metadata(&original).is_err());
+        fs::remove_file(&sidecar)?;
+        unified_native::inventory::recheck_metadata(&original)?;
+        output.native_resolutions.insert(key, original);
+    }
+    stage(&output)?;
+    Ok(())
+}
