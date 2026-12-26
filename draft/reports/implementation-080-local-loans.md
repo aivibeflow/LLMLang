@@ -45,15 +45,16 @@ premature drop fits this form.
 | write | Shared view of a byte literal, count exactly equal to view length |
 | openat | Shared view containing one UTF-8 component of 1–255 bytes excluding dot and dot-dot, its first NUL and exactly seven further initialized bytes |
 
-The pathname comparison fixes AT_FDCWD, O_RDONLY with O_CLOEXEC and zero
-mode. Padding must lie inside the view. It can contain nonzero bytes.
+The pathname comparison fixes AT_FDCWD and O_CLOEXEC. It accepts either
+O_RDONLY with zero mode or O_WRONLY with O_CREAT and O_EXCL and mode
+0600 in the refused diagnostic. Padding must lie inside the view. It can contain nonzero bytes.
 Neither general CString values nor argv acquire this guarantee.
 
 `CHECKED_LOCAL_STORAGE_ONLY` appears inside a failed change alongside the
 pinned refused review. It creates no stored body, pointer conversion,
 capability or publication. ABI provenance, actual descriptor or namespace
 applicability, interference exclusion, all-return confinement and release,
-and the reviewed compiled configuration remain open.
+and deployment of the [compared image](implementation-080-linux-io-conformance.md) remain open.
 
 ## Replay
 
@@ -66,7 +67,7 @@ python3 -Bu tools/bootstrap/check_local_loans.py "$server" "$catalog" "$work/loc
 LLMLANG_FILE_CATALOG="$catalog" cargo test --locked --manifest-path draft/build/server/Cargo.toml --lib combined_linux_read_exact_returns -- --ignored
 ```
 
-Each of File and SQLite checked six local storage diagnostics, 29 invalid
+Each of File and SQLite checked eight local storage diagnostics, 34 invalid
 blocks and six stale imports. The MemoryReader replay exercised 3190 cases
 per export at O0 and O3 on each store. Source verification passed and
 native artifact status remained `unchecked`. The archived proof test

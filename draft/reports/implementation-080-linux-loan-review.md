@@ -7,6 +7,8 @@ three returning operations under [ADR-059](../adr/059-linux-syscall-result-domai
 and one [ADR-060](../adr/060-stdlib-io-sync-files.md) consumer.
 The five scalar result decisions confer no memory authority.
 
+See the [exact image and remaining approval packet](implementation-080-linux-io-conformance.md) for the compiled comparison and caller replay.
+
 ## Proposed group decision
 
 Review R, W and O together for one environment. Record accept, reject or defer

@@ -49,7 +49,7 @@ fn source(block: &Block, path: bool) -> Result<(Role, Value)> {
         Expr::Repeat(init) if !path => {
             let byte = number(&init.expr, "u8")?;
             let size = number(&init.len, "usize")?;
-            if byte > 255 || size > 16384 || end > size {
+            if byte > 255 || size > REVIEW_MAX_COUNT || end > size {
                 return Err(validation("invalid initialized byte or read extent"));
             }
             let value = LitInt::new(&format!("{byte}u8"), proc_macro2::Span::call_site());
@@ -70,7 +70,7 @@ fn source(block: &Block, path: bool) -> Result<(Role, Value)> {
                 return Err(fail());
             };
             let data = bytes.value();
-            if !bytes.suffix().is_empty() || data.len() > 16384 || end > data.len() {
+            if !bytes.suffix().is_empty() || data.len() > REVIEW_MAX_COUNT || end > data.len() {
                 return Err(validation("invalid byte literal or shared extent"));
             }
             if path {
@@ -88,15 +88,29 @@ fn source(block: &Block, path: bool) -> Result<(Role, Value)> {
                         "expected one component, its NUL and seven initialized bytes",
                     ));
                 }
+                // Keep flags and mode coupled. The token comparison below
+                // also excludes conversions or truncation of a wider mode.
+                let create = quote!({
+                    let buffer = #bytes;
+                    let part = &buffer[#lo..#hi];
+                    unsafe { syscalls::openat(-100i32, loan::padded_c_string(part), 0o2000301i32, 0o600u16) }
+                });
+                let exclusive = create.to_string() == block.to_token_stream().to_string();
                 (
                     Role::Openat,
                     data.len(),
-                    quote!({
-                        let buffer = #bytes;
-                        let part = &buffer[#lo..#hi];
-                        unsafe { syscalls::openat(-100i32, loan::padded_c_string(part), 0o2000000i32, 0u16) }
-                    }),
-                    json!({"utf8_component_bytes":nul,"nul_index":start+nul,"padding":7}),
+                    if exclusive {
+                        create
+                    } else {
+                        quote!({
+                            let buffer = #bytes;
+                            let part = &buffer[#lo..#hi];
+                            unsafe { syscalls::openat(-100i32, loan::padded_c_string(part), 0o2000000i32, 0u16) }
+                        })
+                    },
+                    json!({"utf8_component_bytes":nul,"nul_index":start+nul,"padding":7,
+                        "dirfd":-100,"flags":if exclusive {0o2000301} else {0o2000000},
+                        "mode":if exclusive {0o600} else {0}}),
                 )
             } else {
                 (
