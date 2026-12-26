@@ -1162,15 +1162,25 @@ impl Server {
     }
 
     fn validate(&self, program: &Program) -> Result<Package> {
+        self.validate_in(program, None)
+    }
+
+    fn validate_in(&self, program: &Program, views: Option<&publication::Views>) -> Result<Package> {
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && program.selection.entry_point.is_some()
         {
             return Err(ServerError::new("UnsupportedProfile", "exact layout functions require the adopting entry-point model"));
         }
         let package = self.combined_package(program)?;
-        self.authorize_call_membership(program, &package)?;
-        changes::check_identities(&program.name, &program.package(), &program.selection)?;
-        self.validate_native(program, &package)?;
+        run_timing::measure("admission", "call membership", || {
+            self.authorize_call_membership(program, &package)
+        })?;
+        run_timing::measure("admission", "owner identities", || {
+            changes::check_identities(&program.name, &program.package(), &program.selection)
+        })?;
+        run_timing::measure("admission", "native validation", || {
+            self.validate_native(program, &package, views)
+        })?;
         self.validate_sources(program, &package)?;
         let conversion_contracts: BTreeSet<_> = package.tables["contract_rules"]
             .values()
@@ -1211,11 +1221,11 @@ impl Server {
         Ok(())
     }
 
-    fn check_graph(&self, program: &Program, package: &Package) -> Result<()> {
+    fn check_graph(&self, program: &Program, package: &Package, views: Option<&publication::Views>) -> Result<()> {
         // Only the owner's rows can establish its published membership.
         // Validate that claim before resolving the linked build graph.
         if program.unified {
-            publication::publication_view(self, program)?;
+            publication::owner_graph(self, program, views)?;
         }
         let mut combined = package.clone();
         inspection::resolved_graph(&program.name, &mut combined)?;
@@ -1391,8 +1401,8 @@ impl Server {
         Ok(bindings)
     }
 
-    fn validate_native(&self, program: &Program, package: &Package) -> Result<()> {
-        self.check_graph(program, package)?;
+    fn validate_native(&self, program: &Program, package: &Package, views: Option<&publication::Views>) -> Result<()> {
+        self.check_graph(program, package, views)?;
         Self::check_entry_point(program)?;
         let local = program.package();
         let mut atomic_wrappers = BTreeMap::new();
@@ -2144,7 +2154,7 @@ impl Server {
         // Keep the selected call graph in the build's transient SPG.
         let rows = obligations::rows(package, &output.calls)?;
         obligations::replace(package, rows);
-        self.check_graph(program, package)?;
+        self.check_graph(program, package, None)?;
         let emitted = output
             .calls
             .keys()
@@ -4261,18 +4271,31 @@ impl Server {
         // daemon build cannot authorize new proof or history writes.
         require_profile(program.unified, &program.manifest.language_version)?;
         self.check_workspace_base(workspace)?;
-        let package = self.validate(program)
+        let views = publication::Views::new(self, program);
+        views.during(|| self.verify_admitted(args, workspace, &views, &stats))
+    }
+
+    fn verify_admitted(
+        &self, args: &RevisionInput, workspace: &Workspace, views: &publication::Views,
+        stats: &cache_stats::Scope,
+    ) -> Result<RevisionVerification> {
+        let program = &workspace.program;
+        let package = run_timing::measure("admission", "validate revision", || {
+            self.validate_in(program, Some(views))
+        })
             .map_err(|error| dependency_upgrade::with_verified_selection(self, workspace, error))?;
-        self.check_live_inputs(program)?;
+        run_timing::measure("admission", "live inputs", || {
+            self.check_live_inputs(program)
+        })?;
         // The same closure check runs again on the final stamped candidate.
         let checked = run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
-            publication::check_revision_projection(self, program)
+            publication::check_revision_projection(self, program, Some(views))
         })?;
         // Diagnostic-only ADR-075 publication projection: reported in the
         // verify response, never written to the wire or any publication path.
         let publication = run_timing::measure(
             "mcp-stage", "verify_revision/publication projection",
-            || Ok::<_, ServerError>(publication::revision_diagnostic(self, program, checked)),
+            || Ok::<_, ServerError>(publication::revision_diagnostic(self, program, checked, Some(views))),
         )?;
         let scheduling = native::scheduling::projection(self, program, &package)?;
         let changed_pins = self.changed_package_pins_diagnostic(workspace, program);
@@ -4280,7 +4303,7 @@ impl Server {
         // without a direct pin edit. An active transitive selection can
         // change beneath an otherwise unchanged direct VersionHash.
         let upgrade = run_timing::measure("mcp-stage", "verify_revision/dependency upgrade", || {
-            dependency_upgrade::check(self, program, &workspace.base_snapshot)
+            dependency_upgrade::check_in(self, program, &workspace.base_snapshot, Some(views))
         })?;
         if let Some(ref gate) = upgrade {
             if gate["ok"] != true {
@@ -8336,7 +8359,7 @@ mod tests {
         let program = &server.state.workspaces[id.as_str().unwrap()].program;
         let members = publication::target_members(&server, program, native::LINUX_X86_64, false).unwrap();
         let package = server.combine_selected(program, &server.selected_providers(&members).unwrap()).unwrap();
-        server.check_graph(program, &package).unwrap();
+        server.check_graph(program, &package, None).unwrap();
         let (implementation, slot) = members.foreign.iter().next().unwrap();
         assert_eq!(members.foreign.len(), 1);
         assert_eq!(slot.slot.version, None);
