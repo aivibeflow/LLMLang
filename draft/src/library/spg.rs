@@ -498,6 +498,63 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
 
 /// Read all records and verify that every index describes its companion dump.
 pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) -> Result<Package> {
+    load_inner(path, supported_versions, options, None)
+}
+
+/// Exact wire inputs consumed by a successful unified table scan. Reuse is
+/// limited to the decoded package. The enclosing server metadata and feature
+/// sidecar are outside the SPG tables and must be checked separately.
+#[derive(Default)]
+pub struct UnifiedScan {
+    tables: BTreeMap<String, (Index, Vec<u8>)>,
+    remaining: usize,
+}
+
+impl UnifiedScan {
+    /// Record bytes during decoding, never by reopening a file after validation.
+    /// Large packages continue through the ordinary streaming loader.
+    pub fn load(path: &Path, versions: &[&str]) -> Result<(Package, Option<Self>)> {
+        let mut scan = Self { remaining: MAX_METADATA, ..Default::default() };
+        let package = load_inner(path, versions, LoadOptions::default(), Some(&mut scan))?;
+        let complete = package.is_unified_profile() && scan.tables.len() == package.tables.len();
+        Ok((package, complete.then_some(scan)))
+    }
+
+    pub fn matches(&self, path: &Path, versions: &[&str], manifest: &Manifest) -> Result<bool> {
+        let (current, profile) = read_package_manifest(path, versions)?;
+        if profile != WireProfile::Unified || &current != manifest || self.tables.is_empty() {
+            return Ok(false);
+        }
+        for table in profile.tables() {
+            let Some((index, bytes)) = self.tables.get(table) else { return Ok(false) };
+            if &read_index(path, profile, table)? != index {
+                return Ok(false);
+            }
+            let (mut file, size) = open_dump(path, table)?;
+            if size != (MAGIC.len() + bytes.len()) as u64 {
+                return Ok(false);
+            }
+            let mut buffer = [0; 8192];
+            for chunk in bytes.chunks(buffer.len()) {
+                file.read_exact(&mut buffer[..chunk.len()])?;
+                if &buffer[..chunk.len()] != chunk {
+                    return Ok(false);
+                }
+            }
+            if file.read(&mut buffer[..1])? != 0 {
+                return Ok(false);
+            }
+        }
+        Ok(true)
+    }
+}
+
+fn load_inner(
+    path: &Path,
+    supported_versions: &[&str],
+    options: LoadOptions<'_>,
+    mut capture: Option<&mut UnifiedScan>,
+) -> Result<Package> {
     let (manifest, profile) = read_package_manifest(path, supported_versions)?;
     let text = if options.write_text_dump {
         let destination = options
@@ -522,7 +579,7 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
             table,
             text.is_some(),
         )?;
-        let observed = scan(path, &manifest, profile, table, Some(&mut output), |frame| {
+        let observed = scan(path, &manifest, profile, table, Some(&mut output), capture.as_deref_mut(), |frame| {
             rows.insert(frame.key, frame.row);
             Ok(())
         })?;
@@ -1278,7 +1335,7 @@ pub fn rebuild_index(path: &Path, supported_versions: &[&str], table: &str) -> R
     let (manifest, profile) = read_manifest(path, supported_versions)?;
     check_table(profile, table)?;
     let mut constant_names = std::collections::BTreeSet::new();
-    let index = scan(path, &manifest, profile, table, None, |frame| {
+    let index = scan(path, &manifest, profile, table, None, None, |frame| {
         if table == "constants" {
             let name = frame.row["name"].as_str().expect("validated constant name");
             if !constant_names.insert(name.to_owned()) {
@@ -1325,7 +1382,7 @@ pub fn load_record(
     }
     let (mut dump, size) = open_dump(path, table)?;
     dump.seek(SeekFrom::Start(offset))?;
-    let frame = read_frame(&mut dump, &manifest, profile, offset, size, table, None)?;
+    let frame = read_frame(&mut dump, &manifest, profile, offset, size, table, None, None)?;
     if hex::encode(frame.hash) != hash {
         return Err(invalid("indexed offset points to a different record"));
     }
@@ -1359,6 +1416,7 @@ fn read_frame(
     size: u64,
     table: &str,
     text: Option<&mut TextDump>,
+    capture: Option<&mut Vec<u8>>,
 ) -> Result<Frame> {
     if offset < MAGIC.len() as u64 || size.saturating_sub(offset) < HEADER {
         return Err(invalid("frame header outside dump"));
@@ -1377,6 +1435,11 @@ fn read_frame(
     }
     let mut block = vec![0; compressed];
     stream.read_exact(&mut block)?;
+    if let Some(bytes) = capture {
+        bytes.extend_from_slice(&lengths);
+        bytes.extend_from_slice(&hash);
+        bytes.extend_from_slice(&block);
+    }
     let raw_bytes = lz4::block::decompress(&block, Some(raw as i32))?;
     if raw_bytes.len() != raw {
         return Err(invalid("decompressed record size mismatch"));
@@ -1418,15 +1481,19 @@ fn scan(
     profile: WireProfile,
     table: &str,
     mut text: Option<&mut TextDump>,
+    capture: Option<&mut UnifiedScan>,
     mut record: impl FnMut(Frame) -> Result<()>,
 ) -> Result<Index> {
     let (mut dump, size) = open_dump(path, table)?;
+    let capture = capture.filter(|scan| profile == WireProfile::Unified && size <= scan.remaining as u64);
+    let mut bytes = Vec::new();
     let mut offset = MAGIC.len() as u64;
     let mut index = Index::new();
     let mut previous = String::new();
     while offset < size {
         let frame = read_frame(
             &mut dump, manifest, profile, offset, size, table, text.as_deref_mut(),
+            capture.is_some().then_some(&mut bytes),
         )?;
         if frame.key <= previous {
             return Err(invalid("duplicate or unordered record key"));
@@ -1435,6 +1502,10 @@ fn scan(
         insert_hash(&mut index, &frame.hash, offset)?;
         offset = frame.next;
         record(frame)?;
+    }
+    if let Some(scan) = capture {
+        scan.remaining -= size as usize;
+        scan.tables.insert(table.to_owned(), (index.clone(), bytes));
     }
     Ok(index)
 }

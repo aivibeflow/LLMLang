@@ -585,6 +585,8 @@ pub struct Server {
     /// it is rebuilt when a state opens and kept current by commit and
     /// import for unified-profile programs.
     body_index: FunctionIndex,
+    /// Decoded discovery inputs only. Every lookup rereads the live files.
+    discovery_scans: std::sync::Mutex<std::collections::VecDeque<std::sync::Arc<parameter_discovery::Decoded>>>,
     /// Exact slot selections for committed roots. These derived receipts
     /// are invalidated with the catalog on replacement.
     resolution_receipts:
@@ -736,6 +738,7 @@ impl Server {
             state,
             publication: std::sync::Arc::new(std::sync::Mutex::new(())),
             body_index,
+            discovery_scans: Default::default(),
             resolution_receipts: std::sync::Mutex::new(BTreeMap::new()),
             workspace_prefix,
             storage,
@@ -5483,14 +5486,24 @@ impl Server {
     // the current base separately and resolve pins from the edited graph.
     fn check_live_inputs(&self, program: &Program) -> Result<()> {
         if program.unified {
-            if let Some((_, current)) = self.active_unified(&program.name)? {
-                self.check_live_snapshot(current)?;
-            }
-            for provider in self.resolve_unified_dependencies(program)?.values() {
-                self.check_live_snapshot(provider)?;
-            }
+            self.checked_unified_inputs(program, |input| self.check_live_snapshot(input))?;
         }
         Ok(())
+    }
+
+    fn checked_unified_inputs<'a>(
+        &'a self,
+        program: &Program,
+        check: impl Fn(&Program) -> Result<()>,
+    ) -> Result<BTreeMap<String, &'a Program>> {
+        if let Some((_, current)) = self.active_unified(&program.name)? {
+            check(current)?;
+        }
+        let providers = self.resolve_unified_dependencies(program)?;
+        for provider in providers.values() {
+            check(provider)?;
+        }
+        Ok(providers)
     }
 
     /// Recheck content identities before using restored catalog rows. This

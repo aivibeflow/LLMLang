@@ -1,5 +1,6 @@
 """ADR-054 discovery and a checked caller across two maintained stdlib versions."""
 import argparse
+import os
 from pathlib import Path
 import sys
 
@@ -130,6 +131,49 @@ def wrong_layout(c, state):
             path.write_bytes(content)
 
 
+def warm_continuation(c, state, cursor):
+    # No stat tuple, old sidecar or previously verified page authorizes
+    # skipping reads. Keep the same inode, length and timestamps.
+    provider = state / "packages" / OPS / "@unified"
+    expected = query(c, CLIENT, TRIPLE, cursor=cursor)
+    for filename in ("package.pb", "manifest.pb", "bindings.index.pb",
+                     "verification_runs.dump", "function_features.pb"):
+        path = provider / filename
+        data = path.read_bytes()
+        stat = path.stat()
+        altered = bytearray(data)
+        altered[16 if filename.endswith(".dump") else 0] ^= 0xff
+        try:
+            path.write_bytes(altered)
+            os.utime(path, ns=(stat.st_atime_ns, stat.st_mtime_ns))
+            error = refusal(c, CLIENT, TRIPLE, cursor=cursor)
+            assert error["code"] == "ValidationFailed" and OPS in error["message"], error
+        finally:
+            path.write_bytes(data)
+        assert query(c, CLIENT, TRIPLE, cursor=cursor) == expected
+
+    for filename in ("unexpected.dump", "bindings.index.json", "package.json"):
+        extra = provider / filename
+        extra.touch(exist_ok=False)
+        try:
+            assert refusal(c, CLIENT, TRIPLE, cursor=cursor)["code"] == "ValidationFailed"
+        finally:
+            extra.unlink()
+
+    for filename in ("bindings.index.pb", "function_features.pb"):
+        path = provider / filename
+        saved = path.with_suffix(".saved")
+        path.rename(saved)
+        try:
+            if filename == "function_features.pb":
+                assert query(c, CLIENT, TRIPLE, cursor=cursor) == expected
+                assert not path.exists()
+            else:
+                assert refusal(c, CLIENT, TRIPLE, cursor=cursor)["code"] == "ValidationFailed"
+        finally:
+            saved.rename(path)
+
+
 def damage(c, state):
     for owner, file, params in (
         (OPS, "verification_runs.dump", TRIPLE),
@@ -167,6 +211,7 @@ def replay(binary, directory, store):
         cursor = query(c, CLIENT, TRIPLE, limit=1)["next_cursor"]
         assert query(c, CLIENT, TRIPLE, cursor=cursor)["matches"] == original["matches"][1:]
         assert refusal(c, CLIENT, TRIPLE, cursor=cursor, **FILTER)["code"] == "InvalidArguments"
+        warm_continuation(c, state, cursor)
         stale_history(c, state, cursor)
         wrong_layout(c, state)
         damage(c, state)

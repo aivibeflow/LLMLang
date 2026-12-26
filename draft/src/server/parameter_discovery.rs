@@ -1,3 +1,4 @@
+use super::run_timing::measure;
 use super::{hash, invalid, missing, native, validation, Result, Server, ServerError};
 use llmlang_spg::Package;
 use serde::{Deserialize, Serialize};
@@ -89,7 +90,59 @@ struct BindingTarget<'a> {
     os: &'a str,
 }
 
+// Retain decoded rows, never the answer to a query or a proof decision.
+// The selection belongs to package.pb, outside the table scan.
+pub(super) struct Decoded {
+    program: super::Program,
+    scan: llmlang_spg::UnifiedScan,
+    features: llmlang_spg::capabilities::FunctionFeatures,
+}
+
 impl Server {
+    fn check_discovery_input(&self, active: &super::Program) -> Result<()> {
+        let path = self.package_path(active)?;
+        let check = || -> Result<()> {
+            if path.join("package.json").try_exists()? {
+                return Err(validation("ambiguous package metadata"));
+            }
+            let meta: super::UnifiedMetadata = super::read_object(&path.join("package.pb"))?;
+            if meta.name != active.name || meta.selection != active.selection {
+                return Err(validation("package metadata differs from the restored catalog"));
+            }
+            // Do not hold the lock over filesystem access or decoding. A
+            // concurrent insertion can only displace a reusable parse.
+            let previous = self.discovery_scans.lock().ok().and_then(|entries| {
+                entries.iter().find(|entry| entry.program.name == active.name).cloned()
+            });
+            if let Some(entry) = previous {
+                if entry.program.same_stored_program(active)
+                    && entry.scan.matches(&path, super::VERSIONS, &active.manifest).map_err(validation)?
+                {
+                    return entry.features.check_stored(&path).map_err(validation);
+                }
+            }
+            let (package, capture) = measure("discovery", "decode tables and graph", || {
+                llmlang_spg::UnifiedScan::load(&path, super::VERSIONS).map_err(validation)
+            })?;
+            let program = super::Program {
+                unified: package.is_unified_profile(), name: meta.name, selection: meta.selection,
+                manifest: package.manifest, tables: package.tables,
+            };
+            if !program.same_stored_program(active) {
+                return Err(validation("active package differs from the restored catalog"));
+            }
+            let features = measure("discovery", "derive features", || program.feature_index())?;
+            features.check_stored(&path).map_err(validation)?;
+            if let (Some(scan), Ok(mut entries)) = (capture, self.discovery_scans.lock()) {
+                entries.retain(|entry| entry.program.name != program.name);
+                entries.push_front(std::sync::Arc::new(Decoded { program, scan, features }));
+                entries.truncate(8);
+            }
+            Ok(())
+        };
+        check().map_err(|e| validation(format!("live publication {}: {}", active.name, e.message)))
+    }
+
     pub(super) fn find_functions_by_parameter_types(&self, input: Value) -> Result<Value> {
         if ["target", "cursor", "runtime_profile", "only_features"].iter().any(|field| input.get(field).is_some_and(Value::is_null)) {
             return Err(invalid("discovery selectors cannot be null"));
@@ -142,11 +195,16 @@ impl Server {
         // A cached catalog can outlive a damaged or replaced publication.
         // Authenticate the live base and pinned providers before exposing
         // signatures, continuing a page or proving any candidate.
-        self.check_live_inputs(program)?;
-        let dependencies = self.dependency_packages(program)?;
+        let dependencies = measure("discovery", "live inputs", || {
+            if program.unified {
+                self.checked_unified_inputs(program, |input| self.check_discovery_input(input))
+            } else {
+                self.dependency_packages(program)
+            }
+        })?;
         // Resolve once so selectors, visible interfaces and continuation
         // tokens all describe the same exact dependency closure.
-        let package = self.combine_selected(program, &dependencies)?;
+        let package = measure("discovery", "combine", || self.combine_selected(program, &dependencies))?;
         let version_hash = program.unified.then(|| Self::unified_version_hash(program)).transpose()?;
         let mut selectors = Vec::with_capacity(query.parameters.len());
         let mut named_types = None;
@@ -255,40 +313,42 @@ impl Server {
             }
         }
 
-        matches.sort_unstable();
-        // Import pins are separate from a unified VersionHash. A repin
-        // can leave this entire page (including every local hash) unchanged.
-        // Retain the selected imports of each owner, including transitive ones.
-        let fingerprint = if program.unified {
-            let closure = dependencies.iter().map(|(id, owner)| {
-                Ok((id, owner.publication_inputs()?))
-            }).collect::<Result<BTreeMap<_, _>>>()?;
-            hash(&("llmlang-parameter-discovery/v3", &query.scope, program.publication_inputs()?,
-                closure, target, &query.runtime_profile, &query.only_features, &selectors, &matches))?
-        } else {
-            hash(&("llmlang-parameter-discovery/v1", &query.scope, target, &selectors))?
-        };
-        let offset = match query.cursor {
-            None => 0,
-            Some(cursor) => {
-                let offset = cursor.split_once('.').and_then(|(offset, _)| offset.parse::<usize>().ok())
-                    .filter(|offset| *offset > 0)
-                    .ok_or_else(|| invalid("invalid discovery cursor"))?;
-                if cursor != page_cursor(&fingerprint, offset)? {
-                    return Err(invalid("cursor does not match this discovery query"));
+        measure("discovery", "sort and page", || {
+            matches.sort_unstable();
+            // Import pins are separate from a unified VersionHash. A repin
+            // can leave this entire page (including every local hash) unchanged.
+            // Retain the selected imports of each owner, including transitive ones.
+            let fingerprint = if program.unified {
+                let closure = dependencies.iter().map(|(id, owner)| {
+                    Ok((id, owner.publication_inputs()?))
+                }).collect::<Result<BTreeMap<_, _>>>()?;
+                hash(&("llmlang-parameter-discovery/v3", &query.scope, program.publication_inputs()?,
+                    closure, target, &query.runtime_profile, &query.only_features, &selectors, &matches))?
+            } else {
+                hash(&("llmlang-parameter-discovery/v1", &query.scope, target, &selectors))?
+            };
+            let offset = match query.cursor {
+                None => 0,
+                Some(cursor) => {
+                    let offset = cursor.split_once('.').and_then(|(offset, _)| offset.parse::<usize>().ok())
+                        .filter(|offset| *offset > 0)
+                        .ok_or_else(|| invalid("invalid discovery cursor"))?;
+                    if cursor != page_cursor(&fingerprint, offset)? {
+                        return Err(invalid("cursor does not match this discovery query"));
+                    }
+                    offset
                 }
-                offset
+            };
+            if offset != 0 && offset >= matches.len() {
+                return Err(invalid("discovery cursor is outside the result range"));
             }
-        };
-        if offset != 0 && offset >= matches.len() {
-            return Err(invalid("discovery cursor is outside the result range"));
-        }
-        let end = (offset + query.limit).min(matches.len());
-        let mut result = json!({"matches": &matches[offset..end]});
-        if end < matches.len() {
-            result["next_cursor"] = json!(page_cursor(&fingerprint, end)?);
-        }
-        Ok(result)
+            let end = (offset + query.limit).min(matches.len());
+            let mut result = json!({"matches": &matches[offset..end]});
+            if end < matches.len() {
+                result["next_cursor"] = json!(page_cursor(&fingerprint, end)?);
+            }
+            Ok(result)
+        })
     }
 }
 
