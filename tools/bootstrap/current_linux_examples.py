@@ -376,8 +376,12 @@ def check_entry(c, name, t, version=search.VERSION, ws=None):
     return proof
 
 
-def reject_core(c, graph):
+def repin_core(c, graph):
     """Exercise a real same-size selection in this disposable replay store."""
+    before = {}
+    for pkg, (name, _, _) in numeric.ENTRIES.items():
+        table = package_tables(c, name)
+        before[name] = (table, check_entry(c, name, table), io.build(c, graph[name], False)["build_inputs"])
     std = graph["stdlib"]
     pins = dict(version_hash=std["version_hash"], imports=std["imports"])
     core = c.call(
@@ -389,17 +393,47 @@ def reject_core(c, graph):
             continue
         ws = c.call("open_workspace", dict(package_name=name))
         op = dict(op="put_import", type="native_package", library="stdlib", version=search.CORE_VERSION)
-        error = io.apply(c, ws, "different-join", [op], succeeds=False)
-        assert error["code"] == "ValidationFailed", error
-        message = (
-            "package call membership rejected for interface stdlib.join"
-            if name == echo.NAME
-            else "numeric consumer requires the checked arithmetic and File graphs"
-        )
-        assert error["message"].startswith(message), error
-        assert c.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == ws["revision"]
         unavailable = c.call("inspect_spg", dict(package_name=name, table="imports"), succeeds=False)
         assert unavailable["code"] == "MissingDependency" and search.VERSION in unavailable["message"]
+        stale = io.apply(c, ws, "stale", [dict(op, version=search.VERSION)], succeeds=False)
+        assert stale["code"] == "MissingDependency"
+        if name == echo.NAME:
+            error = io.apply(c, ws, "different-join", [op], succeeds=False)
+            assert error["code"] == "ValidationFailed", error
+            assert error["message"].startswith("package call membership rejected for interface stdlib.join"), error
+            assert c.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == ws["revision"]
+            continue
+        table, prior, inputs = before[name]
+        ws = io.apply(c, ws, "different-join", [op])
+        proof = check_entry(c, name, table, search.CORE_VERSION, ws)
+        assert proof["query_hash"] != prior["query_hash"]
+        assert proof["native"]["query_hash"] != prior["native"]["query_hash"]
+        assert proof["native"]["rust_source"] == prior["native"]["rust_source"]
+        expected = search.active.catalog.identity(
+            ["llmlang-dependent-provider-inputs/v1", search.CORE_VERSION, core["imports"]]
+        ).removeprefix("sha256:")
+        for role, row in proof["numeric"]["providers"].items():
+            old = prior["numeric"]["providers"][role]
+            if role.startswith("stdlib."):
+                assert row["implementation"] == old["implementation"]
+                assert row["binding"]["provider_inputs_hash"] == expected
+            else:
+                assert row == old
+        for role in ("stdout", "write_all"):
+            assert proof[role]["binding"]["provider_inputs_hash"] == expected
+        pub = c.call("commit_workspace", dict(io.scope(ws), run_process_cases=True))
+        assert pub["version_hash"] == graph[name]["version_hash"]
+        assert pub["imports"] == graph[name]["imports"] | {SLOT: search.CORE_VERSION}
+        after = package_tables(c, name)
+        for field in ("functions", "bindings", "contracts", "contract_rules", "interfaces", "function_signatures"):
+            assert after[field] == table[field]
+        search.active.catalog.refuse(c, pub, expected_build_inputs=inputs)
+        built = io.build(c, pub, False)
+        assert built["verification_status"] == "unchecked"
+        assert {k for k, v in inputs.items() if v != built["build_inputs"][k]} == {
+            "imports", "resolved_dependencies", "capability_graph_digest"}
+        print("repinned", name, proof["query_hash"], flush=True)
+    return core
 
 
 def negative_selection(server, work, backend, graph):
@@ -410,7 +444,7 @@ def negative_selection(server, work, backend, graph):
     with TemporaryDirectory(dir=work) as directory:
         with session(server, Path(directory) / "state", backend) as c:
             restore(c, {k: v for k, v in graph.items() if k not in (HELLO, raw.NAME)})
-            reject_core(c, graph)
+            repin_core(c, graph)
 
 
 def replay(server, work, backend, graph, previous=None):
