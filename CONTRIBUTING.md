@@ -8,6 +8,10 @@ Write project files in English, including documentation, plans, ADRs, RFCs, code
 
 Follow the [repository-wide universal-mechanism rule](AGENTS.md#universal-mechanisms-not-case-specific-implementations). Contributions must implement reusable semantic rules, not special-case compilation or verification for individual functions, packages, or fixtures. Keep concrete examples and expected outputs in tests; require the general mechanism to handle unseen valid inputs and reject invalid ones under the same rules. Do not weaken or remove a correctness gate while migrating an existing special-case path.
 
+## Test scope and formal verification
+
+Follow the [proof-first test rule](AGENTS.md#do-not-duplicate-formal-proofs-with-tests). Do not duplicate an applicable proof with tests of the same property and scope. Test uncovered behavior, compiler/verifier correspondence, external integration and other unproved boundaries; keep required gates until equivalent or stronger evidence is established.
+
 ## Package source storage
 
 Store package function bodies in SPG records. Do not generate or commit
