@@ -4457,6 +4457,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-26 — Cancellation on the poll that consumes a delegated result](research/runtime-and-systems/RT-26/RESUMED-READ-01/REPORT.md)
   - [RT-26 — Cancellation retained shared read credit through host delivery](research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/REPORT.md)
   - [RT-26 — Hosted socket attribution across migration and delegation](research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/REPORT.md)
+  - [RT-26 c3 • Ordinary read delivery authority](research/runtime-and-systems/RT-26/HOSTED-TO-STDLIB-GAP.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.

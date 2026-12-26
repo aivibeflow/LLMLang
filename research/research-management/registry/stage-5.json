@@ -110,7 +110,8 @@
         "r15": "research/runtime-and-systems/RT-26/RT-26-MAINTAINED-PROVIDER-WIRING.md",
         "r16": "research/runtime-and-systems/RT-26/RESUMED-READ-01/REPORT.md",
         "r17": "research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/REPORT.md",
-        "r18": "research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/REPORT.md"
+        "r18": "research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/REPORT.md",
+        "r19": "research/runtime-and-systems/RT-26/HOSTED-TO-STDLIB-GAP.md"
       },
       "criteria": [
         {
