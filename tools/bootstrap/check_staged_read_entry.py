@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 import sys
 
+import check_scoped_path as conversion
 from check_transfer_retry import io, group
 from check_linux_loans import check_digest
 from unified_file_buffer_e2e import retain_open
@@ -35,7 +36,7 @@ def replay(c, ws):
     assert "verification" in error, error
     packet = error["verification"]
     assert error["code"] == "ValidationFailed" and packet["status"] == "STAGED_ENTRY_REFUSED", error
-    check_digest("adr060/staged-application/v3", packet)
+    check_digest("adr060/staged-application/v4", packet)
     assert not any(packet[k] for k in ("admitted", "stored", "environment_applied"))
     assert packet["root"]["entry_point"] == packet["site"]
     assert packet["startup"]["static_initializers"] == 0
@@ -136,6 +137,7 @@ def replay(c, ws):
             assert edge["rules"] == []
     emitted = lowering["source"]
     participants = emitted["participants"]
+    conversion.check(lowering["path"], main, links, participants)
     assert set(participants) == {id for _, id in packet["participants"]}
     assert participants[main]["calls"] == [helper]
     emitted_links = {(a, b) for a, row in participants.items() for b in row["calls"]}
@@ -154,7 +156,7 @@ def spelling(c, ws, packet):
     ops[0]["canonical_body"] = ops[0]["canonical_body"].replace("storage", "scratch").replace("input", "handle")
     ops[3]["canonical_body"] = MAIN.replace("match ", "match   ")
     other = io.apply(c, ws, "renamed", ops, succeeds=False)["verification"]
-    check_digest("adr060/staged-application/v3", other)
+    check_digest("adr060/staged-application/v4", other)
     assert other["direct_call"] == packet["direct_call"]
     assert other["startup"]["lowering"] == packet["startup"]["lowering"]
     assert other["unchecked_obligations"] == packet["unchecked_obligations"]
@@ -273,10 +275,19 @@ def run(server, base, graph, store):
         verify(c, staged)
         pub = publish(c, staged)
         path = io.clean_git_package(work / "git-control", pub)
+        prepared = packet["startup"]["lowering"]["path"]
+        clean, checked = conversion.author(c, work, prepared)
         print(store, packet["query_hash"], len(failures), flush=True)
     with group.session(server, work, store, request_timeout=600) as c:
         assert replay(c, ws) == packet
     with group.session(server, base / (store + "-control"), store, request_timeout=600) as c:
+        restored_graph = dict(graph, stdlib=dict(graph["stdlib"], package_path=clean))
+        group.restore(c, restored_graph)
+        opened = c.call("open_workspace", {"package_name": "stdlib"})
+        assert conversion.verify_constructor(c, opened, prepared) == checked
+        checked["version"] = group.VERSIONS["stdlib"]
+        checked["native"] = {str(level): conversion.observe(c, work / f"path-O{level}", level,
+                                                           restored_graph, prepared) for level in (0, 3)}
         small = c.call("import_package", {"path": str(owned_path)})
         assert small["version_hash"] == owned["version"]
         local = c.call("open_workspace", {"package_name": "owned_control"})
@@ -295,7 +306,7 @@ def run(server, base, graph, store):
         group.search.active.catalog.refuse(c, restored, expected_build_inputs=stale)
         subprocess.run([built["artifact"]], check=True, timeout=10)
         control = dict(version=pub["version_hash"], graph=inputs["capability_graph_digest"], status="unchecked")
-    return dict(proposal=packet, owned_control=owned, renamed=renamed, refusals=failures, separate_control=control)
+    return dict(proposal=packet, constructor=checked, owned_control=owned, renamed=renamed, refusals=failures, separate_control=control)
 
 
 def main(server, base):
@@ -309,6 +320,7 @@ def main(server, base):
         jobs = [pool.submit(run, server, base, graph, store) for store in ("file", "sqlite")]
         file, sqlite = [j.result() for j in jobs]
     assert file == sqlite
+    conversion.summarize(file["constructor"])
     (base / "entry.json").write_text(json.dumps(file, sort_keys=True, indent=2) + "\n")
 
 

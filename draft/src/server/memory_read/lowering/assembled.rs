@@ -122,6 +122,7 @@ struct Audit {
     pins: BTreeSet<String>,
     runtime: BTreeSet<String>,
     opaque: bool,
+    scoped_open: bool,
 }
 impl VisitMut for Audit {
     fn visit_expr_call_mut(&mut self, e: &mut syn::ExprCall) {
@@ -129,22 +130,23 @@ impl VisitMut for Audit {
             let name = tokens(path).replace(' ', "");
             if let Some(id) = name.strip_prefix("llmlang_source_") {
                 self.pins.insert(id.into());
-            } else if [
-                "Ok",
-                "Err",
-                "Some",
-                "core::result::Result::Ok",
-                "other",
-                "std::process::abort",
-                "invoke_syscall",
-                "llmlang_allocate_values_or_abort",
-                "llmlang_allocation_capacity",
-                "llmlang_allocation_len",
-                "llmlang_allocation_push",
-                "llmlang_c_string_from_terminated",
-                "llmlang_c_string_nul_error",
-            ]
-            .contains(&name.as_str())
+            } else if (self.scoped_open && name == "core::ffi::CStr::from_bytes_with_nul")
+                || [
+                    "Ok",
+                    "Err",
+                    "Some",
+                    "core::result::Result::Ok",
+                    "other",
+                    "std::process::abort",
+                    "invoke_syscall",
+                    "llmlang_allocate_values_or_abort",
+                    "llmlang_allocation_capacity",
+                    "llmlang_allocation_len",
+                    "llmlang_allocation_push",
+                    "llmlang_c_string_from_terminated",
+                    "llmlang_c_string_nul_error",
+                ]
+                .contains(&name.as_str())
                 || name == format!("Record_{}::__llmlang_resource_acquire", open::FILE)
                 || name == format!("Constant_{}::Bytes", frame::READ_OUTCOME)
             {
@@ -159,20 +161,21 @@ impl VisitMut for Audit {
     }
     fn visit_expr_method_call_mut(&mut self, e: &mut syn::ExprMethodCall) {
         let name = e.method.to_string();
-        if ![
-            "__llmlang_resource_get",
-            "__llmlang_resource_release_checked",
-            "as_mut_ptr",
-            "cast",
-            "as_ptr",
-            "is_err",
-            "iter",
-            "len",
-            "map",
-            "position",
-            "unwrap",
-        ]
-        .contains(&name.as_str())
+        if !(self.scoped_open && name == "as_bytes_with_nul")
+            && ![
+                "__llmlang_resource_get",
+                "__llmlang_resource_release_checked",
+                "as_mut_ptr",
+                "cast",
+                "as_ptr",
+                "is_err",
+                "iter",
+                "len",
+                "map",
+                "position",
+                "unwrap",
+            ]
+            .contains(&name.as_str())
         {
             self.opaque = true
         }
@@ -213,7 +216,7 @@ fn runtime(source: &str, wrapper: &str) -> Result<Value> {
         return Err(validation("unexpected scoped startup before main"));
     }
     Ok(json!({"included_units":units,"verified":false,
-        "unresolved":["hosted process initialization","allocation and CString conversion/destruction","panic and abort paths","std::process::exit handlers"]}))
+        "unresolved":["hosted process initialization","pre-acquisition allocation and CString conversion/destruction","panic and abort paths","std::process::exit handlers"]}))
 }
 
 pub(super) fn check(
@@ -255,7 +258,10 @@ pub(super) fn check(
             native::source_symbol(pin)
         };
         let item = linked_item(&file, &name)?;
-        let mut audit = Audit::default();
+        let mut audit = Audit {
+            scoped_open: pin == role("stdlib.io.open")?,
+            ..Default::default()
+        };
         audit.visit_block_mut(&mut item.block.clone());
         let expected: BTreeSet<_> = edges.iter().map(|c| c.callee_impl_hash.clone()).collect();
         if audit.opaque || audit.pins != expected {

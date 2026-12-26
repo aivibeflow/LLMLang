@@ -12741,6 +12741,10 @@ a clone. Both target and entry-only walks reach 15 functions and the exact
 retained cleanup. The [private Rust lowering](draft/reports/implementation-074-scoped-lowering.md)
 now reconciles the actual emitted closure, ABI, startup and disposal and
 checks three exact contract implications. No verification run was issued.
+The [private path replay](draft/reports/implementation-074-scoped-path.md)
+keeps the selected owned conversion before open and passes the exact six
+initialized bytes in a stack-backed shared CStr through acquisition and
+fallback. The public implementation and allocation policy are unchanged.
 Hosted runtime effects remain unproved, so the environment premise stays
 unapplied and both publication and generic File.read_exact remain refused.
 A separate smaller owned-buffer Result control passes verification and Git

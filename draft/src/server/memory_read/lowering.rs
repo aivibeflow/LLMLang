@@ -139,6 +139,11 @@ pub(super) fn check(
         helper: helper.into(),
         layout: crate::write_all::transfer_layout(&provider, ast::TRANSFER, open::ERROR)?,
     });
+    catalog
+        .file_opens
+        .get_mut(llmlang_spg::canonical_ast::file_buffer::OPEN_PIN)
+        .ok_or_else(|| validation("missing scoped open"))?
+        .prepare_scoped_path(&p.tables["functions"][site])?;
     let exports = BTreeMap::from([(format!("{}.main", owner.name), site.to_owned())]);
     let output = native::lower(
         &owner.name,
@@ -234,5 +239,5 @@ pub(super) fn check(
         wrapper,
         &output.calls,
     )?;
-    Ok(json!({"abi":abi,"compatibility":proof,"source":source}))
+    Ok(json!({"abi":abi,"compatibility":proof,"source":source,"path":output.file_opens[acquire]}))
 }

@@ -363,6 +363,6 @@ fn stage(server: &Server, owner: &Program, ops: &Value) -> Result<Value> {
       "wrapper_source_digest":hash(&include_str!("../native/hosted_main.rs"))?,"runtime_digest":crate::primitive_contracts::runtime_digest()?,
    "lowering":emission,"emitted_entry_checked":true,"runtime_participants_checked":false},
    "stored":false,"admitted":false});
-    result["query_hash"] = json!(hash(&("adr060/staged-application/v3", &result))?);
+    result["query_hash"] = json!(hash(&("adr060/staged-application/v4", &result))?);
     Ok(result)
 }
