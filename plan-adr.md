@@ -12023,3 +12023,9 @@ supports independent copyable ancestor literals built from qualified
 child scalar paths. Whole and nested guarded choices preserve exact
 input premises and destination checks. Bare parent extraction and
 arbitrary nested calls within projected leaves remain refused.
+
+U147 [pure scalar calls in qualified parent construction](draft/reports/implementation-074-projected-scalar-calls.md)
+adds ordered, guarded I64 result places to explicit copyable ancestor
+literals. Caller preconditions and destination invariants use the exact
+public comparisons. Provider bodies must independently prove those
+guarantees. Fallible, effectful and owning calls remain outside this path.

@@ -2,6 +2,8 @@
 //! its physical slot. Repeated declarations in a diamond have distinct paths.
 mod expressions;
 mod joins;
+mod scalars;
+pub(super) use scalars::calls as scalar_calls;
 use super::{
     changes, native, native_record, structural_result::CheckedRow, validation, Package, Result,
 };
@@ -590,7 +592,7 @@ pub(super) fn project(
         &node
     };
     if let Initializer::Projected { struct_impl_hash, guard, value } = complete {
-        plan.projected(sig, root, &layout, struct_impl_hash, *guard, value)?;
+        plan.projected(sig, root, &layout, struct_impl_hash, *guard, value, &mut syntax)?;
     } else if let Initializer::Conditional { parameters, value } = complete {
         let args = sig.typed["parameters"].as_array().ok_or_else(|| validation("missing constructor parameters"))?;
         let names = args.iter().map(|a| a["name"].as_str().ok_or_else(|| validation("missing constructor name")))

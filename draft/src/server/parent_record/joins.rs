@@ -57,26 +57,70 @@ impl Plan<'_> {
 // The only record argument occupies slot zero. Keep that slot reserved
 // while lowering individual scalar reads to distinct bounded symbols.
 // Resolve both arms before forming a join, including dead source arms.
-fn lower_reads(node: &mut Initializer, slots: &BTreeMap<String, usize>) -> Result<()> {
-    match node {
-        Initializer::Physical(path) => {
-            let slot = slots
-                .get(&path.join("."))
-                .ok_or_else(|| validation("missing qualified scalar parent path"))?;
-            *node = Initializer::Input(*slot);
-        }
-        Initializer::Record { members, .. } => {
-            for (_, value) in members {
-                lower_reads(value, slots)?;
+struct Reads<'a> {
+    package: &'a Package,
+    slots: BTreeMap<String, usize>,
+    names: Vec<String>,
+    types: Vec<String>,
+    parameters: Value,
+    calls: Vec<Value>,
+    guards: Vec<bool>,
+}
+impl Reads<'_> {
+    fn lower(&mut self, node: &mut Initializer) -> Result<()> {
+        match node {
+            Initializer::Physical(path) => {
+                let slot = self
+                    .slots
+                    .get(&path.join("."))
+                    .ok_or_else(|| validation("missing qualified scalar parent path"))?;
+                *node = Initializer::Input(*slot);
             }
+            Initializer::Record { members, .. } => {
+                for (_, value) in members {
+                    self.lower(value)?;
+                }
+            }
+            Initializer::Choice { yes, no, .. } => {
+                self.guards.push(true);
+                self.lower(yes)?;
+                self.guards.pop();
+                self.guards.push(false);
+                self.lower(no)?;
+                self.guards.pop();
+            }
+            Initializer::Apply {
+                reference,
+                signature,
+                arguments,
+                ..
+            } => {
+                let mut actuals = Vec::new();
+                for arg in arguments {
+                    self.lower(arg)?;
+                    let Initializer::Input(i) = arg else {
+                        return Err(validation("expected scalar call operand"));
+                    };
+                    if self.types[*i] != "I64" {
+                        return Err(validation("expected I64 call operand"));
+                    }
+                    actuals.push(self.names[*i].clone());
+                }
+                let mut call = scalars::provider(self.package, reference, signature)?;
+                let key = format!("$call{}", self.calls.len());
+                call["arguments"] = json!(actuals);
+                call["result"] = json!(key);
+                call["guards"] = json!(self.guards);
+                self.calls.push(call);
+                *node = Initializer::Input(self.names.len());
+                self.parameters[&key] = json!("I64");
+                self.names.push(key);
+                self.types.push("I64".into());
+            }
+            _ => {}
         }
-        Initializer::Choice { yes, no, .. } => {
-            lower_reads(yes, slots)?;
-            lower_reads(no, slots)?;
-        }
-        _ => {}
+        Ok(())
     }
-    Ok(())
 }
 
 impl Plan<'_> {
@@ -88,6 +132,7 @@ impl Plan<'_> {
         pin: &str,
         guard: bool,
         value: &Initializer,
+        syntax: &mut syn::Block,
     ) -> Result<()> {
         use llmlang_spg::named_function_text::record_mutation::Body;
         let source = &sig.typed["parameters"][0];
@@ -148,13 +193,33 @@ impl Plan<'_> {
             );
         }
         let mut lowered: Initializer = serde_json::from_value(serde_json::to_value(value)?)?;
-        lower_reads(&mut lowered, &slots)?;
+        let mut reads = Reads {
+            package: self.package,
+            names,
+            types,
+            parameters,
+            slots,
+            calls: vec![],
+            guards: vec![],
+        };
+        reads.lower(&mut lowered)?;
+        let Reads {
+            names,
+            types,
+            parameters,
+            calls,
+            ..
+        } = reads;
+        scalars::lower(syntax, &calls)?;
         self.construct(&lowered, root, layout, &mut Vec::new(), Some(&types))?;
         for job in &mut self.jobs {
             job["construction"]["parameters"] = parameters.clone();
             job["construction"]["component_inputs"] = json!(names);
             job["projected_input"] =
                 json!({"name":name,"struct_impl_hash":pin,"rules":input["rules"]});
+            if !calls.is_empty() {
+                job["projected_input"]["calls"] = json!(calls);
+            }
         }
         Ok(())
     }

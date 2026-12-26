@@ -51,6 +51,12 @@ impl Pod {
 pub enum Initializer {
     Projected { struct_impl_hash: String, guard: bool, value: Box<Initializer> },
     Physical(Vec<String>),
+    Apply {
+        kind: String,
+        reference: crate::canonical_ast::DirectCall,
+        signature: crate::canonical_ast::ScalarCallSignature,
+        arguments: Vec<Initializer>,
+    },
     Conditional { parameters: Vec<String>, value: Box<Initializer> },
     Choice { test: Test, yes: Box<Initializer>, no: Box<Initializer> },
     Input(usize),
@@ -172,7 +178,7 @@ impl Initializer {
         }
     }
     fn validate(&self, prefix: usize) -> Result<()> {
-        if matches!(self, Self::Projected {..} | Self::Physical(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
+        if matches!(self, Self::Projected {..} | Self::Apply {..} | Self::Physical(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
             return Err(invalid("unscoped conditional initializer"));
         }
         if let Self::Payload {values,..} = self {
@@ -627,7 +633,9 @@ pub fn project_with_factory(
         vector_clone_trap: None,
         package_references: Vec::new(),
         scalar_signature: Some(crate::function_signature_text(sig)?),
-        scalar_references: refs.to_vec(),
+        scalar_references: if matches!(node, Initializer::Projected {..}) {
+            super::ordinary_scalar::references(&node.ast(ty)?)?
+        } else { refs.to_vec() },
         record_field_type: None,
         record_constructor_type_hash: Some(ty.into()),
     };
@@ -652,7 +660,10 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
             .as_deref()
             .ok_or_else(|| invalid("missing parent signature"))?,
     )?;
-    let (expected, node) = project_with_factory(&sig, &named.text, ty, &named.scalar_references)?;
+    let refs = if projection_candidate(&sig, &named.text) {
+        &[][..]
+    } else { named.scalar_references.as_slice() };
+    let (expected, node) = project_with_factory(&sig, &named.text, ty, refs)?;
     if &expected != named {
         return Err(invalid("parent initializer replay mismatch"));
     }

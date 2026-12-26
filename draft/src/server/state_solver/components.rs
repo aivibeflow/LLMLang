@@ -98,3 +98,69 @@ pub(super) fn values(
         })
         .collect()
 }
+
+// Weakest precondition for the executed call sequence. Fresh, bounded
+// results are universally quantified by the outer counterexample query.
+// A call's guarantee may only discharge goals after its own precondition.
+pub(super) fn call_conditions(
+    construction: &Value,
+    calls: &Value,
+    symbols: &BTreeMap<String, String>,
+    mut goal: String,
+) -> Result<String> {
+    for call in list(calls)?.iter().rev() {
+        let actuals = list(&call["arguments"])?;
+        let operand = |v: &Value| -> Result<String> {
+            if let Some(n) = v.get("constant") {
+                return constant(n);
+            }
+            if let Some(i) = v["formal"].as_u64() {
+                return value_at(
+                    symbols,
+                    text(
+                        actuals
+                            .get(i as usize)
+                            .ok_or_else(|| invalid("missing projected actual"))?,
+                    )?,
+                );
+            }
+            if v["result"] == true {
+                return value_at(symbols, text(&call["result"])?);
+            }
+            Err(invalid("invalid projected call predicate operand"))
+        };
+        let mut guard = String::from("true");
+        for flag in list(&call["guards"])? {
+            let symbol = value_at(symbols, text(&construction["component_inputs"][1])?)?;
+            let cond = if flag == true {
+                symbol
+            } else {
+                format!("(not {symbol})")
+            };
+            guard = format!("(and {guard} {cond})");
+        }
+        let mut pre = String::from("true");
+        let mut post = String::from("true");
+        for rule in list(&call["rules"])? {
+            let op = match text(&rule["op"])? {
+                "==" => "=",
+                "!=" => "distinct",
+                t @ ("<" | "<=" | ">" | ">=") => t,
+                _ => return Err(invalid("invalid projected scalar comparison")),
+            };
+            let term = format!(
+                "({op} {} {})",
+                operand(&rule["left"])?,
+                operand(&rule["right"])?
+            );
+            let out = if rule["post"] == true {
+                &mut post
+            } else {
+                &mut pre
+            };
+            *out = format!("(and {out} {term})");
+        }
+        goal = format!("(and (=> {guard} {pre}) (=> (=> {guard} {post}) {goal}))");
+    }
+    Ok(goal)
+}

@@ -73,6 +73,7 @@ pub(super) fn projection(block: &syn::Block) -> Option<&Expr> {
                 super::super::scalar_choice(i).is_some_and(|(a, b)| reads(a) || reads(b))
             }
             Expr::Field(_) => true,
+            Expr::Call(c) => c.args.iter().any(reads),
             _ => false,
         }
     }
@@ -154,6 +155,37 @@ fn parse(e: &Expr, args: &[Value]) -> Result<Init> {
             Init::Record {
                 struct_impl_hash: source_record_pin(&id).ok_or_else(bad)?.into(),
                 members,
+            }
+        }
+        Expr::Call(c)
+            if c.attrs.is_empty()
+                && matches!(c.func.as_ref(), Expr::Path(p)
+            if p.attrs.is_empty() && p.qself.is_none() && p.path.is_ident("call")) =>
+        {
+            use crate::canonical_ast::{DirectCall, ScalarCallSignature, ScalarType};
+            let mut values = c.args.iter();
+            let mut pin = || match values.next() {
+                Some(Expr::Lit(syn::ExprLit {
+                    attrs,
+                    lit: syn::Lit::Str(s),
+                    ..
+                })) if attrs.is_empty() && s.suffix().is_empty() => Ok(s.value()),
+                _ => Err(bad()),
+            };
+            let reference = DirectCall {
+                impl_hash: pin()?,
+                required_contract_hash: pin()?,
+            };
+            let arguments = values.map(|e| parse(e, args)).collect::<Result<Vec<_>>>()?;
+            let signature = ScalarCallSignature {
+                parameters: vec![ScalarType::I64; arguments.len()],
+                result: ScalarType::I64,
+            };
+            Init::Apply {
+                kind: "direct_call".into(),
+                reference,
+                signature,
+                arguments,
             }
         }
         Expr::Field(_) => {
@@ -273,6 +305,26 @@ pub(super) fn validate_projection<'a>(pin: &str, guard: bool, value: &'a Init) -
             } if guard => {
                 pending.extend([yes.as_ref(), no.as_ref()]);
             }
+            Init::Apply {
+                kind,
+                reference,
+                signature,
+                arguments,
+            } => {
+                use crate::canonical_ast::ScalarType;
+                reference.validate()?;
+                if kind != "direct_call"
+                    || arguments.is_empty()
+                    || signature.result != ScalarType::I64
+                    || signature.parameters != vec![ScalarType::I64; arguments.len()]
+                    || !arguments
+                        .iter()
+                        .all(|arg| matches!(arg, Init::Physical(_) | Init::Apply { .. }))
+                {
+                    return Err(bad());
+                }
+                pending.extend(arguments);
+            }
             Init::Physical(path)
                 if path.len() >= 2 && path.iter().all(|n| crate::structure::identifier(n)) =>
             {
@@ -366,6 +418,33 @@ pub(super) fn project(sig: &Value, e: &Expr) -> Result<Init> {
 mod tests {
     use super::*;
     use crate::canonical_ast::{decode_body, encode_body};
+
+    #[test]
+    fn projected_calls_retain_exact_references_and_occurrences() -> Result<()> {
+        let root = "a".repeat(64);
+        let ty = "b".repeat(64);
+        let sig = json!({"parameters":[{"name":"item","type":{"struct_impl_hash":"1".repeat(64)}}],
+            "result":{"struct_impl_hash":root}});
+        let call = format!(
+            "call(\"{}\", \"{}\", item.left.id)",
+            "2".repeat(64),
+            "3".repeat(64)
+        );
+        let source = format!("{{ Record_{root} {{ x: {call}, y: {call} }} }}");
+        let (mut named, node) = super::super::project(&sig, &source, &ty)?;
+        let ast = node.ast(&ty)?;
+        assert_eq!(named.scalar_references.len(), 1);
+        assert_eq!(named.project(&"4".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        named.scalar_references.clear();
+        assert!(named.project(&"4".repeat(64)).is_err());
+        let mut changed = ast.clone();
+        let call = &mut changed["body"]["initializer"]["projected"]["value"]["record"]["members"]
+            [1][1]["apply"];
+        call["signature"]["parameters"] = json!(["u64"]);
+        assert!(encode_body(&changed).is_err());
+        Ok(())
+    }
 
     #[test]
     fn qualified_leaves_bind_the_source_revision_and_physical_path() -> Result<()> {

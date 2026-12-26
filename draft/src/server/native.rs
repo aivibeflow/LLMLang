@@ -4055,6 +4055,11 @@ fn lower_body_inner(
             requirements.requires_std = true;
             return Ok((body, resolved.into_iter().collect()));
         }
+        let projected = super::parent_record::scalar_calls(row)?;
+        if !projected.is_empty() {
+            pending.extend(projected.iter().map(|c| c.callee_impl_hash.clone()));
+            return Ok((super::parent_record::checked(package, row)?.0.body, projected.into_iter().collect()));
+        }
         if let Some(factory) = super::parent_record::factory(row)? {
             let catalog = bindings.interfaces.get(row["impl_hash"].as_str().unwrap_or_default())
                 .ok_or_else(|| validation("missing parent initializer binding catalog"))?;

@@ -877,6 +877,10 @@ fn evaluate_construction(
         } else {
             vec![("state", &witness), ("arguments", &arguments)]
         };
+        if let Some(calls) = job["projected_input"].get("calls") {
+            predicate = components::call_conditions(construction,calls,&arguments,predicate)?;
+            result["projected_calls"] = calls.clone();
+        }
         let certificate_route = certificates.filter(|_| can_certify_construction(job));
         prove_with_certificate(solver, &query, predicate, &models, &mut result, deadline,
             certificate_route, history.filter(|_| job.get("static_revision").is_none()), false)?;
@@ -1668,6 +1672,7 @@ fn projected_rows(job: &Value, rows: &[Value]) -> bool {
     let Some(rules) = job["rules"].as_array() else { return false };
     rows.len() == rules.len() && rows.iter().zip(rules).all(|(row, rule)| {
         row["kind"] == "structure_construction" && row["projected_input_digest"] == pin
+            && row.get("projected_calls") == source.get("calls")
             && row["rule_hash"] == rule["rule_hash"] && row["check_boundary"] == rule["check_boundary"]
             && row["component_path"] == job["construction"]["component_path"]
             && row["root_struct_impl_hash"] == job["construction"]["root_struct_impl_hash"]

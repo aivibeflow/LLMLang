@@ -1993,6 +1993,11 @@ pub(super) fn put_unified_function(
             || (declaration.fields.iter().any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }))
                 && llmlang_spg::named_function_text::parent_record::conditional_candidate(source))
         {
+            let pinned;
+            let source = if llmlang_spg::named_function_text::parent_record::projection_candidate(&parsed.typed, source) {
+                pinned = super::structural_result::calls::pin_local(package, owner, source)?;
+                &pinned
+            } else { source };
             let (text, body, _, _) = super::parent_record::project(package, parsed, provided, source, (arch, os))?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
         }
