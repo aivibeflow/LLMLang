@@ -216,7 +216,7 @@ pub(super) fn state_context(check: &Value) -> Value {
         context["owner_exit"] = check["owner_exit"].clone();
         context["exit"] = check["exit"].clone();
     }
-    for key in ["loan_update", "immutable_exits", "projected_input_digest", "initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
+    for key in ["owned_moves", "loan_update", "immutable_exits", "projected_input_digest", "initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
                 "parent_projection", "component_projection", "callee_step", "certificate_query_digest",
                 "observation_call_chain"] {
         if let Some(value) = check.get(key) {
@@ -257,6 +257,10 @@ pub(super) struct History<'a> {
 }
 
 impl<'a> History<'a> {
+    pub fn selected(server: &Server, program: &'a Program, dependencies: &BTreeMap<String, &Program>) -> Result<Self> {
+        Self::from_inputs(server, program, dependencies, false)
+    }
+
     pub fn open(
         server: &'a Server, program: &'a Program, package: &llmlang_spg::Package, checks: &[Value],
     ) -> Result<Self> {
@@ -404,6 +408,10 @@ impl<'a> History<'a> {
 
     pub fn decimal(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
         self.candidates(sequence_row(check), decimal_context(check))
+    }
+
+    pub fn protocol(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
+        self.candidates(state_row(check), state_context(check))
     }
 
     pub fn state(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
@@ -674,7 +682,8 @@ fn project<'a>(
                 && check.evidence["primitive_contract"].is_object(),
             status: check.status,
             certificate,
-            local_proof_key: (check.status == "VERIFIED" && context.get("certificate_query_digest").is_some())
+            local_proof_key: (check.status == "VERIFIED" && (context.get("certificate_query_digest").is_some()
+                || context["phase"] == "runtime_protocol" && context["protocol_query"].is_string()))
                 .then(|| check.evidence["local_run_proof_key"].as_str()).flatten(),
             local_certificate: certificate.is_some()
                 && check.evidence["verification_run_reuse"]["source"] != "package",
@@ -954,9 +963,9 @@ fn record_projection(
 }
 
 fn clear_proof_keys(verification: &mut Value) {
-    if let Some(checks) = verification["report"]["report"].get_mut("sequence_checks").and_then(Value::as_array_mut) {
-        for check in checks {
-            check.as_object_mut().expect("sequence check object").remove("local_run_proof_key");
+    for section in ["sequence_checks", "managed_region_checks"] {
+        for check in verification["report"]["report"].get_mut(section).and_then(Value::as_array_mut).into_iter().flatten() {
+            check.as_object_mut().expect("proof check object").remove("local_run_proof_key");
         }
     }
 }

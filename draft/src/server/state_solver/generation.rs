@@ -95,8 +95,8 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
     let mut script = String::new();
     let arguments = arguments(&mut script, &construction["parameters"])?;
     if let Some(source) = job.get("projected_input") {
-        let name = text(&source["name"])?;
         for rule in list(&source["rules"])? {
+            let name = text(if source.get("sources").is_some() { &rule["argument_name"] } else { &source["name"] })?;
             let invariant = term(&rule["predicate"], &mut |operand| {
                 let path = list(&rule["component_path"])?.iter().chain(list(&operand["path"])?)
                     .map(text).collect::<Result<Vec<_>>>()?;

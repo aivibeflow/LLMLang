@@ -135,6 +135,17 @@ Hash the schema and the complete obligation including generated proof inputs
 before stripping solver material from the receipt. Keep the earlier flat
 unsigned proof route for its existing inputs.
 
+For an explicit constructor with multiple record values or immutable
+record borrows, encode `sources` with the ordered logical parameter types
+and their passing modes. Each `source_field` contains its zero-based
+parameter slot and nonempty field path. Retain the original single
+by-value projection encoding. This route accepts either all by-value
+or all shared inputs and recursively requires copyable static records.
+It requires the complete typed mapping. A shared source supplies only
+scalar reads. A fresh result may have its own declaration and layout.
+Retain that result and its components independently of every input
+when checking a pinned native package requirement.
+
 The derived `typed_paths` object is keyed by `schema` (the version string
 above), `signature_hash` (the exact function signature hash), `target`
 (the ordered string pair `["x86_64","linux"]`), `inputs` and `result`

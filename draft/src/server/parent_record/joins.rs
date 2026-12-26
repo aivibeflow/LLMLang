@@ -54,8 +54,7 @@ impl Plan<'_> {
     }
 }
 
-// The only record argument occupies slot zero. Keep that slot reserved
-// while lowering individual scalar reads to distinct bounded symbols.
+// Lower each qualified scalar read to its own bounded symbol.
 // Resolve both arms before forming a join, including dead source arms.
 struct Reads<'a> {
     package: &'a Package,
@@ -80,6 +79,11 @@ impl Reads<'_> {
             Initializer::DirectField(name) if self.relation => {
                 *node = Initializer::Input(*self.slots.get(name)
                     .ok_or_else(|| validation("expected a direct integer field"))?);
+            }
+            Initializer::SourceField {slot,path} if self.relation => {
+                let key = format!("{slot}:{}",path.join("."));
+                *node = Initializer::Input(*self.slots.get(&key)
+                    .ok_or_else(||validation("missing parameter-qualified scalar field"))?);
             }
             Initializer::Physical(path) => {
                 let slot = self
@@ -166,6 +170,72 @@ impl Reads<'_> {
 }
 
 impl Plan<'_> {
+    pub(super) fn sources(
+        &mut self,
+        sig: &FunctionSignature,
+        root: &str,
+        layout: &str,
+        value: &Initializer,
+    ) -> Result<()> {
+        use llmlang_spg::named_function_text::record_mutation::Body;
+        let mut reads = Reads {
+            package: self.package,
+            names: vec![],
+            types: vec![],
+            parameters: json!({}),
+            slots: BTreeMap::new(),
+            calls: vec![],
+            guards: vec![],
+            relation: true,
+        };
+        let mut sources = Vec::new();
+        let mut rules = Vec::new();
+        for (slot, p) in sig.typed["parameters"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .enumerate()
+        {
+            let name = p["name"]
+                .as_str()
+                .ok_or_else(|| validation("missing parameter name"))?;
+            let ty = super::super::record_result::source_type(&p["type"]);
+            let shape = Body::whole(ty).map_err(validation)?;
+            let (checked, input) =
+                mutation(self.package, &shape, syn::parse_quote!({}), &[], false)?;
+            self.used.extend(checked.layouts);
+            sources.push(
+                json!({"name":name,"type":p["type"],"struct_impl_hash":ty["struct_impl_hash"]}),
+            );
+            for mut rule in input["rules"].as_array().unwrap().clone() {
+                rule["argument_name"] = json!(name);
+                rules.push(rule);
+            }
+            for field in input["mutation"]["record_fields"].as_array().unwrap() {
+                let path = field["name"]
+                    .as_str()
+                    .and_then(|s| s.strip_prefix("p0_"))
+                    .ok_or_else(|| validation("missing source field path"))?;
+                let key = format!("{name}.{path}");
+                reads
+                    .slots
+                    .insert(format!("{slot}:{path}"), reads.names.len());
+                reads.parameters[&key] = field["type"].clone();
+                reads.names.push(key);
+                reads.types.push(field["type"].as_str().unwrap().to_owned());
+            }
+        }
+        let mut lowered = serde_json::from_value(serde_json::to_value(value)?)?;
+        reads.lower(&mut lowered)?;
+        self.construct(&lowered, root, layout, &mut Vec::new(), Some(&reads.types))?;
+        for job in &mut self.jobs {
+            job["construction"]["parameters"] = reads.parameters.clone();
+            job["construction"]["component_inputs"] = json!(reads.names);
+            job["projected_input"] = json!({"sources":sources,"rules":rules});
+        }
+        Ok(())
+    }
+
     pub(super) fn projected(
         &mut self,
         sig: &FunctionSignature,

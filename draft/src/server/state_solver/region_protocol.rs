@@ -111,13 +111,83 @@ pub(crate) fn verified_protocol(job: &Value, rows: &[Value]) -> bool {
     let Some(properties) = job["properties"].as_array() else {
         return false;
     };
+    let replay = rows
+        .first()
+        .is_some_and(|r| r.get("verification_run_reuse").is_some());
+    let mut ids = std::collections::BTreeSet::new();
+    let mut obligations = std::collections::BTreeSet::new();
     !properties.is_empty()
         && rows.len() == properties.len()
         && properties.iter().zip(rows).all(|(p, r)| {
             let mut expected = row(job, p);
             expected["status"] = json!("VERIFIED");
-            *r == expected
+            let mut supplied = r.clone();
+            if let Some(fields) = supplied.as_object_mut() {
+                if replay {
+                    let reuse = &r["verification_run_reuse"];
+                    let (Some(id), Some(obligation)) =
+                        (reuse["run_id"].as_str(), reuse["obligation_hash"].as_str())
+                    else {
+                        return false;
+                    };
+                    if !ids.insert(id)
+                        || !obligations.insert(obligation)
+                        || *reuse
+                            != json!({
+                                "run_id":id, "obligation_hash":obligation, "source":"local",
+                                "certificate_rechecked":false, "solver_check_avoided":true
+                            })
+                    {
+                        return false;
+                    }
+                    fields.remove("verification_run_reuse");
+                } else {
+                    fields.remove("local_run_proof_key");
+                }
+            }
+            supplied == expected
         })
+}
+
+// A successful whole-job key cannot stand in for another property's
+// marker, even if the lookup finds a valid run of the same implementation.
+fn property_key(key: &str, check: &Value) -> Result<String> {
+    crate::hash(&("llmlang-local-region-property/v1", key, &check["property"]))
+}
+
+pub(super) fn resolve(
+    job: &Value,
+    solver: &mut Solver,
+    deadline: Instant,
+    key: Option<&str>,
+    history: Option<&crate::verification_runs::History<'_>>,
+) -> Result<Vec<Value>> {
+    if let (Some(history), Some(key)) = (history, key) {
+        let mut hits = Vec::new();
+        for property in list(&job["properties"])? {
+            let mut check = row(job, property);
+            check["status"] = json!("VERIFIED");
+            let proof_key = property_key(key, &check)?;
+            let hit = history
+                .protocol(&check)
+                .any(|run| history.verdict_hit(&mut check, run, &proof_key));
+            crate::cache_stats::history_lookup(hit);
+            if !hit {
+                break;
+            }
+            hits.push(check);
+        }
+        if verified_protocol(job, &hits) {
+            return Ok(hits);
+        }
+    }
+    let mut rows = evaluate(job, solver, deadline)?;
+    if let Some(key) = key.filter(|_| verified_protocol(job, &rows)) {
+        for check in &mut rows {
+            check["local_run_proof_key"] = json!(property_key(key, check)?);
+        }
+    }
+    Ok(rows)
 }
 
 pub(super) fn evaluate(job: &Value, solver: &mut Solver, deadline: Instant) -> Result<Vec<Value>> {
@@ -162,6 +232,21 @@ mod tests {
         let rows = evaluate(&actual, &mut solver, deadline)?;
         assert!(verified_protocol(&actual, &rows));
         assert!(!verified_protocol(&actual, &rows[1..]));
+        let mut swapped = rows.clone();
+        swapped.swap(0, 1);
+        assert!(!verified_protocol(&actual, &swapped));
+        assert_ne!(
+            property_key("job", &rows[0])?,
+            property_key("job", &rows[1])?
+        );
+        let mut replay = rows.clone();
+        for (i, r) in replay.iter_mut().enumerate() {
+            r["verification_run_reuse"] = json!({"run_id":i.to_string(), "obligation_hash":i.to_string(),
+                "source":"local", "certificate_rechecked":false,"solver_check_avoided":true});
+        }
+        assert!(verified_protocol(&actual, &replay));
+        replay[1]["verification_run_reuse"] = replay[0]["verification_run_reuse"].clone();
+        assert!(!verified_protocol(&actual, &replay));
         let mut duplicate = rows.clone();
         duplicate[2] = duplicate[0].clone();
         assert!(!verified_protocol(&actual, &duplicate));

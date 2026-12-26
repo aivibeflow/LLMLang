@@ -6,6 +6,7 @@ use serde_json::{json, Value};
 use std::collections::BTreeSet;
 use syn::{Expr, Stmt};
 
+mod assembly;
 mod choices;
 pub use choices::{Operand, Test};
 
@@ -49,7 +50,10 @@ impl Pod {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Initializer {
+    Assembly { owners: Vec<String>, value: Box<Initializer> },
     Projected { struct_impl_hash: String, guard: bool, value: Box<Initializer> },
+    Sources { parameters: Vec<Value>, value: Box<Initializer> },
+    SourceField { slot: usize, path: Vec<String> },
     Physical(Vec<String>),
     DirectField(String),
     Arithmetic { op: String, left: Box<Initializer>, right: Box<Initializer> },
@@ -92,7 +96,10 @@ impl Initializer {
     pub(super) fn parse(expr: &Expr) -> Result<Self> {
         Self::parse_root(expr, None)
     }
-    fn parse_root(expr: &Expr, mut factory: Option<(usize, Self)>) -> Result<Self> {
+    fn parse_root(expr: &Expr, factory: Option<(usize, Self)>) -> Result<Self> {
+        Self::parse_members(expr, factory, &[])
+    }
+    fn parse_members(expr: &Expr, mut factory: Option<(usize, Self)>, owners: &[Value]) -> Result<Self> {
         let bad = || invalid("expected explicit parent record or exact scalar initializer");
         match expr {
             Expr::Call(call) if call.attrs.is_empty() && !call.args.is_empty() => {
@@ -130,7 +137,10 @@ impl Initializer {
                             call
                         }
                         Some(_) => return Err(bad()),
-                        None => Self::parse(&field.expr)?,
+                        None => match assembly::slot(&field.expr, owners) {
+                            Some(i) => Self::Input(i),
+                            None => Self::parse(&field.expr)?,
+                        },
                     };
                     members.push((name.to_string(), child));
                 }
@@ -181,7 +191,7 @@ impl Initializer {
         }
     }
     fn validate(&self, prefix: usize) -> Result<()> {
-        if matches!(self, Self::Projected {..} | Self::Arithmetic {..} | Self::Guarded {..} | Self::Apply {..} | Self::Physical(_) | Self::DirectField(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
+        if matches!(self, Self::Sources {..} | Self::SourceField {..} | Self::Assembly {..} | Self::Projected {..} | Self::Arithmetic {..} | Self::Guarded {..} | Self::Apply {..} | Self::Physical(_) | Self::DirectField(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
             return Err(invalid("unscoped conditional initializer"));
         }
         if let Self::Payload {values,..} = self {
@@ -250,6 +260,14 @@ impl Initializer {
     }
     pub fn ast(&self, ty: &str) -> Result<Value> {
         crate::check_hash(ty)?;
+        if let Self::Assembly { owners, value } = self {
+            assembly::validate(owners, value)?;
+            return Ok(json!({"encoding_version":1,"body":{"kind":KIND,"type_hash":ty,"initializer":self}}));
+        }
+        if let Self::Sources { parameters, value } = self {
+            choices::validate_sources(parameters, value)?;
+            return Ok(json!({"encoding_version":1,"body":{"kind":KIND,"type_hash":ty,"initializer":self}}));
+        }
         if let Self::Projected { struct_impl_hash, guard, value } = self {
             choices::validate_projection(struct_impl_hash, *guard, value)?;
             return Ok(json!({"encoding_version":1,"body":{"kind":KIND,"type_hash":ty,"initializer":self}}));
@@ -329,6 +347,7 @@ pub fn factory_site(source: &str) -> Result<Option<Site>> {
         let init = local.init.as_ref().ok_or_else(bad)?;
         let (call, guard) = match &*init.expr {
             Expr::Struct(_) => continue,
+            Expr::Path(p) if p.path.get_ident().is_some() => continue,
             e if enum_initializer(e) => continue,
             Expr::Call(c) if (index == 0 && c.args.is_empty()) || c.args.len() == 1 => (c, None),
             Expr::Try(t) if t.attrs.is_empty() => {
@@ -414,13 +433,14 @@ fn guarded(
     sig: &Value,
     syntax: &syn::Block,
     factory: Option<(Site, Initializer)>,
+    owners: &[Value],
 ) -> Result<Initializer> {
     let bad = || {
         invalid("expected a linear initialized parent prefix, Bool guard and Result constructor")
     };
     let guard = factory.as_ref().and_then(|(site, _)| site.guard.as_deref());
     let param = match (
-        sig["parameters"].as_array().ok_or_else(bad)?.as_slice(),
+        &sig["parameters"].as_array().ok_or_else(bad)?[owners.len()..],
         guard,
     ) {
         ([p], None) => p,
@@ -480,6 +500,9 @@ fn guarded(
         return Err(bad());
     }
     let mut names = BTreeSet::from([flag.to_string(), "Ok".into(), "Err".into()]);
+    for owner in owners {
+        if !names.insert(owner["name"].as_str().ok_or_else(bad)?.to_string()) { return Err(bad()); }
+    }
     if let Some(n) = guard {
         names.insert(n.to_string());
     }
@@ -499,6 +522,7 @@ fn guarded(
             || id.subpat.is_some()
             || init.diverge.is_some()
             || !(matches!(*init.expr, Expr::Struct(_)) || enum_initializer(&init.expr)
+                || assembly::slot(&init.expr, owners).is_some()
                 || (factory
                     .as_ref()
                     .is_some_and(|(site, _)| site.index == index)
@@ -510,7 +534,7 @@ fn guarded(
         }
         field.expr = (*init.expr).clone();
     }
-    let complete = Initializer::parse_root(&root, factory.map(|(site, node)| (site.index, node)))?;
+    let complete = Initializer::parse_members(&root, factory.map(|(site, node)| (site.index, node)), owners)?;
     let Initializer::Record {
         struct_impl_hash, ..
     } = &complete
@@ -530,7 +554,7 @@ fn guarded(
 /// A projected ancestor can itself have no parents. Dispatch only when a
 /// record parameter supplies a field read within an explicit literal.
 pub fn projection_candidate(sig: &Value, source: &str) -> bool {
-    sig["parameters"][0]["type"]["struct_impl_hash"].is_string()
+    crate::structure::receiver_type(&sig["parameters"][0]["type"]).is_some()
         && compound::parse(source).is_ok_and(|b| choices::projection(&b).is_some())
 }
 
@@ -553,7 +577,7 @@ pub fn project_with_factory(
     let syntax = compound::parse(source)?;
     let factory = match (factory_site(source)?, refs) {
         (None, []) => None,
-        (None, _) if choices::projection(&syntax).is_some() && sig["parameters"][0]["type"]["struct_impl_hash"].is_string()
+        (None, _) if choices::projection(&syntax).is_some() && crate::structure::receiver_type(&sig["parameters"][0]["type"]).is_some()
             && refs.iter().all(|r| matches!(r,ScalarReference::Direct{..})) => None,
         (
             Some(mut site),
@@ -598,9 +622,12 @@ pub fn project_with_factory(
         }
         _ => return Err(invalid("missing or unexpected initializer reference")),
     };
-    let node = if sig["result"]["result"].is_array() {
-        guarded(sig, &syntax, factory)?
-    } else if let Some(e) = choices::projection(&syntax).filter(|_| sig["parameters"][0]["type"]["struct_impl_hash"].is_string()) {
+    let node = if let Some(node) = assembly::project(sig, &syntax)? {
+        if factory.is_some() || !refs.is_empty() { return Err(invalid("unexpected owner factory")); }
+        node
+    } else if sig["result"]["result"].is_array() {
+        guarded(sig, &syntax, factory, &[])?
+    } else if let Some(e) = choices::projection(&syntax).filter(|_| crate::structure::receiver_type(&sig["parameters"][0]["type"]).is_some()) {
         if factory.is_some() { return Err(invalid("projected construction cannot call a factory")); }
         choices::project_fields(sig, e, refs)?
     } else if let Some(e) = choices::candidate(&syntax) {
@@ -652,7 +679,8 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
         return Ok(None);
     };
     let syntax = compound::parse(&named.text)?;
-    if choices::candidate(&syntax).is_none()
+    if !assembly::candidate(named, &syntax)
+        && choices::candidate(&syntax).is_none()
         && choices::projection(&syntax).is_none()
         && !matches!(syntax.stmts.last(),Some(Stmt::Expr(Expr::Call(c),None)) if matches!(&*c.func,Expr::Path(p) if p.path.is_ident("Ok")))
         && !matches!(syntax.stmts.as_slice(), [Stmt::Expr(Expr::Struct(root),None)] if root.fields.iter().any(|field|matches!(field.expr,Expr::Struct(_))))

@@ -123,7 +123,12 @@ fn requirements(local: &Package, slot: &str, pin: &str) -> Result<Vec<PackageCal
             .flatten()
             .filter_map(|p| receiver_type(&p["type"]).map(|(h, _)| h.to_owned()))
             .collect::<Vec<_>>();
-        if pending.len() == 1 && local.tables["contract_rules"].values()
+        // Explicit construction can return a different logical revision
+        // from every input. Retain its full physical dependency closure.
+        let all_sources = !pending.is_empty() && signature.typed["parameters"].as_array()
+            .is_some_and(|args| args.iter().all(|a| a["type"]["struct_impl_hash"].is_string())
+                || args.iter().all(|a| a["type"]["borrow"] == "shared"));
+        if (pending.len() == 1 || all_sources) && local.tables["contract_rules"].values()
             .any(|r| r["contract_hash"] == interface["public_contract_hash"] && super::record_result::is_record_result(r))
         {
             if let Some(result) = signature.typed["result"]["struct_impl_hash"].as_str() {
@@ -358,8 +363,9 @@ pub(super) fn value_call(package: &Package, sig: &FunctionSignature, provided: &
     }
     let result = &sig.typed["result"];
     let mapping = matches!(rules.as_slice(), [r] if super::record_result::is_record_result(r));
-    if mapping && records.len() == 1 && args.len() == 1 && result["struct_impl_hash"].is_string() {
-        for ty in [records[0], result] {
+    if mapping && !args.is_empty() && result["struct_impl_hash"].is_string()
+        && (args.len()==records.len() || args.iter().all(|p|p["type"]["borrow"]=="shared")) {
+        for ty in args.iter().map(|p|super::record_result::source_type(&p["type"])).chain([result]) {
             let shape = Body::whole(ty).map_err(validation)?;
             super::parent_record::mutation(package, &shape, syn::parse_quote!({}), &[], false)?;
         }

@@ -1,5 +1,11 @@
 //! Functional integer postconditions for C records.
 mod typed;
+
+// Read the referent only for immutable borrows. Every layout walk still
+// requires recursively copyable, contracted components.
+pub(super) fn source_type(ty: &Value) -> &Value {
+    if ty["borrow"]=="shared" { &ty["type"] } else { ty }
+}
 pub(crate) use typed::validate as validate_projection;
 
 use super::{native_record, validation, Package, Result};
@@ -271,7 +277,7 @@ pub(super) fn job(
     let declaration = native_record::declaration(package, record)?;
     let is_parent_record = function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND;
     let signed = declaration.fields.iter().any(|f| matches!(&f.kind,MemberType::Scalar(k) if matches!(k.as_str(),"I8"|"I16"|"I32"|"I64")));
-    if is_parent_record || (forward && typed["parameters"].as_array().is_some_and(|p| p.len()==1))
+    if is_parent_record || (forward && typed["parameters"].as_array().is_some_and(|p| p.len()==1 || p.iter().all(|a|source_type(&a["type"])["struct_impl_hash"].is_string())))
         || (named && signed) {
         return typed::job(package,implementation,obligation,rule,&typed,&claim).map(Some);
     }

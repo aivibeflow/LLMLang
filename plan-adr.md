@@ -12897,3 +12897,22 @@ adds ten conditional state obligations to ordinary verification, with
 inverse lowering and exact emitted source checks. Public guarded receipt
 cases remain a proposal. Machine exclusion and Rust runtime semantics
 remain assumptions and compatibility stays deferred.
+
+[Managed protocol replay](draft/reports/implementation-074-managed-protocol.md#run-reuse-and-compatible-rebind)
+now requires an exact local run for every property or fresh verification.
+Both stores exercised an equivalent local rebind and a distinct receipt
+layout. No public receipt or machine concurrency guarantee follows.
+
+[U147 complete owner inputs](draft/reports/implementation-074-owned-assembly.md)
+cover multiple explicit forbidden-copy moves into parent slots and reverse
+cleanup of the staged prefix on Result failure. Earlier guards
+account separately for unmoved parameters and initialized locals.
+Competing cleanup calls across these scopes or across outstanding
+parameters remain refused pending a specified relative order.
+Parent extraction and implicit conversion remain refused.
+
+[U147 inherited result relations](draft/reports/implementation-074-inherited-relations.md)
+bind each qualified read to its record parameter. Explicit copyable
+construction and direct or pinned forwarding now support multiple
+by-value records or immutable shared sources under the complete
+typed integer mapping. Outstanding cleanup order is unchanged.

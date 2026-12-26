@@ -766,7 +766,7 @@ fn evaluate_construction(
                 result[key] = observation[key].clone();
             }
         }
-        for key in ["record_enums","record_words","type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "initializer_call", "partial_initialization", "cleanup_sequence"] {
+        for key in ["record_enums","record_words","type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "initializer_call", "partial_initialization", "cleanup_sequence", "owned_moves"] {
             if let Some(pin) = job.get(key) {
                 result[key] = pin.clone();
             }
@@ -1573,7 +1573,11 @@ fn structure_dependencies<'a>(
 ) -> Result<BTreeMap<&'a str, &'a Value>> {
     let mut pending = Vec::new();
     if let Some(source) = job.get("projected_input") {
-        pending.push(text(&source["struct_impl_hash"])?);
+        if let Some(inputs) = source.get("sources") {
+            for input in list(inputs)? { pending.push(text(&input["struct_impl_hash"])?); }
+        } else {
+            pending.push(text(&source["struct_impl_hash"])?);
+        }
     }
     for role in list(&job["signature"]["roles"])? {
         if let Some(revision) = role["shape"]["struct_impl_hash"].as_str() {
@@ -1627,6 +1631,7 @@ fn projected_rows(job: &Value, rows: &[Value]) -> bool {
     rows.len() == rules.len() && rows.iter().zip(rules).all(|(row, rule)| {
         row["kind"] == "structure_construction" && row["projected_input_digest"] == pin
             && row.get("projected_calls") == source.get("calls")
+            && ["owned_moves","cleanup_sequence","partial_initialization"].iter().all(|key| row.get(*key)==job.get(*key))
             && row["rule_hash"] == rule["rule_hash"] && row["check_boundary"] == rule["check_boundary"]
             && row["component_path"] == job["construction"]["component_path"]
             && row["root_struct_impl_hash"] == job["construction"]["root_struct_impl_hash"]
@@ -1646,6 +1651,16 @@ fn projected_receipts_bind_source_path_layout_and_destination() {
     let rows = std::slice::from_ref(&row);
     assert!(projected_rows(&job, rows));
     assert!(!projected_rows(&job, &[]));
+    for field in ["owned_moves","cleanup_sequence","partial_initialization"] {
+        let mut selected = job.clone();
+        selected[field] = json!([{"parameter_index":1,"component_path":["right"]}]);
+        assert!(!projected_rows(&selected, rows));
+        let mut evidence = row.clone();
+        evidence[field] = selected[field].clone();
+        assert!(projected_rows(&selected, std::slice::from_ref(&evidence)));
+        evidence[field][0]["parameter_index"] = json!(0);
+        assert!(!projected_rows(&selected, &[evidence]));
+    }
     for (path, changed) in [
         ("/projected_input/rules/0/component_path/0","other"),
         ("/projected_input/rules/0/layout_hash","stale"),
@@ -1760,6 +1775,7 @@ pub(super) fn evaluate(
     compositions: &super::proof_derivations::Derivations<Value>,
     queries: &super::record_result::Cache,
     history: Option<&super::verification_runs::History<'_>>,
+    scoped: Option<&super::verification_runs::History<'_>>,
 ) -> Result<Value> {
     let structures = &request["package"]["tables"]["structures"];
     let certificates = list(&request["state_construction_jobs"])?
@@ -1803,6 +1819,16 @@ pub(super) fn evaluate(
                 .filter(|_| !certified)
                 .map(|cache| cache.key(section, job, structures))
                 .transpose()?;
+            // A portable verdict row or an ordinary state-cache entry cannot
+            // replace the ten independently bound local protocol runs.
+            if section == "managed_region_jobs" && job.get("protocol").is_some() {
+                let checked = region_protocol::resolve(job, solver, deadline, key.as_deref(), scoped.or(history))?;
+                if checked.iter().all(|r| r.get("verification_run_reuse").is_some()) {
+                    reused += checked.len();
+                }
+                rows.extend(checked);
+                continue;
+            }
             if let (Some(cache), Some(key)) = (&cache, &key) {
                 if let Some(hit) = super::cache_stats::verdict(cache.read(key, job)) {
                     reused += hit.len();
@@ -1817,7 +1843,6 @@ pub(super) fn evaluate(
                 "state_construction_jobs" => evaluate_construction(&inputs, job, solver, deadline, certificates.as_ref(), history)?,
                 "record_result_jobs" => evaluate_record_result(job, solver, deadline, decimal.as_ref().zip(history))?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
-                "managed_region_jobs" if job.get("protocol").is_some() => region_protocol::evaluate(job,solver,deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,
                 _ if job.get("composed_mutation").is_some() => {
                     evaluate_composed_mutation(job, structures, solver, deadline)?
