@@ -12110,8 +12110,9 @@ layout. No public receipt or machine concurrency guarantee follows.
 cover multiple explicit forbidden-copy moves into parent slots and reverse
 cleanup of the staged prefix on Result failure. Earlier guards
 account separately for unmoved parameters and initialized locals.
-Competing cleanup calls across these scopes or across outstanding
-parameters remain refused pending a specified relative order.
+ADR-063 now orders completed locals first in reverse initialization
+order, then still-owned parameters in reverse signature order. The
+four-tag test stages b then a and requires a,b,d,c on error.
 Parent extraction and implicit conversion remain refused.
 
 [U147 inherited result relations](draft/reports/implementation-074-inherited-relations.md)
@@ -12124,7 +12125,7 @@ typed integer mapping. Outstanding cleanup order is unchanged.
 combine one by-value argument with shared sources. Fresh construction
 retains recursive Copy checks. Immutable whole-owner returns can use the
 complete typed relation when the move chain reaches the returned slot.
-The pending cleanup-order and managed receipt decisions remain separate.
+Managed guarded receipt syntax remains outside this work.
 
 [U147 single release transfer](draft/reports/implementation-074-transfer-release.md)
 binds one static root cleanup across immutable owner moves and a local

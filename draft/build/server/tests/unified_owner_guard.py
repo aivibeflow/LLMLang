@@ -1,4 +1,7 @@
 """Guarded noCopy assembly with outstanding inputs and exact cleanup calls."""
+import os
+from unittest.mock import patch
+from unified_nested_cleanup import capture_compiler, traced
 import subprocess
 import sys
 from pathlib import Path
@@ -159,19 +162,110 @@ def replay(c, root, path, pub, ids, pins):
                 assert paths == [[],expected], (count,paths,expected)
 
 
-def conflict(c):
-    ws,ids = setup(c)
-    for count in (0,2):
-        op = join(ids,"bad",True)[0]
-        for alias,local,arg in [("left","a","last"),("right","b","first"),("middle","c","debit")][count:]:
-            op["canonical_body"] = op["canonical_body"].replace(f"let {local} = {arg};","").replace(f"{alias}: {local}",f"{alias}: {arg}")
-        error = apply(c,ws,"ambiguous"+str(count),[op],succeeds=False)
-        assert "unspecified relative cleanup order" in str(error),error
+def ordered(ids,count):
+    tag=record(ids,"tag")
+    sig="("+", ".join(name+": "+tag for name in "abcd")+", fail: Bool) -> "
+    sig+='{"result":['+record(ids,"bundle")+',"I32"]}'
+    prefix=" ".join(f"let stage{i} = {v};" for i,v in enumerate("bacd"[:count]))
+    fields=", ".join(name+": "+(f"stage{i}" if i<count else v)
+                     for i,(name,v) in enumerate(zip(PARTS,"bacd")))
+    body=f'{{ {prefix} if fail {{ return Err(17i32); }} Ok(Record_{ids["bundle"]} {{ {fields}, bundle_value: 5i64 }}) }}'
+    return function(ids,f"order{count}",sig,body)
+
+
+def verify_order(c,ws,ids):
+    r=c.call("verify_workspace",scope(ws))["report"]
+    assert r["ok"],str(r)[:900]
+    evidence={}
+    for n in range(4):
+        impl=ids[f"order{n}"]
+        rows=[x for x in r["report"]["state_construction_checks"] if x["implementation_hash"]==impl]
+        assert len(rows)==5
+        for x in rows:
+            assert x["status"]=="VERIFIED"
+            evidence[impl,tuple(x["component_path"])]=x["projected_input_digest"]
+            root,*parts=x["cleanup_sequence"]
+            assert root["callee_impl_hash"]==ids["bundlerelease"] and root["component_path"]==[]
+            assert [p["component_path"] for p in parts]==[[k] for k in PARTS]
+            assert all(p["callee_impl_hash"]==ids["tagrelease"] for p in parts)
+            partial=x["partial_initialization"]
+            inv=partial["ownership"]
+            assert inv["root_initialized"] is False
+            assert partial["initialized"]==PARTS[:n] and partial["error"]==17
+            staged=[1,0,2,3][:n]
+            pending=sorted(set(range(4))-set(staged))
+            assert [p["parameter_index"] for p in inv["staged_moves"]]==staged
+            assert [p["parameter_index"] for p in inv["remaining_parameters"]]==pending
+            suffix=[dict(parts[0],component_path=[],parameter_index=i) for i in reversed(pending)]
+            assert inv["parameter_cleanups"]==suffix
+            assert partial["cleanup_sequence"]==parts[:n][::-1]+suffix
+            assert len(partial["cleanup_sequence"])==4
+    return evidence
+
+
+def tagged(binary,root,store):
+    tag=declaration(NAME,"tag","tag_value")
+    bundle=declaration(NAME,"bundle","bundle_value",[(k,"tag") for k in PARTS])
+    tag[1]["cleanup"]=bundle[1]["cleanup"]="release"
+    def release(ids,key,value):
+        ops=cleanup(NAME,key,ids,value)
+        ops[0]["canonical_body"]=ops[0]["canonical_body"].replace("self.amount","self."+key+"_value")
+        return ops
+    with session(binary,root/"owners",store) as c:
+        ws=apply(c,create(c,NAME),"defs",[dict(op="put_contract",id="plain",rules=[]),*tag,*bundle])
+        ids=ws["identities"].copy()
+        ws=apply(c,ws,"release",release(ids,"tag",8)+release(ids,"bundle",6))
+        ids.update(ws["identities"])
+        for n in range(4):
+            ws=apply(c,ws,f"order{n}",ordered(ids,n))
+            ids.update(ws["identities"])
+        before=verify_order(c,ws,ids)
+        op=release(ids,"tag",9)
+        op[2]["expected_implementation"]=ids["tagrelease"]
+        ws=apply(c,ws,"repin",op)
+        ids.update(ws["identities"])
+        after=verify_order(c,ws,ids)
+        assert before.keys()==after.keys() and all(before[k]!=after[k] for k in after)
+        pub=c.call("commit_workspace",scope(ws))
+        print(store,pub["version_hash"],ids["order2"],ids["tagrelease"],flush=True)
+        path=clean_git_package(root/"ordergit",pub)
+    rustc=os.environ.get("RUSTC","rustc")
+    with patch.dict(os.environ,{"RUSTC":capture_compiler(root,rustc)}), session(binary,root/"tags",store) as c:
+        assert c.call("import_package",dict(path=str(path)))["version_hash"]==pub["version_hash"]
+        ws=c.call("open_workspace",dict(package_name=NAME))
+        assert verify_order(c,ws,ids)==after
+        for name,old,new in [("twice","right: d","right: c"),("leak","right: d","right: stage0"),
+                ("order","left: stage0, middle: stage1","middle: stage1, left: stage0"),
+                ("dispose","return Err","drop(d); return Err")]:
+            op=ordered(ids,2)[0]
+            assert old in op["canonical_body"]
+            op["canonical_body"]=op["canonical_body"].replace(old,new)
+            apply(c,ws,name,[op],succeeds=False)
+        for level in (0,3):
+            built=c.call("build_package",dict(package_name=NAME,target="linux-x86_64",optimize=bool(level)))
+            assert built["verification_status"]=="unchecked"
+            program=f'use llmlang_native::Record_{ids["tag"]} as Tag;\nfn main() {{'
+            args=",".join(f"Tag{{tag_value:{i}}}" for i in range(1,5))
+            for n in range(4):
+                symbol=built["exports"][NAME+f".order{n}"]
+                program+=f'assert!(matches!(llmlang_native::{symbol}({args},true),Err(17)));\n// ERR{n}\n'
+            program+=f'let p=llmlang_native::{built["exports"][NAME+".order2"]}({args},false).unwrap();'
+            program+='assert_eq!((p.left.tag_value,p.middle.tag_value,p.tail.tag_value,p.right.tag_value),(2,1,3,4));drop(p);\n// SUCCESS\n}'
+            run_native_witness(root,built,level,"order",program)
+            artifact=traced(root,level,rustc,{"tag":ids["tagrelease"],"bundle":ids["bundlerelease"]},ids["order2"])
+            for n,values in enumerate(((4,3,2,1),(2,4,3,1),(1,2,4,3),(3,1,2,4),(2,1,3,4))):
+                events=['("start",0,0)'] if n in (2,4) else []
+                if n==4:
+                    events.append('("bundle",5,6)')
+                events.extend(f'("tag",{v},9)' for v in values)
+                program=program.replace("// SUCCESS" if n==4 else f"// ERR{n}",
+                         'assert_eq!(llmlang_native::events(),vec!['+','.join(events)+']);')
+            run_native_witness(root,artifact,level,"order_trace",program)
+    print(store,"tagged passed",flush=True)
 
 
 def run(binary,root,store):
-    with session(binary,root/"conflict",store) as c:
-        conflict(c)
+    tagged(binary,root,store)
     with session(binary,root/"author",store) as c:
         ids,pins,pub = author(c)
         print(store,pub["version_hash"],ids["guard1"],ids["baserelease"],flush=True)

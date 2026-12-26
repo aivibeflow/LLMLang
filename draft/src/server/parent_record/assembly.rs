@@ -166,7 +166,7 @@ fn guard_inventory(
     let mut seen = BTreeSet::new();
     let mut staged = Vec::new();
     let mut parameters = BTreeMap::new();
-    let mut calls = Vec::new();
+    let mut calls = BTreeMap::new();
     let mut destinations = moves.iter();
     for (position, (alias, member)) in members.iter().enumerate() {
         let Initializer::Input(slot) = member else {
@@ -189,8 +189,8 @@ fn guard_inventory(
         let mut parameter = binding.clone();
         parameter.as_object_mut().unwrap().remove("component_path");
         parameters.insert(*slot, parameter);
-        // Only one outstanding complete owner may have observable cleanup.
-        // Its nested calls retain their normal order relative to one another.
+        // Order whole remaining owners by signature slot. Preserve each
+        // complete tree's internal cleanup order.
         let mut local = Vec::new();
         for step in cleanups
             .iter()
@@ -201,12 +201,7 @@ fn guard_inventory(
             op["parameter_index"] = json!(slot);
             local.push(op);
         }
-        if !calls.is_empty() && !local.is_empty() {
-            return Err(validation(
-                "unspecified relative cleanup order for outstanding parameters",
-            ));
-        }
-        calls.extend(local);
+        calls.insert(*slot, local);
     }
     if destinations.next().is_some() || seen.len() != arity {
         return Err(validation("incomplete guarded owner transfer"));
@@ -216,6 +211,6 @@ fn guard_inventory(
     }
     Ok(Some(
         json!({"staged_moves":staged,"remaining_parameters":parameters.into_values().collect::<Vec<_>>(),
-        "parameter_cleanups":calls,"root_initialized":false}),
+        "parameter_cleanups":calls.into_values().rev().flatten().collect::<Vec<_>>(),"root_initialized":false}),
     ))
 }

@@ -35,9 +35,8 @@ the destination path identify each transfer.
   in declaration order. This change does not switch that order.
 * The checker refuses extraction of an owned ancestor, conversion of a
   child to its parent, borrowed or duplicate input owners, resources,
-  dynamic invariants and arbitrary teardown. An earlier failure with
-  unconsumed input owners would also need an explicit model of their
-  outstanding cleanup obligations relative to the partial owner.
+  dynamic invariants and arbitrary teardown. The guarded projection below
+  retains each outstanding input until its own cleanup.
   No general disposal, method, public result or managed transaction rule
   is added. The test uses existing cleanup bindings only.
 
@@ -113,14 +112,39 @@ Slots 1 and 0 are distinct inert Plus owners. Slot 2 is a Minus with
 an owned Base. Tail is a new literal. The completed Bundle drops
 middle.base then tail on the normal complete-owner path.
 
-**Open ordering question.** Given cleanup-bearing inputs a, b and c,
-stage a as left and b as right and return Err before moving c.
-ADR-063 requires right before left. It does not explicitly place c
-relative to that partial construction sequence or order several
-outstanding inputs. The server refuses both competing cases. It
-allows a single outstanding tree with cleanup when no staged local
-has cleanup, or any completed prefix with only inert inputs left.
-There is no new explicit disposal syntax or guarantee on unwinding.
+**Order clarified by ADR-063 on 2026-12-26.** First destroy staged
+locals in reverse initialization order. Then destroy all remaining owned
+inputs in reverse signature order. Preserve each complete subtree's own
+cleanup order. The inputs are keyed by parameter slot even when their
+types and selected releases coincide. There is no complete root on Err.
+
+The four-tag case in `unified_owner_guard.py` takes a,b,c,d and assigns
+them to parent positions in order b,a,c,d. Both stores reverified all
+20 construction rows across a release replacement. All projected input
+digests changed under stable constructor identities. Fresh Git import
+recovered the same evidence. Negative changes reuse a moved slot, omit
+an input, permute parent fields or explicitly dispose of a live parameter.
+
+| Staged | Err(17) release order |
+|---|---|
+| none | d,c,b,a |
+| b | b,d,c,a |
+| b,a | a,b,d,c |
+| b,a,c | c,a,b,d |
+
+The independent Linux x86-64 O0/O3 instrumented replay saw each tag
+once in these orders and no root release. Success observed root followed
+by b,a,c,d. These native observations are unchecked. No unwind, panic or
+foreign disposal guarantee follows. File and SQLite selected the same
+four-tag package and provider.
+
+| Identity | Digest |
+|---|---|
+| VersionHash | `5bf2522f54c5c7e4e3a69a7e28fcb5e3505d532866af9631ad87d81f549179f9` |
+| order2 ImplHash | `c3818a65f31202354c931a49d281b73679ae07fdcd0af1184b0929c68e41a866` |
+| Tag.release ImplHash | `d55e6aebbf93b0b70c58156e8765e5b7dfb20afe10d507f875eecd19edceb444` |
+
+### Earlier inert and nested input controls
 
 Run `python3 -B tests/unified_owner_guard.py target/debug/llmlang-server`
 from the same directory as above. File and SQLite selected identical
@@ -146,4 +170,4 @@ receipt and managed protocol controls. The three MCP scripts were
 apply and three invalid commits per store. O0 normal-path traces
 show no local drops on success, one Minus drop for prefixes 0–2,
 and Tail followed by Minus for prefix 3. These observations exclude
-unwind paths and do not define the missing ordering rule.
+unwind paths. The earlier ordering refusal controls are superseded by the four-tag case.

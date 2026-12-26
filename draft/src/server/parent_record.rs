@@ -646,12 +646,10 @@ pub(super) fn project(
                 json!({"initialized":prefix,"error":error,"cleanup_sequence":sequence});
             if let Some(inventory) = job["projected_input"].get("guard_ownership").cloned() {
                 let partial = &mut job["partial_initialization"];
-                if !inventory["parameter_cleanups"].as_array().unwrap().is_empty() {
-                    if !sequence.is_empty() {
-                        return Err(validation("unspecified relative cleanup order for parameters and staged locals"));
-                    }
-                    partial["cleanup_sequence"] = inventory["parameter_cleanups"].clone();
-                }
+                // ADR-063: staged locals first, then still-owned parameters.
+                let remaining = inventory["parameter_cleanups"].as_array()
+                    .ok_or_else(|| validation("missing outstanding owner cleanups"))?;
+                partial["cleanup_sequence"].as_array_mut().unwrap().extend_from_slice(remaining);
                 partial["ownership"] = inventory;
             }
             if let Some((index, field, partial)) = &nested_failure {

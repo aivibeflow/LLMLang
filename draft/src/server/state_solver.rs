@@ -1723,6 +1723,20 @@ fn projected_receipts_bind_source_path_layout_and_destination() {
     let rows = std::slice::from_ref(&row);
     assert!(projected_rows(&job, rows));
     assert!(!projected_rows(&job, &[]));
+    // Two staged locals followed by two remaining parameters. Reordering
+    // either partition or moving a parameter ahead of a local is observable.
+    let mut expected = job.clone();
+    expected["partial_initialization"] = json!({"cleanup_sequence":[
+        {"component_path":["second"]},{"component_path":["first"]},
+        {"parameter_index":3},{"parameter_index":2}]});
+    let mut matched = row.clone();
+    matched["partial_initialization"] = expected["partial_initialization"].clone();
+    assert!(projected_rows(&expected, std::slice::from_ref(&matched)));
+    for i in 0..3 {
+        let mut stale = matched.clone();
+        stale["partial_initialization"]["cleanup_sequence"].as_array_mut().unwrap().swap(i,i+1);
+        assert!(!projected_rows(&expected, &[stale]));
+    }
     for field in ["owned_moves","cleanup_sequence","partial_initialization"] {
         let mut selected = job.clone();
         selected[field] = json!([{"parameter_index":1,"component_path":["right"]}]);
