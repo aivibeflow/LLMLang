@@ -491,7 +491,8 @@
         "r85": "research/language-design/RT-01/STARTER-TRANSFER-01/REPORT.md",
         "r86": "research/language-design/RT-01/T06-DURABLE-HANDOFF-01/PROTOCOL.md",
         "r87": "research/language-design/RT-01/T06-DURABLE-HANDOFF-01/REPORT.md",
-        "r88": "research/language-design/RT-01/T05-TRANSITION-01/PROTOCOL.md"
+        "r88": "research/language-design/RT-01/T05-TRANSITION-01/PROTOCOL.md",
+        "r89": "research/language-design/RT-01/T05-TRANSITION-01/REPORT.md"
       },
       "criteria": [
         {
@@ -621,7 +622,8 @@
             "r85",
             "r86",
             "r87",
-            "r88"
+            "r88",
+            "r89"
           ]
         }
       ]
