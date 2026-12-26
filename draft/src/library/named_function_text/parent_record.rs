@@ -49,6 +49,8 @@ impl Pod {
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Initializer {
+    Projected { struct_impl_hash: String, guard: bool, value: Box<Initializer> },
+    Physical(Vec<String>),
     Conditional { parameters: Vec<String>, value: Box<Initializer> },
     Choice { test: Test, yes: Box<Initializer>, no: Box<Initializer> },
     Input(usize),
@@ -170,7 +172,7 @@ impl Initializer {
         }
     }
     fn validate(&self, prefix: usize) -> Result<()> {
-        if matches!(self, Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
+        if matches!(self, Self::Projected {..} | Self::Physical(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
             return Err(invalid("unscoped conditional initializer"));
         }
         if let Self::Payload {values,..} = self {
@@ -239,6 +241,10 @@ impl Initializer {
     }
     pub fn ast(&self, ty: &str) -> Result<Value> {
         crate::check_hash(ty)?;
+        if let Self::Projected { struct_impl_hash, guard, value } = self {
+            choices::validate_projection(struct_impl_hash, *guard, value)?;
+            return Ok(json!({"encoding_version":1,"body":{"kind":KIND,"type_hash":ty,"initializer":self}}));
+        }
         if let Self::Conditional { parameters, value } = self {
             choices::validate(parameters, value)?;
             return Ok(json!({"encoding_version":1,"body":{"kind":KIND,"type_hash":ty,"initializer":self}}));
@@ -512,8 +518,14 @@ fn guarded(
     })
 }
 
-/// Dispatch only complete conditional constructors for a root containing
-/// embedded records and no parent. Preserve other constructor routes.
+/// A projected ancestor can itself have no parents. Dispatch only when a
+/// record parameter supplies a field read within an explicit literal.
+pub fn projection_candidate(sig: &Value, source: &str) -> bool {
+    sig["parameters"][0]["type"]["struct_impl_hash"].is_string()
+        && compound::parse(source).is_ok_and(|b| choices::projection(&b).is_some())
+}
+
+/// Dispatch complete conditional constructors containing embedded records.
 pub fn conditional_candidate(source: &str) -> bool {
     compound::parse(source).is_ok_and(|block| choices::candidate(&block).is_some())
 }
@@ -577,6 +589,9 @@ pub fn project_with_factory(
     };
     let node = if sig["result"]["result"].is_array() {
         guarded(sig, &syntax, factory)?
+    } else if let Some(e) = choices::projection(&syntax).filter(|_| sig["parameters"][0]["type"]["struct_impl_hash"].is_string()) {
+        if factory.is_some() { return Err(invalid("projected construction cannot call a factory")); }
+        choices::project_fields(sig, e)?
     } else if let Some(e) = choices::candidate(&syntax) {
         if factory.is_some() { return Err(invalid("conditional construction cannot call a factory")); }
         choices::project(sig, e)?
@@ -625,6 +640,7 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
     };
     let syntax = compound::parse(&named.text)?;
     if choices::candidate(&syntax).is_none()
+        && choices::projection(&syntax).is_none()
         && !matches!(syntax.stmts.last(),Some(Stmt::Expr(Expr::Call(c),None)) if matches!(&*c.func,Expr::Path(p) if p.path.is_ident("Ok")))
         && !matches!(syntax.stmts.as_slice(), [Stmt::Expr(Expr::Struct(root),None)] if root.fields.iter().any(|field|matches!(field.expr,Expr::Struct(_))))
     {

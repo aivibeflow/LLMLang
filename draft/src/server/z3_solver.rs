@@ -180,7 +180,15 @@ impl Solver {
         core: bool,
         deadline: Instant,
     ) -> Result<Outcome> {
-        self.check_using(assertions, values, core, deadline, MAX_CHECK, "(check-sat)")
+        self.check_using(assertions, values, core, deadline, MAX_CHECK, "(check-sat)", false)
+    }
+
+    /// Record specifications evaluate over mathematical integers. An
+    /// out-of-range counterexample is still a valid diagnostic.
+    pub(super) fn check_record_result(
+        &mut self, assertions: &str, values: &[&str], deadline: Instant,
+    ) -> Result<Outcome> {
+        self.check_using(assertions, values, false, deadline, MAX_CHECK, "(check-sat)", true)
     }
 
     pub fn check_bitvectors(
@@ -214,7 +222,7 @@ impl Solver {
         } else {
             MAX_CHECK
         };
-        self.check_using(assertions, values, false, deadline, maximum, check)
+        self.check_using(assertions, values, false, deadline, maximum, check, false)
     }
 
     fn check_using(
@@ -225,6 +233,7 @@ impl Solver {
         deadline: Instant,
         max_check: Duration,
         check: &str,
+        mathematical: bool,
     ) -> Result<Outcome> {
         let remaining = deadline
             .saturating_duration_since(Instant::now())
@@ -280,7 +289,7 @@ impl Solver {
                         if pair.len() != 2 {
                             return Err(tool_error("Z3 model returned an invalid pair"));
                         }
-                        pair[1].scalar()
+                        pair[1].scalar(mathematical)
                     })
                     .collect::<Result<Vec<_>>>()?;
                 Ok(Outcome::Sat(values))
@@ -584,7 +593,25 @@ impl Sexp {
         }
     }
 
-    fn scalar(&self) -> Result<Value> {
+    fn scalar(&self, mathematical: bool) -> Result<Value> {
+        if mathematical {
+            let (digits, negative) = match self {
+                Self::Atom(digits) => (digits.as_str(), false),
+                Self::List(parts) if parts.len() == 2 && parts[0].atom()? == "-" =>
+                    (parts[1].atom()?, true),
+                _ => return Err(tool_error("expected integer record model value")),
+            };
+            if digits.is_empty() || !digits.bytes().all(|b| b.is_ascii_digit()) {
+                return Err(tool_error("non-integer record model value"));
+            }
+            // Keep the existing JSON number for machine integers. Preserve
+            // larger mathematical values as decimal strings without rounding.
+            if negative {
+                let signed = format!("-{digits}");
+                return Ok(signed.parse::<i64>().map(Value::from).unwrap_or(Value::String(signed)));
+            }
+            return Ok(digits.parse::<u64>().map(Value::from).unwrap_or_else(|_| json!(digits)));
+        }
         match self {
             Self::Atom(value) if value == "true" || value == "false" => Ok(json!(value == "true")),
             Self::Atom(value)
@@ -665,6 +692,23 @@ fn sexp(input: &str) -> Result<Sexp> {
 #[cfg(test)]
 mod fingerprint_tests {
     use super::*;
+
+    #[test]
+    fn record_model_keeps_unbounded_counterexamples_exact() {
+        for (source, expected) in [
+            ("18446744073709551616", json!("18446744073709551616")),
+            ("(- 9223372036854775809)", json!("-9223372036854775809")),
+            ("(- 9223372036854775808)", json!(i64::MIN)),
+            ("18446744073709551615", json!(u64::MAX)),
+        ] {
+            let value = sexp(source).unwrap();
+            assert_eq!(value.scalar(true).unwrap(), expected);
+            assert_eq!(value.scalar(false).is_err(), expected.is_string());
+        }
+        for source in ["NaN","(- -1)","1.2","(+ 3 4)"] {
+            assert!(sexp(source).unwrap().scalar(true).is_err());
+        }
+    }
 
     #[test]
     fn solver_file_digest_reuses_unchanged_files_and_rehashes_replacements() {

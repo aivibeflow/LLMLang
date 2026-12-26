@@ -22,6 +22,17 @@ fn place(slot: usize, field: &str) -> String {
     format!("p{slot}_{field}")
 }
 
+/// Field keys are generated as p{slot}_{member} by place().
+pub(super) fn phase_reads(mutation: &Value, fields: &[Value], output: bool) -> Result<Vec<Value>> {
+    let Some(slot) = mutation["result_slot"].as_u64() else { return Ok(fields.to_vec()) };
+    let count = mutation["input_count"].as_u64().ok_or_else(|| validation("missing input count"))?;
+    let prefix = format!("p{slot}_");
+    Ok(fields.iter().filter(|f| {
+        let matches = f[0].as_str().is_some_and(|key| key.starts_with(&prefix));
+        if output { matches } else { slot < count || !matches }
+    }).cloned().collect())
+}
+
 pub(super) fn project(
     package: &Package,
     sig: &FunctionSignature,
@@ -52,6 +63,9 @@ pub(super) fn project(
     if !claims.is_empty() {
         result_fields(&body, &sig.typed, package)?;
     }
+    if super::record_call::multiple_values(sig) {
+        super::record_call::value_call(package, sig, provided)?;
+    }
     let cleanup = sig.typed["parameters"][0]["name"] == "self";
     if cleanup
         && (body.parameters.len() != 1
@@ -73,13 +87,71 @@ pub(super) fn project(
     Ok((text, body.ast().map_err(validation)?, checked, job))
 }
 
+// Reuse the single-root physical walk for every occurrence. The solver
+// namespace includes the ABI argument index even for identical child types.
+fn composed_values(
+    package: &Package,
+    inputs: &[Value],
+    result: &Value,
+    returned: Option<usize>,
+    syntax: syn::Block,
+) -> Result<Option<(CheckedRow, Value)>> {
+    let mut composed = false;
+    for ty in inputs {
+        let Some(pin) = ty["struct_impl_hash"].as_str() else { return Ok(None) };
+        let d = super::native_record::declaration(package, pin)?;
+        composed |= !d.parents.is_empty() || d.fields.iter().any(|f|
+            matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }));
+    }
+    if !composed { return Ok(None); }
+    if !inputs.contains(result) || returned.is_some_and(|i| inputs.get(i) != Some(result)) {
+        return Err(validation("expected an exact whole composed result"));
+    }
+    let mut layouts = BTreeMap::new();
+    let mut roles = Vec::new();
+    let mut rules = Vec::new();
+    let mut fields = Vec::new();
+    let output = returned.is_none().then_some(result);
+    for (i, ty) in inputs.iter().chain(output).enumerate() {
+        let shape = record_mutation::Body::whole(ty).map_err(validation)?;
+        let (row, job) = super::parent_record::mutation(package, &shape, syn::parse_quote!({}), &[], false)?;
+        for (pin, layout) in row.layouts {
+            if layouts.insert(pin, layout.clone()).is_some_and(|old| old != layout) {
+                return Err(validation("inconsistent component layouts across value arguments"));
+            }
+        }
+        roles.push(json!({"name":format!("p{i}"),"shape":ty}));
+        for mut rule in job["rules"].as_array().ok_or_else(|| validation("missing component rules"))?.clone() {
+            rule["parameter_index"] = json!(i);
+            rules.push(rule);
+        }
+        for field in job["mutation"]["record_fields"].as_array().ok_or_else(|| validation("missing component fields"))? {
+            let suffix = field["name"].as_str().and_then(|s| s.strip_prefix("p0_"))
+                .ok_or_else(|| validation("missing physical field path"))?;
+            fields.push(json!({"name":place(i,suffix),"type":field["type"]}));
+        }
+    }
+    fields.sort_by(|a,b| a["name"].as_str().cmp(&b["name"].as_str()));
+    let job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
+        "mutation":{"whole_value":true,"record_fields":fields,"parameters":{},"steps":[],
+        "input_count":inputs.len(),"result_slot":returned.unwrap_or(inputs.len())}});
+    Ok(Some((CheckedRow { body:syntax, layouts }, job)))
+}
+
 pub(super) fn plan(
     package: &Package,
     body: &record_mutation::Body,
     syntax: syn::Block,
     cleanup: bool,
 ) -> Result<(CheckedRow, Value)> {
-    let composed_layout = if cleanup || body.steps.is_empty() {
+    let copies = body.parameters.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1;
+    if copies && body.steps.is_empty() {
+        let Read::Slot(slot) = body.returned else { return Err(validation("missing composed result slot")) };
+        if let Some(plan) = composed_values(package, &body.parameters, &body.result, Some(slot), syntax.clone())? {
+            return Ok(plan);
+        }
+    }
+    let composed_layout = if cleanup || (body.steps.is_empty() && !copies) {
         let (pin, _) = receiver_type(&body.parameters[0])
             .ok_or_else(|| validation("missing exact record input"))?;
         let d = super::native_record::declaration(package, pin)?;
@@ -93,13 +165,51 @@ pub(super) fn plan(
     if composed_layout || body.qualified() {
         return super::parent_record::mutation(package, body, syntax, &[], cleanup);
     }
+    flat_plan(package, &body.parameters, &body.steps, &body.returned, &body.result, syntax, cleanup)
+}
+
+/// Project immutable public record arguments at their original positions.
+/// For multiple copies, append a fresh result role behind the input slots.
+pub(super) fn result_call_plan(
+    package: &Package,
+    inputs: &[Value],
+    result: &Value,
+    syntax: syn::Block,
+) -> Result<(CheckedRow, Value)> {
+    if inputs.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1 {
+        if let Some(plan) = composed_values(package, inputs, result, None, syntax.clone())? {
+            return Ok(plan);
+        }
+        // The public result has no alias to any input. Give it its own
+        // role even if all input records share a declaration.
+        let mut roles = inputs.to_vec();
+        roles.push(result.clone());
+        let (row, mut job) = flat_plan(package, &roles, &[], &Read::Slot(inputs.len()), result, syntax, false)?;
+        job["mutation"]["input_count"] = json!(inputs.len());
+        return Ok((row, job));
+    }
+    let slot = inputs.iter().position(|ty| ty == result)
+        .ok_or_else(|| validation("missing whole record result slot"))?;
+    flat_plan(package, inputs, &[], &Read::Slot(slot), result, syntax, false)
+}
+
+fn flat_plan(
+    package: &Package,
+    inputs: &[Value],
+    updates: &[Step],
+    returned: &Read,
+    result: &Value,
+    syntax: syn::Block,
+    cleanup: bool,
+) -> Result<(CheckedRow, Value)> {
+    let copies = inputs.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1;
     let contracts = &package.tables["contract_rules"];
     let mut layouts = BTreeMap::new();
     let mut fields = BTreeMap::new();
     let mut rules = Vec::new();
     let mut roles = Vec::new();
     let mut parameters = json!({});
-    for (i, ty) in body.parameters.iter().enumerate() {
+    for (i, ty) in inputs.iter().enumerate() {
         let Some((pin, _)) = receiver_type(ty) else {
             parameters[format!("a{i}")] = ty.clone();
             continue;
@@ -109,7 +219,7 @@ pub(super) fn plan(
         } else {
             record_layout(package, pin, "mutation", true)?
         };
-        if body.steps.is_empty() && decl.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable {
+        if (copies || updates.is_empty()) && decl.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable {
             return Err(validation("whole value requires a copyable record"));
         }
         layouts.insert(pin.into(), layout);
@@ -145,7 +255,7 @@ pub(super) fn plan(
                 "expected static write or operation_exit invariants and transitions",
             ));
         }
-        if body.steps.is_empty() && selected.iter().any(|r| r["kind"] != "invariant") {
+        if (copies || updates.is_empty()) && selected.iter().any(|r| r["kind"] != "invariant") {
             return Err(validation("whole value requires invariant-only state"));
         }
         roles.push(json!({"name":format!("p{i}"),"shape":{"struct_impl_hash":pin},"signature":row["state_signature"]}));
@@ -164,7 +274,7 @@ pub(super) fn plan(
             .cloned()
             .ok_or_else(|| validation(format!("unknown record field {field}")))
     };
-    let mut types = body.parameters.clone();
+    let mut types = inputs.to_vec();
     let input = |read: &Read, types: &[Value]| -> Result<(Value, Value, Value)> {
         let (kind, value) = match read {
             Read::Path(_) | Read::OkOwner(_) | Read::Error(_) | Read::Binary {..} | Read::Select {..} | Read::Payload {..} | Read::FixedCast {..} | Read::WordCast {..} | Read::Variant {..} => return Err(validation("unexpected nested scalar read")),
@@ -174,7 +284,7 @@ pub(super) fn plan(
             }
             Read::Slot(i) => (
                 types[*i].clone(),
-                if *i < body.parameters.len() {
+                if *i < inputs.len() {
                     json!({"parameter":format!("a{i}")})
                 } else {
                     json!({"local":format!("v{i}")})
@@ -193,7 +303,7 @@ pub(super) fn plan(
         Ok((kind, value, json!([])))
     };
     let mut steps = Vec::new();
-    for step in &body.steps {
+    for step in updates {
         steps.push(match step {
             Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. } => return Err(validation("mixed parent and flat mutation")),
             Step::Bind(read) => {
@@ -212,7 +322,7 @@ pub(super) fn plan(
             }
         });
     }
-    if input(&body.returned, &types)?.0 != body.result {
+    if input(returned, &types)?.0 != *result {
         return Err(validation("incorrect record mutation result type"));
     }
     let checked = CheckedRow {
@@ -225,7 +335,12 @@ pub(super) fn plan(
         .collect::<Vec<_>>();
     let mut job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
         "mutation":{"record_fields":record_fields,"parameters":parameters,"steps":steps}});
-    if body.steps.is_empty() {
+    if copies {
+        let Read::Slot(slot) = returned else { return Err(validation("missing record result slot")); };
+        job["mutation"]["result_slot"] = json!(slot);
+        job["mutation"]["input_count"] = json!(inputs.len());
+    }
+    if updates.is_empty() {
         job["mutation"]["whole_value"] = json!(true);
     }
     Ok((checked, job))

@@ -72,7 +72,7 @@ pub(super) fn values(
         parameters: &c["parameters"],
         symbols: arguments,
     };
-    let premise = digest(json!([
+    let mut premise = digest(json!([
         "guarded-component/v1",
         job["implementation_hash"],
         job["root_type_hash"],
@@ -83,6 +83,9 @@ pub(super) fn values(
         job["contract_hash"],
         c["component_path"]
     ]))?;
+    if let Some(source) = job.get("projected_input") {
+        premise = digest(json!(["projected-parent/v1", premise, source]))?;
+    }
     obj(&c["fields"])?
         .iter()
         .enumerate()

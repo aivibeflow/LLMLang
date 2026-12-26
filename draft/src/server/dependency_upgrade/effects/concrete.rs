@@ -478,7 +478,7 @@ pub(super) fn prove(
         return Ok(json!({"word_instances":instances,"tools":report["tools"]}));
     }
     // Only identical provided and public contracts yield reflexive
-    // refinement. Functional constructor claims get separate solver jobs.
+    // refinement. Functional record claims get separate solver jobs.
     let row = &owner.tables["functions"][root];
     if row["provided_contract_hash"] != public {
         return Err(unsupported());
@@ -490,7 +490,8 @@ pub(super) fn prove(
     let claim = match rules.as_slice() {
         [] => None,
         [rule]
-            if matches!(subject, Subject::Constructor) && record_result::is_record_result(rule) =>
+            if matches!(subject, Subject::Constructor | Subject::Record | Subject::Forward(_))
+                && record_result::is_record_result(rule) =>
         {
             Some(*rule)
         }
@@ -539,10 +540,13 @@ pub(super) fn prove(
         let results = report["record_result_checks"]
             .as_array()
             .ok_or_else(unsupported)?;
-        if results.is_empty()
+        if !results.iter().any(|r| r["implementation_hash"] == root && r["kind"] == "body_conformance")
+            || callee.as_ref().is_some_and(|id| !results.iter().any(|r|
+                r["implementation_hash"] == *id && r["kind"] == "call_refinement"))
             || results.iter().any(|r| {
                 r["status"] != "VERIFIED"
-                    || r["implementation_hash"] != root
+                    || (r["implementation_hash"] != root && !callee.as_ref().is_some_and(|id| r["implementation_hash"] == *id))
+                    || (r["implementation_hash"] == root && r["public_result_call"]["callee_impl_hash"].as_str() != callee.as_deref())
                     || r["contract_hash"] != public
                     || r["rule_hash"] != rule["rule_hash"]
             })

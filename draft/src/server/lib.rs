@@ -3812,7 +3812,7 @@ impl Server {
                         catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
                     )? {
                         sequence_checks.push(job);
-                    } else if let Some(job) = (dependencies.is_none())
+                    } else if let Some(job) = (dependencies.is_none() || record_call::covers(row))
                         .then(|| record_result::job(package, hash, &check, rules)).transpose()?.flatten()
                     {
                         record_result_jobs.push(job);
@@ -3965,6 +3965,21 @@ impl Server {
                         "kind": "state_contract", "contract_hash": hash,
                         "reason": "state contract verification is unavailable",
                     }));
+                }
+            }
+            for job in record_result_jobs.iter().filter(|j| j.get("public_result_call").is_some()) {
+                let call = &job["public_result_call"];
+                if !["body_conformance", "call_refinement"].iter().all(|kind| {
+                    record_result_jobs.iter().any(|provider|
+                        provider["kind"] == *kind
+                        && provider["implementation_hash"] == call["callee_impl_hash"]
+                        && provider["contract_hash"] == call["required_contract_hash"]
+                        && provider["rule_hash"] == job["rule_hash"]
+                        && provider["struct_impl_hash"] == job["struct_impl_hash"]
+                        && provider.get("public_result_call").is_none())
+                })
+                {
+                    return Err(validation("missing independent record_result provider proof"));
                 }
             }
             no_solver_jobs = checked.is_empty() && generic_providers.is_empty() && floating_jobs.is_empty()
@@ -4319,7 +4334,8 @@ impl Server {
             if reply["ok"] == true && request["record_result_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty())
                 && reply["report"]["record_result_checks"].as_array().is_none_or(|checks| {
                     checks.len() != request["record_result_jobs"].as_array().unwrap().len()
-                        || checks.iter().any(|check| check["status"] != "VERIFIED")
+                        || request["record_result_jobs"].as_array().unwrap().iter().zip(checks)
+                            .any(|(job, check)| !record_result::verified(job, check))
                 })
             {
                 return Err(ServerError::new("ToolError", "backend omitted required record result proofs"));

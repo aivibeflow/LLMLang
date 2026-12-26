@@ -12729,3 +12729,30 @@ cargo test --locked --manifest-path draft/build/server/Cargo.toml --features uni
 python3 -Bu tools/bootstrap/check_transfer_retry.py draft/build/server/target/debug/llmlang-server /tmp/transfer-retry
 cmp /tmp/transfer-retry/retry.json draft/reports/implementation-074-transfer-retry.json
 ```
+
+U147 [public record field mappings](draft/reports/implementation-074-record-relations.md)
+adds a nonempty contract case for direct and imported whole-record
+tails. The adopted flat unsigned `record_result` fragment requires one
+complete mapping, exact contract identity and independent provider
+proof. Signed and nested state invariants continue to work separately.
+Signed or nested function mappings and additional requires clauses
+are outside the specified contract fragment.
+
+U147 [multiple copyable record values](draft/reports/implementation-074-record-multiplicity.md)
+covers repeated and different flat record declarations with per-slot
+invariants, a distinct public result role and exact direct or imported
+bindings. Mixed arguments use the existing unsigned scalar mapping.
+Copy-forbidden arguments cannot enter this path. A public relation
+between record argument fields and results remains unsupported.
+
+U147 [ordered copies of composed children](draft/reports/implementation-074-multiple-parents.md)
+extends invariant-only direct and imported calls to multiple selected
+copyable children and guarded argument permutations. The diamond check
+keeps each base occurrence and declared boundary distinct. Owned parent
+conversion and additional result relations remain outside this route.
+
+U147 [explicit parent construction](draft/reports/implementation-074-explicit-parent.md)
+supports independent copyable ancestor literals built from qualified
+child scalar paths. Whole and nested guarded choices preserve exact
+input premises and destination checks. Bare parent extraction and
+arbitrary nested calls within projected leaves remain refused.
