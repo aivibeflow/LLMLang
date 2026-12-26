@@ -366,7 +366,8 @@
         "r60": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-SIGNATURE-LADDER-01/REPORT.md",
         "r61": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-LOCAL-ABSTRACT-OWNER-01/REPORT.md",
         "r62": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-FULL-ROSTER-01/REPORT.md",
-        "r63": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-NATIVE-INDEX-01/REPORT.md"
+        "r63": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-NATIVE-INDEX-01/REPORT.md",
+        "r64": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-CHECKED-INDEX-01/REPORT.md"
       },
       "criteria": [
         {
@@ -454,7 +455,8 @@
             "r60",
             "r61",
             "r62",
-            "r63"
+            "r63",
+            "r64"
           ]
         },
         {

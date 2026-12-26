@@ -1,0 +1,19 @@
+{
+  "command": [
+    "timeout",
+    "2400",
+    "cargo",
+    "build",
+    "--locked",
+    "--manifest-path",
+    "draft/build/server/Cargo.toml",
+    "--features",
+    "issuer-admission",
+    "--bin",
+    "llmlang-server",
+    "-j2"
+  ],
+  "exit": 0,
+  "seconds": 365.8241663210001,
+  "server": "25481d9b2da56931e6642a762ac0ec8141edc98065bffb82a8985d085b60a1d4"
+}

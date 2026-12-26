@@ -4018,6 +4018,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-006 — ordinary cleanup subject for one user-defined abstract owner](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-LOCAL-ABSTRACT-OWNER-01/REPORT.md)
   - [Which benchmark obligations reach ordinary verification?](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-FULL-ROSTER-01/REPORT.md)
   - [POB-025 signed index diagnostics in ordinary workspace verification](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-NATIVE-INDEX-01/REPORT.md)
+  - [POB025-CHECKED-INDEX-01 · Checked signed lookup at publication](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-CHECKED-INDEX-01/REPORT.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4102,7 +4103,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-15 — Rename, recursion and replacement across identity models](research/toolchain-and-collaboration/RT-15/RT-15-UNISON-IDENTITY-REPLAY.md)
   - [RT-06 — Guarded calls across provider rebinding](research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md)
   - [RT-15 matching Unison identity cases on the LLMLang candidate](research/toolchain-and-collaboration/RT-15/RT-15-RECURSIVE-IDENTITY-TRANSFER.md)
-- **conditional-proof-authority** (partial) — Determine when a conditional theorem can support a claim about the selected implementation.
+- **conditional-proof-authority** (completed) — Determine when a conditional theorem can support a claim about the selected implementation.
   - [RT-36 — Provider contracts and Toolchain verdict boundaries](research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md)
   - [RT-32 — Compositional caller proofs and exact discharge states](research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md)
   - [RT-32 conditional premise discharge, revocation and local publication authority](research/formal-verification/RT-32/RT-32-CONDITIONAL-PROOF-PUBLICATION-AUTHORITY.md)
@@ -4113,6 +4114,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-36 — Exact premise impact across multiple consumers](research/formal-verification/RT-36/RT-36-PREMISE-IMPACT.md)
   - [RT-36 signed premise policies on a stored caller](research/formal-verification/RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md)
   - [RT-36 — Local claim publication after withdrawal](research/formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/REPORT.md)
+  - [RT-36 — Signed premise review at package publication](research/formal-verification/RT-36/ISSUER-PUBLICATION-01/REPORT.md)
 - **cx19-independent-labels** (completed) — Derive expected labels for all 14 provisional CX-19 cases from cost rules, assumptions and witnesses before comparing analyzer verdicts.
   - [RT-34 CX-19 independent pointwise budget adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md)
   - [RT-34 provisional resource inference comparison](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
