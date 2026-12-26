@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/workspace/scratch/42dda6eb8825/smt3-c3/research/formal-verification/RT-33/HISTORY-ROWS-01/collect.py", line 103, in <module>
+    main(*sys.argv[1:])
+  File "/workspace/scratch/42dda6eb8825/smt3-c3/research/formal-verification/RT-33/HISTORY-ROWS-01/collect.py", line 87, in main
+    client.request("resources/read", uri=uri)
+  File "/workspace/scratch/42dda6eb8825/smt3-c3/research/formal-verification/RT-33/HISTORY-ROWS-01/collect.py", line 54, in capture
+    reply = request(method, **params)
+            ^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/workspace/scratch/42dda6eb8825/smt3-c3/draft/build/server/mcp_client.py", line 237, in request
+    raise RpcError(response["error"])
+mcp_client.RpcError: Resource unavailable

@@ -1,0 +1,1 @@
+{"command": ["timeout", "-k", "3", "600", "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3", "-B", "/workspace/scratch/42dda6eb8825/smt3-c3/research/formal-verification/RT-33/HISTORY-ROWS-01/collect.py", "e0bef1b0a7b4e7429410ce9812784024b1bb0a71", "/workspace/scratch/42dda6eb8825/smt3-registered-e0bef1b0/raw.jsonl.gz"], "exit": 1, "ns": 12901161061}
