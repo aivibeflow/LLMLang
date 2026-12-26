@@ -2240,6 +2240,61 @@ loan to remain valid across every supported path, and
 unknown invocation no usable bound. The scalar result contract cannot
 justify an arbitrary future supplied by another caller. No public
 effect mask or runtime trust follows from these checks.
+
+### Hosted callback activation after an affine move (005, 018)
+
+The [hosted resolver](draft/src/server/native/submitted.rs) follows the
+selected named async I64 provider through immutable local transfers.
+It records a separate instance for each construction, including repeated
+calls with identical pins. An executor slot consumes the instance. A
+move invalidates the source, and a later use after an `if` needs ownership
+on both paths. The resolver checks the literal forwarding callback on
+activation against the selected implementation. A prior cancellation
+request gives no exemption. [Native lowering](draft/src/server/native.rs)
+also checks the selected cleanup chain once exact owners are available.
+
+Run [the submission test](draft/build/server/tests/affine_submission_e2e.py)
+from `draft/build/server` with
+`PYTHONPATH=.:tests python tests/affine_submission_e2e.py target/debug/llmlang-server --evidence /tmp/submission.json`.
+The [scheduling suite](draft/build/server/tests/blocking_offload_target.py)
+also exercises a moved callback whose owned local invokes a blocking
+cleanup. That refusal occurs at build time. Authoring lacks the final
+cleanup owner map.
+
+The ordinary MCP run rejected 25 edits without advancing the workspace,
+including a rebinding to a transitive thread join, duplicate moves, a
+borrow, a wrapped callback and opaque invocations in both coroutine
+kinds. It exercised all nine hosted operations with computation slots.
+The Linux x86-64 program ran before and after a file-store restart,
+including pre-cancellation of a moved task and normal execution of a
+different moved task. The hosted Linux i686 request failed with
+`UnsupportedProfile`. Application snapshot
+`b9237f9f89e16646a90a832f4bbd799130f452b57e0430ba8b117617717df8b4`
+used runtime snapshot
+`f9b181725b7357f3c1f4ce07ece43eaddb1b3b4c9755b0314a45002dff2ac3fb`
+in this run. The cancellable pair runtime digest was
+`sha256:919755daed894f21a4605fb55d06e2de9d6e2ea858b4abad372a342e7a460621`.
+All seven assumed primitive boundaries matched after
+restart, including the cancellable pair's call compatibility obligation
+`0fe1c29f680fbf5191f4272e8b021d75637352ffd018fd0117c0b1c758f7b1b2`
+and verification context
+`546213c3a68099f0b6c6642b813a04fe4eeb99bf74fea6195d708207524b6d4a`.
+The report has no behavioral checks. Native status is `unchecked`.
+The hosted foreign cleanup observer still uses the existing assumed
+boundary. A named C import cannot prove an activated callback safe.
+Indirect callable and C pointer invocations without exclusion evidence
+fail on inline coroutine paths. The exact generic forwarding body
+defers the callback check to the concrete activation.
+
+This scope uses only existing hosted `ComputationI64` slots. General
+capture lifetimes, arbitrary callback expressions, loop ownership,
+selection between different surviving providers and complete primitive
+effect summaries remain open. The owner decision for an escaping future
+is how a signature binds the exact activation provider and its input and
+outcome contracts, owns or borrows each capture through settlement and
+bounds activation and cancellation cleanup. No general factory signature,
+public scheduling mask, new executor policy or platform authority is added.
+
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
 
 The [implementation notes](draft/adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)
