@@ -5346,6 +5346,26 @@ mod __llmlang_local_tasks {
     }
 
     pub fn task_run_movable_scope_i64(body: impl FnOnce(&MovableScope<'_>) -> i64) -> Option<i64> {
+        run_dynamic_scope(false, body)
+    }
+
+    // The hosted read executor opts into a lazy blocking pool. Ordinary
+    // movable scopes keep their original admission and offload behavior.
+    pub(crate) fn task_run_movable_io_scope_i64(body: impl FnOnce(&MovableScope<'_>) -> i64) -> Option<i64> {
+        run_dynamic_scope(true, body)
+    }
+
+    pub(crate) fn movable_slot(child: &MovableChildI64<'_>) -> usize {
+        child.completion.task
+    }
+
+    pub(crate) fn movable_awaiting_offload(child: &MovableChildI64<'_>) -> bool {
+        let state = child.completion.queue.state.lock().unwrap();
+        let slot = &state.slots[child.completion.task];
+        slot.execution == Execution::Waiting && slot.blocking_pending()
+    }
+
+    fn run_dynamic_scope(offload: bool, body: impl FnOnce(&MovableScope<'_>) -> i64) -> Option<i64> {
         let _execution = ExecutionGuard::enter()?;
         let queue = Queue::with_state(State { admission_open: true, ..State::new(0) });
         let tasks = Mutex::new(Vec::new());
@@ -5356,7 +5376,8 @@ mod __llmlang_local_tasks {
                 let admitted_tasks = &tasks;
                 std::thread::Builder::new().spawn_scoped(scope, move || {
                     let _execution = ExecutionGuard::enter().expect("fresh task worker");
-                    drive_movable(admission_queue, admitted_tasks, worker, None, false, |_, _| {});
+                    let pool = offload.then(|| Rc::new(OnceCell::new()));
+                    drive_movable(admission_queue, admitted_tasks, worker, pool, false, |_, _| {});
                 })
             };
             let source = spawn(Worker::Source).ok()?;
