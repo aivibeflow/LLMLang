@@ -63,6 +63,38 @@ fn negated(value: Expression) -> Expression {
     }
 }
 
+// Preserve the ownership join of a conditional exit. Work before the
+// guard may own a computation. The exiting arm and the remaining path
+// must settle it independently. A break nests subsequent trips only on
+// the remaining path. Both arms of a continue rejoin at the next trip.
+fn settlement_exit(tail: &[Statement]) -> Option<(Vec<Statement>, bool)> {
+    for (i, step) in tail.iter().enumerate() {
+        let Statement::If { condition, then_branch, else_branch } = step else { continue };
+        let Some((exit, settlement)) = then_branch.split_last() else { continue };
+        let breaks = match exit {
+            Statement::Continue => false,
+            Statement::Break => true,
+            _ => continue,
+        };
+        // Keep the previous canonical projection of empty guard arms.
+        if settlement.is_empty() && else_branch.is_empty()
+            && (breaks && i + 1 == tail.len() || !breaks && i == 0)
+        {
+            return None;
+        }
+        let mut iteration = tail[..i].to_vec();
+        let mut remaining = else_branch.clone();
+        remaining.extend_from_slice(&tail[i + 1..]);
+        iteration.push(Statement::If {
+            condition: condition.clone(),
+            then_branch: settlement.to_vec(),
+            else_branch: remaining,
+        });
+        return Some((iteration, breaks));
+    }
+    None
+}
+
 fn expand_loop(
     prefix: &[Statement], step: &Statement, names: &mut Names, next: &mut u32, budget: &mut u32,
 ) -> Result<Vec<Statement>> {
@@ -85,7 +117,7 @@ fn expand_loop(
             let [.., Statement::If {
                 condition: Expression::Compare { operator: Comparison::Greater, left, right },
                 then_branch, else_branch,
-            }, _] = prefix else { return Err(invalid("missing computation bound guard")) };
+            }, _] = prefix else { return Err(invalid("missing computation bound guard: a loop measure does not supply a scalar invariant")) };
             if **left != measure.bound || !matches!(then_branch.as_slice(), [Statement::Return { .. }])
                 || !else_branch.is_empty()
             {
@@ -132,6 +164,15 @@ fn expand_loop(
         });
         names.insert(counter, *next);
         *next += 1;
+        if let Some((iteration, breaks)) = settlement_exit(tail) {
+            current.extend(copy_block(&iteration, names.clone(), next, budget)?);
+            if breaks {
+                has_break = true;
+                let Some(Statement::If { else_branch, .. }) = current.last_mut() else { unreachable!() };
+                current = else_branch;
+            }
+            continue;
+        }
         let mut iteration = tail.to_vec();
         // A leading continue guard skips exactly this iteration's work.
         if let [Statement::If { condition, then_branch, else_branch }, work @ ..] = tail {
