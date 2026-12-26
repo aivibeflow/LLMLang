@@ -134,10 +134,13 @@ pub(super) enum Subject {
     },
     Forward(Reference),
     Word(WordReceipt),
+    CheckedInteger,
     NominalForward(String),
     NominalPackage(Reference),
     Sum(Value),
 }
+
+mod checked_integer;
 
 pub(super) fn direct(
     package: &Package,
@@ -149,7 +152,8 @@ pub(super) fn direct(
     let constructor = row["named_text"]["record_constructor_type_hash"].is_string();
     let forward = record_call::covers(row);
     let word = uses_words(&row["canonical_body"]);
-    if !record && sum.is_none() && !constructor && !forward && !word {
+    let checked_integer = checked_integer::covers(package, row)?;
+    if !checked_integer && !record && sum.is_none() && !constructor && !forward && !word {
         return Ok(None);
     }
     let typed = package.function_signature(row).map_err(validation)?;
@@ -160,6 +164,10 @@ pub(super) fn direct(
         || typed.typed.get("type_parameters").is_some()
     {
         return Err(unsupported());
+    }
+    if checked_integer {
+        checked_integer::effects(&row["canonical_body"]["body"], features)?;
+        return Ok(Some(Subject::CheckedInteger));
     }
     if let Some(signature) = sum {
         if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
@@ -392,6 +400,9 @@ pub(super) fn prove(
 ) -> Result<Value> {
     if matches!(subject, Subject::Sum(_) | Subject::NominalForward(_) | Subject::NominalPackage(_)) {
         return super::super::prove_provider_in(server, owner, root, public, deps);
+    }
+    if matches!(subject, Subject::CheckedInteger) {
+        return checked_integer::prove(server, owner, root, public, deps);
     }
     if let Subject::Word(receipt) = subject {
         let package = server.combine_selected(owner, deps)?;
