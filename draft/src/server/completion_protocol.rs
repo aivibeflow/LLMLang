@@ -496,6 +496,7 @@ mod tests {
                 "let guard = receiver.lock().unwrap(); let job = guard.recv();",
             ),
             edit("impl Wake for Registration", "impl Registration"),
+            edit("state.preparing_batch = false;", "state.preparing_batch = true;"),
             edit(
                 "if queue.state.lock().unwrap().finish_blocking(task, invocation, receipt)",
                 "if false",

@@ -35,7 +35,7 @@ pub(super) fn wrappers(file: &syn::File) -> Result<String> {
     }
     hash(&selected)
 }
-const REVIEWED: &str = "4a42c0a76c8dd17d4bffca18d132aab1da2f7c66f3041912b72d49a3da1420bc";
+const REVIEWED: &str = "751af3d5238695e0823c7fc3f7922eb40b8ff518be653c2b40feeed05f1964b0";
 
 pub(super) fn regions(b: &BTreeMap<String, Block>, wrappers: String) -> Value {
     let poll = &b["CompletionWait.poll"].stmts;
