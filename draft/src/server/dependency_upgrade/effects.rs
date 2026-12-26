@@ -32,10 +32,9 @@ fn identity(program: &Program, id: &str) -> String {
     format!("{}@{id}", program.name)
 }
 
-// The admitted IR contains scalar values, arithmetic, conditionals, local
-// bindings, outcomes and linked calls. It contains no task, foreign, loan,
-// cleanup, pointer or primitive operation. Check every call boundary before
-// claiming absence, including an implementation with no contract clauses.
+// Check every call boundary before claiming scheduling exclusions. The
+// concrete walk also supplies generated local release edges. The closed
+// leaf projections admit no task, foreign, pointer or primitive operations.
 fn check_inline(root: &str, edges: &BTreeMap<String, BTreeSet<String>>) -> Result<()> {
     let boundaries: BTreeMap<_, Vec<_>> = edges
         .iter()
@@ -154,9 +153,70 @@ fn resolve_subject<'a>(
         {
             features.extend(direct);
             match subject {
-                concrete::Subject::Record => continue,
+                concrete::Subject::Record
+                | concrete::Subject::Constructor
+                | concrete::Subject::Word(_) => continue,
+                concrete::Subject::Release => {
+                    return Err(ServerError::new(
+                        "UnsupportedProfile",
+                        "implicit cleanup is not a callable discovery root",
+                    ))
+                }
+                concrete::Subject::Owned { sequence, .. } => {
+                    for op in sequence
+                        .as_array()
+                        .ok_or_else(|| validation("missing owned cleanup sequence"))?
+                    {
+                        let pin = op["callee_impl_hash"]
+                            .as_str()
+                            .ok_or_else(|| validation("missing cleanup implementation"))?;
+                        children.insert(identity(owner, pin));
+                        pending.push((owner, pin.to_owned(), false));
+                    }
+                    continue;
+                }
+                concrete::Subject::Forward(reference) | concrete::Subject::NominalPackage(reference) => {
+                    let (provider, pin) = concrete::forward_target(
+                        server, owner, root, reference, target, &mut links,
+                    )?;
+                    children.insert(identity(provider, &pin));
+                    pending.push((provider, pin, false));
+                    continue;
+                }
+                concrete::Subject::NominalForward(pin) => {
+                    children.insert(identity(owner, pin));
+                    pending.push((owner, pin.clone(), false));
+                    continue;
+                }
                 concrete::Subject::Sum(ir) => ir.clone(),
             }
+        } else if matches!(concrete, Some((concrete::Subject::NominalForward(_) | concrete::Subject::NominalPackage(_), _))) {
+            let Some(concrete::Subject::Sum(ir)) = concrete::direct(&package, row, features)? else {
+                return Err(validation("missing closed nominal match provider"));
+            };
+            ir
+        } else if matches!(concrete, Some((concrete::Subject::Owned { .. }, _))) {
+            if !matches!(
+                concrete::direct(&package, row, features)?,
+                Some(concrete::Subject::Release)
+            ) {
+                return Err(ServerError::new(
+                    "UnsupportedProfile",
+                    "missing checked local cleanup",
+                ));
+            }
+            continue;
+        } else if matches!(concrete, Some((concrete::Subject::Forward(_), _))) {
+            if !matches!(
+                concrete::direct(&package, row, features)?,
+                Some(concrete::Subject::Record)
+            ) {
+                return Err(ServerError::new(
+                    "UnsupportedProfile",
+                    "record forwarding requires a closed mutation",
+                ));
+            }
+            continue;
         } else {
             let signature = direct_types(&package, row, &id, features)?;
             let provided = row["provided_contract_hash"]
@@ -472,17 +532,8 @@ impl SourceEffects {
                 )));
             }
         }
-        self.compile_context(
-            server,
-            program,
-            root,
-            target,
-            owner,
-            pin,
-            replacement,
-            false,
-        )
-        .map(Some)
+        self.compile_context(server, program, root, target, owner, pin, replacement, None)
+            .map(Some)
     }
 
     fn compile_context(
@@ -494,7 +545,7 @@ impl SourceEffects {
         owner: &Program,
         pin: &str,
         replacement: Option<&Program>,
-        verified_record: bool,
+        selected: Option<(&concrete::Subject, &publication::ClosureMembers)>,
     ) -> Result<String> {
         let executable = self.startup.is_some();
         if !executable && program.selection.entry_point.as_deref() == Some(root) {
@@ -503,7 +554,8 @@ impl SourceEffects {
                 "only_features entry requires the checked hosted startup model",
             ));
         }
-        let profile = native_profile(target, &self.features, executable)?;
+        let owned = matches!(selected, Some((concrete::Subject::Owned { .. }, _)));
+        let profile = native_profile(target, &self.features, executable, owned)?;
         let mut deps = BTreeMap::new();
         for (name, inputs) in &self.publication_inputs {
             if name == &program.name {
@@ -523,6 +575,9 @@ impl SourceEffects {
         let package = server.combine_selected(program, &deps)?;
         let mut bindings = server.selected_catalogs(program, &deps)?;
         bindings.package_links = self.links.clone();
+        if let Some((concrete::Subject::Forward(_) | concrete::Subject::NominalPackage(_), members)) = selected {
+            bindings.dependent_bindings = members.dependent_bindings.clone();
+        }
         bindings.foreign = Some(BTreeMap::new());
         let owners = Server::selected_owners(program, &package, &deps)?;
         let export = if let Some(plan) = &self.startup {
@@ -544,7 +599,44 @@ impl SourceEffects {
             #[cfg(test)]
             None,
         )?;
-        closed_runtime(&output, executable, verified_record)?;
+        let state = matches!(
+            selected,
+            Some((
+                concrete::Subject::Record
+                    | concrete::Subject::Owned { .. }
+                    | concrete::Subject::Constructor
+                    | concrete::Subject::Forward(_),
+                _
+            ))
+        );
+        closed_runtime(&output, executable, state)?;
+        if state {
+            concrete::verify_layouts(&package, &output, target)?;
+        }
+        if let Some((concrete::Subject::Word(receipt), _)) = selected {
+            if output.words.len() != 1 || output.words.get(root) != Some(receipt) {
+                return Err(validation("emitted word evidence differs from proof"));
+            }
+        }
+        if let Some((concrete::Subject::NominalForward(_) | concrete::Subject::NominalPackage(_), _)) = selected {
+            let row = &package.tables["functions"][root];
+            let expected = crate::structural_result::nominal::select(&package, row, &bindings)?;
+            if output.calls.get(root) != Some(&expected.into_iter().collect()) {
+                return Err(validation("emitted nominal call differs from proof"));
+            }
+        }
+        if let Some((concrete::Subject::Forward(_), _)) = selected {
+            let row = &package.tables["functions"][root];
+            let expected = if record_call::external(row)?.is_some() {
+                vec![record_call::lower(&package, row, &bindings, target)?.call]
+            } else {
+                record_call::checked(&package, row)?
+                    .select(&package, &Server::native_catalog(program)?)?
+            };
+            if output.calls.get(root) != Some(&expected.into_iter().collect()) {
+                return Err(validation("emitted record call differs from proof"));
+            }
+        }
         let mut expected = BTreeMap::new();
         for (parent, children) in &self.inline_calls {
             let id = parent.rsplit_once('@').unwrap().1;
@@ -556,6 +648,40 @@ impl SourceEffects {
                 return Err(validation("ambiguous feature subject ownership"));
             }
         }
+        if let Some((concrete::Subject::Owned { sequence, .. }, _)) = selected {
+            // Drop calls are generated from the selected layout. They are
+            // accounted for in scheduling but absent from explicit call IR.
+            let mut emitted = BTreeMap::new();
+            for op in sequence
+                .as_array()
+                .ok_or_else(|| validation("missing cleanup plan"))?
+            {
+                let record = op["struct_impl_hash"]
+                    .as_str()
+                    .ok_or_else(|| validation("missing cleanup record"))?;
+                let pin = op["callee_impl_hash"]
+                    .as_str()
+                    .ok_or_else(|| validation("missing cleanup pin"))?;
+                if emitted
+                    .insert(record.to_owned(), pin.to_owned())
+                    .is_some_and(|prev| prev != pin)
+                {
+                    return Err(validation("ambiguous cleanup implementation"));
+                }
+            }
+            if output.record_cleanups != emitted
+                || output.calls.len() != expected.len()
+                || emitted.values().any(|pin| !output.calls.contains_key(pin))
+            {
+                return Err(validation(
+                    "emitted cleanup providers differ from selected proof",
+                ));
+            }
+            expected
+                .get_mut(root)
+                .ok_or_else(|| validation("missing owned root"))?
+                .clear();
+        }
         for (id, edges) in &output.calls {
             let actual = edges
                 .iter()
@@ -565,7 +691,7 @@ impl SourceEffects {
                 return Err(validation("only_features lowering changed selected calls"));
             }
         }
-        if expected.values().any(|calls| !calls.is_empty()) {
+        if (state && !expected.is_empty()) || expected.values().any(|calls| !calls.is_empty()) {
             return Err(validation("only_features lowering omitted selected calls"));
         }
         // Use the same compiler and target flags as build_package. Neither a
@@ -853,20 +979,21 @@ pub(crate) fn projection(
     Ok(rows)
 }
 
-// Only the existing native scalar lowering can supply this evidence. No
+// Only the existing native lowering can supply this evidence. No
 // registered userspace profile has approved raw hardware grants. Never infer
 // one from a machine family, a contract allowlist or a caller's receipt.
 pub(crate) fn scalar_profile(
     target: native::Target<'_>,
     features: &BTreeSet<&str>,
 ) -> Result<Value> {
-    native_profile(target, features, false)
+    native_profile(target, features, false, false)
 }
 
 fn native_profile(
     target: native::Target<'_>,
     features: &BTreeSet<&str>,
     hosted: bool,
+    owned: bool,
 ) -> Result<Value> {
     let names = features.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     llmlang_spg::capabilities::validate(&names).map_err(validation)?;
@@ -898,6 +1025,12 @@ fn native_profile(
         _ => return Err(unavailable()),
     };
     let mut available = vec!["lang.type.i64", "lang.type.u64"];
+    if owned {
+        if target != native::LINUX_X86_64 || hosted {
+            return Err(unavailable());
+        }
+        available.insert(0, "lang.cleanup");
+    }
     if hosted {
         if target != native::LINUX_X86_64 {
             return Err(unavailable());
@@ -945,7 +1078,14 @@ fn function_features_availability_is_separate_from_grants() {
 
 fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
     hash(&(
-        if row["canonical_body"]["body"]["kind"]
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
+            "adr-076/direct-nominal/v1"
+        } else if record_call::covers(row)
+            || row["named_text"]["record_constructor_type_hash"].is_string()
+            || llmlang_spg::target_word::uses_words(&row["canonical_body"])
+        {
+            "adr-076/direct-layout/v1"
+        } else if row["canonical_body"]["body"]["kind"]
             == llmlang_spg::named_function_text::record_mutation::KIND
             || row["canonical_body"]["body"]["parameters"]
                 .as_array()
@@ -1066,9 +1206,17 @@ pub(crate) fn eligible(
             server.check_live_snapshot(provider)?;
         }
     }
+    let owned = matches!(subject, Some(concrete::Subject::Owned { .. }));
+    if owned
+        && (!dependencies.is_empty()
+            || !members.static_plan()?.0.is_empty()
+            || !members.has_lifecycle())
+    {
+        return Ok(None);
+    }
     if subject.is_some()
         && (target != native::LINUX_X86_64
-            || members.has_lifecycle()
+            || (members.has_lifecycle() && !owned)
             || !members.foreign.is_empty()
             || dependencies.values().any(|p| !p.unified))
     {
@@ -1113,17 +1261,35 @@ pub(crate) fn eligible(
             return Ok(None);
         }
     }
-    if let Err(error) = scalar_profile(target, &facts.features) {
+    if let Err(error) = native_profile(target, &facts.features, false, owned) {
         if error.code == "UnsupportedProfile" {
             return Ok(None);
         }
         return Err(error);
     }
+    if matches!(subject, Some(concrete::Subject::Forward(_) | concrete::Subject::NominalPackage(_)))
+        && (members.requirements.len() != facts.links.len()
+            || members
+                .requirements
+                .iter()
+                .any(|(caller, id, call, implementation)| {
+                    caller != &owner.name
+                        || id != root
+                        || facts.links.get(&(id.clone(), call.clone())) != Some(implementation)
+                }))
+    {
+        return Ok(None);
+    }
     let mut checks = BTreeSet::new();
     let mut proofs = Vec::new();
     for candidate in std::iter::once(owner).chain(dependencies.values().copied()) {
         checks.extend(check_limits(server, candidate, Some((target, &members)))?);
-        for (caller, _, call, implementation) in &members.requirements {
+        // The forward proof below checks its exact empty-contract edge
+        // and replays both state plans. Scalar implication cannot model loans.
+        if matches!(subject, Some(concrete::Subject::Forward(_))) {
+            continue;
+        }
+        for (caller, caller_id, call, implementation) in &members.requirements {
             if caller != &candidate.name {
                 continue;
             }
@@ -1140,6 +1306,11 @@ pub(crate) fn eligible(
                 return Err(validation("changed eligible provider"));
             }
             let mut proof = json!({});
+            if matches!(subject, Some(concrete::Subject::NominalPackage(_))) {
+                super::prove_nominal(server, candidate, caller_id, call, provider, implementation, target, &mut proof)?;
+                proofs.push(proof);
+                continue;
+            }
             super::prove(
                 server,
                 candidate,
@@ -1171,7 +1342,7 @@ pub(crate) fn eligible(
         owner,
         &pin.required_contract_hash,
         None,
-        matches!(subject, Some(concrete::Subject::Record)),
+        subject.as_ref().map(|s| (s, &members)),
     )?;
     let verification_context_hash = hash(&(
         "adr-076/eligible/v1",

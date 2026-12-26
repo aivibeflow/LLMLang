@@ -227,6 +227,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         ast.clone()
     } else if ast["body"]["kind"] == crate::named_function_text::sum_call::KIND {
         crate::named_function_text::sum_call::canonical(ast)?
+    } else if ast["body"]["kind"] == crate::named_function_text::nominal::KIND {
+        crate::named_function_text::nominal::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::record_call::KIND {
         crate::named_function_text::record_call::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::parent_record::KIND {

@@ -633,7 +633,9 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
             "required_contract_hash": call.required_contract_hash,
         })).collect::<Vec<_>>()));
     }
-    if super::structural_result::calls::present(row) && super::structural_result::covers_sum_try(&declaration.typed) {
+    if super::structural_result::nominal::external(row)?.is_some()
+        || super::structural_result::nominal::forwarding(row)
+        || (super::structural_result::calls::present(row) && super::structural_result::covers_sum_try(&declaration.typed)) {
         return Ok(super::structural_result::proof::project(package, row, &declaration.typed)?.1);
     }
     if super::structural_result::checked_row(package, row)?.is_some() {
@@ -763,7 +765,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
         super::parent_record::checked_move(package, row)?;
         return Ok(false);
     }
-    if matches!(row["canonical_body"]["body"]["kind"].as_str(), Some(llmlang_spg::named_function_text::record_mutation::KIND | llmlang_spg::named_function_text::parent_record::KIND | llmlang_spg::named_function_text::record_call::KIND | llmlang_spg::named_function_text::sum_call::KIND)) {
+    if matches!(row["canonical_body"]["body"]["kind"].as_str(), Some(llmlang_spg::named_function_text::nominal::KIND | llmlang_spg::named_function_text::record_mutation::KIND | llmlang_spg::named_function_text::parent_record::KIND | llmlang_spg::named_function_text::record_call::KIND | llmlang_spg::named_function_text::sum_call::KIND)) {
         return Ok(false);
     }
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND
@@ -1108,6 +1110,7 @@ fn check_named_scalar_references(package: &Package, row: &Value) -> Result<()> {
     let references: Vec<ScalarReference> = serde_json::from_value(references.clone())?;
     for entry in &references {
         let (signature_hash, expected) = match entry {
+            ScalarReference::NominalDirect { .. } => return Err(validation("nominal call in scalar body")),
             ScalarReference::FloatDirect { .. } => return Err(validation("float call in scalar body")),
             ScalarReference::Direct { reference, signature } => {
                 let hash = package.tables["functions"].get(&reference.impl_hash)

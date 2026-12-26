@@ -1095,6 +1095,7 @@ fn visit_requirements(
                 || super::startup_frame::project_helper::covers(function)
                 || super::startup_frame::ordinary_launcher::covers(function)
                 || super::record_call::tail(function)
+                || super::structural_result::nominal::external(function)?.is_some()
                 || super::foreign_tail::covers(function)
                 || function["canonical_body"]["body"]["kind"] == "checked_apply"
                 || super::native::dependent_tail::is_body(&function["canonical_body"])

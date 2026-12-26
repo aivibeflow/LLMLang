@@ -98,6 +98,7 @@ pub use result_option::parameter as result_option_parameter;
 use result_option::ResultOption;
 mod record_constructor;
 pub mod record_mutation;
+pub mod nominal;
 pub mod parent_record;
 pub mod parametric_move;
 pub mod parametric_sum;
@@ -2250,6 +2251,7 @@ impl NamedFunctionText {
             return Ok(body);
         }
         if self.checked_forward() { return self.checked_forward_body(contract); }
+        if let Some(body) = nominal::replay(self)? { return Ok(body); }
         if let Some(body) = record_call::replay(self)? { return Ok(body); }
         if let Some(body) = sum_call::replay(self)? { return Ok(body); }
         if let Some(body) = parametric_sum::replay(self)? { return Ok(body); }
@@ -2442,7 +2444,7 @@ impl NamedFunctionText {
             }
             return Ok(());
         }
-        if parametric_move::replay(self)?.is_some() || record_mutation::replay(self)?.is_some() || parent_record::replay(self)?.is_some() || record_call::replay(self)?.is_some() {
+        if nominal::replay(self)?.is_some() || parametric_move::replay(self)?.is_some() || record_mutation::replay(self)?.is_some() || parent_record::replay(self)?.is_some() || record_call::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("named record mutation signature mismatch"));
             }

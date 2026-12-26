@@ -116,6 +116,105 @@ pub(super) fn declare_calls(
     Ok(())
 }
 
+pub(super) fn declare_nominal(
+    package: &Package,
+    call: &PackageCall,
+    declarations: &mut Rows,
+) -> Result<()> {
+    changes::exact_package_requirement_admission(package)(call).map_err(validation)?;
+    let required = package
+        .function_signature(&package.tables["interfaces"][&call.required_interface_hash])
+        .map_err(validation)?;
+    let signature = structural_result::nominal::visible_signature(
+        package,
+        &required.typed,
+        &call.required_contract_hash,
+    )?;
+    let ir = scalar_contract(&package.tables, &call.required_contract_hash, &signature)?;
+    let mut declaration = boogie_lower::public_declaration(
+        &json!(package.manifest),
+        &call.required_interface_hash,
+        &call.required_contract_hash,
+        &signature,
+        &ir,
+    )?;
+    // The declaration identity already commits to this exact interface.
+    // Preserve the kind for diagnostic replay of the visible scalar arguments.
+    declaration["nominal_interface"] = json!(call.required_interface_hash);
+    declarations.insert(call.required_interface_hash.clone(), declaration);
+    Ok(())
+}
+
+fn prove_nominal(
+    server: &Server,
+    owner: &Program,
+    caller: &str,
+    call: &PackageCall,
+    provider: &Program,
+    implementation: &str,
+    target: native::Target<'_>,
+    check: &mut Value,
+) -> Result<()> {
+    let row = &owner.tables["functions"][caller];
+    let inputs = provider.publication_inputs()?;
+    let selected =
+        publication::select_package_binding(provider, call, &call.qualified_interface, target)?;
+    if target != native::LINUX_X86_64
+        || !provider.unified
+        || provider.name != call.package_slot
+        || structural_result::nominal::external(row)?.as_ref() != Some(call)
+        || selected.interface_hash != call.required_interface_hash
+        || selected.pin.required_contract_hash != call.required_contract_hash
+        || selected.implementation_hash != implementation
+    {
+        return Err(validation("changed nominal package requirement"));
+    }
+    structural_result::nominal::checked(&owner.package(), row)?;
+    structural_result::nominal::provider(&provider.package(), implementation, call)?;
+    let binding = selected.resolved_dependent_binding(target, &inputs)?;
+    let edge = obligations::ResolvedCall {
+        callee_impl_hash: implementation.into(),
+        required_contract_hash: call.required_contract_hash.clone(),
+        binding: Some(binding),
+    };
+    let contract = |row: &Value| {
+        row["provided_contract_hash"]
+            .as_str()
+            .map(str::to_owned)
+            .ok_or_else(|| validation("missing nominal call contract"))
+    };
+    let (id, expected) = obligations::compatibility_row(
+        &owner.manifest,
+        caller,
+        &contract(row)?,
+        &contract(&provider.tables["functions"][implementation])?,
+        &edge,
+    )?;
+    if owner.tables["verification_obligations"].get(&id) != Some(&expected) {
+        return Err(validation(
+            "nominal call differs from retained verification obligation",
+        ));
+    }
+    let proof = prove_provider(
+        server,
+        provider,
+        implementation,
+        &call.required_contract_hash,
+    )?;
+    check["verification_context_hash"] = json!(hash(&(
+        "llmlang-nominal-call/v1",
+        target,
+        call,
+        &inputs,
+        &expected,
+        &proof
+    ))?);
+    check["implementation_proof"] = proof;
+    check["refinement_proof"] = json!("identical_exact_contract");
+    check["obligation"] = json!("dependency_compatibility");
+    Ok(())
+}
+
 fn prove_provider(
     server: &Server,
     provider: &Program,
@@ -960,6 +1059,14 @@ impl Gate<'_> {
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = json!("identical_empty_contract");
                             return Ok(());
+                        }
+                        if structural_result::nominal::external(row)?.is_some() {
+                            if path != "/canonical_body/body/operation/package"
+                                || pins.get(slot).and_then(|v|v.as_deref())!=Some(version)
+                                || provider.publication_inputs()? != inputs {
+                                return Err(validation("unresolved selected nominal package call"));
+                            }
+                            return prove_nominal(self.server,owner,caller,&call,provider,implementation,target,&mut check);
                         }
                         if super::record_call::tail(row) {
                             let context = hash(&(

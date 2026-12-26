@@ -158,6 +158,8 @@ fn wire_scalar_reference(reference: crate::named_function_text::ScalarReference)
         Ok((parameters.iter().map(tag).collect::<Result<Vec<_>>>()?, tag(&result)?))
     };
     let (reference, (parameters, result)) = match reference {
+        ScalarReference::NominalDirect { reference, parameters, result } =>
+            (direct(reference), (parameters, result)),
         ScalarReference::Direct { reference, signature } =>
             (direct(reference), tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
         ScalarReference::LayoutSize { declaration_hash, reference } => {
@@ -199,6 +201,15 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
         });
     }
     let result = record.result.ok_or_else(|| invalid("functions: missing named reference result"))?;
+    if record.parameters.iter().any(|ty| ty.starts_with("Constant_")) {
+        let Some(Reference::Direct(reference)) = record.reference else {
+            return Err(invalid("nominal calls require an exact local reference"));
+        };
+        return Ok(ScalarReference::NominalDirect {
+            reference: DirectCall { impl_hash: reference.impl_hash, required_contract_hash: reference.required_contract_hash },
+            parameters: record.parameters, result,
+        });
+    }
     if record.parameters.iter().chain([&result]).any(|ty| matches!(ty.as_str(), "f16" | "f32" | "f64" | "f80" | "f8e4m3fn" | "f8e5m2")) {
         let Some(Reference::Direct(reference)) = record.reference else {
             return Err(invalid("floating calls require a direct reference"));
