@@ -10,7 +10,7 @@ from time import monotonic_ns
 from mcp_e2e import TestSession, connect_http, scope
 from mcp_test_daemon import daemon
 
-FRAMING_PACKAGE_HITS = 51
+FRAMING_PACKAGE_HITS = 52
 PREVIOUS_HITS = 46
 CATALOG = Path(__file__).resolve().parents[3] / "reports/implementation-073-075-live-named.json"
 
@@ -55,7 +55,7 @@ def check_reuse(row, framing_certificates=0):
         runs = stats["verification_runs"]
         assert stats["direct_z3_checks_started"] == 52 - framing_certificates, row
         # Count the selected stdlib replays in lookups only.
-        nested = 2 if framing_certificates == PREVIOUS_HITS else 16
+        nested = 2 if framing_certificates == PREVIOUS_HITS else 17
         hits = framing_certificates + linked + nested
         assert runs["local_rows"] == 0, row
         assert runs["lookups"] == {"hits": hits, "misses": (71 if linked else 68) - hits}, row

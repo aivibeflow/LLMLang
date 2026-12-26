@@ -11,7 +11,9 @@ fn main() {
     let ground = flag.as_deref() == Some(std::path::Path::new("--ground"));
     let words = flag.as_deref() == Some(std::path::Path::new("--words"));
     let search = flag.as_deref() == Some(std::path::Path::new("--search"));
-    let single = words || search;
+    let trim = flag.as_deref() == Some(std::path::Path::new("--trim"));
+    let lane = flag.as_deref() == Some(std::path::Path::new("--lane"));
+    let single = words || search || trim || lane;
     assert!(flag.is_none() || ground || single);
     assert!(!out.exists() && args.next().is_none());
     let mut package = load(&source, &["2.5.8.1.1"], LoadOptions::default()).unwrap();
@@ -28,7 +30,11 @@ fn main() {
                     .unwrap()
             };
             let selector = (digit(85) & 15) << 4 | digit(86) >> 2;
-            if search {
+            if lane {
+                selector == 8
+            } else if trim {
+                selector == 7
+            } else if search {
                 selector == 6
             } else if words {
                 selector == 5
@@ -78,7 +84,8 @@ fn main() {
     for id in &ids[skip..count] {
         let payload = &mut runs.get_mut(id).unwrap()["certificate"]["payload"];
         let mut encoded = payload.as_str().unwrap().to_owned();
-        // The first branch starts at byte 65. Base64 positions 87 and 88
+        // For trim this invalidates the partition tags. Otherwise
+        // the first branch starts at byte 65. Base64 positions 87 and 88
         // cover its low 6 and high 6 bits, leaving the prefix intact.
         encoded.replace_range(87..89, "//");
         *payload = encoded.into();

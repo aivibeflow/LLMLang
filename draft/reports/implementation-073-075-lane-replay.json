@@ -1,0 +1,421 @@
+{
+  "checks": "38947251191d1ff89bdb5846119e802b2fc39c2d0e4bca684eaa8311ebe2c97b",
+  "consume": {
+    "archive": 2139,
+    "certificates": 57,
+    "phases": [
+      {
+        "history": null,
+        "package": "builtin",
+        "passed": 0,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": null,
+        "package": "syscalls",
+        "passed": 0,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": null,
+        "package": "stdlib",
+        "passed": 18,
+        "phase": "import",
+        "refused": 0,
+        "starts": 1
+      },
+      {
+        "history": null,
+        "package": "bootstrap_spg_framing",
+        "passed": 17,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": {
+          "certificates_rechecked": 54,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 71,
+            "misses": 0
+          },
+          "package_rows": 54,
+          "package_solver_checks_avoided": 54,
+          "solver_checks_avoided": 54
+        },
+        "package": "bootstrap_spg_framing",
+        "passed": 71,
+        "phase": "cold",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": {
+          "certificates_rechecked": 54,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 71,
+            "misses": 0
+          },
+          "package_rows": 54,
+          "package_solver_checks_avoided": 54,
+          "solver_checks_avoided": 54
+        },
+        "package": "bootstrap_spg_framing",
+        "passed": 71,
+        "phase": "warm",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": {
+          "certificates_rechecked": 54,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 71,
+            "misses": 0
+          },
+          "package_rows": 54,
+          "package_solver_checks_avoided": 54,
+          "solver_checks_avoided": 54
+        },
+        "package": "bootstrap_spg_framing",
+        "passed": 71,
+        "phase": "commit",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": {
+          "certificates_rechecked": 54,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 71,
+            "misses": 0
+          },
+          "package_rows": 54,
+          "package_solver_checks_avoided": 54,
+          "solver_checks_avoided": 54
+        },
+        "package": "bootstrap_spg_framing",
+        "passed": 71,
+        "phase": "restart",
+        "refused": 0,
+        "starts": 0
+      }
+    ],
+    "server": "2b879b29d9162672fe3795c001cde1fa2a7318aee7b41cd1734fc85e4e9ef786",
+    "stores": [
+      "file",
+      "sqlite"
+    ],
+    "versions": {
+      "bootstrap_spg_framing": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a",
+      "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "stdlib": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    },
+    "wires": [
+      "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+    ]
+  },
+  "damaged": {
+    "archive": 2139,
+    "certificates": 57,
+    "phases": [
+      {
+        "history": null,
+        "package": "builtin",
+        "passed": 0,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": null,
+        "package": "syscalls",
+        "passed": 0,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": null,
+        "package": "stdlib",
+        "passed": 18,
+        "phase": "import",
+        "refused": 0,
+        "starts": 1
+      },
+      {
+        "history": null,
+        "package": "bootstrap_spg_framing",
+        "passed": 17,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": {
+          "certificates_rechecked": 53,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 70,
+            "misses": 1
+          },
+          "package_rows": 53,
+          "package_solver_checks_avoided": 53,
+          "solver_checks_avoided": 53
+        },
+        "package": "bootstrap_spg_framing",
+        "passed": 70,
+        "phase": "cold",
+        "refused": 1,
+        "starts": 1
+      }
+    ],
+    "server": "2b879b29d9162672fe3795c001cde1fa2a7318aee7b41cd1734fc85e4e9ef786",
+    "stores": [
+      "file",
+      "sqlite"
+    ],
+    "versions": {
+      "bootstrap_spg_framing": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a",
+      "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "stdlib": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    },
+    "wires": [
+      "a948853c293ea21a57353fb0d33943ddcffa2065b7442ec00ebbb2f1babe0d33",
+      "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+    ]
+  },
+  "lane": {
+    "checker": {
+      "checker": "native-sequence-fragments/v1",
+      "format": "llmlang-sequence-fragments/v1"
+    },
+    "contract": "0ad96e77b4f4433330f97d5503bb5dff2c5720ab37bb557f287b76c13a6b091f",
+    "format": "llmlang-sequence-fragments/v1",
+    "implementation": "148bc8cd12ab247c911f0359fe477048c350abe0d6527c8afd79f33b03ad6490",
+    "issuer": "ef447e8f083d3b12ab37b5a76a95a21cbdf0d7c1fa4d89c2eab55a9fd9c6a81f",
+    "obligation": "d873c43cb8adb54e54c457632939e27bea0d7b382acff3910f9a10d928226765",
+    "predicate": "sha256_bytes()",
+    "query": "a948853c293ea21a57353fb0d33943ddcffa2065b7442ec00ebbb2f1babe0d33",
+    "rule": "2cdb28bda4a016d26cc1c43302ccb11785e5c3f74be348c02b346ce1eaaf6a83",
+    "run": "818222127ab556bedd6d33560ac1aa1cc9dd33650a36f61e0a8aa2f35b93c43e",
+    "selector": 8,
+    "size": 118
+  },
+  "previous": {
+    "archive": 2139,
+    "certificates": 57,
+    "phases": [
+      {
+        "history": null,
+        "package": "builtin",
+        "passed": 0,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": null,
+        "package": "syscalls",
+        "passed": 0,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": null,
+        "package": "stdlib",
+        "passed": 18,
+        "phase": "import",
+        "refused": 0,
+        "starts": 1
+      },
+      {
+        "history": null,
+        "package": "bootstrap_spg_framing",
+        "passed": 17,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": {
+          "certificates_rechecked": 53,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 70,
+            "misses": 1
+          },
+          "package_rows": 53,
+          "package_solver_checks_avoided": 53,
+          "solver_checks_avoided": 53
+        },
+        "package": "bootstrap_spg_framing",
+        "passed": 70,
+        "phase": "cold",
+        "refused": 1,
+        "starts": 1
+      },
+      {
+        "history": {
+          "certificates_rechecked": 53,
+          "local_rows": 1,
+          "lookups": {
+            "hits": 71,
+            "misses": 0
+          },
+          "package_rows": 53,
+          "package_solver_checks_avoided": 53,
+          "solver_checks_avoided": 54
+        },
+        "package": "bootstrap_spg_framing",
+        "passed": 70,
+        "phase": "warm",
+        "refused": {
+          "file": 0,
+          "sqlite": 1
+        },
+        "starts": 0
+      },
+      {
+        "history": {
+          "certificates_rechecked": 53,
+          "local_rows": 1,
+          "lookups": {
+            "hits": 71,
+            "misses": 0
+          },
+          "package_rows": 53,
+          "package_solver_checks_avoided": 53,
+          "solver_checks_avoided": 54
+        },
+        "package": "bootstrap_spg_framing",
+        "passed": 70,
+        "phase": "commit",
+        "refused": {
+          "file": 0,
+          "sqlite": 1
+        },
+        "starts": 0
+      },
+      {
+        "history": {
+          "certificates_rechecked": 53,
+          "local_rows": 1,
+          "lookups": {
+            "hits": 71,
+            "misses": 0
+          },
+          "package_rows": 53,
+          "package_solver_checks_avoided": 53,
+          "solver_checks_avoided": 54
+        },
+        "package": "bootstrap_spg_framing",
+        "passed": 70,
+        "phase": "restart",
+        "refused": {
+          "file": 0,
+          "sqlite": 1
+        },
+        "starts": 0
+      }
+    ],
+    "server": "0cc102fa56ec486916982a682af9b81d91a5c18a835123d59815ab95af897c01",
+    "stores": [
+      "file",
+      "sqlite"
+    ],
+    "versions": {
+      "bootstrap_spg_framing": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a",
+      "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "stdlib": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    },
+    "wires": [
+      "a948853c293ea21a57353fb0d33943ddcffa2065b7442ec00ebbb2f1babe0d33",
+      "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+    ]
+  },
+  "projection": "a4cc91522851bc95f5c22e246acc0af33f7f223b89d13c106e9a18e72eb9b798",
+  "publish": {
+    "archive": 1894,
+    "certificates": 55,
+    "phases": [
+      {
+        "history": null,
+        "package": "builtin",
+        "passed": 0,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": null,
+        "package": "syscalls",
+        "passed": 0,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": null,
+        "package": "stdlib",
+        "passed": 18,
+        "phase": "import",
+        "refused": 0,
+        "starts": 1
+      },
+      {
+        "history": null,
+        "package": "bootstrap_spg_framing",
+        "passed": 17,
+        "phase": "import",
+        "refused": 0,
+        "starts": 0
+      },
+      {
+        "history": {
+          "certificates_rechecked": 53,
+          "local_rows": 0,
+          "lookups": {
+            "hits": 70,
+            "misses": 1
+          },
+          "package_rows": 53,
+          "package_solver_checks_avoided": 53,
+          "solver_checks_avoided": 53
+        },
+        "package": "bootstrap_spg_framing",
+        "passed": 70,
+        "phase": "commit",
+        "refused": 0,
+        "starts": 1
+      }
+    ],
+    "server": "2b879b29d9162672fe3795c001cde1fa2a7318aee7b41cd1734fc85e4e9ef786",
+    "stores": [
+      "sqlite"
+    ],
+    "versions": {
+      "bootstrap_spg_framing": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a",
+      "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "stdlib": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    },
+    "wires": [
+      "a948853c293ea21a57353fb0d33943ddcffa2065b7442ec00ebbb2f1babe0d33",
+      "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+    ]
+  },
+  "status": "PARTIALLY_VERIFIED"
+}
