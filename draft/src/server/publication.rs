@@ -1300,7 +1300,7 @@ pub(super) fn check_import(server: &Server, program: &Program) -> Result<()> {
     if entry != program.selection.entry_point.as_deref() {
         return Err(validation("package entry point differs from the selected manifest"));
     }
-    let graph = publication_view(server, program)?;
+    let graph = owner_graph(server, program, None)?;
     validate_membership_closure(&graph, &claimed).map_err(validation)?;
     if program.unified { semantic::check_bound_lifecycle(&graph, program)?; }
     Ok(())

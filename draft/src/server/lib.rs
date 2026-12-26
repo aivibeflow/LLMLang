@@ -5027,31 +5027,38 @@ impl Server {
             return Err(validation("package catalog key mismatch"));
         }
         self.check_replacement(&program, expected)?;
-        let package = run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
-            self.validate(&program)
-        })?;
-        // Plan item 062: an imported unified package reconstructs its
-        // claimed SelectedManifest and recomputes the VersionHash over its
-        // own publication view, so substituted stamped tuples and content
-        // that does not re-project to the claimed manifest fail closed
-        // before the snapshot is admitted.
-        run_timing::measure("mcp-stage", "import_package/reconstruct published selection", || {
-            publication::check_import(self, &program)
-        })?;
-        self.check_live_inputs(&program)?;
-        self.check_file_resource_output(&program, &package)?;
-        self.check_layout_size_output(&program, &package)?;
-        let (ordinary_validator, reserved_renderers, ordinary_frames, ordinary_helpers, ordinary_launchers) = self.check_linked_publication_outputs(&program)?;
-        if program.unified {
-            let previous = self.active_unified(&program.name)?.map_or("", |(id, _)| id.as_str());
-            if let Some(gate) = dependency_upgrade::check(self, &program, previous)? {
-                if gate["ok"] != true {
-                    return Err(ServerError::new("VerificationFailed",
-                        gate["message"].as_str().unwrap_or("dependency upgrade failed"))
-                        .with_verification(json!({"dependency_upgrade": gate})));
+        // Share only the immutable candidate and active snapshot graphs
+        // through import admission. End the borrow before activation.
+        let views = publication::Views::new(self, &program);
+        let (ordinary_validator, reserved_renderers, ordinary_frames, ordinary_helpers, ordinary_launchers) = views.during(|| {
+            let package = run_timing::measure("mcp-stage", "import_package/validate loaded program", || {
+                self.validate_in(&program, Some(&views))
+            })?;
+            // Plan item 062: an imported unified package reconstructs its
+            // claimed SelectedManifest and recomputes the VersionHash over its
+            // own publication view, so substituted stamped tuples and content
+            // that does not re-project to the claimed manifest fail closed
+            // before the snapshot is admitted.
+            run_timing::measure("mcp-stage", "import_package/reconstruct published selection", || {
+                publication::check_import(self, &program)
+            })?;
+            self.check_live_inputs(&program)?;
+            self.check_file_resource_output(&program, &package)?;
+            self.check_layout_size_output(&program, &package)?;
+            let outputs = self.check_linked_publication_outputs(&program)?;
+            if program.unified {
+                let previous = self.active_unified(&program.name)?.map_or("", |(id, _)| id.as_str());
+                if let Some(gate) = dependency_upgrade::check_in(self, &program, previous, Some(&views))? {
+                    if gate["ok"] != true {
+                        return Err(ServerError::new("VerificationFailed",
+                            gate["message"].as_str().unwrap_or("dependency upgrade failed"))
+                            .with_verification(json!({"dependency_upgrade": gate})));
+                    }
                 }
             }
-        }
+            Ok::<_, ServerError>(outputs)
+        })?;
+        drop(views);
         let mut next = self.state.clone();
         let unified = program.unified;
         next.activate(&id, program);

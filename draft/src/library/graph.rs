@@ -734,36 +734,50 @@ impl Graph {
             let rows = package.tables.get(table)
                 .ok_or_else(|| invalid(format!("missing SPG table {table}")))?;
             for (key, value) in rows {
-                // The in-memory view is a workspace state: an unpinned
-                // native_package import row stays admissible until selection
-                // (U-IMP-3); stored packages keep the published rule.
-                super::check_semantic_record(WireProfile::Unified, &package.manifest, table, key, value, false)?;
-                let row = Row::parse(WireProfile::Unified, table, value.clone())?;
-                if table != "static_variables" && row.primary_key().join(":") != *key {
-                    return Err(invalid(format!(
-                        "{table}: row key does not match primary key columns"
-                    )));
-                }
-                if let Row::UnifiedFunction(function) = &row {
-                    if function.named_text.is_some() {
-                        package.function_signature(value)?;
+                // Contextual resolution and owner checks must run in every
+                // view, including when another graph decoded the same row.
+                let check_links = |row: &Row| -> Result<()> {
+                    if let Row::UnifiedFunction(function) = row {
+                        if function.named_text.is_some() {
+                            package.function_signature(value)?;
+                        }
+                        if function.canonical_body["body"]["kind"] == crate::canonical_ast::byte_program::KIND {
+                            crate::canonical_ast::byte_program::calls(package, &function.canonical_body)?;
+                        }
                     }
-                    if function.canonical_body["body"]["kind"] == crate::canonical_ast::byte_program::KIND {
-                        crate::canonical_ast::byte_program::calls(package, &function.canonical_body)?;
+                    if let (UnifiedView::Local(name), Row::UnifiedFunction(row)) = (view, row) {
+                        super::primitive::check_owner(&row.canonical_body, name)?;
                     }
-                }
-                if let (UnifiedView::Local(name), Row::UnifiedFunction(row)) = (view, &row) {
-                    super::primitive::check_owner(&row.canonical_body, name)?;
-                }
-                if let (UnifiedView::Local(name) | UnifiedView::Linked(name), Row::StaticVariable(row)) = (view, &row) {
-                    bind_static_variable(key, name, row)?;
-                }
-                graph.insert(Arc::new(Object {
-                    table,
-                    content_hash: content_hash(key, value)?,
-                    storage_key: key.clone(),
-                    row,
-                }))?;
+                    if let (UnifiedView::Local(name) | UnifiedView::Linked(name), Row::StaticVariable(row)) = (view, row) {
+                        bind_static_variable(key, name, row)?;
+                    }
+                    Ok(())
+                };
+                let build = || {
+                    // The in-memory view is a workspace state: an unpinned
+                    // native_package import row stays admissible until selection
+                    // (U-IMP-3); stored packages keep the published rule.
+                    super::check_semantic_record(WireProfile::Unified, &package.manifest, table, key, value, false)?;
+                    let row = Row::parse(WireProfile::Unified, table, value.clone())?;
+                    if table != "static_variables" && row.primary_key().join(":") != *key {
+                        return Err(invalid(format!(
+                            "{table}: row key does not match primary key columns"
+                        )));
+                    }
+                    check_links(&row)?;
+                    Ok(Arc::new(Object {
+                        table,
+                        content_hash: content_hash(key, value)?,
+                        storage_key: key.clone(),
+                        row,
+                    }))
+                };
+                let object = if table == "functions" {
+                    crate::record_checks::graph_function(&package.manifest, key, value, build, check_links)?
+                } else {
+                    build()?
+                };
+                graph.insert(object)?;
             }
         }
         // The in-memory view of a unified candidate is a workspace state, not
