@@ -1015,6 +1015,9 @@ fn parameter_discovery_tool() -> Value {
         ("package_name", string()),
         ("binding_version", string()),
         ("interface_name", string()),
+        ("version_hash", string()),
+        ("interface_hash", string()),
+        ("binding_target", record(&[("arch", json!({"type":"string"})), ("os", json!({"type":"string"}))], &[], false)),
         ("impl_hash", string()),
         ("function_signature_hash", string()),
         ("function_signature_content", string()),
@@ -1023,10 +1026,10 @@ fn parameter_discovery_tool() -> Value {
             ("required_features",json!({"type":"array","items":{"enum":llmlang_spg::capabilities::NAMES}})),
             ("capability_graph_digest",string()), ("verification_context_hash",string())
         ], &[], false)),
-    ], &["binding_version", "interface_name", "eligibility"], false);
+    ], &["binding_version", "interface_name", "version_hash", "interface_hash", "binding_target", "eligibility"], false);
     let mut definition = tool(
         "find_functions_by_parameter_types",
-        "Find visible concrete functions in a unified package, historical snapshot or workspace revision by their whole parameter type multiset. Results retain the original signature order and exact function and contract identities. Omit target to search portable selections. Supply runtime_profile auto and an exact native target for verified public scalar providers only. Optional only_features restricts the selected closure.",
+        "Find visible concrete functions in a unified package, historical snapshot or workspace revision by their whole parameter type multiset. Results retain the original signature order and exact function and contract identities. Unified rows include the owner VersionHash. Public unified rows also report the interface hash and selected binding target, with empty components for unrestricted dimensions. Omit target to search portable selections. Supply runtime_profile auto and an exact native target for verified public scalar providers only. Optional only_features restricts the selected closure.",
         record(&[
             ("scope", scope),
             ("parameters", json!({"type": "array", "items": parameter})),
