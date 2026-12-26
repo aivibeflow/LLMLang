@@ -560,6 +560,21 @@ mod tests {
     }
 
     #[test]
+    fn capture_settlement_requires_cold_drop_and_checkpoint_dispatch() {
+        for changed in [
+            edit("if control.requested.get() {\n                queue.state", "if false { queue.state"),
+            edit("interval.cancel_requested && !resume_for_cleanup", "false"),
+            edit("drop(task.take());", "std::mem::forget(task.take());"),
+            edit("drop(task.take());", "drop(task.take()); drop(task.take());"),
+            edit("mark_voluntary_yield();\n                context.waker()", "return Poll::Ready(()); context.waker()"),
+            edit("task_cancel_checkpoint().await;\n        let mut wait", "let mut wait"),
+            edit("results[interval.task] = value;", "results[interval.task] = None;"),
+        ] {
+            assert!(review(&changed).is_err());
+        }
+    }
+
+    #[test]
     fn retained_views_require_actual_drop_impls_and_matching_keys() {
         for changed in [
             edit(

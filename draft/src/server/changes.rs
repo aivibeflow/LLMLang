@@ -1627,6 +1627,12 @@ pub(super) fn put_unified_function(
         }
     }
     if (arch, os) == native::LINUX_X86_64 && super::hosted::uses_operations(source) {
+        if parsed.callable_kind() == llmlang_spg::CallableKind::Async
+            && parsed.typed["parameters"].as_array().into_iter().flatten()
+                .any(|p| p["type"]["struct_impl_hash"].is_string())
+        {
+            return Err(invalid("hosted task cannot capture a record owner: cold arguments support only a borrowed TaskCancel and have no selected frame release"));
+        }
         let signature = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
         let (text, ast) = super::hosted::author(package, &signature, source, provided, (arch, os))?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
