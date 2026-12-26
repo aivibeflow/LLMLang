@@ -365,7 +365,7 @@ fn project<'a>(
                     bodies.insert(implementation, check);
                 }
                 Some(
-                    kind @ ("primitive_conformance" | "syscall_conformance" | "narrowing_range"),
+                    kind @ ("primitive_conformance" | "syscall_conformance" | "narrowing_range" | "array_bounds"),
                 ) => {
                     let primitive = entry["primitive"].as_str().unwrap_or_default();
                     boundaries.insert((implementation, contract, kind, primitive), check);

@@ -642,6 +642,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if let Some(calls) = super::frame_layout::checked_row(package, row)? {
         return Ok(json!(calls));
     }
+    if let Some(call) = super::owned_byte_update::checked_row(package, row)? {
+        return Ok(json!([{"callee_impl_hash":call.callee_impl_hash,
+                          "required_contract_hash":call.required_contract_hash}]));
+    }
     if checked_byte_read(package, row)?.is_some() || checked_owned_byte_vec(package, row)?.is_some() {
         // The structural check discharges the range and ownership obligations.
         // These bodies have no call references and stay outside scalar IR.
@@ -658,7 +662,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return Ok(row["canonical_body"].clone());
     }
     if super::byte_update::covers(&signature) {
-        super::byte_update::check_row(package, row, &signature)?;
+        if let Some(call) = super::byte_update::check_row(package, row, &signature)? {
+            return Ok(json!([{"callee_impl_hash": call.callee_impl_hash,
+                              "required_contract_hash": call.required_contract_hash}]));
+        }
         return Ok(row["canonical_body"].clone());
     }
     if super::bounded_byte_append::covers(&signature) {
@@ -861,6 +868,8 @@ fn statement(item: &Statement, parameters: &[String]) -> Result<Value> {
         {
             json!(["assign", binding_name(*id, parameters), expression(value, parameters)?])
         }
+        Statement::Assign { place: llmlang_spg::canonical_ast::Place::Element { base, index }, value } =>
+            json!(["store", array_name(base, parameters)?, expression(index, parameters)?, expression(value, parameters)?]),
         Statement::Assign { .. } => return Err(unsupported("nonlocal assign")),
         Statement::Break => return Err(unsupported("break")),
         Statement::Continue => return Err(unsupported("continue")),
@@ -900,6 +909,13 @@ fn byte_match(id: u32, arms: &[MatchArm], parameters: &[String]) -> Result<Vec<V
         return Err(unsupported("mixed byte match patterns"));
     }
     tree(&runs, &variable, arms, parameters)
+}
+
+fn array_name(expr: &Expression, parameters: &[String]) -> Result<String> {
+    match expr {
+        Expression::Binding { id } if (*id as usize) >= parameters.len() => Ok(binding_name(*id, parameters)),
+        _ => Err(unsupported("nonlocal array")),
+    }
 }
 
 fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
@@ -996,9 +1012,11 @@ fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
         Expression::BitwiseOr { .. } => return Err(unsupported("bitwise_or")),
         Expression::BitwiseXor { .. } => return Err(unsupported("bitwise_xor")),
         Expression::BitwiseNot { .. } => return Err(unsupported("bitwise_not")),
-        Expression::SliceLen { .. } => return Err(unsupported("slice_len")),
-        Expression::Index { .. } => return Err(unsupported("index")),
-        Expression::ArrayLiteral { .. } => return Err(unsupported("array_literal")),
+        Expression::SliceLen { operand } => json!(["len", array_name(operand, parameters)?]),
+        Expression::Index { base, index } =>
+            json!(["index", array_name(base, parameters)?, expression(index, parameters)?]),
+        Expression::ArrayLiteral { elements, .. } => json!(["array",
+            elements.iter().map(|element| expression(element, parameters)).collect::<Result<Vec<_>>>()?]),
         Expression::RangeSlice { .. } => return Err(unsupported("range_slice")),
         Expression::Values { .. } => return Err(unsupported("allocation_values")),
         Expression::TryValues { .. } => return Err(unsupported("allocation_try_values")),
@@ -1189,13 +1207,18 @@ pub(super) fn lower_scalar_ir(package: &Package, row: &Value, native: bool) -> R
             }
         }
     }
+    if envelope.body.callable_kind != llmlang_spg::canonical_ast::ScalarCallableKind::Synchronous
+        && super::scalar_source::has_array_initializer(&row["canonical_body"]["body"])
+    {
+        return Err(unsupported("local arrays in a suspending or async body"));
+    }
     let mut steps = statement_list(&envelope.body.statements, &parameters)?;
     // Let has no wire mutability flag. Only locals with an actual write
     // need writable storage. Canonical binding names are unique even when
     // different source scopes reuse a spelling.
     fn mark_writes(items: &mut [Value], names: &mut std::collections::BTreeSet<String>) {
         for item in items.iter_mut().rev() {
-            if item[0] == "assign" {
+            if item[0] == "assign" || item[0] == "store" {
                 if let Some(name) = item[1].as_str() { names.insert(name.to_owned()); }
             } else if item[0] == "let" && item[1].as_str().is_some_and(|name| names.contains(name)) {
                 item[0] = json!("let_mut");

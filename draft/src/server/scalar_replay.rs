@@ -41,6 +41,7 @@ impl Scalar {
 
 pub(super) enum ReplayError {
     Diagnostic(String),
+    Bounds { function: String, array: String, index: u64, length: usize },
     Narrowing {
         function: String,
         line: u64,
@@ -56,6 +57,8 @@ impl ReplayError {
         match self {
             Self::Diagnostic(diagnostic) | Self::Semantic(diagnostic) => diagnostic.clone(),
             Self::PublicCall(_) => "stopped at public call".into(),
+            Self::Bounds { array, index, length, .. } =>
+                format!("array {array} index {index} outside length {length}"),
             Self::Narrowing {
                 value,
                 line,
@@ -84,7 +87,11 @@ fn name(value: &Value) -> Result<&str, ReplayError> {
 }
 
 type Typed<'a> = (Scalar, &'a str);
-type Locals<'a> = BTreeMap<&'a str, Typed<'a>>;
+#[derive(Clone, Default)]
+struct Locals<'a> {
+    scalars: BTreeMap<&'a str, Typed<'a>>,
+    arrays: BTreeMap<&'a str, Vec<Typed<'a>>>,
+}
 
 struct Interpreter<'a, F> {
     functions: &'a Map<String, Value>,
@@ -153,6 +160,19 @@ where
         Ok((Scalar::Integer(result), kind))
     }
 
+    fn position(
+        &mut self, array: &str, index: &'a Value, locals: &Locals<'a>, caller: &str, depth: usize,
+    ) -> Result<usize, ReplayError> {
+        let length = locals.arrays.get(array).ok_or_else(|| invalid("unknown array"))?.len();
+        let (Scalar::Integer(index), "usize") = self.expression(index, locals, caller, depth + 1)?
+            else { return Err(invalid("expected USize index")); };
+        let index = u64::try_from(index).map_err(|_| invalid("invalid USize"))?;
+        if index >= length as u64 {
+            return Err(ReplayError::Bounds { function: caller.into(), array: array.into(), index, length });
+        }
+        Ok(index as usize)
+    }
+
     fn expression(
         &mut self,
         expression: &'a Value,
@@ -167,9 +187,14 @@ where
             ));
         }
         match list(expression)? {
+            [tag, array, index] if tag == "index" => {
+                let array = name(array)?;
+                let position = self.position(array, index, locals, caller, depth)?;
+                Ok(locals.arrays[array][position])
+            }
             [tag, value] if tag == "var" => {
                 let variable = name(value)?;
-                locals
+                locals.scalars
                     .get(variable)
                     .copied()
                     .ok_or_else(|| invalid(format!("unknown SPG variable {variable:?}")))
@@ -285,19 +310,36 @@ where
         for statement in list(statements)? {
             self.tick(depth)?;
             match list(statement)? {
+                [tag, array, ty, entries] if tag == "array" => {
+                    let mut values = Vec::new();
+                    for entry in list(entries)? {
+                        let value = self.expression(entry, locals, caller, depth + 1)?;
+                        if value.1 != name(ty)? { return Err(invalid("unexpected element type")); }
+                        values.push(value);
+                    }
+                    locals.arrays.insert(name(array)?, values);
+                }
+                [tag, array, index, expression] if tag == "store" => {
+                    let array = name(array)?;
+                    let position = self.position(array, index, locals, caller, depth)?;
+                    let value = self.expression(expression, locals, caller, depth + 1)?;
+                    let target = locals.arrays.get_mut(array).ok_or_else(|| invalid("unknown array"))?;
+                    if target[position].1 != value.1 { return Err(invalid("array store type mismatch")); }
+                    target[position] = value;
+                }
                 [tag, binding, expression] if tag == "let" => {
                     let binding = name(binding)?;
-                    if locals.contains_key(binding) {
+                    if locals.scalars.contains_key(binding) {
                         return Err(invalid(format!("duplicate SPG variable {binding:?}")));
                     }
-                    locals.insert(
+                    locals.scalars.insert(
                         binding,
                         self.expression(expression, locals, caller, depth + 1)?,
                     );
                 }
                 [tag, binding, expression] if tag == "assign" => {
                     let value = self.expression(expression, locals, caller, depth + 1)?;
-                    let slot = locals.get_mut(name(binding)?)
+                    let slot = locals.scalars.get_mut(name(binding)?)
                         .ok_or_else(|| invalid("missing assignment target"))?;
                     if slot.1 != value.1 { return Err(invalid("assignment type mismatch")); }
                     *slot = value;
@@ -322,7 +364,8 @@ where
                         return Ok(Some(outcome));
                     }
                     // Only already-live bindings can cross the join.
-                    for (key, value) in locals.iter_mut() { *value = scope[key]; }
+                    for (key, value) in locals.scalars.iter_mut() { *value = scope.scalars[key]; }
+                    for (key, array) in locals.arrays.iter_mut() { array.clone_from(&scope.arrays[key]); }
                 }
                 _ => return Err(invalid(format!("unsupported SPG statement {statement}"))),
             }
@@ -345,7 +388,7 @@ where
                 arguments.len()
             )));
         }
-        let mut locals = Locals::new();
+        let mut locals = Locals::default();
         for (parameter, &value) in parameters.iter().zip(arguments) {
             let [binding, kind] = list(parameter)? else {
                 return Err(invalid("invalid SPG parameter"));
@@ -354,7 +397,7 @@ where
             if Scalar::parse(&value.as_json(), kind).is_none() {
                 return Err(invalid(format!("argument {binding:?} must be {kind}")));
             }
-            locals.insert(binding, (value, kind));
+            locals.scalars.insert(binding, (value, kind));
         }
         let (value, kind) = self
             .block(&function["body"], &mut locals, caller, depth + 1)?

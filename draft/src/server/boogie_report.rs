@@ -237,6 +237,20 @@ impl Replayer<'_> {
         if !holds(&provided["requires"], &arguments)? {
             return Err("model inputs violate the provided precondition".into());
         }
+        if let Some(bound) = messages.lines().find_map(|line| line.strip_prefix(boogie_lower::ARRAY_BOUND)) {
+            row["kind"] = json!("array-bounds");
+            if let Err(scalar_replay::ReplayError::Bounds { function, array, index, length }) =
+                scalar_replay::evaluate(self.program, name, &arguments, |_, _, _| Ok(()))
+            {
+                if function == name && bound == format!("{array}:{length}") {
+                    row["status"] = json!("confirmed-source");
+                    row["array"] = json!(array);
+                    row["index"] = json!(index);
+                    row["length"] = json!(length);
+                }
+            }
+            return Ok(());
+        }
         let narrowing = messages
             .lines()
             .find_map(|message| message.strip_prefix(boogie_lower::NARROW_REQUIREMENT))

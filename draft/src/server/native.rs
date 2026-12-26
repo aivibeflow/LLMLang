@@ -4138,6 +4138,13 @@ fn lower_body_inner(
             };
             return Ok((body, direct.into_iter().chain(vectors).collect()));
         }
+        if let Some(call) = super::owned_byte_update::checked_row(package, row)? {
+            let signature = package.function_signature(row).map_err(validation)?;
+            pending.insert(call.callee_impl_hash.clone());
+            requirements.requires_std = true;
+            let body = super::owned_byte_update::lower(&signature.typed, &call)?;
+            return Ok((body, BTreeSet::from([call])));
+        }
         if let Some(body) = super::unified_source::checked_owned_byte_vec(package, row)? {
             let signature = package.function_signature(row).map_err(validation)?;
             if signature.typed["parameters"][0]["type"] == "Allocation<U8>" {
@@ -4178,8 +4185,10 @@ fn lower_body_inner(
                 super::byte_search::check_row(package, row, &signature)?;
                 super::byte_search::lower(&signature)?
             } else {
-                super::byte_update::check_row(package, row, &signature)?;
-                super::byte_update::lower(&signature)?
+                let provider = super::byte_update::check_row(package, row, &signature)?;
+                pending.extend(provider.iter().map(|call| call.callee_impl_hash.clone()));
+                let body = super::byte_update::lower(&signature, provider.as_ref())?;
+                return Ok((body, provider.into_iter().collect()));
             };
             return Ok((body, BTreeSet::new()));
         }
@@ -5748,7 +5757,7 @@ pub(super) fn lower(
                     (Some(item), 1) => parse_quote!(impl FnMut(&#item) -> bool + 'slice),
                     _ if unified && super::bounded_byte_append::covers(&signature)
                         && parameter["type"] == "Sequence<U8>" => parse_quote!(&[u8]),
-                    _ if unified && super::owned_byte_vec::covers(&signature)
+                    _ if unified && (super::owned_byte_vec::covers(&signature) || super::owned_byte_update::covers(&signature))
                         && parameter["type"] == "ByteVec" => parse_quote!(Vec<u8>),
                     _ if primitive == Some(builtin::SYSCALL) && parameter["type"] == "USize" => {
                         // The fixed 64-bit source type maps to the native

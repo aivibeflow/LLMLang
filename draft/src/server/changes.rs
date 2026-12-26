@@ -2092,10 +2092,31 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
     }
+    if super::owned_byte_update::covers(&parsed.typed) {
+        if (arch, os) != ("", "") {
+            return Err(invalid("the owned byte update requires a portable caller"));
+        }
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        let body = text.owned_update(&parsed).map_err(crate::validation)?;
+        super::owned_byte_update::resolve(package, provided, &body)?;
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     let byte_search = super::byte_search::covers(&parsed.typed);
     if byte_search || super::byte_update::covers(&parsed.typed) {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
-        let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        let body = match text.borrowed_update(&parsed).map_err(crate::validation)? {
+            Some(body) => body,
+            None => super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?,
+        };
         if byte_search {
             super::byte_search::check(package, &parsed.typed, &body, provided)?;
         } else {
@@ -2104,9 +2125,6 @@ pub(super) fn put_unified_function(
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
-            named.to_token_stream(),
-        ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     // Only Linux-targeted byte record programs can select local
@@ -2479,14 +2497,15 @@ fn put_scalar_function(
     // Provider versions stay outside the identity (ADR-073).
     // Unknown spellings, ambiguous slots and ambiguous
     // requirement revisions fail closed here.
-    let requirement = if super::scalar_source::has_qualified_calls(source) {
-        Some(
-            super::scalar_source::unified_requirement_context(package)?.ok_or_else(|| {
-                invalid(
-                    "the qualified package calls do not resolve against the candidate's retained package requirements",
-                )
-            })?,
-        )
+    let (qualified, local_length) = super::scalar_source::qualified_calls(source);
+    let requirement = if qualified {
+        let context = super::scalar_source::unified_requirement_context(package)?;
+        if context.is_none() && !local_length {
+            return Err(invalid(
+                "the qualified package calls do not resolve against the candidate's retained package requirements",
+            ));
+        }
+        context
     } else {
         None
     };
@@ -2501,6 +2520,11 @@ fn put_scalar_function(
         )?,
         None => super::scalar_source::lower_typed(source, &package.manifest.language_version, &tags)?,
     };
+    if parsed.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        && super::scalar_source::requires_array_proof(&ir)
+    {
+        return Err(invalid("fixed array locals require a synchronous scalar body"));
+    }
     if let Some(record) = returned_layout_size(&ir) {
         if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending {
             return Err(invalid("layout query cannot introduce a suspension boundary"));

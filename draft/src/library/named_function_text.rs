@@ -165,6 +165,8 @@ pub struct NamedFunctionText {
 enum Form {
     Search,
     Update,
+    BorrowedUpdate,
+    OwnedUpdate,
     SignedRead,
     FrameCapacity,
     FrameOffset,
@@ -324,12 +326,22 @@ impl Form {
 }"#,
             Self::BoundedLiteral => r#"{ if __start > __end || __end > slice::len(__input) || &__input[__start..__end] != b"__bounded_literal" { return false; } true }"#,
             Self::SignedRead => "{ if __offset < 0_i32 { return -1_i32; } let __index = __offset as USize; if __index >= slice::len(__bytes) { return -1_i32; } return __bytes[__index] as I32; }",
+            Self::OwnedUpdate => r#"{
+                let mut __storage = __owner;
+                let __written = call("__writer", "__writer_contract", &mut __storage[..], __index, __value);
+                return __storage;
+            }"#,
+            Self::BorrowedUpdate => r#"{
+                let __next = call("__writer", "__writer_contract", &mut __bytes[..], __index, 0u8);
+                if __next != __index { __bytes[__index] += __value; }
+                __next
+            }"#,
             Self::Update => "{ let __length = slice::len(__bytes); if __index < __length { __bytes[__index] = __value; __index + 1 } else { __index } }",
         }
     }
 
     fn render(self, names: &BTreeMap<String, String>) -> Result<String> {
-        if matches!(self, Self::Search | Self::Update) {
+        if matches!(self, Self::Search | Self::Update | Self::BorrowedUpdate | Self::OwnedUpdate) {
             let tokens = render_bindings(self.source().parse().expect("fixed sequence syntax"), names);
             let syntax = syn::parse2(tokens).map_err(|error| invalid(error.to_string()))?;
             return compound::render(&syntax);
@@ -402,7 +414,7 @@ impl Form {
         match self {
             Self::LiteralChoice => unreachable!("rendered above"),
             Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::FieldEnd | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector => unreachable!("rendered above"),
-            Self::Search | Self::Update => unreachable!("compound renderer"),
+            Self::Search | Self::Update | Self::BorrowedUpdate | Self::OwnedUpdate => unreachable!("compound renderer"),
             Self::SignedRead => {
                 let offset = &names["__offset"];
                 format!(
@@ -479,7 +491,10 @@ impl Form {
                 ("__contract", "ByteSlice"), ("__result", "&mut [U8]")], "Bool"),
             Self::TokenScan => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__token", "ByteSlice")], "USize"),
             Self::BoundedLiteral => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__end", "USize")], "Bool"),
-            Self::Update => (
+            Self::OwnedUpdate => (
+                &[("__owner", "ByteVec"), ("__index", "USize"), ("__value", "U8")], "ByteVec",
+            ),
+            Self::Update | Self::BorrowedUpdate => (
                 &[
                     ("__bytes", "&mut [U8]"),
                     ("__index", "USize"),
@@ -496,6 +511,14 @@ impl Form {
             Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector => unreachable!("package reference projection checked separately"),
             Self::Search => byte_search_body(),
             Self::Update => byte_update_body(),
+            Self::OwnedUpdate => owned_update_body(crate::canonical_ast::DirectCall {
+                impl_hash: names["__writer"].clone(),
+                required_contract_hash: names["__writer_contract"].clone(),
+            }),
+            Self::BorrowedUpdate => borrowed_update_body(crate::canonical_ast::DirectCall {
+                impl_hash: names["__writer"].clone(),
+                required_contract_hash: names["__writer_contract"].clone(),
+            }),
             Self::SignedRead => signed_read_body(),
             Self::FrameLayout => unreachable!("checked call outcome validates exact pins separately"),
             Self::FrameCapacity | Self::FrameOffset => frame_scalar_body(matches!(self, Self::FrameOffset)),
@@ -566,6 +589,8 @@ fn render_bindings(tokens: TokenStream, names: &BTreeMap<String, String>) -> Tok
 
 fn pin_placeholder(literal: &proc_macro2::Literal) -> Option<&'static str> {
     match literal.to_string().as_str() {
+        "\"__writer\"" => Some("__writer"),
+        "\"__writer_contract\"" => Some("__writer_contract"),
         "\"__scanner\"" => Some("__scanner"),
         "\"__binary_operator\"" => Some("__binary_operator"),
         "\"__byte_order\"" => Some("__byte_order"),
@@ -1284,8 +1309,24 @@ impl NamedFunctionText {
         })
     }
 
+    pub fn owned_update(&self, signature: &FunctionSignature) -> Result<ScalarBody> {
+        let (form, names) = self.parse()?;
+        if !matches!(form, Form::OwnedUpdate) {
+            return Err(invalid("expected a complete exclusive ByteVec view and one consuming return"));
+        }
+        self.check_signature(signature)?;
+        Ok(form.body(&names))
+    }
+
+    pub fn borrowed_update(&self, signature: &FunctionSignature) -> Result<Option<ScalarBody>> {
+        let (form, names) = self.parse()?;
+        if !matches!(form, Form::BorrowedUpdate) { return Ok(None); }
+        self.check_signature(signature)?;
+        Ok(Some(form.body(&names)))
+    }
+
     pub(crate) fn has_checked_borrowed_shape(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::TokenGuard | Form::CallOperands | Form::TokenDecimal | Form::QuotedPin | Form::BinaryOperator | Form::BinaryBody | Form::SharedWindowSearch))
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::OwnedUpdate | Form::BorrowedUpdate | Form::TokenGuard | Form::CallOperands | Form::TokenDecimal | Form::QuotedPin | Form::BinaryOperator | Form::BinaryBody | Form::SharedWindowSearch))
     }
 
     pub fn is_quoted_pin(&self) -> bool {
@@ -1899,7 +1940,7 @@ impl NamedFunctionText {
         if self.text.len() > limit {
             return Err(invalid("unsupported named function text size"));
         }
-        if matches!(form, Form::Search | Form::Update) {
+        if matches!(form, Form::Search | Form::Update | Form::BorrowedUpdate | Form::OwnedUpdate) {
             let syntax = compound::parse(&self.text)?;
             compound::check_canonical(&syntax, &self.text)?;
         } else if form.render(&names)? != self.text {
@@ -1916,7 +1957,17 @@ impl NamedFunctionText {
         if match_tokens(form.source().parse().expect("fixed literal choice syntax"), tokens.clone(), &mut names) {
             return Ok((form, names));
         }
-        for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::CommandScopedProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
+        let form = Form::BorrowedUpdate;
+        let expanded = form.source().replace("+= __value", "= __bytes[__index] + __value");
+        for template in [form.source(), expanded.as_str()] {
+            let mut names = BTreeMap::new();
+            if match_tokens(template.parse().expect("checked byte call syntax"), tokens.clone(), &mut names)
+                && names.values().collect::<BTreeSet<_>>().len() == names.len()
+            {
+                return Ok((form, names));
+            }
+        }
+        for form in [Form::OwnedUpdate, Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::CommandScopedProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
             let bounded = matches!(form, Form::CommandScopedProjector)
                 .then(scoped_command_projector::bounded_source);
             for template in std::iter::once(form.source()).chain(bounded) {
@@ -2853,6 +2904,73 @@ pub fn byte_search_body() -> ScalarBody {
         result: BodyType::Option(Box::new(word)),
         statements,
     }
+}
+
+/// One move, one complete synchronous loan, one consuming return.
+/// The exclusive role is carried by the call, never by a saved view.
+fn owned_update_body(reference: crate::canonical_ast::DirectCall) -> ScalarBody {
+    use crate::canonical_ast::{DirectCallSignature, OwnerBorrow, OwnerKind};
+    let mut body = byte_update_body();
+    let signature = DirectCallSignature::borrowed(body.parameters.clone(), body.result.clone())
+        .expect("exclusive byte signature");
+    let owner = BodyType::Owner {
+        element: Box::new(BodyType::Scalar(ScalarType::U8)),
+        kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned,
+    };
+    body.parameters[0] = owner.clone();
+    body.result = owner.clone();
+    let bind = |id| Expression::Binding { id };
+    body.statements = vec![
+        Statement::Let { id: 3, ty: owner, initializer: bind(0) },
+        Statement::Let {
+            id: 4, ty: BodyType::Scalar(ScalarType::Usize),
+            initializer: Expression::DirectCall {
+                reference, signature, arguments: vec![bind(3), bind(1), bind(2)],
+            },
+        },
+        Statement::Return { value: bind(3) },
+    ];
+    body
+}
+
+pub fn owned_update_reference(body: &ScalarBody) -> Option<&crate::canonical_ast::DirectCall> {
+    let Statement::Let { initializer: Expression::DirectCall { reference, .. }, .. } =
+        body.statements.get(1)? else { return None; };
+    (body == &owned_update_body(reference.clone())).then_some(reference)
+}
+
+pub fn borrowed_update_body(reference: crate::canonical_ast::DirectCall) -> ScalarBody {
+    use ScalarType::{Usize, U8};
+    let mut body = byte_update_body();
+    let signature = crate::canonical_ast::DirectCallSignature::borrowed(
+        body.parameters.clone(), body.result.clone(),
+    ).expect("exclusive append signature");
+    let bind = |id| Box::new(Expression::Binding { id });
+    body.statements = vec![
+        Statement::Let {
+            id: 3, ty: BodyType::Scalar(Usize),
+            initializer: Expression::DirectCall {
+                signature, reference,
+                arguments: vec![*bind(0), *bind(1), Expression::Integer { ty: U8, value: "0".into() }],
+            },
+        },
+        Statement::If {
+            condition: Expression::Compare {
+                operator: Comparison::NotEqual, left: bind(3), right: bind(1),
+            },
+            then_branch: vec![Statement::Assign {
+                place: Place::Element { base: bind(0), index: bind(1) },
+                value: Expression::CheckedArithmetic {
+                    operator: CheckedArithmetic::Add,
+                    left: Box::new(Expression::Index { base: bind(0), index: bind(1) }),
+                    right: bind(2),
+                },
+            }],
+            else_branch: vec![],
+        },
+        Statement::Return { value: *bind(3) },
+    ];
+    body
 }
 
 pub fn byte_update_body() -> ScalarBody {

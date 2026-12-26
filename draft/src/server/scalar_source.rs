@@ -659,25 +659,37 @@ impl RequirementContext {
 }
 
 pub(super) fn has_qualified_calls(source: &str) -> bool {
+    qualified_calls(source).0
+}
+
+/// Second flag permits the local length intrinsic only in the absence
+/// of a retained requirement. Other callers keep the full path scan.
+pub(super) fn qualified_calls(source: &str) -> (bool, bool) {
     use syn::visit_mut::VisitMut;
     if !source.contains("::") {
-        return false;
+        return (false, false);
     }
-    struct Qualified(bool);
+    struct Qualified { other: bool, length: bool, array: bool }
     impl VisitMut for Qualified {
+        fn visit_expr_mut(&mut self, expr: &mut Expr) {
+            self.array |= matches!(expr, Expr::Array(_) | Expr::Repeat(_));
+            visit_mut::visit_expr_mut(self, expr);
+        }
         fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
-            if let Expr::Path(path) = call.func.as_ref() {
-                self.0 |= path.qself.is_none() && path.path.segments.len() >= 2;
+            if super::callable_source::slice_len_path(call).is_some() {
+                self.length = true;
+            } else if let Expr::Path(path) = call.func.as_ref() {
+                self.other |= path.qself.is_none() && path.path.segments.len() >= 2;
             }
             visit_mut::visit_expr_call_mut(self, call);
         }
     }
     let Ok(mut block) = syn::parse_str::<Block>(source) else {
-        return false;
+        return (false, false);
     };
-    let mut visit = Qualified(false);
+    let mut visit = Qualified { other: false, length: false, array: false };
     visit.visit_block_mut(&mut block);
-    visit.0
+    (visit.other || visit.length, visit.length && visit.array && !visit.other)
 }
 
 /// Build the retained requirement catalog from the adopting profile's own
@@ -743,6 +755,11 @@ fn ir_type(
             Some(tag.as_str().unwrap_or_default().to_owned())
         }
         Some([tag, name]) if tag == "var" => types.get(name.as_str()?).cloned(),
+        Some([tag, _]) if tag == "len" => Some("usize".into()),
+        Some([tag, entries]) if tag == "array" =>
+            Some(format!("array:{}", ir_type(entries.as_array()?.first()?, types, context)?)),
+        Some([tag, name, _]) if tag == "index" =>
+            Some(types.get(name.as_str()?)?.strip_prefix("array:")?.to_owned()),
         Some([tag, operator, left, _]) if tag == "bin" => {
             if matches!(operator.as_str(), Some("&&" | "||" | "==" | "!=" | "<" | "<=" | ">" | ">=")) {
                 Some("bool".into())
@@ -852,8 +869,8 @@ fn scoped_statements(block: &Block, context: SourceContext<'_>, mut widths: Loca
         let ir = statement(stmt, context, &widths)?;
         if context.active_size && matches!(stmt, Stmt::Local(_)) {
             let name = ir[1].as_str().ok_or_else(|| validation("missing scalar binding"))?;
-            let init = &ir[2];
-            let kind = if init[0] == "var" {
+            let init = if ir[2][0] == "array" { &ir[2][1][0] } else { &ir[2] };
+            let kind = if init[0] == "var" || init[0] == "index" {
                 init[1].as_str().and_then(|name| widths.get(name)).cloned()
             } else {
                 let tag = if init[0] == "integer_conversion" { &init[1] } else { &init[0] };
@@ -974,7 +991,11 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>, widths: &LocalWidths) -> R
                 _ => return Err(diagnostic(expr.span(), "unsupported assignment")),
             };
             let read = expression_with_calls(place, context)?;
-            if read[0] != "var" {
+            if read[0] == "index" {
+                if op.is_some() && !matches!(read[2][0].as_str(), Some("var" | "usize")) {
+                    return Err(diagnostic(place.span(), "compound assignment requires a plain index read"));
+                }
+            } else if read[0] != "var" {
                 return Err(diagnostic(place.span(), "expected a scalar local"));
             }
             let mut value = expression_with_calls(rhs, context)?;
@@ -983,6 +1004,9 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>, widths: &LocalWidths) -> R
             }
             if let Some(op) = op {
                 value = json!(["bin", op, read, value]);
+            }
+            if read[0] == "index" {
+                return Ok(json!(["store", read[1], read[2], value]));
             }
             Ok(json!(["assign", read[1], value]))
         }
@@ -1013,7 +1037,7 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>, widths: &LocalWidths) -> R
         // historical scalar statement grammar and non-predicate tails closed.
         Stmt::Expr(value, None) if context.active_size => {
             let ir = expression_with_calls(value, context)?;
-            if ir[0] == "not" || (ir[0] == "bin" && matches!(ir[1].as_str(), Some("&&" | "||"))) {
+            if ir[0] == "index" || ir[0] == "not" || (ir[0] == "bin" && matches!(ir[1].as_str(), Some("&&" | "||"))) {
                 Ok(json!(["return", ir]))
             } else {
                 Err(diagnostic(value.span(), "expected let, return, or if"))
@@ -1110,6 +1134,46 @@ fn integer_conversion(
         start.column + 1,
         expression_with_calls(value, context)?
     ]))
+}
+
+// Inspect the selected typed body independently of other native admission
+// requirements. All local arrays must have a complete literal initializer.
+pub(super) fn has_array_initializer(body: &Value) -> bool {
+    match body {
+        Value::Array(items) => items.iter().any(has_array_initializer),
+        Value::Object(map) => body["kind"] == "array_literal" || map.values().any(has_array_initializer),
+        _ => false,
+    }
+}
+
+pub(super) fn verified_array_body(report: &Value, implementation: &str, contract: &Value) -> bool {
+    contract.is_string() && report["checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
+        check["body"] == "verified" && check["function"].as_str().is_some_and(|name| {
+            let identity = &report["identities"][name];
+            identity["implementation_hash"] == implementation && identity["provided_contract_hash"] == *contract
+        })
+    }))
+}
+
+#[test]
+fn array_proof_requires_the_selected_body_and_contract() {
+    let mut report = json!({"checks":[{"body":"verified","function":"f"}],
+        "identities":{"f":{"implementation_hash":"a","provided_contract_hash":"b"}}});
+    assert!(verified_array_body(&report, "a", &json!("b")));
+    assert!(!verified_array_body(&report, "other", &json!("b")));
+    assert!(!verified_array_body(&report, "a", &json!("other")));
+    report["checks"][0]["body"] = json!("unchecked");
+    assert!(!verified_array_body(&report, "a", &json!("b")));
+    assert!(!verified_array_body(&Value::Null, "a", &json!("b")));
+}
+
+pub(super) fn requires_array_proof(body: &Value) -> bool {
+    match body {
+        Value::Array(items) => matches!(items.first().and_then(Value::as_str), Some("index" | "store" | "array"))
+            || items.iter().any(requires_array_proof),
+        Value::Object(map) => map.get("arguments").is_some_and(requires_array_proof),
+        _ => false,
+    }
 }
 
 pub(super) fn requires_narrowing_proof(body: &Value) -> bool {
@@ -1230,6 +1294,38 @@ fn expression(expr: &Expr) -> Result<Value> {
 
 fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Value> {
     match expr {
+        Expr::Array(array) if context.active_size && array.attrs.is_empty() => {
+            let items = array.elems.iter().map(|entry| expression_with_calls(entry, context))
+                .collect::<Result<Vec<_>>>()?;
+            Ok(json!(["array", items]))
+        }
+        Expr::Repeat(array) if context.active_size && array.attrs.is_empty() => {
+            let Expr::Lit(syn::ExprLit { lit: Lit::Int(count), attrs }) = array.len.as_ref() else {
+                return Err(diagnostic(expr.span(), "expected literal array length"));
+            };
+            let count = count.base10_parse::<usize>().ok()
+                .filter(|n| attrs.is_empty() && count.suffix().is_empty() && (1..=256).contains(n))
+                .ok_or_else(|| diagnostic(expr.span(), "expected 1 to 256 initialized elements"))?;
+            if !matches!(array.expr.as_ref(), Expr::Lit(_)) {
+                return Err(diagnostic(expr.span(), "only a scalar literal can be repeated"));
+            }
+            let value = expression_with_calls(&array.expr, context)?;
+            Ok(json!(["array", vec![value; count]]))
+        }
+        Expr::Index(access) if context.active_size && access.attrs.is_empty() => {
+            let base = expression_with_calls(&access.expr, context)?;
+            if base[0] != "var" { return Err(diagnostic(access.span(), "expected a local array")); }
+            let mut index = expression_with_calls(&access.index, context)?;
+            assignment_literal(&access.index, "usize", &Value::Null, &mut index)?;
+            Ok(json!(["index", base[1], index]))
+        }
+        Expr::Call(call) if context.active_size && super::callable_source::slice_len_path(call).is_some()
+            && !context.calls.is_some_and(|calls| calls.packages.keys().any(|p| p.qualified_interface == "slice.len")) => {
+            if call.args.len() != 1 { return Err(diagnostic(call.span(), "expected one array binding")); }
+            let base = expression_with_calls(&call.args[0], context)?;
+            if base[0] != "var" { return Err(diagnostic(call.span(), "expected a local array")); }
+            Ok(json!(["len", base[1]]))
+        }
         Expr::Lit(literal) if literal.attrs.is_empty() => match &literal.lit {
             Lit::Int(lit) => integer(lit, false, context.active_size),
             Lit::Bool(lit) => Ok(json!(["bool", lit.value])),
@@ -1409,6 +1505,20 @@ pub(super) fn compile_with_polls(body: &Value, mut polls: super::unified_computa
             return Ok(quote!(#symbol(#(#arguments),*)#wait?));
         }
         match value.as_array().map(Vec::as_slice) {
+            Some([tag, elements]) if tag == "array" => {
+                let items = elements.as_array().ok_or_else(|| validation("missing array initializer"))?
+                    .iter().map(operand).collect::<Result<Vec<_>>>()?;
+                Ok(quote!([#(#items),*]))
+            }
+            Some([tag, name]) if tag == "len" => {
+                let name = local_name(name)?;
+                Ok(quote!((#name.len() as u64)))
+            }
+            Some([tag, name, index]) if tag == "index" => {
+                let name = local_name(name)?;
+                let index = operand(index)?;
+                Ok(quote!(*#name.get((#index) as usize).ok_or(LlmlangError::InvalidInput)?))
+            }
             Some([tag, target, mode, _, _, value]) if tag == "integer_conversion" => {
                 let value = operand(value)?;
                 let target = target
@@ -1482,6 +1592,19 @@ pub(super) fn compile_with_polls(body: &Value, mut polls: super::unified_computa
             .iter()
             .enumerate()
             .map(|(index, stmt)| match stmt.as_array().map(Vec::as_slice) {
+                Some([tag, name, index, value]) if tag == "store" => {
+                    let name = local_name(name)?;
+                    let index = operand(index)?;
+                    let value = operand(value)?;
+                    Ok(quote!({
+                        let (position, updated) = ({
+                            let position = (#index) as usize;
+                            if position >= #name.len() { return Err(LlmlangError::InvalidInput); }
+                            position
+                        }, #value);
+                        #name[position] = updated;
+                    }))
+                }
                 Some([tag, name, value]) if tag == "assign" => {
                     let name = local_name(name)?;
                     let value = operand(value)?;

@@ -16,6 +16,15 @@ pub(super) fn render_named(value: &Value, ast: &Value) -> Result<String> {
 fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
     fn expr(value: &Value, packages: bool) -> Result<String> {
         match value.as_array().map(Vec::as_slice) {
+            Some([tag, elements]) if packages && tag == "array" => {
+                let elements = elements.as_array().ok_or_else(|| invalid("expected array elements"))?;
+                let values = elements.iter().map(|value| expr(value, packages)).collect::<Result<Vec<_>>>()?;
+                Ok(format!("[{}]", values.join(", ")))
+            }
+            Some([tag, name]) if packages && tag == "len" =>
+                Ok(format!("slice::len({})", expr(&json!(["var", name]), packages)?)),
+            Some([tag, name, index]) if packages && tag == "index" =>
+                Ok(format!("{}[{}]", expr(&json!(["var", name]), packages)?, expr(index, packages)?)),
             Some([tag, literal])
                 if (tag == "i64" && literal.is_i64()) || (tag == "bool" && literal.is_boolean()) =>
             {
@@ -85,6 +94,10 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
         let mut statements = Vec::new();
         for item in items {
             let statement = match item.as_array().map(Vec::as_slice) {
+                Some([tag, name, index, value]) if packages && tag == "store" => {
+                    let place = expr(&json!(["index", name, index]), packages)?;
+                    format!("{place} = {};", expr(value, packages)?)
+                }
                 Some([tag, name, value]) if packages && tag == "assign" => {
                     let name = expr(&json!(["var", name]), packages)?;
                     format!("{name} = {};", expr(value, packages)?)
@@ -325,6 +338,9 @@ pub(super) fn statement_ir(block: &Block, paths: &PackagePaths<'_>, counted: boo
             }
             Stmt::Expr(Expr::Assign(assign), Some(_)) => {
                 let place = expression(&assign.left, paths)?;
+                if place[0] == "index" {
+                    return Ok(json!(["store", place[1], place[2], expression(&assign.right, paths)?]));
+                }
                 if place[0] != "var" { return Err(invalid("expected named scalar local")); }
                 Ok(json!(["assign", place[1], expression(&assign.right, paths)?]))
             }
@@ -401,6 +417,13 @@ fn conversion(target: &str, mode: &str, operand: Value) -> Value {
 
 fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
     match value {
+        Expr::Array(array) => Ok(json!(["array",
+            array.elems.iter().map(|item| expression(item, paths)).collect::<Result<Vec<_>>>()?])),
+        Expr::Index(index) => {
+            let base = expression(&index.expr, paths)?;
+            if base[0] != "var" { return Err(invalid("expected local array name")); }
+            Ok(json!(["index", base[1], expression(&index.index, paths)?]))
+        }
         Expr::Paren(value) => expression(&value.expr, paths),
         Expr::Cast(value) if value.attrs.is_empty() => {
             let name = match value.ty.as_ref() {
@@ -450,6 +473,13 @@ fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
                 return Err(invalid("expected a named scalar callee"));
             };
             let mut arguments = call.args.iter();
+            if callee.path.segments.len() == 2 && callee.path.segments[0].ident == "slice"
+                && callee.path.segments[1].ident == "len" && call.args.len() == 1
+                && !paths.contains_key("slice.len") {
+                let base = expression(&call.args[0], paths)?;
+                if base[0] != "var" { return Err(invalid("expected local array name")); }
+                return Ok(json!(["len", base[1]]));
+            }
             if callee.path.is_ident("call") {
                 fn hash(argument: Option<&Expr>) -> Result<String> {
                     let Some(Expr::Lit(syn::ExprLit { lit: Lit::Str(value), .. })) = argument else {
