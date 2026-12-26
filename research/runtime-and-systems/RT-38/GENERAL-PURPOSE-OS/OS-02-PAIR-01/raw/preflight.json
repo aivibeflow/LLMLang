@@ -1,0 +1,32 @@
+{
+  "utc": "2026-12-26T21:15:16.992477+00:00",
+  "remote": "2bb5538c602ecc602fac3379c267ef919b2d3518\trefs/heads/research/os02-paired-vka-45634306",
+  "revision": "2bb5538c602ecc602fac3379c267ef919b2d3518",
+  "tree": "ade7a2733648bd6e0dc026f16e8c67f809fa18a8",
+  "parent": "c3b3ad94ce9b079079036fe7c668f70fabdb9873",
+  "status": "## HEAD (no branch)",
+  "cwd": "/workspace/os02-pair-frozen/research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-PAIR-01",
+  "host_available": 18038067200,
+  "cgroup_limit": 17179869184,
+  "cgroup_current": 737492992,
+  "disk_free": 30260396032,
+  "python": "3.13.5",
+  "os": "Debian GNU/Linux 13 (trixie)",
+  "arch": "x86_64",
+  "binutils": "GNU objdump (GNU Binutils for Debian) 2.44",
+  "packages": {
+    "qemu-system-x86_10.0.13+ds-0+deb13u1_amd64.deb": "5e841d0723a657fd8bc2e9e1a085d24f47fcb3e4a0f94762e6c38b429f22fbb1",
+    "seabios_1.16.3-2_all.deb": "2b590534250b940f43222eeab9a8f57f337a9d9a73fc412a43ab8cd07a7e56f6",
+    "qemu-system-common_10.0.13+ds-0+deb13u1_amd64.deb": "3a99dc23c42c66bb7e96dc1f2ba12b1797d154a472fbdb1cfcd822d9fb69e85b",
+    "qemu-system-data_10.0.13+ds-0+deb13u1_all.deb": "a0e03c526cc09d4c2ab20aa19a8c12e916cdc49a170acb16a6563c28f70eafd3",
+    "libaio1t64_0.3.113-8+b1_amd64.deb": "490c8a2d116001a5f3b0a6d7a7aabf6a7b629366590dc5c3f75b078e931dd129",
+    "libcapstone5_5.0.7-1~deb13u1_amd64.deb": "775187a7be26bb0b076d1979a02163b943dbc13eb4adb0efc503223a03c75422",
+    "libfdt1_1.7.2-2+b1_amd64.deb": "8e37034d7864807ae2063efcc82fc79aad59069546212e6e0908ed67f9f7e107",
+    "libpmem1_1.13.1-1.1+b1_amd64.deb": "7d972d6958e915ce602e4b90debc6b4b91a01dfea1fe003d0b013756e7d9d863",
+    "liburing2_2.9-1_amd64.deb": "4b589c00c7a51172aace2cb2fb3d3ff32daf86c644023126dcfcaa840cc941ea",
+    "libvdeplug2t64_4.0.1-5.1+b1_amd64.deb": "01291e2c8e28e91eac6b59c983a3a44e29ad0ddb8622699fbb84cbd5f26334a4",
+    "libndctl6_81-1_amd64.deb": "fe60a05d42e61cb9f49a90b872aa5ca569363b13459ee0d405243c37a7de7c93",
+    "libdaxctl1_81-1_amd64.deb": "6296eb5c976743ba0defb7a061ef081238ca072cf569c6bb96fd3f9095c58a30",
+    "libslirp0_4.8.0-1+deb13u1_amd64.deb": "6125698173f8be0d0de01ff897a0df3c5e50fb09f70238b26dd6574aaa0934e1"
+  }
+}

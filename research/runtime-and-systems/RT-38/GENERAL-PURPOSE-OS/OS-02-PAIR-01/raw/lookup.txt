@@ -1,0 +1,1 @@
+Before the registered commands, a redundant git ls-remote failed with HTTP 503 (exit 128, recording wrapper exit 1). The manifest already matched. No commands.jsonl or guest output directory existed. A separate git ls-remote then confirmed 2bb5538c602ecc602fac3379c267ef919b2d3518. The same recording wrapper checks the remote again before invoking the first protocol command.

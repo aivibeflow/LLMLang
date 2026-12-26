@@ -4607,6 +4607,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 passive and single-stop observation of combined PC99 startup](research/runtime-and-systems/RT-38/PC99-APIC-OBSERVER-01/REPORT.md)
   - [RT-38 passive PC99 startup across Bochs quantum and IPS](research/runtime-and-systems/RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md)
 - **os-resource-domains** (partial) — Can independently replaceable LLMLang components confine authority and account for all delegated resources?
+  - [OS-02-PAIR-01 — Both allocator arms completed but the pressure control stopped the audit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-PAIR-01/REPORT.md)
   - [OS-02 VKA prospective PC99 functional check](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-VKA/protocol.md)
   - [OS-02 VKA — Sibling frame lookup succeeded after first helper cleanup](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-VKA/REPORT.md)
   - [OS-02-ALLOC-01 — PC99 reached the allocator but timed out before readback](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-ALLOC-01/REPORT.md)
