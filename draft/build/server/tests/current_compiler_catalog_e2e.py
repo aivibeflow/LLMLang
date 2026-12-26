@@ -193,6 +193,10 @@ def replay(server, stage0, source, work, authored, store, linker=None):
             "stdlib:native_package": recipe.NUMERIC_STDLIB}}, succeeds=False)
         assert stale["code"] == "MissingDependency"
         built = client.call("build_package", request)
+        # A cold import and an immediate build must bind the same linked proof,
+        # even when the stdlib archive supplied its own append certificate.
+        for key in ("ordinary_reserved_renderer", "ordinary_compiler_launcher"):
+            assert pub[key] == built[key], key
         recipe.save(work / "build.json", built)
         inputs = built["build_inputs"]
         check_source_identities(table, inputs, wire)

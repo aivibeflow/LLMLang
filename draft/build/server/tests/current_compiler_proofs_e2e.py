@@ -213,6 +213,7 @@ def ledger(build, tables, reply, expected, facts):
             record.update(proof=proof["status"], linked_digest=proof["digest"])
             subject = proof["subject"]
             if role == "main":
+                assert digest(json.dumps(build[section][pin], sort_keys=True).encode()) == expected["launcher"]
                 assert subject["receive"]["status"] == "CHECKED_CONDITIONAL"
                 limits = subject["receive"]["limit_certificates"]
                 assert limits and all(x["induction"]["termination"] == "unproved" for x in limits)
@@ -300,7 +301,7 @@ def save(work, build, tables, replies, expected, facts):
     assert records[0] == records[1]
     assert (
         digest(json.dumps(records[0], sort_keys=True).encode())
-        == "8e62aa555761bcac66196047828193c61d8c6830a19e67a236a9195a17f80899"
+        == "0c09727910b4b7c6cac5a5d62786b3e3e704abc262803be5720668000f390e30"
     )
     for r in replies:
         stats = r["cache_stats"]

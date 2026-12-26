@@ -370,10 +370,14 @@ pub(super) fn replay_reserved(server: &Server, owner: &Program, implementation: 
     if selected.interface_hash != bounded.required_interface_hash {
         return Err(validation("reserved renderer append interface pin changed"));
     }
-    let mut proof = json!({});
-    dependency_upgrade::prove_bootstrap_vector_provider(
-        server, owner, &bounded, provider, selected.implementation_hash, &bounded.required_contract_hash, &mut proof,
-    )?;
+    let verify_append = || {
+        let mut proof = json!({});
+        dependency_upgrade::prove_bootstrap_vector_provider(
+            server, owner, &bounded, provider, selected.implementation_hash, &bounded.required_contract_hash, &mut proof,
+        )?;
+        Ok(proof)
+    };
+    let proof = replay_append(verify_append)?;
     if proof["assumptions"] != json!([]) {
         return Err(validation("reserved renderer append requires unconditional sequence proof"));
     }
@@ -554,4 +558,54 @@ mod tests {
             .check_replay(&serde_json::from_value(actual).unwrap())
             .is_err());
     }
+}
+
+
+// A portable stdlib certificate can discharge import before this standalone
+// check has a local receipt. Bind the renderer to an actual second check in
+// that case, just as on subsequent builds. Never manufacture a cache hit.
+fn replay_append(verify: impl Fn() -> Result<Value>) -> Result<Value> {
+    let first = verify()?;
+    if first["implementation_proof"]["checks"][0]["solver_check"] != true {
+        return Ok(first);
+    }
+    let replay = verify()?;
+    // Compare the entire proof, allowing only the cold body check to be
+    // served by the receipt it just issued. Keep the verifier's output intact.
+    let mut expected = first;
+    if replay["implementation_proof"]["checks"][0]["solver_check"] == false {
+        expected["implementation_proof"]["checks"][0]["solver_check"] = json!(false);
+    }
+    if replay != expected {
+        return Err(validation("reserved renderer append proof changed during replay"));
+    }
+    Ok(replay)
+}
+
+#[test]
+fn cold_append_replay_preserves_the_selected_proof() {
+    use std::cell::Cell;
+    let cold = json!({"implementation_proof":{"checks":[
+        {"solver_check":true,"history_query_digest":"query","rule_hash":"rule"},
+        {"solver_check":false,"kind":"public_refinement"}
+    ]},"assumptions":[]});
+    let mut warm = cold.clone();
+    warm["implementation_proof"]["checks"][0]["solver_check"] = json!(false);
+    let pair = |next: Value| {
+        let initial = Cell::new(true);
+        replay_append(|| Ok(if initial.replace(false) { cold.clone() } else { next.clone() }))
+    };
+    assert_eq!(pair(warm.clone()).unwrap(), warm);
+    assert_eq!(pair(cold.clone()).unwrap(), cold);
+    for field in ["history_query_digest", "rule_hash"] {
+        let mut changed = warm.clone();
+        changed["implementation_proof"]["checks"][0][field] = json!("other");
+        assert!(pair(changed).is_err());
+    }
+    let mut changed = warm.clone();
+    changed["assumptions"] = json!(["unexpected"]);
+    assert!(pair(changed).is_err());
+    let mut changed = warm;
+    changed["implementation_proof"]["checks"][1]["solver_check"] = json!(true);
+    assert!(pair(changed).is_err());
 }

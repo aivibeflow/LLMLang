@@ -5,6 +5,7 @@ from pathlib import Path
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 
@@ -183,6 +184,29 @@ def check(server, root, work):
             pub = c.call("import_package", dict(path=str(directory)))
             assert pub["version_hash"] == wanted
 
+        tool, = (t for t in c.request("tools/list")["tools"] if t["name"] == EMIT)
+        schema = tool["outputSchema"]
+        assert schema["type"] == "object" and schema["additionalProperties"] is False
+        assert set(schema["required"]) == set(schema["properties"]) == {
+            "rust", "rust_sha256", "unit_digest", "stage_sha256", "evidence"
+        }
+
+        def emit(request):
+            result = c.call(EMIT, request)
+            # Validate the entire successful structuredContent before comparing
+            # individual stage outputs. The host exposes only these five fields.
+            assert set(result) == set(schema["properties"])
+            for key, spec in schema["properties"].items():
+                value = result[key]
+                if key == "evidence":
+                    assert spec == {"type": "object"} and isinstance(value, dict)
+                elif key == "rust":
+                    assert spec == {"type": "string", "minLength": 1} and isinstance(value, str) and value
+                else:
+                    assert spec == {"type": "string", "pattern": "^[0-9a-f]{64}$"}
+                    assert re.fullmatch(spec["pattern"], value)
+            return result
+
         def reject(request):
             error = c.call(EMIT, request, succeeds=False)
             assert "rust" not in error and error["code"] in (
@@ -197,7 +221,7 @@ def check(server, root, work):
                 request = dict(package_name=name, expected_version_hash=v, target="linux-x86_64", stage=stage)
                 if first:
                     request["expected_unit_digest"] = first["unit_digest"]
-                result = c.call(EMIT, request)
+                result = emit(request)
                 data = result["rust"].encode()
                 assert result["stage_sha256"] == env["LLMLANG_VERIFIED_" + stage.upper() + "_SHA256"]
                 assert result["rust_sha256"] == digest(data)
@@ -248,7 +272,7 @@ def check(server, root, work):
                 assert "rust" not in error
             finally:
                 disk.write_bytes(original)
-        assert c.call(EMIT, request)["rust"] == results[OTHER]["rust"]
+        assert emit(request)["rust"] == results[OTHER]["rust"]
     wrong = dict(env, LLMLANG_VERIFIED_STAGE1_SHA256=env["LLMLANG_VERIFIED_STAGE2_SHA256"])
     with session(server, work / "wrong-image", env=wrong) as c:
         c.call("import_package", dict(path=str(other)))
