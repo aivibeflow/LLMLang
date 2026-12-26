@@ -10,7 +10,7 @@
     "examples/profiles/linux-x86_64/0003-calculator": "2d625062059689ddae8281b73d0e1bd4c54c28c03a41ac4aa0e10a14078e8af8",
     "examples/profiles/linux-x86_64/0009-syscall-hello-world": "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc",
     "examples/profiles/linux-x86_64/0010-balance-transfer": "b4f3e7a1f908b699440282ecc60d7d24d39888233302ac755bbf55b4fe71ed88",
-    "packages/bootstrap_rust_compiller": "316b7414f7158e8aa24baf338015e2122d25689f54409987a2faf3f59c1a6e8d",
+    "packages/bootstrap_rust_compiller": "6efa9576f5f6ed87c30d1c502cf2dcfdd7236d65b305af57d66b31629b890704",
     "packages/bootstrap_scalar_stdio": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7",
     "packages/bootstrap_spg_framing": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a",
     "packages/profiles/darwin/darwin_io": "a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c",
