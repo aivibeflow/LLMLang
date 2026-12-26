@@ -76,6 +76,8 @@ Repeat allocation, partial failure, exhaustion, cancellation, revocation and reu
 
 After the basic allocator, compare demand paging, copy-on-write and swap with resident private pages. Inject a fault under memory pressure in the pager itself. Reserve a bounded recovery pool and trace circular waits. Consider NUMA placement only on a separately specified multi-node machine.
 
+The [Linux descriptor lease protocol](LEASE-FD-01/protocol.md) compares central and delegated quotas through partial construction, cancellation with a live duplicate, exhaustion and teardown.
+
 ## OS-03 Asynchronous IPC
 
 **`os-async-ipc` · KRN-05, 09, 10, 14.** Can asynchronous delivery improve throughput for independent requests without losing cancellation, ownership or a short-call latency budget?
