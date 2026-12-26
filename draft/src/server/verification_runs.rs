@@ -171,8 +171,16 @@ fn projection_input(program: &Program, dependencies: &BTreeMap<String, &Program>
 }
 
 fn sequence_context(check: &Value, query_digest: &str) -> Value {
+    if check["kind"] == super::frame_layout::PROOF_KIND {
+        return json!({"check_kind": check["kind"], "contract_hash": check["contract_hash"],
+            "body_hash": check["body_hash"], "providers": check["providers"],
+            "certificate_query_digest": query_digest});
+    }
     let mut context = json!({"check_kind": "sequence_rule", "contract_hash": check["contract_hash"],
         "rule_hash": check["rule_hash"], "certificate_query_digest": query_digest});
+    if check["predicate"].as_str().is_some_and(|s| s.starts_with("joins_byte_sequences(")) {
+        context["primitive_assumptions"] = check["primitive_assumptions"].clone();
+    }
     if let Some(providers) = check.get("c_string_providers") {
         context["c_string_providers"] = providers.clone();
         context["primitive_assumptions"] = check["primitive_assumptions"].clone();
@@ -351,12 +359,33 @@ impl<'a> History<'a> {
         const LAYOUT: &str = "ef62982a40f4dbe836c8a1787bf01d1d2351f24795cdbad26c581663b5c04258";
         const SIGNATURE: &str = "524be8fbc94b4c387fb52dc660ac5d5f6af1670c9e0cf32c22656b45230e11a8";
         let tables = &self.program.tables;
-        self.program.unified && !self.embedded && job["struct_impl_hash"] == RECORD
-            && matches!(job["kind"].as_str(), Some("body_conformance" | "public_refinement" | "call_refinement"))
-            && tables["structures"].contains_key(RECORD)
-            && tables["structure_layouts"].get(LAYOUT).is_some_and(|layout| layout["struct_impl_hash"] == RECORD)
-            && job["implementation_hash"].as_str().and_then(|id| tables["functions"].get(id))
-                .is_some_and(|function| function["function_signature_hash"] == SIGNATURE)
+        if self.embedded || !matches!(job["kind"].as_str(),
+            Some("body_conformance" | "public_refinement" | "call_refinement")) {
+            return false;
+        }
+        let Some(function) = job["implementation_hash"].as_str().and_then(|id| tables["functions"].get(id))
+            else { return false };
+        if self.program.unified {
+            return job["struct_impl_hash"] == RECORD && tables["structures"].contains_key(RECORD)
+                && tables["structure_layouts"].get(LAYOUT).is_some_and(|layout| layout["struct_impl_hash"] == RECORD)
+                && function["function_signature_hash"] == SIGNATURE;
+        }
+        // The labeled scalar record stores every member in its own declaration.
+        // This proves only the logical digit equations. Do not infer an ABI
+        // layout or substitute this representation for a missing unified row.
+        const LABEL: &str = "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a";
+        const LABEL_SIGNATURE: &str = "be473640c9d14074e3d1054ecb5e1325acdfbd348b9ba24bf283e1ec2b51b03f";
+        job["struct_impl_hash"] == LABEL && self.program.name == "stdlib"
+            && function["function_signature_hash"] == LABEL_SIGNATURE
+            && tables["function_signatures"].contains_key(LABEL_SIGNATURE)
+            && tables["structures"].get(LABEL).is_some_and(|row| {
+                let fields: Vec<_> = (0..20).rev().map(|i| json!({
+                    "name":format!("digit_{i:02}"), "type":"U8"
+                })).collect();
+                row["canonical_declaration"] == json!({
+                    "name":"stdlib.DecimalDigits", "parents":[], "copy_policy":"copyable", "fields":fields
+                })
+            })
     }
 
     pub fn decimal_trace_identity(&self, check: &Value) -> Option<(String, String)> {
@@ -1014,6 +1043,42 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn labeled_decimal_needs_the_original_field_order_signature_and_profile() -> Result<()> {
+        let state = crate::tests::private_state_directory();
+        let server = Server::open(state.path())?;
+        let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/stdlib");
+        let (program, _) = Server::load_snapshot(&root)?;
+        let record = "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a";
+        let implementation = "9d5c2d551c6ef2bc1c1114da27fab94e53e29b302d5250751727eff21a265f1d";
+        let job = json!({"kind":"body_conformance", "struct_impl_hash":record,
+                         "implementation_hash":implementation});
+        let accepts = |p: &Program| -> Result<bool> {
+            Ok(History::selected_certificates(&server, p, &BTreeMap::new())?.decimal_owner(&job))
+        };
+        assert!(accepts(&program)?);
+        let mut changed = program.clone();
+        changed.tables.get_mut("structures").unwrap().get_mut(record).unwrap()
+            ["canonical_declaration"]["fields"].as_array_mut().unwrap().swap(0,1);
+        assert!(!accepts(&changed)?);
+        let mut changed = program.clone();
+        changed.tables.get_mut("functions").unwrap().get_mut(implementation).unwrap()
+            ["function_signature_hash"] = json!("wrong");
+        assert!(!accepts(&changed)?);
+        let mut changed = program.clone();
+        changed.name = "elsewhere".into();
+        assert!(!accepts(&changed)?);
+        let mut history = History::selected_certificates(&server, &program, &BTreeMap::new())?;
+        history.embedded = true;
+        assert!(!history.decimal_owner(&job));
+        let mut join = json!({"predicate":"joins_byte_sequences(values, separator)",
+                             "primitive_assumptions":["current"]});
+        let context = sequence_context(&join,"wire");
+        join["primitive_assumptions"] = json!(["stale"]);
+        assert_ne!(context, sequence_context(&join,"wire"));
+        Ok(())
+    }
 
     #[test]
     fn decimal_equations_need_current_layout_owner_and_role() -> Result<()> {

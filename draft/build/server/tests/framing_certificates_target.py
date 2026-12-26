@@ -14,7 +14,7 @@ FRAMING = "bootstrap_spg_framing"
 PROVIDERS = ("builtin", "syscalls", "stdlib")
 EXPECTED = {"ordering_trit(result)", "selected_record_writes()"}
 # sourced_text_json() and trap_action_json() share one wire. Both
-# checks publish a certificate, but only one consumes a history lookup.
+# checks consume a certificate, but only one avoids a solver check.
 TOTAL = FRAMING_PACKAGE_HITS
 PRIOR = 46
 GROUND = 50
@@ -86,7 +86,8 @@ def validate(records, mode):
     # framing verification. Both now replay against selected stdlib rows.
     generated += int(nested_hits >= 8)
     providers = 2 + added if linked else 0
-    generated -= providers - added
+    scoped = int(records_present and bool(added))
+    generated -= providers - added + scoped
     for i, row in enumerate(records[4:]):
         stats = row["cache"]
         history = stats["verification_runs"]
@@ -98,12 +99,13 @@ def validate(records, mode):
         # Three standalone provider checks and five linked output checks.
         extra = 8 + added if linked else 0
         assert history["lookups"] == {
-            "hits": avoided + providers + nested_hits + extra,
+            "hits": avoided + providers + nested_hits + extra + 2 * scoped,
             "misses": 54 + added - avoided - providers + nested_misses - (5 if linked else 0)}
         assert history["solver_checks_avoided"] == avoided + providers
         assert history["local_rows"] == avoided - package
-        assert history["package_rows"] == history["package_solver_checks_avoided"] == package + providers
-        assert history["certificates_rechecked"] == stats["certificates"]["replayed"] == package + providers
+        assert history["package_solver_checks_avoided"] == package + providers
+        assert history["package_rows"] == history["certificates_rechecked"] == package + providers + scoped
+        assert stats["certificates"]["replayed"] == history["package_rows"]
         assert stats["certificates"]["generated"] == generated, stats
         if row["phase"] != "commit":
             assert row["status"] == "PARTIALLY_VERIFIED"
@@ -237,7 +239,6 @@ def run(binary, root, source, mode, store, *, stdlib_path=None):
                         if evidence.get("source") != "package":
                             continue
                         assert not c["solver_check"] and evidence["certificate_rechecked"]
-                        assert evidence["solver_check_avoided"]
                         provider = evidence.get("provider")
                         assert provider in (None, "stdlib")
                         source = stdlib if provider else archived
@@ -248,6 +249,11 @@ def run(binary, root, source, mode, store, *, stdlib_path=None):
                         payload = b64decode(cert["payload"], validate=True)
                         key = c["history_query_digest"]
                         assert payload.startswith(key.encode()) and len(payload) < 10_000
+                        if not evidence["solver_check_avoided"]:
+                            assert not provider and c["predicate"] == "trap_action_json()"
+                            assert proofs[key]["predicate"] == "sourced_text_json()"
+                            assert archived[proofs[key]["run"]]["obligationHash"] != run["obligationHash"]
+                            continue
                         assert key not in proofs and key not in linked_proofs
                         table = linked_proofs if provider else proofs
                         table[key] = dict(predicate=c["predicate"], format=cert["format"],

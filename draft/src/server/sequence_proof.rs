@@ -11,6 +11,7 @@ mod generation;
 mod selected;
 use selected::Renderer;
 use generation::Generator;
+mod layout;
 
 use super::z3_solver::{Outcome, Solver};
 use super::{
@@ -3200,6 +3201,13 @@ pub(super) fn solve(
         let query = check.as_object_mut().expect("sequence check object")
             .remove("conditions").expect("sequence check query");
         let wire = query.as_str().expect("sequence query text");
+        if check["kind"] == super::frame_layout::PROOF_KIND {
+            if let Some(owner) = history.filter(|h| !h.embedded) {
+                if layout::solve(check, wire, manifest, owner, receipts.as_ref(), solver)? {
+                    continue;
+                }
+            }
+        }
         // Only the local CString sequence equation is replayable. Bind the
         // provider pair in sequence_context and still require both live proofs
         // in attach, including after a hit. Other compositions stay off history.
@@ -3220,7 +3228,16 @@ pub(super) fn solve(
             cache.key(&input).map(|key| (cache, key))
         });
         let mut solver_checked = false;
-        let (status, reason) = if let Some(result) = queries.get(wire) {
+        // A checked wire can occur under different owners or rules. A
+        // second published witness still needs its own scoped lookup and
+        // checker pass, otherwise record() issues another copy on every
+        // verify. Keep embedded dependency reports byte-stable.
+        let prior = queries.get(wire);
+        let scoped_recheck = prior.is_some() && report_history
+            && history_candidate.is_some_and(|(history, key)| {
+                history.sequence(check, key).any(|run| run.get("certificate").is_some())
+            });
+        let (status, reason) = if let Some(result) = prior.filter(|_| !scoped_recheck) {
             Clone::clone(result)
         } else {
             let mut saw_candidate = false;
@@ -3258,6 +3275,10 @@ pub(super) fn solve(
                     !c_string && receipt.as_ref().is_some_and(|(_, proof_key)| history.verdict_hit(check, run, proof_key))
                 })
             });
+            if scoped_recheck && cache_hit {
+                // The first occurrence already accounted for this wire.
+                check["verification_run_reuse"]["solver_check_avoided"] = json!(false);
+            }
             let discharged = cache_hit || receipt.as_ref().is_some_and(|(cache, key)| {
                 cache.reuse(key, |row| (row == json!({"status":"VERIFIED"})).then_some(())).is_some()
             });

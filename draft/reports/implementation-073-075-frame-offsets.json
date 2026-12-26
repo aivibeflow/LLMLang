@@ -1,0 +1,485 @@
+{
+  "append": {
+    "bytes": 159,
+    "contract": "531a0d6392db57590c802b73207d45fad215f9df1dd2465c4cd1b0b9d9a4f127",
+    "implementation": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+    "query": "0564c2d5ea55615a4c6d8867550386d088423abc5ad67861c116af88efaba627",
+    "receipt": {
+      "certificate_rechecked": true,
+      "obligation_hash": "47214b75f1c68907d77be3426215a587c4748b5cff3259fdc532e64f564190df",
+      "provider": "stdlib",
+      "run_id": "c4fb0a6d35ca6a6cc67820cf8579b743b015eb6b51976c94de42d5d710585907",
+      "solver_check_avoided": true,
+      "source": "package"
+    },
+    "rule": "466e9296ed3adb4cb705da2d87276e5ee0bc6c61bd5fe66f933daf883c54f0f8"
+  },
+  "format": "llmlang-frame-offsets/v1",
+  "identities": "2d41ae454e0a8600c92a84dfe73597cb72bcef39b649706ebfa1aa8f89f05afb",
+  "imports": {
+    "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+  },
+  "job": {
+    "body_hash": "246af525d052d995242c13824ce545d272bf0146480b897f4c55a7e720d21ac8",
+    "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "implementation_hash": "e73407dc02d4c2c0644b34e186a58d2eac39d07c5179fe86afee709efbc6546c",
+    "kind": "checked_frame_layout",
+    "providers": [
+      {
+        "binding": null,
+        "callee_impl_hash": "37de9364406ac9ae8346eb35557242d30784be671f5a2d6ece265a380c28f0a3",
+        "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      {
+        "binding": null,
+        "callee_impl_hash": "7e78603ed7132d8b439a73660e497eab5f9fbee3197ef57f8c4bdbfd9ff812cd",
+        "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      }
+    ],
+    "status": "VERIFIED"
+  },
+  "layout_obligation": {
+    "callerImplHash": "e73407dc02d4c2c0644b34e186a58d2eac39d07c5179fe86afee709efbc6546c",
+    "kind": "body_conformance",
+    "obligationHash": "dead79ddb1a63dbad81a2b702972d3bc58812c52ac8be24432cb4093982faf73",
+    "verificationContextHash": "2764ec74ca4e0aeca63cc40ea67c8c5d0e3127e7a69956ff00084c6ad97359db"
+  },
+  "obligation": "dead79ddb1a63dbad81a2b702972d3bc58812c52ac8be24432cb4093982faf73",
+  "payload": "953dc2efa44000e785fce0e6b7b2a48b1d379765d2eda73b9650c52b37d43998",
+  "prior_runs": {
+    "09ba93e1e3bb8604e85033875df4d6ff48faf1bd7f935e1aa402f25d70f23e8b": {
+      "checkedAt": "1798271311554457994",
+      "obligationHash": "a6f90d6dcbd9ceeaf0d831933fd74384a4e5325d0e8fb92f1c9a4d86f8a32562",
+      "runId": "09ba93e1e3bb8604e85033875df4d6ff48faf1bd7f935e1aa402f25d70f23e8b",
+      "status": "VERIFIED",
+      "toolchainDigest": "6250c8709298d46561837d43b8e3a0ae774792e482eebfac822e049cbde7ec82"
+    },
+    "3f4dc7a9fca777c21b66026510f098ef2b3c94483b8b606d57ce84867395eb4b": {
+      "checkedAt": "1798271311554457994",
+      "obligationHash": "2efa130c7e9bce617e6646fe39974b800fbaed3cb62cf83273b4c738b584fd43",
+      "runId": "3f4dc7a9fca777c21b66026510f098ef2b3c94483b8b606d57ce84867395eb4b",
+      "status": "PROVED_UNDER_ASSUMPTION",
+      "toolchainDigest": "6250c8709298d46561837d43b8e3a0ae774792e482eebfac822e049cbde7ec82"
+    },
+    "68be7cf1ec564769a69e04f487e00043036b3d7bdbc7fca2c076d990a80010e2": {
+      "checkedAt": "1798271311554457994",
+      "obligationHash": "e86b191ddc4fb96ed23c33145af929211f3dcbcd87fe3d1102f85369c583a52c",
+      "runId": "68be7cf1ec564769a69e04f487e00043036b3d7bdbc7fca2c076d990a80010e2",
+      "status": "PROVED_UNDER_ASSUMPTION",
+      "toolchainDigest": "6250c8709298d46561837d43b8e3a0ae774792e482eebfac822e049cbde7ec82"
+    },
+    "83542e93a63575bc17319d76161b713d11016cf40c5eb341cf61d41163bfa6db": {
+      "checkedAt": "1798271431587016488",
+      "obligationHash": "2efa130c7e9bce617e6646fe39974b800fbaed3cb62cf83273b4c738b584fd43",
+      "runId": "83542e93a63575bc17319d76161b713d11016cf40c5eb341cf61d41163bfa6db",
+      "status": "PROVED_UNDER_ASSUMPTION",
+      "toolchainDigest": "6250c8709298d46561837d43b8e3a0ae774792e482eebfac822e049cbde7ec82"
+    },
+    "86ee7a3b56a1ff81d5562565cd35665e4daf7f6434123128d9650699c7c2f11b": {
+      "checkedAt": "1798271431587016488",
+      "obligationHash": "e86b191ddc4fb96ed23c33145af929211f3dcbcd87fe3d1102f85369c583a52c",
+      "runId": "86ee7a3b56a1ff81d5562565cd35665e4daf7f6434123128d9650699c7c2f11b",
+      "status": "PROVED_UNDER_ASSUMPTION",
+      "toolchainDigest": "6250c8709298d46561837d43b8e3a0ae774792e482eebfac822e049cbde7ec82"
+    },
+    "a93cb0cd8cde8dba67eeb9d9e76f18fb8240b24f2c73f0394c4c891d5467d710": {
+      "checkedAt": "1798271431587016488",
+      "obligationHash": "a6f90d6dcbd9ceeaf0d831933fd74384a4e5325d0e8fb92f1c9a4d86f8a32562",
+      "runId": "a93cb0cd8cde8dba67eeb9d9e76f18fb8240b24f2c73f0394c4c891d5467d710",
+      "status": "VERIFIED",
+      "toolchainDigest": "6250c8709298d46561837d43b8e3a0ae774792e482eebfac822e049cbde7ec82"
+    }
+  },
+  "projection": "405ad017704bb58021002bd53278540757293fdea9fe9e703cdbaf54a7677347",
+  "proof_key": "b4b8193e4975fe28b9861ad1113007d1eb93349306ca38cf56111bb5cdc6a592",
+  "size": 578,
+  "stores": {
+    "file": {
+      "bad": {
+        "phases": {
+          "bootstrap_rust_compiller": {
+            "direct": 1,
+            "passed": 0,
+            "refused": 1,
+            "solver_ns": 346754755
+          },
+          "bootstrap_scalar_stdio": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "stdioverify": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          }
+        }
+      },
+      "current": {
+        "phases": {
+          "bootstrap_rust_compiller": {
+            "direct": 0,
+            "passed": 1,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "bootstrap_scalar_stdio": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "cold": {
+            "direct": 0,
+            "passed": 2,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "commit": {
+            "direct": 0,
+            "passed": 2,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "restart": {
+            "direct": 0,
+            "passed": 2,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "stdioverify": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "warm": {
+            "direct": 0,
+            "passed": 2,
+            "refused": 0,
+            "solver_ns": 0
+          }
+        },
+        "verification_obligations": [
+          63,
+          63
+        ],
+        "verification_runs": [
+          10,
+          19
+        ]
+      },
+      "previous": {
+        "phases": {
+          "bootstrap_rust_compiller": {
+            "direct": 1,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 86100430
+          },
+          "bootstrap_scalar_stdio": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "cold": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "commit": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "restart": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "stdioverify": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "warm": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          }
+        },
+        "verification_obligations": [
+          62,
+          62
+        ],
+        "verification_runs": [
+          6,
+          15
+        ]
+      },
+      "publish": {
+        "issuer": "7dcd33e21b1090128e86c9fddeb286bc4c51b3d45c0ff107691dc083cafa7375",
+        "phases": {
+          "bootstrap_rust_compiller": {
+            "direct": 1,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 141019298
+          },
+          "bootstrap_scalar_stdio": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "commit": {
+            "direct": 0,
+            "passed": 2,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "stdioverify": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          }
+        },
+        "run": "27827dc04f91c2aef288852de6ffa1c9809fecbf049020c0db49691252fbfab8",
+        "verification_obligations": [
+          62,
+          63
+        ],
+        "verification_runs": [
+          6,
+          10
+        ]
+      },
+      "swap": {
+        "phases": {
+          "bootstrap_rust_compiller": {
+            "direct": 1,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 450073156
+          },
+          "bootstrap_scalar_stdio": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "stdioverify": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          }
+        }
+      }
+    },
+    "sqlite": {
+      "bad": {
+        "phases": {
+          "bootstrap_rust_compiller": {
+            "direct": 1,
+            "passed": 0,
+            "refused": 1,
+            "solver_ns": 151332497
+          },
+          "bootstrap_scalar_stdio": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "stdioverify": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          }
+        }
+      },
+      "current": {
+        "phases": {
+          "bootstrap_rust_compiller": {
+            "direct": 0,
+            "passed": 1,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "bootstrap_scalar_stdio": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "cold": {
+            "direct": 0,
+            "passed": 2,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "commit": {
+            "direct": 0,
+            "passed": 2,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "restart": {
+            "direct": 0,
+            "passed": 2,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "stdioverify": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "warm": {
+            "direct": 0,
+            "passed": 2,
+            "refused": 0,
+            "solver_ns": 0
+          }
+        },
+        "verification_obligations": [
+          63,
+          63
+        ],
+        "verification_runs": [
+          10,
+          19
+        ]
+      },
+      "previous": {
+        "phases": {
+          "bootstrap_rust_compiller": {
+            "direct": 1,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 85823957
+          },
+          "bootstrap_scalar_stdio": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "cold": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "commit": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "restart": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "stdioverify": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "warm": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          }
+        },
+        "verification_obligations": [
+          62,
+          62
+        ],
+        "verification_runs": [
+          6,
+          15
+        ]
+      },
+      "publish": {
+        "issuer": "e8c96f6cef96053eb45d39d4344ec8c753b8fdb858c59e49722eb7aced45e79c",
+        "phases": {
+          "bootstrap_rust_compiller": {
+            "direct": 1,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 452984378
+          },
+          "bootstrap_scalar_stdio": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "commit": {
+            "direct": 0,
+            "passed": 2,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "stdioverify": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          }
+        },
+        "run": "1d3dd28bf30e39d7f8ed63b6cbba9c5a529d36fbaa81a9fb5ebde8e85cc9d220",
+        "verification_obligations": [
+          62,
+          63
+        ],
+        "verification_runs": [
+          6,
+          10
+        ]
+      },
+      "swap": {
+        "phases": {
+          "bootstrap_rust_compiller": {
+            "direct": 1,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 310267277
+          },
+          "bootstrap_scalar_stdio": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          },
+          "stdioverify": {
+            "direct": 0,
+            "passed": 0,
+            "refused": 0,
+            "solver_ns": 0
+          }
+        }
+      }
+    }
+  },
+  "version": "316b7414f7158e8aa24baf338015e2122d25689f54409987a2faf3f59c1a6e8d",
+  "wire": "83d7d22cc4ed7a79967881189572066290b5b0575ccbf75b66965d9969245991",
+  "wire_bytes": 1053
+}

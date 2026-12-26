@@ -105,7 +105,7 @@ def compare(root):
             checked = hits + (decimal if c is first["cache"] else 0)
             history = c["verification_runs"]
             assert history["local_rows"] == 0
-            assert history["package_rows"] == history["certificates_rechecked"] == checked
+            assert history["package_rows"] == history["certificates_rechecked"] == checked + int(bool(decimal))
             assert history["package_solver_checks_avoided"] == checked
         assert len(first["queries"]) == 10 - hits
         assert first["cache"]["direct_z3_checks_started"] == 3 - decimal
@@ -161,12 +161,12 @@ def compare_catalog(root):
                 total = sum(r["events"].get("solver/Boogie and Z3", [0])[0] for r in selected)
                 assert total == {"import": 1, "cold": 3}.get(phase, 0)
                 if phase == "import":
-                    assert direct == (10 if mode == "baseline" else 2)
+                    assert direct == (10 if mode == "baseline" else 1)
                     continue
                 assert direct == ((11 if mode == "baseline" else 2 + 52 - TOTAL) if phase == "cold" else 0)
                 histories = [r["cache"]["verification_runs"] for r in selected]
                 for field in ("package_rows", "certificates_rechecked", "package_solver_checks_avoided"):
-                    assert sum(h[field] for h in histories) == (48 if mode == "baseline" else 13 + TOTAL + 3)
+                    assert sum(h[field] for h in histories) == (48 if mode == "baseline" else 13 + TOTAL + 3 + 1)
                 assert sum(h["local_rows"] for h in histories) == (0 if phase == "cold" else (6 if mode == "baseline" else 52 - TOTAL))
         first, second = per_store
         assert first == second
@@ -175,6 +175,7 @@ def compare_catalog(root):
                for r, a, b in zip(expected[1], arms["baseline"], arms["consume"]) if a[2] != b[2]]
     assert sorted(changes) == sorted([("stdlib", "import", 8, 0),
                                       ("stdlib", "cold", 3, 0),
+                                      ("bootstrap_rust_compiller", "import", 1, 0),
                                       ("bootstrap_spg_framing", "cold", 6, 52 - TOTAL)])
 
 

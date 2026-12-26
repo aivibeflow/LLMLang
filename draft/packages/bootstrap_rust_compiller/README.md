@@ -25,7 +25,9 @@ depend on its complete snapshot. Its rewriter is still an input to
 authenticated source authoring. Projector literals that recognize old
 frames or emit historical Rust are part of that protocol.
 
-The 35 functions have 62 stored obligations and six verification runs.
+The 35 functions have 63 stored obligations and 10 verification runs.
+One [frame-layout certificate](../../reports/implementation-073-075-frame-offsets.md)
+covers the selected scan's bounded arithmetic and exit condition.
 The package build reports `unchecked`. Frame ownership and transfer
 proofs are conditional. Write-loop termination remains unproved. The linked launcher evidence covers
 the selected source, provider calls and generated Rust. It does not

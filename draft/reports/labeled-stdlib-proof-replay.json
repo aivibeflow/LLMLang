@@ -1,0 +1,193 @@
+[
+  {
+    "bytes": 184,
+    "context": "a924ce4ac0ad3c08432dcbe69e954c10f6e489b56f8be3246d6911150bf49c70",
+    "contract": "8c957cf72501319d03fc2f7e709890a97477ef8021e1675dfead896e8cb7dd3a",
+    "format": "llmlang-sequence-fragments/v1",
+    "obligation": "4545b1dd19fe7a107008ecdb4eea0e0577a13ccd63ad3e1bfcf2515e89354691",
+    "predicate": "first_observation(value, predicate)",
+    "proof_key": "f4a2464c9bfad6bdf5bd43ad4828a9bc173e8d69f9550961267a2d2a1967cd50",
+    "role": "body_conformance",
+    "rule": "ff1b83e186981ec2bd207f0117195ccdcf2f452176f78a94379baef4db59b8b6",
+    "runs": {
+      "file": {
+        "checked_at": "1798302710824326954",
+        "id": "1aff1d9ff9c4241470f1d3abfb7200769a6c7dd590d74a518056e7c0c159ad51",
+        "toolchain": "6a152d2896d5253d80e3bd2618b62aadf42f8477aee59dfd9adf4903d147a38a"
+      },
+      "sqlite": {
+        "checked_at": "1798302710194831092",
+        "id": "7d0beeaaa89f850d3fc81d133ebdcc73e61073e41db61133ddcb47d809290667",
+        "toolchain": "39e0fa75d50343048d0f32ffc0b17a5434b01b9516c62a926be35dc45584717d"
+      }
+    },
+    "sha256": "c786df916e9daf3299ec4770ff9b3f075278b7434588ffc1fe4b67a38f258b6e",
+    "subject": "baa3e89b70a86ac98f228b93b8e82fb6749bd227cb96d8673abf85db02b445be",
+    "wire": "f4a2464c9bfad6bdf5bd43ad4828a9bc173e8d69f9550961267a2d2a1967cd50"
+  },
+  {
+    "bytes": 134,
+    "context": "b8f61e752689a007332fd116a52cfb5a283065c4fb197df38ec0880cfa593c12",
+    "contract": "8c957cf72501319d03fc2f7e709890a97477ef8021e1675dfead896e8cb7dd3a",
+    "format": "llmlang-sequence-fragments/v1",
+    "obligation": "16d23ad4fabbf801f8852d8d91b0b5275f82c9c1ced4b0228435df57f8bed155",
+    "predicate": "first_observation(value, predicate)",
+    "proof_key": "778873eceed7c26b7e086ca674c1bf5ec14f07b733ca780e693567733262663a",
+    "role": "body_conformance",
+    "rule": "ff1b83e186981ec2bd207f0117195ccdcf2f452176f78a94379baef4db59b8b6",
+    "runs": {
+      "file": {
+        "checked_at": "1798302710824326954",
+        "id": "a1ef45ceaca6e40a3cff8fd43fa6cd36ca8aead3b507cf3f3fc780af8bfa64f5",
+        "toolchain": "6a152d2896d5253d80e3bd2618b62aadf42f8477aee59dfd9adf4903d147a38a"
+      },
+      "sqlite": {
+        "checked_at": "1798302710194831092",
+        "id": "c9f776efecce01044f2e69853f2c87c9e88dc3b2996dde3a681906d892364bd6",
+        "toolchain": "39e0fa75d50343048d0f32ffc0b17a5434b01b9516c62a926be35dc45584717d"
+      }
+    },
+    "sha256": "4bb3a6f8b05fda090b7456b45e28ff21ca4dab0cf3bff0da260364988298e5cb",
+    "subject": "ea58da5001fcb6274022318c6f38d7c613ea41a47c58de1d0917f2bfdfd44011",
+    "wire": "778873eceed7c26b7e086ca674c1bf5ec14f07b733ca780e693567733262663a"
+  },
+  {
+    "bytes": 92,
+    "context": "357fa9d564944e71edf2b753431deaa13a3b4a1eab26151c4ced8ebbf57d97d6",
+    "contract": "070c156f91d0bac6fac27fc732803da54448cc2a6baa106bef84edf34728396c",
+    "format": "llmlang-sequence-fragments/v1",
+    "obligation": "9f2d6e341d47a56e1e2be55eb4f841ba969b6cc37e0b0c1c8ac0be070856788c",
+    "predicate": "joins_byte_sequences(values, separator)",
+    "primitive_assumptions": [
+      "sha256:1f8b248e819f7f504ad0288c403f497ec9f48f744126d9481a79eecf6acf6464"
+    ],
+    "proof_key": "72d66a015ee6d049d70abb3aa77775af1f1ead0695ed2f82c189c0b25b0d6877",
+    "role": "body_conformance",
+    "rule": "615f542731085b8db2becb6f852cb8918cd51560294f91e7cb5ac32bbb5364a0",
+    "runs": {
+      "file": {
+        "checked_at": "1798302710824326954",
+        "id": "ae1e97fc4bceef4aa570118267254de225b8fc464149cb92192e27c9cb0b0d12",
+        "toolchain": "6a152d2896d5253d80e3bd2618b62aadf42f8477aee59dfd9adf4903d147a38a"
+      },
+      "sqlite": {
+        "checked_at": "1798302710194831092",
+        "id": "85ab50b56887ad8e961196331c0bcadc3ffe4c7d927bdc2f98648634b3c07f90",
+        "toolchain": "39e0fa75d50343048d0f32ffc0b17a5434b01b9516c62a926be35dc45584717d"
+      }
+    },
+    "sha256": "5aa1ce3f50e80176e572f4812bdd1011667fc34cf092fff9f3e46cf9517a7b1f",
+    "subject": "f27ec01958eefb6b9f4bfe21d502d8abeffcc4e9abc5a81b462fdb6bab4efc7c",
+    "wire": "72d66a015ee6d049d70abb3aa77775af1f1ead0695ed2f82c189c0b25b0d6877"
+  },
+  {
+    "bytes": 224,
+    "context": "7ef4ac7ab832a439c0839037aea998019a5c91eb235f9cc88c1b1d6bb39a1c31",
+    "contract": "7acae13825412d0d98d8332c2dd50b2339bfc4d554834df08611aeb393b0a2f7",
+    "format": "llmlang-u64-decimal/v1",
+    "obligation": "16e2a101b38df6939f4c17556c5a09727cbdc9a8892e60364914f910974feb00",
+    "proof_key": "6587b3cd56f4bd4bdb52bf6a6b4c6574e1f48355b2ee98ea1ba1bae39d375702",
+    "role": "body_conformance",
+    "rule": "54e1f3eb2fcf62f3cb64a10ecb9c525f9021cce7ffafe0c5473f5b7b2788df11",
+    "runs": {
+      "file": {
+        "checked_at": "1798302710824326954",
+        "id": "ff97b48ae163d3f395c407da54aa2a8f321a582725ce4b54ada3ad51532b7eb0",
+        "toolchain": "6a152d2896d5253d80e3bd2618b62aadf42f8477aee59dfd9adf4903d147a38a"
+      },
+      "sqlite": {
+        "checked_at": "1798302710194831092",
+        "id": "687df5fc66098e9023eea590d3614c839b3732ea43a0e776ff1053a644160232",
+        "toolchain": "39e0fa75d50343048d0f32ffc0b17a5434b01b9516c62a926be35dc45584717d"
+      }
+    },
+    "sha256": "10ca81ab76421f6acdb7397653067fee2c8710f4f00a31bdd3b88a3970db901a",
+    "signature": {
+      "roles": [
+        {
+          "name": "result",
+          "shape": {
+            "struct_impl_hash": "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a"
+          }
+        }
+      ]
+    },
+    "struct_impl_hash": "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a",
+    "subject": "9d5c2d551c6ef2bc1c1114da27fab94e53e29b302d5250751727eff21a265f1d",
+    "wire": "ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11"
+  },
+  {
+    "bytes": 224,
+    "context": "fc1fd7528023d7317e6396ddb7ba2f21e1603b3f8dd3370fa8f2e98d8f60ada5",
+    "contract": "7acae13825412d0d98d8332c2dd50b2339bfc4d554834df08611aeb393b0a2f7",
+    "format": "llmlang-u64-decimal/v1",
+    "interface_hash": "03ed9e76a8e1640c3a737c354f9e6f47e2e18bd1266972a9e9d1cb019fac1667",
+    "obligation": "3c0995d7dbb7a70e5c70a1e09029e0ede4070cf56df4e515dad75811127f335b",
+    "proof_key": "df8ff85b4258e2dd5935c87c7e2caf4334fc6e1564d7dde01e55b5ecfbc938aa",
+    "role": "public_refinement",
+    "rule": "54e1f3eb2fcf62f3cb64a10ecb9c525f9021cce7ffafe0c5473f5b7b2788df11",
+    "runs": {
+      "file": {
+        "checked_at": "1798302710824326954",
+        "id": "e9c4870d172a2f077d1f72bf59ca5be6b07f7a2a2ceffb6cb8b71152b9e6492b",
+        "toolchain": "6a152d2896d5253d80e3bd2618b62aadf42f8477aee59dfd9adf4903d147a38a"
+      },
+      "sqlite": {
+        "checked_at": "1798302710194831092",
+        "id": "acb8b9799ef918124a4260f0ae5d85d0e0ccfa34070d539e60a254723f3cb8aa",
+        "toolchain": "39e0fa75d50343048d0f32ffc0b17a5434b01b9516c62a926be35dc45584717d"
+      }
+    },
+    "sha256": "a5c48b3d34026f3911e611004368a9330b12bc35db8c202f7d3056edd1714e22",
+    "signature": {
+      "roles": [
+        {
+          "name": "result",
+          "shape": {
+            "struct_impl_hash": "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a"
+          }
+        }
+      ]
+    },
+    "struct_impl_hash": "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a",
+    "subject": "9d5c2d551c6ef2bc1c1114da27fab94e53e29b302d5250751727eff21a265f1d",
+    "wire": "ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11"
+  },
+  {
+    "bytes": 224,
+    "caller_impl_hash": "7ecf5a08feef09ccc810db838de1de009ca5f09d0f2ab7872df0197c09d789f5",
+    "context": "68f4a494c9aae773e8ea214ce0ee78ea7bad1a0dc69835e8c5cd55b079e0dcec",
+    "contract": "7acae13825412d0d98d8332c2dd50b2339bfc4d554834df08611aeb393b0a2f7",
+    "format": "llmlang-u64-decimal/v1",
+    "obligation": "40af10c0b2430119d129c1e8c1aa2a41a76ea0157c31b39fec204210b245ff80",
+    "proof_key": "e68236f432e47b099bd90ea06811b214dd0ef4ced245148630c1bd6564497e9e",
+    "role": "call_refinement",
+    "rule": "54e1f3eb2fcf62f3cb64a10ecb9c525f9021cce7ffafe0c5473f5b7b2788df11",
+    "runs": {
+      "file": {
+        "checked_at": "1798302710824326954",
+        "id": "07043fc912603e50941cd409b5adf85d7ac768eb73502017d617556df14cf58a",
+        "toolchain": "6a152d2896d5253d80e3bd2618b62aadf42f8477aee59dfd9adf4903d147a38a"
+      },
+      "sqlite": {
+        "checked_at": "1798302710194831092",
+        "id": "aed45265eed4ba73b0c5fb3ba5f0cfab6b54d95f2b94b04955fd69a3ee46facf",
+        "toolchain": "39e0fa75d50343048d0f32ffc0b17a5434b01b9516c62a926be35dc45584717d"
+      }
+    },
+    "sha256": "5fc54e61bde90bbe26cc9c2b85725a07339890b736cda6b931ded21ffcff9671",
+    "signature": {
+      "roles": [
+        {
+          "name": "result",
+          "shape": {
+            "struct_impl_hash": "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a"
+          }
+        }
+      ]
+    },
+    "struct_impl_hash": "19118acf82c50d9d93ef61edfa7ff6214802e41a48c66f5e6b06f085856afc2a",
+    "subject": "9d5c2d551c6ef2bc1c1114da27fab94e53e29b302d5250751727eff21a265f1d",
+    "wire": "ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11"
+  }
+]
