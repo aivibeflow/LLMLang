@@ -1782,6 +1782,45 @@ fn check_mapped_references(tables: &Tables, prior: &IdentityMap) -> Result<()> {
     Ok(())
 }
 
+/// ADR-080 preserves the unsigned size type across source spellings.
+/// Rewrite only cast targets in the parsed body, never identifiers in value
+/// position, strings, or the historical bytes used for BD-1.
+fn restamp_size_casts(source: &str) -> Result<String> {
+    use syn::visit_mut::{self, VisitMut};
+    struct Casts {
+        edits: Vec<std::ops::Range<usize>>,
+        active_spelling: bool,
+    }
+    impl VisitMut for Casts {
+        fn visit_expr_cast_mut(&mut self, expr: &mut syn::ExprCast) {
+            if let syn::Type::Path(path) = expr.ty.as_ref() {
+                if path.qself.is_none() {
+                    if let Some(name) = path.path.get_ident() {
+                        if name == "Usize" {
+                            self.edits.push(name.span().byte_range());
+                        } else if name == "USize" {
+                            self.active_spelling = true;
+                        }
+                    }
+                }
+            }
+            visit_mut::visit_expr_cast_mut(self, expr);
+        }
+    }
+    let mut syntax = syn::parse_str::<syn::Block>(source).map_err(validation)?;
+    let mut casts = Casts { edits: Vec::new(), active_spelling: false };
+    casts.visit_block_mut(&mut syntax);
+    if casts.active_spelling {
+        return Err(validation("historical size casts require Usize"));
+    }
+    let mut active = source.to_owned();
+    for range in casts.edits {
+        // The replacement has exactly the original byte length.
+        active.replace_range(range, "USize");
+    }
+    Ok(active)
+}
+
 /// BD-1 to BD-8 for one historical source body (plan item 112). The stored
 /// identity re-derives under the historical formula before anything is
 /// converted (BD-1, RF-35); the signature and provided contract identities
@@ -1884,6 +1923,37 @@ fn convert_local_source_body(
         if mapped.as_str() != callee.as_str() {
             rewritten.replace_range(range.clone(), &format!("\"{mapped}\""));
         }
+    }
+    // ADR-049 register operations and exclusive whole-block stores have
+    // separate typed projections. Only self-contained operations can move
+    // without a historical provider/binding correspondence. In particular
+    // a feature fallback is part of the body even on a supporting host.
+    let store = signature.typed["result"] == "Unit"
+        && llmlang_spg::named_function_text::unit_simd_store_parameters(
+            &manifest.language_version, &signature.typed,
+        ).is_ok();
+    if store || llmlang_spg::named_function_text::simd::recognizes(signature_text, &rewritten) {
+        if !pins.is_empty() || scalar_source::has_qualified_calls(&rewritten) {
+            return Err(unadmitted(old_impl, "a SIMD call without binding correspondence"));
+        }
+        signature.check_unified_computation_signature()
+            .map_err(|error| unadmitted(old_impl, error))?;
+        let (text, ast) = if store {
+            let (text, envelope) = llmlang_spg::named_function_text::NamedFunctionText::from_unit_simd_store(
+                &manifest.language_version, &signature, &rewritten,
+            ).map_err(|error| unadmitted(old_impl, error))?;
+            unit_simd_store::check(candidate, &signature.typed, &envelope.body, &provided, scope)
+                .map_err(|error| unadmitted(old_impl, error.message))?;
+            (text, serde_json::to_value(envelope)?)
+        } else {
+            let active = restamp_size_casts(&rewritten)
+                .map_err(|error| unadmitted(old_impl, error.message))?;
+            unified_simd::author(candidate, &signature, &active, &provided, scope)
+                .map_err(|error| unadmitted(old_impl, error.message))?
+        };
+        return finish_local_conversion(
+            &mut candidate.tables, old_impl, &signature_hash, provided, scope, ast, Some(text),
+        );
     }
     // BD-3/4: use the same typed float projection and independent named
     // replay as authoring. Resolve exact calls against the candidate as it
