@@ -308,8 +308,30 @@ def catalog_inventory(base):
     if sha256((descriptor / "functions.dump").read_bytes()).hexdigest() != (
             "103fb41d05de005174709d523665f2e28f91a86d279681bcc5ad49acdc723b5b"):
         raise ValueError("changed descriptor compiler functions dump")
+    # This alternate graph predates the three selfbuild replacements.
+    # Verify its actual preimage independently of today's ordinary product.
+    archive = tests / "fixtures/descriptor_preimage"
+    receipt = (archive / "compiler_publication.json").read_bytes()
+    if sha256(receipt).hexdigest() != "a567aaa8f6aeb3bf210a710bf3f03cbe5f743f54dde1823c8d6ca83e4ff72486":
+        raise ValueError("descriptor compiler preimage receipt drift")
+    publication = json.loads(receipt)
+    previous = publication["rows"]
+    if pins.keys() != previous.keys() or {k for k in pins if pins[k] != previous[k]} != {"main", "operand_guard", "row_projector"}:
+        raise ValueError("unexpected compiler selfbuild replacements")
+    pins = previous
+    wire = archived_function_rows(archive / compiler)
+    if (sha256((archive / compiler / "functions.dump").read_bytes()).hexdigest()
+            != publication["tables"]["functions"]["dump"]):
+        raise ValueError("changed descriptor compiler preimage")
     variant = archived_function_rows(descriptor)
-    changes = json.loads((base / "reports/implementation-080-descriptor-executables.json").read_bytes())[compiler]["changes"]
+    executables = json.loads((base / "reports/implementation-080-descriptor-executables.json").read_bytes())
+    changes = executables[compiler]["changes"]
+    prefix = ("// stdlib " + publication["imports"]["stdlib:native_package"]
+              + " inputs 4f059fa0b74ea4fc10211b95da9c1c2dd1026bfc79e1f9d1e96f7bb703224477\n")
+    headers = {(descriptor.parent / name, row["implementation"])
+               for name, roles in ((compiler, ("run_frame", "main")),
+                                   ("bootstrap_spg_framing", ("read_file", "write_bytes")))
+               for role in roles for row in [executables[name]["changes"][role]]}
     if (set(changes) != {"run_frame", "main"} or variant.keys() & retired
             or wire.keys() - variant.keys() != {pins[k]["implementation"] for k in changes}
             or variant.keys() - wire.keys() != {r["implementation"] for r in changes.values()}):
@@ -374,6 +396,10 @@ def catalog_inventory(base):
                 totals["unified_selections"] += 1
                 totals["unified"] += len(named)
                 for pin, (*_, text) in named.items():
+                    if (root, pin) in headers:
+                        if not text.startswith(prefix + "{"):
+                            raise ValueError(f"{label}: missing descriptor header {pin}")
+                        text = text[len(prefix):]
                     if text.startswith("extern "):
                         declarations.add(pin)
                         totals["declarations"] += 1

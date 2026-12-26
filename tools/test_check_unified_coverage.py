@@ -85,7 +85,7 @@ class CatalogTests(unittest.TestCase):
                          (56, 580, 19, 625))
         self.assertEqual((result["labeled"], result["unified_selections"], result["retired"]),
                          (602, 39, 92))
-        self.assertEqual((result["bodies"], result["distinct_bodies"]), (524, 340))
+        self.assertEqual((result["bodies"], result["distinct_bodies"]), (615, 348))
         self.assertEqual((result["declarations"], result["distinct_declarations"]), (10, 10))
         self.assertEqual(result["darwin"], dict(declarations=10, portable=21, refused=11))
         self.assertEqual(result["libm"], dict(stored=121, hardware=13))

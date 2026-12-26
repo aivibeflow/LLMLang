@@ -15,10 +15,10 @@ from check_descriptor_bootstrap import (
     FRAME,
     COMPILER,
     INPUTS,
-    ORIGINAL,
+    ORIGINAL as STOCK_VERSIONS,
     COMBINED,
     GROUP,
-    TIPS,
+    TIPS as STOCK_TIPS,
     source,
     restore,
     archived_function_rows,
@@ -28,6 +28,14 @@ from unified_file_buffer_e2e import retain_open, retain_types
 from bootstrap_current_unified_boundary_e2e import digest
 
 RECEIPT = base.RECEIPT.with_name("implementation-080-descriptor-executables.json")
+
+
+# The descriptor graph was derived from the pre-selfbuild compiler.
+# Keep that exact input available to --author without selecting it as a product.
+ARCHIVE = cc.FIXTURE.parent / "descriptor_preimage"
+PREIMAGE = json.loads((ARCHIVE / "compiler_publication.json").read_bytes())
+ORIGINAL = {**STOCK_VERSIONS, COMPILER: PREIMAGE["version"]}
+TIPS = {**STOCK_TIPS, COMPILER: ARCHIVE / COMPILER}
 
 
 def author(c, n, t):
@@ -196,7 +204,7 @@ def changed_rows(n, t, path):
             continue
         assert pin not in old
         before = (
-            base.STOCK["rows"][role]["implementation"]
+            PREIMAGE["rows"][role]["implementation"]
             if n == COMPILER
             else framing.PINS[
                 {"command": "4ed2", "main": "2285", "read_file": "1fad", "write_bytes": "0f72"}[role]
@@ -251,7 +259,7 @@ def build(c, work, p, versions, path):
         rows = cc.projection(t, entry["members"])
         for k, row in rows.items():
             if k not in changes:
-                assert row == base.STOCK["rows"][k]
+                assert row == PREIMAGE["rows"][k]
         assert entry["rust_sha256"] == inputs["generated_source_sha256"]
         result["linked"] = {}
         for role, key in [
