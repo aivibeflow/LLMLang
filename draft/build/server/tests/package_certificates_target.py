@@ -145,13 +145,19 @@ def check_shipped_certificates(executable, root):
 
 
 def author_unprovenanced(client, name):
-    # Use quantified search to keep the verdict-only controls independent of portable append proofs.
-    from unified_stdlib_byte_sequence_e2e import fixture, ORIGINAL, SEARCH_RULE, operations, create, apply
-    _, signature, source = fixture("first_byte", ORIGINAL)
-    edits = operations("first_byte", signature, source, SEARCH_RULE)
-    edits[2]["name"] = name + ".first_byte"
-    return scope(apply(client, create(client, name), "search", [
-        {"op": "set_version", "version": "1", "expected_version": None}, *edits]))
+    # Both exact unit-step scans now have portable proofs. This valid
+    # compound subscript is outside the atomic byte-read schema.
+    return author(client, name, "1",
+                  "(bytes: ByteSlice, needle: U8) -> Option<Usize>",
+                  """{
+        let mut index: Usize = 0;
+        let length = slice::len(bytes);
+        while index < length {
+            if bytes[index + 0] == needle { return Some(index); }
+            index = index + 1;
+        }
+        None
+    }""", [{"kind": "ensures", "predicate": "first_byte(bytes, needle)"}])
 
 
 def check_local_run(executable, root):
@@ -203,8 +209,8 @@ def check_local_run(executable, root):
         assert history_counts(committed) == {**STATS, "local_rows": 1, "solver_checks_avoided": 1}
 
     with server(executable, root / "verdict-import") as client:
-        client.call("import_package", {"path": committed["package_path"]})
-        workspace = client.call("open_workspace", {"package_name": "run_cache"})
+        imported = client.call("import_package", {"path": committed["package_path"]})
+        workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
         result = client.call("verify_workspace", scope(workspace))
         assert result["report"]["ok"] and body_check(result)["solver_check"] is True
         assert history_counts(result) == STATS
@@ -226,20 +232,16 @@ def check_local_provenance(executable, root):
             target = root / variation
             target.mkdir(mode=0o700)
             shutil.copytree(state / "run-provenance", target / "run-provenance")
-            seed = (state / "state.pb").read_bytes()
+            seed = json.loads((state / "state.json").read_text())
             if variation == "changed-row":
-                # Unified workspaces use protobuf even in the file store.
-                # Alter only the timestamp digits, keeping every length intact.
-                def earlier(match):
-                    value = match[1]
-                    return match[0][:-1] + (b"1" if value.endswith(b"0") else b"0")
-
-                seed, count = re.subn(rb"checked_at:.(\d+)", earlier, seed, flags=re.DOTALL)
-                assert count == len(first["run_ids"])
+                rows = seed["workspaces"][args["workspace_id"]]["program"]["tables"]["verification_runs"]
+                assert rows.keys() == set(first["run_ids"])
+                for row in rows.values():
+                    row["checked_at"] = str(int(row["checked_at"]) - 1)
             elif variation == "changed-toolchain":
                 with wrapper.open("a") as stream:
                     stream.write("# different configured executable digest\n")
-            (target / "state.pb").write_bytes(seed)
+            (target / "state.json").write_text(json.dumps(seed))
             with server(executable, target, state_store="json") as client:
                 result = client.call("verify_workspace", args)
                 proof = body_check(result)

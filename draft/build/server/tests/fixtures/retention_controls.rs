@@ -1,20 +1,16 @@
-//! Regenerate all SPG frames and indices for three untrusted evidence controls.
+//! Regenerate all SPG frames and indices for six untrusted evidence controls.
 use llmlang_spg::{load, save, LoadOptions, SaveOptions};
 use std::path::PathBuf;
 
 fn main() {
-    let mut args = std::env::args_os().skip(1).map(PathBuf::from);
-    let source = args.next().unwrap();
-    let out = args.next().unwrap();
-    assert!(!out.exists() && args.next().is_none());
+    let mut args = std::env::args().skip(1);
+    let source = PathBuf::from(args.next().unwrap());
+    let out = PathBuf::from(args.next().unwrap());
+    assert!(!out.exists());
     let mut package = load(&source, &["2.5.8.1.1"], LoadOptions::default()).unwrap();
     let runs = package.tables.get_mut("verification_runs").unwrap();
-    let ids: Vec<_> = runs
-        .iter()
-        .filter(|(_, r)| r["certificate"]["format"] == "llmlang-sequence-fragments/v1")
-        .map(|(id, _)| id.clone())
-        .collect();
-    assert_eq!(ids.len(), 12);
+    let ids: Vec<_> = args.collect();
+    assert_eq!(ids.len(), 6);
     let cert = |i: usize| runs[&ids[i]]["certificate"].clone();
     let mut damaged = cert(0);
     let mut payload = damaged["payload"].as_str().unwrap().to_owned();
@@ -28,7 +24,10 @@ fn main() {
     let mut opaque = cert(2);
     opaque["format"] = "third-party/v1".into();
     opaque["payload"] = "AQID".repeat(4096).into();
-    for (id, evidence) in ids.iter().zip([damaged, cert(3), opaque]) {
+    for (id, evidence) in ids
+        .iter()
+        .zip([damaged, cert(0), opaque, cert(4), cert(5), cert(3)])
+    {
         runs.get_mut(id).unwrap()["certificate"] = evidence;
         println!("{id}");
     }

@@ -1,5 +1,6 @@
 //! Integer inequalities over opaque terms. Issuance searches for an
 //! elimination order. Replay checks only the submitted pairs and pivots.
+mod traversal;
 use super::{Id, Node::*, Terms};
 use std::collections::{BTreeMap, BTreeSet};
 
@@ -408,6 +409,11 @@ pub(super) fn certificate(wire: &str) -> Option<Vec<u8>> {
     // Selector 6 projects one quantified scan branch at a time and
     // uses the original integer proof rules for every resulting branch.
     // Selector 7 partitions the finite suffix scan and frame independently.
+    if let Some(trace) = traversal::issue(wire) {
+        let mut proof = vec![10];
+        proof.extend(trace);
+        return Some(proof);
+    }
     if let Some(trace) = super::ground::cstring::derive(wire) {
         let mut proof = vec![9];
         proof.extend(trace);
@@ -452,6 +458,9 @@ pub(super) fn legacy_certificate(wire: &str) -> Option<Vec<u8>> {
 }
 
 pub(super) fn verify(wire: &str, proof: &[u8]) -> Option<()> {
+    if let Some(trace) = proof.strip_prefix(&[10]) {
+        return traversal::check(wire, trace);
+    }
     if let Some(trace) = proof.strip_prefix(&[9]) {
         return super::ground::cstring::check(wire, trace);
     }

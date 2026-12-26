@@ -13,9 +13,12 @@ from package_certificates_target import traced_z3, queries_sent
 from verification_maintained_cache import session
 
 
-def controls(helper, source, out):
-    *ids, tables = subprocess.check_output([helper, source, out], text=True).splitlines()
-    assert len(ids) == 3
+def controls(helper, source, out, original):
+    selected = [i for i, cert in original.items() if key(cert).startswith(("f4a2464c", "778873ec", "72d66a01"))]
+    decimal = [i for i, cert in original.items() if cert["format"] == "llmlang-u64-decimal/v1"]
+    assert len(selected) == len(decimal) == 3
+    *ids, tables = subprocess.check_output([helper, source, out, *selected, *decimal], text=True).splitlines()
+    assert ids == selected + decimal
     meta = json.loads((source / "package.json").read_text())
     del meta["snapshot_id"]
     manifest = json.loads((out / "manifest.json").read_text())
@@ -44,7 +47,7 @@ def exercise(binary, helper, store, root):
     source = DRAFT / "packages/stdlib"
     for case in ("issue", "clean", "damaged"):
         if case == "damaged":
-            damaged = controls(helper, source, root / "controls")
+            damaged = controls(helper, source, root / "controls", original)
             source = root / "controls"
         state = root / case
         results[case] = {}
@@ -77,7 +80,7 @@ def exercise(binary, helper, store, root):
                 issued = c.call("inspect_spg", {"snapshot_id": commit["snapshot_id"]})
                 assert before["tables"]["functions"] == issued["tables"]["functions"]
                 original = evidence(issued["tables"]["verification_runs"])
-                assert len(original) == 17
+                assert len(original) == 23, (len(original), cold["cache_stats"])
                 phases["commit"] = commit
             assert c.call("inspect_spg", pin) == before
         with patch.dict(os.environ, Z3=str(wrapper)), session(binary, state, store) as (c, _):
@@ -92,15 +95,21 @@ def exercise(binary, helper, store, root):
             print(store, case, phase, counts, flush=True)
             results[case][phase] = counts
             if phase != "cold":
-                assert counts == [0, 0, 0, 17]
+                assert counts == [0, 0, 0, 23]
             if phase == "commit":
                 continue
             assert reply["report"]["ok"]
             checks = reply["report"]["report"]["sequence_checks"]
+            checks = checks + reply["report"]["report"]["record_result_checks"]
             checked = [r for r in checks if "checked_certificate" in r]
             actual = {key(r["checked_certificate"]): r["checked_certificate"] for r in checked}
-            assert len(actual) == 17 and actual == {key(v): v for v in original.values()}
-            assert all(key(r["checked_certificate"]) == r["history_query_digest"] for r in checked)
+            assert len(actual) == 23 and actual == {key(v): v for v in original.values()}
+            assert all(key(r["checked_certificate"]) == r.get("history_query_digest", r.get("record_equation_key")) for r in checked)
+            if phase == "cold" and case == "clean":
+                results[case]["new_proofs"] = [
+                    {k: v for k, v in row.items() if k not in {"solver", "checked_certificate"}}
+                    for row in checked if "record_equation_key" in row or
+                    row["history_query_digest"].startswith(("f4a2464c", "778873ec", "72d66a01"))]
             if phase == "cold" and case != "issue":
                 hits = {r["verification_run_reuse"]["run_id"]: r for r in checked if "verification_run_reuse" in r}
                 assert hits.keys() == original.keys() - damaged
@@ -111,15 +120,17 @@ def exercise(binary, helper, store, root):
                     assert before["tables"]["verification_runs"][i]["obligationHash"] == reuse["obligation_hash"]
                     assert before["tables"]["verification_obligations"][reuse["obligation_hash"]]["callerImplHash"] == row["implementation_hash"]
         sent = queries_sent(logs, before["manifest"])
-        observed = {i for i in original if key(original[i]) in sent}
-        assert observed == (set(original) if case == "issue" else damaged), observed
+        expected = set(original) if case == "issue" else damaged
+        decimal_wire = "ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11"
+        assert sent == {decimal_wire if original[i]["format"] == "llmlang-u64-decimal/v1"
+                        else key(original[i]) for i in expected}, sent
         results[case]["queries"] = sorted(sent)
         logs.rename(root / (case + "-inputs"))
         logs.mkdir()
         (root / "results.json").write_text(json.dumps(results, indent=2))
-    assert results["issue"]["cold"] == [23, 1, 17, 0]
-    assert results["clean"]["cold"] == [6, 1, 0, 17]
-    assert results["damaged"]["cold"] == [9, 1, 3, 14]
+    assert results["issue"]["cold"] == [23, 1, 23, 0]
+    assert results["clean"]["cold"] == [0, 1, 0, 23]
+    assert results["damaged"]["cold"] == [6, 1, 6, 17]
 
 
 if __name__ == "__main__":
