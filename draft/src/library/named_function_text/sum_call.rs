@@ -145,6 +145,16 @@ fn arity(sig: &RecordCallSignature) -> Result<usize> {
                 var(ok)?;
                 var(err)?;
             }
+            BodyType::Result(ok, err) if observer => {
+                sum = true;
+                if ok == err || fixed(err) {
+                    var(ok)?;
+                } else if fixed(ok) {
+                    var(err)?;
+                } else {
+                    return Err(invalid("unsupported abstract observer pair"));
+                }
+            }
             _ if observer && fixed(t) => (),
             _ if observer => return Err(invalid("abstract observer payload must be inside a sum")),
             _ => var(t)?,
@@ -202,6 +212,12 @@ fn substitute(t: &BodyType, args: &[String]) -> Result<String> {
     };
     Ok(match t {
         BodyType::Option(v) => format!("Option<{}>", var(v)?),
+        BodyType::Result(a, b) if fixed(a) => {
+            format!("Result<{},{}>", a.unified_annotation()?, var(b)?)
+        }
+        BodyType::Result(a, b) if fixed(b) => {
+            format!("Result<{},{}>", var(a)?, b.unified_annotation()?)
+        }
         BodyType::Result(a, b) => format!("Result<{},{}>", var(a)?, var(b)?),
         _ if fixed(t) => t.unified_annotation()?,
         _ => var(t)?.clone(),
@@ -226,7 +242,10 @@ impl Body {
         let count = arity(&sig)?;
         for arg in &self.call.type_arguments {
             let ty = parse(arg)?;
-            if fixed(&ty) || substitute(&ty, &vars[..count])? != *arg {
+            if fixed(&ty)
+                || matches!(&ty, BodyType::Result(a,b) if fixed(a) || fixed(b))
+                || substitute(&ty, &vars[..count])? != *arg
+            {
                 return Err(invalid("noncanonical enclosing binder"));
             }
         }
@@ -580,6 +599,34 @@ mod tests {
         canonical_ast::{decode_body, encode_body},
         signature::decode_signature,
     };
+
+    #[test]
+    fn repeated_and_fixed_result_slots_keep_the_abstract_header() {
+        let closed = decode_signature("(item: Result<I32,I32>, fallback: I32) -> I32").unwrap();
+        let mut signatures = std::collections::BTreeSet::new();
+        for pair in ["T,T", "T,I32", "I32,T"] {
+            let header =
+                decode_signature(&format!("<T>(item: Result<{pair}>, fallback: I32) -> I32"))
+                    .unwrap();
+            let reference = Reference::Direct(DirectCall {
+                impl_hash: "a".repeat(64),
+                required_contract_hash: "b".repeat(64),
+            });
+            let (named, tree) = project(
+                &closed,
+                "{ ops::read::<I32>(item, fallback) }",
+                reference,
+                prototype(&header).unwrap(),
+            )
+            .unwrap();
+            assert_eq!(replay(&named).unwrap(), Some(tree.clone()));
+            assert_eq!(decode_body(&encode_body(&tree).unwrap()).unwrap(), tree);
+            assert!(signatures.insert(tree["body"]["call"]["signature"].to_string()));
+            let mut wrong = tree.clone();
+            wrong["body"]["call"]["type_arguments"] = json!(["U8"]);
+            assert!(checked_arguments(&wrong).is_err());
+        }
+    }
 
     #[test]
     fn explicit_application_checks_order_slots_and_metadata_on_replay() {

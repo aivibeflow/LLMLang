@@ -51,6 +51,11 @@ fn supported(sig: &Value) -> Option<Vec<String>> {
             continue;
         }
         if vars.iter().any(|v| text == format!("Option<{v}>"))
+            || scalar_result && vars.iter().any(|v| {
+                text == format!("Result<{v},{v}>")
+                    || ["Bool", "I32"].iter().any(|fixed|
+                        text == format!("Result<{fixed},{v}>") || text == format!("Result<{v},{fixed}>"))
+            })
             || matches!(vars.as_slice(), [a,b] if text == format!("Result<{a},{b}>"))
         {
             sum = true;
@@ -427,7 +432,19 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, AstEnvel
         return Err(invalid("generic sum body exceeds text budget"));
     }
     let syntax = compound::parse(source)?;
+    // Guard fallthrough duplicates the remaining arms in encoding v1.
+    // Mirror callable_source's single-guard budget before normalization.
+    fn guards(block: &[Stmt]) -> usize {
+        block.iter().map(|s| match s {
+            Stmt::Match { arms, .. } => arms.iter()
+                .map(|a| usize::from(a.guard.is_some()) + guards(&a.statements)).sum(),
+            _ => 0,
+        }).sum()
+    }
     let statements = sequence_with(&[], &syntax, &result, parameters.clone())?;
+    if guards(&statements) > 1 {
+        return Err(invalid("generic sum admits one success guard"));
+    }
     let body = ScalarBody::normalize(&parameters, result, &statements)?;
     let named = NamedFunctionText {
         version: TEXT_VERSION,

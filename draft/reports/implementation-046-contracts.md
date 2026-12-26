@@ -87,7 +87,8 @@ parameter even when the call result is a scalar.
   The swapped-argument test isolates the requires clause. In an earlier
   probe with both requires and ensures, Boogie reported two errors and
   the diagnostic replayer returned UNKNOWN. That probe also blocked
-  publication. Confirming multiple simultaneous violations is still open.
+  publication. [The follow-up](implementation-046-constraints.md) now
+  confirms both violations on separate models for this observer case.
 * Each store runs ten native assertions across the two Result builds
   and the Option build. Native output remains unchecked. The prior
   empty-contract ledgers remain independently reproducible.

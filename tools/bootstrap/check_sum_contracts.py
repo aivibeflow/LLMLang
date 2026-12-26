@@ -31,12 +31,23 @@ CONTRACT = dict(
 
 
 def evidence(c, states, pubs, checks, inputs):
+    return check_edges(
+        c,
+        states,
+        pubs,
+        checks,
+        inputs,
+        [
+            ("client", "pick", "relay", "top", ["Option<U8>", "Bool"], [0, 1, 2]),
+            ("relay", "top", "relay", "middle", ["T", "U"], [0, 1, 2]),
+            ("relay", "middle", "base", "select", ["T", "U"], [0, 1, 2]),
+        ],
+    )
+
+
+def check_edges(c, states, pubs, checks, inputs, paths):
     edges = []
-    for owner, name, slot, target, types, positions in [
-        ("client", "pick", "relay", "top", ["Option<U8>", "Bool"], [0, 1, 2]),
-        ("relay", "top", "relay", "middle", ["T", "U"], [0, 1, 2]),
-        ("relay", "middle", "base", "select", ["T", "U"], [0, 1, 2]),
-    ]:
+    for owner, name, slot, target, types, positions in paths:
         caller = states[owner][name]
         provider = states[slot][target]
         tables = package_tables(c, owner)
@@ -101,7 +112,7 @@ def evidence(c, states, pubs, checks, inputs):
             edge["dependency_context"] = check["verification_context_hash"]
         edges.append(edge)
     assert all(x["status"] == "VERIFIED" and not x["assumptions"] for x in checks)
-    assert len(checks) == 2
+    assert len(checks) == sum(owner != slot for owner, _, slot, *_ in paths)
     return edges
 
 
