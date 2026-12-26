@@ -39,8 +39,12 @@ def author(client, name, kind):
     ]))
 
 
-def check(client, workspace):
-    reply = client.call("verify_workspace", scope(workspace))["report"]
+def check(client, workspace, expected_checks):
+    response = client.call("verify_workspace", scope(workspace))
+    stats = response["cache_stats"]
+    assert stats["direct_z3_checks_started"] == expected_checks, stats
+    assert stats["boogie_batches_started"] == 0, stats
+    reply = response["report"]
     proof, = reply["report"]["state_construction_checks"]
     return reply["ok"], proof
 
@@ -50,7 +54,7 @@ def test(executable, root):
     with server(executable, state, state_store="json") as client:
         positive = author(client, "certificate_unsigned", "U64")
         before_proof = (state / "state.json").read_text()
-        ok, fresh = check(client, positive)
+        ok, fresh = check(client, positive, 2)
         assert ok and fresh["certificate_evidence"]["source"] == "generated", fresh
         assert fresh["solver_check"] is True
         original = fresh["checked_certificate"]
@@ -62,13 +66,15 @@ def test(executable, root):
         assert cached.read_bytes() == payload
         cached.unlink()
 
-        ok, replay = check(client, positive)
+        ok, replay = check(client, positive, 0)
         assert ok and replay["certificate_evidence"]["source"] == "replayed", replay
         assert replay["checked_certificate"] == original
         assert replay["verification_run_reuse"]["source"] == "local"
         assert replay["solver_check"] is False
 
         committed = client.call("commit_workspace", scope(positive))
+        stats = committed["cache_stats"]
+        assert stats["direct_z3_checks_started"] == stats["boogie_batches_started"] == 0, stats
         expected = {"local_rows": 1, "package_rows": 0, "certificates_rechecked": 1,
                     "solver_checks_avoided": 1, "package_solver_checks_avoided": 0}
         assert {k: committed["cache_stats"]["verification_runs"][k] for k in expected} == expected
@@ -82,7 +88,7 @@ def test(executable, root):
         # Change the state input range from U64 to I64. Derivation must use the
         # current signed range, which can violate the nonnegative invariant.
         negative = author(client, "certificate_signed", "I64")
-        ok, rejected = check(client, negative)
+        ok, rejected = check(client, negative, 2)
         assert not ok and rejected["status"] == "REJECTED" and rejected["solver_check"] is True
         assert rejected["certificate_query_digest"] != key
 
@@ -114,22 +120,23 @@ def test(executable, root):
     replayed_file.parent.mkdir(parents=True)
     replayed_file.write_bytes(payload)
     with server(executable, replay_state, state_store="json") as client:
-        ok, replay = check(client, positive)
+        ok, replay = check(client, positive, 1)
         assert ok and replay["certificate_evidence"]["source"] == "replayed"
         assert "verification_run_reuse" not in replay
         replayed_file.unlink()
-        ok, replay = check(client, positive)
+        ok, replay = check(client, positive, 0)
         assert ok and replay["verification_run_reuse"]["source"] == "local"
 
     missing_producer = str(root / "missing-cvc5")
     for name, checker in (("imported", os.environ.get("LLMLANG_CERTIFICATE_CARCARA", "carcara")),
                           ("incorrect-checker", "false")):
-        # Replaying an existing certificate needs the checker only.
+        # Replaying the state certificate needs only the checker. A fresh
+        # daemon must still prove the independent uncertified obligation.
         with patch.dict(os.environ, LLMLANG_CERTIFICATE_CVC5=missing_producer, LLMLANG_CERTIFICATE_CARCARA=checker):
             with server(executable, root / name) as client:
                 imported = client.call("import_package", {"path": committed["package_path"]})
                 workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
-                ok, proof = check(client, workspace)
+                ok, proof = check(client, workspace, 1 if name == "imported" else 2)
                 assert ok, proof
                 if name == "imported":
                     assert proof["solver_check"] is False and proof["checked_certificate"] == original
