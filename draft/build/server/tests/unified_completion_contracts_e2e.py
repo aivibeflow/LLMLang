@@ -8,6 +8,7 @@ import subprocess
 from tempfile import TemporaryDirectory
 
 from completion_wait_e2e import wait_operations
+from completion_protocol_checks import digest as canonical_digest, replace_receipts, verify_model
 from mcp_e2e import local, scope
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
@@ -110,17 +111,35 @@ def author(client, runtime, library=False):
         else:
             assert effect["known_may_mask"] == (2 if n == "producer" else 6)
             assert effect["forbids"]["thread_block"]["status"] == "satisfied"
+    protocol = report["completion_protocol"]
+    assert protocol["profile"] == "llmlang.local-pair-protocol/v1"
+    boundaries = {row["primitive"]: row for row in report["primitive_boundaries"]}
+    assert set(boundaries) == {"builtin__" + task for task in TASK}
+    for primitive, row in boundaries.items():
+        link = row["completion_protocol"]
+        assert row["status"] == link["implementation_status"] == "ASSUMED"
+        assert row["target"] == TARGET
+        assert link["entry"] == primitive.removeprefix("builtin__")
+        assert link["source_hash"] == protocol["syntax"]["source_hash"]
+        assert link["function_hash"] == protocol["syntax"]["functions"][link["entry"]]
+        assert link["model_hash"] == protocol["model_hash"]
+        assert link["binding_hash"] == canonical_digest([
+            protocol["profile"], link["source_hash"], link["model_hash"], link["entry"], link["arity"],
+            TARGET, row["implementation_hash"], row["primitive_runtime_digest"], row["primitive_contract_hash"]])
     checks = report["concurrency_checks"]
     assert len(checks) == (26 if library else 17), len(checks)
     for c in checks:
         key = c["implementation_hash"]
-        assert c["model"] == "llmlang.hosted-completion.v1" and c["status"] == "VERIFIED"
+        assert c["model"] == "llmlang.hosted-completion.v2" and c["status"] == "VERIFIED"
         assert c["possible_results"] == domains[names[key]], (names[key], c["possible_results"])
         assert c["primitive_assumptions"]
         selected = {pin for _, pin in funcs[key]["submitted"]}
         assert {worker["implementation_hash"] for worker in c["completion"]["workers"].values()} == selected
         for a in c["primitive_assumptions"]:
-            assert a["calls"] and a["contract_hash"] and a["runtime_digest"]
+            boundary = boundaries[a["primitive"]]
+            assert a["protocol"] == boundary["completion_protocol"]
+            assert a["contract_hash"] == boundary["primitive_contract_hash"] and a["calls"]
+            assert a["runtime_digest"] == boundary["primitive_runtime_digest"]
             for edge in a["calls"]:
                 assert edge["caller_impl_hash"] in selected | {key}
                 assert edge["callee_impl_hash"] == a["implementation_hash"]
@@ -230,9 +249,12 @@ def protocol(work):
     runtime = Path(__file__).resolve().parents[3] / "src/server/native_local_tasks.rs"
     scoped = Path(__file__).resolve().with_name("fixtures") / "scoped_movable_child_join.rs"
     source = work / "completion_protocol.rs"
-    source.write_text(f'include!("{runtime}");\ninclude!("{scoped}");\n')
+    probe = scoped.with_name("completion_protocol.rs")
+    source.write_text(f'include!("{runtime}");\ninclude!("{scoped}");\ninclude!("{probe}");\n')
     filters = ["completion_wait", "completion_deadline", "cancelling_timed_wait",
-               "ready_result_cannot", "parked_frame_settles", "pre_cancelled_frame"]
+               "ready_result_cannot", "parked_frame_settles", "pre_cancelled_frame",
+               "typed_task_locals_are_destroyed", "request_during_cleanup", "completed_frame_is_dropped",
+               "completion_protocol_cancel_after_ready_yield"]
     results = {}
     for level in (0, 3):
         binary = work / f"completion-protocol-{level}"
@@ -241,7 +263,7 @@ def protocol(work):
         run = subprocess.run([binary, "--test-threads=1", *filters], capture_output=True, text=True,
                              check=True, timeout=20)
         cases = [line.split()[1] for line in run.stdout.splitlines() if line.endswith(" ... ok")]
-        assert len(cases) >= 8, run.stdout
+        assert len(cases) >= 12, run.stdout
         results[f"O{level}"] = cases
     return results
 
@@ -271,18 +293,26 @@ def exercise(binary, work, store):
             loaded = client.call("import_package", {"path": str(path)})
             assert loaded["version_hash"] == pubs[name]["version_hash"]
     evidence = {}
-    for attempt in range(2):
+    for attempt in range(3):
+        if attempt == 1:
+            originals = replace_receipts(work / "clean" / "proof-cache",
+                                         receipts["wait_results"]["report"]["report"]["concurrency_checks"])
         with session(binary, work / "clean", store) as client:
             for name, prior in receipts.items():
                 reply = verify(client, client.call("open_workspace", {"package_name": name}))
                 assert reply["scheduling_projection"] == prior["scheduling_projection"]
                 report = reply["report"]["report"]
                 assert report["concurrency_checks"] == prior["report"]["report"]["concurrency_checks"]
+                assert report["completion_protocol"] == prior["report"]["report"]["completion_protocol"]
+                assert report["primitive_boundaries"] == prior["report"]["report"]["primitive_boundaries"]
                 assert client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]["functions"] == rows[name]
-                if attempt:
+                if attempt == 1 and name == "wait_results":
+                    assert report["reused_concurrency_checks"] == len(report["concurrency_checks"]) - len(originals)
+                    assert all(path.read_bytes() == original for path, original in originals.items())
+                if attempt == 2:
                     assert report["reused_concurrency_checks"] == len(report["concurrency_checks"])
                     native(client, work, name, pubs[name]["version_hash"])
-                    evidence[name] = {"checks": report["concurrency_checks"], "effects": reply["scheduling_projection"],
+                    evidence[name] = {"protocol": report["completion_protocol"], "checks": report["concurrency_checks"], "effects": reply["scheduling_projection"],
                                       "reused": report["reused_concurrency_checks"]}
     return {"versions": {n: p["version_hash"] for n, p in pubs.items()}, "proofs": evidence,
             "refusals": errors, "stale": changed, "linux_x86_64": "unchecked O0/O3"}
@@ -298,6 +328,8 @@ if __name__ == "__main__":
         observations = protocol(Path(tmp))
     assert runs[0] == runs[1]
     runs[0]["unchecked_protocol"] = observations
+    assert runs[0]["proofs"]["waits"]["protocol"] == runs[0]["proofs"]["wait_results"]["protocol"]
+    runs[0]["model_checks"] = verify_model(runs[0]["proofs"]["waits"]["protocol"])
     if args.evidence:
         args.evidence.write_text(json.dumps(runs[0], sort_keys=True, indent=2) + "\n")
     print("Completion contracts passed on File and SQLite", runs[0]["versions"])

@@ -6,7 +6,7 @@ use crate::{hosted, native, primitive_contracts::Boundaries, validation, Package
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
-pub(super) const MODEL: &str = "llmlang.hosted-completion.v1";
+pub(super) const MODEL: &str = "llmlang.hosted-completion.v2";
 
 #[derive(Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Debug)]
 enum Peer {
@@ -350,6 +350,7 @@ pub(super) fn job(
         selected.insert(
             name.clone(),
             json!({"implementation_hash":id,"interface":binding.pin,
+            "body_hash":worker["body_hash"],"provided_contract_hash":worker["provided_contract_hash"],
             "before_peer_terminal":domain.before_terminal.keys().collect::<Vec<_>>(),
             "normal_results":domain.normal.keys().collect::<Vec<_>>() }),
         );
@@ -373,12 +374,8 @@ pub(super) fn job(
             .ok_or_else(bad)?;
         let provider = &package.tables["functions"][id];
         let name = crate::unified_source::primitive_name(provider)?.ok_or_else(bad)?;
-        if !name.starts_with("builtin__task_")
-            || boundary["status"] != "ASSUMED"
-            || boundary["primitive"] != name
-            || !boundary["primitive_contract_hash"].is_string()
-            || !boundary["primitive_runtime_digest"].is_string()
-        {
+        let binding = crate::completion_protocol::selected(package, id, boundary)?;
+        if boundary["completion_protocol"] != binding {
             return Err(bad());
         }
         let calls: Vec<_> = boundary["calls"]
@@ -404,7 +401,7 @@ pub(super) fn job(
             return Err(bad());
         }
         assumptions.push(json!({"primitive":name,"implementation_hash":id,"contract_hash":boundary["primitive_contract_hash"],
-            "calls":calls,"runtime_digest":boundary["primitive_runtime_digest"]}));
+            "protocol":binding,"calls":calls,"runtime_digest":boundary["primitive_runtime_digest"]}));
     }
     let mut proof = check.clone();
     proof["implementation_hash"] = json!(implementation);

@@ -19,6 +19,7 @@ mod builtin;
 mod callable_source;
 mod changes;
 mod completion;
+mod completion_protocol;
 mod concurrency_checks;
 mod concurrency_execution;
 mod concurrency_verification;

@@ -776,6 +776,16 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
     if !certificate_tools.is_empty() {
         result["certificate_tools"] = json!(certificate_tools);
     }
+    if let Some(protocol) = report.get("completion_protocol") {
+        if protocol != super::completion_protocol::evidence()? {
+            return Err(super::validation("completion report does not match the current protocol"));
+        }
+        result["completion_protocol"] = json!({
+            "profile":protocol["profile"], "model_hash":protocol["model_hash"],
+            "source_hash":protocol["syntax"]["source_hash"],
+            "primitive_runtime_digest":super::primitive_contracts::runtime_digest()?,
+        });
+    }
     if report.get("concurrency_checks").is_some() {
         let models = report["concurrency_checks"].as_array().into_iter().flatten()
             .filter_map(|r| r["model"].as_str()).collect::<std::collections::BTreeSet<_>>();

@@ -145,21 +145,11 @@ pub(super) fn operation(
     Ok(builtin::source_operation(operation))
 }
 
-pub(super) fn resolve<'a>(
-    package: &'a Package,
-    reachable: &BTreeSet<&'a str>,
-    edges: &BTreeMap<&'a str, Vec<&'a str>>,
-    (arch, os): native::Target<'_>,
-) -> Result<Boundaries<'a>> {
-    let mut reverse = BTreeMap::<_, BTreeSet<_>>::new();
-    for (&caller, callees) in edges {
-        if reachable.contains(caller) {
-            for &callee in callees {
-                reverse.entry(callee).or_default().insert(caller);
-            }
-        }
+pub(super) fn runtime_digest() -> Result<&'static str> {
+    static DIGEST: OnceLock<String> = OnceLock::new();
+    if let Some(digest) = DIGEST.get() {
+        return Ok(digest);
     }
-    let registry = registry()?;
     let runtime = hash(&[
         "llmlang-primitive-runtime/v3",
         include_str!("native.rs"),
@@ -180,6 +170,25 @@ pub(super) fn resolve<'a>(
         include_str!("native_start.rs"),
     ])?;
     let runtime = format!("sha256:{runtime}");
+    Ok(DIGEST.get_or_init(|| runtime))
+}
+
+pub(super) fn resolve<'a>(
+    package: &'a Package,
+    reachable: &BTreeSet<&'a str>,
+    edges: &BTreeMap<&'a str, Vec<&'a str>>,
+    (arch, os): native::Target<'_>,
+) -> Result<Boundaries<'a>> {
+    let mut reverse = BTreeMap::<_, BTreeSet<_>>::new();
+    for (&caller, callees) in edges {
+        if reachable.contains(caller) {
+            for &callee in callees {
+                reverse.entry(callee).or_default().insert(caller);
+            }
+        }
+    }
+    let registry = registry()?;
+    let runtime = runtime_digest()?;
     let mut result = Boundaries::default();
     for &implementation in reachable {
         let function = &package.tables["functions"][implementation];
@@ -421,6 +430,9 @@ pub(super) fn resolve<'a>(
                     row["primitive_contract_hash"] = json!(format!("sha256:{identity}"));
                     row["primitive_contract"] = entry;
                     row["status"] = json!("ASSUMED");
+                    if wrapper.is_some_and(super::completion_protocol::covers) {
+                        row["completion_protocol"] = super::completion_protocol::selected(package, implementation, &row)?;
+                    }
                     result.rows.push(row);
                     continue;
                 }
