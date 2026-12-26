@@ -1915,3 +1915,50 @@ python3 -B draft/build/server/tests/mcp_upgrade_e2e.py \
   draft/build/server/target/debug/llmlang-server \
   draft/build/server/target/debug/llmlang-server draft
 ```
+
+## Local publication of conditional claims
+
+The optional Python [premise authority](premise_authority.py) lets a local
+operator publish and withdraw endorsements of a server-verified scalar
+snapshot. Use Python 3.11+ with cryptography 41+ and a private directory.
+Use an initialized [MCP client](mcp_client.py) connected to your trusted
+server. The following calls run **commit_workspace**, which publishes
+the ordinary package before any endorsements. The authority only controls
+the additional claim ledger. It cannot block or revoke an SPG package.
+
+```python
+import premise_authority as a
+
+a.initialize(path, trusted_public_keys, quorum=2)  # once per policy
+events = a.capture(client, workspace_id, revision)
+claim, roles = a.register(path, events)
+# Each independent issuer reviews the full events and recomputes a.subjects(events).
+# For each approved obligation it returns the hex signature of a.ballot(claim, oid, True).
+for oid, public_key, approve, signature in incoming_votes:
+    a.submit(path, claim, oid, public_key, approve, signature)
+preview = a.decide(path, claim)
+publication = a.decide(path, claim, publish=True)
+a.revoke(path, retired_public_key)
+current = a.decide(path, claim)
+```
+
+The operator owns the database, trusted connection, event capture and
+registration. Never ingest user-supplied events or databases. Protect
+against rollback and unauthorized writes at the OS level. Use raw Ed25519
+public keys in lowercase hex. Each ballot covers the complete transcript
+digest and exact obligation. Every call and every non-root body needs the
+configured number of distinct active approvals. Any active signed objection
+vetoes publication. An issuer can object after granting. Removal of that
+issuer permanently excludes both votes. Operations serialize in SQLite.
+Treat errors and absent receipts as refusal. Check the exact receipt ID in
+`current["history"]` and require `active` at use time. A later quorum may
+issue another receipt but cannot reactivate a withdrawn signature.
+
+This profile requires one binding, an acyclic connected graph of ordinary
+portable scalar calls within one package, and a successful legacy solver
+report whose preview runs survive in the committed snapshot. The local
+verdict trusts the server and its solver. No independent theorem checking,
+strict certificate admission, external revocation distribution or guarantee
+about votes withheld from this local store is provided. Run the integration
+test from the repository root with the server dependencies above and
+`SERVER=/absolute/path/to/llmlang-server python3 -B draft/build/server/tests/test_premise_authority.py`.
