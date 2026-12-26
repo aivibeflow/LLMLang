@@ -4327,7 +4327,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-06 — Guarded calls across provider rebinding](research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md)
 - **dependency-recomputation** (completed) — Identify the inputs required for safe reuse by comparing retained Toolchain state with full recomputation.
   - [RT-06 — Native link inputs under retained and cold Toolchain state](research/semantic-representation/RT-06/RT-06-NATIVE-INPUT-RECOMPUTATION.md)
-- **compiler-invalidation** (partial) — Test whether partial compiler recomputation preserves the outcome of a clean build after a dependency change.
+- **compiler-invalidation** (completed) — Test whether partial compiler recomputation preserves the outcome of a clean build after a dependency change.
   - [RT-11 — Real Toolchain proof invalidation after provider and unrelated edits](research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
@@ -4345,6 +4345,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Static archive reuse across a consumed contract edit](research/toolchain-and-collaboration/RT-11/STATIC-IMPORT-CONTRACT-01/REPORT.md)
   - [Primed archive withdrawal after a consumed contract edit](research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/REPORT.md)
   - [Withdrawal refuses a new build while the previous ELF remains callable](research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/QUALIFIED-REPLAY.md)
+  - [Native reuse across rollback and redo of a consumed contract](research/toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/REPORT.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
