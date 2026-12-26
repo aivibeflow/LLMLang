@@ -313,6 +313,18 @@ pub(crate) fn build_refinements(
             continue;
         }
         let public = &selected.pin.required_contract_hash;
+        if call.package_slot == "libc" {
+            if let Some(proof) = errno_adapter::forward::proof(&owner.package(), &owner.tables["functions"][body])? {
+                if proof["required"] != json!(call) {
+                    return Err(validation("changed selected errno requirement"));
+                }
+                let evidence = errno_adapter::forward::selected(server, provider, implementation,
+                    call, &selected.interface_hash, public, target)?;
+                contexts.insert(hash(&("llmlang-selected-errno-forward/v1", target, graph_digest,
+                    caller, body, call, implementation, &selected.pin, proof, evidence))?);
+                continue;
+            }
+        }
         // Even identical contracts do not establish that the selected
         // callback body conforms or that a previous binding still applies.
         use llmlang_spg::checked_callback::{Application, Target};

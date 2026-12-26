@@ -28,12 +28,21 @@ pub(super) fn covers(row: &Value) -> bool {
     row["canonical_body"]["body"]["kind"] == KIND
 }
 
+pub(super) mod forward;
+
 pub(super) fn contract(
     package: &Package,
     op: Op,
     provided: &str,
     target: native::Target<'_>,
 ) -> Result<Value> {
+    if target != TARGET {
+        return Err(validation("expected exact Linux errno postcondition"));
+    }
+    public_rule(package, op, provided)
+}
+
+fn public_rule(package: &Package, op: Op, provided: &str) -> Result<Value> {
     changes::check_exact_function_contract(package, provided)?;
     let mut rules = package.tables["contract_rules"]
         .values()
@@ -41,8 +50,7 @@ pub(super) fn contract(
     let rule = rules
         .next()
         .ok_or_else(|| validation("missing errno postcondition"))?;
-    if target != TARGET
-        || rules.next().is_some()
+    if rules.next().is_some()
         || rule["kind"] != "ensures"
         || rule["predicate"] != op.predicate()
         || !rule["check_boundary"].is_null()
@@ -308,7 +316,48 @@ pub(super) fn derive(
     })
 }
 
+// Compare parameter names as well as widths. In particular, interchanging
+// oldfd and newfd leaves both the Rust types and the body tokens unchanged.
+fn check_signature(op: Op, symbol: &syn::Ident, item: &syn::ItemFn) -> Result<()> {
+    let (args, result) = match op {
+        Op::Location => ("", "*mut I32"),
+        Op::Get => ("", "I32"),
+        Op::Set => ("value: I32", "()"),
+        Op::Close | Op::Dup | Op::Fsync => ("fd: I32", "I32"),
+        Op::Seek => ("fd: I32, offset: i64, whence: I32", "i64"),
+        Op::Dup3 => ("oldfd: I32, newfd: I32, flags: I32", "I32"),
+        Op::Ftruncate => ("fd: I32, length: i64", "I32"),
+        Op::Fchmod => ("fd: I32, mode: u32", "I32"),
+    };
+    let safety = if op == Op::Location { "unsafe " } else { "" };
+    let expected: syn::Signature = syn::parse_str(&format!(
+        "{safety}fn {symbol}({args}) -> core::result::Result<{result}, LlmlangError>"
+    ))
+    .map_err(validation)?;
+    if item.sig.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(validation(format!("changed assembled {} signature", op.name())));
+    }
+    Ok(())
+}
+
 impl Plan {
+    pub(super) fn annotate(&self, hash: &str, check: &mut Value) {
+        check["implementation_hash"] = json!(hash);
+        check["predicate"] = json!(self.op.predicate());
+        check["rule_hash"] = self.proof["rule_hash"].clone();
+        check["errno_adapter"] = self.proof.clone();
+        if matches!(self.op, Op::Dup | Op::Dup3) {
+            // A checked integer conversion cannot mint or displace an owner.
+            check["descriptor_authority"] = json!({
+                "status": "UNSUPPORTED", "profile": "linux_file_descriptor",
+                "scalar_query_hash": self.proof["query_hash"],
+                "missing_relation": if self.op == Op::Dup3 {
+                    "atomic_replacement_with_destination_authority"
+                } else { "fresh_acquisition_from_borrowed_source" },
+            });
+        }
+    }
+
     pub(super) fn lower(
         &self,
         id: &str,
@@ -372,6 +421,7 @@ impl Plan {
             }
         }
         let f = found.ok_or_else(|| validation("missing errno emission"))?;
+        check_signature(self.op, &symbol, f)?;
         let pins = self
             .calls
             .iter()
@@ -409,6 +459,7 @@ impl Plan {
 /// presence cases against the reachable primitive edges. Only the exact
 /// single load/store or guarded error store can consume the selected slot.
 pub(super) fn origin(
+    package: &Package,
     row: &Value,
     id: &str,
     plan: &Plan,
@@ -457,7 +508,7 @@ pub(super) fn origin(
         }
     };
     let selector = quote::quote!({unsafe #slot}).to_string();
-    super::pointer_origin::current_errno(&selector, id, boundaries, &mut check)
+    super::pointer_origin::current_errno(package, &selector, id, boundaries, &mut check)
         .ok_or_else(|| validation("unverified active errno pointer"))?;
     if check["status"] != "VERIFIED"
         || check["primitive_assumptions"]
@@ -472,4 +523,64 @@ pub(super) fn origin(
         _ => "error_store",
     });
     Ok(check)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn errno_assembly_rejects_same_body_with_changed_parameters_or_result() {
+        let symbol = native::source_symbol(&"a".repeat(64));
+        let dup3: syn::ItemFn = parse_quote!(
+            fn #symbol(oldfd: I32, newfd: I32, flags: I32) -> core::result::Result<I32, LlmlangError> {
+                Ok(oldfd)
+            }
+        );
+        check_signature(Op::Dup3, &symbol, &dup3).unwrap();
+        let mut swapped = dup3.clone();
+        let mut args = swapped.sig.inputs.iter_mut();
+        std::mem::swap(args.next().unwrap(), args.next().unwrap());
+        assert!(check_signature(Op::Dup3, &symbol, &swapped).is_err());
+        let mut narrowed = dup3;
+        narrowed.sig.output = parse_quote!(-> core::result::Result<i16, LlmlangError>);
+        assert!(check_signature(Op::Dup3, &symbol, &narrowed).is_err());
+        for (op, item) in [
+            (Op::Fchmod, parse_quote!(fn #symbol(fd: I32, mode: u16) -> core::result::Result<I32, LlmlangError> {})),
+            (Op::Ftruncate, parse_quote!(fn #symbol(fd: I32, length: I32) -> core::result::Result<I32, LlmlangError> {})),
+            (Op::Seek, parse_quote!(fn #symbol(fd: I32, offset: u64, whence: I32) -> core::result::Result<i64, LlmlangError> {})),
+            (Op::Location, parse_quote!(fn #symbol() -> core::result::Result<*mut I32, LlmlangError> {})),
+        ] {
+            assert!(check_signature(op, &symbol, &item).is_err());
+        }
+    }
+
+    #[test]
+    fn errno_scalar_bounds_reject_other_roles_and_changed_success_intervals() -> Result<()> {
+        let packet: Value = serde_json::from_str(include_str!(
+            "../../reports/implementation-080-scalar-approved.json"
+        ))?;
+        for op in [Op::Dup, Op::Dup3, Op::Fsync, Op::Ftruncate, Op::Fchmod] {
+            let name = op.syscall().unwrap().strip_prefix("syscalls.").unwrap();
+            let rule = packet["contract_rules"].as_object().unwrap().values()
+                .map(|r| &r["predicate"]["syscall_boundary"]["entry"])
+                .find(|rule| rule["syscall"] == name).unwrap();
+            let review = json!({"conditional_scalar":{"rule":rule}});
+            let max = if matches!(op, Op::Dup | Op::Dup3) { i32::MAX } else { 0 };
+            assert_eq!(scalar_bounds(&review, op)?["unchanged"], json!([[0,max]]));
+            for (field, value) in [
+                ("min_success", json!(-1)),
+                ("max_success", json!(i64::from(max) + 1)),
+                ("can_fail", json!(false)),
+            ] {
+                let mut changed = review.clone();
+                changed["conditional_scalar"]["rule"]["outcome"][field] = value;
+                assert!(scalar_bounds(&changed, op).is_err());
+            }
+            let mut changed = review.clone();
+            changed["conditional_scalar"]["rule"]["syscall"] = json!("close");
+            assert!(scalar_bounds(&changed, op).is_err());
+        }
+        Ok(())
+    }
 }

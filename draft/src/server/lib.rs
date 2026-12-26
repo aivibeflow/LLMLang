@@ -2357,12 +2357,9 @@ impl Server {
                         && check["implementation_hash"] == *implementation
                 }))
             });
-            let missing_errno_evidence = current_errno_requirements.iter().any(|implementation| {
-                !report["report"]["pointer_origin_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
-                    check["implementation_hash"] == *implementation && check["status"] == "VERIFIED"
-                        && check["kind"] == "body_conformance"
-                }))
-            });
+            let missing_errno_evidence = !pointer_origin::native_errno_evidence(
+                package, &current_errno_requirements, &bindings.errno_adapters, &report["report"],
+            )?;
             let missing_layout_evidence = bindings.layout_sizes.values().any(|plan| !plan.verified(&report["report"]));
             let missing_buffer_evidence = byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
                 || owned_byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
@@ -3716,11 +3713,29 @@ impl Server {
             }
             let mut proof_scope = BTreeSet::new();
             let mut pending = Vec::new();
+            let mut forwarded = BTreeSet::new();
             for (&hash, checks) in &obligations {
                 if generic_providers.contains(hash) {
                     continue;
                 }
                 let row = &package.tables["functions"][hash];
+                if let Some(proof) = errno_adapter::forward::proof(package, row)? {
+                    for mut check in checks.iter().cloned() {
+                        if check["contract_hash"] != row["provided_contract_hash"]
+                            || !matches!(check["kind"].as_str(), Some("body_conformance" | "public_refinement" | "call_refinement")) {
+                            unsupported.push(check);
+                            continue;
+                        }
+                        check["implementation_hash"] = json!(hash);
+                        check["status"] = json!("PROVED_UNDER_ASSUMPTION");
+                        check["predicate"] = proof["predicate"].clone();
+                        check["rule_hash"] = proof["rule_hash"].clone();
+                        check["public_forward"] = proof.clone();
+                        syscall_checks.push(check);
+                    }
+                    forwarded.insert(hash);
+                    continue;
+                }
                 if errno_adapter::covers(row) {
                     let mut owners = std::iter::once(program).chain(dependencies.values().copied())
                         .filter(|owner| owner.tables["functions"].contains_key(hash));
@@ -3737,21 +3752,8 @@ impl Server {
                         if plan.op.syscall().is_some() {
                             platform_premises.extend(proof_platform::Premise::from_check(hash, &check, proof_platform::Fact::LinuxX86_64Syscall));
                         }
-                        check["implementation_hash"] = json!(hash);
-                        check["predicate"] = json!(plan.op.predicate());
-                        check["rule_hash"] = plan.proof["rule_hash"].clone();
-                        check["errno_adapter"] = plan.proof.clone();
-                        if matches!(plan.op, errno_adapter::Op::Dup | errno_adapter::Op::Dup3) {
-                            // A checked integer conversion cannot mint or displace an owner.
-                            check["descriptor_authority"] = json!({
-                                "status": "UNSUPPORTED", "profile": "linux_file_descriptor",
-                                "scalar_query_hash": plan.proof["query_hash"],
-                                "missing_relation": if plan.op == errno_adapter::Op::Dup3 {
-                                    "atomic_replacement_with_destination_authority"
-                                } else { "fresh_acquisition_from_borrowed_source" },
-                            });
-                        }
-                        pointer_origin_checks.push(errno_adapter::origin(row, hash, &plan, &boundaries, check.clone())?);
+                        plan.annotate(hash, &mut check);
+                        pointer_origin_checks.push(errno_adapter::origin(package, row, hash, &plan, &boundaries, check.clone())?);
                         check["status"] = json!("PROVED_UNDER_ASSUMPTION");
                         syscall_checks.push(check);
                     }
@@ -3895,6 +3897,7 @@ impl Server {
                 } else {
                     scalar_source::body(package, row)?.into_owned()
                 };
+                if forwarded.contains(hash) { continue; }
                 let kind = if (structural_result::calls::present(row) || structural_result::nominal::external(row)?.is_some())
                     && structural_result::proof::signature(package, row)?.is_some() {
                     "sum_call"
@@ -4024,6 +4027,14 @@ impl Server {
             .retain(|id, _| checked.contains(id.as_str()));
         for hash in checked {
             let row = &package.tables["functions"][hash];
+            if action == "validate" && errno_adapter::forward::proof(package, row)?.is_some() {
+                if obligations.get(hash).is_none_or(|checks| checks.iter().any(|check|
+                    check["contract_hash"] != row["provided_contract_hash"])) {
+                    return Err(validation("errno forwarding requires identical public promises"));
+                }
+                tables.get_mut("functions").unwrap().remove(hash);
+                continue;
+            }
             // Keep the source signature and immutable pins. Only the private
             // proof view expands concrete sums into scalar components.
             if let Some(signature) = structural_result::proof::signature(package, row)? {

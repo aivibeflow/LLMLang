@@ -89,6 +89,33 @@ pub(super) fn replay_staged(server: &Server, owner: &Program, implementation: &s
     Ok(plan)
 }
 
+/// ADR-060 retries exactly interruptions before progress. An earlier overlapping
+/// arm, a second errno for Interrupted or an Interrupted fallback changes that loop.
+pub(super) fn check_interruption(transfer: &FileTransfer) -> Result<()> {
+    let mut interrupted = transfer
+        .errno
+        .iter()
+        .filter(|arm| arm.variant == "Interrupted" || arm.values.contains(&-4));
+    if !matches!(interrupted.next(), Some(arm) if arm.values == [-4] && arm.variant == "Interrupted")
+        || interrupted.next().is_some()
+        || transfer.otherwise == "Interrupted"
+    {
+        return Err(validation("File transfer requires a unique EINTR mapping to Interrupted"));
+    }
+    Ok(())
+}
+
+/// Tie the serialized premise consumed by callers to the replayed typed wrapper.
+/// ByteCountResult constructs every success interval as [0, min(request, cap)].
+fn check_result(domain: super::syscall_contracts::ByteCountResult, recorded: &Value) -> Result<()> {
+    if recorded != &serde_json::to_value(domain)?
+        || domain.ranges(None) != [(-4095, -1), (0, 0x7fff_f000)]
+    {
+        return Err(validation("File transfer requires the exact Linux byte-count result"));
+    }
+    Ok(())
+}
+
 /// Derive the exact conditional transfer evidence before recording the call obligation.
 pub(super) fn derive(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<NativeFileTransfer> {
     let package = owner.package();
@@ -146,6 +173,8 @@ pub(super) fn derive(server: &Server, owner: &Program, implementation: &str, row
     }
     let reviewed = dependent_syscall::replay_ordinary_transfer(server, provider, implementation)?;
     let premise = &reviewed.premise;
+    check_interruption(&transfer)?;
+    check_result(premise.result, &reviewed.correspondence["conditional_transfer"]["result"])?;
     let expected_frame = (mode == Mode::Read).then_some(ForwardedFrame::PreserveReadSuffix { buffer_parameter: 1, count_parameter: 2 });
     if premise.requires_writable_buffer != (mode == Mode::Read) || (premise.buffer_parameter, premise.count_parameter) != (1, 2)
         || premise.successful_read_frame != expected_frame
@@ -371,4 +400,38 @@ fn is_errno_pattern(pattern: &Pat) -> bool {
         Pat::Wild(_) => true,
         _ => false,
     }
+}
+
+#[test]
+fn file_transfer_domain_matches_replayed_wrapper_at_all_extents() -> Result<()> {
+    use super::syscall_contracts::ByteCountResult;
+
+    let cap = 0x7fff_f000;
+    let expected = json!({"success_cap":cap, "errno_range":[-4095,-1]});
+    let domain: ByteCountResult = serde_json::from_value(expected.clone())?;
+    check_result(domain, &expected)?;
+    for wrong in [
+        json!({"success_cap":1, "errno_range":[-4095,-1]}),
+        json!({"success_cap":cap+1, "errno_range":[-4095,-1]}),
+        json!({"success_cap":cap, "errno_range":[-4096,-1]}),
+        json!({"success_cap":cap, "errno_range":[-3,-1]}),
+        json!({"success_cap":cap, "errno_range":[-4095,0]}),
+    ] {
+        let altered = serde_json::from_value(wrong.clone())?;
+        assert!(check_result(domain, &wrong).is_err());
+        assert!(check_result(altered, &expected).is_err());
+        assert!(check_result(altered, &wrong).is_err());
+    }
+    for requested in [0, 1, 2, 8192, cap as u64, cap as u64 + 1, u64::MAX] {
+        let ranges = domain.ranges(Some(requested));
+        let limit = requested.min(cap as u64) as i64;
+        let admits = |n| ranges.iter().any(|&(lo, hi)| lo <= n && n <= hi);
+        for n in [-4095, -27, -4, -1, 0, limit] {
+            assert!(admits(n));
+        }
+        for n in [i64::MIN, -4096, limit + 1, i64::MAX] {
+            assert!(!admits(n));
+        }
+    }
+    Ok(())
 }

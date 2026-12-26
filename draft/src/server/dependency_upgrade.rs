@@ -1246,6 +1246,19 @@ impl Gate<'_> {
                             check["assumptions"] = json!([format!("sha256:{catalog}")]);
                             return Ok(());
                         }
+                        if let Some(proof) = errno_adapter::forward::proof(&owner_package, row)? {
+                            if proof["required"] != json!(call) || missing_caller_proof {
+                                return Err(validation("changed public errno requirement"));
+                            }
+                            let evidence = errno_adapter::forward::selected(self.server, provider, implementation,
+                                &call, &binding.pin.interface_hash, &binding.pin.required_contract_hash, target)?;
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_exact_contract");
+                            check["public_forward"] = proof;
+                            check["assumptions"] = evidence["assumptions"].clone();
+                            check["implementation_proof"] = evidence;
+                            return Ok(());
+                        }
                         if super::errno_adapter::covers(row) {
                             let plan = super::errno_adapter::derive(self.server, owner, caller, row, true)?;
                             let index = plan.refs.iter().position(|r| r == &call).ok_or_else(|| validation("unknown errno call"))?;

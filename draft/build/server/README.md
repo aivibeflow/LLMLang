@@ -1198,11 +1198,12 @@ The scheduler and ordinary code outside tasks use the OS thread's
 slot. All three accessors select the same storage. A raw pointer from
 `errno_location` is valid only in its originating live context.
 
-Build the libc snapshot using `artifact_kind: "c_shared"` for C. The
+Build the labeled libc 57 snapshot using `artifact_kind: "c_shared"` for C. The
 generated header provides `llmlang_c_openat`, `llmlang_c_read`,
 `llmlang_c_write`, `llmlang_c_pread`, `llmlang_c_pwrite`, `llmlang_c_close`, `llmlang_c_lseek`,
 `llmlang_c_ftruncate`, `llmlang_c_truncate`, `llmlang_c_dup`,
-`llmlang_c_dup3`, `llmlang_c_pipe2`, and `llmlang_c_fsync`.
+`llmlang_c_dup3`, `llmlang_c_pipe2`, `llmlang_c_fsync`, `llmlang_c_fchmod`,
+`llmlang_c_pthread_create` and `llmlang_c_pthread_join`.
 It also provides `llmlang_c_errno_location` and the
 `LLMLANG_ERRNO` lvalue.
 Define `LLMLANG_USE_LIBC_ERRNO` before including the generated header
@@ -1213,8 +1214,12 @@ Hosted executables and C shared libraries that use the errno context
 link a common runtime provider. The `runtime_provider` build result
 gives its ELF SONAME and artifact path. Keep the provider beside the
 generated artifact when moving it. Each ordinary OS thread starts with
-a zeroed slot and sees a stable address while the thread and provider
-are live. The [relocation fixture](tests/fixtures/libc_relocated_errno.c)
+a logically zeroed slot and sees a stable address while the thread and provider
+are live. A late-loaded provider can allocate storage on first lookup.
+Neither the C declaration nor a pointer-origin check establishes that
+a worker can enter an allocation-free or nonblocking interval. See the
+[Linux entry checks](../../reports/implementation-080-errno-entry.md).
+The [relocation fixture](tests/fixtures/libc_relocated_errno.c)
 uses an independently compiled C loader at `O0` and `O3`. It checks
 that loading fails if the provider is missing and that two relocated
 libc shared objects use the same thread slot with the provider beside

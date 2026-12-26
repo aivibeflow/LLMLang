@@ -1430,6 +1430,10 @@ pub(super) fn records_call_from(boundary: &Value, caller: &str) -> bool {
 }
 
 pub(super) fn attach(boundaries: &[Value], reply: &mut Value, checks: &[Value]) {
+    if checks.iter().any(|check| check.get("public_forward").is_some())
+        && matches!(reply["report"]["status"].as_str(), Some("VERIFIED" | "NO_OBLIGATIONS")) {
+        reply["report"]["status"] = json!("PARTIALLY_VERIFIED");
+    }
     if checks.iter().any(|check| check["status"] == "REJECTED") {
         reply["ok"] = json!(false);
         reply["message"] = if checks.iter().any(|check| {
