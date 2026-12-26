@@ -1882,6 +1882,16 @@ pub(super) fn put_unified_function(
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text));
     }
+    if super::fallible_copy::covers(&parsed.typed) {
+        let text = llmlang_spg::named_function_text::fallible_copy::author(source)
+            .map_err(crate::validation)?;
+        let body = text.fallible_copy(&parsed).map_err(crate::validation)?;
+        super::fallible_copy::resolve(package, provided, (arch, os), &body)?;
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::byte_reservation_signature(parsed) {
         super::byte_reservation::check_contract(package, provided, (arch, os))?;
         let (text, body) = llmlang_spg::named_function_text::NamedFunctionText::from_byte_reservation(source, parsed)

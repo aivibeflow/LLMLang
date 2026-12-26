@@ -3006,6 +3006,7 @@ struct BindingIds {
     checked_link_validator: bool,
     checked_call_projector: bool,
     checked_owned_update: bool,
+    checked_fallible_copy: bool,
 }
 
 impl BindingIds {
@@ -8047,6 +8048,7 @@ impl ScalarBody {
             checked_link_join: link_join::checked_body(self),
             checked_link_validator: link_validator::checked_body(self),
             checked_call_projector: call_projector::checked_body(self),
+            checked_fallible_copy: crate::named_function_text::fallible_copy::reference(self).is_some(),
             checked_owned_update: crate::named_function_text::owned_update_reference(self).is_some(),
             ..BindingIds::default()
         };

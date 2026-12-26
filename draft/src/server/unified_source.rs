@@ -636,7 +636,8 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if let Some(calls) = super::frame_layout::checked_row(package, row)? {
         return Ok(json!(calls));
     }
-    if let Some(call) = super::owned_byte_update::checked_row(package, row)? {
+    if let Some(call) = super::owned_byte_update::checked_row(package, row)?
+        .or(super::fallible_copy::checked_row(package, row)?) {
         return Ok(json!([{"callee_impl_hash":call.callee_impl_hash,
                           "required_contract_hash":call.required_contract_hash}]));
     }
