@@ -7,15 +7,42 @@ fn main() {
     let mut args = std::env::args_os().skip(1).map(PathBuf::from);
     let source = args.next().unwrap();
     let out = args.next().unwrap();
+    let flag = args.next();
+    let ground = flag.as_deref() == Some(std::path::Path::new("--ground"));
+    let words = flag.as_deref() == Some(std::path::Path::new("--words"));
+    assert!(flag.is_none() || ground || words);
     assert!(!out.exists() && args.next().is_none());
     let mut package = load(&source, &["2.5.8.1.1"], LoadOptions::default()).unwrap();
     let runs = package.tables.get_mut("verification_runs").unwrap();
     let ids: Vec<_> = runs
         .iter()
         .filter(|(_, r)| r["certificate"]["format"] == "llmlang-sequence-fragments/v1")
+        .filter(|(_, r)| {
+            let text = r["certificate"]["payload"].as_str().unwrap().as_bytes();
+            let digit = |i: usize| {
+                b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+                    .iter()
+                    .position(|c| *c == text[i])
+                    .unwrap()
+            };
+            let selector = (digit(85) & 15) << 4 | digit(86) >> 2;
+            if words {
+                selector == 5
+            } else if ground {
+                selector == 4
+            } else {
+                selector < 4
+            }
+        })
         .map(|(id, _)| id.clone())
         .collect();
-    let ids = if ids.len() == 3 {
+    let ids = if words {
+        assert_eq!(ids.len(), 1);
+        ids
+    } else if ground {
+        assert!(matches!(ids.len(), 4 | 5));
+        ids
+    } else if ids.len() == 3 {
         // Linux stdlib. Two append obligations share the same wire.
         // Exchange distinct witnesses and damage the other copy.
         let mut ids = ids;
@@ -35,17 +62,23 @@ fn main() {
     };
     // Exchange two complete proofs and invalidate the first branch size of
     // a third while retaining its exact query prefix.
-    let a = runs[&ids[0]]["certificate"].clone();
-    let b = runs[&ids[1]]["certificate"].clone();
-    assert_ne!(a, b);
-    runs.get_mut(&ids[0]).unwrap()["certificate"] = b;
-    runs.get_mut(&ids[1]).unwrap()["certificate"] = a;
-    let payload = &mut runs.get_mut(&ids[2]).unwrap()["certificate"]["payload"];
-    let mut encoded = payload.as_str().unwrap().to_owned();
-    // The first branch starts at byte 65. Base64 positions 87 and 88
-    // cover its low 6 and high 6 bits, leaving the prefix intact.
-    encoded.replace_range(87..89, "//");
-    *payload = encoded.into();
+    if !words {
+        let a = runs[&ids[0]]["certificate"].clone();
+        let b = runs[&ids[1]]["certificate"].clone();
+        assert_ne!(a, b);
+        runs.get_mut(&ids[0]).unwrap()["certificate"] = b;
+        runs.get_mut(&ids[1]).unwrap()["certificate"] = a;
+    }
+    let count = if words || ground { ids.len() } else { 3 };
+    let skip = if words { 0 } else { 2 };
+    for id in &ids[skip..count] {
+        let payload = &mut runs.get_mut(id).unwrap()["certificate"]["payload"];
+        let mut encoded = payload.as_str().unwrap().to_owned();
+        // The first branch starts at byte 65. Base64 positions 87 and 88
+        // cover its low 6 and high 6 bits, leaving the prefix intact.
+        encoded.replace_range(87..89, "//");
+        *payload = encoded.into();
+    }
     save(&out, &package, SaveOptions::default()).unwrap();
     std::fs::copy(source.join("package.pb"), out.join("package.pb")).unwrap();
     std::fs::copy(
@@ -53,7 +86,7 @@ fn main() {
         out.join("function_features.pb"),
     )
     .unwrap();
-    for id in &ids[..3] {
+    for id in &ids[..count] {
         println!("{id}")
     }
 }

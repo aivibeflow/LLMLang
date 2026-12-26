@@ -870,7 +870,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn scoped_copy_history_requires_the_selected_projection_and_the_actual_rule() -> Result<()> {
+    fn scoped_sequence_history_requires_the_selected_projection_and_the_actual_rule() -> Result<()> {
         let state = crate::tests::private_state_directory();
         let mut server = Server::open(state.path())?;
         let roots = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/profiles/linux-framing");
@@ -900,7 +900,7 @@ mod tests {
                 assert!(history.sequence(&changed, &key).next().is_none());
             }
         }
-        assert_eq!(matches, 3);
+        assert_eq!(matches, 8);
         Ok(())
     }
 

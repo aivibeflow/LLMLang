@@ -3,6 +3,7 @@
 //! A ground predicate that does not reduce is a free Boolean atom. This
 //! over-approximates the integer models, even for dependent predicates.
 mod cuts;
+mod ground;
 use std::collections::{BTreeMap, BTreeSet};
 
 type Id = usize;
@@ -31,6 +32,7 @@ struct Terms {
     fuel: usize,
     extended: bool,
     copy_lookup: bool,
+    depths: Option<Vec<u8>>,
 }
 
 use Node::*;
@@ -47,6 +49,21 @@ impl Terms {
         }
         let index = *self.ids.entry(node.clone()).or_insert(id);
         if id == index {
+            // Bound expanded DAG depth as well as the syntax depth in
+            // the parameterized grammar. Earlier formats are unchanged.
+            if let Some(depths) = &mut self.depths {
+                let max = match &node {
+                    Choice(c, x, y) => depths[*c].max(depths[*x]).max(depths[*y]),
+                    Equal(x, y) | Less(x, y) => depths[*x].max(depths[*y]),
+                    Not(x) => depths[*x],
+                    Call(_, xs) | And(xs) => xs.iter().map(|&x| depths[x]).max().unwrap_or(0),
+                    _ => 0,
+                };
+                if max >= 64 {
+                    return None;
+                }
+                depths.push(max + 1);
+            }
             self.nodes.push(node)
         }
         Some(index)
@@ -609,10 +626,18 @@ pub(super) fn replay(
     true
 }
 
-pub(super) fn record(wire: &str, key: &str, check: &mut Value) {
+pub(super) fn record(wire: &str, key: &str, check: &mut Value, has_history: bool) {
     let previous = Terms::parse(wire).and_then(|(pool, claims)| pool.issue(&claims));
     let fragments = previous.is_none();
-    let Some(proof) = previous.or_else(|| cuts::certificate(wire)) else {
+    // A standalone dependency check embeds its whole result in the
+    // verification context hash. It has no owner history to publish to.
+    // Preserve the previous evidence there, including earlier formats.
+    let issue = if has_history {
+        cuts::certificate
+    } else {
+        cuts::legacy_certificate
+    };
+    let Some(proof) = previous.or_else(|| issue(wire)) else {
         return;
     };
     let mut payload = key.as_bytes().to_vec();

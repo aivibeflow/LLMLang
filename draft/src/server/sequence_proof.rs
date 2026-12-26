@@ -3279,7 +3279,7 @@ pub(super) fn solve(
         {
             boolean::record(directory, manifest, wire, check);
             if let Some(key) = history_key.as_deref().filter(|_| check.get("checked_certificate").is_none()) {
-                sequence::record(wire, key, check);
+                sequence::record(wire, key, check, history.is_some());
             }
         }
         if let Some(key) = history_key.or_else(|| check["certificate_evidence"]["query_digest"].as_str().map(str::to_owned)) {

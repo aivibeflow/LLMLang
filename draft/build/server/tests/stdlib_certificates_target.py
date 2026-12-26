@@ -1,4 +1,4 @@
-"""Issue and measure the exact Linux stdlib copy proofs via isolated MCP stores."""
+"""Issue and measure the exact Linux stdlib proofs via isolated MCP stores."""
 import argparse
 from base64 import b64decode
 from collections import Counter
@@ -7,7 +7,7 @@ import json
 import os
 from pathlib import Path
 
-from framing_certificates_target import FRAGMENTS, PACKAGES, inspect
+from framing_certificates_target import FRAGMENTS, PACKAGES, TOTAL, inspect
 from package_certificates_target import queries_sent, traced_z3
 from verification_maintained_cache import CATALOG, digest, scope, session
 
@@ -28,11 +28,11 @@ def witnesses(runs):
         cert = row["certificate"]
         assert row["status"] == "VERIFIED" and cert["format"] == FRAGMENTS
         payload = b64decode(cert["payload"], validate=True)
-        assert len(payload) == 169
+        assert len(payload) < 10_000
         proofs[key] = dict(query=payload[:64].decode(), size=len(payload),
                            obligation=row["obligationHash"], digest=sha256(payload).hexdigest())
-    assert len(proofs) == 3
-    assert sorted(Counter(p["query"] for p in proofs.values()).values()) == [1, 2]
+    assert sorted(p["size"] for p in proofs.values()) == [82, 93, 159, 169, 169, 169, 169, 377, 507]
+    assert sorted(Counter(p["query"] for p in proofs.values()).values()) == [1] * 6 + [3]
     return proofs
 
 
@@ -64,7 +64,8 @@ def run(binary, source, work, mode, store):
             response = client.call("commit_workspace", args)
             records = inspect(client, "stdlib")
             assert archived.items() <= records.items()
-            issued = witnesses({k: r for k, r in records.items() if k not in archived})
+            issued = {k: p for k, p in witnesses(records).items() if k not in archived}
+            assert len(issued) == 6
             dest = Path(response["package_path"])
             after = files(dest)
             assert before.keys() == after.keys()
@@ -86,7 +87,7 @@ def compare(root):
         first, second = (json.loads((root / f"{store}-{mode}/observations.json").read_bytes())
                          for store in ("file", "sqlite"))
         assert first == second
-        hits = 2 if mode == "consume" else 0
+        hits = 7 if mode == "consume" else 2
         builds = first["builds"]
         assert [c["direct_z3_checks_started"] for c in builds] == [10 - hits, 0]
         for c in [*builds, first["cache"]]:
@@ -147,19 +148,21 @@ def compare_catalog(root):
                 total = sum(r["events"].get("solver/Boogie and Z3", [0])[0] for r in selected)
                 assert total == {"import": 1, "cold": 3}.get(phase, 0)
                 if phase == "import":
-                    assert direct == (12 if mode == "baseline" else 10)
+                    assert direct == (10 if mode == "baseline" else 9)
                     continue
-                assert direct == (11 if phase == "cold" else 0)
+                assert direct == ((11 if mode == "baseline" else 5 + 52 - TOTAL) if phase == "cold" else 0)
                 histories = [r["cache"]["verification_runs"] for r in selected]
                 for field in ("package_rows", "certificates_rechecked", "package_solver_checks_avoided"):
-                    assert sum(h[field] for h in histories) == (46 if mode == "baseline" else 48)
-                assert sum(h["local_rows"] for h in histories) == (0 if phase == "cold" else 6)
+                    assert sum(h[field] for h in histories) == (48 if mode == "baseline" else 7 + TOTAL)
+                assert sum(h["local_rows"] for h in histories) == (0 if phase == "cold" else (6 if mode == "baseline" else 52 - TOTAL))
         first, second = per_store
         assert first == second
         arms[mode] = first
     changes = [(r["package"], r["phase"], a[2], b[2])
                for r, a, b in zip(expected[1], arms["baseline"], arms["consume"]) if a[2] != b[2]]
-    assert changes == [("stdlib", "import", 10, 8)]
+    assert changes == [("stdlib", "import", 8, 3),
+                       ("bootstrap_spg_framing", "import", 0, 4),
+                       ("bootstrap_spg_framing", "cold", 6, 52 - TOTAL)]
 
 
 if __name__ == "__main__":
