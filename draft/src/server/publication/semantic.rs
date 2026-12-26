@@ -6,6 +6,8 @@ use llmlang_spg::{Relation, Row};
 #[derive(Default)]
 pub(super) struct Selection {
     pub(super) lifecycle_features: BTreeSet<&'static str>,
+    // Recheck the complete seed independently of the rows reached by traversal.
+    pub(super) static_roots: BTreeMap<String, (String, BTreeSet<String>)>,
     pub(super) graphs: BTreeMap<String, Graph>,
     pub(super) rows: BTreeMap<String, BTreeMap<&'static str, BTreeSet<String>>>,
     pub(super) dependencies: BTreeMap<String, BTreeSet<String>>,
@@ -39,6 +41,8 @@ impl Selection {
         if first {
             self.graphs
                 .insert(key.into(), publication_view(server, owner)?);
+            self.static_roots.insert(key.into(), (owner.name.clone(),
+                owner.tables["static_variables"].keys().cloned().collect()));
         }
         let graph = &self.graphs[key];
         let rows = self.rows.entry(key.into()).or_default();

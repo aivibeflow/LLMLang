@@ -408,8 +408,11 @@ fn validate_static_initializer(
         consume(&mut input, ": ")?;
         match &field.kind {
             MemberType::Structure { struct_impl_hash } => pending.push((struct_impl_hash, 0)),
-            MemberType::Constant { .. } | MemberType::FixedArray { .. } => {
-                return Err(invalid("unsupported static initializer field"));
+            MemberType::Constant { .. } => {
+                return Err(invalid("unsupported static initializer field: ADR-062 excludes enum leaves"));
+            }
+            MemberType::FixedArray { .. } => {
+                return Err(invalid("unsupported static initializer field: ADR-068 excludes fixed arrays from static initialization"));
             }
             MemberType::Scalar(kind) => {
                 let end = input.find([',', ' ']).unwrap_or(input.len());

@@ -331,6 +331,12 @@ impl ClosureMembers {
         if self.initialization != self.semantic.finish()? {
             return Err(validation("static initialization order differs from selected closure"));
         }
+        for (owner, (_, roots)) in &self.semantic.static_roots {
+            let selected = self.semantic.rows.get(owner).and_then(|rows| rows.get("static_variables"));
+            if !roots.iter().eq(selected.into_iter().flatten()) {
+                return Err(validation("selected owner has omitted static declarations or stale revisions"));
+            }
+        }
         if self.initialization.is_empty() { return Ok(Default::default()); }
         let mut images = BTreeMap::new();
         for (owner, _) in &self.initialization {
@@ -1800,6 +1806,11 @@ mod tests {
         assert!(members.static_plan().err().unwrap().message.contains("omitted static"));
         members.semantic.rows.get_mut(&key).unwrap()
             .get_mut("static_variables").unwrap().insert(omitted);
+        members.initialization = members.semantic.finish()?;
+        let roots = members.semantic.rows.get_mut(&key).unwrap().remove("static_variables").unwrap();
+        members.initialization.clear();
+        assert!(members.static_plan().err().unwrap().message.contains("omitted static"));
+        members.semantic.rows.get_mut(&key).unwrap().insert("static_variables", roots);
         members.initialization = members.semantic.finish()?;
         let other = "other[unified:other]".to_owned();
         members.semantic.rows.insert(other.clone(), Default::default());

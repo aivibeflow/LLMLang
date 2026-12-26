@@ -144,11 +144,11 @@ mod tests {
         let id = &workspace["workspace_id"];
         let mut prepare = vec![
             json!({"op":"put_contract","id":"plain","rules":[]}),
-            json!({"op":"put_structure","id":"inner","name":format!("{name}.Count"),"parents":[],"copy_policy":"copyable","fields":[{"name":"n","type":"I8"}]}),
+            json!({"op":"put_structure","id":"inner","name":format!("{name}.Count"),"parents":[],"copy_policy":"copyable","fields":[{"name":"n","type":"I8"},{"name":"min","type":"I64"},{"name":"max","type":"U64"}]}),
             json!({"op":"put_structure","id":"state","name":format!("{name}.State"),"parents":[],"copy_policy":"copyable",
                 "fields":[{"name":"ready","type":"Bool"},{"name":"count","type":{"struct_impl_hash":{"local":"inner"}}}]}),
             json!({"op":"put_static_variable","id":"slot","name":"counter","structure":{"local":"state"},
-                "canonical_initializer":format!("State {{ ready: true, count: Count {{ n: {value} }} }}")}),
+                "canonical_initializer":format!("State {{ ready: true, count: Count {{ n: {value}, min: -9223372036854775808, max: 18446744073709551615 }} }}")}),
         ];
         for (provider, version) in providers {
             prepare.push(json!({"op":"put_import","type":"native_package","library":provider,"version":version}));
@@ -267,7 +267,7 @@ mod tests {
         // a separate executable at the first instruction of the runtime hook.
         let mut checks = String::new();
         for (hash, value) in [(&a, 1), (&b, 2), (&c, 3), (&d, -128)] {
-            checks.push_str(&format!("unsafe {{let s=(&*core::ptr::addr_of!(llmlang_slot_{hash})).assume_init_ref(); assert!(s.0); assert_eq!(s.1.0,{value});}}"));
+            checks.push_str(&format!("unsafe {{let s=(&*core::ptr::addr_of!(llmlang_slot_{hash})).assume_init_ref(); assert!(s.0); assert_eq!(s.1.0,{value}); assert_eq!(s.1.1,i64::MIN); assert_eq!(s.1.2,u64::MAX);}}"));
         }
         let src = plan.definitions(true)?
             + &plan.startup("fn main(){ hook(); }", "main")?

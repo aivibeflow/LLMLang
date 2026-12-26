@@ -11450,3 +11450,59 @@ emitted private slots at both levels. Native observations remain unchecked.
 No source-level static access, mutation, borrowing, synchronization, call or
 failure in an initializer, resource shutdown, foreign ABI authority or new
 public binding is established. Broader adoption review remains open.
+
+### AG-1 / AG-2 follow-up on relay selection and interrupted startup publication
+
+A package can forward a call without declaring storage. The selected startup
+inventory now includes these owners and checks each resolved dependency
+receipt against the import pin and the selected provider's complete publication
+inputs. Re-derive the edges from these receipts and require exact equality with
+the graph used to order startup. Compare each reached owner's complete static
+table keys with the traversal result before accepting even an empty schedule.
+The schedule tests remove one slot, remove all slots, reorder them and inject
+both self and two-package cycles.
+
+The HTTP MCP case in `draft/build/server/tests/unified_static_recovery_e2e.py`
+constructs a three-owner chain. The leaf publishes two identical explicit
+`Pair` values under separate names. Each pair contains two nested records with
+their own parent and field invariants. Its outer rule compares the nested
+values and checks the ordering of signed and unsigned 64-bit fields. On both
+stores the tests compare independently computed logical ContentHashes with
+the selected manifest and check all 14 occurrence-specific construction
+results. The warm state count is 19. Editing one initializer drops reuse to
+12. Changing only the provider function restores reuse to 19 while changing
+the relay's import selection. The relay and root VersionHashes stay fixed.
+The test also damages the live provider dump and index separately, checks
+verification, commit and build refusal, then restores the files.
+
+For reproduction, build the same locked unified-conformance server as above.
+Use the test executable printed by
+`cargo test --locked --features unified-conformance --lib --no-run` as
+`$UNIT`. Run `PYTHONPATH=.:tests python tests/unified_static_recovery_e2e.py target/debug/llmlang-server "$UNIT" --evidence /tmp/static-recovery.json`
+from `draft/build/server`. Only the injected journal and switch exits use the
+test executable. Reopen through the ordinary conformance daemon and check
+the selected revision, exact two live keys, proof results and journal removal.
+Clean Git restore and Linux O0/O3 execution are independent of these injected
+exits. Native exit 17 and controlled first-hook reads of I64 minimum and U64
+maximum remain unchecked observations.
+
+The supported literal vocabulary stays within ADR-062. Its leaf restriction
+excludes even unit enum variants. ADR-068 explicitly excludes fixed scalar
+arrays from static initialization despite their staged declaration geometry.
+Both refusal paths have MCP controls. No new array notation, enum encoding,
+storage access, synchronization, initializer execution or shutdown policy is
+assumed.
+
+| HTTP MCP selection | Leaf VersionHash | Startup digest |
+| --- | --- | --- |
+| Original | `c1e5214968e99919f20ff5be124414b3632e7aed3a0bd9c5a97b3277a9b4c17a` | `ba01162e21704822c041c5700e8a077995274ca6b32901145a6c4004e613d216` |
+| Initializer edit | `b0cd51eaa772177025fcb295b454c0431b6e1b73eaef609631b512901241757b` | `ecc3765231a62f07e7eace5734df6a303e4a21bdd26ab0b48e042af99e37e0ef` |
+| Provider function edit | `c6928c1ae46724863748efde201b4bd254d2ca97816a0bd77f3c49587430475a` | `9a2a18faa9fb2562a8fddd5128e51f8d1d231ba26d450e08fef351dd25676ca4` |
+
+The counter ContentHash moved from `6dbeb0bf7d9a59b4f383502a15c7d6a70cd8121e0d1239b1f2e92a80d6d20f76`
+to `e0def0f4cfb9ac6c1e5a1ddd770a1c5c955e077d7fc9cf2a459bed8f6d1c88dd`.
+The spare stayed at `095da8a76e9aeb2b5b9f6949225a6cbd15bd8f3724027f6562b20e249b4de51d`.
+The relay stayed at `c53e0aa410d445ce73e87eb50fec32cdfdb20f8868495c7ac672944c2b861c62`
+and the root at `acf5f064f77b44789ac2c432b6120ea129ce542d3b79c22c5b0be17e80e251df`.
+All eight interruption cases restored the original selection after the journal
+write and the edited selection after the switch, according to the exit point.
