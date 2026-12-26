@@ -319,6 +319,7 @@ fn flat_checks_are_per_caller_slot_and_selection() {
 fn whole_record_checks_bind_both_phases_and_each_occurrence() {
     let rule = json!({
         "kind":"invariant","parameter_index":0,"struct_impl_hash":"part","contract_hash":"state",
+        "check_boundary":"operation_exit",
         "type_hash":"part_type","layout_hash":"part_layout","rule_hash":"bound",
         "component_path":["left"],"root_struct_impl_hash":"pair",
         "root_type_hash":"pair_type","root_layout_hash":"pair_layout"
@@ -334,7 +335,8 @@ fn whole_record_checks_bind_both_phases_and_each_occurrence() {
         row.as_object_mut().unwrap().extend(json!({
             "kind":"structure_mutation","implementation_hash":"caller","status":"VERIFIED",
             "callee_impl_hash":"selected","required_contract_hash":"public","argument_slots":[0],
-            "rule_kind":"invariant","check_boundary":phase,"writes":[],"reads":[["p0_left.x"]]
+            "rule_kind":"invariant","declared_boundary":"operation_exit","check_boundary":phase,
+            "writes":[],"reads":[["p0_left.x"]]
         }).as_object().unwrap().clone());
         row
     });
@@ -352,6 +354,9 @@ fn whole_record_checks_bind_both_phases_and_each_occurrence() {
     moved[1]["immutable_exits"]["origins"][0]["transfer"] = json!(0);
     assert!(check(&transfer, &moved).is_err());
     assert!(check(&jobs, &valid[..1]).is_err());
+    let mut missing = valid.clone();
+    missing[0].as_object_mut().unwrap().remove("declared_boundary");
+    assert!(check(&jobs, &missing).is_err());
     for key in [
         "component_path",
         "root_struct_impl_hash",
@@ -373,6 +378,7 @@ fn copies_require_each_input_and_a_distinct_result() {
     let rules = [0, 2, 3].map(|slot| {
         json!({
             "kind":"invariant", "parameter_index":slot, "struct_impl_hash":"part",
+            "check_boundary":"write",
             "contract_hash":"state", "rule_hash":"bound", "type_hash":"ty","layout_hash":"layout"
         })
     });
@@ -387,7 +393,7 @@ fn copies_require_each_input_and_a_distinct_result() {
         "argument_slots":[2,1,0],"parameter_index":slot,
         "kind":"structure_mutation","rule_kind":"invariant","struct_impl_hash":"part",
         "contract_hash":"state","rule_hash":"bound","type_hash":"ty","layout_hash":"layout",
-        "status":"VERIFIED","writes":[],
+        "status":"VERIFIED","writes":[],"declared_boundary":"write",
         "check_boundary":if slot==3 {"whole_result"} else {"whole_input"},
         "reads":if slot==3 {json!([["p3_x"]])} else {json!([["p0_x"],["p2_x"]])}
     }));
@@ -396,6 +402,7 @@ fn copies_require_each_input_and_a_distinct_result() {
         (0, "parameter_index", json!(2)),
         (1, "argument_slots", json!([0, 1, 2])),
         (2, "parameter_index", json!(0)),
+        (2, "declared_boundary", json!("operation_exit")),
         (2, "reads", json!([["p0_x"]])),
     ] {
         let mut forged = valid.clone();
