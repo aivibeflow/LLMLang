@@ -112,14 +112,14 @@ def rows(c):
 def run(binary, root, store):
     with session(binary, root / "state", store) as c:
         clauses(c)
-        # A permissive contract cannot authorize an unsupported coroutine
-        # boundary or override the intrinsic thread-block restriction.
+        # An all-effects permission does not authorize an unclassified
+        # arithmetic helper inside an async invocation.
         coroutine = apply(c, create(c, NAME), "coroutine",
                           {"op": "set_version", "version": "1", "expected_version": None},
                           {"op": "put_contract", "id": "any",
                            "rules": [rule("effects { allows_up_to(thread_block) }")]},
-                          *definitions("work", ASYNC, "{ return value; }", local("any")))
-        reject(c, coroutine, "unsupported callback helper effect or ABI")
+                          *definitions("work", ASYNC, "{ return value + 1i64; }", local("any")))
+        reject(c, coroutine, "unproved scheduling helper")
         positive = verify(c, nested(c, "nested", "wide"))
         assert len(positive["dependency_upgrade"]["feature_contexts"]) == 2
         reject(c, nested(c, "narrow", "strict"), "kernel_entry")

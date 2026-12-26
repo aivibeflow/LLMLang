@@ -548,16 +548,21 @@ predicate for this example. The canonical clause printer uses an explicit
 `schedulingEffects.allowedMask`. A stored predicate object is invalid as
 MCP clause input. Omit the entire rule to leave a bound undeclared.
 
-The implemented publication route is limited to closed synchronous scalar
-control, comparisons, value transfer and exact local or selected package
-calls on a supported native target. Each provider must discharge its
-declaration and the binding must meet its public contract. A caller sees
-the retained public premise. The selected closure, checker revision,
-canonical rule and native profile enter the existing effect evidence.
-The compiler refuses a declared bound where it cannot check all helpers
-and exits, including startup, cleanup, recursion, callbacks, foreign
-operations and coroutine bodies. Intrinsic coroutine restrictions continue
-to apply independently. No syscall annotation is admitted by this transport.
+Current publication checks closed synchronous scalar control, comparisons,
+value transfer, exact local and selected package calls, checked unary
+scalar forwarding applications, and local scalar computations on supported
+native targets. Each provider must discharge its declaration and the
+binding must meet its public contract. Callers see the retained public
+premise, including the bound in a checked callable parameter. For a scalar
+computation, activation and capture analysis distinguishes cold construction
+from polling. A potential wait contributes both coroutine bits. The
+intrinsic ban on inline thread blocking applies even to an all-effects
+permission. The selected closure, checker revision, canonical rule and
+native profile enter the existing effect evidence.
+
+The compiler refuses declarations where it cannot check all helpers and
+exits. Examples include stackful tails, owned cleanup, external callbacks,
+recursion, foreign operations and startup. No syscall annotation is admitted by this transport.
 
 #### Classification in the LLMLang execution model
 

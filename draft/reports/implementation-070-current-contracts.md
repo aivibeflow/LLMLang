@@ -5,6 +5,8 @@ activation question in [the parsing checkpoint](implementation-070-clause-checks
 [T07b](../../plan-threads.md#t07b-check-scheduling-effects-at-coroutine-boundaries)
 remains partial.
 
+[Poll and checked callback admission](implementation-070-invocations.md) extends the scope below.
+
 ## Transport and enforcement
 
 In an ordinary unified MCP `put_contract`, include the following element

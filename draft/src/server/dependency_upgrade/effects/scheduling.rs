@@ -105,11 +105,10 @@ pub(super) fn enforce(
     };
     if facts.startup.is_some()
         || facts.features.contains("lang.recursion")
-        || facts.features.contains("lang.indirect_call")
         || facts.scheduling_scope != "typed_scalar_source"
     {
         return Err(validation(
-            "unproved scheduling effects for startup, recursion, callback or cleanup",
+            "unproved scheduling effects for startup, recursion or cleanup",
         ));
     }
     let deps = facts.selected_dependencies(server, program, replacement)?;
@@ -132,7 +131,13 @@ pub(super) fn enforce(
             continue;
         }
         let row = &current.tables["functions"][&id];
-        let body = unified_source::scalar_ir(&current.package(), row)?;
+        // The closed application projection checks the exact forwarding
+        // consumer and target contract. Never inline a tighter private
+        // target as a substitute for a missing callback premise.
+        let application =
+            llmlang_spg::checked_callback::Application::from_body(&row["canonical_body"])
+                .map_err(validation)?;
+        let body = unified_source::proof_ir(&current.package(), row)?;
         closed(&body).map_err(|e| validation(format!("{}@{id}: {e}", current.name)))?;
         let mut local = BTreeSet::new();
         obligations::collect_pins(&body, &mut local);
@@ -149,6 +154,9 @@ pub(super) fn enforce(
                     pending.push((current, edge.callee_impl_hash.clone(), retained));
                 }
             } else {
+                if application.is_some() {
+                    subset(limit, None, &id)?;
+                }
                 // An exact unbounded edge needs the body under the
                 // caller's limit in addition to its own declaration.
                 pending.push((current, edge.callee_impl_hash.clone(), limit));
@@ -200,4 +208,138 @@ pub(super) fn enforce(
         subset(limit, declared, &site)?;
     }
     Ok(())
+}
+
+// A scalar computation can only capture Copy scalars and other closed
+// computations. The graph validates consumption on each branch. No owned
+// resources, cancellation handlers or external wakers are admitted here.
+pub(super) fn computation(
+    server: &Server,
+    owner: &Program,
+    root: &str,
+    target: native::Target<'_>,
+    pin: &str,
+    graph: &llmlang_spg::Graph,
+    replacement: Option<&Program>,
+) -> Result<String> {
+    use llmlang_spg::scheduling::{check_scheduling_bound, EFFECTS};
+    if limit(owner, pin).is_some() {
+        return Err(validation("unclassified only_features computation"));
+    }
+    let required = bound(owner, pin)?.ok_or_else(|| validation("missing computation bound"))?;
+    let package = owner.package();
+    let projection = graph.computation_scheduling().map_err(validation)?;
+    let nodes = projection
+        .iter()
+        .map(|(&id, (local, edges))| {
+            (
+                id,
+                SchedulingNode {
+                    local_evidence: *local,
+                    boundaries: edges,
+                },
+            )
+        })
+        .collect();
+    let mut pending = vec![root];
+    let mut inline_calls = BTreeMap::new();
+    let mut contexts = BTreeMap::new();
+    let mut features = BTreeSet::new();
+    let mut observed = 0;
+    while let Some(id) = pending.pop() {
+        let key = identity(owner, id);
+        if contexts.contains_key(&key) {
+            continue;
+        }
+        let (local, edges) = projection
+            .get(id)
+            .ok_or_else(|| validation("unknown computation effect"))?;
+        let (known, unknown) = local.masks();
+        if unknown != 0 {
+            return Err(validation("unknown computation helper"));
+        }
+        observed |= known;
+        let row = &package.tables["functions"][id];
+        let sig = scalar_source::proof_signature(&package, row)
+            .map_err(validation)?
+            .typed;
+        let provided = row["provided_contract_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing computation contract"))?;
+        scalar_types(&sig, &mut features)?;
+        scalar_contract(&owner.tables, provided, &sig)?;
+        if let Some(own) = bound(owner, provided)? {
+            if let Some(reason) =
+                check_scheduling_bound(id, &nodes, own.in_coroutine()).map_err(validation)?
+            {
+                let mask = match reason.check {
+                    Check::Disallowed(mask) | Check::Unresolved(mask) => mask,
+                    Check::Satisfied => {
+                        return Err(validation("inconsistent computation evidence"))
+                    }
+                };
+                let effects: Vec<_> = EFFECTS
+                    .iter()
+                    .filter_map(|(name, bit)| (mask & bit != 0).then_some(*name))
+                    .collect();
+                return Err(validation(format!(
+                    "scheduling_effects {effects:?} via {:?}: {:?}",
+                    reason.path, reason.check
+                )));
+            }
+        }
+        if id == root {
+            subset(required, bound(owner, provided)?, id)?;
+        }
+        // Compare the activation-aware graph with the actual lowering
+        // projection. Both construction and polling require the symbol.
+        let lowered = unified_source::lower_scalar_ir(&package, row, true)?;
+        closed(&lowered)?;
+        closed(&unified_source::scalar_ir(&package, row)?)?;
+        intermediates(&lowered, &mut features)?;
+        let mut pins = BTreeSet::new();
+        obligations::collect_pins(&lowered, &mut pins);
+        let mut targets = BTreeSet::new();
+        let mut activations = Vec::new();
+        for edge in edges {
+            let (mode, child) = match edge {
+                SchedulingBoundary::Inline(SchedulingCall::Exact(child)) => ("inline", *child),
+                SchedulingBoundary::DeferredCold(SchedulingCall::Exact(child)) => ("cold", *child),
+                _ => return Err(validation("unclassified computation invocation")),
+            };
+            activations.push((mode, child));
+            targets.insert(identity(owner, child));
+            pending.push(child);
+        }
+        if targets
+            != pins
+                .iter()
+                .map(|p| identity(owner, &p.callee_impl_hash))
+                .collect()
+        {
+            return Err(validation("computation lowering changed selected calls"));
+        }
+        inline_calls.insert(key.clone(), targets);
+        contexts.insert(
+            key,
+            hash(&(analysis_context(owner, id, row)?, known, activations))?,
+        );
+    }
+    let facts = SourceEffects {
+        features,
+        registry_digest: hash(&("adr-076/v1", llmlang_spg::capabilities::NAMES))?,
+        startup: None,
+        startup_graph: None,
+        analysis_contexts: contexts,
+        links: BTreeMap::new(),
+        feature_paths: BTreeMap::new(),
+        inline_calls,
+        publication_inputs: BTreeMap::from([(owner.name.clone(), owner.publication_inputs()?)]),
+        scheduling_scope: "typed_scalar_computation",
+        excluded_source_effects: EFFECTS
+            .iter()
+            .filter_map(|(name, bit)| (observed & bit == 0).then_some(*name))
+            .collect(),
+    };
+    facts.compile_context(server, owner, root, target, owner, pin, replacement, None)
 }

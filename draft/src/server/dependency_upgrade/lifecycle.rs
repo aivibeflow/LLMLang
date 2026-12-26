@@ -60,7 +60,7 @@ pub(super) fn check_in(
     let incoming_limits = replacement.is_some()
         && owner.tables["contract_rules"]
             .values()
-            .any(|r| r["kind"] == "only_features");
+            .any(|r| matches!(r["kind"].as_str(), Some("only_features" | "scheduling_effects")));
     if dependencies.is_empty()
         || !(incoming_limits || has_roots(owner) || dependencies.values().any(|p| has_roots(p)))
     {
