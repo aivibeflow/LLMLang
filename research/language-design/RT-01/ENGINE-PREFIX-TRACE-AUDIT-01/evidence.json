@@ -1,0 +1,41 @@
+{
+  "detected_text_mismatch_groups": 1,
+  "positive": {
+    "four_response_groups": 14,
+    "groups_with_different_text": 0,
+    "pair_classes": {
+      "cold_zero_warm_positive": 28
+    }
+  },
+  "reclassified": {
+    "cold-1": {
+      "cold_nonzero": 1,
+      "cold_zero_warm_positive": 27
+    },
+    "cold-None": {
+      "cold_zero_warm_positive": 27,
+      "missing": 1
+    },
+    "warm-0": {
+      "cold_zero_warm_positive": 27,
+      "warm_zero": 1
+    },
+    "warm-None": {
+      "cold_zero_warm_positive": 27,
+      "missing": 1
+    }
+  },
+  "refusals": {
+    "boolean_count": "raw usage",
+    "duplicate": "pair identity/order",
+    "forged_count": "derived cache count",
+    "forged_median": "first-text medians",
+    "forged_rate": "throughput",
+    "impossible_timing": "timing",
+    "omitted": "pair count",
+    "reordered": "pair identity/order",
+    "wrong_request": "matched request",
+    "wrong_schema": "header"
+  },
+  "scope": "synthetic receipt controls only"
+}

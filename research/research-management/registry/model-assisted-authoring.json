@@ -264,7 +264,9 @@
         "r1": "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md",
         "r2": "research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md",
         "r3": "research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md",
-        "r4": "research/language-design/RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md"
+        "r4": "research/language-design/RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md",
+        "r5": "research/language-design/RT-01/ENGINE-PREFIX-TRACE-AUDIT-01/REPORT.md",
+        "r6": "research/language-design/RT-01/ENGINE-PREFIX-TRACE-AUDIT-01/PROTOCOL.md"
       },
       "criteria": [
         {
@@ -291,7 +293,9 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5",
+            "r6"
           ]
         }
       ]

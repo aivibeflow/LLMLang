@@ -142,7 +142,7 @@ The [authored structural caller replay](toolchain-and-collaboration/RT-24/RT-24-
 
 The [X64 ExecSpec cold-input preflight](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md) reproduces exact generated release inputs and records the selected cold-session boundary.
 
-The [CPU serving route preflight](language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging. The [BF16 execution follow-up](language-design/RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md) verifies both dot products and records missing local serving inputs.
+The [CPU serving route preflight](language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging. The [BF16 execution follow-up](language-design/RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md) verifies both dot products and records missing local serving inputs. The [offline trace checker](language-design/RT-01/ENGINE-PREFIX-TRACE-AUDIT-01/REPORT.md) separates missing telemetry from measured cache outcomes.
 
 The [pinned role trial](language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md) measures separate live author and auditor dispositions against exact public source controls.
 
@@ -206,9 +206,9 @@ The [ordinary filter budget study](formal-verification/RT-33/RT-33-VCG-FILTER-BU
 
 The [ordinary stdout delivery comparison](research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md) measures exact standalone and C-callable forms on one published working package.
 
-The [ASpec input qualification](runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md) checks exact release inputs from two fresh preparations. Strict ASpec proof execution remains open.
+The [ASpec input qualification](runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md) checks exact release inputs from two fresh preparations. The subsequent hosted ASpec result is recorded separately below.
 
-The [cold ASpec one-shot](runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md) prepares a reproducible guarded hosted proof execution after the exact input qualification.
+The [cold ASpec one-shot](runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md) now preserves the successful hosted ZIP and offline checks of its 96 inputs and ASpec session; no new ExecSpec heap or refinement verdict follows.
 
 ## Research directory layout
 

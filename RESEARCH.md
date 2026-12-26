@@ -3777,6 +3777,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Prefix accounting in SGLang and vLLM cache structures](research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md)
   - [RT-01 — CPU route preflight for matched SGLang and vLLM serving](research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md)
   - [RT-01 — BF16 execution and local serving prerequisites](research/language-design/RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md)
+  - [RT-01 — Independent admission of paired prefix trace counters](research/language-design/RT-01/ENGINE-PREFIX-TRACE-AUDIT-01/REPORT.md)
+  - [RT-01: qualify the matched prefix trace receipt before a live comparison](research/language-design/RT-01/ENGINE-PREFIX-TRACE-AUDIT-01/PROTOCOL.md)
 - **corpus-reconciliation** (completed) — Reconcile the research inventory and the claims that depend on each source at a pinned revision.
   - [RT-00 changed-role inventory queue replay](research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md)
   - [RT-00 verification archive routes and receipt boundaries](research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md)
@@ -4226,6 +4228,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 checked increment through verify and commit](research/formal-verification/RT-33/CHECKED-INCREMENT-01/REPORT.md)
   - [RT-33 consumed provider edits and ordinary verification costs](research/formal-verification/RT-33/VCG-EDIT-PHASE-01/REPORT.md)
   - [RT-33 — Checked same-name replacement after an accepted preview](research/formal-verification/RT-33/CHECKED-REPLACEMENT-01/REPORT.md)
+  - [CONSTRUCTION-ENCODER-SLICE-01](research/formal-verification/RT-33/CONSTRUCTION-ENCODER-SLICE-01/PROTOCOL.md)
 - **vcg-09-fragment-soundness** (completed) — Prove soundness of the supported scalar fragment against the exact emitted artifacts.
   - [RT-33 — Exact emitted scalar guards composed with the checked path model](research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md)
   - [RT-33 checked closure for complete emitted scalar path artifacts](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md)
