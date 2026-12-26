@@ -367,11 +367,12 @@ pub(super) fn check_requirements(
         let io = serde_json::from_value(report["requirements"].clone())?;
         use llmlang_spg::canonical_ast::ordinary_run_frame::{Catalog, Frame};
         let selected = ordinary_launcher::selected_catalog(package)?;
-        let catalog = if Catalog::descriptor_source(source) {
+        let receipt = Catalog::source_receipt(source).map_err(validation)?;
+        let catalog = if receipt == Some(Catalog::Descriptor) {
             Catalog::for_inputs(selected.provider().0, llmlang_spg::canonical_ast::ordinary_run_frame::DESCRIPTOR_INPUTS)
                 .map_err(validation)?
         } else {
-            if source.trim_start().starts_with("// stdlib") && !source.starts_with(&selected.header()) {
+            if receipt.is_some_and(|value| value != selected) {
                 return Err(validation("incorrect ordinary frame input receipt"));
             }
             Catalog::for_version(selected.provider().0).map_err(validation)?

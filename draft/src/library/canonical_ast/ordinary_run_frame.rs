@@ -56,6 +56,42 @@ impl Catalog {
         format!("// stdlib {version} inputs {inputs}\n")
     }
 
+    /// The provider receipt is a first-line directive. Check the whole
+    /// preamble before syn drops trivia, including any second directive.
+    /// Stop at the first token so body comments and literals stay data.
+    pub fn source_receipt(source: &str) -> Result<Option<Self>> {
+        let mut rest = source;
+        let mut receipt = None;
+        loop {
+            rest = rest.trim_start_matches(|c: char| c.is_whitespace() || matches!(c, '\u{200e}' | '\u{200f}'));
+            if let Some(line) = rest.strip_prefix("//") {
+                if line.starts_with(" stdlib") {
+                    if rest.len() != source.len() {
+                        return Err(invalid("duplicate or misplaced stdlib input receipt"));
+                    }
+                    let catalog = Self::ALL.into_iter().find(|c| source.starts_with(&c.header()))
+                        .ok_or_else(|| invalid("unknown stdlib input receipt"))?;
+                    receipt = Some(catalog);
+                }
+                rest = line.split_once('\n').map_or("", |(_, tail)| tail);
+            } else if let Some(block) = rest.strip_prefix("/*") {
+                let mut depth = 1usize;
+                let mut bytes = block.as_bytes();
+                while depth != 0 {
+                    match bytes {
+                        [b'/', b'*', tail @ ..] => { depth += 1; bytes = tail; }
+                        [b'*', b'/', tail @ ..] => { depth -= 1; bytes = tail; }
+                        [_, tail @ ..] => bytes = tail,
+                        [] => return Err(invalid("unterminated comment before frame body")),
+                    }
+                }
+                rest = &block[block.len() - bytes.len()..];
+            } else {
+                return Ok(receipt);
+            }
+        }
+    }
+
     pub fn descriptor_source(source: &str) -> bool {
         source.starts_with(&Self::Descriptor.header())
     }
