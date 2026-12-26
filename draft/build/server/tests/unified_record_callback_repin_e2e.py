@@ -13,14 +13,17 @@ from unified_duplicates_e2e import create, session
 from unified_lifecycle_repin_e2e import opened, pin
 
 
-def record_case(c, state):
+def record_case(c, state, policy="shared_library_only", before_commit=None):
     directory = state / "native-libraries/linux-x86_64"
     directory.mkdir(parents=True, exist_ok=True)
-    source = directory / "adapter.c"
-    source.write_text(
-        "typedef struct { int x,y; } Pair; Pair adapt(Pair (*cb)(Pair), Pair p) { return cb(p); }"
-    )
-    subprocess.run(["cc", "-shared", "-fPIC", source, "-o", directory / "libpair.so"], check=True, timeout=20)
+    if before_commit is None:
+        source = directory / "adapter.c"
+        source.write_text(
+            "typedef struct { int x,y; } Pair; Pair adapt(Pair (*cb)(Pair), Pair p) { return cb(p); }"
+        )
+        subprocess.run(
+            ["cc", "-shared", "-fPIC", source, "-o", directory / "libpair.so"], check=True, timeout=20
+        )
     rule = dict(op="put_contract", id="copy", rules=[dict(kind="ensures", predicate="result.x == value.y")])
     pair = dict(
         op="put_structure",
@@ -47,7 +50,7 @@ def record_case(c, state):
         pair,
         layout,
         ty,
-        dict(op="put_import", library="pair", type="shared_library_only"),
+        dict(op="put_import", library="pair", type=policy),
     )
     record = setup["identities"]["pair"]
     operand = json.dumps({"struct_impl_hash": record}, separators=(",", ":"))
@@ -69,9 +72,7 @@ def record_case(c, state):
     spec2 = dict(
         op="put_interface", id="adapt", name="vendor.adapt", signature=foreign, public_contract=plain
     )
-    actual = dict(
-        foreign=dict(library="pair", type="shared_library_only", symbol="adapt", callingConvention="C")
-    )
+    actual = dict(foreign=dict(library="pair", type=policy, symbol="adapt", callingConvention="C"))
     first = apply(
         c,
         setup,
@@ -132,6 +133,8 @@ def record_case(c, state):
         return result
 
     before = selection(w)
+    if before_commit:
+        before_commit(w)
     client = publish(c, w)
     old = c.call(
         "build_package", dict(package_name="client", target="linux-x86_64", artifact_kind="c_shared")
@@ -182,14 +185,15 @@ def record_case(c, state):
     chosen = publish(c, updated)
     candidate = apply(c, opened(c, "client"), "repin", pin(chosen))
     after = selection(candidate)
+    request = dict(target="linux-x86_64", artifact_kind="c_shared", optimize=False)
+    prepared = c.call("verify_workspace", dict(scope(candidate), native_candidate=request))
+    inputs = prepared["native_candidate"]["build_inputs"]
     latest = publish(c, candidate)
     assert latest["version_hash"] == client["version_hash"]
     assert before["retained_callback"] == after["retained_callback"]
     assert before["refinement_proof"] == after["refinement_proof"]
     assert before["implementation_proof"] != after["implementation_proof"]
-    new = c.call(
-        "build_package", dict(package_name="client", target="linux-x86_64", artifact_kind="c_shared")
-    )
+    new = c.call("build_package", dict(request, package_name="client", expected_build_inputs=inputs))
     assert old["build_inputs"]["refinement_contexts"] != new["build_inputs"]["refinement_contexts"]
 
     exercise(new, 30)
@@ -210,6 +214,7 @@ def record_case(c, state):
     )
     assert rejected["code"] == "MissingDependency"
     print("record", latest["version_hash"], before["impl_hash"], after["impl_hash"])
+    return new, exercise
 
 
 if __name__ == "__main__":

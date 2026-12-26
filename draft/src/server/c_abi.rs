@@ -694,6 +694,7 @@ fn linux_shared_imports_require_one_selected_identity_per_library() {
     };
     let key = "aa".repeat(32);
     let mut selected = ResolvedNativeImport {
+        metadata_sha256: None, shared_inventory: None,
         record_reads: BTreeMap::new(),
         record_callbacks: BTreeMap::new(),
         pointer_callbacks: BTreeMap::new(),
@@ -768,6 +769,7 @@ pub(super) fn stage_imports(
             }
         };
         if let Some(resolution) = resolution {
+            super::unified_native::inventory::recheck_metadata(resolution)?;
             let artifact = SelectedArtifact { path: &resolution.path, identity: &resolution.identity };
             if selected.insert(import.library.as_str(), artifact)
                 .is_some_and(|prior| prior.identity != artifact.identity
@@ -867,6 +869,15 @@ pub(super) fn stage_imports(
         )?;
         let members = directory.join(format!("provider_{namespace}.o"));
         inspect_archive(collect.arg(renamed).arg("-o").arg(&members))?;
+        // Versioned staging has no authority to select additional archives
+        // or a host DSO implicitly. Check the actual extracted member closure.
+        if resolutions.values().any(|r| r.library == name && r.linkage == "static" && r.version.is_some()) {
+            let undefined = inspect_archive(Command::new("nm").args(["-u", "-P"]).arg(&members))?;
+            if !undefined.trim().is_empty() {
+                return Err(ServerError::new("BuildFailed",
+                    format!("unresolved versioned archive requirements for {name}: {undefined}")));
+            }
+        }
         let library = format!("llmlang_import_{namespace}");
         let staged = directory.join(format!("lib{library}.a"));
         inspect_archive(Command::new("ar").arg("rcs").arg(staged).arg(members))?;

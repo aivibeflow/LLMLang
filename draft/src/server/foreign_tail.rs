@@ -295,12 +295,23 @@ pub(super) fn verify(
     server: &Server, owner: &Package, row: &Value, provider: &Program, target: native::Target<'_>,
     reference: &PackageCall, inputs: &Value,
 ) -> Result<Value> {
-    verify_hop(server, owner, row, provider, target, reference, inputs, &mut BTreeSet::new())
+    verify_hop(server, owner, row, provider, target, reference, inputs, &mut BTreeSet::new(), Staging::Verify)
+}
+
+#[derive(Clone, Copy)]
+enum Staging { Verify, Build }
+
+pub(super) fn replay_build(
+    server: &Server, owner: &Package, row: &Value, provider: &Program, target: native::Target<'_>,
+    reference: &PackageCall,
+) -> Result<Value> {
+    verify_hop(server, owner, row, provider, target, reference,
+        &provider.publication_inputs()?, &mut BTreeSet::new(), Staging::Build)
 }
 
 fn verify_hop(
     server: &Server, owner: &Package, row: &Value, provider: &Program, target: native::Target<'_>,
-    reference: &PackageCall, inputs: &Value, seen: &mut BTreeSet<(String,String)>,
+    reference: &PackageCall, inputs: &Value, seen: &mut BTreeSet<(String,String)>, stage: Staging,
 ) -> Result<Value> {
     let tail = checked(owner, row)?;
     let version = Server::unified_version_hash(provider)?;
@@ -338,7 +349,7 @@ fn verify_hop(
         let (_, child) = server.active_unified(&next.reference.package_slot)?
             .ok_or_else(|| validation("missing transitive native provider"))?;
         let proof = verify_hop(server,&package,function,child,target,&next.reference,
-            &child.publication_inputs()?,seen)?;
+            &child.publication_inputs()?,seen,stage)?;
         let query = hash(&("llmlang-foreign-relay/v1",caller,&tail.arguments,&edge,&proof))?;
         return Ok(json!({"backend":"typed_unsafe_package_relay","status":"CHECKED_CONDITIONAL",
             "obligation_hash":id,"selected_edge":edge,"native_resolution":proof["native_resolution"],
@@ -387,11 +398,15 @@ fn verify_hop(
         _ => Value::Array(callbacks),
     };
     bind_reads(owner, caller, &tail, &mut receipt)?;
-    let scratch = tempfile::tempdir_in(&server.root)?;
-    let imports = BTreeMap::from([(receipt.impl_hash.clone(), import)]);
-    let resolutions = BTreeMap::from([(receipt.impl_hash.clone(), receipt.clone())]);
-    super::c_abi::stage_imports(&imports, &resolutions, Some(&server.root), scratch.path(), target)?;
-    unified_native::stage_selected_shared(&resolutions, scratch.path())?;
+    // A build compares this proof to the lowered receipt before staging
+    // that exact selection once through the candidate or compiler path.
+    if matches!(stage, Staging::Verify) {
+        let scratch = tempfile::tempdir_in(&server.root)?;
+        let imports = BTreeMap::from([(receipt.impl_hash.clone(), import)]);
+        let resolutions = BTreeMap::from([(receipt.impl_hash.clone(), receipt.clone())]);
+        super::c_abi::stage_imports(&imports, &resolutions, Some(&server.root), scratch.path(), target)?;
+        unified_native::stage_selected_shared(&resolutions, scratch.path())?;
+    }
     Ok(json!({"backend":"typed_unsafe_package_tail","status":"CHECKED_CONDITIONAL",
         "obligation_hash":id,"native_resolution":receipt,"checked_callback":callback,
         "query_hash":hash(&("llmlang-foreign-tail/v1",caller, &tail.arguments,&edge,&receipt,&callback))?}))
