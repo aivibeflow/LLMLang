@@ -123,6 +123,43 @@ python3 -B draft/build/server/tests/package_certificates_target.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
+### Requiring first-event evidence at preview and commit
+
+For a dependency-free first-event package, add `"event_inventory":"inspect"`
+to a normal verify_workspace request. Pass the returned
+`event_inventory.digest` as the `event_inventory` field of commit_workspace
+at that same workspace and revision. Both calls rebuild the inventory
+before storing results. A preview can also supply a previous digest to
+check applicability. A commit cannot use `inspect`. Omission preserves
+ordinary behavior. This is a request-level requirement, so a client
+requiring it must send the digest on every publication request.
+
+The versioned profile `first-event-inventory/v1` requires a nonempty
+roster of up to 64 local functions and 64 bindings, no entry point, no
+process execution, no other solver route or platform premise and no
+uncovered check. Each function must use the supported first iterator
+event signature with parameter `value`, a single
+`ensures first_iterator_event(value)` and a direct loop returning
+`Some(item)`, returning `None` or continuing, then `None` on exhaustion.
+A public binding must use the same contract. Every local function
+contributes a body obligation, including unexported functions. Each
+binding contributes a public refinement. Unknown or mixed profiles fail
+with UnsupportedProfile. Ordinary verifier and issuer checks still apply.
+
+The response binds the source, revision, exact manifest and ordered
+obligations. Each item includes the original counterexample wire, its
+query key, source identities, polarity, empty assumption list and either
+a false assertion index for both possible input events or a checked
+countermodel. EventCounterexample carries the rejected inventory under
+`verification`. StaleEvidence means that the recomputed inventory differed
+from the supplied digest. Neither error authorizes publication. Digests
+identify content and do not authenticate the requester.
+
+Build with the optional issuer-admission feature for the combined
+development check, then run
+`python3 -B draft/build/server/tests/event_inventory_target.py "$SERVER"`.
+The issuer policy remains independently configured by the state owner.
+
 ### Requiring a Boolean replay during preview
 
 An optional `required_boolean_replay` object on `verify_workspace` requires
