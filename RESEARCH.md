@@ -4633,6 +4633,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [OS-06 · Six recovery policies at one acknowledged boundary](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/REPORT.md)
   - [OS-06 · Review of the six recovery policies](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/C1-REVIEW.md)
 - **os-linux-abi** (partial) — Which Linux binary interface can a user-space LLMLang service reproduce safely on the selected x86-64 profile?
+  - [OS-07-ENTRY-01 — The fixed client misses all eight native selectors](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ENTRY-01/REPORT.md)
   - [OS-07-ELF-01 — Four Linux and Unicorn pairs agree on the static read client](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REPORT.md)
   - [OS-07 · Review of the fixed Linux ELF and Unicorn file service](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REVIEW.md)
 - **os-integrated-read** (partial) — Can the complete system preserve open-file identity across replacement for both a native and an unmodified Linux client?
