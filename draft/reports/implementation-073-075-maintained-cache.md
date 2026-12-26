@@ -172,7 +172,7 @@ in both arms. Restart had two disk hits and no disk misses, plus four
 generation misses outside that tier. The driver checks that the 52
 local rows still avoid the associated checks after reopening.
 
-### Pending publications
+### Additional authoring evidence
 
 No paired compiler or libm results are included. The baseline libm
 authoring recipe staged all 121 implementations and checked the 118
@@ -185,6 +185,13 @@ resume action first reported two disk generation hits and zero verdict
 hits, with 1,089 direct starts and 160 completed checks. Floating proof
 keys include the full process environment. Equality across separate
 launches was unconfirmed. No failed or partial result was used as proof.
+With the same saved workspace the subsequent resume requests completed
+166, 168, 169 and finally all 362 floating checks. The successful
+verification used 1,141 new direct checks, 471 verdict hits and 11 local
+rows. The recipe checked 22 lanes and committed exactly the maintained
+libm version `a8d5a70d86c5d6d0570a61fd490a5e162ecbf9cfc1adb94796917dffa4313a27`.
+This prior work is excluded from the timing totals.
+
 The 35-function compiler requires the
 final guarded launcher publication. A partial compiler is ineligible.
 
