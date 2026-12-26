@@ -1,7 +1,7 @@
 # Local dependencies of Linux syscall examples 0004–0008
 
 The first three packages and the copy preflight have empty imports.
-Restore syscall_example_ops before syscall_entry_flow and pipe_frame.
+Restore syscall_example_ops before syscall_entry_flow, pipe_frame and child_frame.
 They can be restored together with the [Linux example providers](../../../examples/profiles/linux-x86_64/README.md).
 Use an empty unified catalog. The bounded libc publication only exports
 `errno_message`. Keep other libc selections in their own catalogs.
@@ -14,6 +14,7 @@ Use an empty unified catalog. The bounded libc publication only exports
 | [syscall_entry_flow](syscall_entry_flow) | 7 | `fa962602e203f0cfd73dd1ba107de6790990bd61f28a51d2bdc83c30d3494936` |
 | [copy_arity](copy_arity) | 1 | `160792bfe8f4d31bd2328f29ac6cbd32cae7ca46be68aec92834a5e389d0cd86` |
 | [pipe_frame](pipe_frame) | 5 | `927a82b24b237b9dbf145595bbfd8fc35d4323c1a503f0993e03df4743b00ceb` |
+| [child_frame](child_frame) | 5 | `38690e424cef1d3e7610e7d861b53e94b1074dd0e2d882d81516afce866643e8` |
 
 ## Proof boundary
 
@@ -77,6 +78,11 @@ For 0006 the separate [pipe frame packet](../../../reports/implementation-080-pi
 covers conditional storage, poll, short-circuit and close decisions.
 Its driver restores pipe_frame, syscall_example_ops, builtin and syscalls.
 No input number or release flag issues descriptor authority.
+
+For 0007 the [child frame packet](../../../reports/implementation-080-child-frame.md)
+covers PID narrowing, exec errors, retry, report validity and status
+decoding. A status can be used only after a fresh matching report.
+The old child continuation ends on successful image replacement or exit.
 
 ## Why the five program packages remain labeled
 
