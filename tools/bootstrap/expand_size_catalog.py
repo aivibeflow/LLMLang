@@ -459,17 +459,24 @@ GROUPS = ("generics", "arithmetic", "dispatch", "launcher", "floats")
 STORES = ("file", "sqlite")
 
 
-def runtime_premises(packet, inputs, stored):
-    """Recompute the ordered runtime preimage and all target-bound hardware assumptions."""
+def identity(parts):
+    return "sha256:" + sha256(json.dumps(parts, separators=(",", ":"), sort_keys=True,
+                                        ensure_ascii=False).encode()).hexdigest()
+
+
+def runtime_digest():
+    """Digest exactly the ordered runtime sources used in primitive resolution."""
     names = ("native", "native_runtime", "native_runtime_std", "native_small_float", "native_f80",
              "native_simd", "builtin", "native_atomic_runtime", "native_host_thread", "native_pthread",
              "native_local_tasks", "c_abi", "native_errno", "native_errno_provider", "native_errno_start",
              "native_start")
-    def identity(parts):
-        return "sha256:" + sha256(json.dumps(parts, separators=(",", ":"), sort_keys=True,
-                                            ensure_ascii=False).encode()).hexdigest()
     root = size.DRAFT / "src/server"
-    runtime = identity(["llmlang-primitive-runtime/v3", *((root / (name + ".rs")).read_text() for name in names)])
+    return identity(["llmlang-primitive-runtime/v3", *((root / (name + ".rs")).read_text() for name in names)])
+
+
+def runtime_premises(packet, inputs, stored):
+    """Recompute the ordered runtime preimage and all target-bound hardware assumptions."""
+    runtime = runtime_digest()
     schemas = {"register_asm": "llmlang-register-asm-boundary/v1", "cpu_supports": "llmlang-cpu-supports-boundary/v1"}
     original = size.read(size.DRAFT / "reports/implementation-073-075-libm-lane-3e3f6860.json")
     facts = {(b["implementation_hash"], b["primitive"]): b["primitive_contract"] for b in original["boundaries"]}

@@ -34,8 +34,8 @@ Superseded historical snapshots remain recoverable from Git history.
 
 [Check the roster](../../tools/check_unified_coverage.py) from the
 repository root with `python3 -B tools/check_unified_coverage.py`.
-Count stored rows per selection. The 37 product directories contain
-814 function rows, including 56 in the Linux application selection and
+Count stored rows per selection. The 42 product directories contain
+1019 function rows, including 56 in the Linux application selection and
 24 [local syscall example rows](profiles/linux-syscall-examples/README.md).
 Each has a single version. The historical comparison still covers 694
 rows including 55 framing, 33 compiler and four stdio inputs now held in test fixtures.
@@ -52,6 +52,9 @@ rows including 55 framing, 33 compiler and four stdio inputs now held in test fi
 | Unified syscall example dependencies | 11 | Eight pure decisions, a bounded diagnostic and two address functions |
 | Unified syscall example control flow | 8 | Seven local decision functions and the copy argument preflight |
 | Unified pipe frame | 5 | Conditional pair, poll and settlement decisions for 0006 |
+| [Linux core providers](profiles/linux-core/README.md) | 53 | Nine libc and 44 stdlib rows share the existing builtin and syscall directories. The 44 include the 25 compiler stdlib implementations. |
+| [Unified Linux libm](profiles/linux-core/README.md#independent-libm) | 121 | 110 portable and 11 lane bodies. The labeled selection retains its hardware alternatives. |
+| [Darwin declarations and portable stdlib](profiles/darwin/README.md) | 31 | Ten macOS System declarations and 21 portable implementations shared with the Linux core profile. No Darwin File binding is selected. |
 | Unified framing and stdio | 59 | 55 current framing implementations and four replacement forwards |
 
 Across the 602 labeled rows, 580 distinct implementations have selected

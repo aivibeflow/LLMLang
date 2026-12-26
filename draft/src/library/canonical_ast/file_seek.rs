@@ -65,6 +65,14 @@ pub fn project_darwin(source: &str, provider: &DirectCall, errno: &DirectCall) -
         return Err(invalid("archived Darwin File seek requires its exact lseek and errno providers"));
     }
     let actual: Block = syn::parse_str(source).map_err(|_| invalid("invalid Darwin File seek source"))?;
+    let expected = darwin_block();
+    if actual.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(invalid("archived named Darwin File seek body differs"));
+    }
+    Ok(darwin_body())
+}
+
+pub(super) fn darwin_block() -> Block {
     let from = format_ident!("Constant_{FROM}");
     let error = format_ident!("Constant_{ERROR}");
     let expected: Block = parse_quote! {
@@ -94,10 +102,7 @@ pub fn project_darwin(source: &str, provider: &DirectCall, errno: &DirectCall) -
             Ok(position as U64)
         }
     };
-    if actual.to_token_stream().to_string() != expected.to_token_stream().to_string() {
-        return Err(invalid("archived named Darwin File seek body differs"));
-    }
-    Ok(darwin_body())
+    expected
 }
 
 fn body() -> Value {

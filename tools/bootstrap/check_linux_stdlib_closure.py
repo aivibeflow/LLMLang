@@ -80,6 +80,24 @@ def refuse_read_exact(client, ws, *, expected_site=None):
     return error["message"]
 
 
+def trap_assumption(report, inputs):
+    """Check the selected Linux abort primitive against this checkout's runtime."""
+    pin = "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2"
+    contract = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    trap, = (row for row in report["primitive_boundaries"] if row["primitive"] == "builtin__trap")
+    target = {"arch": "x86_64", "os": "linux"}
+    model = dict(primitive="builtin__trap", provided_contract_hash=contract, requires=[],
+                 effects=["terminate_process"], outcomes=[dict(kind="aborts_process")])
+    assert trap["implementation_hash"] == pin and trap["contract_hash"] == contract
+    assert trap["primitive_contract"] == model and trap["status"] == "ASSUMED"
+    runtime = active.catalog.runtime_digest()
+    assert trap["target"] == target and trap["primitive_runtime_digest"] == runtime
+    expected = active.catalog.identity(["llmlang-primitive-contracts/v1", target, pin, runtime,
+                                        inputs["language_version"], inputs["language_component_registry_digest"], model])
+    assert trap["primitive_contract_hash"] == expected
+    return expected
+
+
 def author(client, base, work):
     providers, _, _ = frames.linux_providers(client, base)
     arithmetic.author(client, "stdlib")
@@ -150,8 +168,8 @@ def author(client, base, work):
                 assert any(c["implementation_hash"] == append and c["kind"] == "body_conformance"
                            and c["rule_hash"] == provider["rule_hash"] and c["status"] == "VERIFIED"
                            for c in report["sequence_checks"])
-            assert all(c["primitive_assumptions"] == [
-                "sha256:2d5141700a92157923ad70d2b46e1cd39774133a3df2449fe0da9d0bfa6501af"] for c in checks)
+            trap = trap_assumption(report, io.build(client, providers[0], False)["build_inputs"])
+            assert all(c["primitive_assumptions"] == [trap] for c in checks)
     active.recipe.export_catalog(work, [*providers[:2], pub])
     print("Committed", pub["version_hash"], flush=True)
     return dict(pins=pins, proofs=proofs, refusals=refusals, previous=intermediate["version_hash"],

@@ -20,7 +20,15 @@ const TRANSFER_ERROR: &str = "8d4877a2a761915f823c768bbc0aec04b211a6fb56f1257bae
 pub fn project(source: &str, reader: &super::DirectCall) -> Result<Value> {
     let file = file_for_reader(reader)?;
     let actual: Block = syn::parse_str(source).map_err(|_| invalid("invalid read_exact source"))?;
-    let transfer = format_ident!("Record_{TRANSFER_ERROR}");
+    let expected = source_block(TRANSFER_ERROR, &format_ident!("Usize"));
+    if actual.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(invalid("archived named read_exact loop differs"));
+    }
+    Ok(body(file, reader))
+}
+
+pub(super) fn source_block(record: &str, size: &syn::Ident) -> Block {
+    let transfer = format_ident!("Record_{record}");
     let error = format_ident!("Constant_{ERROR}");
     let outcome = format_ident!("Constant_{OUTCOME}");
     let expected: Block = parse_quote! {
@@ -28,7 +36,7 @@ pub fn project(source: &str, reader: &super::DirectCall) -> Result<Value> {
             let mut transferred = 0u64;
             let length = slice::len(dst) as U64;
             while transferred < length {
-                match stdlib::io::read(file, &mut dst[transferred as Usize..]) {
+                match stdlib::io::read(file, &mut dst[transferred as #size..]) {
                     Ok(#outcome::Bytes(count)) => transferred += count,
                     Ok(#outcome::Eof | #outcome::EmptyRequest) =>
                         return Err(#transfer { cause: #error::UnexpectedEof, transferred, }),
@@ -39,10 +47,7 @@ pub fn project(source: &str, reader: &super::DirectCall) -> Result<Value> {
             Ok(())
         }
     };
-    if actual.to_token_stream().to_string() != expected.to_token_stream().to_string() {
-        return Err(invalid("archived named read_exact loop differs"));
-    }
-    Ok(body(file, reader))
+    expected
 }
 
 /// Check the provider and recover the matching nominal File identity.

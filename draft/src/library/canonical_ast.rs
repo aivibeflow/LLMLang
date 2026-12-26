@@ -17,6 +17,7 @@ pub mod scoped_syscall;
 pub mod file_acquisition;
 pub(crate) mod file_close;
 pub mod darwin_file_close;
+pub mod darwin_file_source;
 pub mod darwin_file_open;
 pub mod darwin_file_transfer;
 pub mod darwin_stdio_acquisition;
