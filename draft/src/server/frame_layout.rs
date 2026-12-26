@@ -127,10 +127,20 @@ pub(super) fn proof_job(package: &Package, row: &Value) -> Result<Option<Value>>
     let Some(providers) = checked_row(package, row)? else {
         return Ok(None);
     };
-    // checked_row verifies the entire ordered projection and both provider
-    // identities. The stride's exact body computes 4 + 5*i on [0, 255].
-    // The signed reader's exact body succeeds precisely at an in-range
-    // offset and leaves its shared slice intact.
+    // The SMT query models the two calls by their return relations. Replay
+    // the actual selected bodies even when the validator is absent and even
+    // on a solver cache hit. These facts are local to this source proof.
+    use llmlang_spg::canonical_ast::frame_validator::{
+        layout_facts::checked_layout, reader_facts::checked_reader, scalar_facts::checked_stride,
+    };
+    let leaf = |call: &ResolvedCall| {
+        let row = &package.tables["functions"][&call.callee_impl_hash];
+        unified_source::decode_row(package, row).map(|body| body.body)
+    };
+    let layout = checked_layout(&unified_source::decode_row(package, row)?.body).map_err(validation)?;
+    let stride = checked_stride(&leaf(&providers[0])?).map_err(validation)?;
+    let reader = checked_reader(&leaf(&providers[1])?).map_err(validation)?;
+    layout.check_leaf_ranges(&stride, &reader).map_err(validation)?;
     let conditions = r#"
         (declare-const count Int)
         (declare-const length Int)
@@ -161,6 +171,7 @@ pub(super) fn proof_job(package: &Package, row: &Value) -> Result<Option<Value>>
         "body_hash": row["body_hash"],
         "contract_hash": row["provided_contract_hash"],
         "providers": providers,
+        "source_facts": {"layout": layout, "stride": stride, "signed_read": reader},
         "conditions": conditions,
     })))
 }

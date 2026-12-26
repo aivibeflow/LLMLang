@@ -52,6 +52,56 @@ work=$(mktemp -d)
 python3 -B "$tests/current_compiler_catalog_e2e.py" check "$server" "$work/check" --stage0 "$stage0"
 ```
 
+## Proof coverage of the maintained 35 members
+
+Reuse the File O0 build record above. The [proof check](../../build/server/tests/current_compiler_proofs_e2e.py)
+imports the maintained packages into a fresh File store and calls
+`verify_workspace` twice. It needs no compiler rebuild. Its `proofs.json`
+lists each member's implementation, outgoing calls, obligation IDs, stored
+runs and linked evidence where present. The test checks the complete ledger
+digest apart from cache statistics, independently reconstructs all obligation
+and historical run IDs and compares the selected bindings with the build.
+
+```sh
+python3 -B "$tests/current_compiler_proofs_e2e.py" "$server" "$work/check/build.json" "$work/proofs"
+```
+
+All 35 provided and exported contracts are the same empty function
+contract. The four retained rules are provider requirements. No member
+has a public behavioral postcondition or a process-case rule. The package
+reports `PARTIALLY_VERIFIED`. There are zero `UNKNOWN` runs, zero pending
+process-case obligations and zero ordinary scalar body/refinement checks.
+Missing specifications do not yield solver verdicts.
+
+| Members | Evidence and limits |
+|---|---|
+| `layout` | One `VERIFIED` sequence check for frame bounds and the length condition. The standalone job now checks the exact stride arithmetic and signed reader guard, widening, read counts and shared frame before using those relations in SMT. |
+| `validator` | `CHECKED_LINKED_RUST` for the selected validator and four providers, including capacity comparison and layout. |
+| `render_reserved`, `project_helper` | Two linked checks. Renderer capacity and append checks and helper span verification apply to these exact outputs. |
+| `run_frame`, `main` | Two linked checks. Frame spans are verified. Ownership, receive progress and transfer outcomes are conditional. Receive retries, write completion and outer error unwind termination remain unproved. |
+| `capacity`, `stride`, `signed_read` | Source facts used by their consumers. No standalone behavioral claims. |
+| `reserve_output`, `convert_reserved_output` | No standalone behavioral claims for allocation success, failure or ownership transfer. |
+| `field_end`, `scan`, `quoted_pin`, `read_decimal`, `operator`, `binary`, `operand_guard`, `call_operands` | No independent parser specifications for bounds, sentinel outcomes, token recognition or mutation. |
+| `authenticated_source`, `command_dispatch`, `command_full`, `command_leaf`, `command_multi`, `emit_join`, `emit_offset`, `emit_read`, `emit_validator`, `guard_dispatch`, `guard_rewrite`, `project_call`, `rewrite_launcher`, `rewrite_prefix`, `rewrite_renderer`, `row_projector` | No standalone behavioral rules for transformation, rejection or output equivalence. |
+
+The last four rows account for all 29 `no_behavioral_obligations` entries.
+The 92 linked edges comprise 53 internal and 39 stdlib calls. All internal
+edges and nine stdlib edges have stored call-compatibility rows. Of these
+62, 59 require an empty contract and have no stored outcome. Two historical
+runs each cover the other three edges. `project_helper` to `append_bytes`
+is `VERIFIED`. Both `main` and `run_frame` to `io.read` are
+`PROVED_UNDER_ASSUMPTION`. The selected `builtin__syscall` boundary is
+`ASSUMED`. The remaining 30 linked edges have no such stored row. These
+are 16 vector clones, 13 vector extensions and the renderer append checked
+in its own capacity evidence.
+
+In the focused replay both workspace checks reused 24 verdicts after
+import and consumed zero package history rows as proof. The isolated
+three-body test without the validator starts one Z3 query, then reuses
+its verdict and checks identical source facts. The native artifact stays
+`unchecked`. Source checks, linked Rust checks and process witnesses do
+not prove the host adapter, allocator, Rust toolchain or operating system.
+
 ## Same-revision self-build
 
 For the maintained File store and Linux x86-64 O0 selection, extend the
