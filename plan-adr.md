@@ -11975,3 +11975,9 @@ on the exact Linux constructor path. The state proof covers intermediate
 literals as well as the return. Whole-result obligations remain separate.
 Nested layouts, cleanup owners and arbitrary record inputs are outside this
 extension.
+
+U147 [signed and mixed fixed record values](draft/reports/implementation-074-signed-record-values.md)
+extends immutable exact-layout choices to fixed signed integers and Bool
+under static structure invariants. The unsigned result contract remains
+restricted. Existing parent constructors check exact component paths.
+Conditional nested record joins remain refused.

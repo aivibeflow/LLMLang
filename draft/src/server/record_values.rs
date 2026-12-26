@@ -1,4 +1,4 @@
-//! Pure unsigned construction and projection from a validated canonical body.
+//! Pure fixed scalar construction and projection from a validated canonical body.
 //! No input records, writes, calls, arithmetic, or implicit ownership changes.
 //! A scalar is a bounded input, checked literal, or join of equal widths.
 use super::{validation, Result};
@@ -125,14 +125,43 @@ impl Model {
         writeln!(self.script, "(define-fun {name} () {sort} {term})").unwrap();
         name
     }
+    pub fn boolean_fields(&self) -> std::collections::BTreeSet<String> {
+        self.types
+            .iter()
+            .filter(|(_, ty)| **ty == BodyType::Scalar(ScalarType::Bool))
+            .map(|(name, _)| name.clone())
+            .collect()
+    }
+
+    pub fn unsigned_fields(&self) -> bool {
+        self.types.values().all(|ty| {
+            matches!(
+                ty,
+                BodyType::Scalar(
+                    ScalarType::U8 | ScalarType::U16 | ScalarType::U32 | ScalarType::U64
+                )
+            )
+        })
+    }
+
     fn check(&self, name: &str, ty: &BodyType) -> Result<()> {
         if !matches!(
             ty,
-            BodyType::Scalar(ScalarType::U8 | ScalarType::U16 | ScalarType::U32 | ScalarType::U64)
+            BodyType::Scalar(
+                ScalarType::U8
+                    | ScalarType::U16
+                    | ScalarType::U32
+                    | ScalarType::U64
+                    | ScalarType::I8
+                    | ScalarType::I16
+                    | ScalarType::I32
+                    | ScalarType::I64
+                    | ScalarType::Bool
+            )
         ) || (!self.types.is_empty() && self.types.get(name) != Some(ty))
         {
             return Err(validation(
-                "record expression requires exact unsigned field types",
+                "record expression requires exact fixed scalar field types",
             ));
         }
         Ok(())
@@ -140,9 +169,13 @@ impl Model {
     fn read(&mut self, e: &E, path: &str) -> Result<Value> {
         let bad = || validation("unsupported record expression");
         Ok(match e {
-            E::Integer { value, .. } => {
-                Value::Scalar(value.parse::<u64>().map_err(validation)?.to_string())
+            E::Bool { value } => Value::Scalar(value.to_string()),
+            E::I64 { value } => {
+                Value::Scalar(super::state_solver::constant(&serde_json::json!(value))?)
             }
+            E::Integer { value, .. } => Value::Scalar(super::state_solver::constant(
+                &serde_json::from_str(value)?,
+            )?),
             E::Binding { id } => self.bindings.get(id).ok_or_else(bad)?.clone(),
             E::FieldAccess { base, field, ty } => {
                 self.check(field, ty)?;
@@ -154,7 +187,15 @@ impl Model {
                 )
             }
             E::RecordLiteral { fields, .. } => {
-                if !self.types.is_empty() && self.types.len() != fields.len() {
+                // State replay has an already admitted, layout-checked body.
+                // Recover the SMT sorts from the first full literal.
+                if self.types.is_empty() {
+                    self.types = fields
+                        .iter()
+                        .map(|f| (f.name.clone(), f.ty.clone()))
+                        .collect();
+                }
+                if self.types.len() != fields.len() {
                     return Err(validation("incomplete record initializer"));
                 }
                 let mut values = Fields::new();
@@ -189,26 +230,31 @@ impl Model {
                     id, initializer, ..
                 } => (*id, self.read(initializer, path)?),
                 S::If {
-                    condition:
-                        E::Compare {
-                            operator,
-                            left,
-                            right,
-                        },
+                    condition,
                     then_branch,
                     else_branch,
                 } => {
-                    let op = match operator {
-                        Comparison::Equal => "=",
-                        Comparison::NotEqual => "distinct",
-                        Comparison::Less => "<",
-                        Comparison::LessOrEqual => "<=",
-                        Comparison::Greater => ">",
-                        Comparison::GreaterOrEqual => ">=",
+                    let guard = if let E::Compare {
+                        operator,
+                        left,
+                        right,
+                    } = condition
+                    {
+                        let op = match operator {
+                            Comparison::Equal => "=",
+                            Comparison::NotEqual => "distinct",
+                            Comparison::Less => "<",
+                            Comparison::LessOrEqual => "<=",
+                            Comparison::Greater => ">",
+                            Comparison::GreaterOrEqual => ">=",
+                        };
+                        let left = self.read(left, path)?.scalar()?;
+                        let right = self.read(right, path)?.scalar()?;
+                        format!("({op} {left} {right})")
+                    } else {
+                        self.read(condition, path)?.scalar()?
                     };
-                    let left = self.read(left, path)?.scalar()?;
-                    let right = self.read(right, path)?.scalar()?;
-                    let test = self.symbol("Bool", format!("({op} {left} {right})"));
+                    let test = self.symbol("Bool", guard);
                     let yes = self.symbol("Bool", format!("(and {path} {test})"));
                     let no = self.symbol("Bool", format!("(and {path} (not {test}))"));
                     let (id, a) = self.arm(then_branch, &yes)?;
@@ -216,16 +262,27 @@ impl Model {
                     if id != other {
                         return Err(validation("unequal join ids"));
                     }
-                    let mut choose =
-                        |a: String, b: String| self.symbol("Int", format!("(ite {test} {a} {b})"));
+                    let Some(S::TempLet { ty, .. }) = then_branch.last() else {
+                        return Err(validation("missing join type"));
+                    };
+                    let bools = self.boolean_fields();
+                    let mut choose = |boolean: bool, a: String, b: String| {
+                        self.symbol(
+                            if boolean { "Bool" } else { "Int" },
+                            format!("(ite {test} {a} {b})"),
+                        )
+                    };
                     let joined = match (a, b) {
-                        (Value::Scalar(a), Value::Scalar(b)) => Value::Scalar(choose(a, b)),
+                        (Value::Scalar(a), Value::Scalar(b)) => {
+                            Value::Scalar(choose(*ty == BodyType::Scalar(ScalarType::Bool), a, b))
+                        }
                         (Value::Record(a), Value::Record(mut b)) if a.len() == b.len() => {
                             let mut fields = Fields::new();
                             for (k, v) in a {
                                 let alt =
                                     b.remove(&k).ok_or_else(|| validation("unmatched field"))?;
-                                fields.insert(k, choose(v, alt));
+                                let flag = bools.contains(&k);
+                                fields.insert(k, choose(flag, v, alt));
                             }
                             Value::Record(fields)
                         }

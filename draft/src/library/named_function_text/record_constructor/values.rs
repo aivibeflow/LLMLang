@@ -14,7 +14,7 @@ struct Reader<'a> {
 
 impl Reader<'_> {
     fn value(&mut self, e: &E) -> Result<(Expr, BodyType)> {
-        let bad = || invalid("expected a fixed unsigned record value");
+        let bad = || invalid("expected a fixed scalar record value");
         match e {
             E::Paren(v) if v.attrs.is_empty() => self.value(&v.expr),
             E::Path(v) if v.attrs.is_empty() && v.qself.is_none() => {
@@ -22,11 +22,10 @@ impl Reader<'_> {
                 let ty = self.locals.get(&name).ok_or_else(bad)?.clone();
                 Ok((Expr::Name(name), ty))
             }
-            E::Lit(syn::ExprLit {
-                attrs,
-                lit: syn::Lit::Int(v),
-            }) if attrs.is_empty() && unsigned(v.suffix()).is_some() => {
-                let (v, kind) = integer(v, false)?;
+            E::Lit(_) | E::Unary(_) => {
+                // Share the exact literal rules, including signed minima and
+                // the dedicated I64 node. Unary minus accepts only literals.
+                let (v, kind) = initializer(e, &BTreeMap::new())?;
                 Ok((v, BodyType::Scalar(kind)))
             }
             E::Field(f) if f.attrs.is_empty() => {
@@ -93,30 +92,42 @@ impl Reader<'_> {
             }
             E::If(branch) => {
                 let (yes, no) = super::super::scalar_choice(branch).ok_or_else(bad)?;
-                let E::Binary(test) = branch.cond.as_ref() else {
-                    return Err(bad());
-                };
-                if !test.attrs.is_empty() {
-                    return Err(bad());
+                let mut guard = branch.cond.as_ref();
+                while let E::Paren(p) = guard {
+                    if !p.attrs.is_empty() {
+                        return Err(bad());
+                    }
+                    guard = &p.expr;
                 }
-                let operator = match test.op {
-                    BinOp::Eq(_) => Comparison::Equal,
-                    BinOp::Ne(_) => Comparison::NotEqual,
-                    BinOp::Lt(_) => Comparison::Less,
-                    BinOp::Le(_) => Comparison::LessOrEqual,
-                    BinOp::Gt(_) => Comparison::Greater,
-                    BinOp::Ge(_) => Comparison::GreaterOrEqual,
-                    _ => return Err(bad()),
-                };
-                let (left, l) = self.value(&test.left)?;
-                let (right, r) = self.value(&test.right)?;
-                if l != r || !matches!(l, BodyType::Scalar(_)) {
-                    return Err(bad());
-                }
-                let condition = Expr::Compare {
-                    operator,
-                    left: Box::new(left),
-                    right: Box::new(right),
+                let condition = if let E::Binary(test) = guard {
+                    if !test.attrs.is_empty() {
+                        return Err(bad());
+                    }
+                    let operator = match test.op {
+                        BinOp::Eq(_) => Comparison::Equal,
+                        BinOp::Ne(_) => Comparison::NotEqual,
+                        BinOp::Lt(_) => Comparison::Less,
+                        BinOp::Le(_) => Comparison::LessOrEqual,
+                        BinOp::Gt(_) => Comparison::Greater,
+                        BinOp::Ge(_) => Comparison::GreaterOrEqual,
+                        _ => return Err(bad()),
+                    };
+                    let (left, l) = self.value(&test.left)?;
+                    let (right, r) = self.value(&test.right)?;
+                    if l != r || !matches!(l, BodyType::Scalar(_)) {
+                        return Err(bad());
+                    }
+                    Expr::Compare {
+                        operator,
+                        left: Box::new(left),
+                        right: Box::new(right),
+                    }
+                } else {
+                    let (value, ty) = self.value(guard)?;
+                    if ty != BodyType::Scalar(ScalarType::Bool) {
+                        return Err(bad());
+                    }
+                    value
                 };
                 let (yes, ty) = self.value(yes)?;
                 let (no, other) = self.value(no)?;
@@ -146,11 +157,19 @@ pub(super) fn body(
     pin: &str,
     type_hash: &str,
 ) -> Result<AstEnvelope> {
-    let bad = || invalid("expected immutable unsigned record construction");
+    let bad = || invalid("expected immutable scalar record construction");
     if parameters.iter().any(|(_, kind)| {
         !matches!(
             kind,
-            ScalarType::U8 | ScalarType::U16 | ScalarType::U32 | ScalarType::U64
+            ScalarType::U8
+                | ScalarType::U16
+                | ScalarType::U32
+                | ScalarType::U64
+                | ScalarType::I8
+                | ScalarType::I16
+                | ScalarType::I32
+                | ScalarType::I64
+                | ScalarType::Bool
         )
     }) {
         return Err(bad());

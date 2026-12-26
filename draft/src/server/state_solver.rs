@@ -37,7 +37,7 @@ fn obj(value: &Value) -> Result<&Map<String, Value>> {
         .ok_or_else(|| invalid("invalid state obligation object"))
 }
 
-fn constant(value: &Value) -> Result<String> {
+pub(super) fn constant(value: &Value) -> Result<String> {
     if let Some(value) = value.as_bool() {
         return Ok(value.to_string());
     }
@@ -725,11 +725,13 @@ fn evaluate_construction(
         values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
     }
     let mut sites = Vec::new();
+    let mut boolean_fields = BTreeSet::new();
     if let Some(body) = construction.get("record_expression") {
         let inputs = list(&construction["ordered_inputs"])?.iter()
             .map(|name| value_at(&arguments, text(name)?)).collect::<Result<Vec<_>>>()?;
         let model = super::record_values::Model::build(&serde_json::from_value(body.clone())?, inputs, None)?;
         script.push_str(&model.script);
+        boolean_fields = model.boolean_fields();
         values = model.result;
         sites = model.sites;
     }
@@ -834,7 +836,8 @@ fn evaluate_construction(
             for (slot, (name, current)) in witness.iter_mut().enumerate() {
                 let actual = value_at(site, name)?;
                 let selected = format!("observed_{index}_{slot}");
-                writeln!(query, "(define-fun {selected} () Int (ite {failed} {actual} {current}))").unwrap();
+                let sort = if boolean_fields.contains(name) { "Bool" } else { "Int" };
+                writeln!(query, "(define-fun {selected} () {sort} (ite {failed} {actual} {current}))").unwrap();
                 *current = selected;
             }
         }
