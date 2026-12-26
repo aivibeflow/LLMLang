@@ -530,6 +530,36 @@ impl<'a, 'b> Prover<'a, 'b> {
         values: &Environment,
         rule: &Value,
     ) -> Result<Option<Value>> {
+        // The 64-bit checked result couples the floating range test to a
+        // wide variable shift. Keep the complete postcondition and body in
+        // every query, but specialize the high exponent bits so the solver
+        // sees at most four shift distances in each ordinary case.
+        if values.len() == 2
+            && values.get("result").is_some_and(|r| matches!(r.kind, Kind("Option<I64>" | "Option<U64>")))
+            && rule["predicate"].as_str().is_some_and(|p| p.starts_with("checked_integral_conversion("))
+        {
+            if let Some(input) = values.values().find(|t| t.kind == Kind("F80")) {
+                // Packed F80 has sign at 78 and exponent at 77..63.
+                // Cover biased exponents 0x4000..=0x403f in groups of four.
+                // The complement includes zero, +/-1, NaNs and infinities.
+                let high = self.formula.extract(input.bits, 77, 65);
+                let groups: Vec<_> = (0x1000..=0x100f).map(|prefix| {
+                    let literal = self.formula.bv(13, prefix);
+                    self.formula.equal(high, literal)
+                }).collect();
+                let excluded: Vec<_> = groups.iter().map(|&g| self.formula.not(g)).collect();
+                let rest = self.formula.and(&excluded);
+                for case in std::iter::once(rest).chain(groups) {
+                    let assumptions = self.formula.and(&[domain, case]);
+                    if let Some(failure) = self.prove(
+                        assumptions, guarantee, "body-postcondition", values, Some(rule), None,
+                    )? {
+                        return Ok(Some(failure));
+                    }
+                }
+                return Ok(None);
+            }
+        }
         let inputs = Formula::input_ids(
             values
                 .iter()
