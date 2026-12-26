@@ -2476,20 +2476,16 @@ fn put_scalar_function(
     } else {
         None
     };
+    // Parameter types determine the width of writes to local copies and
+    // check package-call arguments without collapsing the callable kind.
+    let tags: Vec<(String, String)> = parameters.iter().map(|(name, kind)| {
+        (name.clone(), serde_json::to_value(kind).unwrap().as_str().expect("scalar tag").to_owned())
+    }).collect();
     let ir = match &requirement {
-        Some(context) => {
-            // The caller's scalar parameters type the package-call arguments;
-            // the tags come from the row's own surface without collapsing the
-            // callable kind, so a suspending caller lowers its qualified calls
-            // exactly like a synchronous one.
-            let tags: Vec<(String, String)> = parameters.iter().map(|(name, kind)| {
-                (name.clone(), serde_json::to_value(kind).unwrap().as_str().expect("scalar tag").to_owned())
-            }).collect();
-            super::scalar_source::lower_with_requirements(
-                source, &package.manifest.language_version, &tags, context, true,
-            )?
-        }
-        None => super::scalar_source::lower_unified(source, &package.manifest.language_version)?,
+        Some(context) => super::scalar_source::lower_with_requirements(
+            source, &package.manifest.language_version, &tags, context, true,
+        )?,
+        None => super::scalar_source::lower_typed(source, &package.manifest.language_version, &tags)?,
     };
     if let Some(record) = returned_layout_size(&ir) {
         if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending {

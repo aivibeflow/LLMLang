@@ -379,6 +379,15 @@ impl Procedure<'_> {
                     out.push(format!("{target} := {value};"));
                     names.insert(text(name)?.into(), (target, kind));
                 }
+                [tag, name, expr] if tag == "assign" => {
+                    // Branch maps share the outer local's Boogie storage.
+                    // Complete all RHS checks before updating that storage.
+                    let (target, ty) = names.get(text(name)?)
+                        .ok_or_else(|| unsupported("missing assignment local"))?;
+                    let (value, kind) = self.emit(expr, &names, out)?;
+                    if *ty != kind { return Err(unsupported("assignment type mismatch")); }
+                    out.push(format!("{target} := {value};"));
+                }
                 [tag, expr] if tag == "return" => {
                     let (result, _) = self.emit(expr, &names, out)?;
                     out.push(format!("result_value := {result};"));

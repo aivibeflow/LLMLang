@@ -85,17 +85,23 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
         let mut statements = Vec::new();
         for item in items {
             let statement = match item.as_array().map(Vec::as_slice) {
-                Some([tag, name, value]) if packages && tag == "let_bool" => {
+                Some([tag, name, value]) if packages && tag == "assign" => {
                     let name = expr(&json!(["var", name]), packages)?;
-                    format!("let {name}: Bool = {};", expr(value, packages)?)
+                    format!("{name} = {};", expr(value, packages)?)
                 }
-                Some([tag, name, value]) if tag == "let" => {
+                Some([tag, name, value]) if packages && (tag == "let_bool" || tag == "let_mut_bool") => {
+                    let mutable = if tag == "let_mut_bool" { "mut " } else { "" };
+                    let name = expr(&json!(["var", name]), packages)?;
+                    format!("let {mutable}{name}: Bool = {};", expr(value, packages)?)
+                }
+                Some([tag, name, value]) if tag == "let" || (packages && tag == "let_mut") => {
+                    let mutable = if tag == "let_mut" { "mut " } else { "" };
                     let name = expr(&json!(["var", name]), packages)?;
                     if let Some([tag, target, mode, _, _, operand]) =
                         value.as_array().map(Vec::as_slice).filter(|_| packages)
                     {
                         if words && tag == "integer_conversion" && mode == "proof" && target != "iword" && target != "uword" {
-                            format!("let {name} = {};", expr(value, packages)?)
+                            format!("let {mutable}{name} = {};", expr(value, packages)?)
                         } else if tag == "integer_conversion" {
                             let spelling = integer_type_name(target.as_str().ok_or_else(|| invalid("missing conversion type"))?)?;
                             let operand = expr(operand, packages)?;
@@ -107,12 +113,12 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
                                 }
                                 _ => return Err(invalid("unsupported named conversion policy")),
                             };
-                            format!("let {name}: {spelling} = {initializer};")
+                            format!("let {mutable}{name}: {spelling} = {initializer};")
                         } else {
-                            format!("let {name} = {};", expr(value, packages)?)
+                            format!("let {mutable}{name} = {};", expr(value, packages)?)
                         }
                     } else {
-                        format!("let {name} = {};", expr(value, packages)?)
+                        format!("let {mutable}{name} = {};", expr(value, packages)?)
                     }
                 }
                 Some([tag, value]) if tag == "return" => format!("return {};", expr(value, packages)?),
@@ -287,15 +293,25 @@ pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<
                     pat => (pat, None),
                 };
                 let Pat::Ident(pattern) = pattern else {
-                    return Err(invalid("expected an immutable scalar binding"));
+                    return Err(invalid("expected a scalar binding"));
                 };
+                let mutable = pattern.mutability.is_some();
                 let init = &local.init.as_ref().ok_or_else(|| invalid("missing scalar initializer"))?.expr;
                 let value = match target {
-                    Some("bool") => return Ok(json!(["let_bool", pattern.ident.to_string(), expression(init, paths)?])),
+                    Some("bool") => {
+                        let tag = if mutable { "let_mut_bool" } else { "let_bool" };
+                        return Ok(json!([tag, pattern.ident.to_string(), expression(init, paths)?]));
+                    }
                     Some(target) => initializer(init, target, paths)?,
                     None => expression(init, paths)?,
                 };
-                Ok(json!([ "let", pattern.ident.to_string(), value ]))
+                let tag = if mutable { "let_mut" } else { "let" };
+                Ok(json!([tag, pattern.ident.to_string(), value]))
+            }
+            Stmt::Expr(Expr::Assign(assign), Some(_)) => {
+                let place = expression(&assign.left, paths)?;
+                if place[0] != "var" { return Err(invalid("expected named scalar local")); }
+                Ok(json!(["assign", place[1], expression(&assign.right, paths)?]))
             }
             Stmt::Expr(Expr::Return(value), Some(_)) => {
                 let value = value.expr.as_ref().ok_or_else(|| invalid("missing scalar return value"))?;

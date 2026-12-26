@@ -11,10 +11,10 @@
 //! verification and code generation (plan items 037 and 038). Admission
 //! strictly validates the envelope, and lowering uses its canonical AST.
 //!
-//! Supported subset of this increment: the statements `let`, `return`,
+//! Supported subset of this increment: the statements `let`, local assignment, `return`,
 //! `fail`, `if` and `block`, and the expressions `bool`, `i64`, fixed-width
 //! integer literals, bindings, integer conversions, comparisons, checked
-//! arithmetic and exact direct calls. Resolved package calls carry their
+//! arithmetic, logical values and exact direct calls. Resolved package calls carry their
 //! exact required-reference object into the scalar IR for the obligation and
 //! admission views (plan item 102). The proof backend consumes a retained
 //! interface declaration. Native emission links the selected implementation
@@ -847,7 +847,12 @@ fn statement(item: &Statement, parameters: &[String]) -> Result<Value> {
         Statement::TempLet { .. } => return Err(unsupported("temp_let")),
         Statement::Match { .. } => return Err(unsupported("match")),
         Statement::While { .. } => return Err(unsupported("while")),
-        Statement::Assign { .. } => return Err(unsupported("assign")),
+        Statement::Assign { place: llmlang_spg::canonical_ast::Place::Local { id }, value }
+            if (*id as usize) >= parameters.len() =>
+        {
+            json!(["assign", binding_name(*id, parameters), expression(value, parameters)?])
+        }
+        Statement::Assign { .. } => return Err(unsupported("nonlocal assign")),
         Statement::Break => return Err(unsupported("break")),
         Statement::Continue => return Err(unsupported("continue")),
         Statement::For { .. } => return Err(unsupported("for")),
@@ -1175,7 +1180,28 @@ pub(super) fn lower_scalar_ir(package: &Package, row: &Value, native: bool) -> R
             }
         }
     }
-    let steps = statement_list(&envelope.body.statements, &parameters)?;
+    let mut steps = statement_list(&envelope.body.statements, &parameters)?;
+    // Let has no wire mutability flag. Only locals with an actual write
+    // need writable storage. Canonical binding names are unique even when
+    // different source scopes reuse a spelling.
+    fn mark_writes(items: &mut [Value], names: &mut std::collections::BTreeSet<String>) {
+        for item in items.iter_mut().rev() {
+            if item[0] == "assign" {
+                if let Some(name) = item[1].as_str() { names.insert(name.to_owned()); }
+            } else if item[0] == "let" && item[1].as_str().is_some_and(|name| names.contains(name)) {
+                item[0] = json!("let_mut");
+            } else if item[0] == "if" {
+                for index in [2, 3] {
+                    if let Some(items) = item[index].as_array_mut() { mark_writes(items, names); }
+                }
+            }
+        }
+    }
+    let mut assigned = std::collections::BTreeSet::new();
+    mark_writes(&mut steps, &mut assigned);
+    if !assigned.is_empty() && !polls.is_empty() {
+        return Err(unsupported("assignment across computation polls"));
+    }
     if native || polls.is_empty() {
         return Ok(Value::Array(steps));
     }
@@ -1360,6 +1386,31 @@ mod tests {
     }
 
     #[test]
+    fn scalar_updates_keep_binding_identity_and_branch_order() {
+        let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
+        let mut package = unified_package();
+        let typed = json!({"parameters": [{"name": "value", "type": "U8"}], "result": "U8"});
+        let source = "{ let mut count: U8 = value; if value < 255u8 { count += 1; } return count; }";
+        let lowered = |source: &str| {
+            let ir = scalar_source::lower_unified(source, edition).unwrap();
+            project_scalar_ir(&[("value".into(), ScalarType::U8)], ScalarType::U8, &ir)
+        };
+        assert!(scalar_source::lower(source, edition).is_err());
+        let body = lowered(source).unwrap();
+        assert_eq!(body, lowered(&source.replace("count += 1", "count = (count + (1))")
+            .replace("count", "number")).unwrap());
+        assert_ne!(body, lowered(&source.replace("count += 1", "count = 1 + count")).unwrap());
+        assert!(lowered(&source.replace("let mut", "let")).is_err());
+        assert!(lowered(&source.replace("count +=", "value +=")).is_err());
+        let row = row_with_body(&mut package, typed, &body);
+        let checked = scalar_ir(&package, &row).unwrap();
+        assert_eq!(checked, lower_scalar_ir(&package, &row, true).unwrap());
+        assert_eq!(checked[0][0], "let_mut");
+        assert_eq!(checked[1][2][0], json!(["assign", "v1", ["bin", "+", ["var", "v1"], ["u8", 1]]]));
+        assert_eq!(checked[2], json!(["return", ["var", "v1"]]));
+    }
+
+    #[test]
     fn scalar_predicate_returns_keep_checked_rhs_after_the_guard() {
         let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
         let mut package = unified_package();
@@ -1519,7 +1570,7 @@ mod tests {
             Statement::Continue,
         ];
         for item in &statements {
-            let error = statement(item, &[]).unwrap_err();
+            let error = statement(item, &["parameter".into()]).unwrap_err();
             assert!(
                 error.message.contains("does not support"),
                 "{}: {}", error, error.message

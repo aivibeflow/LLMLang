@@ -8953,6 +8953,7 @@ pub fn project_scalar_ir_with_references(
     fn block(
         ir: &Value,
         mut types: BTreeMap<String, ScalarType>,
+        mut writable: BTreeSet<String>,
         calls: &ScalarCallCatalog,
         packages: &ScalarPackageCallCatalog,
         layouts: &ScalarLayoutQueryCatalog,
@@ -8961,14 +8962,33 @@ pub fn project_scalar_ir_with_references(
         let mut authored = Vec::with_capacity(items.len());
         for item in items {
             authored.push(match item.as_array().map(Vec::as_slice) {
-                Some([tag, name, value]) if tag == "let" || tag == "let_bool" => {
+                Some([tag, name, value]) if matches!(tag.as_str(),
+                    Some("let" | "let_bool" | "let_mut" | "let_mut_bool")) => {
                     let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
                     let (initializer, ty) = expr(value, &types, calls, packages, layouts)?;
-                    if tag == "let_bool" && ty != ScalarType::Bool {
+                    if (tag == "let_bool" || tag == "let_mut_bool") && ty != ScalarType::Bool {
                         return Err(invalid("expected a Bool initializer"));
+                    }
+                    // Mutability authorizes source writes. Identity records
+                    // the resolved binding, type and actual write sequence.
+                    if tag == "let_mut" || tag == "let_mut_bool" {
+                        writable.insert(name.into());
+                    } else {
+                        writable.remove(name);
                     }
                     types.insert(name.into(), ty);
                     AuthoredStatement::Let { name: name.into(), ty: BodyType::Scalar(ty), initializer }
+                }
+                Some([tag, name, value]) if tag == "assign" => {
+                    let name = name.as_str().filter(|name| writable.contains(*name))
+                        .ok_or_else(|| invalid("assignment requires a live mutable scalar local"))?;
+                    let (value, ty) = expr(value, &types, calls, packages, layouts)?;
+                    if types.get(name) != Some(&ty) {
+                        return Err(invalid("scalar assignment type mismatch"));
+                    }
+                    AuthoredStatement::Assign {
+                        place: AuthoredPlace::Local(name.into()), compound: None, value,
+                    }
                 }
                 Some([tag, value]) if tag == "return" => {
                     AuthoredStatement::Return(expr(value, &types, calls, packages, layouts)?.0)
@@ -8977,8 +8997,8 @@ pub fn project_scalar_ir_with_references(
                 Some([tag, condition, then_branch, else_branch]) if tag == "if" => {
                     AuthoredStatement::If {
                         condition: expr(condition, &types, calls, packages, layouts)?.0,
-                        then_branch: block(then_branch, types.clone(), calls, packages, layouts)?,
-                        else_branch: block(else_branch, types.clone(), calls, packages, layouts)?,
+                        then_branch: block(then_branch, types.clone(), writable.clone(), calls, packages, layouts)?,
+                        else_branch: block(else_branch, types.clone(), writable.clone(), calls, packages, layouts)?,
                     }
                 }
                 _ => return Err(invalid("unsupported scalar IR statement for experimental AST")),
@@ -8986,7 +9006,7 @@ pub fn project_scalar_ir_with_references(
         }
         Ok(authored)
     }
-    let authored = block(ir, types, calls, packages, layouts)?;
+    let authored = block(ir, types, BTreeSet::new(), calls, packages, layouts)?;
     let typed = parameters.iter().map(|(name, ty)| (name.clone(), BodyType::Scalar(*ty)))
         .collect::<Vec<_>>();
     ScalarBody::normalize(&typed, BodyType::Scalar(result), &authored)

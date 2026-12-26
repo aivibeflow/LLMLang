@@ -88,7 +88,7 @@ def author(client):
     for key, bad in [
         ("numeric", "{ value && true }"), ("not_integer", "{ !value }"),
         ("wrong_type", "{ true && value == 0u16 }"), ("bitwise", "{ true & false }"),
-        ("mutable", "{ let mut answer: Bool = value == 0u8 || value > 4u8; return answer; }"),
+        ("immutable_write", "{ let answer: Bool = false; answer = value == 0u8 || value > 4u8; return answer; }"),
         ("bad_annotation", "{ let test: Bool = value; return true; }"),
         ("bad_local", "{ let test = false && value; return test; }"),
         ("bad_argument", "{ return " + call.replace(", value)", ", false && true)") + "; }"),

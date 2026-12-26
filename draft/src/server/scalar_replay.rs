@@ -277,6 +277,13 @@ where
                         self.expression(expression, locals, caller, depth + 1)?,
                     );
                 }
+                [tag, binding, expression] if tag == "assign" => {
+                    let value = self.expression(expression, locals, caller, depth + 1)?;
+                    let slot = locals.get_mut(name(binding)?)
+                        .ok_or_else(|| invalid("missing assignment target"))?;
+                    if slot.1 != value.1 { return Err(invalid("assignment type mismatch")); }
+                    *slot = value;
+                }
                 [tag, expression] if tag == "return" => {
                     return self
                         .expression(expression, locals, caller, depth + 1)
@@ -292,11 +299,12 @@ where
                         return Err(invalid("SPG branch condition must be bool"));
                     };
                     let branch = if condition { then } else { otherwise };
-                    if let Some(outcome) =
-                        self.block(branch, &mut locals.clone(), caller, depth + 1)?
-                    {
+                    let mut scope = locals.clone();
+                    if let Some(outcome) = self.block(branch, &mut scope, caller, depth + 1)? {
                         return Ok(Some(outcome));
                     }
+                    // Only already-live bindings can cross the join.
+                    for (key, value) in locals.iter_mut() { *value = scope[key]; }
                 }
                 _ => return Err(invalid(format!("unsupported SPG statement {statement}"))),
             }
