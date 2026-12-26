@@ -426,6 +426,54 @@ mod tests {
     const DECL: &str = "(declare-const x Int)(declare-const y Int)(declare-fun at0 (Int) Int)";
 
     #[test]
+    fn copy_bounds_require_the_actual_source_and_capacity() {
+        // The two Linux stdlib wires differ only in the initial offset.
+        let append = "(declare-const old_len Int)
+         (declare-const source_len Int)
+         (declare-const capacity Int)
+         (declare-const index Int)
+         (declare-fun before (Int) Int)
+         (declare-fun source (Int) Int)
+         (define-fun start () Int old_len)
+         (define-fun end () Int (+ start source_len))
+         (define-fun copied_len () Int (ite (<= source_len (- capacity start)) end start))
+         (define-fun result () Int
+           (ite (< index start) (before index)
+             (ite (< index copied_len) (source (- index start)) 0)))
+         (assert (and (<= 0 old_len) (<= 0 source_len) (<= end capacity)
+                      (<= capacity 18446744073709551615)))
+         (assert (or (distinct copied_len end)
+             (and (<= 0 index) (< index start) (distinct (before index) result))
+             (and (<= start index) (< index end) (distinct (source (- index start)) result))))";
+        for offset in ["old_len", "0"] {
+            let wire = append.replace("start () Int old_len", &format!("start () Int {offset}"));
+            let proof = certificate(&wire).unwrap();
+            verify(&wire, &proof).unwrap();
+            // With initial length zero, one input element and capacity one,
+            // a strict capacity test fails. An unrelated lookup may differ.
+            for (from, to) in [
+                ("(<= source_len (- capacity", "(< source_len (- capacity"),
+                ("(source (- index start)) 0", "(before (- index start)) 0"),
+                ("(source (- index start)) 0", "(source index) 0"),
+                ("(Int) Int", "(Int) Bool"),
+                ("(Int) Int", "(Int Int) Int"),
+                ("before (Int)", "source (Int)"),
+            ] {
+                if offset == "0" && to == "(source index) 0" {
+                    continue; // subtracting zero is equivalent
+                }
+                let changed = wire.replacen(from, to, 1);
+                assert_ne!(changed, wire);
+                assert!(certificate(&changed).is_none(), "{changed}");
+                assert!(verify(&changed, &proof).is_none(), "{changed}");
+            }
+            let mut bad = proof;
+            bad[1] = 255;
+            assert!(verify(&wire, &bad).is_none());
+        }
+    }
+
+    #[test]
     fn every_branch_needs_a_valid_backwards_derivation() {
         let wire = format!("{DECL}(assert (and (<= x y) (or (< (+ y 0) x) (< (+ y 1) x))))");
         let proof = certificate(&wire).unwrap();

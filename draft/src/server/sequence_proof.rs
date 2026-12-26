@@ -3172,11 +3172,14 @@ pub(super) fn solve(
                         let Ok(certificate) = serde_json::from_value::<VerificationCertificate>(value.clone()) else {
                             return false;
                         };
-                        let accepted = if format == boolean::FORMAT {
-                            boolean::replay(wire, key, certificate.payload(), check)
-                        } else {
-                            sequence::replay(wire, key, &certificate, format == sequence::FRAGMENTS, check)
-                        };
+                        let accepted = super::run_timing::measure("certificate", format, || {
+                            let valid = if format == boolean::FORMAT {
+                                boolean::replay(wire, key, certificate.payload(), check)
+                            } else {
+                                sequence::replay(wire, key, &certificate, format == sequence::FRAGMENTS, check)
+                            };
+                            valid.then_some(()).ok_or(())
+                        }).is_ok();
                         if accepted {
                             history.certificate_hit(check, run);
                             return true;

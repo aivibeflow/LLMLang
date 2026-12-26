@@ -30,6 +30,7 @@ struct Terms {
     functions: BTreeSet<String>,
     fuel: usize,
     extended: bool,
+    copy_lookup: bool,
 }
 
 use Node::*;
@@ -155,6 +156,17 @@ impl Terms {
     fn less(&mut self, a: Id, b: Id) -> Option<Id> {
         if a == b {
             return Some(F);
+        }
+        // The copy model compares an index with a conditional end.
+        // Split only in this additional grammar, keeping earlier proof
+        // encodings stable. Both comparisons must type-check and fit.
+        if self.copy_lookup {
+            self.fuel = self.fuel.checked_sub(1)?;
+            if let Choice(c, left, right) = self.nodes[b] {
+                let yes = self.less(a, left)?;
+                let no = self.less(a, right)?;
+                return self.choice(c, yes, no);
+            }
         }
         if let Number(y) = self.nodes[b] {
             if let Number(x) = self.nodes[a] {
@@ -413,13 +425,17 @@ impl Terms {
                         };
                         pool.bindings.insert(name.into(), id);
                     } else {
-                        if !name.starts_with("at")
-                            || !name[2..].bytes().all(|x| x.is_ascii_digit())
+                        let copy = extended && matches!(name, "before" | "source");
+                        let indexed = name
+                            .strip_prefix("at")
+                            .is_some_and(|rest| rest.bytes().all(|x| x.is_ascii_digit()));
+                        if !(indexed || copy)
                             || [t.next()?, t.next()?, t.next()?, t.next()?]
                                 != ["(", "Int", ")", "Int"]
                         {
                             return None;
                         }
+                        pool.copy_lookup |= copy;
                         pool.functions.insert(name.into());
                     }
                 }
