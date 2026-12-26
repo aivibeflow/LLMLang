@@ -13,6 +13,7 @@ import check_linux_byte_output as byte
 import check_linux_arithmetic as arithmetic
 import check_linux_iterators as iterators
 import check_linux_echo as echo
+import check_stdlib_search_selection as search
 from check_linux_result import PORTABLE, IMPLEMENTATION
 from check_linux_checked_integer import KINDS
 from bootstrap_current_dependency_e2e import (
@@ -119,7 +120,7 @@ def extend(c):
 
 VERSIONS = {
     **raw.BASE,
-    "stdlib": numeric.STD,
+    "stdlib": search.VERSION,
     **{k: arithmetic.GROUPS[k][2] for k in numeric.ENTRIES},
     raw.NAME: "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc",
     HELLO: "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc",
@@ -152,23 +153,107 @@ def validate(name, pub):
     print(name, pub["version_hash"], pub.get("build_inputs", {}).get("optimize", "published"), flush=True)
 
 
-def generate(server, work):
+CONSUMERS = (HELLO, echo.NAME, *(row[0] for row in numeric.ENTRIES.values()))
+SLOT = "stdlib:native_package"
+
+
+def upgrade(c, work):
+    """Re-pin just the four existing direct importers, retaining their source and contracts."""
+    before = {}
+    for name in CONSUMERS:
+        old = selected(name)
+        old["imports"][SLOT] = numeric.STD
+        table = package_tables(c, name)
+        proof = check_entry(c, name, table, numeric.STD)
+        inputs = io.build(c, old, False)["build_inputs"]
+        before[name] = table, proof, inputs
+    std = search.stage(c)
+    validate("stdlib", std)
+    publications = [std]
+    for name in CONSUMERS:
+        table, prior, inputs = before[name]
+        ws = c.call("open_workspace", dict(package_name=name))
+        op = dict(op="put_import", type="native_package", library="stdlib", version=search.VERSION)
+        wrong = io.apply(c, ws, "wrong-import", [dict(op, version=numeric.STD)], succeeds=False)
+        assert wrong["code"] == "MissingDependency", wrong
+        ws = io.apply(c, ws, "search-import", [op])
+        proof = check_entry(c, name, table, search.VERSION, ws)
+        assert proof["stdlib"]["imports"] == prior["stdlib"]["imports"] == std["imports"]
+        assert proof["query_hash"] != prior["query_hash"]
+        assert proof["native"]["query_hash"] != prior["native"]["query_hash"]
+        assert proof["native"]["rust_source"] == prior["native"]["rust_source"]
+
+        def check_provider(old, new):
+            assert old["implementation"] == new["implementation"]
+            assert old["binding"]["interface"]["version_hash"] == numeric.STD
+            assert new["binding"]["interface"]["version_hash"] == search.VERSION
+            for provider, version in [(old, numeric.STD), (new, search.VERSION)]:
+                digest = search.active.catalog.identity(
+                    ["llmlang-dependent-provider-inputs/v1", version, std["imports"]]
+                )
+                assert provider["binding"]["provider_inputs_hash"] == digest.removeprefix("sha256:")
+
+        for role in ("stdout", "write_all"):
+            check_provider(prior[role], proof[role])
+        if name == echo.NAME:
+            check_provider(prior["join"], proof["join"])
+            assert proof["reservation"]["query_hash"] != prior["reservation"]["query_hash"]
+            assert proof["reservation"]["context"]["stdlib"] == search.VERSION
+        if name in (row[0] for row in numeric.ENTRIES.values()):
+            for role, row in prior["numeric"]["providers"].items():
+                current = proof["numeric"]["providers"][role]
+                if role.startswith("stdlib."):
+                    check_provider(row, current)
+                else:
+                    assert current == row
+        pub = c.call("commit_workspace", dict(io.scope(ws), run_process_cases=True))
+        validate(name, pub)
+        fresh = package_tables(c, name)
+        for key in (
+            "functions",
+            "function_signatures",
+            "interfaces",
+            "bindings",
+            "contracts",
+            "contract_rules",
+        ):
+            assert fresh[key] == table[key], (name, key)
+        search.active.catalog.refuse(c, pub, expected_build_inputs=inputs)
+        after = io.build(c, pub, False)["build_inputs"]
+        assert inputs.keys() == after.keys()
+        assert {key for key in inputs if inputs[key] != after[key]} == {
+            "imports",
+            "resolved_dependencies",
+            "capability_graph_digest",
+        }
+        (work / (name + ".json")).write_text(
+            json.dumps(
+                dict(before=prior, after=proof, old_inputs=inputs, new_inputs=after), sort_keys=True, indent=2
+            )
+            + "\n"
+        )
+        publications.append(pub)
+    return publications
+
+
+def generate(server, work, backend="file"):
     def save(pub):
         name = pub["package_name"]
         validate(name, pub)
         shutil.copytree(pub["package_path"], work / "generated" / name)
 
-    with session(server, work / "author") as c:
+    with session(server, work / "author", backend) as c:
         restore_base(c)
         std = extend(c)
-        save(std)
         for k in numeric.ENTRIES:
             save(arithmetic.author(c, k))
         save(raw.author(c))
-        save(author_hello(c, std)[0])
-        save(echo.echo(c, std))
+        author_hello(c, std)
+        echo.echo(c, std)
         for k in numeric.ENTRIES:
-            save(numeric.author(c, k))
+            numeric.author(c, k)
+        for pub in upgrade(c, work):
+            save(pub)
 
 
 def semantic_files(path):
@@ -274,8 +359,8 @@ def report_unselected(tables):
         print(path.name, "absent roles", sorted(required - available), flush=True)
 
 
-def check_entry(c, name, t):
-    ws = c.call("open_workspace", dict(package_name=name))
+def check_entry(c, name, t, version=search.VERSION, ws=None):
+    ws = ws or c.call("open_workspace", dict(package_name=name))
     (main,) = t["functions"]
     if name == raw.NAME:
         proof = verify(c, ws)["report"]["report"]["literal_write_loop"][main]
@@ -286,8 +371,46 @@ def check_entry(c, name, t):
         result = c.call("verify_workspace", dict(io.scope(ws), run_process_cases=True))["report"]
         check_process_rules(result, expected)
         proof = result["report"]["stdio_entry"][main]
-        assert proof["stdlib"]["version_hash"] == numeric.STD
+        assert proof["stdlib"]["version_hash"] == version
     assert proof["status"] == "CHECKED_CONDITIONAL"
+    return proof
+
+
+def reject_core(c, graph):
+    """Exercise a real same-size selection in this disposable replay store."""
+    std = graph["stdlib"]
+    pins = dict(version_hash=std["version_hash"], imports=std["imports"])
+    core = c.call(
+        "import_package", dict(path=str(search.BASE / search.CORE / "stdlib"), expected_current=pins)
+    )
+    assert core["version_hash"] == search.CORE_VERSION and core["imports"] == pins["imports"]
+    for name in CONSUMERS:
+        if name == HELLO:
+            continue
+        ws = c.call("open_workspace", dict(package_name=name))
+        op = dict(op="put_import", type="native_package", library="stdlib", version=search.CORE_VERSION)
+        error = io.apply(c, ws, "different-join", [op], succeeds=False)
+        assert error["code"] == "ValidationFailed", error
+        message = (
+            "package call membership rejected for interface stdlib.join"
+            if name == echo.NAME
+            else "numeric consumer requires the checked arithmetic and File graphs"
+        )
+        assert error["message"].startswith(message), error
+        assert c.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == ws["revision"]
+        unavailable = c.call("inspect_spg", dict(package_name=name, table="imports"), succeeds=False)
+        assert unavailable["code"] == "MissingDependency" and search.VERSION in unavailable["message"]
+
+
+def negative_selection(server, work, backend, graph):
+    # Provider replacement intentionally invalidates pre-existing application
+    # pins. Keep this counterexample separate from the usable restored store.
+    from tempfile import TemporaryDirectory
+
+    with TemporaryDirectory(dir=work) as directory:
+        with session(server, Path(directory) / "state", backend) as c:
+            restore(c, {k: v for k, v in graph.items() if k not in (HELLO, raw.NAME)})
+            reject_core(c, graph)
 
 
 def replay(server, work, backend, graph, previous=None):
@@ -303,6 +426,7 @@ def replay(server, work, backend, graph, previous=None):
                 report = verify(c, ws)["report"]["report"]
                 if name == "stdlib":
                     check_stdlib(report)
+                    search.check(report)
                 else:
                     assert report["status"] == "VERIFIED"
             if name[0].isdigit():
@@ -313,6 +437,19 @@ def replay(server, work, backend, graph, previous=None):
                 built = io.build(c, pub, level == "O3", expected)
                 inputs = built["build_inputs"]
                 check_build(name, built, tables)
+                if name in CONSUMERS:
+                    assert all(b["impl_hash"] != search.PIN for b in inputs["bindings"])
+                    if level == "O0" and (work / (name + ".json")).exists():
+                        assert inputs == json.loads((work / (name + ".json")).read_text())["new_inputs"]
+                    for wrong in (numeric.STD, OPEN_STDLIB, search.CORE_VERSION):
+                        search.active.catalog.refuse(
+                            c, pub, optimize=level == "O3", expected_imports=pub["imports"] | {SLOT: wrong}
+                        )
+                    stale = json.loads(json.dumps(inputs))
+                    (edge,) = [e for e in stale["resolved_dependencies"] if e["library"] == "stdlib"]
+                    assert edge["version_hash"] == search.VERSION
+                    edge["version_hash"] = numeric.STD
+                    search.active.catalog.refuse(c, pub, optimize=level == "O3", expected_build_inputs=stale)
                 if level == "O0":
                     check_source_identities(tables[name], inputs, archived_function_rows(pub["package_path"]))
                 evidence[name][level] = inputs
@@ -332,6 +469,7 @@ def replay(server, work, backend, graph, previous=None):
                         echo.observe(folder, built["artifact"])
                     else:
                         numeric.observe(folder, DIRECT[name][1], built["artifact"])
+    negative_selection(server, work, backend, graph)
     assert previous is None or evidence == previous
     (work / (backend + ".json")).write_text(json.dumps(evidence, sort_keys=True, indent=2) + "\n")
     return evidence
@@ -342,6 +480,7 @@ def main():
     parser.add_argument("server", type=Path)
     parser.add_argument("work", type=Path)
     parser.add_argument("--regenerate", action="store_true")
+    parser.add_argument("--author-store", choices=["file", "sqlite"], default="file")
     args = parser.parse_args()
     if not __debug__:
         parser.error("run with Python assertions enabled")
@@ -349,7 +488,7 @@ def main():
     work = args.work.resolve()
     work.mkdir(parents=True)
     if args.regenerate:
-        generate(server, work)
+        generate(server, work, args.author_store)
     graph = graph_from_checkout(work, args.regenerate)
     first = replay(server, work, "file", graph)
     replay(server, work, "sqlite", graph, first)

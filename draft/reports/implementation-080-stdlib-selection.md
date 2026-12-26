@@ -1,5 +1,10 @@
 # U126 selected stdlib search
 
+This report records the initial candidate. The subsequent
+[application update](implementation-080-stdlib-consumers.md) publishes the
+candidate in place and moves the authoring step into current_linux_examples.py.
+Use the original revision for the 43-row inventory below.
+
 Base revision `80a6bf66001c2387ad58c5562862cedde4cbe7cf`. The
 [replay](../../tools/bootstrap/check_stdlib_search_selection.py) reads the
 historical Linux and portable labels and decodes all four current stdlib

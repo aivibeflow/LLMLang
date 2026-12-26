@@ -1,4 +1,4 @@
-"""Audit shipped stdlib roles and replay the compatible iterator extension in fresh stores."""
+"""Audit shipped stdlib roles and replay both search providers in fresh stores."""
 
 import argparse
 import json
@@ -12,7 +12,9 @@ from unified_first_block_e2e import archived
 
 BASE = io.ROOT / "draft/packages/profiles"
 APP = "linux-examples"
+VERSION = "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314"
 CORE = "linux-core"
+CORE_VERSION = "fda3e677bb767ab27d9b95501ff9e922da9f118988ad8070e31b64b6d27fa1b2"
 FRAME = "linux-framing"
 SEARCH = "stdlib.position_iter"
 PIN = "98ffd638e86aa16a997b72dc63bf399ef37583eea80b355a2ca8236f040070f4"
@@ -64,11 +66,12 @@ def audit():
         labels[api["name"]] = dict(binding=b, public=api["publicContractHash"])
     assert len(labels) == 42
     profiles = {}
-    for profile, count in [(FRAME, 25), (APP, 43), (CORE, 44), ("darwin", 21)]:
+    for profile, count in [(FRAME, 25), (APP, 44), (CORE, 44), ("darwin", 21)]:
         target = ("aarch64", "macos") if profile == "darwin" else ("x86_64", "linux")
         p = inventory(BASE / profile / "stdlib", target)
         assert p["count"] == count
         profiles[profile] = p
+    assert profiles[CORE]["version"] == CORE_VERSION
     core = profiles[CORE]["roles"]
     assert labels.keys() - core.keys() == {"stdlib.io.read_exact"}
     assert core.keys() - labels.keys() == {"stdlib.result_ok"}
@@ -78,7 +81,7 @@ def audit():
     assert core[SEARCH]["selected"] == PIN
     assert profiles["darwin"]["roles"][SEARCH] == core[SEARCH]
     app = profiles[APP]["roles"]
-    assert core.keys() - app.keys() == {SEARCH} and not app.keys() - core.keys()
+    assert core.keys() == app.keys() and profiles[APP]["version"] == VERSION
     assert {k for k in app if app[k] != core[k]} == {"stdlib.join"}
     return dict(labels=labels, profiles=profiles)
 
@@ -166,28 +169,16 @@ def replay(server, work, store, profiles):
         assert row["selected"] == sorted(r["selected"] for r in profiles[CORE]["roles"].values())
         witness(work / "core", built, "O0")
         print(store, "core", shipped["version_hash"], flush=True)
-    with frames.graph_session(server, work / "author", store) as c:
-        before = restore(c, paths)
-        assert before["version_hash"] == profiles[APP]["version"] and before["imports"] == shipped["imports"]
-        pub = stage(c)
-        print(store, pub["version_hash"], flush=True)
-        paths["stdlib"] = io.clean_git_package(work / "new", pub)
-    candidate = inventory(paths["stdlib"], ("x86_64", "linux"))
-    assert (
-        candidate["version"]
-        == pub["version_hash"]
-        == "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314"
-    )
-    assert candidate["roles"] == profiles[APP]["roles"] | {SEARCH: profiles[CORE]["roles"][SEARCH]}
+    candidate = profiles[APP]
     with frames.graph_session(server, work / "cold", store) as c:
         item = restore(c, paths)
-        assert item["version_hash"] == candidate["version"] and item["imports"] == before["imports"]
+        assert item["version_hash"] == candidate["version"] and item["imports"] == shipped["imports"]
         ws = c.call("open_workspace", dict(package_name="stdlib"))
         checks = check(verify(c, ws)["report"]["report"])
         assert checks == maintained
         assert checks[0]["contract_hash"] == candidate["roles"][SEARCH]["contract"]
         assert checks[1]["interface_hash"] == candidate["roles"][SEARCH]["interface"]
-        for profile in (APP, CORE):
+        for profile in (FRAME, CORE):
             active.catalog.refuse(c, item, expected_version_hash=profiles[profile]["version"])
         receipts = {}
         for level in ("O0", "O3"):
