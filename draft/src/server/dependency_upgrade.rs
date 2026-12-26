@@ -1310,9 +1310,15 @@ impl Gate<'_> {
                             if role == "numeric" {
                                 let name = call.qualified_interface.as_str();
                                 let proof = &plan.evidence["numeric"]["providers"][name];
-                                if proof["implementation"] != implementation || function["provided_contract_hash"] != call.required_contract_hash
+                                if proof["implementation"] != implementation || binding.pin.required_contract_hash != call.required_contract_hash
                                     || binding.pin.interface_hash != call.required_interface_hash || missing_caller_proof {
                                     return Err(validation("unproved numeric dependency or guard"));
+                                }
+                                if function["provided_contract_hash"] != call.required_contract_hash {
+                                    if call.package_slot == "stdlib" || proof["provided_contract_hash"] != function["provided_contract_hash"] {
+                                        return Err(validation("numeric contract differs from replayed provider"));
+                                    }
+                                    return prove(self.server, owner, &call, provider, implementation, &binding.pin.required_contract_hash, &mut check);
                                 }
                                 if name.starts_with("stdlib.io.") {
                                     let digest = proof["catalog_digest"].as_str().ok_or_else(|| validation("missing numeric I/O premise"))?;

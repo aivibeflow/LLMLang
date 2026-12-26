@@ -1,13 +1,15 @@
 //! Recheck the closed, typed decimal consumers against exact selected
 //! arithmetic, sequence and File bindings before linking their call sites.
 use super::{
-    changes, native, native_resource::stdio_shape, obligations::ResolvedCall, publication,
-    read_prefix, unified_resolution::RequiredPins, validation, Program, Result, Server,
+    changes, dependency_upgrade, native, native_resource::stdio_shape, obligations::ResolvedCall,
+    publication, read_prefix, unified_resolution::RequiredPins, validation, Program, Result,
+    Server,
 };
 use llmlang_spg::canonical_ast::{
     file_acquisition::FileAcquisition,
     stdio_entry::{Numeric, StdioEntry},
 };
+use llmlang_spg::semantic_identity::{implementation_hash, SemanticFunction};
 use llmlang_spg::unified_imports::{self, ImportType};
 use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
@@ -17,8 +19,39 @@ use syn::{
     Expr, ItemFn,
 };
 
-const PRIOR_STDLIB: &str = "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438";
-const STDLIB: &str = "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314";
+// Closed source templates rely on the semantics of each operation, even
+// when its public contract is empty. Compare the selected signature, body
+// (including private edges), required contract and scope with the reviewed
+// operation. This comparison key never replaces the actual callee identity.
+fn check_role(
+    roles: &Value,
+    name: &str,
+    required: &str,
+    implementation: &str,
+    row: &Value,
+    binding: &super::obligations::ResolvedBinding,
+) -> Result<()> {
+    let function = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+    let role = implementation_hash(
+        &function.function_signature_hash,
+        &function.body_hash,
+        required,
+        &function.arch,
+        &function.os,
+    )
+    .map_err(validation)?;
+    if roles[name] != role
+        || binding.interface.name != name
+        || binding.interface.required_contract_hash != required
+        || binding.binding_arch != function.arch
+        || binding.binding_os != function.os
+    {
+        return Err(validation(format!(
+            "unreviewed numeric provider for {name}"
+        )));
+    }
+    Ok(())
+}
 
 pub(super) fn link(
     server: &Server,
@@ -41,13 +74,8 @@ pub(super) fn link(
         .select(server, owner, import)?
         .ok_or_else(|| validation("missing numeric helper pin"))?;
     let helper_inputs = helper.publication_inputs()?;
-    let expected = match profile.helper.as_str() {
-        "balance_ops" => "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335",
-        "calculator_ops" => "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737",
-        _ => return Err(validation("unknown helper selection")),
-    };
-    // Both exact publications select the same File providers. The selected
-    // binding and ownership evidence below still depend on the actual graph.
+    // Keep both approved Linux File premises. The stdlib selection itself
+    // may evolve independently, but every reached role must still match.
     let file_graphs = [
         "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d",
         "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1",
@@ -55,18 +83,30 @@ pub(super) fn link(
         "builtin:native_package":"6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
         "syscalls:native_package":syscalls,
     }));
-    if helper_inputs["version_hash"] != expected
+    if import.version.is_none()
         || helper_inputs["imports"] != json!({})
-        || import.version.is_none()
-        || match evidence["stdlib"]["version_hash"].as_str() {
-            Some(PRIOR_STDLIB) => !file_graphs.contains(&evidence["stdlib"]["imports"]),
-            Some(STDLIB) => evidence["stdlib"]["imports"] != file_graphs[0],
-            _ => true,
-        }
+        || !file_graphs.contains(&evidence["stdlib"]["imports"])
     {
         return Err(validation(
-            "numeric consumer requires the checked arithmetic and File graphs",
+            "numeric consumer requires exact helper and Linux File premises",
         ));
+    }
+    let roles: Value =
+        serde_json::from_str(include_str!("numeric_roles.json")).map_err(validation)?;
+    if calls.len() != 2 {
+        return Err(validation("missing numeric output calls"));
+    }
+    for (reference, call) in [&entry.stdout, &entry.write].into_iter().zip(calls.iter()) {
+        check_role(
+            &roles,
+            &reference.qualified_interface,
+            &reference.required_contract_hash,
+            &call.callee_impl_hash,
+            &provider.tables["functions"][&call.callee_impl_hash],
+            call.binding
+                .as_ref()
+                .ok_or_else(|| validation("missing numeric output binding"))?,
+        )?;
     }
     let package = owner.package();
     let mut proofs = BTreeMap::new();
@@ -87,18 +127,46 @@ pub(super) fn link(
         let id = selected.implementation_hash;
         let row = &selected_owner.tables["functions"][id];
         if selected.interface_hash != reference.required_interface_hash
-            || row["provided_contract_hash"] != reference.required_contract_hash
+            || selected.pin.required_contract_hash != reference.required_contract_hash
         {
             return Err(validation(
                 "numeric provider interface or contract mismatch",
             ));
         }
+        let binding = selected.resolved_dependent_binding(target, inputs)?;
+        check_role(
+            &roles,
+            name,
+            &reference.required_contract_hash,
+            id,
+            row,
+            &binding,
+        )?;
         let call = ResolvedCall {
             callee_impl_hash: id.into(),
             required_contract_hash: reference.required_contract_hash.clone(),
-            binding: Some(selected.resolved_dependent_binding(target, inputs)?),
+            binding: Some(binding),
         };
         let mut proof = json!({"implementation":id,"binding":call.binding});
+        if row["provided_contract_hash"] != reference.required_contract_hash {
+            // Only scalar arithmetic helpers have the general verifier for
+            // this refinement. File, iterator and generic rules stay exact.
+            if reference.package_slot != profile.helper {
+                return Err(validation("numeric stdlib contract mismatch"));
+            }
+            let mut refinement = json!({});
+            dependency_upgrade::prove(
+                server,
+                owner,
+                reference,
+                selected_owner,
+                id,
+                &reference.required_contract_hash,
+                &mut refinement,
+            )?;
+            proof["provided_contract_hash"] = row["provided_contract_hash"].clone();
+            proof["scalar_refinement"] = refinement;
+        }
         if name == "stdlib.io.stderr" || name == "stdlib.io.stdin" {
             let file = FileAcquisition::from_body(&row["canonical_body"]).map_err(validation)?;
             if file.record_impl_hash != evidence["file"]
