@@ -685,7 +685,7 @@ mod unified_function_wire_tests {
         }
         assert_eq!(
             (total, package_refs, scalar_refs, callbacks),
-            (303, 42, 75, 14)
+            (308, 42, 76, 14)
         );
     }
 

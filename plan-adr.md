@@ -11910,3 +11910,36 @@ metadata. The initial profile test overflowed the default test thread
 stack. The final test uses the MCP worker size of 16 MiB and passes both
 batches without an environment override. No further production codec gap
 was observed. The same-identity presentation decision remains open.
+
+### U150 reconciliation of all wave 7 selections
+
+The [catalog audit and plan assessment](draft/reports/implementation-074-named-catalog.md)
+and [per-selection identities](draft/reports/implementation-074-named-catalog.json)
+separate 602 labeled occurrences from 417 unified product occurrences.
+The 1,019 rows represent 930 distinct ImplHashes. The 44 shared IDs have
+byte-identical named records across their selections. No AST-only
+FUNCTIONS record occurs among the 25 unified product selections.
+
+The additional completion_work fixture takes the separate named fixture
+count from 18 to 23. All 440 named occurrences across products and
+fixtures now have fresh staging and ordinary clean-store replay evidence.
+The five labeled syscall entry proposals still fail on both stores.
+U005, U008, U009, U011, U012, U014, U026 and U150 remain partial at
+language scope. Independent presentation choice remains open.
+
+### U005, U008, U009 and U012 local syscall projection
+
+The [five-proposal replay](draft/reports/implementation-074-syscall-projection.md)
+isolates ordered startup guards, signed literal repeats and eight exact
+scalar calls with a retained non-scalar requirement. All five complete
+application changes still fail before typed body admission on both stores.
+The temporary local probes leave the selected products, foreign authority
+and independent presentation decision unchanged.
+
+### U005, U008, U009 and U012 syscall source boundaries
+
+The [follow-up replay](draft/reports/implementation-074-syscall-shapes.md)
+checks the 8192-byte type before bounded expansion, both ordered pathname
+conversions, C-string bytes and the first unqualified unsafe operations.
+The existing scalar proof limit and foreign authority gates remain in
+force. No complete application acquired a unified typed body.

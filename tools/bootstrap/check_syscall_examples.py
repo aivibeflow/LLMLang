@@ -97,7 +97,63 @@ def refusal(c, ws, label, ops):
     return err
 
 
-def blocked(c, tables, *, only=None):
+FIRST_REFUSAL = {
+    "0004": "scalar body line 2, column 22: [U8; 8192] exceeds scalar admission range of 1 to 256 initialized elements",
+    "0005": ("checked pathname inputs args[0] -> source, args[1] -> destination "
+             "require owned result cleanup and a checked continuation"),
+    "0006": ("scalar body line 3, column 8: unsafe call pipe2 lacks a qualified selected interface "
+             "and checked operand contract"),
+    "0007": ("scalar body line 2, column 16: C-string literal (8 bytes including NUL) "
+             "requires an exact ABI operand, not a scalar local"),
+    "0008": ("scalar body line 2, column 20: unsafe call socket lacks a qualified selected interface "
+             "and checked operand contract"),
+}
+
+
+def selected_operands(c, tables):
+    """Recover the selected wrappers without assuming any application owns their operands."""
+    t = tables["syscalls"]
+    selected = {}
+    for binding in t["bindings"].values():
+        if (binding["arch"], binding["os"]) != ("x86_64", "linux"):
+            continue
+        name = t["interfaces"][binding["interfaceHash"]]["name"].removeprefix("syscalls.")
+        assert name not in selected
+        selected[name] = dict(implementation_hash=binding["implHash"])
+    checked = io.check_named_syscalls(c, selected)
+    assert {"openat", "read", "write", "close"} <= checked.keys()
+    row = t["functions"][checked["openat"]["implementation_hash"]]
+    call = row["semanticBody"]["body"]["statements"][0]["value"]
+    assert call["signature"]["abi_operands"][2] == dict(kind="c_string_address")
+    print("typed selected wrappers", sorted(checked), flush=True)
+
+
+def prefix_mutations(c, candidate, number, ops):
+    mutations = {
+        "0004": [
+            ("0_u8; 8192", "256_u8; 8192", "integer literal outside u8 range"),
+            ("8192", "18446744073709551615", "exceeds addressable object size"),
+        ],
+        "0005": [
+            ("args[1]", "args[2]", "pathname argument index exceeds guarded count"),
+            ("&args[0]", "&mut args[0]", "expected a checked argument conversion"),
+            ("let destination =", "let source =", "shadow a live owned result"),
+            ("Ok(path) => path", "Ok(path) => other", "expected a checked argument conversion"),
+        ],
+        "0006": [("pipe2(", "other_pipe(", "unsafe call other_pipe lacks")],
+        "0007": [(r'c"/bin/sh"', r'c"\x2fbin/sh"', "8 bytes including NUL")],
+        "0008": [("socket(", "other_socket(", "unsafe call other_socket lacks")],
+    }
+    for index, (old, new, reason) in enumerate(mutations[number]):
+        changed = deepcopy(ops)
+        body = changed[0]["canonical_body"]
+        assert old in body
+        changed[0]["canonical_body"] = body.replace(old, new, 1)
+        err = refusal(c, candidate, f"prefix-{number}-{index}", changed)
+        assert reason in err["message"], err
+
+
+def blocked(c, tables, *, only=None, mutations=False):
     ws = c.call("open_workspace", dict(package_name="syscalls"))
     package = DRAFT / "packages/syscalls"
     funcs = {r["implHash"]: r for r in read(package, "functions")}
@@ -213,6 +269,16 @@ def blocked(c, tables, *, only=None):
                 (api,) = (a for a in altered if a.get("name") == "linux_net.sockaddr_in_loopback")
                 api.update(change)
                 refusal(c, candidate, label, altered)
+        if mutations and path.name.startswith("0005"):
+            # Reproduce the exact proposal with the converter requirement
+            # missing before testing its remaining continuation boundary.
+            (sig,) = read(path, "function_signatures")
+            bare = entry(path.name, "main", sig["functionSignatureContent"],
+                         current_spelling(fn["canonicalBody"]), io.local("plain"))
+            for i in (0, 2):
+                bare[i].update(io.TARGET)
+            error = refusal(c, candidate, "missing-path-pin", [io.PLAIN, *bare])
+            assert "requires the exact stdlib.cstring_from_bytes prototype" in error["message"], error
         candidate = io.apply(c, candidate, "requirements", declarations)
         assert all(candidate["identities"][key] == v for key, v in seen.items())
         assert candidate["identities"]["plain"] == fn["providedContractHash"]
@@ -247,7 +313,10 @@ def blocked(c, tables, *, only=None):
         )
         for i in (0, 2):
             ops[i].update(io.TARGET)
+        if mutations:
+            prefix_mutations(c, candidate, path.name[:4], ops)
         err = refusal(c, candidate, path.name, ops)
+        assert err["code"] == "ValidationFailed" and err["message"] == FIRST_REFUSAL[path.name[:4]], err
         matrix[path.name]["entry_refusal"] = err["message"]
     return matrix
 
@@ -373,12 +442,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("work", type=Path)
+    parser.add_argument("--refusals-only", action="store_true",
+                        help="Use the stored providers to probe the five labeled applications without publishing or building")
     args = parser.parse_args()
     if not __debug__:
         parser.error("requires Python assertions")
     server, work = args.server.resolve(), args.work.resolve()
     work.mkdir(parents=True)
-    generate(server, work)
+    if not args.refusals_only:
+        generate(server, work)
     graph = {}
     for name in (*group.raw.BASE, "stdlib", *VERSIONS):
         if name in VERSIONS:
@@ -388,6 +460,15 @@ def main():
         path = io.clean_git_package(work / "git" / name, pub)
         assert io.archive_files(path) == io.archive_files(pub["package_path"])
         graph[name] = dict(pub, package_path=path)
+    if args.refusals_only:
+        for store in ("file", "sqlite"):
+            with session(server, work / store, store) as client:
+                group.restore(client, graph)
+                print("restored", store, flush=True)
+                tables = {name: package_tables(client, name) for name in graph}
+                selected_operands(client, tables)
+                blocked(client, tables, mutations=True)
+        return
     first = replay(server, work, "file", graph)
     replay(server, work, "sqlite", graph, first)
 
