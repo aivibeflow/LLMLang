@@ -262,8 +262,23 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
 pub(super) type PackagePaths<'a> = BTreeMap<String, &'a PackageCall>;
 
 pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<Value>> {
+    statement_ir(block, paths, false)
+}
+
+pub(super) fn statement_ir(block: &Block, paths: &PackagePaths<'_>, counted: bool) -> Result<Vec<Value>> {
     block.stmts.iter().map(|statement| {
         match statement {
+            Stmt::Expr(Expr::While(w), None) if counted =>
+                Ok(json!(["while", expression(&w.cond, paths)?, statement_ir(&w.body, paths, true)?])),
+            Stmt::Expr(Expr::Assign(update), Some(_)) if counted => {
+                let Expr::Path(path) = update.left.as_ref() else { return Err(invalid("expected counter")); };
+                let name = path.path.get_ident().ok_or_else(|| invalid("expected local counter"))?;
+                Ok(json!(["assign", name.to_string(), expression(&update.right, paths)?]))
+            }
+            Stmt::Expr(Expr::Break(b), Some(_)) if counted && b.label.is_none() && b.expr.is_none() =>
+                Ok(json!(["break"])),
+            Stmt::Expr(Expr::Continue(c), Some(_)) if counted && c.label.is_none() =>
+                Ok(json!(["continue"])),
             Stmt::Local(local) => {
                 let (pattern, target) = match &local.pat {
                     Pat::Type(pat) => {
@@ -308,10 +323,10 @@ pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<
             Stmt::Expr(Expr::If(branch), None) => {
                 let otherwise = match branch.else_branch.as_ref().map(|(_, value)| value.as_ref()) {
                     None => Vec::new(),
-                    Some(Expr::Block(block)) => statements(&block.block, paths)?,
+                    Some(Expr::Block(block)) => statement_ir(&block.block, paths, counted)?,
                     _ => return Err(invalid("expected a formatted scalar else block")),
                 };
-                Ok(json!(["if", expression(&branch.cond, paths)?, statements(&branch.then_branch, paths)?, otherwise]))
+                Ok(json!(["if", expression(&branch.cond, paths)?, statement_ir(&branch.then_branch, paths, counted)?, otherwise]))
             }
             _ => Err(invalid("unsupported named scalar statement")),
         }

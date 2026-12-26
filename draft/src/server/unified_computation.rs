@@ -63,6 +63,7 @@ pub(super) fn project(package: &Package, row: &Value, ast: &mut AstEnvelope) -> 
         return Ok(polls);
     }
     result_signature(signature).map_err(validation)?;
+    ast.body.expand_counted_computation().map_err(validation)?;
     project_block(package, &mut ast.body.statements)
 }
 

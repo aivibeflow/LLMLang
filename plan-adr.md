@@ -2316,6 +2316,79 @@ outcome contracts, owns or borrows each capture through settlement and
 bounds activation and cancellation cleanup. No general factory signature,
 public scheduling mask, new executor policy or platform authority is added.
 
+### Counted async work and selected activation paths (005, 018)
+
+Following the hosted move checkpoint at
+`93468afee1e284854d55eb5dd760fc4e56c248b5`, ordinary scalar async bodies
+can construct, move and explicitly await a fresh pinned computation on
+each trip. The existing `.await` syntax polls a cold computation. It
+does not claim a submitted task result or replace ADR-053's explicit
+`WaitFor` operation on result sources. The stored typed AST retains
+its measured loop. Validation
+compares live owners on continuing branches, backedges, break and
+continue against the corresponding join or loop entry. An early return
+must settle its own outstanding work. A poll in a guard is refused.
+The scheduling graph, proof and native projection use the same exact
+expansion with fresh bindings per trip. They validate the original
+measure and the expanded body. A final break guard still evaluates
+even when there is no next trip.
+
+The projection handles one top-level zero-based U32 counter with a
+literal exclusive bound in 1..=8, an initial unit increment in the body
+and optionally a leading continue guard or a trailing break guard.
+This is a projection budget. It never truncates execution. Dynamic or
+nested loops, mixed guards, reading a path-dependent counter after
+break and transferring different owners around a backedge remain
+outside this projection. The hosted submission check conservatively
+refuses consuming an outer cold local inside repeated code or capturing
+it through a closure. Fresh inner jobs can transfer on separate exiting
+and continuing arms. A cold construction does not activate its body.
+Polling a pinned or named body and submitting a known named job follow
+the selected implementation and its inline callees for thread blocking.
+The exact callback forwarder retains its concrete activation check.
+Implicit disposal uses the owner map at native build. The scheduling
+test follows a private awaited implementation through named discard,
+selected disposal and a helper to `builtin::thread_join_i64` and refuses
+the build. Earlier authoring lacks that disposal map. Foreign boundaries
+retain their existing assumptions. This adds no general future signature,
+capture lifetime or cancellation policy. The escaping-provider decision
+above remains open.
+
+From `draft/build/server`, build the locked server with
+`--features unified-conformance` and run each command against that binary.
+
+```sh
+PYTHONPATH=.:tests python tests/unified_affine_loop_e2e.py target/debug/llmlang-server --evidence /tmp/loops.json
+PYTHONPATH=.:tests python tests/affine_submission_e2e.py target/debug/llmlang-server --evidence /tmp/submission.json
+```
+
+File and SQLite matched after restart on version
+`1785e1d534f0b20d7a7338113c3d242ee5576267961fad36a65a02d231bd0096`,
+the six implementation rows, full proof report and both build input
+sets. Boogie source
+`87c6229e6cf4165590e8213059a30da24d221366d33933e222d51de70fad2ab9`
+verified six bodies and six refinements with four pinned call edges.
+Reducing the bound to one confirmed a source postcondition failure
+(input 1, result 0) and blocked commit. Each store refused 14 body
+mutations without changing the revision, plus stale version, caller,
+provider and target build requests. Linux x86_64 O0 and O3 generated
+source SHA-256
+`62d864f1ae4a6dc72a7d91725ae7ab26f04da21fc9443eb64d25e3789dc09ae9`
+ran with signed extremes, checked overflow, cancellation before polling,
+peer completion wait and spent-control rejection. Native observations
+are `unchecked`.
+
+The separate hosted submission application
+`4bad4b2d71beb9337861ba8c7573709f6e5197dfccc3bef29a5964588c418ca2`
+matched on both stores with 28 refusals each and seven assumed primitive
+boundaries. Its cancellable pair runtime digest was
+`sha256:fc76b9feecc9eff348979e304f8bad14c7cf9f04d3fb4cdf85ea5b797a3b4f03`,
+call obligation
+`9a404f985125039b8bc8d415b892315e5d3637c31867b9241f48dc0d8c2803a2`
+and verification context
+`546213c3a68099f0b6c6642b813a04fe4eeb99bf74fea6195d708207524b6d4a`.
+This report records assumptions only. Native execution is `unchecked`.
+
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
 
 The [implementation notes](draft/adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)

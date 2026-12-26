@@ -1,4 +1,4 @@
-"""Resolve hosted task submissions through MCP, then replay after a file-store restart."""
+"""Resolve hosted task submissions through MCP, then replay after a File and SQLite restarts."""
 
 import argparse
 import json
@@ -12,13 +12,13 @@ from mcp_e2e import scope
 from unified_duplicates_e2e import session
 
 
-def exercise(binary, state):
-    with session(binary, state) as client:
+def exercise(binary, state, store):
+    with session(binary, state, store) as client:
         runtime = publish(client.call, host_threads=True, blocking_offload=True, pinned_fiber=True,
                           movable_scope=True, mixed_movable_fiber=True)
         app, report, refusals = check_submitted_callback_blocking(client, runtime, extended=True)
-        assert len(refusals) == 25, refusals.keys()
-    with session(binary, state) as client:
+        assert len(refusals) == 28, refusals.keys()
+    with session(binary, state, store) as client:
         reopened = client.call("open_workspace", {"snapshot_id": app["snapshot_id"]})
         replay = client.call("verify_workspace", scope(reopened))["report"]
         assert replay["ok"] and replay["report"]["primitive_boundaries"] == report["primitive_boundaries"]
@@ -40,6 +40,9 @@ if __name__ == "__main__":
     parser.add_argument("--evidence", type=Path)
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
-        result = exercise(args.server.resolve(strict=True), Path(tmp))
+        result = {store: exercise(args.server.resolve(strict=True), Path(tmp) / store, store)
+                  for store in ("file", "sqlite")}
+        for field in ("application", "report", "refusals"):
+            assert result["file"][field] == result["sqlite"][field], field
         if args.evidence:
             args.evidence.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")

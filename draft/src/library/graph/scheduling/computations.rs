@@ -92,7 +92,8 @@ impl Graph {
         let envelope: AstEnvelope = serde_json::from_value(f.canonical_body.clone())
             .map_err(|_| invalid("unclassified thread_block in computation provider"))?;
         envelope.validate()?;
-        let body = envelope.body;
+        let mut body = envelope.body;
+        body.expand_counted_computation()?;
         if body.callable_form != ScalarCallableForm::Ordinary
             || body.callable_kind
                 != if asynchronous {

@@ -1816,6 +1816,7 @@ pub struct ClosureParameter {
 }
 
 mod cold;
+mod counted_computation;
 mod guarded_float;
 pub use guarded_float::GuardedFloat;
 
@@ -8807,6 +8808,18 @@ pub fn project_scalar_ir_with_references(
     packages: &ScalarPackageCallCatalog,
     layouts: &ScalarLayoutQueryCatalog,
 ) -> Result<ScalarBody> {
+    project_named_scalar(parameters, result, ir, calls, packages, layouts, false)
+}
+
+pub(crate) fn project_named_scalar(
+    parameters: &[(String, ScalarType)],
+    result: ScalarType,
+    ir: &Value,
+    calls: &ScalarCallCatalog,
+    packages: &ScalarPackageCallCatalog,
+    layouts: &ScalarLayoutQueryCatalog,
+    counted: bool,
+) -> Result<ScalarBody> {
     let mut types = BTreeMap::new();
     for (name, ty) in parameters {
         if types.insert(name.clone(), *ty).is_some() {
@@ -8935,6 +8948,7 @@ pub fn project_scalar_ir_with_references(
     }
     fn block(
         ir: &Value,
+        counted: bool,
         mut types: BTreeMap<String, ScalarType>,
         calls: &ScalarCallCatalog,
         packages: &ScalarPackageCallCatalog,
@@ -8944,6 +8958,17 @@ pub fn project_scalar_ir_with_references(
         let mut authored = Vec::with_capacity(items.len());
         for item in items {
             authored.push(match item.as_array().map(Vec::as_slice) {
+                Some([tag, condition, body]) if counted && tag == "while" => AuthoredStatement::While {
+                    condition: expr(condition, &types, calls, packages, layouts)?.0,
+                    body: block(body, true, types.clone(), calls, packages, layouts)?,
+                },
+                Some([tag, name, value]) if counted && tag == "assign" => AuthoredStatement::Assign {
+                    place: AuthoredPlace::Local(name.as_str().ok_or_else(|| invalid("invalid counter"))?.into()),
+                    compound: None,
+                    value: expr(value, &types, calls, packages, layouts)?.0,
+                },
+                Some([tag]) if counted && tag == "break" => AuthoredStatement::Break,
+                Some([tag]) if counted && tag == "continue" => AuthoredStatement::Continue,
                 Some([tag, name, value]) if tag == "let" => {
                     let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
                     let (initializer, ty) = expr(value, &types, calls, packages, layouts)?;
@@ -8957,8 +8982,8 @@ pub fn project_scalar_ir_with_references(
                 Some([tag, condition, then_branch, else_branch]) if tag == "if" => {
                     AuthoredStatement::If {
                         condition: expr(condition, &types, calls, packages, layouts)?.0,
-                        then_branch: block(then_branch, types.clone(), calls, packages, layouts)?,
-                        else_branch: block(else_branch, types.clone(), calls, packages, layouts)?,
+                        then_branch: block(then_branch, counted, types.clone(), calls, packages, layouts)?,
+                        else_branch: block(else_branch, counted, types.clone(), calls, packages, layouts)?,
                     }
                 }
                 _ => return Err(invalid("unsupported scalar IR statement for experimental AST")),
@@ -8966,7 +8991,7 @@ pub fn project_scalar_ir_with_references(
         }
         Ok(authored)
     }
-    let authored = block(ir, types, calls, packages, layouts)?;
+    let authored = block(ir, counted, types, calls, packages, layouts)?;
     let typed = parameters.iter().map(|(name, ty)| (name.clone(), BodyType::Scalar(*ty)))
         .collect::<Vec<_>>();
     ScalarBody::normalize(&typed, BodyType::Scalar(result), &authored)

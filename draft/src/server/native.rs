@@ -526,7 +526,7 @@ struct SourceCalls<'a> {
     ordinary_direct: BTreeSet<ResolvedCall>,
     thread_block: ThreadBlockSummary,
     local_cleanup_records: BTreeSet<String>,
-    submitted_callbacks: BTreeMap<String, BTreeSet<(String, String)>>,
+    submissions: submitted::Submissions,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
     safe_direct: BTreeSet<ResolvedCall>,
@@ -1793,7 +1793,7 @@ fn source_calls<'a>(
             })?;
         }
         if calls.package.is_some() {
-            calls.submitted_callbacks = submitted::collect(package, catalog, target, &mut body)?;
+            calls.submissions = submitted::collect(package, catalog, target, &mut body)?;
         }
         calls.visit_block_mut(&mut body);
     }
@@ -2155,6 +2155,7 @@ struct SourceResolution {
     thread_block: ThreadBlockSummary,
     local_cleanup_records: BTreeSet<String>,
     activated_callbacks: Vec<(String, String)>,
+    submitted_tasks: Vec<(String, String)>,
 }
 
 fn resolve_source_body(
@@ -2220,7 +2221,9 @@ fn resolve_source_body(
         if let Some(entries) = fiber_entry {
             check_fiber_entry_signature(&signature, entries)?;
         }
-        if source.ordinary_direct.contains(pin) && signature.callable_kind() != llmlang_spg::CallableKind::Async {
+        if source.awaited_direct.contains(pin)
+            || source.ordinary_direct.contains(pin) && signature.callable_kind() != llmlang_spg::CallableKind::Async
+        {
             inline.push((pin.callee_impl_hash.clone(), pin.callee_impl_hash.clone()));
         }
         let required = package.tables["contracts"]
@@ -2343,8 +2346,14 @@ fn resolve_source_body(
         if let Some(entries) = fiber_entry {
             check_fiber_entry_signature(&signature, entries)?;
         }
-        let executes_inline = source.ordinary_names.contains(&source_name)
-            && signature.callable_kind() != llmlang_spg::CallableKind::Async;
+        // Construction is cold. A poll runs the selected body inline. For
+        // the exact generic forwarder the concrete callback edge replaces
+        // the unresolved parameter invocation in that body.
+        let executes_inline = if signature.callable_kind() == llmlang_spg::CallableKind::Async {
+            source.awaited_names.contains(&source_name) && !invokes_first_task_parameter(package, callee)?
+        } else {
+            source.ordinary_names.contains(&source_name)
+        };
         let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
         let call = if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -2458,7 +2467,25 @@ fn resolve_source_body(
         return Err(validation("resource operations require a selected interface binding"));
     }
     let mut activated_callbacks = Vec::new();
-    for (executor, candidates) in source.submitted_callbacks {
+    let mut submitted_tasks = Vec::new();
+    for (executor, tasks) in source.submissions.tasks {
+        if !matches!(calls.get(&executor), Some(Call::HostThread(primitive))
+            if executor.strip_prefix("builtin::") == Some(primitive.name))
+        {
+            return Err(validation("task submission requires the exact hosted executor"));
+        }
+        for name in tasks {
+            match calls.get(&name) {
+                Some(Call::Source { implementation, .. }) => {
+                    submitted_tasks.push((format!("{executor} task -> {name}"), implementation.clone()));
+                }
+                Some(Call::HostThread(primitive))
+                    if matches!(primitive.thread_block(), host_thread::ThreadBlock::Excludes) => (),
+                _ => return Err(validation("unresolved submitted task thread_block boundary")),
+            }
+        }
+    }
+    for (executor, candidates) in source.submissions.callbacks {
         if matches!(calls.get(&executor), Some(Call::HostThread(primitive))
             if executor.strip_prefix("builtin::") == Some(primitive.name))
         {
@@ -2498,7 +2525,7 @@ fn resolve_source_body(
     Ok(SourceResolution {
         direct_await,
         calls, resolved, inline, thread_block, local_cleanup_records: source.local_cleanup_records,
-        activated_callbacks,
+        activated_callbacks, submitted_tasks,
     })
 }
 
@@ -2510,7 +2537,7 @@ fn resolve_source(
     let coroutine = package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && package.function_signature(row).map_err(validation)?.callable_kind()
             != llmlang_spg::CallableKind::Synchronous;
-    if coroutine || !resolution.activated_callbacks.is_empty() {
+    if coroutine || !resolution.activated_callbacks.is_empty() || !resolution.submitted_tasks.is_empty() {
         let summary = summarize_inline_thread_block(
             package, bindings, target, cleanup_owners, &resolution, coroutine,
         )?;
@@ -2556,6 +2583,7 @@ fn summarize_inline_thread_block(
     }
     // Visit the concrete activation before any duplicate ordinary edge so a
     // shared implementation retains its callback and selected-provider witness.
+    pending.extend(root.submitted_tasks.iter().rev().map(root_edge));
     pending.extend(root.activated_callbacks.iter().rev().map(root_edge));
     while let Some((implementation, path)) = pending.pop() {
         if !visited.insert(implementation.clone()) {
@@ -2581,6 +2609,7 @@ fn summarize_inline_thread_block(
                 return Ok(summary);
             }
             resolution.inline.extend(resolution.activated_callbacks);
+            resolution.inline.extend(resolution.submitted_tasks);
             if let Some(owners) = cleanup_owners {
                 resolution.inline.extend(local_cleanup_calls(
                     package, bindings, owners, target, &resolution.local_cleanup_records,
@@ -6517,6 +6546,7 @@ mod tests {
             inline: Vec::new(),
             thread_block: ThreadBlockSummary::Excludes,
             local_cleanup_records: BTreeSet::new(),
+            submitted_tasks: Vec::new(),
             activated_callbacks: vec![("submitted callback".into(), outer)],
         };
         let bindings = CallBindings::default();
