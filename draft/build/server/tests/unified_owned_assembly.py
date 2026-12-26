@@ -135,6 +135,30 @@ def replay(c,root,path,pub,ids):
         assert built["verification_status"]=="unchecked"
         native(root,built,level,ids)
     refuse(c,ws,ids)
+    pending_debit(c,ids)
+
+
+def pending_debit(c,ids):
+    # The two staged owners drop before the still-live input. Its release
+    # belongs to parameter 2, not to the uninitialized middle component.
+    ws = c.call("open_workspace",dict(package_name=NAME))
+    ops = join(ids,"pending",True)
+    body = ops[0]["canonical_body"].replace("let c = debit;","").replace("middle: c","middle: debit")
+    ops[0]["canonical_body"] = body.replace("return Err", "drop(debit); return Err")
+    apply(c,ws,"premature",[ops[0]],succeeds=False)
+    ops[0]["canonical_body"] = body
+    ws = apply(c,ws,"pending",ops)
+    report = c.call("verify_workspace",scope(ws))["report"]
+    assert report["ok"], str(report)[:550]
+    root, = [x for x in report["report"]["state_construction_checks"]
+             if x["implementation_hash"] == ws["identities"]["pending"] and not x["component_path"]]
+    left, right, middle, _ = root["cleanup_sequence"]
+    assert middle["component_path"] == ["middle","base"] and middle["callee_impl_hash"] == ids["baserelease"]
+    debit = dict(middle,parameter_index=2,component_path=["base"])
+    failure = root["partial_initialization"]
+    assert failure["initialized"] == ["left","right"] and failure["error"] == 17
+    assert failure["ownership"]["parameter_cleanups"] == [debit]
+    assert failure["cleanup_sequence"] == [right,left,debit]
 
 
 def native(root,built,level,ids):
@@ -183,9 +207,6 @@ def refuse(c,ws,ids):
         assert old in op["canonical_body"]
         op["canonical_body"]=op["canonical_body"].replace(old,new)
         assert apply(c,ws,label,[op],succeeds=False)["code"] in ("InvalidArgument","ValidationFailed")
-    partial=join(ids,"bad",True)[0]
-    partial["canonical_body"]=partial["canonical_body"].replace("let c = debit;","").replace("middle: c","middle: debit")
-    apply(c,ws,"unsettled",[partial],succeeds=False)
     op=join(ids,"bad")[0]
     p=record(ids,"plus")
     op["signature"]=op["signature"].replace("first: "+p,'first: {"borrow":"shared","type":'+p+"}")
