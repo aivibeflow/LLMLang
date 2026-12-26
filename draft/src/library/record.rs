@@ -412,6 +412,10 @@ pub struct SelectedVersionRow {
 pub(crate) fn parse_unified_selected_manifest(
     document: &Value,
 ) -> Result<(crate::selected_manifest::SelectedManifest, Vec<u8>)> {
+    crate::record_checks::measure("parse selected manifest", || parse_projection(document))
+}
+
+fn parse_projection(document: &Value) -> Result<(crate::selected_manifest::SelectedManifest, Vec<u8>)> {
     let manifest: crate::selected_manifest::SelectedManifest =
         serde_json::from_value(document.clone())
             .map_err(|error| invalid(format!("versions: {error}")))?;
@@ -1947,8 +1951,15 @@ pub(crate) fn digest(key: &str, row: &Value) -> Result<[u8; 32]> {
         &logical
     } else { key };
     let mut material = b"llmlang-spg-content/v1\0".to_vec();
-    canonical_json(&json!({"key": key, "content": row}), &mut material)?;
-    Ok(Sha256::digest(material).into())
+    // Emit the same sorted envelope without cloning the complete row.
+    crate::record_checks::measure("content digest", || {
+        material.extend_from_slice(br#"{"content":"#);
+        canonical_json(row, &mut material)?;
+        material.extend_from_slice(br#","key":"#);
+        serde_json::to_writer(&mut material, key)?;
+        material.push(b'}');
+        Ok(Sha256::digest(material).into())
+    })
 }
 
 trait Column: Sized {

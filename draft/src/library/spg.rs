@@ -25,6 +25,8 @@ mod graph;
 pub use graph::*;
 mod language_version;
 mod record;
+mod record_checks;
+pub use record_checks::with_record_checks;
 mod storage;
 pub use storage::{decode_object, encode_object};
 pub use record::{SchedulingEffectEvidence, SchedulingExclusionCheck};
@@ -498,7 +500,7 @@ pub fn save(path: &Path, package: &Package, options: SaveOptions) -> Result<()> 
 
 /// Read all records and verify that every index describes its companion dump.
 pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) -> Result<Package> {
-    let (manifest, profile) = read_package_manifest(path, supported_versions)?;
+    let (manifest, profile) = record_checks::measure("read manifest", || read_package_manifest(path, supported_versions))?;
     let text = if options.write_text_dump {
         let destination = options
             .text_dump_dir
@@ -515,16 +517,18 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
     };
     let mut tables = Tables::new();
     for table in profile.tables() {
-        let expected = read_index(path, profile, table)?;
+        let expected = record_checks::measure("read index", || read_index(path, profile, table))?;
         let mut rows = Rows::new();
         let mut output = TextDump::open(
             text.as_ref().map_or(path, |(stage, _)| stage.path()),
             table,
             text.is_some(),
         )?;
-        let observed = scan(path, &manifest, profile, table, Some(&mut output), |frame| {
-            rows.insert(frame.key, frame.row);
-            Ok(())
+        let observed = record_checks::measure("scan dump", || {
+            scan(path, &manifest, profile, table, Some(&mut output), |frame| {
+                rows.insert(frame.key, frame.row);
+                Ok(())
+            })
         })?;
         if expected != observed {
             return Err(invalid(format!("{table}: index does not describe dump")));
@@ -540,7 +544,7 @@ pub fn load(path: &Path, supported_versions: &[&str], options: LoadOptions<'_>) 
     };
     check_local_rows(&package)?;
     if unified {
-        Graph::check_stored_publication(&package)?;
+        record_checks::measure("stored graph", || Graph::check_stored_publication(&package))?;
     } else if WireProfile::for_manifest(&package.manifest) == WireProfile::V16
         && package.manifest.dependencies.is_empty()
     {
