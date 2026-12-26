@@ -5515,7 +5515,9 @@ fn scalar_uses_fail(node: &Value) -> bool {
             // `fail` is the canonical scalar lowering of `builtin__fail`.
             items.first().is_some_and(|tag| tag == "fail") || items.iter().any(scalar_uses_fail)
         }
-        Value::Object(fields) => fields.values().any(scalar_uses_fail),
+        // The unified v1 statement is tagged rather than positional.
+        // Inspect nested branches and unbound bodies before publication.
+        Value::Object(fields) => node["kind"] == "fail" || fields.values().any(scalar_uses_fail),
         _ => false,
     }
 }
