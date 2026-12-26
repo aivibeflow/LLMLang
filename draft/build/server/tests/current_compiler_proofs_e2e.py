@@ -13,6 +13,7 @@ from bootstrap_current_unified_boundary_e2e import (
 from bootstrap_package_entry_e2e import check_members
 from bootstrap_stock_launcher_process_e2e import COMPILER, session
 from current_compiler_catalog_e2e import CURRENT, DEPENDENCIES, FIXTURE, PROVIDERS, VERSIONS
+from current_compiler_parser import PARSER, native_parser, parser_checks, parser_replay
 from current_compiler_selfbuild import call_graph, digest
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create
@@ -247,10 +248,13 @@ def ledger(build, tables, reply, expected, facts):
     report = reply["report"]["report"]
     assert reply["report"]["ok"] and report["status"] == "PARTIALLY_VERIFIED" and not report["checks"]
     assert set(report["no_behavioral_obligations"]) == {
-        row["implementation"] for role, row in rows.items() if role not in LINKED and role not in FRAME
+        row["implementation"]
+        for role, row in rows.items()
+        if role not in LINKED and role not in FRAME and role not in PARSER
     }
     assert layout(report, rows) == facts["layout"]
     assert frame_checks(report, rows, table) == facts["checks"]
+    assert parser_checks(report, rows, table) == facts["parser"]
     assert len(reply["run_ids"]) == 3
     runs = defaultdict(list)
     for run_id, run in table["verification_runs"].items():
@@ -311,6 +315,17 @@ def ledger(build, tables, reply, expected, facts):
         if role in FRAME:
             record["proof"] = facts["checks"][role]["kind"]
             record["query_digest"] = facts["checks"][role]["query_digest"]
+        if role in PARSER:
+            local = facts["parser"][role]
+            record.update(
+                proof=local["kind"],
+                scope=local["scope"],
+                relation=local["relation"],
+                query_digest=local["query_digest"],
+            )
+            assert {
+                (x["callee_impl_hash"], x["required_contract_hash"]) for x in graph[COMPILER + "." + role]
+            } == {(x["callee_impl_hash"], x["required_contract_hash"]) for x in local["providers"]}
         for call in graph[COMPILER + "." + role]:
             callee = call["callee_impl_hash"]
             contract = call["required_contract_hash"]
@@ -334,6 +349,25 @@ def ledger(build, tables, reply, expected, facts):
         members[role] = record
     assert not subjects
     for target, expected_callers in {
+        "field_end": {"command_dispatch", "command_full", "guard_dispatch", "project_call", "row_projector"},
+        "scan": {
+            "binary",
+            "call_operands",
+            "emit_join",
+            "emit_offset",
+            "emit_read",
+            "emit_validator",
+            "operand_guard",
+            "operator",
+            "quoted_pin",
+            "read_decimal",
+        },
+        "quoted_pin": {"call_operands", "emit_join", "emit_validator"},
+        "operator": {"binary", "call_operands"},
+        "read_decimal": {"emit_offset", "emit_read"},
+        "binary": {"project_call"},
+        "call_operands": {"project_call"},
+        "operand_guard": {"row_projector"},
         "layout": {"validator"},
         "capacity": {"validator"},
         "stride": {"layout", "validator"},
@@ -388,6 +422,8 @@ def check(server, build, work):
         replies = [verify(client, ws) for _ in range(2)]
     facts = isolated(server, work, tables[COMPILER], expected["rows"])
     assert isolated(server, work, tables[COMPILER], expected["rows"], "sqlite") == facts
+    facts["parser"] = parser_replay(server, work, "file", expected["rows"], tables[COMPILER])
+    assert parser_replay(server, work, "sqlite", expected["rows"], tables[COMPILER]) == facts["parser"]
     save(work, build, tables, replies, expected, facts)
 
 
@@ -396,12 +432,14 @@ def save(work, build, tables, replies, expected, facts):
     assert records[0] == records[1]
     assert (
         digest(json.dumps(records[0], sort_keys=True).encode())
-        == "e7612d0a8b0f70f8357c7de9f3a71fafdca90674fe7e280c1781c9b0cee550cb"
+        == "917d5a3b5425fb36b02a3ac61dd76cfab3b4cd202cef1debe0ba8026f1a81a4b"
     )
     for i, r in enumerate(replies):
         stats = r["cache_stats"]
-        solved = {c["kind"] for c in r["report"]["report"]["sequence_checks"] if c["solver_check"]}
-        assert solved == ({"checked_frame_capacity"} if i == 0 else set())
+        solved = {
+            c.get("role", c["kind"]) for c in r["report"]["report"]["sequence_checks"] if c["solver_check"]
+        }
+        assert solved == ({"checked_frame_capacity", *PARSER} if i == 0 else set())
         assert stats["direct_z3_checks_started"] == len(solved)
         assert stats["verdicts"]["misses"] == len(solved) and stats["verdicts"]["hits"] > 0
         assert stats["verification_runs"]["package_rows"] == 0
@@ -485,6 +523,7 @@ def main():
     work.mkdir(parents=True)
     if args.owned:
         native_frame(work, args.owned)
+        native_parser(work, args.owned, json.loads(FIXTURE.read_bytes()))
     check(args.server.resolve(strict=True), json.loads(args.build.read_bytes()), work)
 
 

@@ -81,11 +81,11 @@ Missing specifications do not yield solver verdicts.
 | `render_reserved`, `project_helper` | Two linked checks. Renderer capacity and append checks and helper span verification apply to these exact outputs. |
 | `run_frame`, `main` | Two linked checks. Frame spans are verified. Ownership, receive progress and transfer outcomes are conditional. Receive retries, write completion and outer error unwind termination remain unproved. |
 | `capacity`, `stride`, `signed_read` | Three standalone `VERIFIED` source checks on the exact active implementations. The relations below apply to these bodies only. |
+| `field_end`, `scan`, `quoted_pin`, `read_decimal`, `operator`, `binary`, `operand_guard`, `call_operands` | Eight scoped `VERIFIED` parser source checks. See the assumptions and observed token inputs below. |
 | `reserve_output`, `convert_reserved_output` | No standalone behavioral claims for allocation success, failure or ownership transfer. |
-| `field_end`, `scan`, `quoted_pin`, `read_decimal`, `operator`, `binary`, `operand_guard`, `call_operands` | No independent parser specifications for bounds, sentinel outcomes, token recognition or mutation. |
 | `authenticated_source`, `command_dispatch`, `command_full`, `command_leaf`, `command_multi`, `emit_join`, `emit_offset`, `emit_read`, `emit_validator`, `guard_dispatch`, `guard_rewrite`, `project_call`, `rewrite_launcher`, `rewrite_prefix`, `rewrite_renderer`, `row_projector` | No standalone behavioral rules for transformation, rejection or output equivalence. |
 
-The last three rows account for all 26 `no_behavioral_obligations` entries.
+The last two rows account for all 18 `no_behavioral_obligations` entries.
 The 92 linked edges comprise 53 internal and 39 stdlib calls. All internal
 edges and nine stdlib edges have stored call-compatibility rows. Of these
 62, 59 require an empty contract and have no stored outcome. Two historical
@@ -95,6 +95,68 @@ is `VERIFIED`. Both `main` and `run_frame` to `io.read` are
 `ASSUMED`. The remaining 30 linked edges have no such stored row. These
 are 16 vector clones, 13 vector extensions and the renderer append checked
 in its own capacity evidence.
+
+### Parser source checks
+
+The [parser jobs](../../src/server/parser_proof.rs) admit exactly eight
+portable implementations in the maintained selection. Each job validates
+the implementation, signature, semantic body, supplied contract and named
+form. The two leaves must equal their complete typed projections. The six
+consumers pass through the [closed form and call checks](../../src/server/token_guard.rs).
+Their nine local provider edges use the empty requirement. Result assembly
+requires the exact scanner, quoted-pin and operator proofs in dependency
+order, including when a local solver verdict was cached.
+
+The [verification conditions](../../src/server/parser_proof/) establish
+**local relations** for valid typed slices with input length `n < USize::MAX`.
+This makes the rejection sentinel `n + 1` representable. No caller acquires
+that precondition or a new public guarantee. The ledger independently
+checks 25 incoming call edges to these bodies, including the nine internal
+to this group. Their empty requirements supply no parser postconditions.
+
+| Exact body | Checked relation and scope |
+|---|---|
+| `field_end` | The four guarded header reads decode a little-endian U32. Compare the actual AST shift sum with a base-256 fold. A complete payload returns its exclusive end. A short header or payload returns the sentinel. |
+| `scan` | An arbitrary whitespace step on space, tab, CR or LF advances within the input and decreases the remaining length. At loop exit the window must fit and compare equal. Check the two AST byte-range sets for rejection after an ASCII word-ending token, including a following high byte. An invalid cursor remains invalid. |
+| `quoted_pin` | After the scanner accepts the opening quote, the same source guard must protect the closing-byte read and the 64-byte comparison. The expected slice must have length 64 and equal those bytes. This helper does no independent hex validation. |
+| `read_decimal` | One arbitrary decimal fold step from a prefix value in 0 through I32 maximum, overflow cutoff before continuing, progress, canonical zero and adjacent `_i32` suffix. The four source shifts and stores reconstruct the accepted value in big-endian order. Rejections precede the stores. |
+| `operator` | The typed scanner branches select the first non-space byte if it is `+`, `-` or `*`. Otherwise the result is zero. |
+| `binary` | A nonzero result requires the complete token chain, a recognized operator and exact exhaustion after whitespace. A zero result can also represent an invalid operator. |
+| `operand_guard` | Check an arbitrary slot transition in each of the two fixed loops. The second operand requires a closing parenthesis in the stored form. Each write selects zero for the first match and one on the fallback path. |
+| `call_operands` | Check the ordered implementation and contract matches, two argument slots and the operator slot. Success requires both delimiters, the remaining tokens, a nonzero operator and exhaustion. |
+
+The checks use the existing typed forms for control flow, aliasing,
+literal order and placement of writes. SMT takes slice equality, token
+matches at reached cursors and the consumed prefix as observations.
+The scanner and decimal checks concern arbitrary steps and exits. They
+do not certify a full source language, complete rendering equivalence,
+or termination of the compiler. Both operand writers can overwrite slots
+before a failed parse. A wrong output width returns before writes. No
+allocator, process, I/O, retry or progress premise changes. In particular
+no assumption of eventual write completion follows from parser progress.
+
+The [replay](../../build/server/tests/current_compiler_parser.py) authors
+the exact eight named bodies on File and SQLite, checks identical ImplHash
+values and compares every query with the complete compiler ledger.
+The isolated selection at
+`319e5d98e54c777d691b6b97eb51b94c4a4d69337191f76ab934883a505f1a83`
+is a test control. No catalog row is added. Each store runs eight fresh
+queries, reuses eight verdicts, commits and reopens, then rejects eight
+source edits and two wrong pins. Moving intact receipts to the wrong keys
+causes eight fresh checks. Run the solver mutation and provider controls with
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked --offline \
+  --manifest-path draft/build/server/Cargo.toml --features verified-scalar-host \
+  --lib -- parser_proof:: --include-ignored
+```
+
+The optional [Linux oracle](../../build/server/tests/fixtures/compiler_parser_oracle.rs)
+uses the checked self-build emission and verifies all eight member digests
+before linking. Its 79,368 comparisons include all byte pairs at the scanner
+boundary, missing closing quotes, decimal range and byte order, both guard
+spellings, wrong pins and outputs modified on failure. These are finite
+observations of the original unchecked native output.
 
 ### Frame helper guarantees
 
@@ -123,10 +185,11 @@ local queries do not create new exported rules or portable history rows.
 The validator keeps its separate linked check.
 
 On the complete File selection, the first workspace check after import
-reused 28 verdicts and ran the capacity query. The second reused 29 and
-started no Z3 checks. Both used zero package history rows for proof and
+reused 28 verdicts and ran the capacity and eight parser queries.
+The second reused all 37 verdicts and started no Z3 checks. Neither used
+package history rows for proof. Both
 reproduced ledger digest
-`e7612d0a8b0f70f8357c7de9f3a71fafdca90674fe7e280c1781c9b0cee550cb`.
+`917d5a3b5425fb36b02a3ac61dd76cfab3b4cd202cef1debe0ba8026f1a81a4b`.
 
 The four-function MCP replay uses both File and SQLite. Each starts four
 Z3 checks, reuses four verdicts and verifies again after commit and reopen.
