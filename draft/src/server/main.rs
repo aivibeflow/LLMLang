@@ -917,8 +917,23 @@ fn tools() -> Vec<Value> {
         ),
         tool(
             "verify_workspace",
-            "Verify an exact workspace revision and record the results.",
-            mutation(),
+            "Verify an exact workspace revision. Optionally require an exact rechecked Boolean run before recording.",
+            {
+                let mut schema = mutation();
+                let digest = || json!({"type":"string","pattern":"^[a-f0-9]{64}$"});
+                schema["properties"]["required_boolean_replay"] = record(
+                    &[
+                        ("format", json!({"enum":["llmlang-bool-enumeration/v1"]})),
+                        ("implementation_hash", digest()),
+                        ("obligation_hash", digest()),
+                        ("run_id", digest()),
+                        ("query_digest", digest()),
+                    ],
+                    &[],
+                    false,
+                );
+                schema
+            },
             record(
                 &[
                     ("workspace_id", string()),
