@@ -54,6 +54,9 @@ mod file_open_native;
 mod file_seek_native;
 mod foreign_tail;
 mod linear_certificate;
+mod frame_helpers;
+mod parser_proof;
+mod emission_proof;
 mod frame_layout;
 mod layout_size;
 mod frame_validator;
@@ -3901,6 +3904,18 @@ impl Server {
                     sequence_checks.push(job);
                 }
                 if let Some(job) = fallible_copy::proof_job(package, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
+                if let Some(job) = emission_proof::job(package, hash, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
+                if let Some(job) = parser_proof::job(package, hash, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
+                if let Some(job) = frame_helpers::proof_job(package, hash, &package.tables["functions"][hash])? {
                     frame_proofs.insert(hash);
                     sequence_checks.push(job);
                 }

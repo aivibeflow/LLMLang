@@ -3358,6 +3358,15 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         checks[index]["status"] = json!("UNKNOWN");
         checks[index]["reason"] = json!("owned byte update lacks its exact exclusive writer proof");
     }
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        (check["kind"] == super::frame_layout::PROOF_KIND && check["status"] == "VERIFIED"
+            && !super::frame_helpers::layout_ready(check, &checks)).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("frame layout lacks its exact verified stride or signed reader");
+    }
+    super::parser_proof::reconcile(&mut checks);
     reply["report"]["sequence_solver"] = checks[0]["solver"].clone();
     if reply["ok"] == true {
         if checks.iter().all(|check| check["status"] == "VERIFIED") {
