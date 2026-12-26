@@ -99,6 +99,7 @@ mod record_constructor;
 pub mod record_mutation;
 pub mod parent_record;
 pub mod parametric_move;
+pub mod parametric_sum;
 pub mod record_call;
 pub use record_constructor::returned_literal as record_constructor_literal;
 mod record_field;
@@ -2178,6 +2179,7 @@ impl NamedFunctionText {
         }
         if self.checked_forward() { return self.checked_forward_body(contract); }
         if let Some(body) = record_call::replay(self)? { return Ok(body); }
+        if let Some(body) = parametric_sum::replay(self)? { return Ok(body); }
         if let Some(body) = parametric_move::replay(self)? { return Ok(body); }
         if let Some(body) = parent_record::replay(self)? { return Ok(body); }
         if let Some(body) = record_mutation::replay(self)? { return Ok(body); }
@@ -2358,6 +2360,12 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if parametric_sum::replay(self)?.is_some() {
+            if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
+                return Err(invalid("generic sum named signature mismatch"));
+            }
+            return Ok(());
+        }
         if parametric_move::replay(self)?.is_some() || record_mutation::replay(self)?.is_some() || parent_record::replay(self)?.is_some() || record_call::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("named record mutation signature mismatch"));

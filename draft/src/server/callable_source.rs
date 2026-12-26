@@ -295,13 +295,19 @@ fn project_body_with_syntax(
     }
     let spelling = signature.typed["result"].as_str()
         .ok_or_else(|| validation("unsupported result type in the callable-source projection"))?;
-    let result = parse_type(spelling, &type_parameters).map_err(validation)?;
+    let parametric_sum = active && llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed);
+    let expanded = match type_parameters.as_slice() {
+        [ok, err] if parametric_sum && spelling == format!("Result<{ok},{err}>") =>
+            Some(format!("Result<{ok}, {err}>")),
+        _ => None,
+    };
+    let result = parse_type(expanded.as_deref().unwrap_or(spelling), &type_parameters).map_err(validation)?;
     let syntax = parse()?;
     let mut lower = Lower {
         archived_simd_words,
         package, imports, bootstrap_comparison, size_cast, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
-        callable_effects, type_parameters,
+        callable_effects, type_parameters, parametric_sum,
     };
     let mut returns = Vec::new();
     let statements = lower.statements(&syntax.stmts, true, &mut returns)?;
@@ -494,6 +500,7 @@ struct Lower<'a> {
     /// order: every generic annotation in the body resolves through them,
     /// and a use outside them fails closed.
     type_parameters: Vec<String>,
+    parametric_sum: bool,
     error: Option<super::ServerError>,
     /// Whether the body belongs to the callable-effects fragment: awaits,
     /// callback calls, closures, direct pins and the trap boundary admit
@@ -732,7 +739,8 @@ impl Lower<'_> {
                     }
                     Expr::Match(branch) if is_last && tail && semi.is_none()
                         && self.callable_effects && self.closure_depth == 0
-                        && matches!(self.result, BodyType::Option(_)) =>
+                        && (matches!(self.result, BodyType::Option(_))
+                            || self.parametric_sum) =>
                     {
                         statements.push(self.tail_sum_match(branch, returns)?);
                     }
@@ -1011,7 +1019,7 @@ impl Lower<'_> {
         Ok((AuthoredExpression::ValueMatch { ty: ty.clone(), scrutinee: Box::new(scrutinee), arms }, ty))
     }
 
-    /// Two exhaustive, unguarded sum constructors. The success payload
+    /// Two exhaustive, unguarded sum constructors. Each bound payload
     /// lives only in its own arm.
     fn tail_sum_match(
         &mut self, branch: &syn::ExprMatch, returns: &mut Vec<BodyType>,
@@ -1047,6 +1055,11 @@ impl Lower<'_> {
                     && err.elems.len() == 1
                     && matches!(err.elems.first(), Some(Pat::Wild(w)) if w.attrs.is_empty()) =>
                 AuthoredPattern::Err(Box::new(AuthoredPattern::Wildcard)),
+            (BodyType::Result(_, _), AuthoredPattern::Ok(_), Pat::TupleStruct(err))
+                if self.parametric_sum && err.qself.is_none() && err.path.is_ident("Err")
+                    && err.elems.len() == 1 && matches!(err.elems.first(), Some(Pat::Ident(v))
+                        if v.mutability.is_none() && !ambiguous(&v.ident.to_string())) =>
+                self.sum_pattern(&miss.pat)?,
             _ => return Err(unsupported()),
         };
         let (name, bound) = Self::pattern_binding_type(&pattern, &ty).ok_or_else(unsupported)?;
@@ -1056,7 +1069,13 @@ impl Lower<'_> {
         let success = self.expr_in(&hit.body, Some(&result));
         self.slots.pop();
         let (success, hit_type) = success?;
-        let (failure, miss_type) = self.expr_in(&miss.body, Some(&result))?;
+        self.slots.push(BTreeMap::new());
+        if let Some((name, bound)) = Self::pattern_binding_type(&fallback, &ty) {
+            self.declare(&name, Slot { ty: bound, mutable: false, callback: None });
+        }
+        let failure = self.expr_in(&miss.body, Some(&result));
+        self.slots.pop();
+        let (failure, miss_type) = failure?;
         returns.extend([hit_type, miss_type]);
         let arm = |pattern, value| AuthoredMatchArm {
             pattern, guard: None, statements: vec![AuthoredStatement::Return(value)],

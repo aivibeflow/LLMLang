@@ -5464,10 +5464,16 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             .is_some_and(|signature| signature.starts_with('<'));
         if generic {
             if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
-                if !program.unified || body["body"]["kind"] != llmlang_spg::named_function_text::parametric_move::KIND {
+                if !program.unified {
                     return Err(validation("unsupported generic function outside builtin and stdlib"));
                 }
-                parent_record::checked_move(&program.package(), row)?;
+                let package = program.package();
+                if body["body"]["kind"] == llmlang_spg::named_function_text::parametric_move::KIND {
+                    parent_record::checked_move(&package, row)?;
+                } else {
+                    let signature = package.function_signature(row).map_err(validation)?;
+                    structural_result::checked_generic_sum(&package, row, &signature)?;
+                }
             }
             if !body.as_str().is_some_and(builtin::uses_source_primitive) {
                 let package = program.package();

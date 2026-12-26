@@ -146,6 +146,22 @@ pub(super) fn check_moves(
     Ok(selected)
 }
 
+pub(super) fn project_generic_sum(
+    package: &Package, signature: &FunctionSignature, provided: &str, source: &str,
+) -> Result<(NamedFunctionText, AstEnvelope)> {
+    changes::check_exact_function_contract(package, provided)?;
+    if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == provided) {
+        return Err(validation("generic sum requires an empty provided contract"));
+    }
+    let (text, envelope) = llmlang_spg::named_function_text::parametric_sum::project(&signature.typed, source)
+        .map_err(validation)?;
+    let checked = super::callable_source::project_callable_source(package, signature.clone(), &text.text)?;
+    if checked != envelope.body {
+        return Err(validation("generic sum projection changed the typed body"));
+    }
+    Ok((text, envelope))
+}
+
 /// Prove the closed projection against the ordinary typed source pipeline.
 pub(super) fn check_option_projection(
     package: &Package,
@@ -443,6 +459,25 @@ pub(super) struct CheckedRow {
     pub layouts: BTreeMap<String, ExactLayout>,
 }
 
+pub(super) fn checked_generic_sum(
+    package: &Package, row: &Value, signature: &FunctionSignature,
+) -> Result<CheckedRow> {
+    if !llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed) {
+        return Err(validation("unsupported generic function outside builtin and stdlib"));
+    }
+    let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
+    let provided = row["provided_contract_hash"].as_str()
+        .ok_or_else(|| validation("missing generic sum contract"))?;
+    let (named, body) = project_generic_sum(package, signature, provided, &text.text)?;
+    if named != text || row["canonical_body"] != serde_json::to_value(body)? {
+        return Err(validation("stored generic sum disagrees with its exact typed body"));
+    }
+    Ok(CheckedRow {
+        body: syn::parse_str(&text.text).map_err(validation)?,
+        layouts: BTreeMap::new(),
+    })
+}
+
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<CheckedRow>> {
     let signature = package.function_signature(row).map_err(validation)?;
     if let Some(looping) = super::memory_read::kind(row) {
@@ -494,6 +529,9 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
             return Err(validation("stored record field does not match its exact typed projection"));
         }
         return Ok(Some(checked));
+    }
+    if llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed) {
+        return checked_generic_sum(package, row, &signature).map(Some);
     }
     if llmlang_spg::named_function_text::result_option_parameter(&signature.typed).is_some()
         && !row["named_text"].is_null()

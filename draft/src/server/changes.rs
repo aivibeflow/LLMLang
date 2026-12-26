@@ -1950,6 +1950,11 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
     }
+    if llmlang_spg::named_function_text::parametric_sum::covers(&parsed.typed) {
+        let (text, body) = super::structural_result::project_generic_sum(package, parsed, provided, source)?;
+        return stage_unified_function(package, parsed, serde_json::to_value(body)?,
+            provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::result_option_parameter(&parsed.typed).is_some() {
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_result_option(source, parsed)
             .map_err(crate::validation)?;
