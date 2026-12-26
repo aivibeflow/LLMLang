@@ -782,6 +782,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     }
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND
         || super::stream_dispatch::covers(row)
+        || llmlang_spg::named_function_text::scoped_read::covers(&row["canonical_body"])
         || super::file_buffer::covers(row)
         || super::foreign_tail::covers(row)
         || llmlang_spg::checked_record_transform::covers(&row["canonical_body"])

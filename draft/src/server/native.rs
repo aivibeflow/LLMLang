@@ -461,6 +461,8 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
 
 #[derive(Default)]
 pub(super) struct CallBindings {
+    // Populated only by the private pre-publication replay.
+    pub scoped_read: Option<super::memory_read::lowering::Plan>,
     // Authoring and replay use the same owner attribution as native emission.
     pub cleanup_owners: BTreeMap<String, Option<String>>,
     pub callbacks: super::publication::CallbackSelections,
@@ -3682,6 +3684,12 @@ fn lower_body_inner(
         pending.extend(calls.iter().map(|c|c.callee_impl_hash.clone()));
         return Ok((body, calls));
     }
+    if llmlang_spg::named_function_text::scoped_read::covers(&row["canonical_body"]) {
+        let (body, calls) = super::memory_read::lowering::lower(row, bindings, target)?;
+        requirements.requires_std = true;
+        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+        return Ok((body, calls));
+    }
     if super::file_buffer::covers(row) {
         let (body, calls) = super::file_buffer::lower(package, row, bindings, target)?;
         requirements.requires_std = true;
@@ -5629,6 +5637,10 @@ pub(super) fn lower(
         };
         if let Some(plan) = bindings.layout_sizes.get(&implementation) {
             records.add_layout_size(&plan.layout)?;
+        }
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::scoped_read::HELPER {
+            let layout = &bindings.scoped_read.as_ref().ok_or_else(|| validation("missing scoped TransferError layout"))?.layout;
+            records.add_foreign_layouts(&BTreeMap::from([(llmlang_spg::canonical_ast::memory_read::TRANSFER.into(), layout.clone())]))?;
         }
         let outcome = super::structural_result::checked_row(package, row)?;
         if let Some(outcome) = &outcome {

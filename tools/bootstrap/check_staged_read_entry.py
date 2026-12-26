@@ -35,12 +35,12 @@ def replay(c, ws):
     assert "verification" in error, error
     packet = error["verification"]
     assert error["code"] == "ValidationFailed" and packet["status"] == "STAGED_ENTRY_REFUSED", error
-    check_digest("adr060/staged-application/v2", packet)
+    check_digest("adr060/staged-application/v3", packet)
     assert not any(packet[k] for k in ("admitted", "stored", "environment_applied"))
     assert packet["root"]["entry_point"] == packet["site"]
     assert packet["startup"]["static_initializers"] == 0
     assert not packet["startup"]["runtime_participants_checked"]
-    assert not packet["startup"]["emitted_entry_checked"]
+    assert packet["startup"]["emitted_entry_checked"]
     assert "llmlang_main" in packet["startup"]["hosted_wrapper"]
     assert packet["root"]["candidate_inputs"]["imports"] == {"stdlib:native_package": group.VERSIONS["stdlib"]}
     main, helper = packet["direct_call"]
@@ -92,6 +92,60 @@ def replay(c, ws):
     members = {tuple(m) for s in interval["slices"].values() for m in s["members"]}
     assert sorted(members | {(APP, main), (APP, helper)}) == list(map(tuple, packet["participants"]))
     assert packet["cleanup"][3] == interval["slices"]["cleanup"]["root"]
+    lowering = packet["startup"]["lowering"]
+    proof = lowering["compatibility"]
+    assert proof["verification_runs"] == 0
+    check_digest("adr060/private-reflexivity/v1", dict(**proof["edges"], query_hash=proof["digest"]))
+    assert set(proof["edges"]) == {"local", "read", "open"}
+    assert {v["obligation"] for v in proof["edges"].values()} == set(pending)
+    # Reconstruct all three contexts from the real unchanged workspace
+    # and emitted caller requirements. Check that nothing was persisted.
+    raw = c.call("inspect_spg", dict(workspace_id=ws["workspace_id"], mode="raw"))
+    for table in ("functions", "verification_runs", "verification_obligations"):
+        assert not raw["tables"][table]
+    manifest = raw["manifest"]
+    for name, edge in proof["edges"].items():
+        row = pending[edge["obligation"]]
+        assert edge["provided"] == edge["required"] == row["caller_required_contract_hash"]
+        assert edge["context"] == row["verification_context_hash"]
+        assert edge["precondition"] == "empty" and edge["refinement"] == "identical_exact_contract"
+        ctx = {k: manifest[k] for k in ("language_version", "language_component_registry_digest")}
+        ctx.update(caller_provided_contract_hash=PLAIN, callee_provided_contract_hash=edge["provided"])
+        callee = row["callee_impl_hash"]
+        selected, = [b for b in calls[row["caller_impl_hash"]] if b["callee_impl_hash"] == callee]
+        if selected["binding"]:
+            ctx["binding"] = selected["binding"]
+        else:
+            ctx["dependencies"] = {}
+        check_digest("llmlang-verification-context/v1", dict(**ctx, query_hash=edge["context"]))
+        stale = deepcopy(ctx)
+        if "binding" in stale:
+            stale["binding"]["provider_inputs_hash"] = "0"*64
+        else:
+            stale["callee_provided_contract_hash"] = "0"*64
+        try:
+            check_digest("llmlang-verification-context/v1", dict(**stale, query_hash=edge["context"]))
+        except AssertionError:
+            pass
+        else:
+            raise AssertionError("stale context was reused")
+        if name == "read":
+            rule, = edge["rules"]
+            assert rule["kind"] == "ensures" and rule["predicate"] == "read_writes_prefix(dst)"
+        else:
+            assert edge["rules"] == []
+    emitted = lowering["source"]
+    participants = emitted["participants"]
+    assert set(participants) == {id for _, id in packet["participants"]}
+    assert participants[main]["calls"] == [helper]
+    emitted_links = {(a, b) for a, row in participants.items() for b in row["calls"]}
+    assert len(emitted_links) == 17 and {(a, b) for a, _, b in links} <= emitted_links
+    assert emitted["application"]["main"] == packet["startup"]["hosted_wrapper"]
+    assert emitted["disposal"]["drop"] == packet["cleanup"][3]
+    assert "release (acquired)" in emitted["disposal"]["release"]
+    assert not emitted["runtime"]["verified"] and len(emitted["runtime"]["included_units"]) == 6
+    assert lowering["abi"]["scope"] == ["x86_64", "linux"]
+    check_digest("llmlang-read-exact-return-layout/v1", lowering["abi"])
     return packet
 
 
@@ -100,8 +154,9 @@ def spelling(c, ws, packet):
     ops[0]["canonical_body"] = ops[0]["canonical_body"].replace("storage", "scratch").replace("input", "handle")
     ops[3]["canonical_body"] = MAIN.replace("match ", "match   ")
     other = io.apply(c, ws, "renamed", ops, succeeds=False)["verification"]
-    check_digest("adr060/staged-application/v2", other)
+    check_digest("adr060/staged-application/v3", other)
     assert other["direct_call"] == packet["direct_call"]
+    assert other["startup"]["lowering"] == packet["startup"]["lowering"]
     assert other["unchecked_obligations"] == packet["unchecked_obligations"]
     main, helper = packet["direct_call"]
     original = packet["root"]["functions"]

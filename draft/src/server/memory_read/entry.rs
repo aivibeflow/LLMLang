@@ -30,7 +30,7 @@ pub(crate) fn transient(owner: &Program) -> bool {
 
 pub(crate) fn gate(server: &Server, owner: &Program, ops: &Value) -> ServerError {
     match stage(server, owner, ops) {
-        Ok(report) => validation("scoped entry requires checked runtime startup and lowering")
+        Ok(report) => validation("scoped entry lacks verified hosted process participation")
             .with_verification(report),
         Err(e) => e,
     }
@@ -344,13 +344,25 @@ fn stage(server: &Server, owner: &Program, ops: &Value) -> Result<Value> {
     if unchecked.len() != 3 || !owner.tables["verification_runs"].is_empty() {
         return Err(fail());
     }
+    let emission = super::lowering::check(
+        server,
+        owner,
+        &combined,
+        verified_walk,
+        &calls,
+        &unchecked,
+        &site,
+        &helper,
+        to,
+        &wrapper,
+    )?;
     let mut result = json!({"status":"STAGED_ENTRY_REFUSED","direct_call":[site,helper],"graph":capability["digest"],"root":root,"site":site,"participants":selected,
    "unchecked_obligations":unchecked,"resolved_calls":calls,"cleanup":indirect[0],"links":links,"bindings":graph.selected_bindings(),"dependencies":graph.receipt(),
    "environment":interval["environment_hash"],"environment_applied":false,
    "startup":{"static_initializers":0,"hosted_wrapper":wrapper,
       "wrapper_source_digest":hash(&include_str!("../native/hosted_main.rs"))?,"runtime_digest":crate::primitive_contracts::runtime_digest()?,
-   "emitted_entry_checked":false,"runtime_participants_checked":false},
+   "lowering":emission,"emitted_entry_checked":true,"runtime_participants_checked":false},
    "stored":false,"admitted":false});
-    result["query_hash"] = json!(hash(&("adr060/staged-application/v2", &result))?);
+    result["query_hash"] = json!(hash(&("adr060/staged-application/v3", &result))?);
     Ok(result)
 }
