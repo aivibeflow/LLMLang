@@ -1,0 +1,11 @@
+[package]
+name = "llmlang-read-executor"
+version = "0.1.0"
+edition = "2021"
+rust-version = "1.85"
+publish = false
+
+[lib]
+path = "../../src/server/read_executor.rs"
+test = false
+doctest = false

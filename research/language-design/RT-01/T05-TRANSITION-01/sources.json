@@ -1,0 +1,20 @@
+{
+  "private": {
+    "canonicalBody": "{ if gross >= THRESHOLD { return 100; } return 0; }"
+  },
+  "initial": {
+    "canonicalBody": "{ let gross = u * q; return gross - call(\"IMPL\", \"GOAL\", gross); }"
+  },
+  "shared": {
+    "canonicalBody": "{ let gross = unit * quantity; let rebate = pricing::rebate(gross, member); return gross - rebate; }"
+  },
+  "wrong": {
+    "canonicalBody": "{ let gross = unit * quantity; let rebate = pricing::rebate(unit, member); return gross - rebate; }"
+  },
+  "shadow": {
+    "canonicalBody": "{\n    if member {\n        if gross >= 3000 { return 250; }\n        if gross < 1000 { return gross / 12; }\n        if gross < 1212 { return 100; }\n        return gross / 12;\n    }\n    if gross < 1000 { return 0; }\n    return 100;\n}"
+  },
+  "dev-shadow": {
+    "canonicalBody": "{\n        if member == false {\n            if gross >= 1000 { return 100; }\n            return 0;\n        }\n        if gross >= 3000 { return 250; }\n        let offer = gross / 12;\n        if gross >= 1000 { if offer < 100 { return 100; } }\n        return offer;\n    }"
+  }
+}
