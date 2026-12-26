@@ -12281,25 +12281,25 @@ starts with the pinned annotated JSON above. It isolates eight import
 graphs and compares raw tables from clean Git restores on File and SQLite.
 For all 86 labeled source refusals and the one alternate digit expression,
 **zero current bodies are missing or refused**. Both stores accept the
-selected named spelling with changed trivia in all 145 occurrences across
+selected named spelling with changed trivia in all 146 occurrences across
 20 directories. The independent wire reader checks the signature, named
 text, semantic BodyHash and ImplHash against inspected data. The prior
 534-row fresh authoring test removes the original object before both
 prints, covering these same selected rows without immutable reuse.
 
-The 145 occurrences contain 88 distinct ImplHashes and 88 BodyHashes.
+The 146 occurrences contain 88 distinct ImplHashes and 88 BodyHashes.
 Only `stdlib.join` splits one labeled case into two implementation pins.
 Core `7cbabcff…` returns ByteVec. Examples and descriptors `e2af93e4…`
 take an additional spare capacity and return a fallible allocation.
-Keep both selections. Identical stdlib VersionHash `18fbccda…` in the
-last two graphs still selects different syscall imports `e827c23e…` and
-`d314db…`. The replay keys providers by their selected graph. It never
+Keep both selections. The application stdlib `7bbedcb4…` now includes
+position_iter and selects syscalls `e827c23e…`. The descriptor stdlib
+`18fbccda…` selects syscalls `d314db…`. The replay keys providers by their selected graph. It never
 infers old and current behavioral equivalence from an alias.
 
 The two private numerical implementations `1b230379…` and `d00916d6…`
 are reached by bound `libm.sqrt_f80` through exact local calls.
-The remaining 143 occurrences have 166 bindings including aliases.
-For 102, public and provided contracts are identical. For 60, the
+The remaining 144 occurrences have 167 bindings including aliases.
+For 103, public and provided contracts are identical. For 60, the
 public contract is empty and the provider adds only postconditions.
 Four aliases select two nonempty square-root contract pairs. The
 [targeted test](draft/src/server/named_print_tests.rs) submits only the
@@ -12324,8 +12324,11 @@ python3 draft/build/server/tests/labeled_selected_closure_e2e.py draft/build/ser
 cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- wave9_selected_sqrt_refinements --ignored --nocapture
 ```
 
-The selected report SHA-256 is
+The earlier 145-occurrence report had SHA-256
 `2be1928cf73e38d6e21ecbcd92c5986c949e8bef2e3a3fc620f2f64e63d02990`.
+The current 146-occurrence report includes the additional position_iter
+trial and updated obligation identities. Its SHA-256 is
+`35d873e287786e3f143217cc6e38e83c56250584d326fc79bf9cdf8debfa5a30`.
 No migration, grammar change or owner decision is needed for these 87
 exceptions. The 383 bodies outside the selected comparison, ten foreign
 declarations and 92 retired rows retain their preceding classifications.

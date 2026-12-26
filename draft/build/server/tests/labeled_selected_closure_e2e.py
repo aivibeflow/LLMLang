@@ -38,7 +38,7 @@ def groups(targets):
 
 def exceptions(ledger):
     data = ledger.read_bytes()
-    assert sha256(data).hexdigest() == "5829d23196beddc0d38fbdf1effeaad103d5eca49a87616a2d10a747888ec3f2"
+    assert sha256(data).hexdigest() == "06eaf31fc93d6cff1f2db57f9ac5ae555a46ee18d2a0daae6eb426189ff22b16"
     targets = defaultdict(dict)
     for row in json.loads(data):
         for target in row["targets"]:
@@ -46,7 +46,7 @@ def exceptions(ledger):
                 pins = targets[target["path"]]
                 assert target["impl"] not in pins
                 pins[target["impl"]] = (row["impl"], target)
-    assert len(targets) == 20 and sum(map(len, targets.values())) == 145
+    assert len(targets) == 20 and sum(map(len, targets.values())) == 146
     return targets
 
 
@@ -163,7 +163,7 @@ def combine(selections, targets):
     for group, (file, sqlite) in selections:
         assert file == sqlite, group
         rows.extend(evidence(file, targets, group))
-    assert len(rows) == 145
+    assert len(rows) == 146
     assert len({r["labeled"] for r in rows}) == 87
     assert len({r["implementation"] for r in rows}) == 88
     assert {(r["path"], r["implementation"]) for r in rows} == {
@@ -173,13 +173,13 @@ def combine(selections, targets):
     historical = {r["labeled"] for r in rows}
     assert historical.isdisjoint(r["implementation"] for r in rows)
     assert historical.isdisjoint(c["obligation"]["calleeImplHash"] for c in calls)
-    assert len(public) == 166 and len(calls) == 270
+    assert len(public) == 167 and len(calls) == 270
     print("public", Counter(i.get("check", "identical") for i in public))
     print("calls", Counter("local" if c["provider"] == r["path"] else "import"
                            for r in rows for c in r["calls"]))
     print("distinct call obligations", len({c["obligation"]["obligationHash"] for c in calls}))
     data = json.dumps(rows, sort_keys=True, separators=(",", ":")) + "\n"
-    assert sha256(data.encode()).hexdigest() == "2be1928cf73e38d6e21ecbcd92c5986c949e8bef2e3a3fc620f2f64e63d02990"
+    assert sha256(data.encode()).hexdigest() == "35d873e287786e3f143217cc6e38e83c56250584d326fc79bf9cdf8debfa5a30"
     return data
 
 
