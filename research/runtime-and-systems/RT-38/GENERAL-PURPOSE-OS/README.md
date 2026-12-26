@@ -182,6 +182,8 @@ Compare against an external log of actual effects. Report detection and restorat
 
 ## OS-07 Compatibility environments
 
+The [fixed ELF protocol](OS-07-ELF-01/protocol.md) registers c2 on native Linux and a separate Unicorn userspace file service. Native seL4 entry remains a c1 question.
+
 **`os-linux-abi` · KRN-03, 05, 08, 10.** Keep a native API and [source-level POSIX support](../../RT-10/POSIX-RUNTIME-ARCHITECTURE.md) independent of Linux binary support. The [LLMLang libc plan](../../../../plan-libc.md) concerns a library calling Linux. This study asks how an OS can service the calls made by an existing binary.
 
 In [Starnix](https://fuchsia.dev/fuchsia-src/concepts/starnix/syscalls) a Zircon thread runs Linux code in a restricted region. On a syscall Zircon saves registers and returns the same thread to user-space Starnix code with access to shared container state. The handler computes the result or negative errno, processes pending signals and resumes restricted execution. A separate IPC round trip per syscall is optional. A [container](https://fuchsia.dev/fuchsia-src/concepts/starnix/containers) defines its file systems, libraries and initial process.
