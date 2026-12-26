@@ -1,0 +1,28 @@
+{
+  "study": "build-action-authority",
+  "criterion": "c2",
+  "id": "PRIVATE-ACTION-EXCHANGE-01",
+  "base": "8f89c48f6cb05c7f2870756802946b8926f4fd6c",
+  "server_revision": "8bb2bb9998dc4fca33b0143faebf12d687cc64c5",
+  "server_digest": "ddcc7bccf4073aeea1931af1a08dff216fc774e1ef4ce1493758e62a4d5e16df",
+  "source": "../STATIC-SEARCH-ORDER-01/inputs.json",
+  "orders": {"writer":["left","right"], "reader":["left","right"], "reverse":["right","left"], "second":["right","left"]},
+  "fields": ["phase","client","left","right","expected_selection","expected_broker_log"],
+  "pairs": [
+    ["prime", "writer", "A", "B", "A", ["miss","stored"]],
+    ["exact", "reader", "A", "B", "A", ["hit"]],
+    ["unused", "reader", "A", "C", "A", ["hit"]],
+    ["selected", "reader", "D", "B", "D", ["miss","deny-write"]],
+    ["restore", "reader", "A", "B", "A", ["hit"]],
+    ["reverse", "reverse", "A", "B", "B", ["miss","deny-write"]],
+    ["seed-reverse", "second", "A", "B", "B", ["miss","stored"]],
+    ["read-reverse", "reverse", "A", "B", "B", ["hit"]],
+    ["no-reader", "reader", "A", "B", "A", ["deny-read"]],
+    ["no-publisher", "reader", "A", "B", "A", ["revoked"]],
+    ["registry", "reader", "A", "B", "A", []],
+    ["tool", "reader", "A", "B", "A", ["miss","deny-write"]],
+    ["absent", "reader", null, null, null, []],
+    ["invalid", "reader", "invalid", "B", null, []],
+    ["recover", "reader", "A", "B", "A", ["hit"]]
+  ]
+}
