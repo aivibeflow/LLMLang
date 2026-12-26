@@ -30,15 +30,23 @@ def run(suite):
     os.environ[JOURNAL] = filename
     print(f"Timing report: {path}", file=sys.stderr, flush=True)
     write(filename, {"category": "start", "step": suite, "schema": 1})
+    completed = False
     try:
         with step("suite", suite):
             yield
+        completed = True
     finally:
-        summarize(path)
         if previous is None:
             del os.environ[JOURNAL]
         else:
             os.environ[JOURNAL] = previous
+        try:
+            summarize(path)
+        except Exception as error:
+            if completed:
+                raise
+            # Preserve the failed command's exit status as the primary error.
+            print(f"Cannot summarize timing report: {error}", file=sys.stderr)
 
 
 @contextmanager
@@ -73,14 +81,21 @@ def scenario(function, *args):
 
 
 def summarize(path):
-    try:
-        rows = [json.loads(line) for line in path.read_text().splitlines()]
-    except (OSError, ValueError) as error:
-        print(f"Cannot summarize timing report: {error}", file=sys.stderr)
-        return
+    rows = []
+    with path.open("rb") as journal:
+        for number, line in enumerate(journal, 1):
+            try:
+                if not line.endswith(b"\n"):
+                    raise ValueError("unterminated timing record")
+                row = json.loads(line)
+                if not isinstance(row, dict) or "category" not in row:
+                    raise ValueError("expected a timing record with a category")
+            except ValueError as error:
+                raise ValueError(f"{path}:{number}: {error}") from error
+            rows.append(row)
     suite = next((row for row in rows if row["category"] == "suite"), None)
     if suite is None:
-        return
+        raise ValueError(f"{path}: missing suite timing record")
     start = suite["start_ns"]
     end = start + suite["elapsed_ns"]
     order = (
