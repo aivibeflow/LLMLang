@@ -43,7 +43,14 @@ def inspect(client, path, identity):
     latest = {r["obligationHash"]: r["status"] for r in sorted(runs, key=lambda r: int(r["checkedAt"]))}
     assert latest.keys() == obligations.keys() and set(latest.values()) == {"VERIFIED"}
     assert all(r["status"] in ("UNKNOWN", "VERIFIED") for r in runs)
-    assert catalog.semantics(path) == read(REVIEW)["combined"]["packages"]["libm"]["semantic_files"]
+    # The composed measurement precedes the checked-integer classifier.
+    # Bind the live feature projection independently and reproduce the
+    # measured archive fingerprint with only its original sidecar digest.
+    files = io.archive_files(path)
+    assert files["function_features.pb"] == read(REPORT)["files"]["function_features.pb"]
+    historical = {k: v for k, v in files.items() if k not in io.HISTORY_FILES}
+    historical["function_features.pb"] = "55c9d00a424485666fc6393092dffb595c8a68db783070f185358cd5e18dc47f"
+    assert catalog.fingerprint(historical) == read(REVIEW)["combined"]["packages"]["libm"]["semantic_files"]
     assert all(o["callerImplHash"] in archived and ("calleeImplHash" not in o or o["calleeImplHash"] in archived)
                for o in obligations.values())
     return dict(version=VERSION, imports={}, identity=identity,

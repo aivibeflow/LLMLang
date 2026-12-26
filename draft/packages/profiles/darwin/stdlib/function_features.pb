@@ -1,6 +1,6 @@
 HR
 package_name:stdlibRS
-registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfRêG
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfRËF
 rowsHR∂
 Å1eda5da52fce5accec677611290fdbdfe6ddb45040b5ed2d3ba64d56065949ac:aaa71499c3f5596ad0f832fdc31bb5054f7627dd2ac10148318cc01d5086c50bHR[
 analysis_context_digest:@aaa71499c3f5596ad0f832fdc31bb5054f7627dd2ac10148318cc01d5086c50bRW
@@ -139,12 +139,11 @@ incompleteR∂
 direct_featuresRM
 	impl_hash:@d1714d5481c1a0859dd247c467c28c925f8873f8d173a5e00982acb086f7fc13R
 status:
-incompleteR•
-Åfa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc:5ec52831a61cc6cbe5f4ed3e098cb86306084a4ae2abe92ec54d7a9cdd0d2895HR[
-analysis_context_digest:@5ec52831a61cc6cbe5f4ed3e098cb86306084a4ae2abe92ec54d7a9cdd0d2895RF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
-direct_featuresRM
-	impl_hash:@fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fcR
-status:
-incompleteRP
+incompleteR˝
+Åfa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc:fe563eac5ff6e46c5f3a959354c95e309172c61ab213f2592a1af0cd574f2f09HR[
+analysis_context_digest:@fe563eac5ff6e46c5f3a959354c95e309172c61ab213f2592a1af0cd574f2f09R
+diagnostics@R$
+direct_features@R:lang.type.u64RM
+	impl_hash:@fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fcR
+status:completeRP
 version_hash:@6831691c6ed2f47d0d2e9b5b39b488f43ab0ef19b7e435f14dd7960050e54d41
