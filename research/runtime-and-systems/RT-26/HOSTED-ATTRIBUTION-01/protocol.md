@@ -2,6 +2,28 @@
 
 Prospective HOSTED-ATTRIBUTION-01 for
 [runtime-budget-settlement/c3](../../../research-management/registry/stage-5.json).
+
+## Amendment 3 · Main ancestry before measurement
+
+This amendment supersedes only the ancestry and PIN selection below.
+Use the published commit adding this section as PIN. Its direct parent
+must be the replayed protocol, with the replayed implementation and
+main as successive parents. Require coordinator approval of PIN and
+verify its reachability from shared research staging before measuring.
+
+| Step | Original commit | Replay commit | Identical Git tree |
+| --- | --- | --- | --- |
+| Base | `b307498fc398b81221df6a74e252b648e6c8c312` | `a059d732f4d629e09a2e4cf010a732895e943311` | `0200659cf91461857f56fea887d37d481648044a` |
+| Implementation | `f933efecf20067e529f784ced5f4009a4bc7d195` | `a160c4aa2a3b3b8f7373b8caf5b57888bb03031b` | `7ae013e3349cd7329538266321464f21700ae556` |
+| Frozen protocol | `b1e3379042171402407faecd8485e152e7791fab` | `70dc84c32956c30d5b35d0691510d5449b83a4b5` | `647fcae9291edbd2675dfe7f8ba562754e210d46` |
+
+Each pair must resolve to the listed tree. Only this file may differ
+between the replayed protocol and PIN. This preserves every measured
+input, test, checker, arm, budget and decision rule. Record PIN and its
+own tree in new receipts. No measurement preceded this amendment.
+
+## Amendment 2 · Original registration
+
 Amendment 2, before measurement. Preserve the original roster and gates
 from `b307498fc398b81221df6a74e252b648e6c8c312`. The implementation
 parent is `f933efecf20067e529f784ced5f4009a4bc7d195`. Use the published
