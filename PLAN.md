@@ -118,6 +118,7 @@ The [24-document queue review](research/research-management/RT-00/RT-00-DOCUMENT
   The [RT-35 direct-claim audit](research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md) records all 41 claim groups in that stratum and distinguishes finite and SQLite reruns from archive recounts.
   The [values, cleanup and accounting claim audit](research/research-management/RT-00/RT-00-VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT.md) separates six fresh SQLite statement-lifetime cases and 16 local pipe cases from finite and archived findings.
   The [workspace recovery claim audit](research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md) classifies 49 claim groups from 23 direct reports and distinguishes archived receipt recovery from the absent ordinary combined publication route.
+  The [RT-13 table review](research/research-management/RT-00/RT13-TABLE-SEMANTICS-01/REPORT.md) checks all eight tables. All 92 median directions survived pairing, but 29 comparisons had individual exceptions.
   The [RT-11 archive replay](research/research-management/RT-00/ARCHIVE-SEMANTICS-01/REPORT.md) links two archived provider implementations across 30 deliveries and checks seven claims against native calls and recorded exports. Both corpus criteria remain open.
   The [paired CSV inventory](research/research-management/RT-00/CSV-CLAIMS-01/REPORT.md) finds 67,464 matching replies with differing state across 2,757,426 archived pairs. Whole-corpus claim review remains open.
   [Study `corpus-claim-evidence`](research/research-management/registry/stage-0.json)
