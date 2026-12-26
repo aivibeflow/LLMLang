@@ -31,7 +31,7 @@ def operations(role):
             *author("stdlib", role, signature, source)]
 
 
-def refuse_read_exact(client, ws, *, expected_site=None):
+def refuse_read_exact(client, ws, *, expected_site=None, inspect_progress=None):
     signature, body, contract = stock_body("f6b04326d0dd27a4d97620f5e6db2e840b4063a1eea3e97f685f10afb3a10496")
     # Rebind the historical File and TransferError layouts to this edition.
     def current(text):
@@ -76,6 +76,8 @@ def refuse_read_exact(client, ws, *, expected_site=None):
     second = io.apply(client, ws, "read-exact-reborrow", [reborrow], succeeds=False)
     assert second == dict(error, verification=evidence), second
     stale_imports(client, ws, "read-exact", [fn])
+    if inspect_progress is not None:
+        inspect_progress(fn, evidence)
     print("read_exact", error, flush=True)
     return error["message"]
 

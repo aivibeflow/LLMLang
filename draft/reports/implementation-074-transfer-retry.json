@@ -1,0 +1,1659 @@
+{
+  "0": "6cb75253a7d83c89ae5cd7b9cd13f7fe19457d8b5a13a766708aa70d365797c1",
+  "3": "7d2daae6d7c04cf02256ab2602f3cb50f206fad6f393c6c73cec3fba044b623e",
+  "arithmetic_cross_check": {
+    "answers": [
+      "sat",
+      "unsat",
+      "unsat",
+      "sat",
+      "unsat",
+      "sat",
+      "sat",
+      "sat"
+    ],
+    "sha256": "c926d9fc0f40932d555a42fd9dd897802beff70bee02c52a8e5a7d77a0573885",
+    "solver": "Z3 version 4.13.3 - 64 bit"
+  },
+  "linux": {
+    "read": [
+      "0 6 Ok(Bytes(2))",
+      "2 4 Err(Interrupted)",
+      "2 4 Ok(Bytes(2))",
+      "4 2 Ok(Eof)"
+    ],
+    "source": "8037f72f2cd8ff00c66c097bc56c9de20ecbffea204e475c908f82c2cd16d90a",
+    "status": "unchecked",
+    "writes": [
+      {
+        "calls": [
+          [
+            0,
+            6,
+            "0x2"
+          ],
+          [
+            2,
+            4,
+            "-1 EFBIG"
+          ]
+        ],
+        "cause": "Other",
+        "injected_eintr": false,
+        "transferred": 2
+      },
+      {
+        "calls": [
+          [
+            0,
+            6,
+            "0x2"
+          ],
+          [
+            2,
+            4,
+            "-1 EINTR"
+          ],
+          [
+            2,
+            4,
+            "0x2"
+          ],
+          [
+            4,
+            2,
+            "-1 EFBIG"
+          ]
+        ],
+        "cause": "Other",
+        "injected_eintr": true,
+        "transferred": 4
+      }
+    ]
+  },
+  "progress": {
+    "all_return_confinement": "unproved",
+    "assumption": "the reader returns typed outcomes without altering caller scalar state",
+    "bounds": {
+      "obligations": [
+        {
+          "conclusion": {
+            "coefficients": [
+              -1,
+              1,
+              0
+            ],
+            "upper": 0
+          },
+          "name": "initialize_cursor_within_length",
+          "premises": [
+            {
+              "coefficients": [
+                -1,
+                0,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                0,
+                1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                0,
+                -1,
+                0
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            0,
+            1
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              0,
+              -1,
+              0
+            ],
+            "upper": 0
+          },
+          "name": "initialize_cursor_nonnegative",
+          "premises": [
+            {
+              "coefficients": [
+                -1,
+                0,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                0,
+                1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                0,
+                -1,
+                0
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            2
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              0,
+              1,
+              0
+            ],
+            "upper": 18446744073709551614
+          },
+          "name": "call_start_fits_usize",
+          "premises": [
+            {
+              "coefficients": [
+                1,
+                0,
+                0
+              ],
+              "upper": 18446744073709551615
+            },
+            {
+              "coefficients": [
+                0,
+                -1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": -1
+            }
+          ],
+          "steps": [
+            0,
+            2
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              -1,
+              1,
+              0
+            ],
+            "upper": -1
+          },
+          "name": "call_extent_nonempty",
+          "premises": [
+            {
+              "coefficients": [
+                1,
+                0,
+                0
+              ],
+              "upper": 18446744073709551615
+            },
+            {
+              "coefficients": [
+                0,
+                -1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": -1
+            }
+          ],
+          "steps": [
+            2
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              1,
+              -1,
+              0
+            ],
+            "upper": 18446744073709551615
+          },
+          "name": "call_extent_fits_usize",
+          "premises": [
+            {
+              "coefficients": [
+                1,
+                0,
+                0
+              ],
+              "upper": 18446744073709551615
+            },
+            {
+              "coefficients": [
+                0,
+                -1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": -1
+            }
+          ],
+          "steps": [
+            0,
+            1
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              0,
+              0,
+              -1
+            ],
+            "upper": -1
+          },
+          "name": "positive_step_strictly_advances",
+          "premises": [
+            {
+              "coefficients": [
+                1,
+                0,
+                0
+              ],
+              "upper": 18446744073709551615
+            },
+            {
+              "coefficients": [
+                0,
+                -1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                0,
+                0,
+                -1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                1
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            3
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              0,
+              -1,
+              -1
+            ],
+            "upper": 0
+          },
+          "name": "new_cursor_nonnegative",
+          "premises": [
+            {
+              "coefficients": [
+                1,
+                0,
+                0
+              ],
+              "upper": 18446744073709551615
+            },
+            {
+              "coefficients": [
+                0,
+                -1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                0,
+                0,
+                -1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                1
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            1,
+            3
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              -1,
+              1,
+              1
+            ],
+            "upper": 0
+          },
+          "name": "new_cursor_within_length",
+          "premises": [
+            {
+              "coefficients": [
+                1,
+                0,
+                0
+              ],
+              "upper": 18446744073709551615
+            },
+            {
+              "coefficients": [
+                0,
+                -1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                0,
+                0,
+                -1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                1
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            4
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              0,
+              1,
+              1
+            ],
+            "upper": 18446744073709551615
+          },
+          "name": "new_cursor_fits_u64",
+          "premises": [
+            {
+              "coefficients": [
+                1,
+                0,
+                0
+              ],
+              "upper": 18446744073709551615
+            },
+            {
+              "coefficients": [
+                0,
+                -1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                0,
+                0,
+                -1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                1
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            0,
+            4
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              1,
+              -1,
+              0
+            ],
+            "upper": 0
+          },
+          "name": "false_guard_has_no_remaining_bytes",
+          "premises": [
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                1,
+                -1,
+                0
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            1
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              -1,
+              1,
+              0
+            ],
+            "upper": 0
+          },
+          "name": "false_guard_has_no_overshoot",
+          "premises": [
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                1,
+                -1,
+                0
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            0
+          ]
+        }
+      ],
+      "variables": [
+        "length",
+        "cursor",
+        "count"
+      ]
+    },
+    "candidate": {
+      "body": {
+        "branches": [
+          {
+            "bytes": "advance_by_count"
+          },
+          {
+            "eof_or_empty_request": {
+              "cause": "UnexpectedEof",
+              "transferred": "preserve"
+            }
+          },
+          {
+            "interrupted": "retry_without_advance"
+          },
+          {
+            "other_error": {
+              "cause": "propagate",
+              "transferred": "preserve"
+            }
+          }
+        ],
+        "file": {
+          "struct_impl_hash": "123cf93420a8b078daad5c5c1ef8ee9e8b12ccc231260263a8dc777552d70909"
+        },
+        "guard": "transferred_lt_length",
+        "initial_transferred": {
+          "type": "u64",
+          "value": 0
+        },
+        "io_error": {
+          "constant_hash": "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7"
+        },
+        "kind": "file_read_exact_candidate",
+        "length": {
+          "intrinsic": "slice::len",
+          "parameter": 1,
+          "type": "u64"
+        },
+        "normal_completion": "ok_unit",
+        "operands": [
+          {
+            "exclusive_file_parameter": 0
+          },
+          {
+            "exclusive_suffix_parameter": 1,
+            "index_type": "usize",
+            "start": "transferred"
+          }
+        ],
+        "read_outcome": {
+          "constant_hash": "6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47"
+        },
+        "reader": {
+          "kind": "direct_call",
+          "reference": {
+            "impl_hash": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+            "required_contract_hash": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907"
+          }
+        },
+        "transfer_error": {
+          "struct_impl_hash": "352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd"
+        }
+      },
+      "encoding_version": 1
+    },
+    "errno_contents": "unproved",
+    "interrupted_errno": -4,
+    "isolation": "unproved",
+    "no_update": {
+      "goals": [
+        [
+          "next_start_nonnegative",
+          [
+            1,
+            4
+          ],
+          {
+            "coefficients": [
+              0,
+              0,
+              -1
+            ],
+            "upper": 0
+          }
+        ],
+        [
+          "next_request_positive",
+          [
+            2,
+            3
+          ],
+          {
+            "coefficients": [
+              -1,
+              0,
+              1
+            ],
+            "upper": -1
+          }
+        ],
+        [
+          "next_request_fits",
+          [
+            0,
+            1,
+            4
+          ],
+          {
+            "coefficients": [
+              1,
+              0,
+              -1
+            ],
+            "upper": 18446744073709551615
+          }
+        ],
+        [
+          "next_start_fits",
+          [
+            0,
+            2,
+            3
+          ],
+          {
+            "coefficients": [
+              0,
+              0,
+              1
+            ],
+            "upper": 18446744073709551614
+          }
+        ],
+        [
+          "next_request_no_larger",
+          [
+            4
+          ],
+          {
+            "coefficients": [
+              0,
+              1,
+              -1
+            ],
+            "upper": 0
+          }
+        ],
+        [
+          "next_request_no_smaller",
+          [
+            3
+          ],
+          {
+            "coefficients": [
+              0,
+              -1,
+              1
+            ],
+            "upper": 0
+          }
+        ]
+      ],
+      "premises": [
+        {
+          "coefficients": [
+            1,
+            0,
+            0
+          ],
+          "upper": 18446744073709551615
+        },
+        {
+          "coefficients": [
+            0,
+            -1,
+            0
+          ],
+          "upper": 0
+        },
+        {
+          "coefficients": [
+            -1,
+            1,
+            0
+          ],
+          "upper": -1
+        },
+        {
+          "coefficients": [
+            0,
+            -1,
+            1
+          ],
+          "upper": 0
+        },
+        {
+          "coefficients": [
+            0,
+            1,
+            -1
+          ],
+          "upper": 0
+        }
+      ],
+      "variables": [
+        "length",
+        "cursor",
+        "next_cursor"
+      ]
+    },
+    "partition": {
+      "obligations": [
+        {
+          "conclusion": {
+            "coefficients": [
+              0,
+              0,
+              0
+            ],
+            "upper": -1
+          },
+          "name": "parts_cannot_overlap",
+          "premises": [
+            {
+              "coefficients": [
+                0,
+                -1,
+                1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                0,
+                1,
+                -1
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            0,
+            1
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              0,
+              0,
+              0
+            ],
+            "upper": -1
+          },
+          "name": "parent_index_cannot_miss_both_parts",
+          "premises": [
+            {
+              "coefficients": [
+                0,
+                -1,
+                1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                0,
+                1,
+                -1
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            1,
+            0
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              -1,
+              0,
+              1
+            ],
+            "upper": -1
+          },
+          "name": "left_part_stays_below_upper",
+          "premises": [
+            {
+              "coefficients": [
+                0,
+                -1,
+                1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            0,
+            1
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              0,
+              0,
+              0
+            ],
+            "upper": -1
+          },
+          "name": "cut_at_upper_leaves_no_right_index",
+          "premises": [
+            {
+              "coefficients": [
+                0,
+                1,
+                -1
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                -1,
+                0,
+                1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                1,
+                -1,
+                0
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "variables": [
+        "upper",
+        "cut",
+        "index"
+      ]
+    },
+    "query_hash": "5792babfcb5ba85987ac5057c7cc3624698ff06e7f5f36a8dcfec878cf380de0",
+    "reader_call": {
+      "function_signature_hash": "68b526b5059f7a948be2372868046e3b5d74159c0427b564237bf12bfec0fa91",
+      "package_slot": "syscalls",
+      "qualified_interface": "syscalls.read",
+      "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "required_interface_hash": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e"
+    },
+    "release": "unproved",
+    "scope": "valid_typed_inputs_and_returning_selected_reader",
+    "site_query": "531ac1443dc6ab19d2d3f74ae67c19ad93711d0e4a30280adbc0fb9321c344cb",
+    "status": "CONDITIONAL_SCALAR_ONLY",
+    "termination": "unproved"
+  },
+  "providers": {
+    "close": "6e21838febc3220cbaa19e1164114f7f983732f7ec2958014dcf1520a6266701",
+    "close_query": "38df3610b96f6b0d4574a3d7014e284380d28680494ec2f5abb31b812c615942",
+    "open_query": "0eb41ec2caa4faad8cad239d5dbd324e3cf1ad8059d2678b7f5c78af35ad1b77",
+    "openat": "b134c89757dbf19949e7b51ab65054ffb626be350b9fac14f75e2fcd267b6a94",
+    "read": [
+      {
+        "contract_hash": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907",
+        "file_read": {
+          "call": {
+            "binding": {
+              "binding_arch": "x86_64",
+              "binding_os": "linux",
+              "interface": {
+                "interface_hash": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+                "name": "syscalls.read",
+                "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+              },
+              "provider_inputs_hash": "3f60fc90b89834fe45eff63a2d2dec429b3d556349c72b94355ee9122c4494da",
+              "target_arch": "x86_64",
+              "target_os": "linux"
+            },
+            "callee_impl_hash": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "caller_impl_hash": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+          "outcomes": {
+            "empty_request": "unchanged",
+            "eof": "unchanged",
+            "errno": "no_success_frame",
+            "invalid_access": "unchanged",
+            "positive_count": "preserve_suffix_from_returned_count"
+          },
+          "primitive": {
+            "binding": {
+              "binding_arch": "x86_64",
+              "binding_os": "linux",
+              "interface": {
+                "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+                "name": "builtin.syscall",
+                "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+              },
+              "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+              "target_arch": "x86_64",
+              "target_os": "linux"
+            },
+            "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "provider_correspondence": {
+            "catalog_digest": "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652",
+            "conditional_transfer": {
+              "buffer_parameter": 1,
+              "count_parameter": 2,
+              "requires_writable_buffer": true,
+              "result": {
+                "errno_range": [
+                  -4095,
+                  -1
+                ],
+                "success_cap": 2147479552
+              },
+              "successful_read_frame": {
+                "buffer_parameter": 1,
+                "count_parameter": 2,
+                "kind": "preserve_read_suffix"
+              }
+            },
+            "ordinary_implementation_hash": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+            "primitive_obligation_hash": "943fd71b8fcd22f1b37996fdce245f6d13f072f5eb27286676729dcea12497b6",
+            "query_hash": "92b04b84813f362504225536f674195b9e68a7ebce7f49cef2ae55a40a08eee6",
+            "reviewed_implementation_hash": "7178f42fb6e720eec7f88f266dbd8348dc73a99dd518552b465880d754890b7a",
+            "status": "CONDITIONAL",
+            "verification_context_hash": "10bb8a00a47ae1c9e80b6feb1bf9ed97c199800acc777f41969894b49c394ada"
+          },
+          "query_hash": "345b98ff27ba5f7d4968272e6c81f348f778f67444ae90a9b722b36af4207451",
+          "rule_hash": "6c8486f4de88043ad656dcd4822968eedda4a1a3a96cfcf0f21b2adc5c7cbb31",
+          "status": "CHECKED_CONDITIONAL",
+          "substitution": {
+            "count": "slice_length_of_destination",
+            "destination_parameter": 1
+          }
+        },
+        "implementation_hash": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+        "kind": "body_conformance",
+        "predicate": "read_writes_prefix(dst)",
+        "rule_hash": "6c8486f4de88043ad656dcd4822968eedda4a1a3a96cfcf0f21b2adc5c7cbb31",
+        "status": "PROVED_UNDER_ASSUMPTION"
+      },
+      {
+        "contract_hash": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907",
+        "file_read": {
+          "call": {
+            "binding": {
+              "binding_arch": "x86_64",
+              "binding_os": "linux",
+              "interface": {
+                "interface_hash": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+                "name": "syscalls.read",
+                "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+              },
+              "provider_inputs_hash": "3f60fc90b89834fe45eff63a2d2dec429b3d556349c72b94355ee9122c4494da",
+              "target_arch": "x86_64",
+              "target_os": "linux"
+            },
+            "callee_impl_hash": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "caller_impl_hash": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+          "outcomes": {
+            "empty_request": "unchanged",
+            "eof": "unchanged",
+            "errno": "no_success_frame",
+            "invalid_access": "unchanged",
+            "positive_count": "preserve_suffix_from_returned_count"
+          },
+          "primitive": {
+            "binding": {
+              "binding_arch": "x86_64",
+              "binding_os": "linux",
+              "interface": {
+                "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+                "name": "builtin.syscall",
+                "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+              },
+              "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+              "target_arch": "x86_64",
+              "target_os": "linux"
+            },
+            "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+          },
+          "provider_correspondence": {
+            "catalog_digest": "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652",
+            "conditional_transfer": {
+              "buffer_parameter": 1,
+              "count_parameter": 2,
+              "requires_writable_buffer": true,
+              "result": {
+                "errno_range": [
+                  -4095,
+                  -1
+                ],
+                "success_cap": 2147479552
+              },
+              "successful_read_frame": {
+                "buffer_parameter": 1,
+                "count_parameter": 2,
+                "kind": "preserve_read_suffix"
+              }
+            },
+            "ordinary_implementation_hash": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+            "primitive_obligation_hash": "943fd71b8fcd22f1b37996fdce245f6d13f072f5eb27286676729dcea12497b6",
+            "query_hash": "92b04b84813f362504225536f674195b9e68a7ebce7f49cef2ae55a40a08eee6",
+            "reviewed_implementation_hash": "7178f42fb6e720eec7f88f266dbd8348dc73a99dd518552b465880d754890b7a",
+            "status": "CONDITIONAL",
+            "verification_context_hash": "10bb8a00a47ae1c9e80b6feb1bf9ed97c199800acc777f41969894b49c394ada"
+          },
+          "query_hash": "345b98ff27ba5f7d4968272e6c81f348f778f67444ae90a9b722b36af4207451",
+          "rule_hash": "6c8486f4de88043ad656dcd4822968eedda4a1a3a96cfcf0f21b2adc5c7cbb31",
+          "status": "CHECKED_CONDITIONAL",
+          "substitution": {
+            "count": "slice_length_of_destination",
+            "destination_parameter": 1
+          }
+        },
+        "implementation_hash": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+        "interface_hash": "6b0c837ec4153365f82379cde86c322649c3dfe09f0961c212a25e64cdace5c8",
+        "kind": "public_refinement",
+        "predicate": "read_writes_prefix(dst)",
+        "rule_hash": "6c8486f4de88043ad656dcd4822968eedda4a1a3a96cfcf0f21b2adc5c7cbb31",
+        "status": "PROVED_UNDER_ASSUMPTION"
+      }
+    ],
+    "write_all": {
+      "native": {
+        "caller_impl_hash": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+        "query_hash": "29ce163bea350194a3847090c28818121424c550ac88fd4eb0fb981f5b1a1811",
+        "rust_source": "pub (crate) fn checked_file_write_all (file : & mut Record_123cf93420a8b078daad5c5c1ef8ee9e8b12ccc231260263a8dc777552d70909 , src : & [u8]) -> core :: result :: Result < core :: result :: Result < () , Record_352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd > , LlmlangError > { let mut transferred = 0u64 ; let length = src . len () as u64 ; while transferred < length { match llmlang_source_e32eed431d29857f2a603bb43421e1baabb931b4c11659e1b3b53b5214abbd52 (file , & src [transferred as usize ..]) ? { Ok (count) => { if count == 0 || count > length - transferred { return Err (LlmlangError :: InvalidInput) ; } transferred += count ; } Err (Constant_1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7 :: Interrupted) => continue , Err (cause) => return Ok (Err (Record_352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd { cause , transferred })) , } } Ok (Ok (())) }",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "source_query_hash": "aa25feab0502467f41d2073997da483c7444061b1af8b494af670b612b235717",
+        "status": "CHECKED_RUST_COMPARISON",
+        "writer": {
+          "impl_hash": "e32eed431d29857f2a603bb43421e1baabb931b4c11659e1b3b53b5214abbd52",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "writer_native_hash": "514415967d88e00a609156fc1e99d94a95cf46c304f5777d42c3148f785f9832",
+        "writer_query_hash": "99cd91c32e59ed3ac8aa62044dc7184ffd4b6f4df0e2f5021f824d6d61745b61"
+      },
+      "source": {
+        "caller_impl_hash": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+        "entry": "transferred = 0",
+        "error": "return_cause_and_transferred",
+        "error_layout_hash": "91e3e790af290e96c4b534457a32546902581f2277c953cd16aabcb42facca50",
+        "interrupted": "retain_transferred",
+        "invariant": "transferred <= length",
+        "iteration": {
+          "certificates": [
+            [
+              "suffix_start_nonnegative",
+              [
+                1
+              ],
+              {
+                "coefficients": [
+                  0,
+                  -1,
+                  0
+                ],
+                "upper": 0
+              }
+            ],
+            [
+              "suffix_nonempty",
+              [
+                2
+              ],
+              {
+                "coefficients": [
+                  -1,
+                  1,
+                  0
+                ],
+                "upper": -1
+              }
+            ],
+            [
+              "progress",
+              [
+                3
+              ],
+              {
+                "coefficients": [
+                  0,
+                  0,
+                  -1
+                ],
+                "upper": -1
+              }
+            ],
+            [
+              "new_count_nonnegative",
+              [
+                1,
+                3
+              ],
+              {
+                "coefficients": [
+                  0,
+                  -1,
+                  -1
+                ],
+                "upper": 0
+              }
+            ],
+            [
+              "new_count_at_most_length",
+              [
+                4
+              ],
+              {
+                "coefficients": [
+                  -1,
+                  1,
+                  1
+                ],
+                "upper": 0
+              }
+            ],
+            [
+              "new_count_fits_u64",
+              [
+                0,
+                4
+              ],
+              {
+                "coefficients": [
+                  0,
+                  1,
+                  1
+                ],
+                "upper": 18446744073709551615
+              }
+            ]
+          ],
+          "premises": [
+            {
+              "coefficients": [
+                1,
+                0,
+                0
+              ],
+              "upper": 18446744073709551615
+            },
+            {
+              "coefficients": [
+                0,
+                -1,
+                0
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                0,
+                0,
+                -1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                1
+              ],
+              "upper": 0
+            }
+          ],
+          "variables": [
+            "length",
+            "transferred",
+            "count"
+          ]
+        },
+        "normal_exit": "transferred = length",
+        "query_hash": "aa25feab0502467f41d2073997da483c7444061b1af8b494af670b612b235717",
+        "scope": [
+          "x86_64",
+          "linux"
+        ],
+        "status": "CHECKED_CONDITIONAL",
+        "termination": "unproved",
+        "writer": {
+          "impl_hash": "e32eed431d29857f2a603bb43421e1baabb931b4c11659e1b3b53b5214abbd52",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        "writer_native_hash": "514415967d88e00a609156fc1e99d94a95cf46c304f5777d42c3148f785f9832",
+        "writer_premise": {
+          "catalog_digest": "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652",
+          "conditional_transfer": {
+            "buffer_parameter": 1,
+            "count_parameter": 2,
+            "requires_writable_buffer": false,
+            "result": {
+              "errno_range": [
+                -4095,
+                -1
+              ],
+              "success_cap": 2147479552
+            },
+            "successful_read_frame": null
+          },
+          "ordinary_implementation_hash": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+          "primitive_obligation_hash": "7d05db914386213a03302f0660f16c5bb2c5ea82a0ff77ba95435e7908cb596f",
+          "query_hash": "756238f3ad4c6b4fc8a0b63b735a26ee68ba9afebaed6e9b1fb679043ad77467",
+          "reviewed_implementation_hash": "1d2b5fd560b1be625b20c675a67ab07b875005ca6fbc6f7cb856b414604c3a82",
+          "status": "CONDITIONAL",
+          "verification_context_hash": "10bb8a00a47ae1c9e80b6feb1bf9ed97c199800acc777f41969894b49c394ada"
+        },
+        "writer_query_hash": "99cd91c32e59ed3ac8aa62044dc7184ffd4b6f4df0e2f5021f824d6d61745b61"
+      }
+    }
+  },
+  "rejected": [
+    [
+      "continue",
+      "transferred += 1u64",
+      "File read_exact changed its exclusive suffix, progress update or outcome branches"
+    ],
+    [
+      "continue",
+      "transferred = 0u64",
+      "File read_exact changed its exclusive suffix, progress update or outcome branches"
+    ],
+    [
+      "transferred as USize",
+      "0 as USize",
+      "File read_exact changed its exclusive suffix, progress update or outcome branches"
+    ],
+    [
+      "+= count",
+      "+= 1u64",
+      "File read_exact changed its exclusive suffix, progress update or outcome branches"
+    ],
+    [
+      "transferred < length",
+      "transferred <= length",
+      "File read_exact changed its exclusive suffix, progress update or outcome branches"
+    ],
+    [
+      "cause , transferred",
+      "cause , transferred : 0u64",
+      "File read_exact changed its exclusive suffix, progress update or outcome branches"
+    ]
+  ],
+  "review": "3ecaeb67ee6583fc75bbd7812d0bdd3f32a7ff3bc38a71f56aea86d94187bf2a",
+  "site": {
+    "conditional_bounds": {
+      "consequences": [
+        [
+          [
+            0,
+            1
+          ],
+          {
+            "coefficients": [
+              -1,
+              -1,
+              0
+            ],
+            "upper": 0
+          }
+        ],
+        [
+          [
+            2,
+            4
+          ],
+          {
+            "coefficients": [
+              1,
+              1,
+              0
+            ],
+            "upper": 9223372036854775806
+          }
+        ],
+        [
+          [
+            2
+          ],
+          {
+            "coefficients": [
+              0,
+              1,
+              -1
+            ],
+            "upper": -1
+          }
+        ],
+        [
+          [
+            1,
+            3
+          ],
+          {
+            "coefficients": [
+              0,
+              -1,
+              1
+            ],
+            "upper": 16384
+          }
+        ],
+        [
+          [
+            0,
+            4
+          ],
+          {
+            "coefficients": [
+              0,
+              0,
+              1
+            ],
+            "upper": 9223372036854775807
+          }
+        ]
+      ],
+      "premises": [
+        {
+          "coefficients": [
+            -1,
+            0,
+            0
+          ],
+          "upper": 0
+        },
+        {
+          "coefficients": [
+            0,
+            -1,
+            0
+          ],
+          "upper": 0
+        },
+        {
+          "coefficients": [
+            0,
+            1,
+            -1
+          ],
+          "upper": -1
+        },
+        {
+          "coefficients": [
+            0,
+            0,
+            1
+          ],
+          "upper": 16384
+        },
+        {
+          "coefficients": [
+            1,
+            0,
+            1
+          ],
+          "upper": 9223372036854775807
+        }
+      ],
+      "required_entry": [
+        "length <= 16384",
+        "live initialized exclusive destination through observation",
+        "receiver, result and errno storage disjoint from destination",
+        "stable regular ramfs descriptor and no interference"
+      ],
+      "required_provider": [
+        "confine every store including errors",
+        "release before retry or exit"
+      ],
+      "status": "CONDITIONAL_ARITHMETIC_ONLY",
+      "variables": [
+        "base",
+        "progress",
+        "length"
+      ]
+    },
+    "destination": {
+      "parameter": 1,
+      "range": "[base+p,base+n)",
+      "role": "exclusive_suffix"
+    },
+    "errno_suffix": "unspecified",
+    "progress": "only positive reported bytes",
+    "query_hash": "531ac1443dc6ab19d2d3f74ae67c19ad93711d0e4a30280adbc0fb9321c344cb",
+    "reader": {
+      "impl_hash": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+      "required_contract_hash": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907"
+    },
+    "receiver": {
+      "parameter": 0,
+      "role": "exclusive_file"
+    },
+    "review_query": "3ecaeb67ee6583fc75bbd7812d0bdd3f32a7ff3bc38a71f56aea86d94187bf2a",
+    "signature": {
+      "parameters": [
+        {
+          "name": "file",
+          "type": {
+            "borrow": "exclusive",
+            "type": {
+              "struct_impl_hash": "123cf93420a8b078daad5c5c1ef8ee9e8b12ccc231260263a8dc777552d70909"
+            }
+          }
+        },
+        {
+          "name": "dst",
+          "type": "&mut [U8]"
+        }
+      ],
+      "result": {
+        "result": [
+          "Unit",
+          {
+            "struct_impl_hash": "352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd"
+          }
+        ]
+      },
+      "safety": "safe"
+    },
+    "source": {
+      "scalar_signature": "safe (file: {\"borrow\":\"exclusive\",\"type\":{\"struct_impl_hash\":\"123cf93420a8b078daad5c5c1ef8ee9e8b12ccc231260263a8dc777552d70909\"}}, dst: \"&mut [U8]\") -> {\"result\":[\"Unit\",{\"struct_impl_hash\":\"352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd\"}]}",
+      "text": "{ let mut transferred = 0u64 ; let length = slice :: len (dst) as U64 ; while transferred < length { match call (\"90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e\" , \"e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907\" , file , & mut dst [transferred as USize ..]) { Ok (Constant_6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47 :: Bytes (count)) => transferred += count , Ok (Constant_6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47 :: Eof | Constant_6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47 :: EmptyRequest) => return Err (Record_352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd { cause : Constant_1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7 :: UnexpectedEof , transferred , }) , Err (Constant_1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7 :: Interrupted) => continue , Err (cause) => return Err (Record_352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd { cause , transferred }) , } } Ok (()) }",
+      "version": 1
+    }
+  },
+  "stdlib": {
+    "close": {
+      "interface": "6568b1d56f1d608b7ddf7f9dfa0994b6da8029ae0db0ad006b0768f6f9db0ce7",
+      "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "selected": "78d504d04f7f8844352952b0102cc0770005308e75e493c752b3c1cf4cfcf781",
+      "signature": "1ea8eb6e84a8a185d04eedef95e6cb68b2a204ebf48d03ae54f287007a2d6554"
+    },
+    "open": {
+      "interface": "324849d1dc817b68187642b0280f3dfbc169dba43be15d95c5e1599996804410",
+      "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "selected": "99e3f573bb183f80757195eaa38eb2b2124b478e11eddf346f2988926e51c57e",
+      "signature": "ada4ff75c771cfed282eda33e1c0766035d6578aad8c5ea764c53b1fdd07a7e0"
+    },
+    "read": {
+      "interface": "6b0c837ec4153365f82379cde86c322649c3dfe09f0961c212a25e64cdace5c8",
+      "provided": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907",
+      "public": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907",
+      "selected": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+      "signature": "eec74cdfed96840264c98700426a5ec5862d09074308f59e438b5c76abd0ac7d"
+    },
+    "stdin": {
+      "interface": "e8bfb47b0494d2c58c54ae90de625193d03f17fd1f3d29c79f35ab186a17d6ee",
+      "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "selected": "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d",
+      "signature": "2d2d20145503bf32f9de402c99a0e1d887fb3662acd1d03f5aade188ed593046"
+    },
+    "stdout": {
+      "interface": "ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f",
+      "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "selected": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd",
+      "signature": "2d2d20145503bf32f9de402c99a0e1d887fb3662acd1d03f5aade188ed593046"
+    },
+    "write": {
+      "interface": "5bffdff52c037b60cf781d69b4cd978834c5dddb5345629930e6aabe74254788",
+      "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "selected": "e32eed431d29857f2a603bb43421e1baabb931b4c11659e1b3b53b5214abbd52",
+      "signature": "911dead68fa891728d063ef3a3c664f670105a63d5fec8766694768815cf03a8"
+    },
+    "write_all": {
+      "interface": "4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd",
+      "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "selected": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+      "signature": "74e1970aaa67a7dca7c6c971f4b819be5006daa32be49c329395f199ee13c374"
+    }
+  },
+  "syscalls": {
+    "close": {
+      "interface": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+      "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "selected": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+      "signature": "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c"
+    },
+    "openat": {
+      "interface": "634c478f094b8298102370008d37b11a27af69985f982e0eaf734879142db912",
+      "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "selected": "16ed5b5bd490177652aaecbef79ed4815a697e760cc999b8caf381ecff601d06",
+      "signature": "5272ae70d97e2248c85aff1c348b326762e371f878d158d596a25bed12dde3c7"
+    },
+    "read": {
+      "interface": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+      "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "selected": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+      "signature": "68b526b5059f7a948be2372868046e3b5d74159c0427b564237bf12bfec0fa91"
+    },
+    "write": {
+      "interface": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+      "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "selected": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+      "signature": "ac9e194923f7bb1ba295f2d036683ca3b5c3abaaeae7235b41f76eca3018252a"
+    }
+  },
+  "versions": {
+    "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+    "stdlib": "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314",
+    "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+  },
+  "writer_controls": [
+    [
+      "continue",
+      "transferred += 1u64",
+      "File write_all changed its writer, shared suffix, progress update or error branches"
+    ],
+    [
+      "continue",
+      "transferred = 0u64",
+      "File write_all changed its writer, shared suffix, progress update or error branches"
+    ],
+    [
+      "transferred as USize",
+      "0 as USize",
+      "File write_all changed its writer, shared suffix, progress update or error branches"
+    ],
+    [
+      "+= count",
+      "+= 1u64",
+      "File write_all changed its writer, shared suffix, progress update or error branches"
+    ],
+    [
+      "cause , transferred",
+      "cause , transferred : 0u64",
+      "File write_all changed its writer, shared suffix, progress update or error branches"
+    ]
+  ]
+}
