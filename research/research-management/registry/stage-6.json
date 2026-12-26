@@ -1107,6 +1107,48 @@
           ]
         }
       ]
+    },
+    {
+      "id": "sail-compiler-preservation",
+      "goal": "Establish a reusable machine-checked semantic-preservation theorem for the actual LLMLang compiler in a declared RV64 profile.",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "After both start milestones, publish the general theorem and independently replay its machine-checked proof through exact linked and loaded bytes. Establish modeled semantics for every reachable instruction form or exclude unsupported cases explicitly.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "sail-kernel-boundary",
+      "goal": "Transfer a proved synchronous seL4 trap entry and return contract through the compiler theorem on the working LLMLang port.",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "After the start milestones and SAIL-01, pin one single-core configuration and prove the source contract and its transfer under matching register, privilege and memory premises. Check saved/restored registers, return PC and allowed memory changes; keep source refinement and whole-kernel claims separate.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
+    },
+    {
+      "id": "sail-isa-coverage",
+      "goal": "Identify actual ISA model gaps required by the proved compiler and scoped seL4 pilot.",
+      "status": "open",
+      "reports": {},
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "After the start milestones and pilots, inventory reachable instruction forms, extensions and privilege modes. Review existing models before proposing missing forms from pinned public documentation; independently review any extensions and state excluded or unqualified behavior.",
+          "status": "open",
+          "evidence": []
+        }
+      ]
     }
   ]
 }
