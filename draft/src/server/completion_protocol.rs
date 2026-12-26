@@ -12,6 +12,7 @@ mod entry;
 mod handoff;
 mod lifecycle;
 mod settlement;
+mod synchronization;
 
 const RUNTIME: &str = include_str!("native_local_tasks.rs");
 const PROFILE: &str = "llmlang.local-pair-protocol/v1";
@@ -70,6 +71,7 @@ fn extract(source: &str) -> Result<Value> {
 
 fn project(source: &str, policy: &str) -> Result<Value> {
     let file = syn::parse_file(source).map_err(|_| invalid())?;
+    let wrappers = synchronization::wrappers(&file)?;
     let mut blocks = BTreeMap::new();
     let mut digests = BTreeMap::new();
     let mut support = BTreeMap::new();
@@ -251,7 +253,7 @@ fn project(source: &str, policy: &str) -> Result<Value> {
         }
     }
     Ok(
-        json!({"source_hash":hash(&digests)?, "suspension":lifecycle::guards(&blocks,outcome)?, "settlement":settlement::derive(&blocks)?, "handoff":handoff::derive(&blocks, support)?, "entry":entry::derive(&blocks,owners,&dispatch.body,&body.block,policy)?, "deferred":deferred::derive(&blocks, extra, &body.block,policy)?, "functions":digests,
+        json!({"synchronization":synchronization::regions(&blocks, wrappers), "source_hash":hash(&digests)?, "suspension":lifecycle::guards(&blocks,outcome)?, "settlement":settlement::derive(&blocks)?, "handoff":handoff::derive(&blocks, support)?, "entry":entry::derive(&blocks,owners,&dispatch.body,&body.block,policy)?, "deferred":deferred::derive(&blocks, extra, &body.block,policy)?, "functions":digests,
         "cleanup":cleanup,"priority":priority,"wait":checks}),
     )
 }
@@ -364,7 +366,7 @@ fn model(source: &Value) -> Result<Value> {
         return Err(invalid());
     }
     Ok(
-        json!({"lifecycle":lifecycle::compose(source)?,"entry":source["entry"],"deferred":source["deferred"],"handoff":source["handoff"],"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
+        json!({"synchronization":synchronization::compose(&source["synchronization"])?, "lifecycle":lifecycle::compose(source)?,"entry":source["entry"],"deferred":source["deferred"],"handoff":source["handoff"],"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
         "reachable_pairs":seen.len(),"pair_edges":transitions,"pair_take_from":pair_take}),
     )
 }
@@ -469,6 +471,47 @@ mod tests {
         let changed = RUNTIME.replacen(from, to, 1);
         assert_ne!(changed, RUNTIME);
         changed
+    }
+
+    #[test]
+    fn queue_scope_rejects_lock_and_callback_changes() {
+        for source in [
+            edit(
+                "drop(state);\n            drop(previous);",
+                "drop(previous); drop(state);",
+            ),
+            edit("let waker = context.waker().clone();", ""),
+            edit("waiter.wake();", "drop(waiter);"),
+            edit("self.changed.wait(state).unwrap()", "state"),
+            edit(
+                "queue.state.lock().unwrap().request_cancel(target.task)",
+                "Some(false)",
+            ),
+            edit(
+                "before_handoff_commit(interval);",
+                "drop(queue.state.lock().unwrap());",
+            ),
+            edit(
+                "let job = receiver.lock().unwrap().recv();",
+                "let guard = receiver.lock().unwrap(); let job = guard.recv();",
+            ),
+            edit("impl Wake for Registration", "impl Registration"),
+            edit(
+                "if queue.state.lock().unwrap().finish_blocking(task, invocation, receipt)",
+                "if false",
+            ),
+        ] {
+            let projection = extract(&source).unwrap();
+            assert!(synchronization::compose(&projection["synchronization"]).is_err());
+        }
+        let input = extract(RUNTIME).unwrap();
+        assert_eq!(
+            synchronization::compose(&input["synchronization"]).unwrap()["traces"]
+                .as_array()
+                .unwrap()
+                .len(),
+            12
+        );
     }
 
     #[test]
