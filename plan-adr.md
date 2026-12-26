@@ -12051,3 +12051,9 @@ C08 [qualified updates across record loans](draft/reports/implementation-074-par
 checks writes against the exact physical component and every affected
 enclosing invariant. Early and normal returns retain separate evidence
 for each changed root, including the unique owner passed back by value.
+
+C05/C08 [current 0010 Linux selection](draft/reports/implementation-074-balance-current.md)
+restores the unchanged executable with regenerated call obligations and
+checks the full settlement relation against exact helper contracts. A
+separate loan fixture covers receipt materialization. Unified managed
+transaction admission and rollback remain open.
