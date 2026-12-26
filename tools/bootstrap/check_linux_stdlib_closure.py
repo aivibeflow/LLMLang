@@ -43,7 +43,18 @@ def refuse_read_exact(client, ws):
     fn, _, _ = io.linux_function("stdlib", "read_exact", current(signature), current(body))
     fn["provided_contract"] = contract
     error = io.apply(client, ws, "read-exact", [fn], succeeds=False)
+    from check_linux_loans import check_digest, check_review, stale_imports
+    evidence = error.pop("verification")
     assert error == {"code": "ValidationFailed", "message": "read_exact requires all-return suffix confinement, release and isolation evidence"}, error
+    review, site = evidence["loan_review"], evidence["site"]
+    check_review(review, "read")
+    check_digest("linux-read-exact-loan/v1", site)
+    assert site["review_query"] == review["query_hash"]
+    assert site["reader"]["impl_hash"] == "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e"
+    assert site["receiver"] == dict(parameter=0, role="exclusive_file")
+    assert site["destination"] == dict(parameter=1, role="exclusive_suffix", range="[base+p,base+n)")
+    assert site["errno_suffix"] == "unspecified"
+    stale_imports(client, ws, "read-exact", [fn])
     print("read_exact", error, flush=True)
     return error["message"]
 

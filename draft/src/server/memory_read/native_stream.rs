@@ -56,7 +56,7 @@ pub(crate) fn calls(
     if !looping {
         return Ok(BTreeSet::new());
     }
-    let pin = provider(p, row)?;
+    let pin = provider(p, row)?.reader;
     let binding = catalog
         .get("stdlib.io.read")
         .ok_or_else(|| validation("missing memory reader binding"))?;
@@ -119,7 +119,7 @@ pub(crate) fn lower(p: &Package, row: &Value, looping: bool) -> Result<CheckedRo
     let (_, layout, _) = structural_result::record_layout(p, ast::MEMORY, "memory stream", false)?;
     let mut layouts = BTreeMap::from([(ast::MEMORY.to_owned(), layout)]);
     let reader = if looping {
-        let pin = provider(p, row)?;
+        let pin = provider(p, row)?.reader;
         let cause = &ast::signature(false)["result"]["result"][1]["constant_hash"];
         let layout = crate::write_all::transfer_layout(p, ast::TRANSFER, cause.as_str().unwrap())?;
         layouts.insert(ast::TRANSFER.into(), layout);
@@ -163,7 +163,7 @@ pub(crate) fn require_proof(p: &Package, id: &str, report: &Value) -> Result<()>
             .find(|r| r["contract_hash"] == ast::PREFIX)
             .ok_or_else(fail)?;
         json!({"kind":"body_conformance","implementation_hash":id,"contract_hash":ast::PREFIX,
-            "rule_hash":rule["rule_hash"],"query_digest":hash(&provider_conditions(id,row)?)?})
+            "rule_hash":rule["rule_hash"],"query_digest":hash(&provider_conditions(p,id)?)?})
     };
     expected["status"] = json!("VERIFIED");
     let mut matching = report["sequence_checks"]

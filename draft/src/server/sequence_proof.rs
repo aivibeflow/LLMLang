@@ -2528,7 +2528,7 @@ pub(super) fn job(
             || !rule["check_boundary"].is_null() || boundaries.dependencies.contains_key(implementation) {
             return Err(unsupported());
         }
-        let wire = super::memory_read::provider_conditions(implementation, row)?;
+        let wire = super::memory_read::provider_conditions(package, implementation)?;
         let digest = super::hash(&wire)?;
         let mut job = sequence_job(check, implementation, rule, wire);
         job["query_digest"] = json!(digest);
