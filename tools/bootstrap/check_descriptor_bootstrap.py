@@ -67,7 +67,7 @@ def restore(c, path, versions):
     return p
 
 
-def checked_build(c, p, versions, level=0):
+def checked_build(c, p, versions, level=0, *, archive=None):
     n = p["package_name"]
     b = io.build(c, p, level == 3)
     inputs = b["build_inputs"]
@@ -82,7 +82,7 @@ def checked_build(c, p, versions, level=0):
         k = e["library"]
         assert e["version_hash"] == versions[k] and e["imports"] == imports(k, versions)
     tables = package_tables(c, n)
-    check_source_identities(tables, inputs, archived_function_rows(TIPS[n]))
+    check_source_identities(tables, inputs, archived_function_rows(archive or TIPS[n]))
     assert {r["impl_hash"] for r in inputs["bindings"] if r["package_name"] == n} == tables[
         "functions"
     ].keys()

@@ -44,7 +44,7 @@ fn sites(catalog: frame::Catalog) -> Result<Vec<ScalarReference>> {
     match catalog {
         frame::Catalog::Original => Ok(Vec::new()),
         frame::Catalog::FileOpen => dispatch(),
-        frame::Catalog::Numeric | frame::Catalog::Reserved => {
+        frame::Catalog::Numeric | frame::Catalog::Reserved | frame::Catalog::Descriptor => {
             let refs = dispatch()?;
             Ok([0, 0, 1, 1, 0, 1].map(|index| refs[index].clone()).to_vec())
         }
@@ -56,9 +56,8 @@ fn sites(catalog: frame::Catalog) -> Result<Vec<ScalarReference>> {
 // The semantic AST independently binds both hashes. The header cannot
 // select a different provider or substitute for dependency admission.
 fn receipt(catalog: frame::Catalog) -> String {
-    if catalog == frame::Catalog::Reserved {
-        let (version, inputs) = catalog.provider();
-        format!("// stdlib {version} inputs {inputs}\n")
+    if matches!(catalog, frame::Catalog::Reserved | frame::Catalog::Descriptor) {
+        catalog.header()
     } else {
         String::new()
     }
@@ -131,7 +130,9 @@ impl NamedFunctionText {
                 } else if self.scalar_references == dispatch()? {
                     frame::Catalog::FileOpen
                 } else if self.scalar_references == sites(frame::Catalog::Numeric)? {
-                    if self.text.starts_with(&reserved) {
+                    if frame::Catalog::descriptor_source(&self.text) {
+                        frame::Catalog::Descriptor
+                    } else if self.text.starts_with(&reserved) {
                         frame::Catalog::Reserved
                     } else {
                         frame::Catalog::Numeric

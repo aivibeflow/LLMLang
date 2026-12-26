@@ -38,7 +38,16 @@ pub(crate) fn covers(row: &Value) -> bool {
 pub(super) fn selected_catalog(package: &Package) -> Result<frame::Catalog> {
     use llmlang_spg::unified_imports::{from_rows, selected_package_version};
     let imports = from_rows(&package.tables["imports"], false).map_err(validation)?;
-    frame::Catalog::for_version(selected_package_version(&imports, "stdlib").map_err(validation)?).map_err(validation)
+    let version = selected_package_version(&imports, "stdlib").map_err(validation)?;
+    // The two open publications share a version. The selected local frame
+    // disambiguates them for launcher authoring and later native replay.
+    if version == frame::OPEN_STDLIB
+        && crate::launch_arguments::qualified_frame(package, launch::FRAME_NAME)
+            .is_ok_and(|(call, _)| call.impl_hash == launch::DESCRIPTOR_FRAME)
+    {
+        return Ok(frame::Catalog::Descriptor);
+    }
+    frame::Catalog::for_version(version).map_err(validation)
 }
 
 pub(crate) fn author(

@@ -74,7 +74,15 @@ impl NamedFunctionText {
         signature: &str,
         calls: Vec<PackageCall>,
     ) -> Result<(Self, Value)> {
-        let ast = io::project(signature, &calls)?;
+        let catalog = if frame::Catalog::descriptor_source(source) {
+            frame::Catalog::Descriptor
+        } else {
+            if source.trim_start().starts_with("// stdlib") {
+                return Err(invalid("unknown File buffer receipt"));
+            }
+            frame::Catalog::FileOpen
+        };
+        let ast = io::project_selected(signature, &calls, catalog)?;
         let block = compound::parse(source)?;
         let text = compound::render(&block)?;
         if text != compound::render(&expected(&block, signature)?)? {
@@ -83,7 +91,7 @@ impl NamedFunctionText {
         Ok((
             Self {
                 version: TEXT_VERSION,
-                text,
+                text: if catalog == frame::Catalog::Descriptor { catalog.header() + &text } else { text },
                 scalar_signature: Some(signature.to_owned()),
                 primitive_reference: None,
                 adapter_reference: None,
@@ -153,6 +161,16 @@ mod tests {
         assert!(parse(&source.replace("sink", "bytes")).is_err());
         assert!(named.file_buffer_body(&"0".repeat(64)).is_err());
         assert_eq!(io::decode(&ast).unwrap().1.as_slice(), calls);
+        let (updated, mut selected) = parse(&(frame::Catalog::Descriptor.header() + source)).unwrap();
+        assert_eq!(updated.file_buffer_body(open::EMPTY).unwrap(), Some(selected.clone()));
+        assert_eq!(selected["body"]["provider_inputs"], frame::DESCRIPTOR_INPUTS);
+        assert_eq!(io::decode(&selected).unwrap().1.as_slice(), calls);
+        selected["body"]["provider_inputs"] = Value::String(frame::OPEN_INPUTS.into());
+        assert_eq!(ast, selected);
+        let invalid = updated.text.replace(frame::DESCRIPTOR_INPUTS, &"0".repeat(64));
+        assert!(parse(&invalid).is_err());
+        selected["body"]["provider_inputs"] = Value::String("0".repeat(64));
+        assert!(io::decode(&selected).is_err());
         ast["body"]["release"] = Value::Null;
         assert!(io::decode(&ast).is_err());
         let mut swapped = calls;
