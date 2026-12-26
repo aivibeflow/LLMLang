@@ -550,18 +550,22 @@ MCP clause input. Omit the entire rule to leave a bound undeclared.
 
 Current publication checks closed synchronous scalar control, comparisons,
 value transfer, exact local and selected package calls, checked unary
-scalar forwarding applications, and local scalar computations on supported
-native targets. Each provider must discharge its declaration and the
+scalar forwarding applications, local scalar computations and bounded
+nonmovable stackful scalar package tails on supported native targets.
+Each provider must discharge its declaration and the
 binding must meet its public contract. Callers see the retained public
 premise, including the bound in a checked callable parameter. For a scalar
 computation, activation and capture analysis distinguishes cold construction
 from polling. A potential wait contributes both coroutine bits. The
 intrinsic ban on inline thread blocking applies even to an all-effects
-permission. The selected closure, checker revision, canonical rule and
+permission. The admitted stackful tail forwards a single synchronous
+call with Copy arguments. It has no suspension checkpoint or owned cleanup.
+Both success and a declared scalar failure return a completed outcome.
+The selected closure, checker revision, canonical rule and
 native profile enter the existing effect evidence.
 
 The compiler refuses declarations where it cannot check all helpers and
-exits. Examples include stackful tails, owned cleanup, external callbacks,
+exits. Examples include general stackful bodies, owned cleanup, external callbacks,
 recursion, foreign operations and startup. No syscall annotation is admitted by this transport.
 
 #### Classification in the LLMLang execution model

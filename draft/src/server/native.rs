@@ -4300,7 +4300,15 @@ fn lower_body_inner(
         } else {
             super::scalar_source::compile(&ir)?
         };
-        let body = if super::unified_source::is_total_row(package, row)? {
+        let body = if signature.callable_kind() == llmlang_spg::CallableKind::Suspending {
+            super::scalar_source::proof_signature(package, row).map_err(validation)?;
+            if resolved.len() != 1 {
+                return Err(validation("missing exact stackful package tail target"));
+            }
+            // No cancellation checkpoint or owned capture. Both ordinary
+            // outcomes complete the invocation. None is reserved for cancellation.
+            parse_quote!({ core::option::Option::Some((|| -> Result<_, LlmlangError> #body)()) })
+        } else if super::unified_source::is_total_row(package, row)? {
             // Total scalar entry points return the value directly. The
             // ordinary scalar emitter internally carries LlmlangError, as
             // it does for the historical total form below.

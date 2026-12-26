@@ -1,4 +1,4 @@
-"""ADR-070 closed poll and checked callback boundaries over HTTP MCP."""
+"""ADR-070 closed poll, stackful tail and checked callback boundaries over HTTP MCP."""
 from pathlib import Path
 import sys
 from tempfile import TemporaryDirectory
@@ -77,6 +77,14 @@ def direct(c, name, own, required, outer):
     return apply(c, stage, "bind", *export(name, SYNC, text, ids[outer]))
 
 
+def tail(c, name, pub, own, retained):
+    return apply(c, create(c, name), "tail", VERSION, contract("required", retained), contract("own", own),
+                 dict(op="put_import", library="producer", type="native_package", version=pub["version_hash"]),
+                 dict(op="put_interface", id="need", name="producer.work", signature=SYNC,
+                      public_contract=local("required")),
+                 *export(name, SYNC + " effects(suspends)", "{ return producer::work(value); }", local("own")))
+
+
 def controls(c, pub):
     reject(c, direct(c, "localbad", WIDE, ZERO, "plain"), "kernel_entry")
     reject(c, callback(c, "unknown", pub, ZERO, None), "missing bound")
@@ -88,13 +96,24 @@ def controls(c, pub):
     error = c.call("apply_change_set", dict(**scope(stale), idempotency_key="stale", operations=[
         dict(op="put_import", library="producer", type="native_package", version="a"*64)]), succeeds=False)
     assert error["code"] == "MissingDependency", error
-    fiber = apply(c, create(c, "fiber"), "tail", VERSION, contract("required", WIDE),
-                  dict(op="put_import", library="producer", type="native_package", version=pub["version_hash"]),
-                  dict(op="put_interface", id="need", name="producer.work", signature=SYNC,
-                       public_contract=local("required")),
-                  *export("fiber", SYNC + " effects(suspends)", "{ return producer::work(value); }",
-                          local("required")))
-    reject(c, fiber, "stackful caller")
+    reject(c, tail(c, "nobound", pub, ALL, None), "missing bound")
+    reject(c, tail(c, "tooquiet", pub, ZERO, WIDE), "kernel_entry")
+    reject(c, tail(c, "privateonly", pub, ALL, ZERO), "kernel_entry")
+    reject(c, tail(c, "blocktail", pub, ALL, ALL), "thread_block")
+    base = apply(c, create(c, "unsupported"), "init", VERSION, contract("required", WIDE),
+                 dict(op="put_import", library="producer", type="native_package", version=pub["version_hash"]),
+                 dict(op="put_interface", id="need", name="producer.work", signature=SYNC,
+                      public_contract=local("required")))
+    for index, (body, reason) in enumerate((
+        ("{ let pending = producer::work(value); return pending; }", "admitted fiber boundary"),
+        ("{ task_fiber_cancel_current(); return producer::work(value); }", "expected let, return, or if"),
+        ("{ return producer::work(value + 1i32); }", "admitted fiber boundary"),
+        ("{ return producer::work(value).await; }", "unsupported scalar expression"),
+    )):
+        ops = export("unsupported", SYNC + " effects(suspends)", body, base["identities"]["required"])
+        error = c.call("apply_change_set", dict(**scope(base), idempotency_key=f"negative{index}",
+                       operations=ops), succeeds=False)
+        assert reason in error["message"], error
     # Generated Drop bindings currently require an empty public contract.
     from unified_parent_cleanup import cleanup, declaration
     parts = declaration("clean", "part", "amount")
@@ -121,6 +140,8 @@ fn main() {
     }
 }
 """
+    elif name == "fiber":
+        code = "fn main() { for value in [i32::MIN, 0, i32::MAX] { assert_eq!(work(value), Some(Ok(value))); } }"
     else:
         code = "fn main() { for value in [i32::MIN, 0, i32::MAX] { assert_eq!(work(value), Ok(value)); } }"
     run_native_witness(root, built, level, name, f"use llmlang_native::{symbol} as work;\n" + code)
@@ -148,15 +169,25 @@ def run(binary, root, store):
         local_call = direct(c, "localok", ZERO, WIDE, "required")
         local_proof = verify(c, local_call)["dependency_upgrade"]
         local_pub = publish(c, local_call)
+        f = tail(c, "fiber", pub, ALL, WIDE)
+        tail_proof = verify(c, f)["dependency_upgrade"]
+        edge, = tail_proof["checks"]
+        assert edge["call_site"] == "/canonical_body/body/statements/0/value"
+        assert edge["required_contract_hash"] == f["identities"]["required"]
+        assert edge["candidate_version"] == pub["version_hash"]
+        assert edge["candidate_contract_hash"] == p["identities"]["wide"]
+        assert edge["provided_contract_hash"] == p["identities"]["strict"]
+        assert edge["feature_context"] in tail_proof["feature_contexts"]
+        fiber = publish(c, f)
         controls(c, pub)
-        for package, report in ((poller, proof), (wrapped, selected), (local_pub, local_proof)):
+        for package, report in ((poller, proof), (wrapped, selected), (local_pub, local_proof), (fiber, tail_proof)):
             name = package["package_name"]
             req = dict(package_name=name, target="linux-x86_64", expected_version_hash=package["version_hash"])
             inputs = c.call("build_package", req)["build_inputs"]
             assert inputs["feature_contexts"] == report["feature_contexts"]
             expected[name] = req, inputs
     with session(binary, root / "clean", store) as c:
-        for package in (poller, pub, wrapped, local_pub):
+        for package in (poller, pub, wrapped, local_pub, fiber):
             name = package["package_name"]
             restored = c.call("import_package", dict(path=str(clean_git_package(root / name, package))))
             assert restored["version_hash"] == package["version_hash"] and restored["imports"] == package["imports"]

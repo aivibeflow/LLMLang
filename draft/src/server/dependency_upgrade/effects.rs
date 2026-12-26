@@ -221,7 +221,21 @@ fn resolve_subject<'a>(
             }
             continue;
         } else {
-            let signature = direct_types(&package, row, &id, features)?;
+            let signature = if program.name == owner.name && id == root
+                && package.function_signature(row).map_err(validation)?.callable_kind()
+                    == llmlang_spg::CallableKind::Suspending
+            {
+                let typed = crate::scalar_source::proof_signature(&package, row).map_err(validation)?.typed;
+                if native::requires_unsafe_call(&package.manifest.language_version, &typed, row)
+                    || unified_source::is_foreign_row(&package, row)
+                {
+                    return Err(validation("unsafe stackful package tail"));
+                }
+                scalar_types(&typed, features)?;
+                typed
+            } else {
+                direct_types(&package, row, &id, features)?
+            };
             let provided = row["provided_contract_hash"]
                 .as_str()
                 .ok_or_else(|| validation("missing callback helper contract"))?;
@@ -399,6 +413,8 @@ fn resolve_subject<'a>(
         publication_inputs,
         scheduling_scope: if concrete.is_some() {
             "typed_concrete_source"
+        } else if signature.callable_kind() == llmlang_spg::CallableKind::Suspending {
+            "typed_stackful_tail"
         } else {
             "typed_scalar_source"
         },
@@ -600,6 +616,8 @@ impl SourceEffects {
             // existing selected-closure receipt. Never cache a verdict.
             let checker = if self.scheduling_scope == "typed_scalar_computation" {
                 "adr-070/closed-poll/v1"
+            } else if self.scheduling_scope == "typed_stackful_tail" {
+                "adr-070/stackful-tail/v1"
             } else if callback {
                 "adr-070/checked-application/v1"
             } else {
@@ -897,7 +915,9 @@ pub(super) fn check_limits_in(
                     continue;
                 }
                 llmlang_spg::CallableKind::Suspending => {
-                    return Err(validation(format!("missing stackful caller and cleanup evidence at {root}")));
+                    if scheduling::bound(owner, pin)?.is_none() {
+                        return Err(validation(format!("missing stackful caller scheduling bound at {root}")));
+                    }
                 }
                 llmlang_spg::CallableKind::Synchronous => {}
             }

@@ -67,6 +67,10 @@ fn closed(value: &Value) -> Result<()> {
             match tag {
                 "return" | "let" | "assign" | "if" | "var" | "bool" | "i8" | "u8" | "i16"
                 | "u16" | "i32" | "u32" | "i64" | "u64" => (),
+                // scalar_source::compile emits a direct Err variant, without
+                // a helper, unwinding, or a cancellation checkpoint.
+                "fail" if items.len() == 2 && matches!(items[1].as_str(),
+                    Some("InvalidInput" | "DivisionByZero" | "ArithmeticOverflow")) => (),
                 "bin"
                     if matches!(
                         items.get(1).and_then(Value::as_str),
@@ -105,7 +109,7 @@ pub(super) fn enforce(
     };
     if facts.startup.is_some()
         || facts.features.contains("lang.recursion")
-        || facts.scheduling_scope != "typed_scalar_source"
+        || !matches!(facts.scheduling_scope, "typed_scalar_source" | "typed_stackful_tail")
     {
         return Err(validation(
             "unproved scheduling effects for startup, recursion or cleanup",
@@ -123,7 +127,13 @@ pub(super) fn enforce(
             .as_str()
             .ok_or_else(|| validation("missing provided contract"))?,
     )?;
-    let mut pending = vec![(program, root.to_owned(), own.unwrap_or(required))];
+    // Even an unrestricted declaration cannot license a blocking call in
+    // a coroutine. Compare public declarations at their original strength.
+    let mut limit = own.unwrap_or(required);
+    if facts.scheduling_scope == "typed_stackful_tail" {
+        limit = limit.in_coroutine();
+    }
+    let mut pending = vec![(program, root.to_owned(), limit)];
     let mut comparisons = vec![(required, own, root.to_owned())];
     let mut checked = BTreeSet::new();
     while let Some((current, id, limit)) = pending.pop() {
