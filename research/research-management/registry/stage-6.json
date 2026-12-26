@@ -825,7 +825,8 @@
         "protocol1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md",
         "model1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md",
         "protocol2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md",
-        "linux2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/REPORT.md"
+        "linux2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/REPORT.md",
+        "activation": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/protocol.md"
       },
       "criteria": [
         {

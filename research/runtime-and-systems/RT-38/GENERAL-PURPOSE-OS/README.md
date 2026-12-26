@@ -123,7 +123,7 @@ On symmetric multiprocessing (SMP) hardware compare one server with per-core wor
 
 ## OS-05 Namespaces and translators
 
-[Registered model protocol](OS-05-C1/protocol.md) for c1. [Two-root results](OS-05-C1/REPORT.md) cover serial model traces. The [retained descriptor protocol](OS-05-C2/protocol.md) covers c2 on Linux. The [Linux trace](OS-05-C2/REPORT.md) separates retained access from new opens. Both criteria remain open.
+[Registered model protocol](OS-05-C1/protocol.md) for c1. [Two-root results](OS-05-C1/REPORT.md) cover serial model traces. The [retained descriptor protocol](OS-05-C2/protocol.md) covers c2 on Linux. The [Linux trace](OS-05-C2/REPORT.md) separates retained access from new opens. The [activation protocol](OS-05-ACT-C1/protocol.md) tests paired opens during startup. Both criteria remain open.
 
 **`os-namespace-routing` · KRN-08, 10.** Compare one VFS with [Hurd-style distributed lookup](https://www.gnu.org/software/hurd/hurd/virtual_file_system.html). A translator is a user process that serves a node or subtree. An active binding names a live server. A passive binding stores a launch description. Test concurrent first access, failed activation and cleanup. Constrain the launcher to the binding owner's delegated resources.
 
