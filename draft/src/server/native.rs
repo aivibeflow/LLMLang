@@ -2539,6 +2539,18 @@ fn resolve_source_body(
                 suspending,
             }
         };
+        let pin = ResolvedCall {
+            callee_impl_hash: implementation.into(),
+            required_contract_hash: contract.clone(),
+            binding: Some(super::obligations::ResolvedBinding {
+                target_arch: target.0.into(),
+                target_os: target.1.into(),
+                binding_arch: binding_arch.into(),
+                binding_os: binding_os.into(),
+                provider_inputs_hash: None,
+                interface: binding.pin.clone(),
+            }),
+        };
         let polled = source.awaited_names.contains(&source_name);
         if polled && matches!(call, Call::Source { .. }) {
             effects.poll();
@@ -2553,23 +2565,27 @@ fn resolve_source_body(
                     };
                     thread_block.include(effect);
                 }
+                Call::Syscall(op) if target == LINUX_X86_64 && matches!(op.number, 24 | 34)
+                    && package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
+                {
+                    // A possible pause is unsafe inline even without a usable receipt.
+                    // Only report positive wrapper evidence for the exact admitted edge.
+                    let pause = op.number == 34;
+                    if op.types.is_empty() {
+                        effects.syscall_candidate(namespace, &pin, pause);
+                    }
+                    thread_block.include(if pause {
+                        ThreadBlockSummary::MayBlock(vec![source_name.clone()])
+                    } else {
+                        ThreadBlockSummary::Unknown(vec![source_name.clone()])
+                    });
+                }
                 Call::Source { .. } => {}
                 _ => thread_block.include(ThreadBlockSummary::Unknown(vec![source_name.clone()])),
             }
         }
         calls.insert(source_name, call);
-        resolved.insert(ResolvedCall {
-            callee_impl_hash: implementation.into(),
-            required_contract_hash: contract.clone(),
-            binding: Some(super::obligations::ResolvedBinding {
-                target_arch: target.0.into(),
-                target_os: target.1.into(),
-                binding_arch: binding_arch.into(),
-                binding_os: binding_os.into(),
-                provider_inputs_hash: None,
-                interface: binding.pin.clone(),
-            }),
-        });
+        resolved.insert(pin);
     }
     if !resource_boundaries.is_empty() {
         return Err(validation("resource operations require a selected interface binding"));
