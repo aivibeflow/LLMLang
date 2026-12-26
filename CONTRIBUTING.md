@@ -4,6 +4,10 @@
 
 Write project files in English, including documentation, plans, ADRs, RFCs, code comments, and user-facing strings.
 
+## Universal toolchain mechanisms
+
+Follow the [repository-wide universal-mechanism rule](AGENTS.md#universal-mechanisms-not-case-specific-implementations). Contributions must implement reusable semantic rules, not special-case compilation or verification for individual functions, packages, or fixtures. Keep concrete examples and expected outputs in tests; require the general mechanism to handle unseen valid inputs and reject invalid ones under the same rules. Do not weaken or remove a correctness gate while migrating an existing special-case path.
+
 ## Package source storage
 
 Store package function bodies in SPG records. Do not generate or commit
