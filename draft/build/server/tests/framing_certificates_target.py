@@ -48,7 +48,8 @@ def validate(records, mode):
     imports = records[:4]
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
     # The previous reader solved the provider while importing stdlib.
-    cstring = imports[2]["certificates"] == 15
+    records_present = imports[2]["certificates"] == 19
+    cstring = records_present or imports[2]["certificates"] == 15
     before_cstring = mode == "cstring-previous"
     if before_cstring:
         assert cstring
@@ -67,7 +68,7 @@ def validate(records, mode):
     assert [r["direct"] for r in imports] == [0, 0, 10 - nested_hits, later]
     count = imports[3]["certificates"]
     assert count == {"publish": 53, "lane-publish": 55}.get(mode, 57)
-    assert [r["certificates"] for r in imports[:3]] == [0, 0, 15 if cstring else 13 if trim else 11]
+    assert [r["certificates"] for r in imports[:3]] == [0, 0, 19 if records_present else 15 if cstring else 13 if trim else 11]
     assert not any(r["batches"] for r in records)
     phases = {"lane-publish": ["commit"], "lane-damaged": ["cold"], "publish": ["commit"], "damaged": ["cold"], "word-damaged": ["cold"]}.get(
         mode, ["cold", "warm", "commit", "restart"])

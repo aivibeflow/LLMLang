@@ -22,10 +22,16 @@ def files(root):
 
 def witnesses(runs):
     proofs = {}
+    records = set()
     for key, row in runs.items():
         if "certificate" not in row:
             continue
         cert = row["certificate"]
+        if cert["format"] == "llmlang-u64-decimal/v1":
+            payload = b64decode(cert["payload"], validate=True)
+            assert row["status"] == "VERIFIED" and len(payload) == 224
+            records.add(payload[:64])
+            continue
         assert row["status"] == "VERIFIED" and cert["format"] == FRAGMENTS
         payload = b64decode(cert["payload"], validate=True)
         assert len(payload) < 10_000
@@ -33,9 +39,10 @@ def witnesses(runs):
                            obligation=row["obligationHash"], digest=sha256(payload).hexdigest())
     extra = int(any(p["query"] == TRIM for p in proofs.values()))
     owned = int(any(p["query"] == CSTRING for p in proofs.values()))
-    sizes = [77, 169] * owned + [82, 93, 159, 169, 169, 169, 169, 169, 377, 507, 1162] + [169, 195] * extra
+    assert len(records) in (0, 3)
+    sizes = [169] * int(bool(records)) + [77, 169] * owned + [82, 93, 159, 169, 169, 169, 169, 169, 377, 507, 1162] + [169, 195] * extra
     assert sorted(p["size"] for p in proofs.values()) == sorted(sizes)
-    assert sorted(Counter(p["query"] for p in proofs.values()).values()) == [1] * (7 + extra + owned) + [4 + extra + owned]
+    assert sorted(Counter(p["query"] for p in proofs.values()).values()) == [1] * (7 + extra + owned) + [4 + extra + owned + int(bool(records))]
     return proofs
 
 
@@ -93,13 +100,15 @@ def compare(root):
         hits = {"consume": 10, "damaged": 5, "baseline": 2}[mode]
         builds = first["builds"]
         assert [c["direct_z3_checks_started"] for c in builds] == [10 - hits, 0]
+        decimal = 3 if len(first["proofs"]) == 16 and mode != "baseline" else 0
         for c in [*builds, first["cache"]]:
+            checked = hits + (decimal if c is first["cache"] else 0)
             history = c["verification_runs"]
             assert history["local_rows"] == 0
-            assert history["package_rows"] == history["certificates_rechecked"] == hits
-            assert history["package_solver_checks_avoided"] == hits
+            assert history["package_rows"] == history["certificates_rechecked"] == checked
+            assert history["package_solver_checks_avoided"] == checked
         assert len(first["queries"]) == 10 - hits
-        assert first["cache"]["direct_z3_checks_started"] == 3
+        assert first["cache"]["direct_z3_checks_started"] == 3 - decimal
         if mode == "baseline":
             original = first
         else:
@@ -154,18 +163,19 @@ def compare_catalog(root):
                 if phase == "import":
                     assert direct == (10 if mode == "baseline" else 2)
                     continue
-                assert direct == ((11 if mode == "baseline" else 5 + 52 - TOTAL) if phase == "cold" else 0)
+                assert direct == ((11 if mode == "baseline" else 2 + 52 - TOTAL) if phase == "cold" else 0)
                 histories = [r["cache"]["verification_runs"] for r in selected]
                 for field in ("package_rows", "certificates_rechecked", "package_solver_checks_avoided"):
-                    assert sum(h[field] for h in histories) == (48 if mode == "baseline" else 10 + TOTAL + 3)
+                    assert sum(h[field] for h in histories) == (48 if mode == "baseline" else 13 + TOTAL + 3)
                 assert sum(h["local_rows"] for h in histories) == (0 if phase == "cold" else (6 if mode == "baseline" else 52 - TOTAL))
         first, second = per_store
         assert first == second
         arms[mode] = first
     changes = [(r["package"], r["phase"], a[2], b[2])
                for r, a, b in zip(expected[1], arms["baseline"], arms["consume"]) if a[2] != b[2]]
-    assert changes == [("stdlib", "import", 8, 0),
-                       ("bootstrap_spg_framing", "cold", 6, 52 - TOTAL)]
+    assert sorted(changes) == sorted([("stdlib", "import", 8, 0),
+                                      ("stdlib", "cold", 3, 0),
+                                      ("bootstrap_spg_framing", "cold", 6, 52 - TOTAL)])
 
 
 if __name__ == "__main__":

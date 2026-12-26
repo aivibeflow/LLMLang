@@ -40,7 +40,7 @@ def compare(root):
             assert all(row["store"] == store for row in rows)
             starts = json.loads((work / "queries.json").read_bytes())
             assert len(starts) == sum(row["direct"] for row in rows)
-            new_provider = rows[2]["certificates"] == 15 and mode != "previous"
+            new_provider = rows[2]["certificates"] in (15, 19) and mode != "previous"
             expected = set() if new_provider else {residual}
             assert set(starts) == (expected if mode == "consume" else expected | {LANE})
             assert [row["direct"] for row in rows[:4]] == [0, 0, len(expected), 0]
