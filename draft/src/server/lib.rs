@@ -12,6 +12,7 @@ mod byte_search;
 mod byte_update;
 pub use bootstrap_scalar::emit_bootstrap_scalar;
 mod cache_stats;
+mod ci_trace;
 mod c_abi;
 mod c_string_proof;
 mod contract_frontend;
@@ -865,8 +866,7 @@ impl Server {
             "apply_change_set" => self.apply(serde_json::from_value(args)?),
             "verify_workspace" => {
                 let args: RevisionInput = serde_json::from_value(args)?;
-                let verification = self.verify_revision(&args)?;
-                cache_stats::journal("verify_workspace", &verification.response["cache_stats"]);
+                let verification = self.verify_revision(&args, "verify_workspace")?;
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
                 let result = verification.record(self, workspace)?;
@@ -2990,6 +2990,7 @@ impl Server {
     ) -> Result<Value> {
         let stats = (action == "verify" && !cache_stats::active() && cache_stats::journal_enabled())
             .then(cache_stats::Scope::start);
+        let _trace = stats.as_ref().map(|_| ci_trace::Scope::start(None));
         let (domain, step) = if action == "verify" {
             ("llmlang-backend-obligation-input/v1", "workspace obligations")
         } else {
@@ -4409,8 +4410,9 @@ impl Server {
         }))
     }
 
-    fn verify_revision(&self, args: &RevisionInput) -> Result<RevisionVerification> {
+    fn verify_revision(&self, args: &RevisionInput, operation: &str) -> Result<RevisionVerification> {
         let stats = cache_stats::Scope::start();
+        let _trace = ci_trace::Scope::start(Some(&args.workspace_id));
         let _probe_scope = boogie_verify::probe::Scope::start();
         let workspace = self.checked_workspace(args)?;
         let program = &workspace.program;
@@ -4419,7 +4421,10 @@ impl Server {
         require_profile(program.unified, &program.manifest.language_version)?;
         self.check_workspace_base(workspace)?;
         let views = publication::Views::new(self, program);
-        views.during(|| self.verify_admitted(args, workspace, &views, &stats))
+        let verification = views.during(|| self.verify_admitted(args, workspace, &views, &stats))?;
+        // Count completed verification even if a later commit gate refuses publication.
+        cache_stats::journal(operation, &verification.response["cache_stats"]);
+        Ok(verification)
     }
 
     fn verify_admitted(
@@ -4798,7 +4803,7 @@ impl Server {
             self.check_binding_version(program, &catalog_key(program)?)
         })?;
         let verification = run_timing::measure("mcp-stage", "commit_workspace/verify revision", || {
-            self.verify_revision(&args)
+            self.verify_revision(&args, "commit_workspace")
         })?;
         if verification.response["report"]["ok"] == true {
             let report = &verification.response["report"]["report"];
@@ -4844,7 +4849,6 @@ impl Server {
             }
         }
         workspace.check_verified_selection(&verification.response)?;
-        cache_stats::journal("commit_workspace", &verification.response["cache_stats"]);
         let verification = run_timing::measure("mcp-stage", "commit_workspace/record verification history", || {
             verification.record(self, &mut workspace)
         })?;

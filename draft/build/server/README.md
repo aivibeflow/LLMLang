@@ -128,15 +128,54 @@ python3 -B draft/build/server/tests/package_certificates_target.py \
 ### Whole-CI cache statistics
 
 Set `LLMLANG_CI_CACHE_JOURNAL` to an output file to record one
-cache-statistics event per workspace verification and native build
-verification. Required CI combines its three live server suites; the
+cache-statistics event per completed workspace verification (including
+commit verification before later publication gates) and instrumented
+native build verification. Required CI combines its three live server suites; the
 independent optional process-case workflow reports separately. The
 workflow summary and `llmlang-ci-cache-summary` artifact keep package
 and local hits separate. A missing journal or failed suite makes the
 total incomplete. The hit rate counts admitted run-history lookups
 against actual attempts; unrelated checks and fixtures in other CI
 suites are not a denominator. Direct Z3 starts exclude Boogie batches.
+The optional journal field `history_misses` splits attempted misses into
+`no_candidate` and `unadmitted_candidate`. The latter means at least one
+matching history row reached the checker or local provenance test and
+none was admitted. `secondary_hits` counts the subset of either group
+then discharged by ordinary local receipt or certificate replay. The
+remaining misses proceed to the solver path, where a deadline may still
+prevent a start. These counters stay outside the public MCP response.
 Recording and summarizing diagnostic counters do not gate merging.
+
+For an exact obligation trace across a fresh proof, same-workspace reuse,
+an independent workspace with a local receipt, and a cold import, run
+
+```sh
+python3 -B draft/build/server/tests/verification_history_misses.py \
+  draft/build/server/target/debug/llmlang-server
+```
+
+See the [wave9 focused replay](../../reports/implementation-069-ci-history-misses.md)
+for the coverage and interpretation of the counters.
+
+#### Bounded proof identity diagnostics
+
+With `LLMLANG_CI_CACHE_JOURNAL` set, the existing artifact also carries
+the first 32 diagnostic events per verification. Set
+`LLMLANG_CI_CACHE_TRACE=0` to retain only the original counters. For a
+dedicated test daemon, `cold` or `negative` explicitly marks the fixture
+intent. All other values mean unspecified. A miss or rejection alone
+does not establish intent. Mixed-purpose daemons should stay unspecified.
+Changes to environment variables can change conservative local proof
+fingerprints. Keep the environment stable within each measured replay.
+
+`tools/ci_cache_statistics.py` reports repeated keys, cross-job keys,
+and later occurrences in the same daemon workspace. JSON includes route,
+fixture intent, operation, decisions and outcomes. It retains up to
+8,192 events per job and up to 12 example keys. It counts dropped,
+unavailable, malformed and legacy detail separately. Counter totals and
+admission still use the original verifier paths. See the
+[focused example](../../reports/implementation-069-ci-proof-identities.md)
+for identity definitions, limitations and reproduction.
 
 ### Apple Silicon file and stream I/O
 

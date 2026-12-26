@@ -78,6 +78,12 @@ def body_check(result, implementation=None):
     return check
 
 
+def trace_intent(intent):
+    # Only these isolated daemon lifetimes have a single known purpose.
+    enabled = "LLMLANG_CI_CACHE_JOURNAL" in os.environ and os.getenv("LLMLANG_CI_CACHE_TRACE") != "0"
+    return patch.dict(os.environ, {"LLMLANG_CI_CACHE_TRACE": intent} if enabled else {})
+
+
 def check_shipped_certificates(executable, root):
     root.mkdir()
     wrapper, logs = traced_z3(root)
@@ -91,7 +97,7 @@ def check_shipped_certificates(executable, root):
                   for run, _ in archived.values()}
     state = root / "imported"
     with patch.dict(os.environ, Z3=str(wrapper)):
-        with server(executable, state, state_store="json") as client:
+        with trace_intent("cold"), server(executable, state, state_store="json") as client:
             workspace = import_stdlib(client)
             assert not (state / "proof-cache").exists() and not (state / "run-provenance").exists()
             seed = json.loads((state / "state.json").read_text())
@@ -138,10 +144,13 @@ def check_shipped_certificates(executable, root):
         damaged = root / "damaged"
         damaged.mkdir(mode=0o700)
         (damaged / "state.json").write_text(json.dumps(seed))
-        with server(executable, damaged, state_store="json") as client:
+        with trace_intent("negative"), server(executable, damaged, state_store="json") as client:
             result = client.call("verify_workspace", scope(workspace))
             assert result["report"]["ok"] and history_counts(result) == STATS
-            assert query_keys <= queries_sent(logs, manifest), "both exact queries must reach Z3"
+            damaged_queries = queries_sent(logs, manifest)
+            assert query_keys <= damaged_queries, "both exact queries must reach Z3"
+            print(f"stdlib distinct check-sat wires: cold={len(observed)}, damaged={len(damaged_queries)}, "
+                  f"shared={len(observed & damaged_queries)}")
 
 
 def check_local_run(executable, root):

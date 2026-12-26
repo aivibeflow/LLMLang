@@ -89,6 +89,8 @@ impl Certificates {
 }
 
 impl Candidate<'_> {
+    pub fn checker_identity(&self) -> &Value { &self.route.versions }
+
     pub fn key(&self) -> &str {
         &self.key
     }
