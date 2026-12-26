@@ -277,7 +277,11 @@ pub(super) fn job(
             let mut entry = json!({
                 "signature": typed,
                 "body": body,
-                "named_calls": if super::unified_float::source(function).is_some() { json!({}) } else { json!(native::proof_call_names(owner, package, function, catalogs)?) },
+                "named_calls": if super::unified_float::uses_conversion(function) {
+                    let mut projected = function.clone();
+                    projected["canonical_body"] = json!(source);
+                    json!(native::proof_call_names(owner, package, &projected, catalogs)?)
+                } else if super::unified_float::source(function).is_some() { json!({}) } else { json!(native::proof_call_names(owner, package, function, catalogs)?) },
                 "provided_contract": provided,
             });
             if let Some(assumptions) = primitive_models.get(hash).and_then(|model| model.get("source_assumptions")) {

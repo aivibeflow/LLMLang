@@ -9454,7 +9454,7 @@ fn integer_kind(tag: &str) -> Option<ScalarType> {
 /// The `libm::to_<int>_f80` (proof) and `libm::try_to_<int>_f80` (checked)
 /// conversion spellings over the eight fixed-width integer targets. The
 /// float-kind `to_*_f80` projections are casts and stay outside this mapping.
-fn f80_conversion_spelling(name: &str) -> Option<(ScalarType, F80ConversionMode)> {
+pub(crate) fn f80_conversion_spelling(name: &str) -> Option<(ScalarType, F80ConversionMode)> {
     let rest = name.strip_prefix("libm::")?.strip_suffix("_f80")?;
     let (direction, kind) = rest.rsplit_once('_')?;
     let ty = integer_kind(&kind.to_ascii_uppercase())?;
