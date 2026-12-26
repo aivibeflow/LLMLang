@@ -264,6 +264,34 @@ def semantic_files(path):
     return files
 
 
+def refresh_consumers(server, work, backend, graph):
+    """Reissue caller evidence against the active providers without importing stale callers."""
+    providers = {name: pub for name, pub in graph.items() if name not in CONSUMERS}
+    with session(server, work / "author", backend) as c:
+        restore(c, providers)
+        std = providers["stdlib"]
+        assert len(package_tables(c, "stdlib")["functions"]) == 44
+        publications = [author_hello(c, std)[0], echo.echo(c, std)]
+        publications.extend(numeric.author(c, k, stdlib=std["version_hash"]) for k in numeric.ENTRIES)
+        assert tuple(pub["package_name"] for pub in publications) == CONSUMERS
+        for pub in publications:
+            name = pub["package_name"]
+            validate(name, pub)
+            original = io.archive_files(graph[name]["package_path"])
+            fresh = io.archive_files(Path(pub["package_path"]))
+            assert original.keys() == fresh.keys(), name
+            changed = {key for key in original if original[key] != fresh[key]}
+            assert changed <= io.HISTORY_FILES | {
+                "verification_obligations.dump", "verification_obligations.index.pb"
+            }, (name, changed)
+            output = work / "generated" / name
+            shutil.copytree(pub["package_path"], output)
+            graph[name] = dict(selected(name), package_path=io.clean_git_package(
+                work / "refreshed" / name, dict(pub, package_path=output)
+            ))
+            assert io.archive_files(graph[name]["package_path"]) == fresh
+
+
 def graph_from_checkout(work, regenerate):
     graph = {}
     for name in VERSIONS:
@@ -513,7 +541,10 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("work", type=Path)
-    parser.add_argument("--regenerate", action="store_true")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--regenerate", action="store_true")
+    mode.add_argument("--refresh-consumers", action="store_true",
+                      help="reissue only caller evidence in WORK/generated and replay those Git restores")
     parser.add_argument("--author-store", choices=["file", "sqlite"], default="file")
     args = parser.parse_args()
     if not __debug__:
@@ -524,6 +555,8 @@ def main():
     if args.regenerate:
         generate(server, work, args.author_store)
     graph = graph_from_checkout(work, args.regenerate)
+    if args.refresh_consumers:
+        refresh_consumers(server, work, args.author_store, graph)
     first = replay(server, work, "file", graph)
     replay(server, work, "sqlite", graph, first)
 
