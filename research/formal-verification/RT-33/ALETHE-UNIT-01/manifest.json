@@ -1,0 +1,38 @@
+{
+  "base": "f694e6169a311265a79992b59103e05efb8b8d98",
+  "development_only": [
+    "20f2522ac2f38da4cbde1edf398cebac627fd1c39cfb6c5a34c6999b3a133a7d",
+    "863fad118b01894b9d971e95c3f04e723f692af54f5f26d54d9558a5657ee767"
+  ],
+  "external_assumptions": [],
+  "format": "alethe/carcara-qf-lia-v1",
+  "inputs": {
+    "draft/build/server/tests/alethe_unit.py": "6619d3b2be8810e07a305a64cf28b50d1de1ca8275c06d8c3a9f14528f394d85",
+    "draft/build/server/tests/verification_certificate_target.py": "d8274aed7142aaae514ad12fb4adfe299cedf9ed44e7090206bf584b72b41c4e",
+    "draft/src/server/proof_certificates.rs": "37d5c61b72e9fcd75e0ed803f75264fe056024ddedda13c906dc2f411a42b8f5",
+    "draft/src/server/state_solver.rs": "81aac5b0d4051f785d8aba64fcba63ab8996c454cf021a16e61ff5d6b7d83a70",
+    "draft/src/server/verification_runs.rs": "065b06cc18e310913d244154f58775fbab4b966c655bafde344d9e72ea24d897",
+    "research/formal-verification/RT-33/ALETHE-UNIT-01/dev.py": "4a3642abc2e684458a572c079969a63cd770b92991ed439dc37fea135de4af09",
+    "research/formal-verification/RT-33/ALETHE-UNIT-01/protocol.md": "590c64fdd67ed12a4dc161f5abf799ffe1a6ffe0f8c7aecfc741a28bb0be42eb",
+    "research/formal-verification/RT-33/SMT-EXTERNAL-CERTIFICATE-CACHE-01/evidence.json": "c5c0e3f5150cbe6b8a1a098bf1f486e0e27bc1b8550ccb02725c9f8a881d2aa4",
+    "research/formal-verification/RT-33/SMT-STATE-POLARITY-01/base.alethe": "863fad118b01894b9d971e95c3f04e723f692af54f5f26d54d9558a5657ee767",
+    "research/formal-verification/RT-33/SMT-STATE-POLARITY-01/evidence.json": "271d79f74bc6ba3224591c6d3323e00b120eb9fb59cdbcd5709a823bf08e1611"
+  },
+  "profile": [
+    "2.5.8.1.1",
+    "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+  ],
+  "query_digest": "673cf8ffdd65a464ac0ffac6f6440bc0231936e314f033ffeecde7ba4c5c2617",
+  "source": {
+    "argument": "amount: U64",
+    "balance": "amount",
+    "exit": "balance >= 0",
+    "package": "certificate_unsigned"
+  },
+  "tools": {
+    "carcara": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c"
+  },
+  "wire": "(set-logic QF_LIA)\n(declare-const arg_0 Int)\n(assert (>= arg_0 0))\n(assert (<= arg_0 18446744073709551615))\n(assert (not (>= arg_0 0)))\n(check-sat)\n(exit)\n"
+}
