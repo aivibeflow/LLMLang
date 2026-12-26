@@ -244,7 +244,8 @@ impl Initializer {
                     > members
                         .iter()
                         .take_while(|(_, v)| {
-                            matches!(v, Self::Record { .. } | Self::Factory { .. })
+                            matches!(v, Self::Record { .. } | Self::Factory { .. }
+                                | Self::Payload { .. } | Self::Variant { .. })
                         })
                         .count()
             {
@@ -285,6 +286,12 @@ pub struct Site {
     pub moved_argument: Option<Box<Initializer>>,
 }
 
+// Enum construction in the completed prefix has no provider call.
+// The exact field and tuple types are checked against the selected layout.
+fn enum_initializer(expr: &Expr) -> bool {
+    matches!(Initializer::parse(expr), Ok(Initializer::Variant {..} | Initializer::Payload {..}))
+}
+
 pub fn factory_site(source: &str) -> Result<Option<Site>> {
     let syntax = compound::parse(source)?;
     let bad = || invalid("expected one qualified parent initializer");
@@ -294,6 +301,7 @@ pub fn factory_site(source: &str) -> Result<Option<Site>> {
         let init = local.init.as_ref().ok_or_else(bad)?;
         let (call, guard) = match &*init.expr {
             Expr::Struct(_) => continue,
+            e if enum_initializer(e) => continue,
             Expr::Call(c) if (index == 0 && c.args.is_empty()) || c.args.len() == 1 => (c, None),
             Expr::Try(t) if t.attrs.is_empty() => {
                 let Expr::Call(c) = &*t.expr else {
@@ -462,7 +470,7 @@ fn guarded(
             || id.by_ref.is_some()
             || id.subpat.is_some()
             || init.diverge.is_some()
-            || !(matches!(*init.expr, Expr::Struct(_))
+            || !(matches!(*init.expr, Expr::Struct(_)) || enum_initializer(&init.expr)
                 || (factory
                     .as_ref()
                     .is_some_and(|(site, _)| site.index == index)

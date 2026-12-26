@@ -68,6 +68,8 @@ pub struct EnumArm {
     pub name: String,
     pub arity: usize,
     // Slot indices here are local to this payload pattern.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub guard: Option<usize>,
     pub result: Read,
 }
 
@@ -120,6 +122,7 @@ impl Body {
                     Read::Select {path,arms} if !path.is_empty() && path.iter().all(|s|valid(s))
                         && !arms.is_empty() && arms.iter().all(|arm| {
                             crate::check_hash(&arm.constant_hash).is_ok() && valid(&arm.name)
+                                && arm.guard.is_none_or(|i| i < arm.arity)
                                 && (fixed_literal(&arm.result) || matches!(arm.result,Read::Slot(i) if i < arm.arity))
                         }) => (),
                     Read::Binary {left, right,..} => { pending.push(left); pending.push(right); }
@@ -260,7 +263,7 @@ fn read(e: &Expr, names: &[String]) -> Result<Read> {
             };
             let mut arms = Vec::new();
             for arm in &m.arms {
-                if !arm.attrs.is_empty() || arm.guard.is_some() { return Err(bad()); }
+                if !arm.attrs.is_empty() { return Err(bad()); }
                 let mut binders = Vec::new();
                 let path = match &arm.pat {
                     syn::Pat::Path(p) if p.attrs.is_empty() && p.qself.is_none() => &p.path,
@@ -281,9 +284,13 @@ fn read(e: &Expr, names: &[String]) -> Result<Read> {
                 let Read::Variant {constant_hash,name} = read(&syn::Expr::Path(syn::ExprPath {
                     attrs:vec![],qself:None,path:path.clone()
                 }),&[])? else { return Err(bad()) };
+                let guard = if let Some((_,test)) = &arm.guard {
+                    let Read::Slot(slot) = read(test,&binders)? else { return Err(bad()) };
+                    Some(slot)
+                } else { None };
                 let result = read(&arm.body,&binders)?;
                 if !fixed_literal(&result) && !matches!(result,Read::Slot(_)) { return Err(bad()); }
-                arms.push(EnumArm {constant_hash,name,arity:binders.len(),result});
+                arms.push(EnumArm {constant_hash,name,arity:binders.len(),guard,result});
             }
             Ok(Read::Select {path,arms})
         }
@@ -545,6 +552,22 @@ mod tests {
         let pin = json!({"struct_impl_hash":"a".repeat(64)});
         json!({"parameters":[{"name":"a","type":{"borrow":"shared","type":pin}},
                              {"name":"b","type":{"borrow":"exclusive","type":pin}}],"result":"I64"})
+    }
+
+    #[test]
+    fn guarded_payload_binders_are_local_and_pinned() -> Result<()> {
+        let sig = json!({"parameters":[signature()["parameters"][1]],"result":"Bool"});
+        let item = format!("Constant_{}::Item","c".repeat(64));
+        let source = format!("{{ let next = {item}(true,false); b.value = next; return match b.value {{ {item}(a,b) if a => b, {item}(x,y) => x }}; }}");
+        assert!(!super::super::record_call::candidate(&sig,&source));
+        let (named,body) = project(&sig,&source)?;
+        let ast = body.ast()?;
+        assert_eq!(named.project(&"d".repeat(64))?,ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?,ast);
+        assert_eq!(project(&sig,&source.replace("a,b","flag,b").replace("if a","if flag"))?.1.ast()?,ast);
+        assert_ne!(project(&sig,&source.replace("if a","if b"))?.1.ast()?,ast);
+        assert!(project(&sig,&source.replace("if a","if x")).is_err());
+        Ok(())
     }
 
     #[test]

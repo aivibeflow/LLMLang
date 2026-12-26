@@ -884,6 +884,12 @@ fn enum_selection(
         let v = &write["enum_value"];
         let case = v["tag"].as_u64().and_then(|n| cases.get(n as usize))
             .ok_or_else(|| invalid("missing enum constructor"))?;
+        let case = if let Some(n) = case["guard"].as_u64() {
+            match v["args"][n as usize].as_bool().ok_or_else(|| invalid("missing Boolean payload"))? {
+                true => &case["hit"],
+                false => &case["miss"],
+            }
+        } else { case };
         return match case["slot"].as_u64() {
             Some(i) => constant(&v["args"][i as usize]),
             None => constant(&case["literal"]),
@@ -899,10 +905,16 @@ fn enum_selection(
     let tag = symbol("tag".into(),"U32")?;
     let mut result = None;
     for (i,case) in cases.iter().enumerate().rev() {
-        let value = match case["slot"].as_u64() {
-            Some(n) => symbol(format!("{i}_{n}"),text(&variants[i]["payload"][n as usize])?)?,
-            None => constant(&case["literal"])?,
+        let mut project = |arm: &Value| match arm["slot"].as_u64() {
+            Some(n) => symbol(format!("{i}_{n}"),text(&variants[i]["payload"][n as usize])?),
+            None => constant(&arm["literal"]),
         };
+        let value = if let Some(n) = case["guard"].as_u64() {
+            let hit = project(&case["hit"])?;
+            let miss = project(&case["miss"])?;
+            let guard = symbol(format!("{i}_{n}"),"Bool")?;
+            format!("(ite {guard} {hit} {miss})")
+        } else { project(case)? };
         result = Some(match result {
             None => value,
             Some(other) => format!("(ite (= {tag} {i}) {value} {other})"),

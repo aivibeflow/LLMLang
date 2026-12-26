@@ -444,16 +444,15 @@ pub fn admit_unified_structure_rows(tables: &Tables) -> Result<BTreeMap<String, 
     admit_structure_rows(tables, true)
 }
 
-/// Ordinary record layouts can embed the copyable scalar tuples in ADR-066.
+/// Ordinary record layouts can embed the scalar tuples in ADR-066.
 /// Specialized IO and state-view consumers still require unit-only enums.
 pub fn record_enum_geometry(pin: &str, row: &Value) -> Result<RecordLayout> {
     let name = row["name"].as_str().ok_or_else(|| invalid("missing enum layout name"))?;
     let declaration = &row["canonical_declaration"];
     constant::validate_row(pin, name, declaration)?;
     match serde_json::from_value(declaration.clone())? {
-        constant::Declaration::Enum { variants, copy_policy: crate::structure::CopyPolicy::Copyable } =>
-            variant_layout(&variants),
-        _ => unit_enum_geometry(pin,row),
+        constant::Declaration::Enum { variants, .. } => variant_layout(&variants),
+        _ => Err(invalid("expected an enum declaration for the record field")),
     }
 }
 

@@ -84,7 +84,7 @@ pub(super) fn plan(
         !d.parents.is_empty() || d.fields.iter().any(|f| matches!(&f.kind, llmlang_spg::structure::MemberType::Scalar(t) if matches!(t.as_str(),"IWord"|"UWord")))
             || d.fields
                 .iter()
-                .any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }))
+                .any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. } | llmlang_spg::structure::MemberType::Constant { .. }))
     } else {
         false
     };

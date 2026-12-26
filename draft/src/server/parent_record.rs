@@ -561,7 +561,7 @@ pub(super) fn project(
         let owned = declaration
             .fields
             .iter()
-            .take_while(|f| matches!(f.kind, MemberType::Structure { .. }))
+            .take_while(|f| matches!(f.kind, MemberType::Structure { .. } | MemberType::Constant { .. }))
             .count();
         if *initialized > declaration.parents.len() + owned || declaration.contract_hash.is_none() {
             return Err(validation("invalid partial constructor prefix"));
@@ -805,7 +805,7 @@ pub(super) fn mutation(
         for step in &body.steps {
             let (path, mut input) = match step {
                 Step::Bind(v) => {
-                    let frozen = inputs.read(v, &locals, writes.len())?;
+                    let frozen = inputs.transfer(v, &mut locals, writes.len())?;
                     locals.push(frozen);
                     continue;
                 }
@@ -820,8 +820,8 @@ pub(super) fn mutation(
                     continue;
                 }
                 Step::ParentWrite {path,value} => (path.clone(),json!({"value":value,"kind":"I64"})),
-                Step::WritePath {path,value} => (path.clone(),inputs.read(value,&locals,writes.len())?),
-                Step::Write {slot:0,field,value} => (vec![field.clone()],inputs.read(value,&locals,writes.len())?),
+                Step::WritePath {path,value} => (path.clone(),inputs.transfer(value,&mut locals,writes.len())?),
+                Step::Write {slot:0,field,value} => (vec![field.clone()],inputs.transfer(value,&mut locals,writes.len())?),
                 _ => return Err(validation("unexpected second record root")),
             };
             if input["kind"] != *check_path(&path)? {
@@ -848,6 +848,9 @@ pub(super) fn mutation(
                         Read::I64(v) if fields[&path] == "I64" => json!({"path":path,"value":v}),
                         Read::Field { slot, field } if !cleanup => {
                             let source = place(*slot,field)?;
+                            if fields[&source].len() == 64 && expressions::has_payload(expressions::variants(package,&fields[&source])?) {
+                                return Err(validation("payload fields require exhaustive projection"));
+                            }
                             if fields[&source] != fields[&path] { return Err(validation("projected field types differ")); }
                             json!({"path":path,"source":source})
                         }

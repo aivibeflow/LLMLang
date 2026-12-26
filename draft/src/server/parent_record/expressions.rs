@@ -8,8 +8,8 @@ pub(super) fn variants<'a>(package: &'a Package, pin: &str) -> Result<&'a [Value
     let row = package.tables["constants"].get(pin).ok_or_else(|| validation("missing record enum"))?;
     llmlang_spg::structure_layout::record_enum_geometry(pin, row).map_err(validation)?;
     let d = &row["canonical_declaration"];
-    if d["copy_policy"] != "copyable" {
-        return Err(validation("record projection requires a copyable enum"));
+    if d["copy_policy"] != "copyable" && !has_payload(d["variants"].as_array().expect("validated enum")) {
+        return Err(validation("whole unit enum projection requires a copyable enum"));
     }
     Ok(d["variants"].as_array().expect("validated enum"))
 }
@@ -34,6 +34,22 @@ pub(super) struct Inputs<'a> {
 }
 
 impl Inputs<'_> {
+    // A bound forbidden enum is a complete fresh constructor or a move
+    // from another local. Neither a field nor a scalar match binding can
+    // supply such a value. The only branch in this spine exits immediately.
+    pub fn transfer(&mut self, v: &Read, locals: &mut [Value], at: usize) -> Result<Value> {
+        let value = self.read(v,locals,at)?;
+        if let Read::Slot(id) = v {
+            if value.get("enum_value").is_some() {
+                let pin = value["kind"].as_str().ok_or_else(|| validation("missing enum identity"))?;
+                if self.package.tables["constants"][pin]["canonical_declaration"]["copy_policy"] == "forbidden" {
+                    locals[*id - self.parameters] = Value::Null;
+                }
+            }
+        }
+        Ok(value)
+    }
+
     pub fn read(&mut self, v: &Read, locals: &[Value], at: usize) -> Result<Value> {
         let path = match v {
             Read::I64(value) => return Ok(json!({"value":value,"kind":"I64"})),
@@ -68,10 +84,11 @@ impl Inputs<'_> {
             Read::Select {path,arms} => {
                 let pin = self.fields.get(path).ok_or_else(|| validation("unknown enum place"))?;
                 let variants = variants(self.package,pin)?;
-                if !has_payload(variants) || arms.len() != variants.len() {
+                if !has_payload(variants) {
                     return Err(validation("expected exhaustive scalar-payload match"));
                 }
                 let mut cases = vec![Value::Null; variants.len()];
+                let mut guarded = vec![None; variants.len()];
                 let mut kind = Value::Null;
                 for arm in arms {
                     if pin != &arm.constant_hash { return Err(validation("match arm selects another enum")); }
@@ -81,16 +98,29 @@ impl Inputs<'_> {
                     if !cases[tag].is_null() || arm.arity != expected.len() {
                         return Err(validation("duplicate arm or wrong pattern arity"));
                     }
-                    let ty = if let Read::Slot(slot) = &arm.result {
-                        cases[tag] = json!({"slot":slot});
-                        expected.get(*slot).ok_or_else(|| validation("missing payload slot"))?.clone()
+                    let (ty,mut projection) = if let Read::Slot(slot) = &arm.result {
+                        let ty = expected.get(*slot).ok_or_else(|| validation("missing payload slot"))?.clone();
+                        (ty,json!({"slot":slot}))
                     } else {
                         let literal = self.read(&arm.result,&[],at)?;
-                        cases[tag] = json!({"literal":literal["value"]});
-                        literal["kind"].clone()
+                        (literal["kind"].clone(),json!({"literal":literal["value"]}))
                     };
                     if !kind.is_null() && kind != ty { return Err(validation("match arm types differ")); }
                     kind = ty;
+                    if let Some(slot) = arm.guard {
+                        if expected.get(slot).is_none_or(|ty| ty != "Bool") || guarded[tag].is_some() {
+                            return Err(validation("expected one Boolean payload guard before its fallback"));
+                        }
+                        guarded[tag] = Some((slot,projection));
+                    } else {
+                        if let Some((slot,hit)) = guarded[tag].take() {
+                            projection = json!({"guard":slot,"hit":hit,"miss":projection});
+                        }
+                        cases[tag] = projection;
+                    }
+                }
+                if cases.iter().any(Value::is_null) {
+                    return Err(validation("missing unguarded enum fallback"));
                 }
                 let temp = self.calculations.len();
                 self.reads.push(json!({"source":path,"source_at":at,"kind":pin}));
@@ -133,7 +163,8 @@ impl Inputs<'_> {
                 return Ok(json!({"temp":temp,"kind":target}));
             }
             Read::Slot(id) => return id.checked_sub(self.parameters)
-                .and_then(|i| locals.get(i)).cloned().ok_or_else(|| validation("missing scalar snapshot")),
+                .and_then(|i| locals.get(i)).filter(|v| !v.is_null()).cloned()
+                .ok_or_else(|| validation("missing snapshot or use after enum move")),
             Read::Path(path) => path.clone(),
             Read::Field {slot:0,field} => vec![field.clone()],
             _ => return Err(validation("expected qualified scalar read")),
