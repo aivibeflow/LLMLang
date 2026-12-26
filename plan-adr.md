@@ -12108,6 +12108,8 @@ layout. No public receipt or machine concurrency guarantee follows.
 
 [U147 complete owner inputs](draft/reports/implementation-074-owned-assembly.md)
 cover multiple explicit forbidden-copy moves into parent slots and reverse
-cleanup of the staged prefix on Result failure. The admission boundary
-requires all incoming owners to be staged before the failure guard.
+cleanup of the staged prefix on Result failure. Earlier guards
+account separately for unmoved parameters and initialized locals.
+Competing cleanup calls across these scopes or across outstanding
+parameters remain refused pending a specified relative order.
 Parent extraction and implicit conversion remain refused.

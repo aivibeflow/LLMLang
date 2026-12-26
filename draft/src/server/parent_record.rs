@@ -593,7 +593,7 @@ pub(super) fn project(
         super::record_result::validate_projection(package,&sig.typed,rules[0])?;
     }
     if let Some(owners) = owners {
-        plan.assemble(root, &layout, owners, complete)?;
+        plan.assemble(root, &layout, owners, complete, failure)?;
     } else if let Initializer::Projected { struct_impl_hash, guard, value } = complete {
         plan.projected(sig, root, &layout, struct_impl_hash, *guard, value, &mut syntax, relation)?;
     } else if let Initializer::Conditional { parameters, value } = complete {
@@ -641,6 +641,16 @@ pub(super) fn project(
             let sequence = cleanup_prefix(count);
             job["partial_initialization"] =
                 json!({"initialized":prefix,"error":error,"cleanup_sequence":sequence});
+            if let Some(inventory) = job["projected_input"].get("guard_ownership").cloned() {
+                let partial = &mut job["partial_initialization"];
+                if !inventory["parameter_cleanups"].as_array().unwrap().is_empty() {
+                    if !sequence.is_empty() {
+                        return Err(validation("unspecified relative cleanup order for parameters and staged locals"));
+                    }
+                    partial["cleanup_sequence"] = inventory["parameter_cleanups"].clone();
+                }
+                partial["ownership"] = inventory;
+            }
             if let Some((index, field, partial)) = &nested_failure {
                 // The callee has already dropped its own completed prefix
                 // before ? returns through the enclosing initialized locals.

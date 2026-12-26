@@ -78,3 +78,72 @@ three invalid commits per store. Related regressions covered
 `unified_parent_cleanup`, `unified_partial_parent`,
 `unified_parent_linear` and `unified_explicit_parent`. The managed
 protocol tests also passed within the nine server tests.
+
+## Earlier guards with outstanding inputs
+
+The follow-up to `826ff679aff4ce8ce70c5faadb08addc58f79689` relaxes
+the all-staged restriction above for the same explicit Result form.
+It preserves previous all-staged evidence and package identities.
+The checker partitions the success moves at the guard. Every parameter
+index must occur once in the success literal at the exact declared
+position. At failure it belongs either to a completed prefix local or
+to the outstanding parameter set. A fresh prefix literal also counts
+as a completed local. There is no root, suffix literal or move into a
+future parent on that path.
+
+The projected input digest binds the partition, selected revisions,
+physical layouts and cleanup providers. The failure report uses
+parameter-relative paths for outstanding inputs. Its parameter list
+is indexed by signature position for identification only. Inert
+forbidden-copy inputs remain in the inventory even with no cleanup
+calls. Static invariants must verify independently for the complete
+success value and every component including those dropped on failure.
+An invalid initializer prevents commit. It cannot become a dynamic
+error return. The verifier checks ownership structurally for this
+linear syntax and uses the existing solver for state predicates.
+
+| Completed prefix | Remaining input slots | Cleanup calls on Err(17) |
+| --- | --- | --- |
+| empty | 0, 1, 2 | slot 2 base |
+| left | 0, 2 | slot 2 base |
+| left, middle | 0 | middle.base |
+| left, middle, tail | 0 | tail then middle.base |
+
+Slots 1 and 0 are distinct inert Plus owners. Slot 2 is a Minus with
+an owned Base. Tail is a new literal. The completed Bundle drops
+middle.base then tail on the normal complete-owner path.
+
+**Open ordering question.** Given cleanup-bearing inputs a, b and c,
+stage a as left and b as right and return Err before moving c.
+ADR-063 requires right before left. It does not explicitly place c
+relative to that partial construction sequence or order several
+outstanding inputs. The server refuses both competing cases. It
+allows a single outstanding tree with cleanup when no staged local
+has cleanup, or any completed prefix with only inert inputs left.
+There is no new explicit disposal syntax or guarantee on unwinding.
+
+Run `python3 -B tests/unified_owner_guard.py target/debug/llmlang-server`
+from the same directory as above. File and SQLite selected identical
+pins after replacing the Base cleanup provider.
+
+| Identity | Digest |
+| --- | --- |
+| VersionHash | `16f8eef26ff3826828e5ffce469456060bddf14b83cdf68cb5acc4f5be01bc56` |
+| guard1 ImplHash | `d872a1656d11a3b78ee86fba990edc25f246082b46e5f9c1b1d0880d5ff4a6ca` |
+| Selected Base.release ImplHash | `47e0bee98ad201a57f805265383da29b02a940b8d716cb4d3644c286bd29d15c` |
+
+Each verification has 38 construction checks. The 32 guarded rows
+retain their implementation and physical paths across the rebind
+and all change projected input digest. Clean Git import, named
+reapplication and repeat verification recover the new selection.
+Linux O0/O3 witnesses observe both branches without granting native
+verification authority.
+
+Focused rerun passed 20 library and nine server tests, including
+receipt and managed protocol controls. The three MCP scripts were
+`unified_owner_guard`, `unified_owned_assembly` and
+`unified_partial_parent`. The new script rejected ten changes at
+apply and three invalid commits per store. O0 normal-path traces
+show no local drops on success, one Minus drop for prefixes 0–2,
+and Tail followed by Minus for prefix 3. These observations exclude
+unwind paths and do not define the missing ordering rule.

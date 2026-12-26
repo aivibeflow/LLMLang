@@ -1,5 +1,5 @@
 //! A complete input is consumed at one explicit initializer position.
-//! Guarded failure can only happen after all inputs have been staged.
+//! The selected layout and cleanup operations determine guard eligibility.
 use super::*;
 
 pub(super) fn slot(e: &Expr, owners: &[Value]) -> Option<usize> {
@@ -116,7 +116,7 @@ pub(super) fn validate(owners: &[String], node: &Initializer) -> Result<()> {
         }
         match member {
             Initializer::Input(i) => {
-                if *i >= owners.len() || !moved.insert(*i) || limit.is_some_and(|n| index >= n) {
+                if *i >= owners.len() || !moved.insert(*i) {
                     return Err(bad());
                 }
             }
@@ -169,9 +169,16 @@ mod tests {
         let ast = node.ast(&ty)?;
         assert_eq!(named.project(&"d".repeat(64))?, ast);
         assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        let early = src
+            .replace("let next = a;", "")
+            .replace("right: next", "right: a");
+        let (named, node) = super::super::project(&sig, &early, &ty)?;
+        let partial = node.ast(&ty)?;
+        assert_ne!(partial, ast);
+        assert_eq!(named.project(&"d".repeat(64))?, partial);
+        assert_eq!(decode_body(&encode_body(&partial)?)?, partial);
         for bad in [
-            src.replace("let next = a;", "")
-                .replace("right: next", "right: a"),
+            early.replace("right: a", "right: b"),
             src.replace("next = a", "next = b"),
             src.replace("next", "a"),
         ] {
