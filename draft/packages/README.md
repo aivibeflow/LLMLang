@@ -15,11 +15,47 @@ Runnable examples are in [draft/examples](../examples/README.md).
 | [syscalls](syscalls/README.md) | `39` | `builtin` `0.4.32` |
 | [stdlib](stdlib/README.md) | [`0.9.42`](stdlib/manifest.json) | `builtin` `0.4.32`, `syscalls` `39`, `darwin_io` `0.3.0` |
 
-The [Linux framing publication](bootstrap_spg_framing/README.md)
-uses a separate [unified provider selection](profiles/linux-framing)
+The [Linux framing publication](bootstrap_spg_framing/README.md) and
+[bootstrap stdio](bootstrap_scalar_stdio/README.md) share a separate [unified provider selection](profiles/linux-framing)
 with exact content-addressed pins. Import that closure into its own
 catalog. The table above describes the historical labeled selections.
 
 Import dependencies before their consumers. Follow the
 [MCP bootstrap guide](../docs/bootstrap.md) for the import steps.
 Superseded historical snapshots remain recoverable from Git history.
+
+## Pre-release catalog inventory
+
+[Check the roster](../../tools/check_unified_coverage.py) from the
+repository root with `python3 -B tools/check_unified_coverage.py`.
+Count stored rows per selection. The 23 product directories contain
+732 function rows before and after the stdio replacement at `42effe3e`.
+Each has a single version. The historical comparison still covers 694
+rows including 55 framing and four stdio inputs now held in test fixtures.
+
+| Live selection | Rows | Retention reason |
+| --- | ---: | --- |
+| Labeled builtin, syscalls, stdlib and darwin_io | 425 | Full provider sets, including the 11 macOS stdlib variants and 10 Darwin rows |
+| Labeled libc, libm and linux_net | 159 | Native consumers, including the TCP example's exact address layout |
+| Hosted bootstrap compiler | 33 | Two public roots, 30 reachable helpers and one authenticated rewrite input |
+| Ten labeled examples | 18 | Default native build and process contracts, including eight private helpers |
+| Unified Linux providers | 38 | Independent builtin, syscall and stdlib selections of 4, 9 and 25 rows |
+| Unified framing and stdio | 59 | 55 current framing implementations and four replacement forwards |
+
+Across the 635 labeled rows, 582 distinct implementations have selected
+bindings. Traversing compatibility obligations from those roots reaches
+49 more. The remaining compiler input `184ee038` is used by
+[authenticated authoring](../build/server/tests/unified_first_block_e2e.py).
+Three syscall implementations are selected by the
+[continuation rules](syscalls/contract_rules.json) for vfork, rt_sigreturn
+and uretprobe. None of these four is an obsolete duplicate.
+
+The smaller unified dependency closure cannot replace the full labeled
+providers. The reviewed Linux-only greeting, raw write and socket
+projections leave the [ordinary native builds](../build/server/tests/native_build_e2e.py)
+and their pinned dependencies in use. Retiring those selections requires
+a replacement for those consumers, including their target coverage.
+The eight tool directories under `tools/bootstrap` hold nine further
+rows for bootstrap producers, guards, replay and test inputs. The four
+server fixture directories hold 111 rows including the atomic publication
+and lowering cases. Neither set is a product profile.

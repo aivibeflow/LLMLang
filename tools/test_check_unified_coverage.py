@@ -63,3 +63,34 @@ class CoverageTests(unittest.TestCase):
                     dict(gap, callable_probe={"diagnostic": "missing", "body_hash": "ad" * 32})]:
             with self.assertRaisesRegex(ValueError, "bootstrap probe"):
                 bootstrap_gaps([bad])
+
+
+class CatalogTests(unittest.TestCase):
+    def test_live_selections_include_unbound_and_alternate_inputs(self):
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        result = catalog_inventory(ROOT / "draft")
+        self.assertEqual((result["roots"], result["bound"], result["private"], result["unified"]),
+                         (23, 582, 49, 97))
+        self.assertEqual(result["stdio_replaced"], 4)
+        self.assertEqual({name: [pin[:8] for pin in pins] for name, pins in result["detached"].items()},
+                         {"packages/bootstrap_rust_compiller": ["184ee038"],
+                          "packages/syscalls": ["20e8194f", "b3922bab", "ce9b2060"]})
+
+    def test_reject_stale_stdio_import_and_same_count_debug_drift(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        original = Path.read_bytes
+        for table, before, after, message in (
+            ("manifest", b'"dependencies":{', b'"dependencies":{"bootstrap_scalar_stdio":"1",', "stale V15"),
+            ("functions", b'"arch":""', b'"arch":"x86_64"', "row digests differ"),
+        ):
+            path = base / "packages/bootstrap_rust_compiller" / (table + ".json")
+            changed = original(path).replace(before, after, 1)
+            self.assertNotEqual(changed, original(path))
+            with patch.object(Path, "read_bytes", lambda p: changed if p == path else original(p)):
+                with self.assertRaisesRegex(ValueError, message):
+                    catalog_inventory(base)

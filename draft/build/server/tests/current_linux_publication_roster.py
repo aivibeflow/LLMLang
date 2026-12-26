@@ -42,8 +42,8 @@ def source_roster():
     history = {(row["package"], row["impl_hash"]): row["status"] for row in coverage["rows"]}
     for category in ("packages", "examples"):
         for root in sorted((DRAFT / category).iterdir()):
-            if category == "packages" and root.name == FRAMING:
-                root = historical_package(FRAMING)
+            if category == "packages" and root.name in (FRAMING, STDIO):
+                root = historical_package(root.name)
             if not (root / "manifest.json").is_file():
                 continue
             declaration = read_json(root / "package.json")
