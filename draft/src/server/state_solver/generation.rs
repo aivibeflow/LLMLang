@@ -95,8 +95,8 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
     let mut script = String::new();
     let arguments = arguments(&mut script, &construction["parameters"])?;
     if let Some(source) = job.get("projected_input") {
-        let name = text(&source["name"])?;
         for rule in list(&source["rules"])? {
+            let name = text(if source.get("sources").is_some() { &rule["argument_name"] } else { &source["name"] })?;
             let invariant = term(&rule["predicate"], &mut |operand| {
                 let path = list(&rule["component_path"])?.iter().chain(list(&operand["path"])?)
                     .map(text).collect::<Result<Vec<_>>>()?;
@@ -143,6 +143,15 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
         Some(json!(["word-record-construction/v1", words, Value::Null,
             job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
             job["root_layout_hash"], construction["component_path"]]))
+    } else if construction.get("component_path").is_some()
+        && construction["parameters"] == json!({}) && can_certify_construction(job)
+    {
+        // Identical siblings can have equal values and identical component
+        // declarations. Bind the selected occurrence in the checked wire.
+        Some(json!(["closed-component-construction/v1", job["implementation_hash"],
+            job["struct_impl_hash"], job["contract_hash"], job["type_hash"], job["layout_hash"],
+            construction["root_struct_impl_hash"], job["root_type_hash"], job["root_layout_hash"],
+            construction["component_path"]]))
     } else {
         (job.get("type_hash").is_some() && construction["parameters"] == json!({})
             && field_arguments.is_empty() && can_certify_construction(job))

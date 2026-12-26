@@ -1,5 +1,6 @@
-//! Review-only ABI projection. Called exclusively on an existing authoring error.
+//! Scoped record preflight and separate ABI projection on authoring errors.
 //! Pointer spellings are review notation, never admitted types or address loans.
+mod whole;
 use super::{Operation, Reference};
 use crate::{hash, native, obligations, Package, Result};
 use llmlang_spg::{
@@ -91,6 +92,45 @@ pub(crate) fn project(name: &str, signature: &str, source: &str) -> Option<Value
         "success":[0,if meaning=="status"{0}else{i32::MAX}],"errno":[-4095,-1]}))
 }
 
+/// Intercept the two ordinary named record tails before scalar fallback.
+/// A matching storage layout and exact trap requirement still cannot
+/// express ADR-065 ownership or post-return process conditions in ADR-064.
+pub(super) fn preflight(
+    package: &Package,
+    parsed: &llmlang_spg::FunctionSignature,
+    source: &str,
+    provided: &str,
+    number: u16,
+) -> Result<()> {
+    let name = match number {
+        293 => "pipe2",
+        7 => "poll",
+        _ => return Ok(()),
+    };
+    let signature = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+    let Some(role) = whole::Address::parse(name, &signature, source) else {
+        return Ok(());
+    };
+    role.validate_storage(package)?;
+    super::check_exact_function_contract(package, provided)?;
+    let import = super::pinned_native_import(package, "builtin")?;
+    let reference = super::pinned_package_requirement(package, "builtin", "builtin.syscall")?;
+    if import.version.as_deref() != Some(VERSION)
+        || reference.required_interface_hash != INTERFACE
+        || reference.function_signature_hash != SIGNATURE
+        || reference.required_contract_hash != REQUIRED
+    {
+        return Err(crate::validation("whole-record syscall requires the reviewed builtin pin"));
+    }
+    let resource = match role {
+        whole::Address::PipeSlots => "protected ordered pair acquisition and cleanup",
+        whole::Address::PollFd => "a live protected reader and revents-only output",
+    };
+    Err(crate::validation(format!(
+        "{name} requires {resource}, an exclusive whole loan through final return and process-wide restart exclusion; scalar contracts cannot discharge these conditions"
+    )))
+}
+
 pub(super) fn diagnostic(
     owner: &str,
     package: &Package,
@@ -127,9 +167,11 @@ pub(super) fn diagnostic(
     {
         return Ok(None);
     }
-    let Some(plan) = project(id, signature, source) else {
+    let whole = whole::Address::parse(id, signature, source);
+    let plan = project(id, signature, source);
+    if whole.is_none() && plan.is_none() {
         return Ok(None);
-    };
+    }
     let import = super::pinned_native_import(package, "builtin")?;
     let reference = super::pinned_package_requirement(package, "builtin", "builtin.syscall")?;
     if import.version.as_deref() != Some(VERSION)
@@ -155,6 +197,9 @@ pub(super) fn diagnostic(
         || (b.binding_arch.as_str(), b.binding_os.as_str()) != native::LINUX_X86_64
     {
         return Ok(None);
+    }
+    if let Some(role) = whole {
+        return role.review(package, signature, &edge).map(Some);
     }
     let query = json!({"plan":plan,"primitive":edge,"signature_hash":SIGNATURE,
         "status":"PROPOSAL_ONLY","kernel_checked":false,"memory_checked":false,

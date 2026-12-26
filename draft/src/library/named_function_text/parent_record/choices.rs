@@ -125,7 +125,7 @@ fn test(e: &Expr, args: &[Value]) -> Result<Test> {
     Ok(Test::Compare { left, op, right })
 }
 
-fn parse(e: &Expr, args: &[Value], refs: &[ScalarReference]) -> Result<Init> {
+pub(super) fn parse(e: &Expr, args: &[Value], refs: &[ScalarReference]) -> Result<Init> {
     Ok(match strip(e) {
         Expr::If(branch) => {
             let (a, b) = super::super::scalar_choice(branch).ok_or_else(bad)?;
@@ -229,10 +229,12 @@ fn parse(e: &Expr, args: &[Value], refs: &[ScalarReference]) -> Result<Init> {
                 path.push(id.to_string());
                 base = strip(&f.base);
             }
-            if slot(base, args) != Some(0) {
-                return Err(bad());
-            }
+            let index = slot(base,args).ok_or_else(bad)?;
             path.reverse();
+            if multiple_sources(args) {
+                return Ok(Init::SourceField {slot:index, path});
+            }
+            if index != 0 { return Err(bad()); }
             match path.as_slice() {
                 [field] => Init::DirectField(field.clone()),
                 _ => Init::Physical(path),
@@ -427,8 +429,93 @@ pub(super) fn validate_projection<'a>(pin: &str, guard: bool, value: &'a Init) -
     root(value)
 }
 
+fn multiple_sources(args: &[Value]) -> bool {
+    args[0]["type"]["borrow"].is_string() || args.len() > 1 && args[1]["type"] != "Bool"
+}
+
+// Preserve the original single-value encoding. Additional sources carry
+// their own logical type, passing mode and positional binding.
+pub(super) fn validate_sources<'a>(parameters: &[Value], value: &'a Init) -> Result<&'a str> {
+    use crate::structure::{receiver_type, ReceiverMode};
+    let Some((_, mode)) = parameters.first().and_then(receiver_type) else {
+        return Err(bad());
+    };
+    if mode == ReceiverMode::Exclusive || mode == ReceiverMode::Owned && parameters.len() == 1 {
+        return Err(bad());
+    }
+    let mixed = crate::named_function_text::record_call::mixed_owner(parameters).is_some();
+    for ty in parameters {
+        let (pin, m) = receiver_type(ty).ok_or_else(bad)?;
+        if !mixed && m != mode {
+            return Err(bad());
+        }
+        crate::check_hash(pin)?;
+    }
+    let Init::Record {
+        struct_impl_hash: root,
+        ..
+    } = value
+    else {
+        return Err(bad());
+    };
+    let mut stack = vec![(value, false)];
+    let mut read = false;
+    while let Some((node, scalar)) = stack.pop() {
+        match node {
+            Init::Record {
+                struct_impl_hash,
+                members,
+            } if !scalar => {
+                crate::check_hash(struct_impl_hash)?;
+                let mut names = BTreeSet::new();
+                for (name, child) in members {
+                    if !names.insert(name) || !crate::structure::identifier(name) {
+                        return Err(bad());
+                    }
+                    stack.push((child, false));
+                }
+            }
+            Init::SourceField { slot, path }
+                if *slot < parameters.len()
+                    && !path.is_empty()
+                    && path.iter().all(|n| crate::structure::identifier(n)) =>
+            {
+                read = true
+            }
+            Init::Arithmetic { op, left, right } if matches!(op.as_str(), "+" | "-" | "*") => {
+                stack.push((left, true));
+                stack.push((right, true));
+            }
+            Init::I64(_) => (),
+            Init::Pod(n) if !n.is_word() => (),
+            _ => return Err(bad()),
+        }
+    }
+    if !read {
+        return Err(bad());
+    }
+    Ok(root)
+}
+
 pub(super) fn project_fields(sig: &Value, e: &Expr, refs: &[ScalarReference]) -> Result<Init> {
     let args = sig["parameters"].as_array().ok_or_else(bad)?;
+    if !args.is_empty() && multiple_sources(args) {
+        let mut names = BTreeSet::new();
+        if !refs.is_empty()
+            || args
+                .iter()
+                .any(|p| p["name"] == "self" || !names.insert(p["name"].as_str()))
+        {
+            return Err(bad());
+        }
+        let parameters = args.iter().map(|a| a["type"].clone()).collect::<Vec<_>>();
+        let value = Box::new(parse(e, args, refs)?);
+        let root = validate_sources(&parameters, &value)?;
+        if sig["result"] != json!({"struct_impl_hash":root}) {
+            return Err(bad());
+        }
+        return Ok(Init::Sources { parameters, value });
+    }
     let guard = match args.as_slice() {
         [_] => false,
         [a, b] if b["type"] == "Bool" && a["name"] != b["name"] => true,
@@ -581,6 +668,35 @@ mod tests {
         assert_eq!(term["left"]["arithmetic"]["left"]["physical"], json!(["left","x"]));
         term["op"] = json!("%");
         assert!(encode_body(&bad).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn repeated_sources_bind_each_read_to_one_argument() -> Result<()> {
+        let pin = "a".repeat(64);
+        let ty = "b".repeat(64);
+        let source = format!("{{ Record_{pin} {{ n: origin.left.x + peer.right.x }} }}");
+        let record = json!({"struct_impl_hash":pin});
+        for kind in [record.clone(), json!({"borrow":"shared","type":record})] {
+            let sig = json!({"parameters":[{"name":"origin","type":kind},{"name":"peer","type":kind}],"result":record});
+            let (named, node) = super::super::project(&sig, &source, &ty)?;
+            let ast = node.ast(&ty)?;
+            assert_eq!(named.project(&"d".repeat(64))?, ast);
+            assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+            let edited = source.replace("peer.right", "origin.right");
+            assert_ne!(super::super::project(&sig, &edited, &ty)?.1.ast(&ty)?, ast);
+            for (key, replacement) in [
+                ("slot", json!(2)),
+                ("path", json!([])),
+                ("path", json!(["x.y"])),
+            ] {
+                let mut bad = ast.clone();
+                let read=bad.pointer_mut("/body/initializer/sources/value/record/members/0/1/arithmetic/right/source_field").unwrap();
+                assert_eq!(*read, json!({"slot":1,"path":["right","x"]}));
+                read[key] = replacement;
+                assert!(encode_body(&bad).is_err());
+            }
+        }
         Ok(())
     }
 

@@ -76,8 +76,7 @@ container memory maximum, two logical CPUs, one Isabelle worker,
 115-minute workflow deadline as ExecSpec. The earlier cold ExecSpec
 measurement was 11,016,855,552 bytes of cgroup peak memory
 (10.26 GiB) and 500 seconds in the container. That is a useful
-reference below the selected cap, while ASpec's real peak and
-runtime remain unmeasured. The job uploads the preparation and proof
+reference below the selected cap, not a prediction of the ASpec peak or runtime measured below. The job uploads the preparation and proof
 logs, per-run input hashes and preparation metrics, actual session
 logs and cgroup/time/disk samples. The prover has no network and
 cannot pull another image.
@@ -110,3 +109,45 @@ A successful build would check the exact upstream ASpec session
 for this selected release profile. Theorem-object oracle and axiom
 inspection and the complete Refine/CRefine replay remain separate
 obligations for c3.
+
+## Archived hosted outcome: ASpec completed
+
+[Run 50597192200](https://github.com/aivibeflow/LLMLang/actions/runs/50597192200/job/156123784094)
+executed request 001 at `f16dbc26e1de24a0c590e2d2b812e6625c178f5f`.
+The [preserved ZIP](hosted-artifact.zip) is the exact 28,499-byte
+[Actions artifact 17354167914](https://github.com/aivibeflow/LLMLang/actions/runs/50597192200/artifacts/17354167914),
+SHA-256 `c7b9b134edc021fdc3cda99465e80908cdf6d76a36e9b18eeb04880043a48868`.
+The hosted job ran once. This retrospective check at PR baseline
+`bc31783af0a3a690fe7b2d70046ba52172c9eb74` examined that output;
+it did not rerun Isabelle or dispatch a job.
+
+The verifier reconstructs all 96 manifest entries from the preparation
+receipt, checks the source revisions and trees, and compares prepared
+inputs to the separately archived local qualification. It checks the
+host and proof transcripts against the roster, including four Isabelle
+ROOT checks in the proof transcript. The two transcripts include the
+same prover output, not two independent proof runs. In the generated
+configuration, `numDomains` is 16 and `CONFIG_FASTPATH` is True;
+this ASpec result must not be substituted for a non-fast-path C proof.
+
+| Observation | Result |
+| --- | --- |
+| Strict runtime options | `skip_proofs=false`, `quick_and_dirty=false`, empty document variants |
+| Actual session builds | Word_Lib (2m17s), then ASpec (3m11s); both finished |
+| Completed theory log rows | 67 for Word_Lib; 111 for ASpec, including ArchDecode_A and Syscall_A |
+| Container | exit 0; cgroup peak 8,566,112,256 bytes |
+| ASpec heap SHA-256 reported by the runner | `f719a4b013365dc5144b84e3819ecd81dae9e164eb923d2686ac0e4d6d51b346` |
+
+Fifteen completed theory rows inside ASpec are in the ExecSpec namespace;
+there is **no fresh ExecSpec session build** in this run. The ZIP contains
+transcripts, not heap bytes. It cannot independently establish the heap
+digest by rehashing the heap, inspect theorem objects, or establish the
+remaining c3 refinement obligations. No criterion or adopted semantics changes.
+
+From the repository root, replay the independent transcript/manifest checks
+and three negative controls (weakened option, substituted session start,
+missing completion marker):
+
+```sh
+python3 -B research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/verify_hosted.py
+```

@@ -1,0 +1,47 @@
+{
+  "offline_faults_refused": [
+    "changed-proof-implementation",
+    "changed-padded-sentinel",
+    "changed-static-authoring-revision"
+  ],
+  "scoped_outcomes": {
+    "compact": {
+      "closed_verified_versions": 2,
+      "invalid_static_publication_boundary": "publication",
+      "managed_proof_phase_counts": [
+        {
+          "admission": 1,
+          "publication": 2
+        },
+        {
+          "admission": 1,
+          "publication": 2
+        }
+      ],
+      "native_exits_0": 2,
+      "ordinary_calls": 21,
+      "ordinary_contracted_caller_owned_transfer": "not claimed",
+      "runtime_typed_positive_controls": 2,
+      "typed_shared_and_owned_static_refusals": 2
+    },
+    "padded": {
+      "closed_verified_versions": 2,
+      "invalid_static_publication_boundary": "publication",
+      "managed_proof_phase_counts": [
+        {
+          "admission": 1,
+          "publication": 2
+        },
+        {
+          "admission": 1,
+          "publication": 2
+        }
+      ],
+      "native_exits_0": 2,
+      "ordinary_calls": 21,
+      "ordinary_contracted_caller_owned_transfer": "not claimed",
+      "runtime_typed_positive_controls": 2,
+      "typed_shared_and_owned_static_refusals": 2
+    }
+  }
+}

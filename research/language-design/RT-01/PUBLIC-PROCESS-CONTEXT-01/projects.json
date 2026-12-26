@@ -1,0 +1,16 @@
+{
+  "0001-hello-world":{
+    "split":"dev","snapshot":"f4bc8826897d71c6dd6c8a14d2278a97eb1158052af500e57162b76c381deaa7",
+    "brief":"Release the readiness greeting. Change the successful stdout line to exactly Ready, world! followed by one newline. Keep the ignored input, arguments, empty stderr and failed stdout behavior. Change both the existing implementation's editable payload and every affected executable stdout contract. Do not edit other rules.",
+    "body_old":"Hello, world!","body_new":"Ready, world!",
+    "expected_after":{"T-0001-01":"52656164792c20776f726c64210a","T-0001-02":"52656164792c20776f726c64210a","hello-ignored-input":"52656164792c20776f726c64210a"},
+    "extra":[{"id":"extra-dev-args","args":["72656c65617365",""],"stdin":"6c696e650a0001","before":"48656c6c6f2c20776f726c64210a","after":"52656164792c20776f726c64210a"}]
+  },
+  "0002-echo":{
+    "split":"held","snapshot":"95c6189649409d0a4b3b00ef1e9dca8f9b1ebe7f214fcd254755b5c37b5741f5",
+    "brief":"Switch the echo argument separator from one space to one vertical bar (|). Preserve each argument's bytes (including inside a single argument), empty arguments, the one final newline, diagnostics and failure behavior. Change the existing implementation's editable separator and every affected executable stdout contract. Do not edit other rules.",
+    "body_old":"b' '","body_new":"b'|'",
+    "expected_after":{"T-0002-03":"616c7068617c626574617c67616d6d610a","T-0002-04":"74776f20776f7264737c780a","T-0002-05":"7c0a","echo-opaque-bytes":"ff090a207c7cfe0a","RT-01-echo-utf8":"7ccebb09ceb27c0a"},
+    "extra":[{"id":"extra-held-separators","args":["782079","7c","","6c617374"],"stdin":"","before":"782079207c20206c6173740a","after":"7820797c7c7c7c6c6173740a"}]
+  }
+}

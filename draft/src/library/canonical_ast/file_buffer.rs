@@ -35,38 +35,7 @@ pub fn project_selected(signature: &str, calls: &[PackageCall], catalog: frame::
     if !matches!(catalog, frame::Catalog::FileOpen | frame::Catalog::Descriptor) {
         return Err(invalid("incorrect File buffer catalog"));
     }
-    let names = interfaces(signature).ok_or_else(|| invalid("invalid File buffer prototype"))?;
-    let [acquire, transfer] = calls else {
-        return Err(invalid("expected acquisition and transfer"));
-    };
-    // Each retained interface commits to the nominal types, borrow mode
-    // and rule. In particular the read must guarantee an initialized prefix.
-    let interfaces = if signature == READ {
-        [
-            "324849d1dc817b68187642b0280f3dfbc169dba43be15d95c5e1599996804410",
-            "6b0c837ec4153365f82379cde86c322649c3dfe09f0961c212a25e64cdace5c8",
-        ]
-    } else {
-        [
-            "ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f",
-            "4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd",
-        ]
-    };
-    for ((call, name), interface) in calls.iter().zip(names).zip(interfaces) {
-        call.validate()?;
-        if call.package_slot != "stdlib"
-            || call.qualified_interface != name
-            || call.required_interface_hash != interface
-            || call.required_interface_hash
-                != crate::semantic_identity::interface_hash(
-                    name,
-                    &call.required_contract_hash,
-                    &call.function_signature_hash,
-                )?
-        {
-            return Err(invalid("invalid File buffer requirement"));
-        }
-    }
+    let [acquire, transfer] = check_requirements(signature, calls)?;
     let action = if signature == READ {
         json!({"kind":"read_to_end","options":open::OPTIONS,"access":[open::ACCESS,"ReadOnly"],
           "creation":[open::CREATION,"OpenExisting"],"truncate":false,"append":false,
@@ -102,4 +71,40 @@ pub fn decode(ast: &Value) -> Result<(&'static str, [PackageCall; 2])> {
         return Err(invalid("noncanonical File buffer operation"));
     }
     Ok((sig, calls))
+}
+
+pub(crate) fn check_requirements<'a>(signature: &str, calls: &'a [PackageCall]) -> Result<[&'a PackageCall; 2]> {
+    let names = interfaces(signature).ok_or_else(|| invalid("invalid File buffer prototype"))?;
+    let [acquire, transfer] = calls else {
+        return Err(invalid("expected acquisition and transfer"));
+    };
+    // Each retained interface commits to the nominal types, borrow mode
+    // and rule. In particular the read must guarantee an initialized prefix.
+    let interfaces = if signature == READ {
+        [
+            "324849d1dc817b68187642b0280f3dfbc169dba43be15d95c5e1599996804410",
+            "6b0c837ec4153365f82379cde86c322649c3dfe09f0961c212a25e64cdace5c8",
+        ]
+    } else {
+        [
+            "ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f",
+            "4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd",
+        ]
+    };
+    for ((call, name), interface) in calls.iter().zip(names).zip(interfaces) {
+        call.validate()?;
+        if call.package_slot != "stdlib"
+            || call.qualified_interface != name
+            || call.required_interface_hash != interface
+            || call.required_interface_hash
+                != crate::semantic_identity::interface_hash(
+                    name,
+                    &call.required_contract_hash,
+                    &call.function_signature_hash,
+                )?
+        {
+            return Err(invalid("invalid File buffer requirement"));
+        }
+    }
+    Ok([acquire, transfer])
 }

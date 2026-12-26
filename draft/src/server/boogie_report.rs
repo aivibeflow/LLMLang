@@ -6,6 +6,8 @@ use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use std::sync::LazyLock;
 
+mod forwarded;
+
 type WitnessResult<T> = Result<T, String>;
 type Model<'a> = BTreeMap<&'a str, &'a str>;
 
@@ -145,6 +147,7 @@ fn admits(
 }
 
 struct Replayer<'a> {
+    package: &'a Value,
     program: &'a Value,
     contracts: &'a Value,
     error_tags: BTreeMap<i64, String>,
@@ -293,6 +296,9 @@ impl Replayer<'_> {
         let expected = messages
             .lines()
             .find_map(|message| message.strip_prefix(boogie_lower::CALL_REQUIREMENT));
+        if forwarded::replay(self, name, expected, &arguments, completed, row)? {
+            return Ok(());
+        }
         // A bodyless observer can witness a modular postcondition
         // failure only for an exact tail call. Never execute its provider.
         let tail = function["body"].as_array().and_then(|body| {
@@ -380,7 +386,7 @@ impl Replayer<'_> {
                     return Ok(());
                 }
                 if !completed.is_empty() { return Err("missing explicit forwarded input".into()); }
-                return replay_forwarded_precondition(function, callee, identity, public, &arguments, row);
+                return replay_forwarded_precondition(function, callee, identity, declaration, &arguments, row);
             }
         }
         let observed =
@@ -437,9 +443,10 @@ fn mentions(term: &Value, slot: &str) -> bool {
 // The entry assumptions and the typed input were checked by Replayer. This
 // shape reaches the call immediately, so there is no provider execution to replay.
 fn replay_forwarded_precondition(
-    function: &Value, callee: &str, identity: &str, public: &Value,
+    function: &Value, callee: &str, identity: &str, declaration: &Value,
     arguments: &Map<String, Value>, row: &mut Value,
 ) -> WitnessResult<()> {
+    let public = &declaration["public"]["ir"];
     let Some(name) = arguments.keys().next() else {
         return Err("missing forwarded argument".into());
     };
@@ -454,7 +461,13 @@ fn replay_forwarded_precondition(
     }
     row["kind"] = json!("callee-precondition");
     if !holds(&public["requires"], arguments)? {
-        row["invalid_call"] = json!({"callee": callee, "arguments": arguments});
+        // Like branch replay, identify the retained bodyless interface.
+        // There is no local callee implementation in the caller's report.
+        row["invalid_call"] = json!({
+            "callee": callee, "arguments": arguments,
+            "interface_hash": declaration["interface_hash"],
+            "required_contract_hash": declaration["required_contract_hash"],
+        });
         row["status"] = json!("confirmed-contract");
     }
     Ok(())
@@ -510,6 +523,7 @@ fn record_domain(domain: &mut Value, section: &str, function: &Value, contract: 
 }
 
 pub(super) fn record(
+    package: &Value,
     output: &str,
     checks: &mut [Value],
     program: &Value,
@@ -533,6 +547,7 @@ pub(super) fn record(
         .ok_or_else(|| super::ServerError::new("ToolError", "missing typed scalar functions"))?;
     let tags = boogie_lower::error_tags(functions, contracts)?;
     let replayer = Replayer {
+        package,
         program,
         contracts,
         error_tags: tags
@@ -634,13 +649,15 @@ mod tests {
         let callee = body[0][1][1].as_str().unwrap().to_owned();
         let message = format!("{}{callee}", boogie_lower::CALL_REQUIREMENT);
         let witness = |program: &Value, obligation, message, arg: &str| Replayer {
-            program, contracts: &contracts, error_tags: BTreeMap::new(),
+            package: &Value::Null, program, contracts: &contracts, error_tags: BTreeMap::new(),
         }.witness("portable_caller", obligation, message,
             &format!("*** STATE <initial>\n  arg_0 -> {arg}\n*** END_STATE\n"));
         let checked = witness(&program, "body", &message, "0");
         assert_eq!(checked["status"], "confirmed-contract", "{checked}");
         assert_eq!(checked["kind"], "callee-precondition");
         assert_eq!(checked["invalid_call"]["arguments"], json!({"value": 0}));
+        assert_eq!(checked["invalid_call"]["interface_hash"], "interface");
+        assert_eq!(checked["invalid_call"]["required_contract_hash"], "required");
         assert!(checked.get("observed_outcome").is_none());
 
         // A plural disposition must keep diagnostics local to each

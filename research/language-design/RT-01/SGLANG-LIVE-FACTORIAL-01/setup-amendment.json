@@ -1,0 +1,5 @@
+{
+  "reason": "First CLI attempt failed before model allocation because the pinned SGLang frontend requires decorated functions' first argument to be named s.",
+  "changes": "Name the state argument s. Use the same two predefined slots in the development gate: the exact frontend only preloads shared state if fork size exceeds one. Check recorded native .so digests on invocation. No held-out, case, constraint, model or budget changes. No inference was performed before this correction.",
+  "driver": "d7d182a80b20068c7f8aeb49b813853cb60b8721"
+}

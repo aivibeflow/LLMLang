@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 mod abi_profile;
+pub mod static_helper;
 mod static_image;
 pub use abi_profile::{AbiWordLayout, AbiWordWidth};
 
@@ -403,7 +404,11 @@ impl crate::Graph {
                           self.exact_structure_layout(layout)?))
                 })?
             } else {
-                closed_record_return(&declaration, pin, ty, &f.canonical_body)?
+                let mut ast = serde_json::from_value(f.canonical_body.clone())?;
+                if serde_json::to_value(&ast)? != f.canonical_body { return Err(unsupported()); }
+                let calls = static_helper::expand_graph(&mut ast, self)?;
+                if !calls.is_empty() && empty { return Err(unsupported()); }
+                closed_record_return(&declaration, pin, ty, &serde_json::to_value(ast)?)?
             };
             if !empty {
                 let mut rules = self.objects_in_tables(&["contract_rules"]).filter_map(|node| {
@@ -412,24 +417,43 @@ impl crate::Graph {
                 });
                 let rule = rules.next().ok_or_else(unsupported)?;
                 if rules.next().is_some() || rule.kind != "ensures"
-                    || !declaration.parents.is_empty() || declaration.fields.is_empty()
-                    || parts.len() != declaration.fields.len() + 1
                 {
                     return Err(unsupported());
                 }
-                // Cold admission checks the complete constant projection too.
-                // Normal verification separately proves record_result from source.
-                let mut fields = Vec::new();
-                for (field, part) in declaration.fields.iter().zip(&parts) {
-                    let StaticPart::Scalar { kind, literal } = part else { return Err(unsupported()) };
-                    if !matches!(kind.as_str(), "U8" | "U16" | "U32" | "U64") {
-                        return Err(unsupported());
+                // Reduce the postorder materialization, preserving every
+                // occurrence of a shared declaration under its physical path.
+                let mut stack: Vec<Vec<(String,String)>> = Vec::new();
+                for part in &parts {
+                    match part {
+                        StaticPart::Scalar { kind, literal } => {
+                            if !matches!(kind.as_str(), "U8"|"U16"|"U32"|"U64"|"I8"|"I16"|"I32"|"I64") {
+                                return Err(unsupported());
+                            }
+                            stack.push(vec![(String::new(),literal.clone())]);
+                        }
+                        StaticPart::Record { declaration, members } => {
+                            let d = crate::state_contract::declaration(self, declaration)?;
+                            let names = d.parents.iter().map(|p| &p.name)
+                                .chain(d.fields.iter().map(|f| &f.name));
+                            if d.parents.len()+d.fields.len() != *members || *members == 0 {
+                                return Err(unsupported());
+                            }
+                            let components = stack.split_off(stack.len().checked_sub(*members).ok_or_else(unsupported)?);
+                            let mut leaves = Vec::new();
+                            for (name, component) in names.zip(components) {
+                                for (suffix, literal) in component {
+                                    leaves.push((if suffix.is_empty() { name.clone() } else { format!("{name}.{suffix}") },literal));
+                                }
+                            }
+                            stack.push(leaves);
+                        }
                     }
-                    fields.push(format!("{} = {literal}", field.name));
                 }
+                let [leaves] = stack.as_slice() else { return Err(unsupported()) };
+                let fields = leaves.iter().map(|(path,n)| format!("{path} = {n}")).collect::<Vec<_>>();
                 let expected = format!("record_result({})", fields.join(", "));
                 if rule.predicate.as_ref().and_then(Value::as_str) != Some(expected.as_str()) {
-                    return Err(invalid("static initializer requires the exact unsigned record_result"));
+                    return Err(invalid("static initializer requires the exact integer record_result"));
                 }
             }
             result.insert(node.object().storage_key.clone(), parts);
@@ -439,6 +463,32 @@ impl crate::Graph {
 }
 
 /// Interpret only closed, fixed-width unsigned constructor expressions.
+/// Only closed, same-width signed literals, checked at every intermediate.
+pub fn closed_signed(expr: &crate::canonical_ast::Expression) -> Option<(crate::canonical_ast::ScalarType, i64)> {
+    use crate::canonical_ast::{Expression as E, ScalarType as S, CheckedArithmetic as Op};
+    let (ty,n) = match expr {
+        E::I64 { value } => (S::I64,*value),
+        E::Integer { ty: ty @ (S::I8|S::I16|S::I32), value } => {
+            let n = value.parse::<i64>().ok()?;
+            if n.to_string() != *value { return None; }
+            (*ty,n)
+        }
+        E::CheckedArithmetic { operator, left, right } => {
+            let (ty,x) = closed_signed(left)?;
+            let (other,y) = closed_signed(right)?;
+            if ty != other { return None; }
+            (ty,match operator {
+                Op::Add => x.checked_add(y)?,
+                Op::Subtract => x.checked_sub(y)?,
+                Op::Multiply => x.checked_mul(y)?,
+                _ => return None,
+            })
+        }
+        _ => return None,
+    };
+    ty.integer_contains(n.into()).then_some((ty,n))
+}
+
 /// Check every intermediate before its parent, even when later operations
 /// would mask overflow. Recursion strictly decreases the finite AST.
 pub fn closed_unsigned(expr: &crate::canonical_ast::Expression) -> Option<(crate::canonical_ast::ScalarType, u64)> {
@@ -497,21 +547,18 @@ pub fn closed_record_return(declaration: &Declaration, pin: &str, ty: &str, ast:
             parts.push(StaticPart::Scalar { kind: kind.clone(), literal: n.to_string() });
             continue;
         }
-        let literal = &actual["value"]["value"];
-        // I64 has its original numeric AST variant. Other fixed
-        // integers carry canonical decimal strings and a width.
-        if kind != "I64" { constant::validate_literal(kind, literal)?; }
-        let (value, text) = match kind.as_str() {
-            "Bool" => (json!({"kind":"bool","value":literal}), literal.to_string()),
-            "I64" => (json!({"kind":"i64","value":literal}),
-                      literal.as_i64().ok_or_else(unsupported)?.to_string()),
-            "I8" | "I16" | "I32" =>
-                (json!({"kind":"integer","ty":scalar,"value":literal}),
-                 literal.as_str().ok_or_else(unsupported)?.to_owned()),
-            _ => return Err(unsupported()),
-        };
-        expected.push(json!({"name":field.name,"ty":scalar,"value":value}));
-        parts.push(StaticPart::Scalar { kind: kind.clone(), literal: text });
+        if kind == "Bool" {
+            let literal = &actual["value"]["value"];
+            constant::validate_literal(kind, literal)?;
+            expected.push(json!({"name":field.name,"ty":scalar,"value":{"kind":"bool","value":literal}}));
+            parts.push(StaticPart::Scalar { kind: kind.clone(), literal: literal.to_string() });
+        } else {
+            let expr = serde_json::from_value(actual["value"].clone())?;
+            let (ty, n) = closed_signed(&expr).ok_or_else(unsupported)?;
+            if serde_json::to_value(ty)? != scalar { return Err(unsupported()); }
+            expected.push(json!({"name":field.name,"ty":scalar,"value":expr}));
+            parts.push(StaticPart::Scalar { kind: kind.clone(), literal: n.to_string() });
+        }
     }
     if parts.len() != declaration.fields.len() || *ast != json!({
         "encoding_version":1,"body":{"parameters":[],"result":format!("Record_{ty}"),
@@ -519,6 +566,40 @@ pub fn closed_record_return(declaration: &Declaration, pin: &str, ty: &str, ast:
     }) { return Err(unsupported()); }
     parts.push(StaticPart::Record { declaration: pin.into(), members: fields.len() });
     Ok(parts)
+}
+
+// Materialize independently of both the public guarantee and the SMT model.
+// A signed 64-bit product fits i128. Narrow after *every* node.
+fn signed_leaf(value: &crate::named_function_text::parent_record::Initializer,
+               kind: &str, abi: &TargetAbiProfile) -> Result<i128> {
+    use crate::named_function_text::parent_record::Initializer as I;
+    let bad = || invalid("invalid or overflowing signed static expression");
+    let n = match value {
+        I::Arithmetic { op, left, right } => {
+            let a = signed_leaf(left, kind, abi)?;
+            let b = signed_leaf(right, kind, abi)?;
+            match op.as_str() {
+                "+" => a.checked_add(b),
+                "-" => a.checked_sub(b),
+                "*" => a.checked_mul(b),
+                _ => None,
+            }.ok_or_else(bad)?
+        }
+        I::I64(n) if kind == "I64" => i128::from(*n),
+        I::Pod(n) if !n.is_word() => {
+            let (ty, value) = n.typed(abi)?;
+            if ty != kind { return Err(bad()); }
+            i128::from(value.as_i64().ok_or_else(bad)?)
+        }
+        _ => return Err(bad()),
+    };
+    match kind {
+        "I8" if i8::try_from(n).is_ok() => Ok(n),
+        "I16" if i16::try_from(n).is_ok() => Ok(n),
+        "I32" if i32::try_from(n).is_ok() => Ok(n),
+        "I64" if i64::try_from(n).is_ok() => Ok(n),
+        _ => Err(bad()),
+    }
 }
 
 /// Replay each explicit occurrence in declaration order. The selected
@@ -554,6 +635,10 @@ pub fn closed_nested_return<'a>(
                 MemberType::Structure { struct_impl_hash } => struct_impl_hash,
                 MemberType::Scalar(kind) => {
                     let (ty, scalar) = match value {
+                        Init::Arithmetic { .. } => {
+                            let n = signed_leaf(value, kind, layout.target_abi_profile())?;
+                            (kind.as_str(), json!(n as i64))
+                        }
                         Init::Bool(b) => ("Bool", json!(b)),
                         Init::I64(n) => ("I64", json!(n)),
                         Init::Pod(n) if !n.is_word() => n.typed(layout.target_abi_profile())?,

@@ -1,0 +1,47 @@
+{
+  "revision": "023c590405e6527689e015389b48e3b2ae882f51",
+  "status": "",
+  "lock_sha256": "ea9db76288df58b696d713508d2745c8d8a7d12e8b1469bfe78a54035547f6aa",
+  "tools": {
+    "cargo": "/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/cargo",
+    "rustc": "/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc",
+    "rustup": "/workspace/scratch/rt33-tools/cargo/bin/rustup",
+    "cc": "/usr/bin/cc",
+    "ar": "/usr/bin/ar",
+    "ld": "/usr/bin/ld",
+    "sha256sum": "/usr/bin/sha256sum",
+    "dotnet": null,
+    "boogie": null,
+    "z3": null
+  },
+  "versions": {
+    "cargo": "cargo 1.85.1 (d73d2caf9 2024-12-31)",
+    "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)"
+  },
+  "cached_crates": [
+    "itoa-1.0.19.crate",
+    "memchr-2.8.3.crate",
+    "serde_core-1.0.229.crate",
+    "serde_json-1.0.154.crate",
+    "zmij-1.0.23.crate"
+  ],
+  "elapsed_ns": 112023617,
+  "argv": [
+    "timeout",
+    "900",
+    "cargo",
+    "build",
+    "--locked",
+    "--offline",
+    "--manifest-path",
+    "draft/build/server/Cargo.toml",
+    "--bin",
+    "llmlang-server",
+    "--target-dir",
+    "/tmp/rt11-build-xrwgz9md/target"
+  ],
+  "exit": 101,
+  "stdout": "",
+  "stderr": "error: no matching package named `fs2` found\nlocation searched: crates.io index\nrequired by package `llmlang-server v0.1.0 (/tmp/llmlang-rt11/draft/build/server)`\nAs a reminder, you're using offline mode (--offline) which can sometimes cause surprising resolution failures, if this error is too confusing you may wish to retry without the offline flag.\n",
+  "server_exists": false
+}

@@ -1,0 +1,21 @@
+{
+  "edition": "2.5.8.1.1",
+  "call": {
+    "package": "integer_claim_matrix",
+    "signature": "(n: U8) -> U8",
+    "provided": {"requires": "n <= 5", "ensures": "result == n + 1"},
+    "same_required": {"requires": "n <= 5", "ensures": "n + 1 == result"},
+    "weak_required": {"requires": "n <= 5", "ensures": "result >= n"},
+    "provider_a": {"canonicalBody": "{ return n + 1u8; }"},
+    "provider_b": {"canonicalBody": "{ let copied = n; return copied + 1u8; }"},
+    "caller": {"canonicalBody": "{ return call(\"@callee@\", \"@required@\", n); }"}
+  },
+  "layout": {
+    "package": "layout_claim_matrix",
+    "signature": "() -> U64",
+    "reference_fields": [{"name": "first", "type": "U8"}, {"name": "second", "type": "U16"}],
+    "wide_fields": [{"name": "first", "type": "U8"}, {"name": "second", "type": "U32"}],
+    "provided": {"ensures": "result == 4"},
+    "source": {"canonicalBody": "{ return size_of::<record::layout_claim_matrix::Padded>(); }"}
+  }
+}

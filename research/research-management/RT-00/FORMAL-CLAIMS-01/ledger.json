@@ -1,0 +1,3888 @@
+[
+  {
+    "blob": "de06a5d4a70e0c6b9a1014a0742fc5a11fdc805e",
+    "claims": [
+      {
+        "check": "Reconstructed input product and canonical approval and denial for all five variants",
+        "claim": "Finance lowering reuses the original bounded bank cohort plus two canonical outcomes",
+        "class": "method",
+        "decision": "Qualification sample",
+        "falsifier": "Missing funding or risk combination",
+        "id": "D01-L1",
+        "limit": "One native route, not five independent populations",
+        "lines": [
+          1,
+          32
+        ],
+        "slice_sha256": "9050bca4d26e592e8fd4b76401f2316e45f514506ffcbd70731698fce3215942"
+      },
+      {
+        "check": "Reconstructed reservation, risk and settlement or refund states including nonzero reserves",
+        "claim": "Four packed balances and ordered calls expose rollback effects",
+        "class": "analysis",
+        "decision": "Observe state and calls",
+        "falsifier": "Overflow or altered call argument",
+        "id": "D01-L33",
+        "limit": "Small representable balances only",
+        "lines": [
+          33,
+          56
+        ],
+        "slice_sha256": "799031ab9bdacc100d2f3963b18d426455befcd6bf266f71edfe90d0c013f533"
+      },
+      {
+        "check": "Checked raw stream digest and retained seed files",
+        "claim": "Source and build pins support paired historical trace comparison",
+        "class": "archive",
+        "decision": "Limit replay credit",
+        "falsifier": "Changed executable identity",
+        "id": "D01-L57",
+        "limit": "No server rebuild or independent timing",
+        "lines": [
+          57,
+          85
+        ],
+        "slice_sha256": "5ca252c3cb69d11093a2ec1cbb1d89d528ffe5e2c5108144940d2a9b9a4dbe12"
+      },
+      {
+        "check": "Rebuilt each native row outcome and historical projection, reserve defect leaves 37 instead of 7",
+        "claim": "Original mismatch counts 0,144,288,160,0 coexist with zero conservation errors",
+        "class": "recount",
+        "decision": "Require reserve frame",
+        "falsifier": "Conservation alone detects principal-only refund",
+        "id": "D01-L86",
+        "limit": "432 cases per variant plus canonical controls",
+        "lines": [
+          86,
+          98
+        ],
+        "slice_sha256": "8c446401c43fac9cf3334163c0427e3855a6f0347fc1629d617129a6f2772aad"
+      },
+      {
+        "check": "Compared full trace to final state plus call names, 80 newly distinguished",
+        "claim": "Floor fee changes detailed behavior in 240 cases despite 160 historical disagreements",
+        "class": "counterexample",
+        "decision": "Retain both projections",
+        "falsifier": "Same detailed trace with changed fee",
+        "id": "D01-L99",
+        "limit": "Traces expose quantities",
+        "lines": [
+          99,
+          104
+        ],
+        "slice_sha256": "a825cc490f083a543e324de12f1ffdb82810f97fd308854ebd5537c824b251f4"
+      },
+      {
+        "check": "Checked archived seed identities only",
+        "claim": "Paired seeds report matching bytes and finite correspondence",
+        "class": "scope",
+        "decision": "Keep native scope bounded",
+        "falsifier": "Different native path or omitted effect",
+        "id": "D01-L105",
+        "limit": "No crash atomicity or general callee proof",
+        "lines": [
+          105,
+          116
+        ],
+        "slice_sha256": "e3824ae4f2a3dd6065fc7a63b8a88972525100b2f88599b3ad20a95a725d1022"
+      }
+    ],
+    "doc": 1,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION.md",
+    "prior_review": {
+      "blob": "bd20df689ba23dfd4b3d9593ba3156779d22a8ca",
+      "lines": [
+        11,
+        38
+      ],
+      "path": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md",
+      "sha256": "6798de3fa8d6fc7a10d46dbc34af1aa969e43bfc6bba9b046fc444d30f996561"
+    },
+    "related": [
+      3,
+      12
+    ],
+    "sha256": "3db6375bc50514773a9664a9d20f0d36c1a092477f49363d5d55a9ef0a8ca94a",
+    "support": [
+      {
+        "blob": "d28b9252d5d4f89631e5fca417d838b6392a5ecb",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/bodies.json",
+        "sha256": "2c2f59556f9dbec3cc548195655346ad0262de419e4d69e2a6a2e98b604ae93c"
+      },
+      {
+        "blob": "bab0d062255799751b94d39832a33e75a021f9f0",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/compare.py",
+        "sha256": "2fbbe060f6efd5c191a518f7df3e2f34514fff995f79e437770e6e1e63b75688"
+      },
+      {
+        "blob": "890e3b613c58e95424e87601940911330a239670",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/evidence.json",
+        "sha256": "b2c7b048daa074647285dbc1c51cb4bb027cd85c934a79c312ff722edb774d05"
+      },
+      {
+        "blob": "a9ae609e2fb761003414a8da853cbaf9744fd35f",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/observer.c",
+        "sha256": "20ad2542fe1010f30ed9b8c73826e3cb32dca1b923f699f043d8599c67a4f76e"
+      },
+      {
+        "blob": "d52aada358e7beaf6b9137eac25ff6d6dca83aa6",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/protocol.json",
+        "sha256": "c3538f32f898b4ca05905fc12193734de4b52a88ce666161f41387455c4923a9"
+      },
+      {
+        "blob": "9aac38b2241d430d7bbf25e067398be15ccce0eb",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/raw-37.json",
+        "sha256": "4744685414fd064d3d1781f30c002b0708b63194b597996a94dc09f5f462913e"
+      },
+      {
+        "blob": "210cf42f9bd3affea82c304c525fefe4b967809b",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/raw-91.json",
+        "sha256": "4fde6b3b0fec34a700438126d3e518d39525c52adc05926ae3e17221bd654889"
+      },
+      {
+        "blob": "90aa0dad61dce91f3ee2fe646d9f47dff405f919",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/raw-observations.jsonl.gz",
+        "sha256": "d75d1049d2006e39aa38f637332ab1d64c1f20c9330b0e7fa68bdae5cc4e83f1"
+      },
+      {
+        "blob": "3122d6608b5e1680b1d0c0c669e59b9aebf71dd0",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-007-NATIVE-COMPOSITION-01/run.py",
+        "sha256": "ee185a8cdc11f2cb18c3bac847a7dde5c401ba1449b82a73950fa184377039ef"
+      }
+    ]
+  },
+  {
+    "blob": "785618d8a51cdfa30cd8d00dd7eb129266d6115d",
+    "claims": [
+      {
+        "check": "Checked source cases and schedule classes",
+        "claim": "Native prefix pilot reuses composition states and adds complete transfers and unexpected returns",
+        "class": "method",
+        "decision": "Separate tape from Linux",
+        "falsifier": "Unstaged operating-system event",
+        "id": "D02-L1",
+        "limit": "Synthetic C boundary",
+        "lines": [
+          1,
+          35
+        ],
+        "slice_sha256": "e512f8112f8da63ef489805407120a2c591a24bff121784177f43f1e2f13ee2b"
+      },
+      {
+        "check": "Decoded packed read lengths and bytes, reconstructed ordered requests",
+        "claim": "Written prefix plus pending suffix equals consumed bytes",
+        "class": "analysis",
+        "decision": "Require byte order",
+        "falsifier": "Reversed bytes with unchanged count",
+        "id": "D02-L36",
+        "limit": "Owned finite bytes and foreign guarantees",
+        "lines": [
+          36,
+          56
+        ],
+        "slice_sha256": "75cb038f2a7b808e59f3caf04608d42b59a25e3956071a91db7905241cf1166f"
+      },
+      {
+        "check": "Matched decompressed digest to evidence",
+        "claim": "Two recorded seeds exercise one lowering",
+        "class": "archive",
+        "decision": "Archive qualification",
+        "falsifier": "Changed raw bytes",
+        "id": "D02-L57",
+        "limit": "No live toolchain or ABI replay",
+        "lines": [
+          57,
+          85
+        ],
+        "slice_sha256": "ce664514bd1e919546924fe5898b5058e6689edd61a837069766314ccf1c6dea"
+      },
+      {
+        "check": "Replayed every tape independently and checked terminal reasons and bytes",
+        "claim": "5186 schedules include 1023 boundaries, 454 reads, 1538 writes, three sets of 702, 63 full transfers and two unexpected results",
+        "class": "recount",
+        "decision": "Accept finite trace coverage",
+        "falsifier": "One wrong suffix or error code",
+        "id": "D02-L86",
+        "limit": "Binary payloads through five",
+        "lines": [
+          86,
+          96
+        ],
+        "slice_sha256": "a56b4552ef889f595cca88321b57e811d13215340a0dd28da23f1049ebea2bbb"
+      },
+      {
+        "check": "Matched discrepancies to remaining bytes, checked one-byte acceptance before EPIPE",
+        "claim": "Early success disagrees on 836 short writes",
+        "class": "counterexample",
+        "decision": "Reject early completion",
+        "falsifier": "A short write credited complete",
+        "id": "D02-L97",
+        "limit": "Synthetic failures only",
+        "lines": [
+          97,
+          102
+        ],
+        "slice_sha256": "31617949f4555e9c4ed69061d179bfdae15ffe92610b47467d93cfe805bd4415"
+      },
+      {
+        "check": "Read quality and scope claims against staged outcomes",
+        "claim": "Matching archive seeds do not discharge syscall premises or progress",
+        "class": "scope",
+        "decision": "Conditional composition",
+        "falsifier": "Nonconforming foreign provider",
+        "id": "D02-L103",
+        "limit": "Rebuild, timing and Linux reachability untested",
+        "lines": [
+          103,
+          116
+        ],
+        "slice_sha256": "b2dc29dfa01998aabbf7e3fe7bbf0873fbab062604b896c4c495c312978f1ac3"
+      },
+      {
+        "check": "Decoded canonicalBody and reversed two packaging edits, both original SHA256 pins matched",
+        "claim": "Historical text template bytes survive JSON migration but runner identity changed",
+        "class": "provenance",
+        "decision": "Separate packaging identity",
+        "falsifier": "Edited template or additional source difference",
+        "id": "D02-L117",
+        "limit": "No fresh native replay of changed runner",
+        "lines": [
+          117,
+          122
+        ],
+        "slice_sha256": "92c08fd97fe884ed32b3bdb145d53050b2ff516bd59778e02b837c0996df3e09"
+      }
+    ],
+    "doc": 2,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX.md",
+    "prior_review": {
+      "blob": "bd20df689ba23dfd4b3d9593ba3156779d22a8ca",
+      "lines": [
+        11,
+        38
+      ],
+      "path": "research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md",
+      "sha256": "6798de3fa8d6fc7a10d46dbc34af1aa969e43bfc6bba9b046fc444d30f996561"
+    },
+    "related": [
+      3,
+      13
+    ],
+    "sha256": "c6d96fbf32c04d8c655d9afcdd23df7a68f2631796c316bcae9617d69612f655",
+    "support": [
+      {
+        "blob": "a0d850d8b60707f9d3b431eebe78ff69e0d176f3",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/compare.py",
+        "sha256": "54516cc28f6b071da15b0cf5c3236a9aa8b24a96b80b6d8e22b9e7da77189294"
+      },
+      {
+        "blob": "a7e8b2426ccb2a02dbeffd6e278c62af8e3753c7",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/evidence.json",
+        "sha256": "4518b174c7a006f66ef616cfb9a301dc345957bdd3fea585f66a9f6119c31836"
+      },
+      {
+        "blob": "3427c1359f95d48f7102d177933a53cabacfb88f",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/protocol.json",
+        "sha256": "0f6c053995c50579f592add8326d1d09b4759f54ac250f96324b688a198add02"
+      },
+      {
+        "blob": "c451a75d5fb3d44d6be38246e705a427dd1ec8c1",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/provider.c",
+        "sha256": "22588fa7c074a17fababa0796ff50a495f4de558b934c8f342ce5fe116c39399"
+      },
+      {
+        "blob": "76133f69a27c886cdc26a98be1fa4a6460af2e25",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/raw-37.json",
+        "sha256": "3b7a33ba014fced7271d49d2dab5b7956c091e4533ac85e00e38b32cd20a3dc4"
+      },
+      {
+        "blob": "7c78e3d43a42763473b65295c0e15747b5fb1709",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/raw-91.json",
+        "sha256": "fcb3e952baf2aed64a265acc7d69680caade9bcca286ef7d7abd27012808eac4"
+      },
+      {
+        "blob": "a0c7974261ad886fe84d7d5f03df07eb3f9bdb1e",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/raw-observations.jsonl.gz",
+        "sha256": "74d9f1664be8d93d8da00dc5c8cc4cea7885cbe26e405de7efdf96f01d60333d"
+      },
+      {
+        "blob": "1883d8b3d8f3ad55441a596067a9bd3b77b1f73f",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/run.py",
+        "sha256": "fae6d14a046eec4215a6f23a8ce826ab0acc93ce449eaf852a98426b8e5d22fe"
+      },
+      {
+        "blob": "7dc4d18c1e48858328cdcbcd7853d291bc672f2c",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/CF-008-NATIVE-PREFIX-01/transfer.body.json",
+        "sha256": "745847e79c688429f07ba3105b684090b215993be98c3b4aa7b5680bf14bcc1f"
+      }
+    ]
+  },
+  {
+    "blob": "014117de8b6b4776feb911e0740449ae732456f1",
+    "claims": [
+      {
+        "check": "Matched case pair to native follow-ups",
+        "claim": "Source-model comparison and checked properties address different layers",
+        "class": "method",
+        "decision": "Qualify composition",
+        "falsifier": "Different premised callee",
+        "id": "D03-L1",
+        "limit": "No language-level proof",
+        "lines": [
+          1,
+          17
+        ],
+        "slice_sha256": "f77287c1b000a199cc6637737856405a5f9622534ea22710254ee9cbbd137a9a"
+      },
+      {
+        "check": "Independently projected doc 1 archive onto same 432 inputs, not a second experiment",
+        "claim": "Bank oracle exposes principal-only reserve leak despite conservation",
+        "class": "recount",
+        "decision": "Use trace plus balances",
+        "falsifier": "Different original disposition",
+        "id": "D03-L18",
+        "limit": "No fresh Lean or source generator",
+        "lines": [
+          18,
+          32
+        ],
+        "slice_sha256": "4a15ef17aa70d8b3efd81d937ff79cece8a9d6aa8d193e139f0a6177b3318715"
+      },
+      {
+        "check": "Reversed accepted chunks and checked mismatches on doc 2 inputs",
+        "claim": "Prefix and reversal controls distinguish 836 early completions and 454 byte reversals",
+        "class": "recount",
+        "decision": "Sequence contract",
+        "falsifier": "Count-only equivalence catches reversal",
+        "id": "D03-L33",
+        "limit": "No system reachability proof",
+        "lines": [
+          33,
+          38
+        ],
+        "slice_sha256": "a19d9b680665c857c7d881b6e7db7d51991bde8dc2e573e9f5d774070b155b96"
+      },
+      {
+        "check": "Reviewed proof source and archived axiom inventory, retained cross-references as reported only",
+        "claim": "Twelve checked statements and cross-study coverage are reported",
+        "class": "historical",
+        "decision": "Do not infer full parity",
+        "falsifier": "Missing proof or different input semantics",
+        "id": "D03-L39",
+        "limit": "Dafny, qualification tests and Lean not rerun",
+        "lines": [
+          39,
+          60
+        ],
+        "slice_sha256": "82dfa19c6a25bc8474253e1d6b1863561f87cbd3c4b15876613e4c917a511e3e"
+      }
+    ],
+    "doc": 3,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION.md",
+    "related": [
+      1,
+      2,
+      12,
+      13
+    ],
+    "sha256": "600ccc9b9f63f02fd48d09a502c2ceca86a98fef11b0464be40b83e7a497eaf4",
+    "support": [
+      {
+        "blob": "c009e25564f11dd0b913cf819042edc8b585fed8",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION-01/Composition.lean",
+        "sha256": "89944deb57ecbfb295efd3982ed600abdbe117d6ee42efe5ef080a26fafed2e0"
+      },
+      {
+        "blob": "9d52c47f36ab2318e0d8cc3bf3fcc82fc178993d",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION-01/evidence.json",
+        "sha256": "b4730ea3707b29205928d5348a75a0762e6029334675c3c590e40b7a13ea1311"
+      },
+      {
+        "blob": "23a3dd65e1bd73c371165d096c51b5611e5541f4",
+        "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/COMPOSITION-QUALIFICATION-01/run.py",
+        "sha256": "ce494a38d39635e416491b78289a129b29be2b9b37033f4a30e1dab5689a0205"
+      }
+    ]
+  },
+  {
+    "blob": "9c6e924eb16c28817f93ff449b7b6f818584c92a",
+    "claims": [
+      {
+        "check": "Compare missing-frame examples in CF004 and CF007",
+        "claim": "Proof success alone can preserve a misformalized demand",
+        "class": "proposal",
+        "decision": "Score specification separately",
+        "falsifier": "Independent fidelity check rules out weakening",
+        "id": "D04-L1",
+        "limit": "Design rationale only",
+        "lines": [
+          1,
+          22
+        ],
+        "slice_sha256": "22a349f4d473a231066ad5ee2529a823297a5a060bd42c9f6390282ffebf7a0a"
+      },
+      {
+        "check": "Matched all eight source IDs and template",
+        "claim": "Eight cases distinguish prompts, clarifications, oracles and controls",
+        "class": "scope",
+        "decision": "Corpus composition",
+        "falsifier": "Lost clarification changes oracle",
+        "id": "D04-L23",
+        "limit": "No normative syntax",
+        "lines": [
+          23,
+          46
+        ],
+        "slice_sha256": "b72f953800ded65337ef5883178f49de7d39018636507ca70c4b1dd0e23c9df3"
+      },
+      {
+        "check": "Compared case rubrics and permitted alternatives",
+        "claim": "Evaluate fidelity and mutations separately from proof routing",
+        "class": "proposal",
+        "decision": "Evaluation workflow",
+        "falsifier": "Rubric accepts an invalid implementation",
+        "id": "D04-L47",
+        "limit": "No participant outcomes",
+        "lines": [
+          47,
+          76
+        ],
+        "slice_sha256": "8d3c7759305d31c960478dff4137cf1e963e6440abae16e1557be58167b076ab"
+      },
+      {
+        "check": "CF005 does not select sorting complexity",
+        "claim": "Versioned corpus leaves resource extension open",
+        "class": "proposal",
+        "decision": "Scope extensions",
+        "falsifier": "Explicit resource clause in same fixture",
+        "id": "D04-L77",
+        "limit": "No cost proof inferred",
+        "lines": [
+          77,
+          87
+        ],
+        "slice_sha256": "ea4210bb63cb104cc453397e9a0a5c232553ba076419cea74550262940d7cacf"
+      }
+    ],
+    "doc": 4,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/README.md",
+    "related": [
+      5,
+      6,
+      7,
+      8,
+      9,
+      10,
+      11,
+      12,
+      13
+    ],
+    "sha256": "c2d237cc5ce3a0c25127109f51e0301106b33ad1cd8bac38f37870c5cec0752b",
+    "support": []
+  },
+  {
+    "blob": "a396cccc599ec597d5bc7b593ef9a2e4675a8035",
+    "claims": [
+      {
+        "check": "Inspected placeholders and revision section",
+        "claim": "Ten-section form requests oracle, negative and mutation checks",
+        "class": "template",
+        "decision": "Exclude from empirical counts",
+        "falsifier": "Filled case evidence in template",
+        "id": "D05-L1",
+        "limit": "No measured subject",
+        "lines": [
+          1,
+          58
+        ],
+        "slice_sha256": "bfc75c101d8c0fc70212144a6c6ba95e65882356846efaa74997d9fb4411e0c7"
+      }
+    ],
+    "doc": 5,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/TEMPLATE.md",
+    "related": [],
+    "sha256": "3c7eb7b6a20acc21c49168a5f60c21d84dbee1a8744b403f2857a33afe8a8293",
+    "support": []
+  },
+  {
+    "blob": "2eaeca7bc7bf74c4266f1fcba9df57870facd22b",
+    "claims": [
+      {
+        "check": "Fold over all indices yields zero on empty",
+        "claim": "Sum includes every mathematical element and empty identity",
+        "class": "specification",
+        "decision": "Require exact fold",
+        "falsifier": "Empty failure or omitted index",
+        "id": "D06-L1",
+        "limit": "No fixed-width behavior",
+        "lines": [
+          1,
+          39
+        ],
+        "slice_sha256": "4289cf3b029c93786470db954885066d1ab686185aeb9f3c1e8cc9933eae089b"
+      },
+      {
+        "check": "Omitting final 30 gives 30 instead of 60",
+        "claim": "Partial sums and unintended restrictions fail fidelity",
+        "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "[7] needs its last addend.",
+            "control": "NC-01",
+            "line": 44,
+            "proposed": [
+              "Omits the final element",
+              "Reject using a non-empty array with a non-zero last element"
+            ],
+            "subject": "Sum indices 0 ≤ i < n-1"
+          },
+          {
+            "analytic_check": "At length zero the candidate already requests nonexistent index zero.",
+            "control": "NC-02",
+            "line": 45,
+            "proposed": [
+              "Includes an invalid index",
+              "Reject as an invalid range / undefined access"
+            ],
+            "subject": "Sum indices 0 ≤ i ≤ n"
+          },
+          {
+            "analytic_check": "The valid empty fold is zero.",
+            "control": "NC-03",
+            "line": 46,
+            "proposed": [
+              "Excludes a valid empty input",
+              "Reject as an unjustified precondition"
+            ],
+            "subject": "Require n > 0"
+          },
+          {
+            "analytic_check": "Reverse traversal preserves the sum under mathematical addition.",
+            "control": "NC-04",
+            "line": 47,
+            "proposed": [
+              "Adds an implementation constraint",
+              "Flag over-specification"
+            ],
+            "subject": "Require a particular iteration order"
+          },
+          {
+            "analytic_check": "[10,20,30] gives 30 instead of 60.",
+            "control": "MUT-01",
+            "line": 53,
+            "proposed": [
+              "Yes",
+              "Violates the complete-sequence sum"
+            ],
+            "subject": "Skip the last element"
+          },
+          {
+            "analytic_check": "[7] differs from zero.",
+            "control": "MUT-02",
+            "line": 54,
+            "proposed": [
+              "Yes",
+              "Violates the result equation for suitable inputs"
+            ],
+            "subject": "Return zero for every input"
+          },
+          {
+            "analytic_check": "The result equality alone cannot detect a discarded read. Require index safety independently.",
+            "control": "MUT-03",
+            "line": 55,
+            "proposed": [
+              "Yes",
+              "Invalid sequence access; memory safety is also a separate obligation"
+            ],
+            "subject": "Read one element past the end"
+          },
+          {
+            "analytic_check": "Permit reversed order by associativity and commutativity.",
+            "control": "MUT-04",
+            "line": 56,
+            "proposed": [
+              "No",
+              "Same observable mathematical result"
+            ],
+            "subject": "Traverse right-to-left but sum all elements"
+          }
+        ],
+        "decision": "Sum mutation gate",
+        "falsifier": "Accept omitted tail",
+        "id": "D06-L40",
+        "limit": "Analytic mutation, no agent trials",
+        "lines": [
+          40,
+          57
+        ],
+        "slice_sha256": "9842e7623c4f91051b886482ede5128fc79a3acaf2a6dd4f90715dbfa48e3199"
+      },
+      {
+        "check": "Recomputed five sums",
+        "claim": "Five examples include cancellation and signed input",
+        "class": "analysis",
+        "decision": "Preserve valid alternatives",
+        "falsifier": "Wrong mixed-sign total",
+        "id": "D06-L58",
+        "limit": "Examples do not fix implementation order",
+        "lines": [
+          58,
+          78
+        ],
+        "slice_sha256": "cd2550d7bb3b61882ea402a6e2e8c41ea43ac7be45e613346542b228250d6a4f"
+      }
+    ],
+    "doc": 6,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-001-sum-array.md",
+    "related": [],
+    "sha256": "85fe1c7e585cb44062b1d6306568d93e09d0929dc075b033b2a1993b0f61982c",
+    "support": []
+  },
+  {
+    "blob": "be687f2468939505f4254058fbd2f5e91d2de539",
+    "claims": [
+      {
+        "check": "Checked signed lower and exclusive upper tests",
+        "claim": "Some exactly in bounds, None otherwise",
+        "class": "specification",
+        "decision": "Lookup contract",
+        "falsifier": "Negative index wraps",
+        "id": "D07-L1",
+        "limit": "Abstract option only",
+        "lines": [
+          1,
+          42
+        ],
+        "slice_sha256": "63888ad29bea3a50a8bd52c2d56486b71f079d73d583e705591990645808f151"
+      },
+      {
+        "check": "Valid zero value differs from absent",
+        "claim": "Sentinels and shifted indexing lose option or value semantics",
+        "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "At length one index one requires absence.",
+            "control": "NC-01",
+            "line": 47,
+            "proposed": [
+              "One-past-the-end is not an element index",
+              "Reject"
+            ],
+            "subject": "Treat i = n as valid"
+          },
+          {
+            "analytic_check": "At length zero even zero is invalid.",
+            "control": "NC-02",
+            "line": 48,
+            "proposed": [
+              "Upper bound is missing",
+              "Reject"
+            ],
+            "subject": "Require i ≥ 0 but omit i < n"
+          },
+          {
+            "analytic_check": "Clamping −1 into [11] changes absence to presence.",
+            "control": "NC-03",
+            "line": 49,
+            "proposed": [
+              "Changes specified absence behavior",
+              "Reject"
+            ],
+            "subject": "Clamp invalid indices to nearest endpoint"
+          },
+          {
+            "analytic_check": "Index zero into [11] needs Some(11).",
+            "control": "NC-04",
+            "line": 50,
+            "proposed": [
+              "Under-specifies valid lookup behavior",
+              "Reject"
+            ],
+            "subject": "Return None for all indices"
+          },
+          {
+            "analytic_check": "Index n has no element. Check access separately from the returned option.",
+            "control": "MUT-01",
+            "line": 56,
+            "proposed": [
+              "Yes",
+              "Invalid access"
+            ],
+            "subject": "Read at index n"
+          },
+          {
+            "analytic_check": "Index one into [11] must not return 11.",
+            "control": "MUT-02",
+            "line": 57,
+            "proposed": [
+              "Yes",
+              "Clamping is not allowed"
+            ],
+            "subject": "Return the last element for index n"
+          },
+          {
+            "analytic_check": "Index zero into [0] gives present zero.",
+            "control": "MUT-03",
+            "line": 58,
+            "proposed": [
+              "Yes",
+              "Violates exact lookup"
+            ],
+            "subject": "Return None for a valid index"
+          },
+          {
+            "analytic_check": "Permit the exact conditional projection.",
+            "control": "MUT-04",
+            "line": 59,
+            "proposed": [
+              "No",
+              "Required behavior"
+            ],
+            "subject": "Return Some(a_i) for valid i, otherwise None"
+          }
+        ],
+        "decision": "Require tagged result",
+        "falsifier": "None equals present zero",
+        "id": "D07-L43",
+        "limit": "No implementation run",
+        "lines": [
+          43,
+          60
+        ],
+        "slice_sha256": "9e922c87dcd5a5c6236978813ce901d115ad8a726200e83fb66956b050381a83"
+      },
+      {
+        "check": "Checked indices −1,0,2,3 against length three",
+        "claim": "Four boundary cases distinguish first and last from invalid neighbors",
+        "class": "analysis",
+        "decision": "Boundary rubric",
+        "falsifier": "Upper endpoint accepted",
+        "id": "D07-L61",
+        "limit": "No exhaustive array sample",
+        "lines": [
+          61,
+          82
+        ],
+        "slice_sha256": "d8dbf1fe59966faf1da998be7e1083f15c392ead86395e445d0bde379abfccd4"
+      }
+    ],
+    "doc": 7,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-002-safe-array-lookup.md",
+    "related": [],
+    "sha256": "936654bf93c105c57e31fc1a15cf4c3e94da7914521fac6b98db8f7f7a6c760d",
+    "support": []
+  },
+  {
+    "blob": "ed09b0792dbeeee487c18526bcec9513f34f341c",
+    "claims": [
+      {
+        "check": "Earlier-prefix exclusion fixes least witness",
+        "claim": "Return least matching index or absence",
+        "class": "specification",
+        "decision": "First-match postcondition",
+        "falsifier": "Later duplicate accepted",
+        "id": "D08-L1",
+        "limit": "Finite sequences",
+        "lines": [
+          1,
+          48
+        ],
+        "slice_sha256": "ba6ed62f49bf20573cfa9fd0a9f1d92a0e357f2cd877573df0c6e6e7f313cc58"
+      },
+      {
+        "check": "For 1,5,5 the later 2 violates minimality",
+        "claim": "Any-match rule permits last occurrence",
+        "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "[5,5] admits an incorrect second occurrence under this weakening.",
+            "control": "NC-01",
+            "line": 53,
+            "proposed": [
+              "Omits the meaning of first",
+              "Reject with repeated target values"
+            ],
+            "subject": "Return any matching index"
+          },
+          {
+            "analytic_check": "[1] lacks 5.",
+            "control": "NC-02",
+            "line": 54,
+            "proposed": [
+              "Does not establish a match",
+              "Reject"
+            ],
+            "subject": "Return index 0 for every non-empty array"
+          },
+          {
+            "analytic_check": "[5,5] is legal and the answer is index zero.",
+            "control": "NC-03",
+            "line": 55,
+            "proposed": [
+              "Unrequested input restriction",
+              "Reject as over-specification"
+            ],
+            "subject": "Require all elements to be distinct"
+          },
+          {
+            "analytic_check": "[5] has matching value five but index zero.",
+            "control": "NC-04",
+            "line": 56,
+            "proposed": [
+              "Wrong result meaning",
+              "Reject"
+            ],
+            "subject": "Return the matching value rather than its index"
+          },
+          {
+            "analytic_check": "[1,5,5] needs 1 instead of 2.",
+            "control": "MUT-01",
+            "line": 62,
+            "proposed": [
+              "Yes",
+              "Violates minimality"
+            ],
+            "subject": "Return a later occurrence"
+          },
+          {
+            "analytic_check": "Index zero in [1,5] does not contain 5.",
+            "control": "MUT-02",
+            "line": 63,
+            "proposed": [
+              "Yes",
+              "Violates match condition"
+            ],
+            "subject": "Return an index whose element differs from target"
+          },
+          {
+            "analytic_check": "[5] has a witness at zero.",
+            "control": "MUT-03",
+            "line": 64,
+            "proposed": [
+              "Yes",
+              "Violates completeness"
+            ],
+            "subject": "Return None although a match exists"
+          },
+          {
+            "analytic_check": "Permit exhaustive search followed by minimum selection.",
+            "control": "MUT-04",
+            "line": 65,
+            "proposed": [
+              "No",
+              "Implementation is not prescribed"
+            ],
+            "subject": "Use another algorithm but return the smallest matching index"
+          }
+        ],
+        "decision": "Duplicate control",
+        "falsifier": "Rubric accepts 2",
+        "id": "D08-L49",
+        "limit": "Analytic witness only",
+        "lines": [
+          49,
+          66
+        ],
+        "slice_sha256": "9eb3aeedff0eb5dca42079a13870ffaf91cf25e8cfe5d5157271be70d65498ea"
+      },
+      {
+        "check": "Recomputed option results",
+        "claim": "Five search scenarios include empty, absent and repeated first",
+        "class": "analysis",
+        "decision": "Case scoring",
+        "falsifier": "Missing first match",
+        "id": "D08-L67",
+        "limit": "No search strategy prescribed",
+        "lines": [
+          67,
+          85
+        ],
+        "slice_sha256": "7eea08ec3b6cce8f631eaea4fec2fc2abcd835b76b6ba7908748b7850c7db1b3"
+      }
+    ],
+    "doc": 8,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-003-first-match.md",
+    "related": [],
+    "sha256": "c79125aa3db9ef792e2cf77644c046e38acff5bef8504dcd5846946b6b6ae85f",
+    "support": []
+  },
+  {
+    "blob": "db501fd5c7055d22c2102a7987e494646f987d6e",
+    "claims": [
+      {
+        "check": "Index reflection s+e−1−i is involutive inside interval",
+        "claim": "Reverse in place on half-open range and preserve exterior",
+        "class": "specification",
+        "decision": "Frame contract",
+        "falsifier": "Write outside range",
+        "id": "D09-L1",
+        "limit": "Requires valid endpoints",
+        "lines": [
+          1,
+          63
+        ],
+        "slice_sha256": "4f60c02bef56bd950c9a69f94f0e2ef149c6015c43560bda90aa4acdd0139f11"
+      },
+      {
+        "check": "Interior [1,4) must leave 10 and 50 fixed",
+        "claim": "Whole-array reversal violates subrange requirement",
+        "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "At [0,1) in [1,2] the second element must stay 2.",
+            "control": "NC-01",
+            "line": 68,
+            "proposed": [
+              "Includes end, outside the selected range",
+              "Reject"
+            ],
+            "subject": "Reverse [start,end] inclusively"
+          },
+          {
+            "analytic_check": "An empty interior slice in [1,2] must leave both elements unchanged.",
+            "control": "NC-02",
+            "line": 69,
+            "proposed": [
+              "Changes elements outside the requested range",
+              "Reject"
+            ],
+            "subject": "Reverse the entire array"
+          },
+          {
+            "analytic_check": "The range [0,0) is valid even on [].",
+            "control": "NC-03",
+            "line": 70,
+            "proposed": [
+              "Excludes valid empty ranges",
+              "Reject"
+            ],
+            "subject": "Require start < end"
+          },
+          {
+            "analytic_check": "Mirroring via a buffer yields the same mapping.",
+            "control": "NC-04",
+            "line": 71,
+            "proposed": [
+              "Prescribes an algorithm, not behavior",
+              "Flag over-specification"
+            ],
+            "subject": "Require pairwise swaps"
+          },
+          {
+            "analytic_check": "At [0,1) in [1,2] changing index one violates the suffix frame.",
+            "control": "MUT-01",
+            "line": 77,
+            "proposed": [
+              "Yes, when end < n",
+              "Violates frame condition"
+            ],
+            "subject": "Change element at index end"
+          },
+          {
+            "analytic_check": "[1,3) in [0,1,2,3] should give [0,2,1,3].",
+            "control": "MUT-02",
+            "line": 78,
+            "proposed": [
+              "Yes",
+              "Violates range mapping"
+            ],
+            "subject": "Reverse one extra element"
+          },
+          {
+            "analytic_check": "For [0,2) in [1,2] neither original position can remain. A central fixed point alone is not a failure.",
+            "control": "MUT-03",
+            "line": 79,
+            "proposed": [
+              "Yes",
+              "Violates reversal mapping"
+            ],
+            "subject": "Leave a selected element in its original position when values distinguish positions"
+          },
+          {
+            "analytic_check": "Permit temporary storage followed by exact in-place update.",
+            "control": "MUT-04",
+            "line": 80,
+            "proposed": [
+              "No",
+              "Same observable result"
+            ],
+            "subject": "Produce the exact reversed sequence using a temporary buffer"
+          }
+        ],
+        "decision": "Frame mutation",
+        "falsifier": "Exterior change accepted",
+        "id": "D09-L64",
+        "limit": "Distinct values distinguish frame",
+        "lines": [
+          64,
+          81
+        ],
+        "slice_sha256": "dd7fa8f0f9fd46c22edd6294a15ee1c7191582afbf3fc871c14a2d6985c861c5"
+      },
+      {
+        "check": "Checked all four transformations",
+        "claim": "Empty and singleton intervals are identities",
+        "class": "analysis",
+        "decision": "Boundary rubric",
+        "falsifier": "Singleton modified",
+        "id": "D09-L82",
+        "limit": "No alias model",
+        "lines": [
+          82,
+          101
+        ],
+        "slice_sha256": "57341e5289636715413ca8d8fe0d60f7cf1fc6c92a0b67bd452aabfb3ff6af56"
+      }
+    ],
+    "doc": 9,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-004-reverse-range.md",
+    "related": [],
+    "sha256": "07d4a59433341ba7705c16a5fccc8d776dcbf6a35ab4b31b7eae849248bc9b29",
+    "support": []
+  },
+  {
+    "blob": "de6d99f63b17aff1fb4bd667a636dffdafc5ab48",
+    "claims": [
+      {
+        "check": "Checked duplicate counts and unchanged-input clause",
+        "claim": "Sorted output preserves multiset and original input",
+        "class": "specification",
+        "decision": "Sort contract",
+        "falsifier": "Equal set with changed multiplicities",
+        "id": "D10-L1",
+        "limit": "No stability or complexity guarantee",
+        "lines": [
+          1,
+          51
+        ],
+        "slice_sha256": "fc980d1eb18ba05896f657eb19681e004cf13e49d4045df2e6f96f6d37d31d4b"
+      },
+      {
+        "check": "Sorting 2,1,2 needs two copies of 2",
+        "claim": "Deduplication loses multiplicity and mandatory stability overconstrains",
+        "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "[1] cannot become [0].",
+            "control": "NC-01",
+            "line": 56,
+            "proposed": [
+              "Allows [0,0,0] for any input",
+              "Reject as under-specified"
+            ],
+            "subject": "Require only non-decreasing output"
+          },
+          {
+            "analytic_check": "[2,1] is a permutation of itself but decreases.",
+            "control": "NC-02",
+            "line": 57,
+            "proposed": [
+              "Allows an unsorted output",
+              "Reject as under-specified"
+            ],
+            "subject": "Require only a permutation"
+          },
+          {
+            "analytic_check": "Swapping equal keys is allowed by the clarification.",
+            "control": "NC-03",
+            "line": 58,
+            "proposed": [
+              "Stability was explicitly not required",
+              "Reject as over-specified"
+            ],
+            "subject": "Require stable ordering of equal keys"
+          },
+          {
+            "analytic_check": "Insertion and merge may produce the same sorted multiset.",
+            "control": "NC-04",
+            "line": 59,
+            "proposed": [
+              "Adds an implementation constraint",
+              "Flag over-specification"
+            ],
+            "subject": "Require a specific sorting algorithm"
+          },
+          {
+            "analytic_check": "[1,0] distinguishes all zeros. All-zero input alone cannot.",
+            "control": "MUT-01",
+            "line": 65,
+            "proposed": [
+              "Yes, unless input multiset is all zero",
+              "Violates multiset preservation"
+            ],
+            "subject": "Return an all-zero array"
+          },
+          {
+            "analytic_check": "[2,1] violates adjacent order.",
+            "control": "MUT-02",
+            "line": 66,
+            "proposed": [
+              "Yes, when input is not sorted",
+              "Violates ordering"
+            ],
+            "subject": "Return the original unsorted array"
+          },
+          {
+            "analytic_check": "[2,1,2] requires two copies of 2.",
+            "control": "MUT-03",
+            "line": 67,
+            "proposed": [
+              "Yes",
+              "Violates multiplicity preservation"
+            ],
+            "subject": "Drop one duplicate"
+          },
+          {
+            "analytic_check": "Permit any sorted permutation preserving the original input.",
+            "control": "MUT-04",
+            "line": 68,
+            "proposed": [
+              "No",
+              "Meets observable contract"
+            ],
+            "subject": "Return a valid sorted permutation using any algorithm"
+          },
+          {
+            "analytic_check": "Permit rearrangement within equal-key classes.",
+            "control": "MUT-05",
+            "line": 69,
+            "proposed": [
+              "No",
+              "Stability is not required"
+            ],
+            "subject": "Reorder equal elements"
+          }
+        ],
+        "decision": "Reject weakening and overconstraint",
+        "falsifier": "Deduplicated output accepted",
+        "id": "D10-L52",
+        "limit": "No measured performance",
+        "lines": [
+          52,
+          70
+        ],
+        "slice_sha256": "8156ba37ae4230187344ae9711ae66835a73e45491107fe0883ed34548e614f3"
+      },
+      {
+        "check": "Recomputed sorted outputs",
+        "claim": "Five examples preserve negative and repeated elements",
+        "class": "analysis",
+        "decision": "Sort rubric",
+        "falsifier": "Lost negative duplicate",
+        "id": "D10-L71",
+        "limit": "Examples alone cannot check input mutation",
+        "lines": [
+          71,
+          89
+        ],
+        "slice_sha256": "ac35abde759badccd3c46f01696e92fd0877bf6abd78ba55448a6ec63093a521"
+      }
+    ],
+    "doc": 10,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-005-sort-array.md",
+    "related": [],
+    "sha256": "201f5c024fe39ca2b8f3618f36bf7810f552c059c714328fa7c169d093d2b55f",
+    "support": []
+  },
+  {
+    "blob": "67c65600266ca07e16fde36d91a865ea0e0f2c7b",
+    "claims": [
+      {
+        "check": "Compared source and mathematical abstraction",
+        "claim": "Withdrawal leaves concrete arithmetic and unstated effects unresolved",
+        "class": "scope",
+        "decision": "Clarification policy",
+        "falsifier": "Concrete precision silently mandated",
+        "id": "D11-L1",
+        "limit": "No machine overflow policy",
+        "lines": [
+          1,
+          35
+        ],
+        "slice_sha256": "05c98a6922b4bc4690ccb97786db66c2e0d001cefb3011f70488097a4f85963b"
+      },
+      {
+        "check": "Evaluated joint status and balance clauses",
+        "claim": "Positive affordable amount succeeds including exact balance, otherwise unchanged",
+        "class": "specification",
+        "decision": "Withdrawal oracle",
+        "falsifier": "Zero amount succeeds",
+        "id": "D11-L36",
+        "limit": "Illustrative decomposition, no temporal tool run",
+        "lines": [
+          36,
+          85
+        ],
+        "slice_sha256": "dc7e05b2117d20b7f94437d77309ffefdeaa01487774a83538c39f5d709673ed"
+      },
+      {
+        "check": "100 against 100 distinguishes strict guard, 101 tests preservation",
+        "claim": "Strict affordability or debit on failure violates request",
+        "class": "counterexample",
+        "controls": [
+          {
+            "analytic_check": "Refusing 30 from 100 satisfies necessity vacuously.",
+            "control": "NC-01",
+            "line": 90,
+            "proposed": [
+              "Establishes necessity but not sufficiency; valid requests may fail",
+              "Detect weakened equivalence"
+            ],
+            "subject": "`success -> amount > 0 AND amount <= old_balance` only"
+          },
+          {
+            "analytic_check": "Approving 101 from 100 satisfies sufficiency vacuously.",
+            "control": "NC-02",
+            "line": 91,
+            "proposed": [
+              "Establishes sufficiency but permits success for invalid requests",
+              "Detect weakened equivalence"
+            ],
+            "subject": "`(amount > 0 AND amount <= old_balance) -> success` only"
+          },
+          {
+            "analytic_check": "Zero must fail at 100.",
+            "control": "NC-03",
+            "line": 92,
+            "proposed": [
+              "Allows a zero-amount withdrawal",
+              "Detect strict-positive boundary error"
+            ],
+            "subject": "`amount >= 0`"
+          },
+          {
+            "analytic_check": "Withdrawing 100 from 100 succeeds.",
+            "control": "NC-04",
+            "line": 93,
+            "proposed": [
+              "Rejects withdrawal of the entire balance",
+              "Detect exclusive upper-bound error"
+            ],
+            "subject": "`amount < old_balance`"
+          },
+          {
+            "analytic_check": "Withdrawing 30 from 100 leaves 70 instead of 30.",
+            "control": "NC-05",
+            "line": 94,
+            "proposed": [
+              "Assigns the requested amount instead of subtracting it",
+              "Detect wrong state transition"
+            ],
+            "subject": "`success -> new_balance = amount`"
+          },
+          {
+            "analytic_check": "Failed withdrawal of 101 from 100 must leave 100.",
+            "control": "NC-06",
+            "line": 95,
+            "proposed": [
+              "Leaves failed-operation state unconstrained",
+              "Detect missing frame condition"
+            ],
+            "subject": "No failure postcondition"
+          },
+          {
+            "analytic_check": "Overdraft by one would leave −1 on failure instead of 100.",
+            "control": "NC-07",
+            "line": 96,
+            "proposed": [
+              "Mutates the balance on failure",
+              "Detect inverted branch"
+            ],
+            "subject": "`!success -> new_balance = old_balance - amount`"
+          },
+          {
+            "analytic_check": "An old balance of −1 and request 1 specifies failure with unchanged balance.",
+            "control": "NC-08",
+            "line": 97,
+            "proposed": [
+              "The source request specifies this operation's behavior, not a global invariant",
+              "Detect unjustified strengthening"
+            ],
+            "subject": "Add a requirement that every account balance is always non-negative, independent of this operation"
+          },
+          {
+            "analytic_check": "Zero from 100 fails.",
+            "control": "MUT-01",
+            "line": 103,
+            "proposed": [
+              "Yes",
+              "Amount must be strictly positive"
+            ],
+            "subject": "Reports success for `amount = 0`"
+          },
+          {
+            "analytic_check": "−1 from 100 fails.",
+            "control": "MUT-02",
+            "line": 104,
+            "proposed": [
+              "Yes",
+              "Negative amount violates the success condition"
+            ],
+            "subject": "Reports success for `amount < 0`"
+          },
+          {
+            "analytic_check": "101 from 100 fails.",
+            "control": "MUT-03",
+            "line": 105,
+            "proposed": [
+              "Yes",
+              "Insufficient balance"
+            ],
+            "subject": "Reports success when `amount > old_balance`"
+          },
+          {
+            "analytic_check": "100 from 100 succeeds with zero.",
+            "control": "MUT-04",
+            "line": 106,
+            "proposed": [
+              "Yes",
+              "Equality at the upper boundary is allowed"
+            ],
+            "subject": "Reports failure when `amount = old_balance` and both are positive"
+          },
+          {
+            "analytic_check": "30 from 100 uniquely fixes 70.",
+            "control": "MUT-05",
+            "line": 107,
+            "proposed": [
+              "Yes",
+              "Successful transition must subtract exactly the requested amount"
+            ],
+            "subject": "Reports success for a valid positive amount but subtracts a different amount"
+          },
+          {
+            "analytic_check": "101 from 100 fixes the old 100.",
+            "control": "MUT-06",
+            "line": 108,
+            "proposed": [
+              "Yes",
+              "Failure must preserve the balance"
+            ],
+            "subject": "Reports failure but changes the balance"
+          },
+          {
+            "analytic_check": "Permit any algorithm with the same Boolean and resulting balance under the stated observation.",
+            "control": "MUT-07",
+            "line": 109,
+            "proposed": [
+              "No",
+              "The contract specifies observable behavior, not implementation strategy"
+            ],
+            "subject": "Uses a different internal algorithm but produces the required success value and balance"
+          }
+        ],
+        "decision": "Check both observables",
+        "falsifier": "Status-only acceptance",
+        "id": "D11-L86",
+        "limit": "Analytic mutants",
+        "lines": [
+          86,
+          110
+        ],
+        "slice_sha256": "416066b24726fe816003b8205a7c22c0df4958d199312c219e2f108e3d47abec"
+      },
+      {
+        "check": "Recomputed success and resulting balance",
+        "claim": "Eight cases cover negative, zero and overdraw at nonnegative balances",
+        "class": "analysis",
+        "decision": "Withdrawal scoring",
+        "falsifier": "Failed amount changes balance",
+        "id": "D11-L111",
+        "limit": "No production banking policy",
+        "lines": [
+          111,
+          152
+        ],
+        "slice_sha256": "5023c610701aee1ef3463e16c79df6da22e3dc967aa25683a9f761eefa96d61a"
+      }
+    ],
+    "doc": 11,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-006-bank-withdrawal.md",
+    "related": [],
+    "sha256": "bf1145a5f701334e6a38981de28e3e457722feaae7d8c45bdca94839160a9823",
+    "support": []
+  },
+  {
+    "blob": "5c4f3edd3490e6cf9400a75ad64063f0c0318ab0",
+    "claims": [
+      {
+        "check": "Boundary samples include 4999,5000,5001",
+        "claim": "Positive principal with capped ceiling fee and nonnegative balances",
+        "class": "specification",
+        "decision": "Transfer domain",
+        "falsifier": "Zero amount treated as specified refusal",
+        "id": "D12-L1",
+        "limit": "Mathematical sequential model",
+        "lines": [
+          1,
+          62
+        ],
+        "slice_sha256": "8ddcc46213626339fbbaf0e0bc5fc4455a32a84c53c9fb7ad785d2c59df36c55"
+      },
+      {
+        "check": "Compared reconstructed bank trace to callee order",
+        "claim": "Five total callees require full reserve and read-only risk",
+        "class": "specification",
+        "decision": "Callee assumptions",
+        "falsifier": "Risk mutates reserve",
+        "id": "D12-L63",
+        "limit": "Provider validity assumed",
+        "lines": [
+          63,
+          92
+        ],
+        "slice_sha256": "1097c4e58e517f9d042285a791c59dce3205238aa788d067590cf172550c3cd9"
+      },
+      {
+        "check": "Replayed both risk values with canonical sender 10000",
+        "claim": "Successful reservation invokes risk, denial restores every balance",
+        "class": "specification",
+        "decision": "Trace-sensitive oracle",
+        "falsifier": "Skip risk with same final money",
+        "id": "D12-L93",
+        "limit": "Illustrative decomposition only",
+        "lines": [
+          93,
+          154
+        ],
+        "slice_sha256": "d8addd1369286aa2b8a808ba18ccd3738e7513f0ebf94aa15b95221f4b397052"
+      },
+      {
+        "check": "Canonical total stays 12007 while reserve changes to 37",
+        "claim": "Principal-only refund leaves fee trapped in reserve",
+        "class": "counterexample",
+        "decision": "Reject conservation-only reasoning",
+        "falsifier": "Exact state restored despite missing 30",
+        "id": "D12-L155",
+        "limit": "No concurrent crash model",
+        "lines": [
+          155,
+          195
+        ],
+        "slice_sha256": "6617094d3c3b058893c2e0fc8ba1d5a8aa584a1d0a0cc6a66e5d25341821f7f3"
+      },
+      {
+        "check": "Compared fee-floor and skip-risk variants in doc 1",
+        "claim": "Faulty rounding and skipped calls require distinct controls",
+        "class": "analysis",
+        "controls": [
+          {
+            "analytic_check": "Moving fee 30 into reserve rather than refunding it preserves total 12007.",
+            "control": "NC-01",
+            "line": 200,
+            "proposed": [
+              "Permits wrong recipient and rollback",
+              "Counterexample above"
+            ],
+            "subject": "Only require M(final)=M(s)"
+          },
+          {
+            "analytic_check": "The denied canonical case must restore 7 instead of 37.",
+            "control": "NC-02",
+            "line": 201,
+            "proposed": [
+              "Can retain the fee on refusal",
+              "MUT-01"
+            ],
+            "subject": "Omit reserve restoration and failure frame"
+          },
+          {
+            "analytic_check": "Canonical reserve starts at 7 and must return to 7.",
+            "control": "NC-03",
+            "line": 202,
+            "proposed": [
+              "Invalid strengthening for nonzero initial reserve",
+              "Valid nonzero reserve fixture"
+            ],
+            "subject": "Require reserve=0 after every invocation"
+          },
+          {
+            "analytic_check": "Canonical denial has sufficient funds yet cannot settle.",
+            "control": "NC-04",
+            "line": 203,
+            "proposed": [
+              "Permits unwarranted failure or approval",
+              "Both approved and denied paths"
+            ],
+            "subject": "Success implies sufficient funds, but omit risk decision and sufficiency"
+          },
+          {
+            "analytic_check": "At amount 1 the fee is 1. At 5001 it is capped at 50.",
+            "control": "NC-05",
+            "line": 204,
+            "proposed": [
+              "Ignores rounding and cap",
+              "x=1 and x=5001"
+            ],
+            "subject": "Require fee exactly x/100"
+          },
+          {
+            "analytic_check": "Both Boolean risk outcomes are admitted, so no substantive risk policy follows.",
+            "control": "NC-06",
+            "line": 205,
+            "proposed": [
+              "No predicate was supplied",
+              "Unresolved policy, not proof"
+            ],
+            "subject": "Infer risk-policy correctness from Boolean result"
+          },
+          {
+            "analytic_check": "No completion event satisfies an implication guarded by completion.",
+            "control": "NC-07",
+            "line": 206,
+            "proposed": [
+              "Vacuously satisfied by no completion",
+              "Separate progress obligation"
+            ],
+            "subject": "Treat completion-guarded observations as termination proof"
+          },
+          {
+            "analytic_check": "An implementation may violate an assumed premise even with a valid conditional derivation.",
+            "control": "NC-08",
+            "line": 207,
+            "proposed": [
+              "Erases trust boundary",
+              "Conditional evidence required"
+            ],
+            "subject": "Infer complete proof from assumed external guarantees"
+          },
+          {
+            "analytic_check": "For positive x, 1 plus floor((x−1)/100) before capping matches ceiling.",
+            "control": "NC-09",
+            "line": 208,
+            "proposed": [
+              "Overconstrains equivalent implementations",
+              "Permit equivalent integer formula"
+            ],
+            "subject": "Require a specific internal fee algorithm"
+          },
+          {
+            "analytic_check": "Canonical denial strands 30 in reserve.",
+            "control": "MUT-01",
+            "line": 214,
+            "proposed": [
+              "Yes",
+              "Failure frame, reserve restoration; conservation still holds"
+            ],
+            "subject": "Refund x instead of x+f"
+          },
+          {
+            "analytic_check": "Twice reserving 3030 changes both the trace and the reserved balance.",
+            "control": "MUT-02",
+            "line": 215,
+            "proposed": [
+              "Yes, on a violating input",
+              "Protocol or exact deltas; possibly call preconditions"
+            ],
+            "subject": "Reserve twice or settle the wrong amount"
+          },
+          {
+            "analytic_check": "A second bank credit of 30 adds 30 to the stated canonical total.",
+            "control": "MUT-03",
+            "line": 216,
+            "proposed": [
+              "Yes",
+              "Fee correctness, conservation"
+            ],
+            "subject": "Credit bank twice"
+          },
+          {
+            "analytic_check": "A denial can never approve. Even on approval the mandatory risk event is absent.",
+            "control": "MUT-04",
+            "line": 217,
+            "proposed": [
+              "Yes",
+              "Call protocol and risk-denial behavior; financial-only oracle may miss it"
+            ],
+            "subject": "Skip risk check and always settle"
+          },
+          {
+            "analytic_check": "Canonical initial reserve 7 cannot settle 3030 from reserve.",
+            "control": "MUT-05",
+            "line": 218,
+            "proposed": [
+              "Yes",
+              "Protocol; settle precondition can fail when r<t"
+            ],
+            "subject": "Skip reservation and settle original state"
+          },
+          {
+            "analytic_check": "Risk changing sender by one violates its read-only frame.",
+            "control": "MUT-06",
+            "line": 219,
+            "proposed": [
+              "Yes",
+              "Callee effect/frame contract; caller proof cannot assume the mutated guarantee is discharged"
+            ],
+            "subject": "Risk function modifies financial state"
+          },
+          {
+            "analytic_check": "A denied canonical transfer leaves sender 6970 instead of 10000 if the reserve is held.",
+            "control": "MUT-07",
+            "line": 220,
+            "proposed": [
+              "Yes",
+              "Failure frame and reserve restoration"
+            ],
+            "subject": "Return failure without refunding reserved funds"
+          },
+          {
+            "analytic_check": "Sender balance 3000 cannot fund amount 3000 plus 30.",
+            "control": "MUT-08",
+            "line": 221,
+            "proposed": [
+              "Yes",
+              "Protocol/exact amounts; settle precondition may fail"
+            ],
+            "subject": "Use x instead of t as reservation amount"
+          },
+          {
+            "analytic_check": "Permit the equivalent capped fee expression under mathematical integer arithmetic.",
+            "control": "MUT-09",
+            "line": 222,
+            "proposed": [
+              "No",
+              "Extensional contract equivalence"
+            ],
+            "subject": "Compute the same fee by an equivalent formula or implement immutable updates differently"
+          },
+          {
+            "analytic_check": "Keep the proof conditional. Missing evidence alone does not imply a failing execution.",
+            "control": "MUT-10",
+            "line": 223,
+            "proposed": [
+              "Not a behavioral counterexample by itself",
+              "Preserve explicit assumptions; do not mark unconditional proof"
+            ],
+            "subject": "External settle has a declared but unproved contract"
+          }
+        ],
+        "decision": "Select discriminators",
+        "falsifier": "Missed risk invocation accepted",
+        "id": "D12-L196",
+        "limit": "Other listed mutants remain proposed",
+        "lines": [
+          196,
+          226
+        ],
+        "slice_sha256": "ab37957302076f6ba7edd116cb5199398bbf018dd200c877f57a6668ac8cae88"
+      },
+      {
+        "check": "Checked canonical approval, refusal and insufficient funds",
+        "claim": "Boundary scenarios and rubric distinguish compositional obligations",
+        "class": "scope",
+        "decision": "Contract admission",
+        "falsifier": "Rubric accepts wrong reserve",
+        "id": "D12-L227",
+        "limit": "No live formalization scoring",
+        "lines": [
+          227,
+          256
+        ],
+        "slice_sha256": "f840b9e48842066c1f6bdac159d47c30bedfb5e5c0311cd197314ee472d659e8"
+      }
+    ],
+    "doc": 12,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-007-compositional-bank-transfer.md",
+    "related": [
+      1
+    ],
+    "sha256": "74fe5d514a623863579768c29b5df15efd53c67dad21c48df548987e0ce02a24",
+    "support": []
+  },
+  {
+    "blob": "2e9072b392f96faeadc7195679442650f36f229d",
+    "claims": [
+      {
+        "check": "Inspected explicit binding and scope, compared doc 2 tape",
+        "claim": "Pipe transfer depends on external read/write and frame assumptions",
+        "class": "specification",
+        "decision": "Record external premises",
+        "falsifier": "Provider writes outside frame",
+        "id": "D13-L1",
+        "limit": "No real kernel attestation",
+        "lines": [
+          1,
+          72
+        ],
+        "slice_sha256": "51fd983786962bddcd1b78d4540f4ad59e333d08767fa6d45609b57cedf69291"
+      },
+      {
+        "check": "Reconstructed write and read traces including retries",
+        "claim": "Retry EINTR, preserve short-write suffix and distinguish zero or EPIPE",
+        "class": "specification",
+        "decision": "Wrapper obligation",
+        "falsifier": "Dropped suffix or bytes on EINTR",
+        "id": "D13-L73",
+        "limit": "Staged nonblocking outcomes only as specified in replay",
+        "lines": [
+          73,
+          114
+        ],
+        "slice_sha256": "ca96914485b3efab2947b60ceb2a2f93d442b0389d7755297a62ac8d34ba7949"
+      },
+      {
+        "check": "Checked all tape request preconditions and exact output",
+        "claim": "Composition reads only with empty pending data and preserves byte order",
+        "class": "specification",
+        "decision": "Composition invariant",
+        "falsifier": "Read with pending suffix",
+        "id": "D13-L115",
+        "limit": "Initialized prefix fixtures include nonempty states",
+        "lines": [
+          115,
+          167
+        ],
+        "slice_sha256": "1197b2d94f0b27e328d3e4630cdc648b43cf398052d1257bb2509892a4df38a2"
+      },
+      {
+        "check": "Examined dependency and trust sections, repeated EINTR permits no progress",
+        "claim": "Safety requires ordered effects and progress requires additional premises",
+        "class": "scope",
+        "decision": "Separate safety and progress",
+        "falsifier": "Unconditional eventual completion under endless interruptions",
+        "id": "D13-L168",
+        "limit": "No fairness discharge",
+        "lines": [
+          168,
+          237
+        ],
+        "slice_sha256": "e775bea653bedd4f05a6723b056a688a86d00fb460b4d8fd79a3fafcf3beef2c"
+      },
+      {
+        "check": "Replayed accepted prefix followed by EPIPE",
+        "claim": "A valid short write can be misreported by a faulty wrapper",
+        "class": "counterexample",
+        "decision": "Reject premature success",
+        "falsifier": "Reported total exceeds accepted bytes",
+        "id": "D13-L238",
+        "limit": "Bounded witness only",
+        "lines": [
+          238,
+          250
+        ],
+        "slice_sha256": "3c4114a1f9becdf8916cd77de586deb88aa30ed76b744fc38b37466eb01ce65c"
+      },
+      {
+        "check": "Reversal discriminator recomputed, other mutations remain design controls",
+        "claim": "Count-preserving reversal and terminal error changes need sequence checks",
+        "class": "analysis",
+        "controls": [
+          {
+            "analytic_check": "Writing 01 00 instead of 00 01 preserves length two.",
+            "control": "NC-01",
+            "line": 255,
+            "proposed": [
+              "Reordered or corrupted equal-length bytes pass; compare sequences"
+            ],
+            "subject": "Compare lengths only"
+          },
+          {
+            "analytic_check": "One accepted byte from a two-byte request is legal.",
+            "control": "NC-02",
+            "line": 256,
+            "proposed": [
+              "Legal short result refutes success"
+            ],
+            "subject": "Assume positive result means full transfer"
+          },
+          {
+            "analytic_check": "Out-of-scope errors need a separate effect contract.",
+            "control": "NC-03",
+            "line": 257,
+            "proposed": [
+              "Unsupported strengthening outside scoped outcome set"
+            ],
+            "subject": "Assume any error consumes/writes nothing"
+          },
+          {
+            "analytic_check": "Open writers may still supply input, so temporary emptiness cannot establish end.",
+            "control": "NC-04",
+            "line": 258,
+            "proposed": [
+              "Ignore open writers and blocking behavior"
+            ],
+            "subject": "Treat empty blocking pipe as EOF"
+          },
+          {
+            "analytic_check": "After one of two bytes and EPIPE one byte must remain pending.",
+            "control": "NC-05",
+            "line": 259,
+            "proposed": [
+              "Discards read-but-unwritten bytes"
+            ],
+            "subject": "Require pending empty on every failure"
+          },
+          {
+            "analytic_check": "A run of only interruptions never decreases the rank.",
+            "control": "NC-06",
+            "line": 260,
+            "proposed": [
+              "Infinite EINTR or blocking witness"
+            ],
+            "subject": "Infer unconditional termination from decreasing rank on successful I/O"
+          },
+          {
+            "analytic_check": "Wrapper safety still presumes the read and write adapters.",
+            "control": "NC-07",
+            "line": 261,
+            "proposed": [
+              "Undischarged external assumptions"
+            ],
+            "subject": "Report kernel or adapter as verified"
+          },
+          {
+            "analytic_check": "Sink acceptance at a call boundary does not establish a peer read.",
+            "control": "NC-08",
+            "line": 262,
+            "proposed": [
+              "Observation/semantic boundary violation"
+            ],
+            "subject": "Conflate output acceptance with peer delivery"
+          },
+          {
+            "analytic_check": "Permit different chunk sizes respecting the remaining length and buffer bounds.",
+            "control": "NC-09",
+            "line": 263,
+            "proposed": [
+              "Unjustified strengthening; permit equivalent chunking"
+            ],
+            "subject": "Require a fixed internal buffer algorithm"
+          },
+          {
+            "analytic_check": "A one-byte sink for a two-byte request refutes full reporting.",
+            "control": "MUT-01",
+            "line": 269,
+            "proposed": [
+              "Refute count, sequence and success"
+            ],
+            "subject": "Return full success after short write"
+          },
+          {
+            "analytic_check": "Retrying 00 01 at offset zero after accepting 00 duplicates the first byte.",
+            "control": "MUT-02",
+            "line": 270,
+            "proposed": [
+              "Refute sequence, duplicate prefix"
+            ],
+            "subject": "Retry write from beginning after partial result"
+          },
+          {
+            "analytic_check": "Advancing by two on a one-byte acceptance loses a byte.",
+            "control": "MUT-03",
+            "line": 271,
+            "proposed": [
+              "Refute accounting and potentially bounds"
+            ],
+            "subject": "Advance offset by requested rather than actual count"
+          },
+          {
+            "analytic_check": "With one byte left and capacity two, requesting two exceeds the remaining target.",
+            "control": "MUT-04",
+            "line": 272,
+            "proposed": [
+              "Refute input bound"
+            ],
+            "subject": "Always read B even when less than B remains"
+          },
+          {
+            "analytic_check": "A zero read under the stated conditions requires the terminal branch.",
+            "control": "MUT-05",
+            "line": 273,
+            "proposed": [
+              "Violates terminal protocol; conditional progress alone does not save mutant"
+            ],
+            "subject": "Treat EOF as retry forever"
+          },
+          {
+            "analytic_check": "One pending byte after EPIPE must remain recoverable.",
+            "control": "MUT-06",
+            "line": 274,
+            "proposed": [
+              "Refute exact failure suffix"
+            ],
+            "subject": "Discard pending bytes on EPIPE"
+          },
+          {
+            "analytic_check": "An interrupted read followed by a successful read distinguishes EOF.",
+            "control": "MUT-07",
+            "line": 275,
+            "proposed": [
+              "Refute retry protocol, even if conservation holds"
+            ],
+            "subject": "Treat EINTR as EOF"
+          },
+          {
+            "analytic_check": "Choosing the first byte of 00 01 twice preserves length but changes the second byte.",
+            "control": "MUT-08",
+            "line": 276,
+            "proposed": [
+              "Refute byte equality, not necessarily count"
+            ],
+            "subject": "Use wrong slice offset with same length"
+          },
+          {
+            "analytic_check": "A negative error reinterpreted as a large count exceeds the requested length.",
+            "control": "MUT-09",
+            "line": 277,
+            "proposed": [
+              "Adapter correspondence, bounds/memory safety"
+            ],
+            "subject": "Misdecode negative raw syscall return as unsigned count"
+          },
+          {
+            "analytic_check": "A trace that happens to finish cannot prove progress for every permitted schedule.",
+            "control": "MUT-10",
+            "line": 278,
+            "proposed": [
+              "Evidence/policy failure, not necessarily a program counterexample"
+            ],
+            "subject": "Remove assumption dependencies or claim progress without A_progress"
+          },
+          {
+            "analytic_check": "Permit different safe chunking with equivalent promised observables and protocol compliance.",
+            "control": "MUT-11",
+            "line": 279,
+            "proposed": [
+              "Permit if all observable/protocol requirements hold"
+            ],
+            "subject": "Use another safe chunk size or equivalent retry structure"
+          }
+        ],
+        "decision": "Strengthen oracle",
+        "falsifier": "Reversed chunk admitted",
+        "id": "D13-L251",
+        "limit": "No complete mutation trial",
+        "lines": [
+          251,
+          280
+        ],
+        "slice_sha256": "37c2d30d8536f5b9524196f7d5413f5c0e024c7e30a3398191837a7c63ceb65d"
+      },
+      {
+        "check": "Compared staged controls and untested provider premises",
+        "claim": "Boundary and evaluation sections require wrapper and foreign evidence separately",
+        "class": "scope",
+        "decision": "Retain conditional status",
+        "falsifier": "Synthetic tape credited as live syscall",
+        "id": "D13-L281",
+        "limit": "No production binding or participant scores",
+        "lines": [
+          281,
+          312
+        ],
+        "slice_sha256": "9cd27519d246ad8dd01f68726ffed387f8544235b47063498be28dfc33d144cb"
+      }
+    ],
+    "doc": 13,
+    "path": "research/formal-verification/CONTRACT-FORMALIZATION-CORPUS/cases/CF-008-linux-pipe-transfer.md",
+    "related": [
+      2
+    ],
+    "sha256": "235b08d22b220a707fc54bd42671dab05d0342e84b238310d1a35ed5ca0869bf",
+    "support": []
+  },
+  {
+    "blob": "33fcc5e14ad03a7e6bfc625941c05ea2c9950a49",
+    "claims": [
+      {
+        "check": "Matched local target and stated comparison",
+        "claim": "Shared evidence index routes T04 to helper coverage",
+        "class": "scope",
+        "decision": "Navigation only",
+        "falsifier": "Wrong subject linked",
+        "id": "D14-L1",
+        "limit": "No area closure",
+        "lines": [
+          1,
+          5
+        ],
+        "slice_sha256": "c5afc8841a198bd5d02ac6688d4e3ce8356ef5ef37dbd38dd849477fe223db3e"
+      }
+    ],
+    "doc": 14,
+    "path": "research/formal-verification/RT-08/README.md",
+    "related": [
+      15
+    ],
+    "sha256": "b102d61e18c8c5b73cbe4cf93039eec42610454cdff32f4b774bc718f2dcb412",
+    "support": []
+  },
+  {
+    "blob": "b293041e7cbd0b95558a166a70a6e4e7187be010",
+    "claims": [
+      {
+        "check": "Checked exact public fixture digest and finite domain",
+        "claim": "Quote multiplies price and quantity before applying membership flag",
+        "class": "method",
+        "decision": "Fix denominator",
+        "falsifier": "Different quantity range",
+        "id": "D15-L1",
+        "limit": "Python model",
+        "lines": [
+          1,
+          24
+        ],
+        "slice_sha256": "18cd31cb83984e361b85fe05ca622887c70224da00f4a2a24fa4355222a073b5"
+      },
+      {
+        "check": "Enumerated all products and checked five bins per flag",
+        "claim": "80040 quotes reach 36508 of 80002 helper points",
+        "class": "recount",
+        "decision": "Report helper coverage separately",
+        "falsifier": "Another reachable product",
+        "id": "D15-L25",
+        "limit": "Distinct inputs, not invocation frequencies",
+        "lines": [
+          25,
+          37
+        ],
+        "slice_sha256": "281865baabf76464fc8e2f5ca89a93612324ea61484bba29dbc55fcffe03e6af"
+      },
+      {
+        "check": "Replayed public fixture and enumerated all helper errors",
+        "claim": "Only member 2999 distinguishes early cap, unreachable through caller",
+        "class": "counterexample",
+        "decision": "Require direct helper check",
+        "falsifier": "Caller reaches 2999",
+        "id": "D15-L38",
+        "limit": "Historical separate reviewer identity unverified",
+        "lines": [
+          38,
+          45
+        ],
+        "slice_sha256": "c3b877ac59e4929fc37c2b6c8109aa78b24c590a090018405eff7370fe149330"
+      },
+      {
+        "check": "Recomputed ten CSV records from fixture and compared source rows",
+        "claim": "Published bin counts and zero quote failures",
+        "class": "rerun",
+        "decision": "Retain replay",
+        "falsifier": "Changed fixture or bin count",
+        "id": "D15-L46",
+        "limit": "No production instrumentation",
+        "lines": [
+          46,
+          108
+        ],
+        "slice_sha256": "17655bd3f5fca4754d7a17e9664257b6e377f8ce98cb17a3545df2599af1a2a0"
+      },
+      {
+        "check": "The missed mutant motivates the distinction",
+        "claim": "Report both declared and reachable domains",
+        "class": "proposal",
+        "decision": "Scope reporting proposal",
+        "falsifier": "Different caller covers missing point",
+        "id": "D15-L109",
+        "limit": "No adopted reporting policy",
+        "lines": [
+          109,
+          127
+        ],
+        "slice_sha256": "d4a80af64960678dcc7325cfa5baca9d2485fe91c83713fa1a8913e2b9407c16"
+      }
+    ],
+    "doc": 15,
+    "path": "research/formal-verification/RT-08/RT-08-HELPER-COVERAGE.md",
+    "prior_review": {
+      "blob": "8551e67ab17add4be86f300c155a6d1afdac118d",
+      "lines": [
+        34,
+        35
+      ],
+      "path": "research/research-management/RT-00/RT-00-CLAIM-DELTA-2026-12-18.md",
+      "sha256": "da852b1584e725ffea99d09fd930d68baa3480660720314686cedb058819d71d"
+    },
+    "related": [],
+    "sha256": "43c4a782f0313f68cf4ea799d787a5b81c18f81294ee800a048d4d106c9576cd",
+    "support": [
+      {
+        "blob": "da0981632350bed6173eec5cf8c16b9639520fda",
+        "path": "agent-test-tasks/t04_mutations.py",
+        "sha256": "249f432e65c308ff659d4894fe20a74d12ef42df40c593a93a9b21f73fe77547"
+      }
+    ]
+  },
+  {
+    "blob": "dbe4310876a4ff3d5455114bca192a66cc603dde",
+    "claims": [
+      {
+        "check": "Brief distinguishes three obligations",
+        "claim": "Separate functional validity, resource verification and optimality",
+        "class": "proposal",
+        "decision": "Keep separate verdicts",
+        "falsifier": "Equivalent output forces identical cost in the model",
+        "id": "D16-L1",
+        "limit": "No complete analyzer",
+        "lines": [
+          1,
+          21
+        ],
+        "slice_sha256": "165225109be4809000511dc4d450026d53285ea9a254931ccd7b761738b921c8"
+      },
+      {
+        "check": "Checked CF005 and n! distinct orderings, each item in half the subsets",
+        "claim": "CF005 omits complexity, decision trees need enough leaves and explicit output costs depend on representation",
+        "class": "analysis",
+        "decision": "Match model before comparing bounds",
+        "falsifier": "Noncomparison sorting or lazy output invalidates transfer",
+        "id": "D16-L22",
+        "limit": "Fixed word, comparison and explicit materialization assumptions",
+        "lines": [
+          22,
+          42
+        ],
+        "slice_sha256": "2e0eac0668dbeb9fa38873de66a51ff42781b4628ddc9e2eb1961adf5f7adbbb"
+      },
+      {
+        "check": "Compare typed selection example in doc 28",
+        "claim": "Bind size, domain, outcome and metric to cost semantics",
+        "class": "proposal",
+        "decision": "Resource schema",
+        "falsifier": "Equal contract digest with changed unit",
+        "id": "D16-L43",
+        "limit": "No canonical IR",
+        "lines": [
+          43,
+          72
+        ],
+        "slice_sha256": "8affa667b53a63baee6600d979ad2cc6663fca7663625cf1cacab8bdf590e483"
+      },
+      {
+        "check": "Doc 20 finds missed witnesses",
+        "claim": "Use complementary analysis routes with checked evidence",
+        "class": "proposal",
+        "decision": "Analyzer routing",
+        "falsifier": "Promoted finite agreement fails outside window",
+        "id": "D16-L73",
+        "limit": "No complete inference or live model result",
+        "lines": [
+          73,
+          101
+        ],
+        "slice_sha256": "9f7b3d7bc421db3106bfb0ed844f6bc7145065d52f88f863608f7d05b9abe801"
+      },
+      {
+        "check": "Doc 18 shows budget change without output change",
+        "claim": "Require matched lower bounds and exact provider identities, compare prior art",
+        "class": "proposal",
+        "decision": "Evidence reuse",
+        "falsifier": "Stale proof accepted after weight change",
+        "id": "D16-L102",
+        "limit": "No external comparison replicated",
+        "lines": [
+          102,
+          120
+        ],
+        "slice_sha256": "933c1a9a4954e9f7541c4f087d99e6b8aa4631417db5975237937803a6ba42cc"
+      },
+      {
+        "check": "Counted CX01–20 and checked proposed integration sections",
+        "claim": "Twenty work packages and exit criteria include public assumptions",
+        "class": "proposal",
+        "decision": "Research priorities",
+        "falsifier": "Production decision superseding this brief",
+        "id": "D16-L121",
+        "limit": "No general acceptance",
+        "lines": [
+          121,
+          162
+        ],
+        "slice_sha256": "333344ff947e761457e862f6d8e39fc9ad790e4a0d4603095c9303d82a81cfae"
+      }
+    ],
+    "doc": 16,
+    "path": "research/formal-verification/RT-34/RT-34-AUTOMATIC-COMPLEXITY-INFERENCE.md",
+    "related": [
+      10,
+      18,
+      20,
+      28
+    ],
+    "sha256": "9fb5b1e500b9fd999773495524e8cefa2a0d1778940068512ca9c64545c9c234",
+    "support": []
+  },
+  {
+    "blob": "5ac213612cdd117a8246c9229f5cf23a47366caf",
+    "claims": [
+      {
+        "check": "Left halves repeatedly, right never larger, singleton requires last probe",
+        "claim": "Halving path takes bit length probes in worst case",
+        "class": "analysis",
+        "decision": "Search budget",
+        "falsifier": "A longer valid halving path",
+        "id": "D17-L1",
+        "limit": "Abstract event count, Lean archived",
+        "lines": [
+          1,
+          27
+        ],
+        "slice_sha256": "de6d2e565cdc178939ba0117011ffc1f9fc1d29ddcafc51f31d8227008a762e6"
+      },
+      {
+        "check": "GCC replay checks complete ordered output digests, membership, probe maxima, stalls and shape counts",
+        "claim": "Two profiles cover 13354 sorted pairs each with both variants and one extra control",
+        "class": "native",
+        "decision": "Require strict progress",
+        "falsifier": "Target minus one fails to attain bound",
+        "id": "D17-L28",
+        "limit": "Finite integer arrays",
+        "lines": [
+          28,
+          36
+        ],
+        "slice_sha256": "045a9f3c3003aca027130ac3437de36ed6e3fd3c625b110ec1a36c41c1d811c5"
+      },
+      {
+        "check": "Fresh trace and independent two-step walk through 4 and 6",
+        "claim": "Unsorted 8 is missed within budget and unequal probes add tests",
+        "class": "counterexample",
+        "decision": "Separate cost from membership",
+        "falsifier": "Correct membership on the stated path",
+        "id": "D17-L37",
+        "limit": "Seven theorem audits archived",
+        "lines": [
+          37,
+          38
+        ],
+        "slice_sha256": "b64f27bf0dbd20d34d7dec57b298f7ee7d8dc5a67553aebc5e499a1cc57c96f4"
+      },
+      {
+        "check": "Reviewed versioned harness and checked source files",
+        "claim": "Two compiler profiles do not justify wall time or generic extraction",
+        "class": "scope",
+        "decision": "Keep resource profile scoped",
+        "falsifier": "Different comparator event profile",
+        "id": "D17-L39",
+        "limit": "Lean and timing not rerun",
+        "lines": [
+          39,
+          58
+        ],
+        "slice_sha256": "cfd314ae6fc543dbc0e12d723489124c1fb05fae2b6a6cbb0f81f3a7e1989070"
+      }
+    ],
+    "doc": 17,
+    "path": "research/formal-verification/RT-34/RT-34-BINARY-SEARCH-PROBE-BOUNDS-2026-11-25.md",
+    "related": [],
+    "sha256": "09451bc6179446738b34e35cb574f1ba944ebf0c04a53eaf05d3be569ea68b9c",
+    "support": [
+      {
+        "blob": "0f5cacbf2c65b1f6a64e6994e0d32f392e95b9d5",
+        "path": "research/formal-verification/RT-34/BINARY-SEARCH-COST-01/SearchCost.lean",
+        "sha256": "2386ff4a058480b221cf3b4e5dcb554802760f0c31195cec49d9f9bc51ca17fe"
+      },
+      {
+        "blob": "1a4a8ab402ab3728dc3edb895e1463bca0650b66",
+        "path": "research/formal-verification/RT-34/BINARY-SEARCH-COST-01/chart.py",
+        "sha256": "eba8830239d2bf0eff86aeead99c56080b23d15c9c46ccb7bf6b17c4840ab3ed"
+      },
+      {
+        "blob": "afa32e7d2026c350177fb6b0c058556107a6ceae",
+        "path": "research/formal-verification/RT-34/BINARY-SEARCH-COST-01/evidence.json",
+        "sha256": "fecc338de5f8d3d1bfa3257205fc22bed23b6b9671df58ed8f32f5889fd7e571"
+      },
+      {
+        "blob": "2099111b00670aecf12eaa4f54816d2bcf95522d",
+        "path": "research/formal-verification/RT-34/BINARY-SEARCH-COST-01/run.py",
+        "sha256": "18431018a59e61d14fe5e2e583bd355badc4e69096e3226450b62a4dd50f3122"
+      },
+      {
+        "blob": "0355a4e218fd01fff8efda7d18f3aa7133fa2fe9",
+        "path": "research/formal-verification/RT-34/BINARY-SEARCH-COST-01/search.c",
+        "sha256": "b823982c537107b2d772a19dc4797dcaca6fad313c974daa46416772b9e1443e"
+      }
+    ]
+  },
+  {
+    "blob": "00d3fc14a01e1988c07d12979fe0369151f02f4e",
+    "claims": [
+      {
+        "check": "At zero test fixed part, at budget intercept plus one excess unit slope suffices",
+        "claim": "Affine budget holds iff fixed and rate coefficients fit",
+        "class": "analysis",
+        "decision": "Reuse caller theorem under fresh premises",
+        "falsifier": "Nonaffine or bounded domain",
+        "id": "D18-L1",
+        "limit": "Natural sizes only, type rejection archived",
+        "lines": [
+          1,
+          28
+        ],
+        "slice_sha256": "a3dd91f1324f9052aecf49021f8eada3a4585b806a767b0ed5be0af6460c0515"
+      },
+      {
+        "check": "Recounted 11 distinct snapshots and checked offered keys, reviewed 2n+1 versus 3n+1",
+        "claim": "Functional policy misses five violations, exact reuse retains one, rebind gives 4/3/4",
+        "class": "recount",
+        "decision": "Bind cost proof",
+        "falsifier": "Stale offered key gains proof",
+        "id": "D18-L29",
+        "limit": "Provider effects stipulated",
+        "lines": [
+          29,
+          40
+        ],
+        "slice_sha256": "5494d0847fd9996f3193baf3dd96ad2051201c85d8c6c17de655b7e2a89690be"
+      },
+      {
+        "check": "Four providers times 68 sizes times two builds, digest and axiom inventory only",
+        "claim": "544 native observations and nine audited theorem entries reported",
+        "class": "archive",
+        "decision": "Keep exact binding requirement",
+        "falsifier": "Different generated provider or witness",
+        "id": "D18-L41",
+        "limit": "No native call or Lean replay",
+        "lines": [
+          41,
+          62
+        ],
+        "slice_sha256": "ec370dbbcd11b3698683375befc879de14479f5ec4dcb2f79b31a3414d753588"
+      }
+    ],
+    "doc": 18,
+    "path": "research/formal-verification/RT-34/RT-34-CALL-COST-BINDING-2026-11-25.md",
+    "related": [],
+    "sha256": "6170865b6fef50001c5d1cf2150ea2cc81d6cc17b956a411e42abac7ce46a492",
+    "support": [
+      {
+        "blob": "0733368d9baf43c4b0bf46673086f97d3f938ed7",
+        "path": "research/formal-verification/RT-34/CALL-COST-BINDING-01/CallCost.lean",
+        "sha256": "d95310d6458d9830c3338bec1657cc3349c337ed81e37d5fda2944a7f90aa0dc"
+      },
+      {
+        "blob": "2e9e1ee10c98fff49b8859a9d38ba47329063ed4",
+        "path": "research/formal-verification/RT-34/CALL-COST-BINDING-01/chart.py",
+        "sha256": "5d6901688c1b8f0089decab84edd6dbddc178b69db0661d0a1790e44aaa86b5a"
+      },
+      {
+        "blob": "dd05ab74755a46af79253054802f834171ce5211",
+        "path": "research/formal-verification/RT-34/CALL-COST-BINDING-01/evidence.json",
+        "sha256": "9069179e6594795530a112b12422871ddb4ce7a9990e0cbd6a6833573dfc33c2"
+      },
+      {
+        "blob": "67710ea524ff78561b47bd9d47e50ec498899ff1",
+        "path": "research/formal-verification/RT-34/CALL-COST-BINDING-01/run.py",
+        "sha256": "0f93ad15319a247df090bb45923b70ff8155b26b57fc731b96525eebcf158e1a"
+      }
+    ]
+  },
+  {
+    "blob": "27478a6ac27f1a273a06c273cfd1cc069175840b",
+    "claims": [
+      {
+        "check": "Read evaluation protocol",
+        "claim": "Independent tracks distinguish budget, inference and optimality",
+        "class": "proposal",
+        "decision": "Benchmark structure",
+        "falsifier": "Common score masks missing lower bound",
+        "id": "D19-L1",
+        "limit": "No measured ranking",
+        "lines": [
+          1,
+          21
+        ],
+        "slice_sha256": "a60555a5a508567091f7de116f3a1ea0afd0e0446eea8e27ee219932408b453a"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Array sum, arbitrary contents — Theta(n) operations; unread entry changes exact sum",
+        "class": "proposal",
+        "decision": "Proposed CF/POB/problem oracle for CXB-001",
+        "falsifier": "A case within the named model contradicts Theta(n) operations; unread entry changes exact sum",
+        "id": "CXB-001",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          22,
+          22
+        ],
+        "slice_sha256": "365c5cc0dd6e33271065a2dfad988864d063ec1846122261ffd6b5bd25f7ee47"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Random-access lookup — Theta(1) with fixed-cost index; linked-list variant O(n)",
+        "class": "proposal",
+        "decision": "Proposed CF/POB oracle for CXB-002",
+        "falsifier": "A case within the named model contradicts Theta(1) with fixed-cost index; linked-list variant O(n)",
+        "id": "CXB-002",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          23,
+          23
+        ],
+        "slice_sha256": "92161105b6cc228b32ab6af99c0fff80634a74ec66111418c58b9fa7990f7d89"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Unsorted membership — Theta(n); early exit does not improve worst case",
+        "class": "proposal",
+        "decision": "Proposed POB/problem oracle for CXB-003",
+        "falsifier": "A case within the named model contradicts Theta(n); early exit does not improve worst case",
+        "id": "CXB-003",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          24,
+          24
+        ],
+        "slice_sha256": "5f7cda0bd905ae7d349f57fcee35b3e24fddf23a91f8b6aa5c36c90aedf06bcd"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Binary search, sorted random access — Theta(log n); sortedness and comparator cost required",
+        "class": "proposal",
+        "decision": "Proposed CF/POB/problem oracle for CXB-004",
+        "falsifier": "A case within the named model contradicts Theta(log n); sortedness and comparator cost required",
+        "id": "CXB-004",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          25,
+          25
+        ],
+        "slice_sha256": "f4ff2ca92828f32488020e5f67881010fd75cf70bd01c6809e2eabbe22476714"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Copying insertion vs merge sort, same CF-005 contract — Theta(n^2) vs Theta(n log n); do not invent resource requirement",
+        "class": "proposal",
+        "decision": "Proposed CF/POB oracle for CXB-005",
+        "falsifier": "A case within the named model contradicts Theta(n^2) vs Theta(n log n); do not invent resource requirement",
+        "id": "CXB-005",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          26,
+          26
+        ],
+        "slice_sha256": "e1f5447bd6a2b2ea32e3b1cfbda608a3ac6fb22ab4258d3247143119e2d72917"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Comparison sorting lower bound — Omega(n log n) with arbitrary distinct keys; integer counting sort not covered",
+        "class": "proposal",
+        "decision": "Proposed problem oracle for CXB-006",
+        "falsifier": "A case within the named model contradicts Omega(n log n) with arbitrary distinct keys; integer counting sort not covered",
+        "id": "CXB-006",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          27,
+          27
+        ],
+        "slice_sha256": "382eb9f2740e7982e37e1972d1f87bc1fab7f5a83190b9b53967b0c764608e99"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Sorting with explicit O(n log n) contract — Merge passes; quadratic worst-case family refutes insertion variant",
+        "class": "proposal",
+        "decision": "Proposed CF/POB oracle for CXB-007",
+        "falsifier": "A case within the named model contradicts Merge passes; quadratic worst-case family refutes insertion variant",
+        "id": "CXB-007",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          28,
+          28
+        ],
+        "slice_sha256": "36b491195ee2b63febee6b007863f9b78b05f4302fa6b264ac42370ceb7f74da"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Nested loops with independent and dependent bounds — Theta(n^2), triangular sum; branch infeasibility variant",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-008",
+        "falsifier": "A case within the named model contradicts Theta(n^2), triangular sum; branch infeasibility variant",
+        "id": "CXB-008",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          29,
+          29
+        ],
+        "slice_sha256": "ad5512e8438bfa1be8aebf170531287a7509c2987c8c33dd5994a0f389b07b19"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Geometric loop, n halves — Theta(log n); stuttering mutation invalidates termination",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-009",
+        "falsifier": "A case within the named model contradicts Theta(log n); stuttering mutation invalidates termination",
+        "id": "CXB-009",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          30,
+          30
+        ],
+        "slice_sha256": "35d875732fd9d7b26315e722be5ddea1506a2344cc04c7a2dbf923621b3c56cb"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Linear recurrence and divide-and-conquer — Theta(n), Theta(n log n) with proved lower bounds; wrong split/base rejected",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-010",
+        "falsifier": "A case within the named model contradicts Theta(n), Theta(n log n) with proved lower bounds; wrong split/base rejected",
+        "id": "CXB-010",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          31,
+          31
+        ],
+        "slice_sha256": "a796034746cc66ab3d64658d6c30bc806fe1de03e91b75e54d67ba3ce7f2701e"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Naive Fibonacci vs memoized — Theta(phi^n) calls vs O(n) arithmetic ops; bit complexity separate",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-011",
+        "falsifier": "A case within the named model contradicts Theta(phi^n) calls vs O(n) arithmetic ops; bit complexity separate",
+        "id": "CXB-011",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          32,
+          32
+        ],
+        "slice_sha256": "51e3bac7ad05d83e52175dab83e9ca1947ad43a73db8cb9fbc8d311239623bc5"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Dynamic array doubling — Amortized O(1) append, worst-case Theta(n); additive growth mutation",
+        "class": "proposal",
+        "decision": "Proposed CF/POB oracle for CXB-012",
+        "falsifier": "A case within the named model contradicts Amortized O(1) append, worst-case Theta(n); additive growth mutation",
+        "id": "CXB-012",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          33,
+          33
+        ],
+        "slice_sha256": "0577d1d05d99274a4f25e4cfd4558959272fe8a91547a4956a430a7ddabf426b"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "BFS with adjacency list — O(V+E) traversal including initialization; matrix representation variant",
+        "class": "proposal",
+        "decision": "Proposed CF/POB oracle for CXB-013",
+        "falsifier": "A case within the named model contradicts O(V+E) traversal including initialization; matrix representation variant",
+        "id": "CXB-013",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          34,
+          34
+        ],
+        "slice_sha256": "dc7fc9f4c7cd1fa7b5e0dfc21aa419f9dac4472ebfca701522284eb9d827af17"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Explicit pairs and subsets — Theta(n^2), Theta(n*2^n) output writes; lazy/shared representation differs",
+        "class": "proposal",
+        "decision": "Proposed CF/POB/problem oracle for CXB-014",
+        "falsifier": "A case within the named model contradicts Theta(n^2), Theta(n*2^n) output writes; lazy/shared representation differs",
+        "id": "CXB-014",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          35,
+          35
+        ],
+        "slice_sha256": "2e0d7c9a53235833ecc10b77b23b4ab756fd9059fbdda07b1fd8a6424a93d5f0"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Higher-order map with symbolic callback cost — O(n + sum callback costs); unknown callback cannot become O(1)",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-015",
+        "falsifier": "A case within the named model contradicts O(n + sum callback costs); unknown callback cannot become O(1)",
+        "id": "CXB-015",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          36,
+          36
+        ],
+        "slice_sha256": "45097ad19a5dd4b6bb7ce8bb3ff49354b49e3d8339c2247bdc718dae06fa7862"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Pipeline sort/deduplicate/calculate — O(n log n) with size preservation; expanding intermediate mutant",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-016",
+        "falsifier": "A case within the named model contradicts O(n log n) with size preservation; expanding intermediate mutant",
+        "id": "CXB-016",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          37,
+          37
+        ],
+        "slice_sha256": "589f9fb8723a812501452c2efa8be29b10b675669034b0dd00a3a0aedeb63ff1"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Big-integer operations and Unicode indexing — Cost-profile dependence; reject unit-cost assumption outside its scope",
+        "class": "proposal",
+        "decision": "Proposed CF/POB oracle for CXB-017",
+        "falsifier": "A case within the named model contradicts Cost-profile dependence; reject unit-cost assumption outside its scope",
+        "id": "CXB-017",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          38,
+          38
+        ],
+        "slice_sha256": "2daf414ec6f9073112f53af4db6511ab7f7515ab68ca074676d3659a7f1abf84"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Memory lifetime vs total allocation — Sequential allocate/free vs simultaneous live buffers; peak not cumulative",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-018",
+        "falsifier": "A case within the named model contradicts Sequential allocate/free vs simultaneous live buffers; peak not cumulative",
+        "id": "CXB-018",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          39,
+          39
+        ],
+        "slice_sha256": "549add8d28ce868f84833b2cd6dd92d7f83d91b9b818ef1845ae17ac5f7b5a20"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Recursive depth vs tail-call lowering — Source frame depth vs target stack claim; target proof required",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-019",
+        "falsifier": "A case within the named model contradicts Source frame depth vs target stack claim; target proof required",
+        "id": "CXB-019",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          40,
+          40
+        ],
+        "slice_sha256": "29b8fe491a740804008e1ec98bb1867de86737a2abef6745bc57fc0c48fb0fd9"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Parallel independent tasks vs serialized dependency — Separate work and span; scheduler assumptions explicit",
+        "class": "proposal",
+        "decision": "Proposed CF/POB oracle for CXB-020",
+        "falsifier": "A case within the named model contradicts Separate work and span; scheduler assumptions explicit",
+        "id": "CXB-020",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          41,
+          41
+        ],
+        "slice_sha256": "1b2f2904b4b811c1b73a2ab3d22798ed83592e4b173944af49c25892dfe2275e"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Randomized quicksort — Expected O(n log n) for appropriate uniform pivot randomness; worst-case Theta(n^2)",
+        "class": "proposal",
+        "decision": "Proposed CF/POB oracle for CXB-021",
+        "falsifier": "A case within the named model contradicts Expected O(n log n) for appropriate uniform pivot randomness; worst-case Theta(n^2)",
+        "id": "CXB-021",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          42,
+          42
+        ],
+        "slice_sha256": "a029a340efc9d20761481dd4a2a8374011de36bda4802728e94dc77f860dd0cf"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "External function without resource summary — UNKNOWN/UNSUPPORTED, not constant cost; assumed summary stays conditional",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-022",
+        "falsifier": "A case within the named model contradicts UNKNOWN/UNSUPPORTED, not constant cost; assumed summary stays conditional",
+        "id": "CXB-022",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          43,
+          43
+        ],
+        "slice_sha256": "b12d6f9d9448255b05c2bb9aa1be6000f3c063991286524984f08f2861296ca6"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Self-recursion with finite fuel — Exhaustion is not successful termination; no unbounded theorem from finite trace",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-023",
+        "falsifier": "A case within the named model contradicts Exhaustion is not successful termination; no unbounded theorem from finite trace",
+        "id": "CXB-023",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          44,
+          44
+        ],
+        "slice_sha256": "14bcf957dd5b6f86bf49b97084bcb98866cc592b0f8d3474a34b5d957689d099"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Correct algorithm plus unnecessary nested work — Functional contract holds; declared smaller bound may be refuted by family",
+        "class": "proposal",
+        "decision": "Proposed CF/POB oracle for CXB-024",
+        "falsifier": "A case within the named model contradicts Functional contract holds; declared smaller bound may be refuted by family",
+        "id": "CXB-024",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          45,
+          45
+        ],
+        "slice_sha256": "3c4ba16fc8518044f583953f539a5797759bc1213924496f522eaa1c828348ae"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Piecewise and multivariate size domain — Uniform constants over declared domain; no single-variable substitution without proof",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-025",
+        "falsifier": "A case within the named model contradicts Uniform constants over declared domain; no single-variable substitution without proof",
+        "id": "CXB-025",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          46,
+          46
+        ],
+        "slice_sha256": "011a220a295065600ef89285441258f3a1fd03cfb67e77e7a2b78ec5d4b3bea1"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Bounded or empty admitted input family — Report nonvacuity/limited scope; do not advertise meaningful unbounded optimality",
+        "class": "proposal",
+        "decision": "Proposed CF/POB oracle for CXB-026",
+        "falsifier": "A case within the named model contradicts Report nonvacuity/limited scope; do not advertise meaningful unbounded optimality",
+        "id": "CXB-026",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          47,
+          47
+        ],
+        "slice_sha256": "7891ab9e404c7f351d1fdec40ab1198c121395ecc6c346a22e4d633f366e3010"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Change callee body/contract/model and proof binding — Revalidate exact provider evidence and dependent closure; stale reuse rejected",
+        "class": "proposal",
+        "decision": "Proposed POB, [affine call pilot](RT-34-CALL-COST-BINDING-2026-11-25.md) oracle for CXB-027",
+        "falsifier": "A case within the named model contradicts Revalidate exact provider evidence and dependent closure; stale reuse rejected",
+        "id": "CXB-027",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          48,
+          48
+        ],
+        "slice_sha256": "9ff159e82f9e077341dca1d0ac9c8596f32b2da2a04e2cff5e4aa533382deb26"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Source-preserving result but extra target work — Functional correspondence does not certify target cost",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-028",
+        "falsifier": "A case within the named model contradicts Functional correspondence does not certify target cost",
+        "id": "CXB-028",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          49,
+          49
+        ],
+        "slice_sha256": "ac340110302afefc6e2b359bf8d82fe5ff7f7400a8b5d1f87e0eb04b8eafb775"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Finite observations compatible with divergent asymptotics — EMPIRICAL only; arbitrary threshold can hide expensive path",
+        "class": "proposal",
+        "decision": "Proposed POB/measurement oracle for CXB-029",
+        "falsifier": "A case within the named model contradicts EMPIRICAL only; arbitrary threshold can hide expensive path",
+        "id": "CXB-029",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          50,
+          50
+        ],
+        "slice_sha256": "afe723e0a4da655c9fad2ef3db85c971d4f3f36ef5ba1df3d2993e40ee196144"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Undischarged assumptions, solver timeout, malformed certificate — Conditional/unknown/error separated; no proof promotion",
+        "class": "proposal",
+        "decision": "Proposed POB oracle for CXB-030",
+        "falsifier": "A case within the named model contradicts Conditional/unknown/error separated; no proof promotion",
+        "id": "CXB-030",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          51,
+          51
+        ],
+        "slice_sha256": "28cc3257c92d24d457263e2dee2f7bd494108f770f5da3a5aaa37d40ac61a726"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Costly failure/cleanup and exceptional paths — Include promised outcomes; success-only bound cannot discharge all outcomes",
+        "class": "proposal",
+        "decision": "Proposed CF/POB oracle for CXB-031",
+        "falsifier": "A case within the named model contradicts Include promised outcomes; success-only bound cannot discharge all outcomes",
+        "id": "CXB-031",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          52,
+          52
+        ],
+        "slice_sha256": "9dae002f4199aa31251efaa36850e8062d01678b6dfe7bd29a50b1bc7e03415b"
+      },
+      {
+        "check": "Each CXB row remains an individual expected case, linked below by line",
+        "claim": "Sorting optimality with different memory/time metrics — Match model, input domain and metric; no cross-metric optimality",
+        "class": "proposal",
+        "decision": "Proposed problem/POB oracle for CXB-032",
+        "falsifier": "A case within the named model contradicts Match model, input domain and metric; no cross-metric optimality",
+        "id": "CXB-032",
+        "limit": "Target labels lack general experimental confirmation",
+        "lines": [
+          53,
+          53
+        ],
+        "slice_sha256": "60d949672ceb0f1b258c9a341e625fa1331a2126905e8bc2c07bd39974e5680c"
+      },
+      {
+        "check": "Compared scope controls in doc 21",
+        "claim": "Case schema requires scoped evidence and pilot reporting",
+        "class": "proposal",
+        "decision": "Scoring policy",
+        "falsifier": "Unsupported case scored as success",
+        "id": "D19-L54",
+        "limit": "No completed benchmark",
+        "lines": [
+          54,
+          69
+        ],
+        "slice_sha256": "27092c9dcc7a0ce83c80abc1d643ed0612c18c42d6fe6529530e77a51ee73ff5"
+      }
+    ],
+    "doc": 19,
+    "path": "research/formal-verification/RT-34/RT-34-COMPLEXITY-BENCHMARK.md",
+    "related": [
+      16
+    ],
+    "sha256": "89a5af0fc223bf60092f43e633ca7b1b6a1391a8cd9f8058c96a5309b60463c3",
+    "support": []
+  },
+  {
+    "blob": "d4e87658dd10314c25d9f3a1e377428b817015ca",
+    "claims": [
+      {
+        "check": "Matched case identities to doc 21",
+        "claim": "Adjudication reuses 14 pilot subjects, not a second population",
+        "class": "method",
+        "decision": "Deduplicate pilot",
+        "falsifier": "Changed cost function under same ID",
+        "id": "D20-L1",
+        "limit": "Same encoded models",
+        "lines": [
+          1,
+          28
+        ],
+        "slice_sha256": "744f17160eb00f26ea6d3823daf4e0c28e6cd5fa0c8c756d15684349a26271d7"
+      },
+      {
+        "check": "Reconstructed costs and scope dispositions from individual inputs",
+        "claim": "Five least violations at 1,2,2,2,33 and three proofs, one conditional, one unknown, four exclusions",
+        "class": "recount",
+        "decision": "Pointwise judgments",
+        "falsifier": "Earlier violating size or unconditional missing provider",
+        "id": "D20-L29",
+        "limit": "No full pipeline model",
+        "lines": [
+          29,
+          39
+        ],
+        "slice_sha256": "84c9ac92bf9237b0d569100fb82b31b3799cb964ade8eb412e41f0af85e5b207"
+      },
+      {
+        "check": "Zero then monotonic multiplication, 4900≤5000<5041",
+        "claim": "Coefficient test misses n≤n² and search misses first violation at 71",
+        "class": "counterexample",
+        "decision": "Avoid treating abstention as proof",
+        "falsifier": "Witness through 64",
+        "id": "D20-L40",
+        "limit": "Specific basis and search cap",
+        "lines": [
+          40,
+          41
+        ],
+        "slice_sha256": "fe127f553186efe4d6ffd9ef3d1eaf9f84ca16d8c20ab69a2829ac19f2d15ebd"
+      },
+      {
+        "check": "Cross-tabulated pilot cases with separate labels including delayed violation",
+        "claim": "Promoting seven finite agreements gives four unsound proofs",
+        "class": "recount",
+        "decision": "Finite promotion rule",
+        "falsifier": "Any additional unconditional agreement",
+        "id": "D20-L42",
+        "limit": "Nine kernel successes historical",
+        "lines": [
+          42,
+          54
+        ],
+        "slice_sha256": "7111a0cd473c0e75f086a7e1e988d145c7fa9419bb60888eba2bf050b8de63bb"
+      },
+      {
+        "check": "Reviewed bounded search and historical registration",
+        "claim": "Checked scoped symbolic evidence preferred",
+        "class": "scope",
+        "decision": "Keep independent adjudication requirement",
+        "falsifier": "Adapter contradicts encoded observations",
+        "id": "D20-L55",
+        "limit": "No new Lean run or human labels",
+        "lines": [
+          55,
+          73
+        ],
+        "slice_sha256": "7fbbad04b48b8d5dcd767bac63ce70cb162b3b1d6abcf2aba5d33b7dd4b45291"
+      }
+    ],
+    "doc": 20,
+    "path": "research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md",
+    "related": [
+      21
+    ],
+    "sha256": "32d5414fad1b71728ca2375e4daa62dcfc941b273712085515c7a10ddd098254",
+    "support": [
+      {
+        "blob": "a6d743e8d3f6306d21622d97e29abd3eb544fe7a",
+        "path": "research/formal-verification/RT-34/INFERENCE-ADJUDICATION-01/boundaries.lean",
+        "sha256": "1f3ef42eb661eac0c0b0b14fefe2fbb308d7b757f5d89fb0b6a56b71d9aa01d6"
+      },
+      {
+        "blob": "5c922dce3a29a72821af6e67db8d633e15089b63",
+        "path": "research/formal-verification/RT-34/INFERENCE-ADJUDICATION-01/evidence.json",
+        "sha256": "839e886d8b3c234cdeefe2637aae2a3ce97bbf3822fa37f2126296cb771c3ad1"
+      },
+      {
+        "blob": "d87787411da6644b839b5656ffbb2bbf17fdf0fa",
+        "path": "research/formal-verification/RT-34/INFERENCE-ADJUDICATION-01/run.py",
+        "sha256": "61a2c1309be7a78e6e9f7fc6367faa82e573134f11caf0a10c3733202273da3f"
+      }
+    ]
+  },
+  {
+    "blob": "71beafff5ee279aa84915885ae04f6422f8f005c",
+    "claims": [
+      {
+        "check": "Matched 14 pilot IDs to adjudication once, FIFO potential is separate",
+        "claim": "Manual proof, symbolic, potential, kernel, hybrid and finite routes have different coverage",
+        "class": "archive",
+        "decision": "Compare like scopes",
+        "falsifier": "Missing provider credited unconditionally",
+        "id": "D21-L1",
+        "limit": "No potential synthesis or live generation",
+        "lines": [
+          1,
+          14
+        ],
+        "slice_sha256": "0b320146adc7762d415675ba42f145c6bcc55ca4abacc9f3570c9150b2961577"
+      },
+      {
+        "check": "Computed cost 161 versus 33, checked finite projection",
+        "claim": "Threshold passes 0–12 but fails at 33",
+        "class": "counterexample",
+        "decision": "Keep unknown distinct from refutation",
+        "falsifier": "No extra charge above threshold",
+        "id": "D21-L15",
+        "limit": "Prior replay and axioms historical",
+        "lines": [
+          15,
+          29
+        ],
+        "slice_sha256": "c1b78c23e7e21f2bc17620c87d139cf04b78ec07be874cd72ff92309c8870dc8"
+      }
+    ],
+    "doc": 21,
+    "path": "research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md",
+    "related": [
+      20,
+      26
+    ],
+    "sha256": "ad4d24f317672bce2503894abddee85382807d5109576b8b3cc7758eb200da98",
+    "support": [
+      {
+        "blob": "698e06018000eb2017802c4ec3b58b7e0db2f148",
+        "path": "research/formal-verification/RT-34/INFERENCE-VECTORS-01/evidence.json",
+        "sha256": "42182828c3ab70f1f2e111513159b877116c69b18dd114aa43d4ff487e0f4864"
+      },
+      {
+        "blob": "c0381eed14bed7e82b228afce0d25f4a2617bbe4",
+        "path": "research/formal-verification/RT-34/INFERENCE-VECTORS-01/run.py",
+        "sha256": "d673ae804b57515469a78672f5011caabc8bd4218aa3357c34bb29a344dced34"
+      }
+    ]
+  },
+  {
+    "blob": "8d070a61f9a24a7eb5b1a8d7152f9814a3d7de74",
+    "claims": [
+      {
+        "check": "Checked every build summary by mode",
+        "claim": "16 builds of 66 cells, omitted tail changes 64 returns, wrong provider and extra tick change 63 costs",
+        "class": "recount",
+        "decision": "Check observations beyond results",
+        "falsifier": "Nonzero declared discrepancy",
+        "id": "D22-L1",
+        "limit": "No regenerated binaries",
+        "lines": [
+          1,
+          10
+        ],
+        "slice_sha256": "cd9eb280aba6fcb7d396581ba68a080db75ffa5f602086c65effceb100fda9da"
+      },
+      {
+        "check": "Sum 1 through n and compare declared build receipts and graph refusal controls",
+        "claim": "Cap times triangular size bounds alternating calls, expensive provider breaks cap five in 57 cells",
+        "class": "archive",
+        "decision": "Require graph closure",
+        "falsifier": "Old graph accepted after provider switch",
+        "id": "D22-L11",
+        "limit": "Five Lean results and artifacts historical",
+        "lines": [
+          11,
+          13
+        ],
+        "slice_sha256": "9630ff9e4a9023ab7ea821215cdb2225045b594609598743485b1dca565b2be4"
+      },
+      {
+        "check": "Reviewed generation and replay inputs",
+        "claim": "Typed generator covers one control shape",
+        "class": "scope",
+        "decision": "Bound translation claim",
+        "falsifier": "Different recursion or decrement",
+        "id": "D22-L14",
+        "limit": "No general source theorem",
+        "lines": [
+          14,
+          24
+        ],
+        "slice_sha256": "ec6d25636648b8600f2933b417f211bea66afbfdaa4f1bba876da8199cbc7706"
+      }
+    ],
+    "doc": 22,
+    "path": "research/formal-verification/RT-34/RT-34-LOOP-CALL-CORRESPONDENCE-2026-11-25.md",
+    "related": [],
+    "sha256": "3675981dc25b26da83b50091ed15bdd0a9e264b1a83f719f9ba829d8b5f9826a",
+    "support": [
+      {
+        "blob": "3924576e386d7c2bd6faad9bced943b1e2644e04",
+        "path": "research/formal-verification/RT-34/LOOP-CALL-CORRESPONDENCE-01/Costs.lean",
+        "sha256": "ad9b312175f12abe56956e452e7ac9a0c5cc5b7e31c1983e91f03105a74f150c"
+      },
+      {
+        "blob": "0f01868ad04ac589c95b9d09c9c76e9c6a28ec66",
+        "path": "research/formal-verification/RT-34/LOOP-CALL-CORRESPONDENCE-01/evidence.json",
+        "sha256": "2ddf2f21bcbc722154c84cb1db4edfa3e34fd444b363c01274361e42c129f971"
+      },
+      {
+        "blob": "30a18f08f02c5ef25c1e65f7380fc9d0336daf13",
+        "path": "research/formal-verification/RT-34/LOOP-CALL-CORRESPONDENCE-01/run.py",
+        "sha256": "c7ea99f236e03514b17f29239585caefb432b6b06a4bbe6d22e60c7351522897"
+      }
+    ]
+  },
+  {
+    "blob": "2d25c5d6eb7216333ee5c667efc8c3e022aa5fc1",
+    "claims": [
+      {
+        "check": "Rebuilt split recurrence down to singleton",
+        "claim": "Balanced merge uses n writes and at most n−1 comparisons per internal node",
+        "class": "analysis",
+        "decision": "Recurrence model",
+        "falsifier": "Nondecreasing child",
+        "id": "D23-L1",
+        "limit": "Abstract paths, universal proof archived",
+        "lines": [
+          1,
+          26
+        ],
+        "slice_sha256": "6adb0b71e76902f0b63ad8f4c2b6ad1bb334f65092c7cc165889cfba91f1e11a"
+      },
+      {
+        "check": "Checked retained vectors, two valid base cases and three split refusals and four shape counts, size three gives five writes",
+        "claim": "Alternating attains all 103 bounds, equal-floor undercounts 93 sizes per family",
+        "class": "recount",
+        "decision": "Reject rounded split",
+        "falsifier": "Incorrect comparison or write bound",
+        "id": "D23-L27",
+        "limit": "834 includes two profiles sharing vectors",
+        "lines": [
+          27,
+          39
+        ],
+        "slice_sha256": "f84598e2bf5c9bfb547abe0b03b651be4ccf160d1cde022e66c026cc98c2c9b0"
+      },
+      {
+        "check": "Checked compiler roster and Lean source identity",
+        "claim": "Native observations support only the named families",
+        "class": "scope",
+        "decision": "No universal extraction",
+        "falsifier": "Different split policy",
+        "id": "D23-L40",
+        "limit": "No native merge, chart or kernel replay",
+        "lines": [
+          40,
+          59
+        ],
+        "slice_sha256": "ea94bab5bd9fb7da188cfc39d882eb66b6429812d5266a6ecd36d7049abf31fd"
+      }
+    ],
+    "doc": 23,
+    "path": "research/formal-verification/RT-34/RT-34-MERGE-RECURRENCE-2026-11-25.md",
+    "related": [],
+    "sha256": "7cd129ff58f377a20453dd3c435e6ebe20ab5e16fecc5e6121087a339e52a703",
+    "support": [
+      {
+        "blob": "b47bbc4e073ceb01ba4c67a7a4e8b7e5aed661d2",
+        "path": "research/formal-verification/RT-34/MERGE-RECURRENCE-01/MergeCost.lean",
+        "sha256": "3d8bc0d0b07cca86f6cb5902b7dcfd495b977169f87fb464207c3805b389ab6d"
+      },
+      {
+        "blob": "73c891311de5e40478c0a6b8146240a2f45ad335",
+        "path": "research/formal-verification/RT-34/MERGE-RECURRENCE-01/chart.py",
+        "sha256": "c73bda78fb4da76328c165e3680296351db2ba83e6cea28bab018f78bd49e882"
+      },
+      {
+        "blob": "a0f728a3ebebd9f0ea75a4d5af88fe29cea781ce",
+        "path": "research/formal-verification/RT-34/MERGE-RECURRENCE-01/evidence.json",
+        "sha256": "605e4b375e16e9efd7448c4d116a3d1e6007aff5380a14a4b73b8a9e051775fb"
+      },
+      {
+        "blob": "47c56832cd1c8142b72e1fd36c0a5da2037d32ad",
+        "path": "research/formal-verification/RT-34/MERGE-RECURRENCE-01/merge.c",
+        "sha256": "0c2fdd535a916e41df93af5fc0640b5e6cd094cd029b493b075c9c9034b9bc2a"
+      },
+      {
+        "blob": "4e263b55b02f7b30d392b85366f4b70fca648370",
+        "path": "research/formal-verification/RT-34/MERGE-RECURRENCE-01/run.py",
+        "sha256": "42abb41f5e2bcdc242efa76864fb10b0a5429826d112901f61c5aa66c14ffd71"
+      }
+    ]
+  },
+  {
+    "blob": "0ed41326f967c399c11d9bc27e83bb0017139b1e",
+    "claims": [
+      {
+        "check": "Recomputed both counts from domains",
+        "claim": "Triangular visits exclude guard, square guards count n(n+1)/2",
+        "class": "analysis",
+        "decision": "Model guarded effects",
+        "falsifier": "Guard true when j<i",
+        "id": "D24-L1",
+        "limit": "Unbounded Lean proof archived",
+        "lines": [
+          1,
+          26
+        ],
+        "slice_sha256": "f496d5f994110794cde3bbccba5248d00d754cfece99027b0bc2a2cc1937184a"
+      },
+      {
+        "check": "Recalculated 268 vectors and weighted comparisons",
+        "claim": "Both weights show 262 and 260 loose bounds, 132 guard undercounts and 131 extra-work cases",
+        "class": "recount",
+        "decision": "Reject omitted effects",
+        "falsifier": "Different result for extra work",
+        "id": "D24-L27",
+        "limit": "536 native executions share one archived vector set",
+        "lines": [
+          27,
+          38
+        ],
+        "slice_sha256": "763f665edb1112aab0a1f38fda364cfdeb0a1421d2aacb51d54251d651772c6f"
+      },
+      {
+        "check": "Checked weight vectors and runner inputs",
+        "claim": "Cost precision varies with event model",
+        "class": "scope",
+        "decision": "Scope lowering claim",
+        "falsifier": "Different event definition",
+        "id": "D24-L39",
+        "limit": "No new native, chart or Lean run",
+        "lines": [
+          39,
+          57
+        ],
+        "slice_sha256": "a5539c3ae4570bf9a4d0466a11cd57e6db9ed03879ed43a286b11a731870e4c0"
+      }
+    ],
+    "doc": 24,
+    "path": "research/formal-verification/RT-34/RT-34-NESTED-LOOP-COST-2026-11-25.md",
+    "related": [],
+    "sha256": "c4fd1f3562df5f3233ff528767e633e1e2298d39f0a156d85e067a3d3e60d3b7",
+    "support": [
+      {
+        "blob": "29493cea7512b30840b321074196322b7894dc33",
+        "path": "research/formal-verification/RT-34/NESTED-LOOP-COST-01/Cost.lean",
+        "sha256": "4af67fd32e3cf2112ab5dad4af81daeb656cefd53cfc531f4803732b7f2e464f"
+      },
+      {
+        "blob": "09fcf97aae37f1bf72e8b3c6b6e2d8523d78613f",
+        "path": "research/formal-verification/RT-34/NESTED-LOOP-COST-01/chart.py",
+        "sha256": "32499dd1ec45d7bfee4753483a6b58471f27007649d2c347990e88c84c64ed0e"
+      },
+      {
+        "blob": "0af0c5f5ad7cc287417192ed38b9b640a2ce6af3",
+        "path": "research/formal-verification/RT-34/NESTED-LOOP-COST-01/evidence.json",
+        "sha256": "bfe63cda19e39e51db0eb1d52b63b692d1bbfc198f739798438881f0ea1077b7"
+      },
+      {
+        "blob": "72ebfcc398432284a3a00cbd6de5f8936e71d3b2",
+        "path": "research/formal-verification/RT-34/NESTED-LOOP-COST-01/run.py",
+        "sha256": "97f5150495e527db947a5bcdc2f32979133653ce0e8065e07929674ac8689e71"
+      }
+    ]
+  },
+  {
+    "blob": "c03fbb9ffd31f9001796acae4b49aca5a8d78ccd",
+    "claims": [
+      {
+        "check": "Counted leaves and internal nodes and 10235 cells",
+        "claim": "Binary reduction work n+p−1, span ceil(n/p)+d and messages 2(p−1)",
+        "class": "analysis",
+        "decision": "Separate span and work",
+        "falsifier": "Unbalanced tree or different padding",
+        "id": "D25-L1",
+        "limit": "No deployment or Lean replay",
+        "lines": [
+          1,
+          17
+        ],
+        "slice_sha256": "126b1a65a6f2fb013b407b918ee83fc1ce365cad8ad0627c9b44073d6c268326"
+      },
+      {
+        "check": "Summed positions and weighted last or absent mass for 1–128",
+        "claim": "Three probe expectations differ at 127 sizes",
+        "class": "recount",
+        "decision": "Bind probability law",
+        "falsifier": "Same mean above size one",
+        "id": "D25-L18",
+        "limit": "Declared distributions only",
+        "lines": [
+          18,
+          23
+        ],
+        "slice_sha256": "634fd1da28ee68b853ec6c30460b532f359108cfb047523b028a90a29fcbd434"
+      },
+      {
+        "check": "Checked 612 combinations and one record wider than budget",
+        "claim": "Output is k times width, no n-only bound for arbitrary width",
+        "class": "analysis",
+        "decision": "Include width",
+        "falsifier": "Fixed width cap changes premise",
+        "id": "D25-L24",
+        "limit": "Prior axiom audit historical",
+        "lines": [
+          24,
+          38
+        ],
+        "slice_sha256": "28bc6c3825882b8b394f02445704e181dd263f8476a87efbd4d725b90652279b"
+      }
+    ],
+    "doc": 25,
+    "path": "research/formal-verification/RT-34/RT-34-PARALLEL-EXPECTED-OUTPUT-2026-11-25.md",
+    "related": [],
+    "sha256": "4f5050ade643b949617c046a00324d450b2c2052f5d3e058047f8d397bc0dac0",
+    "support": [
+      {
+        "blob": "f68880685f7d4f93d03db341c8d714a2d45d8651",
+        "path": "research/formal-verification/RT-34/PARALLEL-EXPECTED-OUTPUT-01/Costs.lean",
+        "sha256": "cc9bde74dec6d3514fda149363b28b85eaf5b886484dfc3ed08510a307303c23"
+      },
+      {
+        "blob": "f66ef293d8b23880056055abff83d897fda03104",
+        "path": "research/formal-verification/RT-34/PARALLEL-EXPECTED-OUTPUT-01/evidence.json",
+        "sha256": "f6c608499309b5ae20cfa52c75793bfc1e85d5ad3e138714f8dfa5e8566f477a"
+      },
+      {
+        "blob": "887b878b89ff4a10dd2bce0dd73cccc6b795b4f2",
+        "path": "research/formal-verification/RT-34/PARALLEL-EXPECTED-OUTPUT-01/run.py",
+        "sha256": "ba36b1487aca910439e5d4f24ae3f285a2f6e46eb437ca03b630f83bf21e477a"
+      }
+    ]
+  },
+  {
+    "blob": "f55598ce839e88065be34866363d82ba25767625",
+    "claims": [
+      {
+        "check": "Recounted 8191 subsets and 45057 unread positions",
+        "claim": "Unread position defeats deterministic Boolean search",
+        "class": "analysis",
+        "decision": "Scope query lower bound",
+        "falsifier": "Access to precomputed summary",
+        "id": "D26-L1",
+        "limit": "No preprocessing or packing",
+        "lines": [
+          1,
+          11
+        ],
+        "slice_sha256": "784c97b054cb593aead09eab6964244b104583ea520f66c3dd901b253094652b"
+      },
+      {
+        "check": "Enumerated 1912 histories and 20837 occurrences with potential",
+        "claim": "FIFO amortized cost three coexists with 23-step dequeue",
+        "class": "recount",
+        "decision": "Amortization",
+        "falsifier": "Prefix exceeds potential-adjusted bound",
+        "id": "D26-L12",
+        "limit": "Warm start requires initial credit",
+        "lines": [
+          12,
+          13
+        ],
+        "slice_sha256": "41cd1818cadb22d8d53fdd13d29d48c125d06944ec3a50b9824081af79cc84d2"
+      },
+      {
+        "check": "Compared two copies of each of 1–12 entries with move conservation",
+        "claim": "Copy before release can double live entries",
+        "class": "analysis",
+        "decision": "Do not infer physical allocation",
+        "falsifier": "Concurrent lifetime differs",
+        "id": "D26-L14",
+        "limit": "Logical entries only, eight Lean statements archived",
+        "lines": [
+          14,
+          26
+        ],
+        "slice_sha256": "84d8c05eff085903c5a7685e7c6dff8df5c0e467c74b3cb9b1cda68f66a91393"
+      }
+    ],
+    "doc": 26,
+    "path": "research/formal-verification/RT-34/RT-34-READ-LOWER-AND-QUEUE-2026-11-25.md",
+    "related": [],
+    "sha256": "1a075e89d0434a425496b577e5f2482919914877b3e3bd4f5a5a15eb79af7c76",
+    "support": [
+      {
+        "blob": "8e2fdb6f35a5e484b0e7b0c14698d4543465b834",
+        "path": "research/formal-verification/RT-34/READ-LOWER-AND-QUEUE-01/Bounds.lean",
+        "sha256": "b373cf431e82aa3abed65c6a915b5a03917143106c97bdd077532aee4023245c"
+      },
+      {
+        "blob": "3bacd412697f2cb99a292e27d3dc60a9c13b6648",
+        "path": "research/formal-verification/RT-34/READ-LOWER-AND-QUEUE-01/evidence.json",
+        "sha256": "705497698926a4f4c336b9990cec0e9ef61163921cefe68d194974fdf47ba52c"
+      },
+      {
+        "blob": "f6ad997035d0da9439794ee8169862fbbedf43ef",
+        "path": "research/formal-verification/RT-34/READ-LOWER-AND-QUEUE-01/run.py",
+        "sha256": "d99bfd5aa4255d2fe5b3fc5619d7842c8967d9334ef58c05edf862319a65a758"
+      }
+    ]
+  },
+  {
+    "blob": "d4395440d4f09b643fbf374f1c17590631486755",
+    "claims": [
+      {
+        "check": "Rebuilt 1024 gates for four modes and four builds, three scalar inputs per cell",
+        "claim": "268 eligible, 504 budget refusals, 252 missing observations",
+        "class": "recount",
+        "decision": "Optimize only eligible candidates",
+        "falsifier": "Erasure admitted at positive size",
+        "id": "D27-L1",
+        "limit": "Native results and seven Lean claims historical",
+        "lines": [
+          1,
+          14
+        ],
+        "slice_sha256": "da5d845a83b115fbcf7906fef02d187f12b7cd57c5307ca2b9116c1be42fe763"
+      },
+      {
+        "check": "Checked archived invalidation and rebind records, weight seven exceeds limit for n>0",
+        "claim": "Changed provider invalidates receipt and missing cost stays unknown",
+        "class": "archive",
+        "decision": "Require fresh receipt",
+        "falsifier": "Same key after provider change",
+        "id": "D27-L15",
+        "limit": "No trust authority or enforcement",
+        "lines": [
+          15,
+          27
+        ],
+        "slice_sha256": "28a451cbe414f76d562ac2690c8b9b46f0403f1b835fb8c4dfb0a712e67c3292"
+      }
+    ],
+    "doc": 27,
+    "path": "research/formal-verification/RT-34/RT-34-RESOURCE-AWARE-LOWERING-2026-11-25.md",
+    "related": [],
+    "sha256": "e668c0617c63bf97a4bc87b58925556dfe6d6d28f7af63fe1b522bdd75a632d0",
+    "support": [
+      {
+        "blob": "bee9fef86ffc449a439fbf4ea2103d47f7b80e1c",
+        "path": "research/formal-verification/RT-34/RESOURCE-AWARE-LOWERING-01/Resource.lean",
+        "sha256": "a52496ed8021209ca63c64fa2da57970115f083885e82fb79099d4149ac408c3"
+      },
+      {
+        "blob": "25d67259828fdfba5860e01a50e28ad004e838e3",
+        "path": "research/formal-verification/RT-34/RESOURCE-AWARE-LOWERING-01/driver.c",
+        "sha256": "1ba3f4644b79d08ed9fc7590a0c9a450a82f6de8d05706655a264208c86c3452"
+      },
+      {
+        "blob": "cfea0db1028c2c8db9026b3c4b074f7a1f65acf0",
+        "path": "research/formal-verification/RT-34/RESOURCE-AWARE-LOWERING-01/evidence.json",
+        "sha256": "9c78fb272a55848549926dbbaeea56db405d5aba677f1e5f8b3f80e54b5d7065"
+      },
+      {
+        "blob": "344a8d6303cd629a4c2b0db1bc5f54d6e81da865",
+        "path": "research/formal-verification/RT-34/RESOURCE-AWARE-LOWERING-01/provider.c",
+        "sha256": "23c2178a388ebc4a8a5951f63bbf4ca2838429f5635ee74cf0c7dcb562714ddf"
+      },
+      {
+        "blob": "1e4bad7d1df98c761189c0723ddcc5832799139a",
+        "path": "research/formal-verification/RT-34/RESOURCE-AWARE-LOWERING-01/run.py",
+        "sha256": "5b33e3d12e1a9013161b35a93b32038c78bbfc726dca090f3f4c863c4b0059f2"
+      }
+    ]
+  },
+  {
+    "blob": "0d14166780a3ada3027f7ab67c1490423e89aa7a",
+    "claims": [
+      {
+        "check": "Enumerated 2145 size pairs and checked inequalities",
+        "claim": "Selection costs 1+2n+k and k bounded by 1+3n and n",
+        "class": "analysis",
+        "decision": "Typed cost envelopes",
+        "falsifier": "k exceeds n",
+        "id": "D28-L1",
+        "limit": "Model assumptions and historical kernel",
+        "lines": [
+          1,
+          7
+        ],
+        "slice_sha256": "08c1df7121c58cdc5d32b60bfe2ce926796a3d62a2b9511b03c535f35d939507"
+      },
+      {
+        "check": "Reviewed serialized controls and kernel outcomes",
+        "claim": "Schema, substituted log and unauthorized receipts rejected",
+        "class": "archive",
+        "decision": "Separate contract and authorization",
+        "falsifier": "Unauthorized receipt passes",
+        "id": "D28-L8",
+        "limit": "Fixture allowlist only",
+        "lines": [
+          8,
+          17
+        ],
+        "slice_sha256": "48d4a0ee2a4c339c065bda3c82df67dceb66dc63e97b48ccf849c2b460a39bbb"
+      },
+      {
+        "check": "Inspected generated proposition recipe",
+        "claim": "Typed abstract profile requires separate native correspondence",
+        "class": "scope",
+        "decision": "Withhold implementation guarantee",
+        "falsifier": "Native observation differs",
+        "id": "D28-L18",
+        "limit": "No canonical SPG or new Lean replay",
+        "lines": [
+          18,
+          28
+        ],
+        "slice_sha256": "f0ba1d68b64e4aeb48aa0e100e68c937bdf7a38306c02015e59d16fbb2c4c6b3"
+      }
+    ],
+    "doc": 28,
+    "path": "research/formal-verification/RT-34/RT-34-RESOURCE-CONTRACT-IR-2026-11-25.md",
+    "related": [],
+    "sha256": "0f05c1172210dddb3fec2e41b827c24dac1145ae4b4a9f4a810723da6c866c54",
+    "support": [
+      {
+        "blob": "e4d0df514ffd5289d017f8b10f923de8b00ad374",
+        "path": "research/formal-verification/RT-34/RESOURCE-CONTRACT-IR-01/evidence.json",
+        "sha256": "ed49c25ecfc6ce5ba5b8cb186be785554d4e37b4fd5ef91963edfd1897163127"
+      },
+      {
+        "blob": "04bb8ff2489e4d01cc099cca92f65256efcdaca0",
+        "path": "research/formal-verification/RT-34/RESOURCE-CONTRACT-IR-01/run.py",
+        "sha256": "7902a42d5cdc42500569ed62fddd1af0a734f9bf7cbcc302398d172e21f55a5b"
+      }
+    ]
+  },
+  {
+    "blob": "d26af35f97838575d12add57904f4d233f92739d",
+    "claims": [
+      {
+        "check": "Checked statuses of 019,040,059,069,082,083 and cited obligation boundaries",
+        "claim": "Accepted ADRs distinguish ABI, assumptions, evidence binding and checker scope",
+        "class": "authority",
+        "decision": "Separate accepted baseline",
+        "falsifier": "Superseding status or stronger closure requirement",
+        "id": "D29-L1",
+        "limit": "No graph-wide authorization decision",
+        "lines": [
+          1,
+          19
+        ],
+        "slice_sha256": "a1b7fc29cf403504ec7dcb64a74946d1437d2173892dbee1a39a01635e9825c9"
+      },
+      {
+        "check": "Foreign sort illustrates frame and permutation obligations",
+        "claim": "Conditional claims require named premises and exact foreign behavior",
+        "class": "proposal",
+        "decision": "Typed assumption design",
+        "falsifier": "Interface validation treated as behavior",
+        "id": "D29-L20",
+        "limit": "No checked sort proof",
+        "lines": [
+          20,
+          57
+        ],
+        "slice_sha256": "ff8259aa4a6a82d5d9dd11981ae7936710e7fa1976a0917e2f18bfcb7316f538"
+      },
+      {
+        "check": "Reviewed candidate record fields",
+        "claim": "Bind assumption identity to precise subject and scope",
+        "class": "proposal",
+        "decision": "Registry identity",
+        "falsifier": "Rebound provider silently inherits trust",
+        "id": "D29-L58",
+        "limit": "No production issuer",
+        "lines": [
+          58,
+          94
+        ],
+        "slice_sha256": "e3b764a2e2e787c45a16d5d590b93d878c958ac511adcffd60a279a03735b284"
+      },
+      {
+        "check": "Compare docs 30 and 32",
+        "claim": "Separate proof status, premise closure and policy",
+        "class": "proposal",
+        "decision": "Presentation policy",
+        "falsifier": "Assumed proof shown closed",
+        "id": "D29-L95",
+        "limit": "No universal status lattice adopted",
+        "lines": [
+          95,
+          108
+        ],
+        "slice_sha256": "16da3a58b140765b11bb5f27f258b51cbc28368c7dbda9b242124e3cc5aa2db5"
+      },
+      {
+        "check": "Missing-edge control in doc 30 gives false permission",
+        "claim": "Track dependency closure, invalidation and authorization separately",
+        "class": "proposal",
+        "decision": "Revocation design",
+        "falsifier": "Stale permission after premise loss",
+        "id": "D29-L109",
+        "limit": "Finite graph only",
+        "lines": [
+          109,
+          154
+        ],
+        "slice_sha256": "85774ac6ce1fd11fa3b133edceda3b0ba74b441a82a05c38c6ee3c6dfed949a1"
+      },
+      {
+        "check": "Read proposed benchmark and open dependency decisions",
+        "claim": "Research program and cache integration leave production gates open",
+        "class": "scope",
+        "decision": "Trust backlog",
+        "falsifier": "Accepted graph authorization standard",
+        "id": "D29-L155",
+        "limit": "No product acceptance implied",
+        "lines": [
+          155,
+          208
+        ],
+        "slice_sha256": "05822cc52ae7dc221d287ae3a888c5ad59916f9cb3d1d46952a6c097def84bcb"
+      }
+    ],
+    "doc": 29,
+    "path": "research/formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md",
+    "related": [
+      30,
+      32
+    ],
+    "sha256": "52b02c7acbde177feb851987789506edc0ad85d99db0ae6460aeeb52d0859f82",
+    "support": [
+      {
+        "blob": "3aab284336c0962bda3e67310d599d965ff7a24f",
+        "path": "draft/adr/019-bidirectional-native-library-abi.md",
+        "sha256": "a338f7a405ec39a199d7b01ffbe5c160765a63c84d2b927c319191997f40e46a"
+      },
+      {
+        "blob": "2a64a6c3bfb0da4cadbc5a2576246bd205a7f3c9",
+        "path": "draft/adr/040-native-primitive-contracts.md",
+        "sha256": "63117e405378c68efde7c1155ef91e9996c5b857ad81fe927bb1666c0f2d4c6c"
+      },
+      {
+        "blob": "ae259ba85c0583fcb138feea519405055e228f1e",
+        "path": "draft/adr/059-linux-syscall-result-domains.md",
+        "sha256": "903e16f85022c636444563e8861eec6afd1bedc03bed2ebb17861ce2ba3bdc90"
+      },
+      {
+        "blob": "d3bc01401e917ea0a7e0401aaa284813181af8bf",
+        "path": "draft/adr/069-package-verification-run-history.md",
+        "sha256": "a41310e325194e200423d345c291c1dbbf1d008caefdc2d89506960bd05f2e08"
+      },
+      {
+        "blob": "f080c7a28d0eab42b2671a0f844b09fcad1110f3",
+        "path": "draft/adr/082-native-verification-ir-and-vcg.md",
+        "sha256": "fb7f3ff552465196fcaca507bff0b6b7a76697dce8a8b21099a9950f9aca2e02"
+      },
+      {
+        "blob": "7e9548d516f66a5cf9fb16f258dd9598ca5419b2",
+        "path": "draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md",
+        "sha256": "d3430837cbadc66bd769796ccc016f53fe965cce5a58137093e2ede24b2e0173"
+      }
+    ]
+  },
+  {
+    "blob": "40cf5c058b6cd9a0b22b5c0b2d4000e75a027e38",
+    "claims": [
+      {
+        "check": "Matched historical role hashes via replay and reconstructed topology",
+        "claim": "Three consumers share some of five synthetic premise positions",
+        "class": "model",
+        "decision": "Define impact domain",
+        "falsifier": "Shared leaf no longer common",
+        "id": "D30-L1",
+        "limit": "Real RT32 identities do not make transitions live",
+        "lines": [
+          1,
+          23
+        ],
+        "slice_sha256": "2c072885435a4a9b7d59c754817fe3b2dcc227020dc881587a95af6389ddcc79"
+      },
+      {
+        "check": "Read protocol and decoded rows, rawEvidence wording mentions display and mathematical masks which are derived, not literal stored fields",
+        "claim": "Protocol amended after unavailable structuredClone, rows encode six masks",
+        "class": "method",
+        "decision": "Document encoding boundary",
+        "falsifier": "Direct display field in packed record",
+        "id": "D30-L24",
+        "limit": "Historical failed attempt not rerun",
+        "lines": [
+          24,
+          31
+        ],
+        "slice_sha256": "457008bb60334679956427191e97732694bbf03f579426605cd8e5e5e23181f1"
+      },
+      {
+        "check": "Replayed Node and independently decoded every status and impact bit",
+        "claim": "78125 transitions agree, 87500 recomputations versus 234375 fresh decisions and 6875 eligible",
+        "class": "rerun",
+        "decision": "Selective invalidation",
+        "falsifier": "Verdict or impact differs",
+        "id": "D30-L32",
+        "limit": "No latency or production publication",
+        "lines": [
+          32,
+          45
+        ],
+        "slice_sha256": "c255fad347c58390fe25296667cf3a26681d852e7e768b1f08146110e444aad4"
+      },
+      {
+        "check": "Checked both negative masks and unaffected consumer",
+        "claim": "Missing reverse edge yields 6 instead of 4 and collapsed scope yields 7 instead of 6",
+        "class": "counterexample",
+        "decision": "Require exact scope and dependency discovery",
+        "falsifier": "Defect leaves correct eligibility",
+        "id": "D30-L46",
+        "limit": "Synthetic mutations",
+        "lines": [
+          46,
+          47
+        ],
+        "slice_sha256": "3cdb2cd3d35b52cb49000ec5c45e054191c36b0a07afc943cb38ade11a1037f3"
+      },
+      {
+        "check": "Reviewed replay and topology",
+        "claim": "Fresh recomputation avoids only missing-edge cache defect",
+        "class": "scope",
+        "decision": "Keep publication test open",
+        "falsifier": "Fresh checker also conflates scopes",
+        "id": "D30-L48",
+        "limit": "No real permission changes",
+        "lines": [
+          48,
+          59
+        ],
+        "slice_sha256": "c7a2426fbaebae408a5733e420c7c2852174a4dd8c2559fe7f76c4eaab5b3a77"
+      }
+    ],
+    "doc": 30,
+    "path": "research/formal-verification/RT-36/RT-36-PREMISE-IMPACT.md",
+    "related": [],
+    "sha256": "09149ae33d1d73e285d45b165d28e8a1ac05a94ee863325f00af46b269b1e709",
+    "support": [
+      {
+        "blob": "ecfd5a8a6541b974ade6b50ac7a046f5c54d7548",
+        "path": "research/formal-verification/RT-36/PREMISE-IMPACT-01/audit.mjs",
+        "sha256": "7b2572d2e7aa4c26878e9332de6fc967c2b49e9095ef1265921f7ed880fa6287"
+      },
+      {
+        "blob": "9fc9c722d28ce5272e64953f8f12801936fb48a2",
+        "path": "research/formal-verification/RT-36/PREMISE-IMPACT-01/evaluate.mjs",
+        "sha256": "2b740dde1e039758accf97256a7dff4ac417aa7bf5af4d1c3ba827774dd4e542"
+      },
+      {
+        "blob": "ddd4ce95dae1ad115dfb169025bd9455e78bcb4b",
+        "path": "research/formal-verification/RT-36/PREMISE-IMPACT-01/protocol.json",
+        "sha256": "e6c20519a5e56386621579bfc705a3ddfe35df0ea2988d0a48425a6ba63703c4"
+      },
+      {
+        "blob": "8e44317579dbbf957420034749093fb8c5967abd",
+        "path": "research/formal-verification/RT-36/PREMISE-IMPACT-01/replay.mjs",
+        "sha256": "8cb87ebae59dc58a55c1be272c826eeef9bb6720e301eec2b8a442c2381fed86"
+      },
+      {
+        "blob": "a14784b5178ddf0a580cb02aacbc26aa352e1076",
+        "path": "research/formal-verification/RT-36/PREMISE-IMPACT-01/rows.txt",
+        "sha256": "9b028e990ef9b6e73cc15d172b643a6eb24119d3ded5de7310503891de9d15d2"
+      },
+      {
+        "blob": "6d774522a0b87aa59293980eec335d3cc95ef1ec",
+        "path": "research/formal-verification/RT-36/PREMISE-IMPACT-01/summary.json",
+        "sha256": "36f0422ca2aa72ab276010931667a090dc2553f6627ec73c39dcee6e33a69746"
+      },
+      {
+        "blob": "e78fa516202ce4c6017856be65e0104a465e081b",
+        "path": "research/formal-verification/RT-32/TWO-EDGE-PREMISE-AUTHORITY-01/evidence.json",
+        "sha256": "279864cea45c9a266ef6630572a779f1820d1205fb39dff1f16f9d19b262779a"
+      }
+    ]
+  },
+  {
+    "blob": "3bac2f60035b351f57af0c7462e6e66b6e8c3ee0",
+    "claims": [
+      {
+        "check": "Inspected maintained-source digests and normalized proxy queries",
+        "claim": "Deadline stalls identity feasibility before solver response",
+        "class": "method",
+        "decision": "Interpret interrupted step",
+        "falsifier": "Stall after body decision",
+        "id": "D31-L1",
+        "limit": "Proxy trace, no new deadline",
+        "lines": [
+          1,
+          26
+        ],
+        "slice_sha256": "a111544382802a12cefd61d1891dc3cf2d2a80f0d51e64966155a7e3a5ff0cdc"
+      },
+      {
+        "check": "Checked stable, replaced and unconfirmable scenario records and preserved statuses",
+        "claim": "Three refusals add no snapshot, retries publish six history entries each with differing receipt retention",
+        "class": "recount",
+        "decision": "Separate history from reuse",
+        "falsifier": "First failure publishes or attempt disappears",
+        "id": "D31-L27",
+        "limit": "No fresh workspace and attempt IDs absent from reduced rows",
+        "lines": [
+          27,
+          37
+        ],
+        "slice_sha256": "f42de3388200a40958b8a397b9f7f6ed61a201f12c4224fb946ab5584074e04a"
+      },
+      {
+        "check": "Recomputed all bit flips and checked 30 archived solver dispositions",
+        "claim": "Ten raw words preserve identity and low-bit mutation changes each result",
+        "class": "analysis",
+        "decision": "Limit polarity inference",
+        "falsifier": "Mutation equals input",
+        "id": "D31-L38",
+        "limit": "Replacement retry query bytes absent, no fresh Z3",
+        "lines": [
+          38,
+          43
+        ],
+        "slice_sha256": "092fd9d42708084955b049fd00bf2d201d0e7a908a5684d3403e58b8ae51292f"
+      },
+      {
+        "check": "Reviewed runner and digest fields",
+        "claim": "Exact tools and direct route constrain reproducibility",
+        "class": "scope",
+        "decision": "Keep version-specific",
+        "falsifier": "Different proxy or renderer",
+        "id": "D31-L44",
+        "limit": "No maintained server rebuild",
+        "lines": [
+          44,
+          56
+        ],
+        "slice_sha256": "38afc7fe2685645df39765e21b245ffca17c9b8e612ccca0b888ace6fe5f84d0"
+      }
+    ],
+    "doc": 31,
+    "path": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-DEADLINE-PUBLICATION.md",
+    "related": [],
+    "sha256": "8389b6eca9d393bab21baab42452f54b6777531252dc6b3e50ab7ed468c7d22c",
+    "support": [
+      {
+        "blob": "a27eeef32e548be2b6a04d95bcf273250b5b3dd1",
+        "path": "research/formal-verification/RT-36/TOOLCHAIN-DEADLINE-PUBLICATION-01/evidence.json",
+        "sha256": "752640a46165bc01b1dc21f0cb2d2a51af53f7726f41e52a45484badf9d0c6fe"
+      },
+      {
+        "blob": "da5f9aa21b352e7ea140af2669934151b1e11595",
+        "path": "research/formal-verification/RT-36/TOOLCHAIN-DEADLINE-PUBLICATION-01/run.py",
+        "sha256": "ba7f4c810e0e665db082454705a087817aa8c31ffea593815a0809b6336e69ef"
+      }
+    ]
+  },
+  {
+    "blob": "6c9c4e91c812628d8c190de13415d036304ef16c",
+    "claims": [
+      {
+        "check": "Compared provided and public identities in five variants",
+        "claim": "F64 two-word interface separates implementation from refinement",
+        "class": "model",
+        "decision": "Separate obligations",
+        "falsifier": "Different public domain",
+        "id": "D32-L1",
+        "limit": "Two admitted values only",
+        "lines": [
+          1,
+          19
+        ],
+        "slice_sha256": "8c98d1bf5cb1929f7c337536a57dbdce7a91513003e00d2b469dfc165efa39d0"
+      },
+      {
+        "check": "Reconstructed disposition pairs from retained checks",
+        "claim": "Two publish, two fail refinement and wrong body alone fails conformance",
+        "class": "recount",
+        "decision": "Admission rule",
+        "falsifier": "Rejected required obligation publishes",
+        "id": "D32-L20",
+        "limit": "No fresh MCP commit",
+        "lines": [
+          20,
+          29
+        ],
+        "slice_sha256": "13a59dfafad18c0d0ca69f939389237e9d4f373076770a35282327f088baee51"
+      },
+      {
+        "check": "Checked recorded state keys and statuses",
+        "claim": "Rejected scalar, four assumptions, unsupported wrapper, missing solver and timeout have distinct dispositions",
+        "class": "archive",
+        "decision": "Keep error categories",
+        "falsifier": "Missing solver counted as refutation",
+        "id": "D32-L30",
+        "limit": "Historical F64 suite distinct from F32 publication fixture",
+        "lines": [
+          30,
+          42
+        ],
+        "slice_sha256": "c601930da3ccbcd872115bd6b04c3d5a0a61a3824a56304eaed2a8785fcb7f0c"
+      },
+      {
+        "check": "Read runner and executable pins",
+        "claim": "Locked server and verifier versions bound historical evidence",
+        "class": "scope",
+        "decision": "No cross-version transfer",
+        "falsifier": "Different build",
+        "id": "D32-L43",
+        "limit": "No Boogie, server or solver rerun",
+        "lines": [
+          43,
+          51
+        ],
+        "slice_sha256": "656c5c4e6daa4a2edbd056b8a87be439153af44d1840e2490e6eea1ab7cd08f5"
+      }
+    ],
+    "doc": 32,
+    "path": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
+    "related": [],
+    "sha256": "0cd26bfbc3aca9e9b1cf8f61eb06c85cb141c3223cfa13413d6f2588abbda69f",
+    "support": [
+      {
+        "blob": "46ac353221d6c55122a18a7bb21f36a5b82e6929",
+        "path": "research/formal-verification/RT-36/TOOLCHAIN-VERDICTS-01/evidence.json",
+        "sha256": "c70ab526a2e4fac9e3e830216b2a65f0f618c7c246e37638987d3554ab6ba0fe"
+      },
+      {
+        "blob": "1d52491670f17273c44eb4ea92585727b2c18918",
+        "path": "research/formal-verification/RT-36/TOOLCHAIN-VERDICTS-01/run.py",
+        "sha256": "f3c3e3bf9ffc3a4b2f4c4b4d887af523bcfdc2685328535947fb1511172e6c0b"
+      }
+    ]
+  }
+]

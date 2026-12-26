@@ -8,7 +8,7 @@ x86-64 layout. The state contract must consist of static invariants.
 
 ## Scope decision
 
-[The current language reference](../docs/lang.md#L573) specifies
+The initial flat subset of the [language reference](../docs/lang.md#L573) specified
 `record_result` as the sole ensures clause, with one field name per
 mathematical integer expression, unsigned fixed-width inputs and fields,
 and exact equality of provided, public and required contracts.
@@ -18,11 +18,11 @@ an unsigned scalar argument directly. Those providers were already
 verified. The previous call projector accepted only empty contracts
 and record slots. This change connects those two existing forms.
 
-The signed scalar expression semantics and physical paths used by
-structure invariants do not specify a signed function postcondition
-domain or a nested left-hand side in this mapping. `left.low = x`,
-signed fields, Boolean fields, additional requires clauses, record-input
-field expressions and arbitrary relational predicates remain unsupported.
+The subsequent [typed-path decision](implementation-074-typed-result-paths.md)
+added signed leaves, nested targets and explicit record input paths.
+The unsigned results below describe the original narrower case.
+Boolean fields, additional requires clauses and arbitrary relational
+predicates remain outside this mapping.
 The existing checked foreign callback predicate adapter has separate
 authority. No callback, ownership, cleanup or edition change is involved.
 

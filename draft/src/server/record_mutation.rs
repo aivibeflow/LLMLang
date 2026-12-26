@@ -89,19 +89,28 @@ pub(super) fn project(
         .values()
         .filter(|r| r["contract_hash"] == provided)
         .collect::<Vec<_>>();
-    if !claims.is_empty()
+    let scheduled = matches!(claims.as_slice(), [rule] if rule["kind"] == "scheduling_effects");
+    if !scheduled && !claims.is_empty()
         && !matches!(claims.as_slice(),[rule] if super::record_result::is_record_result(rule) && sig.typed["result"]["struct_impl_hash"].is_string())
     {
         return Err(validation(
-            "record mutation requires an empty or record_result function contract",
+            "record mutation requires an empty, record_result or supported scheduling-only function contract",
         ));
     }
     let (text, body) = record_mutation::project(&sig.typed, source).map_err(validation)?;
-    if (body.qualified() || immutable::applies(package,&body)?) && !claims.is_empty() {
-        return Err(validation("qualified record paths require an empty function contract"));
-    }
-    if !claims.is_empty() {
-        result_fields(&body, &sig.typed, package)?;
+    if scheduled {
+        if immutable::applies(package,&body)? {
+            return Err(validation("qualified record paths require an empty function contract"));
+        }
+    } else if let Some(rule) = claims.first() {
+        if body.immutable_exits() && super::record_result::transfer_slot(&sig.typed).is_some() {
+            super::record_result::validate_projection(package, &sig.typed, rule)?;
+        } else {
+            if body.qualified() || immutable::applies(package,&body)? {
+                return Err(validation("qualified record paths require an empty function contract"));
+            }
+            result_fields(&body, &sig.typed, package)?;
+        }
     }
     if super::record_call::multiple_values(sig) {
         super::record_call::value_call(package, sig, provided)?;
@@ -121,10 +130,19 @@ pub(super) fn project(
         syn::parse_str(&text.text).map_err(validation)?,
         cleanup,
     )?;
+    if claims.is_empty() && job.get("transfer_release").is_some() {
+        return Err(validation("mixed release transfer requires record_result"));
+    }
     if cleanup {
         job["cleanup_provider"] = json!(true);
+    } else if scheduled && !job["selected_cleanups"].is_array() {
+        return Err(validation("bounded mutation requires a checked cleanup plan"));
     }
     Ok((text, body.ast().map_err(validation)?, checked, job))
+}
+
+fn transfer_release(owner: usize, selected: &Value) -> Value {
+    json!({"owner":owner,"selected":selected,"owner_exit":"transfer","cleanup_sequence":[]})
 }
 
 // Reuse the single-root physical walk for every occurrence. The solver
@@ -136,8 +154,11 @@ fn composed_values(
     returned: Option<usize>,
     syntax: syn::Block,
 ) -> Result<Option<(CheckedRow, Value)>> {
-    let mut composed = false;
+    let mixed = llmlang_spg::named_function_text::record_call::mixed_owner(inputs);
+    let transfer = mixed.is_some_and(|i| &inputs[i] == result);
+    let mut composed = mixed.is_some();
     for ty in inputs {
+        let ty = if mixed.is_some() { super::record_result::source_type(ty) } else { ty };
         let Some(pin) = ty["struct_impl_hash"].as_str() else { return Ok(None) };
         let d = super::native_record::declaration(package, pin)?;
         composed |= !d.parents.is_empty() || d.fields.iter().any(|f|
@@ -151,10 +172,16 @@ fn composed_values(
     let mut roles = Vec::new();
     let mut rules = Vec::new();
     let mut fields = Vec::new();
+    let mut release = None;
     let output = returned.is_none().then_some(result);
     for (i, ty) in inputs.iter().chain(output).enumerate() {
-        let shape = record_mutation::Body::whole(ty).map_err(validation)?;
-        let (row, job) = super::parent_record::mutation(package, &shape, syn::parse_quote!({}), &[], false)?;
+        let (row, job) = super::record_result::view(package, ty, transfer)?;
+        if mixed == Some(i) {
+            release = job.get("root_release").map(|op| transfer_release(i, op));
+        } else if i == inputs.len() && release.as_ref().map(|r| &r["selected"]) != job.get("root_release") {
+            return Err(validation("changed root release at record call result"));
+        }
+        let ty = super::record_result::source_type(ty);
         for (pin, layout) in row.layouts {
             if layouts.insert(pin, layout.clone()).is_some_and(|old| old != layout) {
                 return Err(validation("inconsistent component layouts across value arguments"));
@@ -172,9 +199,12 @@ fn composed_values(
         }
     }
     fields.sort_by(|a,b| a["name"].as_str().cmp(&b["name"].as_str()));
-    let job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
+    let mut job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
         "mutation":{"whole_value":true,"record_fields":fields,"parameters":{},"steps":[],
         "input_count":inputs.len(),"result_slot":returned.unwrap_or(inputs.len())}});
+    if let Some(edge) = release {
+        job["transfer_release"] = edge;
+    }
     Ok(Some((CheckedRow { body:syntax, layouts }, job)))
 }
 
@@ -220,6 +250,15 @@ pub(super) fn result_call_plan(
     result: &Value,
     syntax: syn::Block,
 ) -> Result<(CheckedRow, Value)> {
+    if llmlang_spg::named_function_text::record_call::mixed_owner(inputs).is_some() {
+        return composed_values(package,inputs,result,None,syntax)?
+            .ok_or_else(||validation("missing mixed record result components"));
+    }
+    if !inputs.is_empty() && inputs.iter().all(|ty|ty["borrow"]=="shared") {
+        let shapes = inputs.iter().map(|ty|super::record_result::source_type(ty).clone()).collect::<Vec<_>>();
+        return composed_values(package,&shapes,result,None,syntax)?
+            .ok_or_else(||validation("missing shared record result components"));
+    }
     if inputs.len() == 1 && inputs[0]["struct_impl_hash"].is_string() {
         return composed_values(package, inputs, result, None, syntax)?
             .ok_or_else(|| validation("missing typed result components"));

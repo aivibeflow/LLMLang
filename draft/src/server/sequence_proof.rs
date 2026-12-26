@@ -2581,6 +2581,20 @@ pub(super) fn job(
         };
         input.conditions(conditions)
     };
+    if super::vector_call::covers(row) {
+        let [rule] = rules else { return Err(unsupported()) };
+        if boundaries.dependencies.contains_key(implementation) { return Err(unsupported()); }
+        let mut job = sequence_job(check, implementation, rule, String::new());
+        super::vector_call::proof(package, implementation, Some(rule), catalog, &mut job)?;
+        return Ok(Some(job));
+    }
+    if super::observation_call::covers(row) {
+        let [rule] = rules else { return Err(unsupported()) };
+        if boundaries.dependencies.contains_key(implementation) { return Err(unsupported()); }
+        let mut job = sequence_job(check, implementation, rule, String::new());
+        super::observation_call::proof(package, implementation, rule, &mut job)?;
+        return Ok(Some(job));
+    }
     if super::memory_read::kind(row) == Some(false) {
         let [rule] = rules else { return Err(unsupported()) };
         if rule["kind"] != "ensures" || rule["predicate"] != super::syscall_contracts::READ_PREFIX
@@ -3213,6 +3227,8 @@ pub(super) fn solve(
         // in attach, including after a hit. Other compositions stay off history.
         let c_string = check.get("c_string_providers").is_some();
         let history_key = (check["kind"] == "body_conformance"
+            && check.get("vector_providers").is_none()
+            && check.get("iterator_providers").is_none()
             && check.get("framing_providers").is_none()
             && (!c_string || (check["c_string_providers"].as_array().is_some_and(|p| p.len() == 2)
                 && check["predicate"].as_str().is_some_and(|p| p.starts_with(super::c_string_proof::PREDICATE))))
@@ -3426,6 +3442,7 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         checks[index]["status"] = json!("UNKNOWN");
         checks[index]["reason"] = json!("frame layout lacks its exact verified stride or signed reader");
     }
+    super::iterator_chain::reconcile(&mut checks);
     super::parser_proof::reconcile(&mut checks);
     reply["report"]["sequence_solver"] = checks[0]["solver"].clone();
     if reply["ok"] == true {

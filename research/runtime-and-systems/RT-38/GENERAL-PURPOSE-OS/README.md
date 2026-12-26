@@ -76,6 +76,10 @@ Repeat allocation, partial failure, exhaustion, cancellation, revocation and reu
 
 After the basic allocator, compare demand paging, copy-on-write and swap with resident private pages. Inject a fault under memory pressure in the pager itself. Reserve a bounded recovery pool and trace circular waits. Consider NUMA placement only on a separately specified multi-node machine.
 
+The [Linux descriptor lease study](LEASE-FD-01/REPORT.md) recorded both quota policies through teardown. Its independent checker stopped on reordered evidence, leaving the comparison inconclusive. The [replacement ledger](LEASE-FD-AUDIT-01/REPORT.md) reconciled the eight archived traces and rejected ten original evidence changes plus one missing-field control.
+
+The [paired Linux trace](CQ-LEASE-01/REPORT.md) settled 20,002 loans per policy across 10,000 normal epochs and one exit each. Physical frame and capability accounting remain open.
+
 ## OS-03 Asynchronous IPC
 
 **`os-async-ipc` · KRN-05, 09, 10, 14.** Can asynchronous delivery improve throughput for independent requests without losing cancellation, ownership or a short-call latency budget?
@@ -111,6 +115,16 @@ The diagram illustrates a legal completion order. The queue holds the count. Not
 
 Sweep 16 B, 4 KiB and 1 MiB at depths 1, 8 and 64. Match useful work and offered concurrency across arms. Charge worker stacks and queue storage separately under the same memory limit. Compare fragmented copies and pre-mapped buffers at sizes requiring them. Separate setup, mapping and steady-state transfer. Record p50/p99/p99.9 latency, useful bytes/s, CPU time per operation, copies, wakeups and retained pages. Keep the simple call where the alternatives show no reliable benefit.
 
+The [single-slot model](CQ-ARM-01/REPORT.md) used three conditional signals versus six unconditional signals across six schedules. Both policies directly woke the client twice. The stock seL4 comparison remains open. In the [two-generation model](CQ-ARM-02/REPORT.md), four of six histories required another wait cycle after an empty inspection. Omitting the recheck left a blocked client with a ready reply in the rearm-gap control.
+
+In the [Linux eventfd prototype](CQ-EVENTFD-01/REPORT.md), one counter read returned 1 for 100 shared replies after producer exit. Using that value as queue depth stranded a reply in a two-slot control.
+
+The [Linux lease and completion run](CQ-LEASE-01/REPORT.md) checked reversed replies through 79 wraps per policy and settled two outstanding loans on each peer exit.
+
+The [Linux wake experiment](CQ-WAKE-01/REPORT.md) observed a sleeping waiter drain 100 records from 128 slots after one signal. Omitting the recheck stranded both records in the paired gap control.
+
+The [interrupted publication study](CQ-CUT-01/REPORT.md) recovered 65 committed replies and retired the remaining 63 requests after a producer exited before signalling. The [independent review](CQ-CUT-01/REVIEW.md) closes c1 for the [registered Linux schedules](CQ-CUT-01/protocol.md). The c2 comparison of three transports on named hardware remains open.
+
 ## OS-04 CPU policy and scaling
 
 **`os-scheduling` · KRN-05, 09, 13, 14.** Mix periodic audio, interactive input and a background build sharing a server. Compare fixed priorities with round robin among equals, a user-level weighted policy and a separate mixed-criticality scheduling (MCS) build. Test a deadline policy with explicit admission control. Include an overloaded run, priority inversion and a blocked high-priority client using a passive server. Track scheduling-context donation and return across reply, timeout and failure.
@@ -120,6 +134,10 @@ A [seL4 MCS budget](https://github.com/seL4/seL4/blob/master/manual/parts/thread
 On symmetric multiprocessing (SMP) hardware compare one server with per-core workers and queues on 1, 2 and 4 physical cores where available. Fix affinity, topology and frequency policy. Vary local versus remote IPC, migration and fixed versus proportional load. Report throughput `T(n)`, efficiency `T(n)/(n × T(1))` and tail latency. Instrument queue wait and [kernel lock contention](https://sel4.systems/About/FAQ.html#does-sel4-support-multicore) separately. If sharding fails, compare one kernel instance per core as a later design with explicit cross-core ownership and revocation obligations.
 
 ## OS-05 Namespaces and translators
+
+The [live lookup costs](OS-05-COST-01/REPORT.md) cover 3,040 queries and 128 updates. Caching saved packets in every pair. Elapsed time fell in five of eight central pairs and seven of eight delegated pairs. The [lookup cost review](OS-05-COST-01/REVIEW.md) closes c1 for the registered serial Linux workloads.
+
+[Registered model protocol](OS-05-C1/protocol.md) for c1. [Two-root results](OS-05-C1/REPORT.md) cover serial model traces. The [retained descriptor protocol](OS-05-C2/protocol.md) covers c2 on Linux. The [Linux trace](OS-05-C2/REPORT.md) separates retained access from new opens. The [activation protocol](OS-05-ACT-C1/protocol.md) tests paired opens during startup. The [activation trace](OS-05-ACT-C1/REPORT.md) records an interrupted checker run. The [prospective amendment](OS-05-ACT-V2/protocol.md) separates archive and fresh checks. The [amended results](OS-05-ACT-V2/REPORT.md) report both checks separately. The [live lookup protocol](OS-05-LIVE-01/protocol.md) and [live descriptor results](OS-05-LIVE-01/REPORT.md) cover the c2 comparison across two process topologies. The [independent review](OS-05-LIVE-01/REVIEW.md) closes c2 for the registered resolver comparison. All 104 requests matched the reference. Both registered criteria are met. Cancellation before readiness, concurrent lookup costs and kernel integration remain separate work.
 
 **`os-namespace-routing` · KRN-08, 10.** Compare one VFS with [Hurd-style distributed lookup](https://www.gnu.org/software/hurd/hurd/virtual_file_system.html). A translator is a user process that serves a node or subtree. An active binding names a live server. A passive binding stores a launch description. Test concurrent first access, failed activation and cleanup. Constrain the launcher to the binding owner's delegated resources.
 
@@ -135,6 +153,8 @@ Start an absolute lookup from the client's root and a relative lookup from its a
 Compare each trace with a separately authored resolver over a frozen binding graph. Measure IPC count and cold, warm and invalidated-cache lookup time. Check cache keys against namespace generation, credentials and rights. Record whether the common path is worth caching after charging invalidation and revocation costs.
 
 ## OS-06 Recovery and live update
+
+[Counter and append protocol](OS-06-APPEND-C1/protocol.md) for c1. The [Linux process results](OS-06-APPEND-C1/REPORT.md) compare recovery at three exit boundaries. The [quarantine protocol](OS-06-QUARANTINE-C1/protocol.md) covers incomplete and repeated records. The [setup failure](OS-06-QUARANTINE-C1/REPORT.md) prevented all paired observations. The [second protocol](OS-06-QUARANTINE-V2/protocol.md) pins a qualified interpreter. The [sealed input comparison](OS-06-QUARANTINE-V2/REPORT.md) covers six pairs. The [journal and handoff protocol](OS-06-HANDOFF-C1/protocol.md) adds a standby process and planned migration. The [handoff results](OS-06-HANDOFF-C1/REPORT.md) distinguish abrupt exits from planned transfer. The [progress watchdog protocol](OS-06-PROGRESS-C2/protocol.md) tests c2. The [watchdog results](OS-06-PROGRESS-C2/REPORT.md) separate detection from restoration for orderly exit and stalled progress. The [uncertain effect protocol](OS-06-RETRY-C2/protocol.md) tests a one-retry budget against an independent kernel counter. The [retry results](OS-06-RETRY-C2/REPORT.md) compare caller uncertainty and actual increments after delivery loss. The [process exit protocol](OS-06-GAP-C2/protocol.md) tests the interval between a direct effect and cache insertion alongside the other c2 cuts. The [process exit results](OS-06-GAP-C2/REPORT.md#criterion-to-evidence-review) map the five traces to the c2 obligations. The [recovery and retry review](OS-06-GAP-C2/C2-REVIEW.md) closes c2 for serial private Linux processes. The [matched protocol](OS-06-MATCHED-C1/protocol.md) compares six policies on a counter and a Linux pseudoterminal. The [matched results](OS-06-MATCHED-C1/REPORT.md#criterion-to-evidence-mapping) separate service rollback from delivered effects. The [matched policy review](OS-06-MATCHED-C1/C1-REVIEW.md) closes c1 and completes the registered study for the serial Linux fixtures. Hardware durability and concurrent fencing remain open engineering questions.
 
 **`os-recovery` · KRN-05, 08–10.** Can a service change process identity while clients keep their sessions? Adapt three MINIX 3 roles. A [supervisor](https://github.com/Stichting-MINIX-Research-Foundation/minix/blob/master/minix/servers/rs/request.c#L991-L1039) watches exits, heartbeats and progress. A registry publishes a stable service ID, current generation and endpoint. A lifecycle library provides fresh start, restart, quiesce, save and restore hooks. Compare a responsive but stalled service with a dead one. Bound retries, add backoff and expose a failed state.
 
@@ -161,6 +181,8 @@ Inject failure before an effect, after the effect but before acknowledgement, an
 Compare against an external log of actual effects. Report detection and restoration time separately, lost and duplicated effects, stale admissions and outstanding resources. Reject silent rollback beyond the registered recovery point, duplicate appends or overlapping writer authority across generations.
 
 ## OS-07 Compatibility environments
+
+The [fixed ELF comparison](OS-07-ELF-01/REPORT.md) matched all four Linux and emulated service pairs on the [registered inputs](OS-07-ELF-01/protocol.md). The [review](OS-07-ELF-01/REVIEW.md) closes c2 for this static ELF and Unicorn file service. Native seL4 entry remains open under c1.
 
 **`os-linux-abi` · KRN-03, 05, 08, 10.** Keep a native API and [source-level POSIX support](../../RT-10/POSIX-RUNTIME-ARCHITECTURE.md) independent of Linux binary support. The [LLMLang libc plan](../../../../plan-libc.md) concerns a library calling Linux. This study asks how an OS can service the calls made by an existing binary.
 
@@ -189,6 +211,8 @@ Exercise an interrupt masked across reset, driver death mid-transfer, a late wri
 Report reset latency, interrupts, copy count, throughput, CPU cost, adaptation effort and trusted code per configuration. Keep Intel VT-x/EPT guest isolation separate from VT-d/IOMMU device translation. Test a combined profile only with explicit composition under X64-M7. A VM that boots establishes neither device isolation nor safe reclamation.
 
 ## OS-09 Integrated read across replacement
+
+The [host protocol](OS-09-READ-C1/protocol.md) registers the two-client matrix for c1 and a direct Linux control. The [host results](OS-09-READ-C1/REPORT.md#criterion-to-evidence-mapping) map ten paired schedules and the direct rebinding control to c1. The [host matrix review](OS-09-READ-C1/C1-REVIEW.md) closes c1 for the native broker API and interpreted ELF. Direct Linux covered normal rebinding only. The admitted kernel and upstream comparison remains open under c2.
 
 **`os-integrated-read` · KRN-10–14.** Use a local, deterministic store behind `/cloud/report`. Run this schedule first with native clients, then with two single-threaded instances of the OS-07 ELF. Both open v1 before rebinding. Each submits one blocking positioned read. Synchronize them at the server so both requests are outstanding without requiring `clone`. Track a stable open object ID, version, rights and explicit offset separately from the current route to its server.
 

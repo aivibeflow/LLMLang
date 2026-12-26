@@ -1,5 +1,10 @@
 # Planning and synthesis
 
+- [Compiled delivery comparison](COMPILED-DELIVERIES.md) finds no stable sole leader across four finite resource profiles. The [typed profile comparison](TYPED-PROFILES.md) adds candidate-specific checks and process isolation. Full-language ranking remains withheld.
+- The [typed question review](QUESTION-REVIEW.md) gives conditional choices and distinguishing tests for all 29 LL questions.
+
+- [Vector compatibility](VECTOR-COMPATIBILITY.md) maps 59 normalized families and rechecks interactions for 14. The remaining 45 are unresolved.
+
 - [Versioned owned wire specification](VERSIONED-OWNED-WIRE-SPECIFICATION.md) executes the same typed client across two fixed SONAME provider versions and observes exact discharge, opaque relay and held resources.
 
 - [Descriptor renumber interactions](DESCRIPTOR-RENUMBER-INTERACTIONS.md) records a cross-target difference for a vacant destination and distinguishes whole traces from matching byte or status projections.
@@ -14,6 +19,7 @@
 
 - [Matched backend vector scope review](MATCHED-BACKEND-VECTOR-JOINS.md) distinguishes finite output agreement from warm measurement, loader and callback-origin compatibility across 144 exact pairs.
 
+- [Candidate aspect map](CANDIDATE-ASPECT-MAP.md) traces all four bundles across five aspects and separates the three actor scopes.
 - [Same-workload aspect comparison](SAME-WORKLOAD-ASPECT-COMPOSITION.md) checks four parsed profiles on 768 inputs and separates matched observations from handler coverage and profile-bound evidence admission.
 
 [Direction index](../README.md) · [Research index](../../README.md)

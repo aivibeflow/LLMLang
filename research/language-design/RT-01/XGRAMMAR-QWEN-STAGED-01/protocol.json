@@ -1,0 +1,21 @@
+{
+  "id": "XGRAMMAR-QWEN-STAGED-01",
+  "study": "xgrammar-conformance",
+  "criterion": "c3",
+  "question": "On staged graph edits, does a real XGrammar token mask change syntax admission, independently accepted edits and inference resource use with a pinned Qwen 1.5B llama.cpp CPU route?",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "routes": [
+    "Unmasked native greedy logits with common non-EOG special/empty-token exclusion.",
+    "Exactly the same native model, prompt, context, budget, stop policy and argmax, with released XGrammar CPU bitmask applied to actual logits before greedy selection. No masks may contain evaluator gold or a chosen stage binding/revision/value/order."
+  ],
+  "qualification": "Freeze four public developer cases, tokenizer/vocabulary SHA, runtime, grammar, time/token budgets and rules before observation. Verify the known correct JSON completion and EOS in both arms with exact GGUF tokenizer and released XGrammar. Structural negatives must fail actual matcher; syntactically admitted stale, wrong-slot, forbidden field/value and reversed event sequence must independently fail semantics. Each arm must independently accept at least one actual dev edit on the same case, all route timings under declared cap, no missing receipts or reached unsupported mask API. If not, stop and do not author evaluation data.",
+  "evaluation": "Only after positive gate and separately committed development freeze, author 8 new cases with 2 per independent family. Freeze exact roster before either arm, alternate arm order per case, no retries. Preserve malformed responses, nontermination at cap and independent acceptance, exact token IDs/bytes, all model forward, mask-only and full elapsed counters, and report uncertainty by family as descriptive only.",
+  "metrics": "Separate common loading, tokenizer inventory, grammar build, positive controls, full inference, native prefill+decode, matcher-only init/fill/apply/accept cost, token counts and cost per successful edit. Use zero currency for no billed service, not zero cost per accepted. Raw bytes, staged binding/scope/revision and effect-order verdicts measured separately from shape/released matcher acceptance.",
+  "staged": "Stage 1 resolves a revision and a slot. Stage 2 selects an explicit same slot and changes one gain or bias. The ordered read/write record and resulting independent state/bounded value traces are checked outside the mask. Grammar restricts shape and allowed atoms only, never identical slots, correct current revision, intended operation or effects order.",
+  "falsifiers": [
+    "Different prefixes/stop policy or mask admits unavailable/nonfinite selected token.",
+    "Native observed reply differs from byte reconstruction. Any semantic control with right data but wrong effect order is accepted.",
+    "Missing routes or hidden host errors treated as model dispositions, or matcher-only timing reported as end-to-end latency."
+  ],
+  "limits": "One public synthetic two-stage scalar authoring route using an embedded production tokenizer and offline inference. Not ordinary Toolchain verification, provider billing or population performance."
+}

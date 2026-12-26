@@ -1,0 +1,226 @@
+{
+  "kernel": "6.18.64",
+  "machine": "x86_64",
+  "pipe": [
+    {
+      "input": 0,
+      "parts": [
+        ""
+      ],
+      "request": 1,
+      "transferred": 0
+    },
+    {
+      "input": 0,
+      "parts": [
+        ""
+      ],
+      "request": 2,
+      "transferred": 0
+    },
+    {
+      "input": 0,
+      "parts": [
+        ""
+      ],
+      "request": 4,
+      "transferred": 0
+    },
+    {
+      "input": 0,
+      "parts": [
+        ""
+      ],
+      "request": 16,
+      "transferred": 0
+    },
+    {
+      "input": 1,
+      "parts": [
+        "00",
+        ""
+      ],
+      "request": 1,
+      "transferred": 1
+    },
+    {
+      "input": 1,
+      "parts": [
+        "00",
+        ""
+      ],
+      "request": 2,
+      "transferred": 1
+    },
+    {
+      "input": 1,
+      "parts": [
+        "00",
+        ""
+      ],
+      "request": 4,
+      "transferred": 1
+    },
+    {
+      "input": 1,
+      "parts": [
+        "00",
+        ""
+      ],
+      "request": 16,
+      "transferred": 1
+    },
+    {
+      "input": 3,
+      "parts": [
+        "00",
+        "01",
+        "02",
+        ""
+      ],
+      "request": 1,
+      "transferred": 3
+    },
+    {
+      "input": 3,
+      "parts": [
+        "0001",
+        "02",
+        ""
+      ],
+      "request": 2,
+      "transferred": 3
+    },
+    {
+      "input": 3,
+      "parts": [
+        "000102",
+        ""
+      ],
+      "request": 4,
+      "transferred": 3
+    },
+    {
+      "input": 3,
+      "parts": [
+        "000102",
+        ""
+      ],
+      "request": 16,
+      "transferred": 3
+    },
+    {
+      "input": 9,
+      "parts": [
+        "00",
+        "01",
+        "02",
+        "03",
+        "04",
+        "05",
+        "06",
+        "07",
+        "08",
+        ""
+      ],
+      "request": 1,
+      "transferred": 9
+    },
+    {
+      "input": 9,
+      "parts": [
+        "0001",
+        "0203",
+        "0405",
+        "0607",
+        "08",
+        ""
+      ],
+      "request": 2,
+      "transferred": 9
+    },
+    {
+      "input": 9,
+      "parts": [
+        "00010203",
+        "04050607",
+        "08",
+        ""
+      ],
+      "request": 4,
+      "transferred": 9
+    },
+    {
+      "input": 9,
+      "parts": [
+        "000102030405060708",
+        ""
+      ],
+      "request": 16,
+      "transferred": 9
+    }
+  ],
+  "python": "3.12.16",
+  "sqlite": {
+    "mapped": [
+      "/usr/lib/x86_64-linux-gnu/libsqlite3.so.0.8.6"
+    ],
+    "rows": [
+      {
+        "close_result": 0,
+        "finalize_results": [],
+        "method": "close",
+        "retry": null,
+        "statements": 0
+      },
+      {
+        "close_result": 5,
+        "finalize_results": [
+          0
+        ],
+        "method": "close",
+        "retry": 0,
+        "statements": 1
+      },
+      {
+        "close_result": 5,
+        "finalize_results": [
+          0,
+          0
+        ],
+        "method": "close",
+        "retry": 0,
+        "statements": 2
+      },
+      {
+        "close_result": 0,
+        "finalize_results": [],
+        "method": "close_v2",
+        "retry": null,
+        "statements": 0
+      },
+      {
+        "close_result": 0,
+        "finalize_results": [
+          0
+        ],
+        "method": "close_v2",
+        "retry": null,
+        "statements": 1
+      },
+      {
+        "close_result": 0,
+        "finalize_results": [
+          0,
+          0
+        ],
+        "method": "close_v2",
+        "retry": null,
+        "statements": 2
+      }
+    ],
+    "soname": "libsqlite3.so.0",
+    "source_id": "2024-08-13 09:16:08 c9c2ab54ba1f5f46360f1b4f35d849cd3f080e6fc2b6c60e91b16c63f69aalt1",
+    "version": "3.46.1"
+  }
+}

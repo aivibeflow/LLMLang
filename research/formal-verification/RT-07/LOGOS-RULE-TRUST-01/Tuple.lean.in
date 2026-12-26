@@ -1,0 +1,16 @@
+open Smtm SmtEval
+set_option maxHeartbeats 10000000
+set_option maxRecDepth 4096
+
+theorem tupleReduction : decide (
+CLAIM
+  ) = true := by
+  apply decide_eq_true
+  generalize native_string_lit "@Tuple" = s
+  simp [__smtx_typeof, __smtx_typeof_guard_wf, __smtx_type_wf, __smtx_type_wf_component,
+    __smtx_inhabited_type, __smtx_decl_inhabited, __smtx_dt_inhabited,
+    __smtx_dt_cons_inhabited, __smtx_type_wf_rec, __smtx_dd_has_dt,
+    __smtx_decl_wf_rec, __smtx_dt_wf_rec, __smtx_dt_cons_wf_rec,
+    __smtx_dd_lookup, __smtx_dt_resolve, __smtx_dtc_resolve, __smtx_typeof_dt_cons_rec,
+    native_streq, native_or, native_and, native_ite, native_not]
+#print axioms tupleReduction

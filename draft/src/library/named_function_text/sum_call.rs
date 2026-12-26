@@ -1,4 +1,4 @@
-//! ADR-046. One explicit closed or binder-relative application of a by-value sum declaration.
+//! ADR-046. One explicit closed or binder-relative application of a sum declaration.
 //! Persist the abstract signature with the reference. Replay never infers
 //! an argument from either the parameter slots or the expected result.
 use super::{
@@ -92,8 +92,12 @@ pub fn prototype(sig: &Value) -> Result<RecordCallSignature> {
         .map(|v| v.as_str().unwrap().to_owned())
         .collect::<Vec<_>>();
     parametric_sum::check_binders(&vars)?;
-    let ty =
-        |v: &Value| parse_body_type_annotation_in(&v.as_str().unwrap().replace(',', ", "), &vars);
+    let ty = |v: &Value| {
+        if parametric_sum::shared_input(sig) && v == &sig["parameters"][0]["type"] {
+            return Ok(BodyType::SharedInput);
+        }
+        parse_body_type_annotation_in(&v.as_str().unwrap().replace(',', ", "), &vars)
+    };
     let signature = RecordCallSignature {
         parameters: sig["parameters"]
             .as_array()
@@ -124,7 +128,7 @@ fn identity(sig: &RecordCallSignature) -> bool {
 }
 
 fn arity(sig: &RecordCallSignature) -> Result<usize> {
-    if identity(sig) {
+    if identity(sig) || crate::canonical_ast::shared_sum_header(&sig.parameters, &sig.result) {
         return Ok(1);
     }
     let observer = fixed(&sig.result);
@@ -226,6 +230,11 @@ fn substitute(t: &BodyType, args: &[String]) -> Result<String> {
         _ => Err(invalid("expected a type variable")),
     };
     Ok(match t {
+        BodyType::SharedInput => format!(
+            "Shared<{}>",
+            args.first()
+                .ok_or_else(|| invalid("missing shared binder"))?
+        ),
         BodyType::Option(v) => format!("Option<{}>", var(v)?),
         BodyType::Result(a, b) if fixed(a) => {
             format!("Result<{},{}>", a.unified_annotation()?, var(b)?)
@@ -249,14 +258,20 @@ impl Body {
 
     fn abstract_signature(&self) -> Result<RecordCallSignature> {
         let vars = ["T".into(), "U".into()];
-        let parse = |v: &String| parse_body_type_annotation_in(&v.replace(',', ", "), &vars);
+        let parse = |v: &String| {
+            if v == "Shared<T>" {
+                Ok(BodyType::SharedInput)
+            } else {
+                parse_body_type_annotation_in(&v.replace(',', ", "), &vars)
+            }
+        };
         let sig = RecordCallSignature {
             parameters: self.parameters.iter().map(parse).collect::<Result<_>>()?,
             result: parse(&self.result)?,
         };
         let count = arity(&sig)?;
         for arg in &self.call.type_arguments {
-            let ty = parse(arg)?;
+            let ty = parse_body_type_annotation_in(&arg.replace(',', ", "), &vars)?;
             if fixed(&ty)
                 || matches!(&ty, BodyType::Result(a,b) if fixed(a) || fixed(b))
                 || substitute(&ty, &vars[..count])? != *arg
@@ -285,8 +300,13 @@ impl Body {
             || !self.relative()
                 && c.type_arguments
                     .iter()
-                    .chain(&self.parameters)
-                    .chain([&self.result])
+                    .map(String::as_str)
+                    .chain(self.parameters.iter().map(|p| {
+                        p.strip_prefix("Shared<")
+                            .and_then(|inner| inner.strip_suffix('>'))
+                            .unwrap_or(p)
+                    }))
+                    .chain([self.result.as_str()])
                     .any(|a| concrete_type(a).is_err())
         {
             return Err(invalid(
@@ -309,9 +329,15 @@ impl Body {
         {
             return Err(invalid("explicit sum call requires one slot per parameter"));
         }
-        let mut moved = std::collections::BTreeSet::new();
+        // Injective slot assignment excludes a loan/move alias. A loan
+        // can only be forwarded from a shared parameter of the exact
+        // specialized type. No address-taking coercion or result loan.
+        let mut supplied = std::collections::BTreeSet::new();
         for (index, t) in c.arguments.iter().zip(&c.signature.parameters) {
-            if !moved.insert(*index) {
+            if !supplied.insert(*index) {
+                if c.signature.parameters.contains(&BodyType::SharedInput) {
+                    return Err(invalid("shared loan and moved sum require distinct slots"));
+                }
                 return Err(invalid("sum call cannot move a slot twice"));
             }
             if self.parameters.get(*index) != Some(&specialize(t)?) {
@@ -622,6 +648,56 @@ mod tests {
         canonical_ast::{decode_body, encode_body},
         signature::decode_signature,
     };
+
+    #[test]
+    fn scoped_input_keeps_the_binder_but_never_supplies_a_value() {
+        let provider = decode_signature(
+            "<Element>(loan: Shared<Element>, value: Option<Element>) -> Option<Element>",
+        )
+        .unwrap();
+        let (source, ast) =
+            parametric_sum::project(&provider, "{ let payload = value?; Some(payload) }").unwrap();
+        let mut forged = ast.clone();
+        forged.body.statements = vec![crate::canonical_ast::Statement::Return {
+            value: crate::canonical_ast::Expression::Binding { id: 0 },
+        }];
+        assert!(encode_body(&serde_json::to_value(forged).unwrap()).is_err());
+        let body = serde_json::to_value(ast).unwrap();
+        assert_eq!(parametric_sum::replay(&source).unwrap(), Some(body.clone()));
+        assert_eq!(decode_body(&encode_body(&body).unwrap()).unwrap(), body);
+        for bad in [
+            "{ Some(loan) }",
+            "{ let v = loan; value }",
+            "{ Some(*loan) }",
+        ] {
+            assert!(parametric_sum::project(&provider, bad).is_err());
+        }
+        let closed =
+            decode_signature("(item: Option<ByteVec>, view: Shared<ByteVec>) -> Option<ByteVec>")
+                .unwrap();
+        let reference = Reference::Direct(DirectCall {
+            impl_hash: "a".repeat(64),
+            required_contract_hash: "b".repeat(64),
+        });
+        let (named, tree) = project(
+            &closed,
+            "{ ops::keep::<ByteVec>(view, item) }",
+            reference,
+            prototype(&provider).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(tree["body"]["call"]["arguments"], json!([1, 0]));
+        assert_eq!(replay(&named).unwrap(), Some(tree.clone()));
+        assert_eq!(decode_body(&encode_body(&tree).unwrap()).unwrap(), tree);
+        for args in [[0, 1], [1, 1], [0, 0]] {
+            let mut wrong = tree.clone();
+            wrong["body"]["call"]["arguments"] = json!(args);
+            assert!(checked_arguments(&wrong).is_err());
+        }
+        let mut erased = tree.clone();
+        erased["body"]["call"]["signature"]["parameters"][0] = json!("T");
+        assert!(checked_arguments(&erased).is_err());
+    }
 
     #[test]
     fn repeated_and_fixed_result_slots_keep_the_abstract_header() {

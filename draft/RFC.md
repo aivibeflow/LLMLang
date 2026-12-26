@@ -571,16 +571,34 @@ predicate for this example. The canonical clause printer uses an explicit
 `schedulingEffects.allowedMask`. A stored predicate object is invalid as
 MCP clause input. Omit the entire rule to leave a bound undeclared.
 
-The implemented publication route is limited to closed synchronous scalar
-control, comparisons, value transfer and exact local or selected package
-calls on a supported native target. Each provider must discharge its
-declaration and the binding must meet its public contract. A caller sees
-the retained public premise. The selected closure, checker revision,
-canonical rule and native profile enter the existing effect evidence.
-The compiler refuses a declared bound where it cannot check all helpers
-and exits, including startup, cleanup, recursion, callbacks, foreign
-operations and coroutine bodies. Intrinsic coroutine restrictions continue
-to apply independently. No syscall annotation is admitted by this transport.
+Current publication checks closed synchronous scalar control, comparisons,
+value transfer, exact local and selected package calls, checked unary
+scalar forwarding applications, local scalar computations and bounded
+nonmovable stackful scalar package tails on supported native targets.
+Each provider must discharge its declaration and the
+binding must meet its public contract. Callers see the retained public
+premise, including the bound in a checked callable parameter. For a scalar
+computation, activation and capture analysis distinguishes cold construction
+from polling. A potential wait contributes both coroutine bits. The
+intrinsic ban on inline thread blocking applies even to an all-effects
+permission. The admitted stackful tail forwards a single synchronous
+call with Copy arguments. It has no suspension checkpoint or owned cleanup.
+Both success and a declared scalar failure return a completed outcome.
+The selected closure, checker revision, canonical rule and
+native profile enter the existing effect evidence.
+
+On Linux x86-64 the compiler also checks closed synchronous record
+constructors, affine updates and static cleanup. The target binding of
+the associated operation supplies the public requirement. An empty
+release contract supplies no scheduling guarantee. Charge the selected
+public effects on destruction, including early failure and destruction of
+completed subobjects during partial initialization. A borrow or successful
+transfer retains the selection without running cleanup at the handoff.
+
+The compiler refuses declarations where it cannot check all helpers and
+exits. Examples include general stackful bodies, coroutine-owned cleanup,
+resource cleanup, external callbacks,
+recursion, foreign operations and startup. No syscall annotation is admitted by this transport.
 
 #### Classification in the LLMLang execution model
 
@@ -1038,6 +1056,15 @@ without an operation still destroys its initialized components.
 | Fully initialized owner | Owner's cleanup operation, if any; then own fields in reverse declaration order; then parent subobjects in reverse parent declaration order. |
 | Construction ends before the complete owner exists | No owner cleanup operation. Destroy only components that finished initialization, in reverse order of completed initialization. |
 
+On an ordinary early construction error, first destroy initialized
+local parts in reverse order of completed initialization. Then destroy
+still-owned input parameters in reverse signature declaration order.
+Exclude moved parameters. Each live owner is destroyed exactly once,
+with its established complete-value cleanup order. The incomplete root
+has no cleanup call. For parameters a, b, c, d with b staged before a,
+the error order is a, b, d, c. This rule adds no unwind, panic or
+foreign disposal behavior.
+
 Parent subobjects initialize in declaration order before own fields
 in declaration order. A failure during nested construction applies
 the same partial-initialization rule inside the failing component
@@ -1109,6 +1136,17 @@ explicit restart_syscall access to the released buffer. These kernel
 premises are `ASSUMED`. They imply no other foreign permission, offset
 isolation, preservation on error, future readiness, read success,
 progress or termination. Wrapper correspondence remains independent.
+
+ADR-059
+also classifies two dispatch, result and effect contracts as `ASSUMED`
+for noninterposed final returns on its pinned Linux v6.12 native x86-64
+LP64 profile. Only pipe2 (293) with 524288 may issue the ordered blocking
+close-on-exec pair on zero. Errno installs neither. Only poll (7) of
+that live reader with POLLIN, reset revents, count one and the respective
+10 and 1000 ms timeouts uses the zero/one event relation. Require exact
+typed providers, the whole-place ABI, cleanup and process-wide restart
+exclusion independently. Neither a numeric result nor this assumption
+authorizes a wrapper.
 
 A synchronous destructor is not necessarily non-blocking. In every
 coroutine, check the selected destructor and recursive member
@@ -3634,13 +3672,34 @@ and affected selection through ordinary publication.
 
 The current toolchain admits the empty function contract for these
 closed constructors, including records without structure contracts.
-For a flat unsigned record the provided and required pins may also select
+For integer records the provided and required pins may also select
 the same single unconditional `record_result` guarantee. Spell every field
 in declaration order with its exact decimal result, as in
-`record_result(n = 42, other = 5)`. A direct record literal can use
+`record_result(n = 42, other = 5)`. Use a complete physical path for
+each nested integer leaf, for example
+`record_result(left.x = -2, right.x = 7)`. Check each component invariant
+and the result independently. A function-owned construction witness
+covers its exact component occurrence. A [closed result witness](reports/static-typed-replay.md)
+covers the regenerated body equation with all typed paths and range
+checks. Neither replaces slot selection or build-time materialization.
+Separate structure compatibility and composition checks establish
+satisfiability. A local verdict hit for these checks requires the same
+proof inputs and verifier fingerprint and a [matching state model](reports/static-state-models.md).
+A closed signed leaf may use addition,
+subtraction and multiplication at one explicit width. Check every
+intermediate before use. A direct record literal can use
 closed checked unsigned field expressions. Check the range at each
 operation, the divisor at each division and the destination width of
-each proof-mode conversion. Reject all other initializer calls.
+each proof-mode conversion. A flat direct constructor with this result
+guarantee may use closed U8 helper calls. Each helper has signature
+`(x: U8) -> U8` with `requires x <= K` and `ensures result == x + D`
+for decimal U8 constants K and D. Its single return reads x once,
+followed by checked additions of U8 literals or direct unary helper calls.
+Resolve every exact required pin, check each actual argument against
+the precondition and verify each selected helper over its entire declared
+domain. Require a finite acyclic graph of these helpers and check every
+intermediate width and call precondition in evaluation order.
+Reject all other initializer calls.
 The supported Linux x86-64 profile checks one direct typed record
 return or a closed nested record tail expression. Require exact layout
 pins and copyable records without resources or cleanup. Verify the
@@ -5429,6 +5488,7 @@ The proposed RT-38 extension investigates full-kernel refinement against the pin
 
 - [ADR-073/074/075 implementation design — the unified SPG profile](adr/implementation-073-075-unified-profile.md) — the profile's tables, codec, identification and gates; the specification of the accepted new profile section and of its primitive-call family.
 - [Primitive-call family](adr/implementation-073-075-unified-profile.md#511-the-primitive-call-family)
+- [Initializers for package statics](adr/implementation-073-075-ast.md#initializers-for-package-statics)
 - [Bootstrap byte-vector specializations](adr/implementation-073-075-ast.md#byte-vector-calls-in-the-bootstrap-comparison-009-012-018)
 - [Imported records, conditional moves and partial construction](adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)
 - [Linux read/write transfer review](reports/implementation-073-075-linux-transfer-review.md)

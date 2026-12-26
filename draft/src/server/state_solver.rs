@@ -3,6 +3,7 @@
 mod region_protocol;
 pub(crate) use region_protocol::{bind_protocol,verified_protocol};
 mod components;
+mod state_models;
 pub(super) use components::values as component_values;
 use super::{
     z3_solver::{Outcome, Solver},
@@ -608,21 +609,19 @@ fn composition_jobs(request: &Value, structures: &Value) -> Result<Value> {
     Ok(Value::Array(jobs))
 }
 
-fn evaluate_composition(
-    job: &Value,
-    structures: &Value,
-    solver: &mut Solver,
+type Scope<'a> = (Vec<String>, &'a str, &'a Value);
+
+fn composition_scopes<'a>(
+    job: &'a Value,
+    structures: &'a Value,
     deadline: Instant,
-) -> Result<Vec<Value>> {
+) -> Result<Option<Vec<Scope<'a>>>> {
     let root = text(&job["struct_impl_hash"])?;
-    let mut result = json!({"struct_impl_hash": root});
     let mut scopes = Vec::new();
     let mut pending = vec![(Vec::<String>::new(), root)];
     while let Some((path, revision)) = pending.pop() {
         if Instant::now() >= deadline {
-            result["status"] = json!("UNKNOWN");
-            result["reason"] = json!("verification time limit");
-            return Ok(vec![result]);
+            return Ok(None);
         }
         if let Some(contract) = job["contracts"].get(revision) {
             scopes.push((path.clone(), revision, contract));
@@ -639,6 +638,22 @@ fn evaluate_composition(
             pending.push((child_path, text(pin)?));
         }
     }
+    Ok(Some(scopes))
+}
+
+fn evaluate_composition(
+    job: &Value,
+    structures: &Value,
+    solver: &mut Solver,
+    deadline: Instant,
+) -> Result<Vec<Value>> {
+    let root = text(&job["struct_impl_hash"])?;
+    let mut result = json!({"struct_impl_hash": root});
+    let Some(scopes) = composition_scopes(job, structures, deadline)? else {
+        result["status"] = json!("UNKNOWN");
+        result["reason"] = json!("verification time limit");
+        return Ok(vec![result]);
+    };
     if scopes.len() < 2 {
         return Ok(Vec::new());
     }
@@ -716,6 +731,7 @@ fn can_certify_construction(job: &Value) -> bool {
 fn evaluate_construction(
     inputs: &generation::Inputs,
     job: &Value,
+    input_sat: &mut state_models::InputSat,
     solver: &mut Solver,
     deadline: Instant,
     certificates: Option<&super::proof_certificates::Certificates>,
@@ -733,7 +749,7 @@ fn evaluate_construction(
     let joined = construction.get("component_inputs").is_some();
     // A cached formula does not establish a satisfiable input domain.
     if let Some(premise) = input_premise {
-        if !matches!(solver.check(premise, &[], false, deadline)?, Outcome::Sat(_)) {
+        if !input_sat.check(job, premise, arguments, solver, deadline)? {
             return Err(invalid("cannot establish a satisfiable projected record input"));
         }
     }
@@ -766,7 +782,7 @@ fn evaluate_construction(
                 result[key] = observation[key].clone();
             }
         }
-        for key in ["record_enums","record_words","type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "initializer_call", "partial_initialization", "cleanup_sequence"] {
+        for key in ["record_enums","record_words","type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "observation_call_chain", "initializer_call", "partial_initialization", "cleanup_sequence", "owned_moves"] {
             if let Some(pin) = job.get(key) {
                 result[key] = pin.clone();
             }
@@ -1379,6 +1395,7 @@ fn evaluate_mutation(
                 if !value_phase && !super::record_mutation::affected(rule,writes)? { continue; }
                 result["loan_update"] = flow.clone();
             }
+            if let Some(edge)=job.get("transfer_release") {result["transfer_release"]=edge.clone();}
             if let Some(flow)=job.get("immutable_exits") {result["immutable_exits"]=flow.clone();}
             if let Some(i) = rule["parameter_index"].as_u64() {
                 // Shared inputs contribute entry facts. Only writes to this
@@ -1573,7 +1590,11 @@ fn structure_dependencies<'a>(
 ) -> Result<BTreeMap<&'a str, &'a Value>> {
     let mut pending = Vec::new();
     if let Some(source) = job.get("projected_input") {
-        pending.push(text(&source["struct_impl_hash"])?);
+        if let Some(inputs) = source.get("sources") {
+            for input in list(inputs)? { pending.push(text(&input["struct_impl_hash"])?); }
+        } else {
+            pending.push(text(&source["struct_impl_hash"])?);
+        }
     }
     for role in list(&job["signature"]["roles"])? {
         if let Some(revision) = role["shape"]["struct_impl_hash"].as_str() {
@@ -1627,6 +1648,7 @@ fn projected_rows(job: &Value, rows: &[Value]) -> bool {
     rows.len() == rules.len() && rows.iter().zip(rules).all(|(row, rule)| {
         row["kind"] == "structure_construction" && row["projected_input_digest"] == pin
             && row.get("projected_calls") == source.get("calls")
+            && ["owned_moves","cleanup_sequence","partial_initialization"].iter().all(|key| row.get(*key)==job.get(*key))
             && row["rule_hash"] == rule["rule_hash"] && row["check_boundary"] == rule["check_boundary"]
             && row["component_path"] == job["construction"]["component_path"]
             && row["root_struct_impl_hash"] == job["construction"]["root_struct_impl_hash"]
@@ -1646,6 +1668,30 @@ fn projected_receipts_bind_source_path_layout_and_destination() {
     let rows = std::slice::from_ref(&row);
     assert!(projected_rows(&job, rows));
     assert!(!projected_rows(&job, &[]));
+    // Two staged locals followed by two remaining parameters. Reordering
+    // either partition or moving a parameter ahead of a local is observable.
+    let mut expected = job.clone();
+    expected["partial_initialization"] = json!({"cleanup_sequence":[
+        {"component_path":["second"]},{"component_path":["first"]},
+        {"parameter_index":3},{"parameter_index":2}]});
+    let mut matched = row.clone();
+    matched["partial_initialization"] = expected["partial_initialization"].clone();
+    assert!(projected_rows(&expected, std::slice::from_ref(&matched)));
+    for i in 0..3 {
+        let mut stale = matched.clone();
+        stale["partial_initialization"]["cleanup_sequence"].as_array_mut().unwrap().swap(i,i+1);
+        assert!(!projected_rows(&expected, &[stale]));
+    }
+    for field in ["owned_moves","cleanup_sequence","partial_initialization"] {
+        let mut selected = job.clone();
+        selected[field] = json!([{"parameter_index":1,"component_path":["right"]}]);
+        assert!(!projected_rows(&selected, rows));
+        let mut evidence = row.clone();
+        evidence[field] = selected[field].clone();
+        assert!(projected_rows(&selected, std::slice::from_ref(&evidence)));
+        evidence[field][0]["parameter_index"] = json!(0);
+        assert!(!projected_rows(&selected, &[evidence]));
+    }
     for (path, changed) in [
         ("/projected_input/rules/0/component_path/0","other"),
         ("/projected_input/rules/0/layout_hash","stale"),
@@ -1696,16 +1742,31 @@ impl Cache {
             .ok_or_else(|| invalid("cannot encode state proof query"))
     }
 
-    fn read(&self, key: &str, job: &Value) -> Option<Vec<Value>> {
+    fn read(
+        &self,
+        key: &str,
+        section: &str,
+        job: &Value,
+        structures: &Value,
+        deadline: Instant,
+    ) -> Option<Vec<Value>> {
         let Value::Array(rows) = super::proof_receipts::read_receipt(&self.directory, key, "rows")? else {
             return None;
         };
+        if matches!(section, "state_compatibility_jobs" | "state_composition") {
+            state_models::validate(section, job, structures, &rows, deadline)?;
+        }
         if job.get("type_hash").is_some() && job.get("construction").is_some()
             && job["construction"]["parameters"] == json!({}) && can_certify_construction(job)
         {
             let rules = job["rules"].as_array()?.iter().filter(|r| r["kind"] == "invariant").collect::<Vec<_>>();
             if rows.len() != rules.len() || !rows.iter().zip(rules).all(|(row, rule)| {
-                row["kind"] == "structure_construction" && row["state"] == job["construction"]["fields"]
+                row["kind"] == "structure_construction"
+                    && row["state"] == job["construction"]["fields"]
+                    && row.get("component_path") == job["construction"].get("component_path")
+                    && row.get("root_struct_impl_hash") == job["construction"].get("root_struct_impl_hash")
+                    && row.get("root_layout_hash") == job.get("root_layout_hash")
+                    && row.get("root_type_hash") == job.get("root_type_hash")
                     && ["implementation_hash", "struct_impl_hash", "contract_hash", "type_hash", "layout_hash"]
                         .iter().all(|k| row[*k] == job[*k])
                     && row["rule_hash"] == rule["rule_hash"]
@@ -1734,6 +1795,7 @@ pub(crate) use decimal::verified as verified_record_result;
 
 fn evaluate_record_result(
     job: &Value, solver: &mut Solver, deadline: Instant,
+    closed: Option<(&crate::sequence_certificates::closed::Candidate, &super::verification_runs::History<'_>)>,
     candidate: Option<(&decimal::Candidate, &super::verification_runs::History<'_>)>,
 ) -> Result<Vec<Value>> {
     let mut result = job.clone();
@@ -1743,12 +1805,14 @@ fn evaluate_record_result(
         serde_json::from_value::<BTreeMap<String, String>>(inputs[key].clone()).map_err(|error| invalid(error.to_string()))
     });
     let [arguments, fields, expected] = models;
-    if candidate.is_some_and(|(cert, history)| cert.replay(&mut result, history)) {
+    if closed.is_some_and(|(cert, history)| cert.replay(&mut result, history))
+        || candidate.is_some_and(|(cert, history)| cert.replay(&mut result, history)) {
         return Ok(vec![result]);
     }
     prove_with_certificate(solver, text(&inputs["script"])?, text(&inputs["guarantee"])?.into(),
           &[("arguments", &arguments?), ("result", &fields?), ("expected", &expected?)],
           &mut result, deadline, None, None, true)?;
+    if let Some((cert, _)) = closed { cert.issue(&mut result); }
     if let Some((cert, _)) = candidate {
         cert.issue(&mut result);
     }
@@ -1760,6 +1824,7 @@ pub(super) fn evaluate(
     compositions: &super::proof_derivations::Derivations<Value>,
     queries: &super::record_result::Cache,
     history: Option<&super::verification_runs::History<'_>>,
+    scoped: Option<&super::verification_runs::History<'_>>,
 ) -> Result<Value> {
     let structures = &request["package"]["tables"]["structures"];
     let certificates = list(&request["state_construction_jobs"])?
@@ -1771,6 +1836,7 @@ pub(super) fn evaluate(
             Cache::open(request, solver)
         })?;
     let inputs = generation::Inputs { queries, structures, manifest: &request["package"]["manifest"] };
+    let mut input_sat = state_models::InputSat::default();
     let mut reused = 0;
     let mut report = json!({});
     let composition_key = super::hash(&(
@@ -1796,15 +1862,28 @@ pub(super) fn evaluate(
             // A whole-job verdict receipt cannot stand in for certificate checking.
             let decimal = history.filter(|owner| section == "record_result_jobs" && owner.decimal_owner(job))
                 .and_then(|_| decimal::Candidate::new(job, &request["package"]["manifest"]));
-            let certified = decimal.is_some() || section == "state_construction_jobs" && certificates.is_some()
+            let closed = history.filter(|owner| section == "record_result_jobs" && owner.closed_result_owner(job))
+                .and_then(|_| crate::sequence_certificates::closed::Candidate::new(job, request));
+            let certified = closed.is_some() || decimal.is_some() || section == "state_construction_jobs" && certificates.is_some()
                 && can_certify_construction(job);
             let key = cache
                 .as_ref()
                 .filter(|_| !certified)
                 .map(|cache| cache.key(section, job, structures))
                 .transpose()?;
+            // A portable verdict row or an ordinary state-cache entry cannot
+            // replace the ten independently bound local protocol runs.
+            if section == "managed_region_jobs" && job.get("protocol").is_some() {
+                let checked = region_protocol::resolve(job, solver, deadline, key.as_deref(), scoped.or(history))?;
+                if checked.iter().all(|r| r.get("verification_run_reuse").is_some()) {
+                    reused += checked.len();
+                }
+                rows.extend(checked);
+                continue;
+            }
             if let (Some(cache), Some(key)) = (&cache, &key) {
-                if let Some(hit) = super::cache_stats::verdict(cache.read(key, job)) {
+                let receipt = cache.read(key, section, job, structures, deadline);
+                if let Some(hit) = super::cache_stats::verdict(receipt) {
                     reused += hit.len();
                     rows.extend(hit);
                     continue;
@@ -1814,10 +1893,9 @@ pub(super) fn evaluate(
                 "state_compatibility_jobs" => {
                     evaluate_compatibility(&inputs, job, structures, solver, deadline)?
                 }
-                "state_construction_jobs" => evaluate_construction(&inputs, job, solver, deadline, certificates.as_ref(), history)?,
-                "record_result_jobs" => evaluate_record_result(job, solver, deadline, decimal.as_ref().zip(history))?,
+                "state_construction_jobs" => evaluate_construction(&inputs, job, &mut input_sat, solver, deadline, certificates.as_ref(), history)?,
+                "record_result_jobs" => evaluate_record_result(job, solver, deadline, closed.as_ref().zip(history), decimal.as_ref().zip(history))?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
-                "managed_region_jobs" if job.get("protocol").is_some() => region_protocol::evaluate(job,solver,deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,
                 _ if job.get("composed_mutation").is_some() => {
                     evaluate_composed_mutation(job, structures, solver, deadline)?

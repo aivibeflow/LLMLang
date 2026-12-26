@@ -1,7 +1,7 @@
 use super::*;
 use std::{fs, path::Path, process::Command};
 
-fn selected() -> Result<(File, [Ident; 3])> {
+pub(super) fn selected() -> Result<(File, [Ident; 3])> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/profiles/linux-framing");
     let directory = crate::tests::private_state_directory();
     let mut server = Server::open_with_store(directory.path(), crate::StateStore::File)?;

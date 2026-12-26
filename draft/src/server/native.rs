@@ -461,6 +461,8 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
 
 #[derive(Default)]
 pub(super) struct CallBindings {
+    // Populated only by the private pre-publication replay.
+    pub scoped_read: Option<super::memory_read::lowering::Plan>,
     // Authoring and replay use the same owner attribution as native emission.
     pub cleanup_owners: BTreeMap<String, Option<String>>,
     pub callbacks: super::publication::CallbackSelections,
@@ -2749,6 +2751,19 @@ fn summarize_inline_thread_block(
             summary.include(ThreadBlockSummary::Unknown(path));
             continue;
         }
+        // Unified release bodies have no plain source. Replay the exact
+        // selected receiver, public bound and helper-free typed writes.
+        if path.last().is_some_and(|s| s.starts_with("cleanup "))
+            && callee["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND
+        {
+            let sig = package.function_signature(callee).map_err(validation)?;
+            let (pin, _) = llmlang_spg::structure::receiver_type(&sig.typed["parameters"][0]["type"])
+                .ok_or_else(||validation("invalid coroutine release receiver"))?;
+            if target != LINUX_X86_64 || super::parent_record::frame_release(package, pin)?["callee_impl_hash"] != implementation {
+                return Err(validation("wrong selected coroutine release"));
+            }
+            continue;
+        }
         let inline = if super::scalar_source::supported_signature(package, callee) {
             let mut direct = BTreeSet::new();
             let body = super::scalar_source::body(package, callee)?;
@@ -3504,6 +3519,7 @@ impl VisitMut for Lower<'_> {
 }
 
 pub(super) struct Output {
+    pub managed_protocol_checks: BTreeMap<String, Vec<Value>>,
     pub words: BTreeMap<String, llmlang_spg::target_word::WordReceipt>,
     pub record_cleanups: BTreeMap<String, String>,
     pub scalar_runtime_free: bool,
@@ -3721,6 +3737,12 @@ fn lower_body_inner(
         let (body, calls) = super::stream_dispatch::lower(package, row, bindings, target)?;
         requirements.requires_std = true;
         pending.extend(calls.iter().map(|c|c.callee_impl_hash.clone()));
+        return Ok((body, calls));
+    }
+    if llmlang_spg::named_function_text::scoped_read::covers(&row["canonical_body"]) {
+        let (body, calls) = super::memory_read::lowering::lower(row, bindings, target)?;
+        requirements.requires_std = true;
+        pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
         return Ok((body, calls));
     }
     if super::file_buffer::covers(row) {
@@ -4047,6 +4069,14 @@ fn lower_body_inner(
             requirements.requires_std = true;
             return Ok((body, resolved.into_iter().collect()));
         }
+        // Exact Unit vector calls must precede the scalar Unit store decoder.
+        if super::vector_call::covers(row) {
+            let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing vector caller identity"))?;
+            let (body, calls) = super::vector_call::lower(package, row, bindings.interfaces.get(implementation).map(std::sync::Arc::as_ref))?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, calls));
+        }
         if let Some([destination, value]) = super::unit_simd_store::checked_row(package, row)? {
             return Ok((parse_quote!({ *#destination = #value.to_array(); Ok(()) }), BTreeSet::new()));
         }
@@ -4107,6 +4137,29 @@ fn lower_body_inner(
             let calls = factory.select(package, catalog)?;
             pending.extend(calls.iter().map(|c| c.callee_impl_hash.clone()));
             return Ok((super::parent_record::checked(package, row)?.0.body, calls.into_iter().collect()));
+        }
+        if super::observation_call::covers(row) {
+            let (body, calls) = super::observation_call::lower(package, row)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, calls));
+        }
+        if super::zip_consumer::covers(row) {
+            let (body, calls) = super::zip_consumer::lower(package, row)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, calls));
+        }
+        if super::owned_event::covers(row) {
+            let (body, calls) = super::owned_event::lower(package, row)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            requirements.requires_std = true;
+            return Ok((body, calls));
+        }
+        if super::iterator_chain::covers(row) {
+            let (body, calls) = super::iterator_chain::lower(package, row)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            return Ok((body, calls));
         }
         if super::record_call::tail(row) {
             if super::record_call::external(row)?.is_some() {
@@ -4181,6 +4234,15 @@ fn lower_body_inner(
             return Ok((body, calls.into_iter().chain(selected).collect()));
         }
         if let Some(body) = super::unified_source::checked_byte_read(package, row)? {
+            if row["canonical_body"]["body"]["statements"][1]["value"]["kind"] == "shared_c_str_match" {
+                let id = row["impl_hash"].as_str().ok_or_else(|| validation("missing guarded caller"))?;
+                if !bindings.interfaces.get(id).is_some_and(|catalog| {
+                    slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+                        && collection_operation_is_intrinsic("slice::as_c_str", &package.manifest.language_version, catalog)
+                }) {
+                    return Err(validation("expected intrinsic guard and shared C-string test"));
+                }
+            }
             return Ok((body, BTreeSet::new()));
         }
         let declaration = package.function_signature(row).map_err(validation)?;
@@ -4269,6 +4331,24 @@ fn lower_body_inner(
             return Ok((body, calls));
         }
         let mut ir = super::unified_source::lower_scalar_ir(package, row, true)?;
+        if row["canonical_body"]["body"]["statements"][0]["value"]["kind"] == "literal_c_str_match" {
+            let id = row["impl_hash"].as_str().ok_or_else(|| validation("missing C-string caller"))?;
+            if !bindings.interfaces.get(id).is_some_and(|catalog| collection_operation_is_intrinsic(
+                "slice::as_c_str", &package.manifest.language_version, catalog)) {
+                return Err(validation("C-string match must select the intrinsic"));
+            }
+            // Execute the checked borrowed conversion independently of the
+            // verifier's constant discriminant reduction. No view escapes.
+            let envelope = super::unified_source::decode_row(package, row)?;
+            use llmlang_spg::canonical_ast::{Statement, Expression};
+            let [Statement::Return { value: Expression::LiteralCStrMatch { bytes, .. } }]
+                = envelope.body.statements.as_slice()
+            else { return Err(validation("expected the closed C-string match")); };
+            let literal = syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
+            return Ok((parse_quote!({
+                Ok(core::ffi::CStr::from_bytes_with_nul(#literal).is_ok())
+            }), BTreeSet::new()));
+        }
         let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing caller identity"))?;
         if llmlang_spg::target_word::uses_words(&row["canonical_body"]) {
             let profile = llmlang_spg::structure_layout::TargetAbiProfile::for_word_target(target).map_err(validation)?;
@@ -4305,7 +4385,15 @@ fn lower_body_inner(
         } else {
             super::scalar_source::compile(&ir)?
         };
-        let body = if super::unified_source::is_total_row(package, row)? {
+        let body = if signature.callable_kind() == llmlang_spg::CallableKind::Suspending {
+            super::scalar_source::proof_signature(package, row).map_err(validation)?;
+            if resolved.len() != 1 {
+                return Err(validation("missing exact stackful package tail target"));
+            }
+            // No cancellation checkpoint or owned capture. Both ordinary
+            // outcomes complete the invocation. None is reserved for cancellation.
+            parse_quote!({ core::option::Option::Some((|| -> Result<_, LlmlangError> #body)()) })
+        } else if super::unified_source::is_total_row(package, row)? {
             // Total scalar entry points return the value directly. The
             // ordinary scalar emitter internally carries LlmlangError, as
             // it does for the historical total form below.
@@ -5680,6 +5768,10 @@ pub(super) fn lower(
             requirements.managed_regions = true;
             records.add_source(row["named_text"]["text"].as_str().ok_or_else(|| validation("missing region text"))?)?;
         }
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::scoped_read::HELPER {
+            let layout = &bindings.scoped_read.as_ref().ok_or_else(|| validation("missing scoped TransferError layout"))?.layout;
+            records.add_foreign_layouts(&BTreeMap::from([(llmlang_spg::canonical_ast::memory_read::TRANSFER.into(), layout.clone())]))?;
+        }
         let outcome = super::structural_result::checked_row(package, row)?;
         if let Some(outcome) = &outcome {
             if outcome.layouts.keys().any(|pin| super::parent_record::word_fields(&package.tables["structures"][pin])) {
@@ -5786,8 +5878,34 @@ pub(super) fn lower(
             && llmlang_spg::named_function_text::owned_cursor::signature(
                 &llmlang_spg::FunctionSignature { typed: signature.clone() });
         let native_type = |kind: &Value, parameter: bool| {
+            if !parameter && super::vector_call::covers(row) {
+                return super::vector_call::native_type(row, None);
+            }
+            if !parameter && super::zip_consumer::covers(row) {
+                return super::zip_consumer::native_type(row, None);
+            }
+            if !parameter && super::observation_call::covers(row) {
+                return super::observation_call::result(row);
+            }
+            if super::owned_event::covers(row) {
+                return if parameter {
+                    Ok(parse_quote!(&mut impl core::iter::Iterator<Item = Vec<u8>>))
+                } else { Ok(parse_quote!(Option<Vec<u8>>)) };
+            }
+            if super::iterator_chain::covers(row) {
+                let t = super::sum_call::native_type(row["canonical_body"]["body"]["element"].as_str().unwrap_or_default())?;
+                if parameter && kind.as_str().is_some_and(|s| s.starts_with("Sequence<")) {
+                    return Ok(parse_quote!(&[#t]));
+                }
+                return Ok(parse_quote!(Option<#t>));
+            }
             if generic_sum_call && variables.is_empty() {
-                return super::sum_call::native_type(kind.as_str().unwrap_or_default());
+                let spelling = kind.as_str().unwrap_or_default();
+                if let Some(inner) = spelling.strip_prefix("Shared<").and_then(|s| s.strip_suffix('>')).filter(|_| parameter) {
+                    let inner = super::sum_call::native_type(inner)?;
+                    return Ok(parse_quote!(&#inner));
+                }
+                return super::sum_call::native_type(spelling);
             }
             if owned_cursor && !parameter {
                 return Ok(parse_quote!(impl ::core::iter::Iterator<Item = u8>));
@@ -5827,6 +5945,9 @@ pub(super) fn lower(
             .enumerate()
             .map(|(index, parameter)| {
                 let kind = match (slice_item, index) {
+                    _ if unified && super::vector_call::covers(row) => super::vector_call::native_type(row, Some(index))?,
+                    _ if unified && super::zip_consumer::covers(row) => super::zip_consumer::native_type(row, Some(index))?,
+                    _ if unified && super::observation_call::covers(row) => super::observation_call::parameter(row, index)?,
                     (_, 1) if unified && llmlang_spg::checked_callback::invokes_callback(&row["canonical_body"]) =>
                         checked_callback::parameter(version, &signature)?,
                     _ if dependent_prototype.is_some() => {
@@ -5885,6 +6006,11 @@ pub(super) fn lower(
             signature["result"] != "ExitStatus"
                 && !super::foreign_tail::covers(row)
                 && !super::generic_arithmetic::unified(row)
+                && !super::iterator_chain::covers(row)
+                && !super::vector_call::covers(row)
+                && !super::zip_consumer::covers(row)
+                && !super::owned_event::covers(row)
+                && !super::observation_call::covers(row)
                 && super::unified_source::SequenceProfile::decode(&row["canonical_body"]).is_none()
                 && !super::unified_source::is_empty_sequence(row)
                 && !utf8_transfer
@@ -6266,6 +6392,7 @@ pub(super) fn lower(
         package, &translation_unit, &resolved_calls, exports, &symbols, bindings, target,
     )?;
     Ok(Output {
+        managed_protocol_checks: BTreeMap::new(),
         record_cleanups: cleanups,
         scalar_runtime_free: requirements.builtins.is_empty()
             && !requirements.requires_std && !requirements.host_threads && !requirements.host_pthreads

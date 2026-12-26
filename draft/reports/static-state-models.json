@@ -1,0 +1,201 @@
+[
+  {
+    "assertions": [
+      "(declare-const field_0 Int)",
+      "(assert (>= field_0 (- 2147483648)))",
+      "(assert (<= field_0 2147483647))",
+      "(declare-const field_1 Int)",
+      "(assert (>= field_1 (- 2147483648)))",
+      "(assert (<= field_1 2147483647))",
+      "(assert (! (< field_0 field_1) :named rule_0))"
+    ],
+    "query_sha256": "520e2501c6be8272faf13581b4843ef2e604c44181c8e7c24c3d9c6b260e7104",
+    "read_model": "(get-value (field_0 field_1))",
+    "row": {
+      "contract_hash": "0e03c4ef6f0504910fd79e0f3ac57c52d6ef86a354e1624ce5250e02475ed5a1",
+      "kind": "state_compatibility",
+      "mode": "static",
+      "rule_hashes": [
+        "cd620bf4c6aebd103974049904cced81a33e721811fe9e5bd15220cadd25c523"
+      ],
+      "status": "VERIFIED",
+      "witness": [
+        {
+          "path": [
+            "left",
+            "x"
+          ],
+          "role": "self",
+          "value": "-1"
+        },
+        {
+          "path": [
+            "right",
+            "x"
+          ],
+          "role": "self",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  {
+    "assertions": [
+      "(declare-const field_0 Int)",
+      "(assert (>= field_0 (- 2147483648)))",
+      "(assert (<= field_0 2147483647))",
+      "(assert (! (= field_0 7) :named rule_0))"
+    ],
+    "query_sha256": "99fa88b7eed685992551ade15afc17bba402d9c808a7cc01807756d412345863",
+    "read_model": "(get-value (field_0))",
+    "row": {
+      "contract_hash": "9e4c4ba34db47998f5b577ca6796ddc1ec33ce5df8ecb96163ed1f8fdc24d17b",
+      "kind": "state_compatibility",
+      "mode": "static",
+      "rule_hashes": [
+        "d780c0b3dec270f3161ef1c811aeaee1a5f25beb7241877167ee7332a5b03b75"
+      ],
+      "status": "VERIFIED",
+      "witness": [
+        {
+          "path": [
+            "right",
+            "x"
+          ],
+          "role": "self",
+          "value": "7"
+        }
+      ]
+    }
+  },
+  {
+    "assertions": [
+      "(declare-const field_0 Int)",
+      "(assert (>= field_0 (- 2147483648)))",
+      "(assert (<= field_0 2147483647))",
+      "(assert (! (>= field_0 (- 20)) :named rule_0))"
+    ],
+    "query_sha256": "555e47d53613e29026f19a9b131ebaa46794b634c9f63f7668c6a092606fbe00",
+    "read_model": "(get-value (field_0))",
+    "row": {
+      "contract_hash": "aafa28837dec18d326c25bacfa7aa13336b1229c13ace563c62274ca513d57b2",
+      "kind": "state_compatibility",
+      "mode": "static",
+      "rule_hashes": [
+        "36ff4b2c724949771c358617cafe0e679862233e960a0b8cc60fe94761e7d917"
+      ],
+      "status": "VERIFIED",
+      "witness": [
+        {
+          "path": [
+            "x"
+          ],
+          "role": "self",
+          "value": "0"
+        }
+      ]
+    }
+  },
+  {
+    "assertions": [
+      "(declare-const field_0 Int)",
+      "(assert (>= field_0 (- 2147483648)))",
+      "(assert (<= field_0 2147483647))",
+      "(assert (! (= field_0 7) :named rule_0))",
+      "(declare-const field_1 Int)",
+      "(assert (>= field_1 (- 2147483648)))",
+      "(assert (<= field_1 2147483647))",
+      "(assert (! (>= field_1 (- 20)) :named rule_1))",
+      "(assert (! (>= field_0 (- 20)) :named rule_2))"
+    ],
+    "query_sha256": "d2cb23e6ac78972445e1a97d07839b4948f3c17646d472f9082159d1cf650530",
+    "read_model": "(get-value (field_1 field_0))",
+    "row": {
+      "rules": [
+        {
+          "component_path": [],
+          "contract_hash": "9e4c4ba34db47998f5b577ca6796ddc1ec33ce5df8ecb96163ed1f8fdc24d17b",
+          "rule_hash": "d780c0b3dec270f3161ef1c811aeaee1a5f25beb7241877167ee7332a5b03b75",
+          "struct_impl_hash": "11d636ad1b8fbe58b7a3f3e4e5badd7c1a5b46d391c4da1d411c9926cd3b87fe"
+        },
+        {
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "aafa28837dec18d326c25bacfa7aa13336b1229c13ace563c62274ca513d57b2",
+          "rule_hash": "36ff4b2c724949771c358617cafe0e679862233e960a0b8cc60fe94761e7d917",
+          "struct_impl_hash": "56d7853889a8b9542b3c385e5cfd0818d35f81c31dcce988c0cb0af1bf453d6f"
+        },
+        {
+          "component_path": [
+            "right"
+          ],
+          "contract_hash": "aafa28837dec18d326c25bacfa7aa13336b1229c13ace563c62274ca513d57b2",
+          "rule_hash": "36ff4b2c724949771c358617cafe0e679862233e960a0b8cc60fe94761e7d917",
+          "struct_impl_hash": "56d7853889a8b9542b3c385e5cfd0818d35f81c31dcce988c0cb0af1bf453d6f"
+        }
+      ],
+      "status": "VERIFIED",
+      "struct_impl_hash": "11d636ad1b8fbe58b7a3f3e4e5badd7c1a5b46d391c4da1d411c9926cd3b87fe",
+      "witness": {
+        "left": {
+          "x": 0
+        },
+        "right": {
+          "x": 7
+        }
+      }
+    }
+  },
+  {
+    "assertions": [
+      "(declare-const field_0 Int)",
+      "(assert (>= field_0 (- 2147483648)))",
+      "(assert (<= field_0 2147483647))",
+      "(declare-const field_1 Int)",
+      "(assert (>= field_1 (- 2147483648)))",
+      "(assert (<= field_1 2147483647))",
+      "(assert (! (< field_0 field_1) :named rule_0))",
+      "(assert (! (>= field_0 (- 20)) :named rule_1))",
+      "(assert (! (>= field_1 (- 20)) :named rule_2))"
+    ],
+    "query_sha256": "728fa86a7b7de496ca4bbc45dadc6c054c1aea8e62dd3c8946639753ae6cfda7",
+    "read_model": "(get-value (field_0 field_1))",
+    "row": {
+      "rules": [
+        {
+          "component_path": [],
+          "contract_hash": "0e03c4ef6f0504910fd79e0f3ac57c52d6ef86a354e1624ce5250e02475ed5a1",
+          "rule_hash": "cd620bf4c6aebd103974049904cced81a33e721811fe9e5bd15220cadd25c523",
+          "struct_impl_hash": "f5d70e2a6291e2c9dc50aa4f9b06c1f9484127fab7693c18e470e6487ccab880"
+        },
+        {
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "aafa28837dec18d326c25bacfa7aa13336b1229c13ace563c62274ca513d57b2",
+          "rule_hash": "36ff4b2c724949771c358617cafe0e679862233e960a0b8cc60fe94761e7d917",
+          "struct_impl_hash": "56d7853889a8b9542b3c385e5cfd0818d35f81c31dcce988c0cb0af1bf453d6f"
+        },
+        {
+          "component_path": [
+            "right"
+          ],
+          "contract_hash": "aafa28837dec18d326c25bacfa7aa13336b1229c13ace563c62274ca513d57b2",
+          "rule_hash": "36ff4b2c724949771c358617cafe0e679862233e960a0b8cc60fe94761e7d917",
+          "struct_impl_hash": "56d7853889a8b9542b3c385e5cfd0818d35f81c31dcce988c0cb0af1bf453d6f"
+        }
+      ],
+      "status": "VERIFIED",
+      "struct_impl_hash": "f5d70e2a6291e2c9dc50aa4f9b06c1f9484127fab7693c18e470e6487ccab880",
+      "witness": {
+        "left": {
+          "x": -1
+        },
+        "right": {
+          "x": 0
+        }
+      }
+    }
+  }
+]

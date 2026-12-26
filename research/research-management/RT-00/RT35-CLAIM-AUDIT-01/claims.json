@@ -1,0 +1,848 @@
+{
+  "baseline": "696c0a627d794b880b86c4d693e190baf183d789",
+  "reports": [
+    {
+      "path": "research/semantic-representation/RT-35/MVP-RELATIONAL-SCHEMA-DIAGRAM.md",
+      "blob": "9ed261918e504e8469b83a1a373080894865013a"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-ANN-CONTRACT-FILTER-2026-11-25.md",
+      "blob": "6f6666e84648f2ea9e036e2bd8b2ffbcb8f3a596"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-BOUND-NATIVE-CALL-2026-11-25.md",
+      "blob": "35548182f91bc2b270655dd822091d43bd5bc848"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-CHANNEL-COST-AND-CORPUS-2026-11-25.md",
+      "blob": "051339f18e3952fe5e474c8902b98039477f48cf"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-CORPUS-LOCAL-RANKING.md",
+      "blob": "a4bdf8047f0b01781c5760c8fabe755387bb070e"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-HARD-COMPATIBILITY-AND-AMBIGUITY-2026-11-25.md",
+      "blob": "8aad1c8185561afc3400478feed273d07efbd408"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md",
+      "blob": "acfadc1d5c35d2a7c0f16f6925a5759a5cf30660"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-PERSISTENT-INDEX-GENERATIONS-2026-11-25.md",
+      "blob": "200e750f973a349a4eaa866455a6a00471f85209"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md",
+      "blob": "cfea0e5a9e12d625b41637bb5c181de92638dcbb"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md",
+      "blob": "cef402a5367943642738234dd6e753cb47b9d957"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-PROVIDER-REVISION-BINDING.md",
+      "blob": "60e75750662e7a0055a8578ed59c109dea16cd73"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md",
+      "blob": "77020699feddec932bca11ee72bc3f25567c4965"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-RESPONSE-AND-RESOLUTION-GATES-2026-11-25.md",
+      "blob": "11e6a4f6005f1d08c03735681ee1b7742975a94d"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-RETRIEVAL-CUTOFF.md",
+      "blob": "cd13be4389b031fc80d354ecb875331373b501aa"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md",
+      "blob": "100eb4b2191bed97b21be76216b43f72ea8125e1"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-SEMANTIC-DESCRIPTION-AND-QUERY-2026-11-25.md",
+      "blob": "0325c38fa431a88c81355fa2bb74df8aebe33efc"
+    },
+    {
+      "path": "research/semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md",
+      "blob": "adaacb6007a39ea7ac62a31c9a811209077fcee3"
+    }
+  ],
+  "claims": [
+    {
+      "claim_id": "R35-01",
+      "document": 0,
+      "start": 88,
+      "end": 90,
+      "anchor": "- `version_hash = hash(version)` is the primary key. `version` is a string and `binding_hash` identi",
+      "evidence_class": "proposal_and_existing_scope",
+      "claim": "Version IDs, deduplicated call-index rows and public versus internal dependency authority are separated.",
+      "check": "Reviewed diagram and exact pinned historical MVP links as source references; this is not an implementation migration.",
+      "limits": "Historical scalar MVP and proposed normalization are distinct.",
+      "falsifier": "A current accepted profile using call-name or ABI identity for these claims instead.",
+      "affected": [
+        "ADR-020",
+        "LL-003"
+      ],
+      "support": null
+    },
+    {
+      "claim_id": "R35-02",
+      "document": 0,
+      "start": 91,
+      "end": 93,
+      "anchor": "- Normalize each rule to a canonical encoding of its kind, applicable error label, and typed predica",
+      "evidence_class": "proposal_and_existing_scope",
+      "claim": "Proposes set-normalized contract rule identity; current scalar MVP preserves order.",
+      "check": "Pinned prose explicitly says new domain/import verification and does not retroactively change identity.",
+      "limits": "No semantic equivalence theorem or migration execution.",
+      "falsifier": "A supported current profile replacing historical identities without versioning.",
+      "affected": [
+        "ADR-074"
+      ],
+      "support": null
+    },
+    {
+      "claim_id": "R35-03",
+      "document": 0,
+      "start": 94,
+      "end": 95,
+      "anchor": "- Store the original user requests or conditions verbatim in `user_request_texts`. Retain each sourc",
+      "evidence_class": "proposal_and_existing_scope",
+      "claim": "Request/review metadata and evidence reuse scope are not part of canonical predicate identity.",
+      "check": "Reviewed source report and separate call/body/public-binding requirements.",
+      "limits": "No signed packet replay or cryptographic claim.",
+      "falsifier": "The adopted profile requires request blobs inside the contract identity.",
+      "affected": [
+        "ADR-020"
+      ],
+      "support": null
+    },
+    {
+      "claim_id": "R35-04",
+      "document": 1,
+      "start": 3,
+      "end": 5,
+      "anchor": "The same retrieval budget can yield different results depending on when scope is applied. This proto",
+      "evidence_class": "archived_scope",
+      "claim": "Scoped KD-tree and global-shortlist controls use the same synthetic corpus and different placement of eligibility filters.",
+      "check": "Exact archive reports 3,072/192 and dimensions twelve.",
+      "limits": "No new ANN execution.",
+      "falsifier": "Snapshot, namespace or denominator changes.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/ANN-FILTER-01/evidence.json",
+        "blob": "79ac487a3132d999b902bf7528a07302c1f612c6"
+      }
+    },
+    {
+      "claim_id": "R35-05",
+      "document": 1,
+      "start": 18,
+      "end": 25,
+      "anchor": "The exact scoped channel matches independent brute force on every query. All approximation results s",
+      "evidence_class": "archived_scope",
+      "claim": "Scoped epsilon .6 loses eight exact pairs and two compatible pairs; global postfilter gives 102 empty lists.",
+      "check": "Compared exact reported table and ledger totals.",
+      "limits": "Measured synthetic approximation not learned semantic recall.",
+      "falsifier": "A full independent geometry replay yielding different counts.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/ANN-FILTER-01/evidence.json",
+        "blob": "79ac487a3132d999b902bf7528a07302c1f612c6"
+      }
+    },
+    {
+      "claim_id": "R35-06",
+      "document": 1,
+      "start": 27,
+      "end": 29,
+      "anchor": "The looser approximation changes returned membership in 126 queries. Prefiltering preserves a full e",
+      "evidence_class": "archived_scope",
+      "claim": "Inapplicable or absent receipts stay pending irrespective of distance.",
+      "check": "Reviewed four disposition categories and producer-reported agreement.",
+      "limits": "No production authentication or index side-channel claim.",
+      "falsifier": "Stale root or mismatched request granting compatibility.",
+      "affected": [
+        "provider-selection-races/c1"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/ANN-FILTER-01/evidence.json",
+        "blob": "79ac487a3132d999b902bf7528a07302c1f612c6"
+      }
+    },
+    {
+      "claim_id": "R35-07",
+      "document": 2,
+      "start": 3,
+      "end": 5,
+      "anchor": "Discovery ranks candidate descriptions. The invocation needs a separately accepted function hash fro",
+      "evidence_class": "archived_scope",
+      "claim": "Runtime resolves a bound artifact independently of the advisory index.",
+      "check": "Matched exact roots/function/contract/artifact record; machine seals and static linkage are original observations.",
+      "limits": "No new C build or launcher invocation.",
+      "falsifier": "Runtime chooses another artifact after removing index.",
+      "affected": [
+        "ADR-020"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/BOUND-NATIVE-CALL-01/evidence.json",
+        "blob": "ce9c5fbc5aa2cfa0e6f00bb3e439437d6db94b6f"
+      }
+    },
+    {
+      "claim_id": "R35-08",
+      "document": 2,
+      "start": 18,
+      "end": 22,
+      "anchor": "The fixture checks all nine input values in four histories, yielding 36 native calls. Rebuilding the",
+      "evidence_class": "archive_recalculation",
+      "claim": "All 36 saved output values match two distinct offset functions; nine negative controls preserve refusal.",
+      "check": "Independently compare each input to archived output, including all retained-root cases.",
+      "limits": "Does not establish sandboxing or other targets.",
+      "falsifier": "Any incorrect output or missing negative-control route.",
+      "affected": [
+        "ADR-020"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/BOUND-NATIVE-CALL-01/evidence.json",
+        "blob": "ce9c5fbc5aa2cfa0e6f00bb3e439437d6db94b6f"
+      }
+    },
+    {
+      "claim_id": "R35-09",
+      "document": 3,
+      "start": 7,
+      "end": 19,
+      "anchor": "The [scoped fixture](RT-35-SCOPED-RETRIEVAL-2026-11-25.md) has 72 cards and 66 exact objects. Six fa",
+      "evidence_class": "fresh_finite",
+      "claim": "Five supplied local rankers share 36 contexts and 48 compatible pairs; lexical and multi-aspect tie, hybrid lowers recall.",
+      "check": "Independent prefix reconstruction agrees on the archived shortlist values and hits.",
+      "limits": "Correlation and chosen synonyms limit applicability.",
+      "falsifier": "Mismatch to exact authorized finite labels or ranking IDs.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/SCOPED-RETRIEVAL-01/evidence.json",
+        "blob": "812f28f5a523d0a7960494b9c2a45bbe557faafd"
+      }
+    },
+    {
+      "claim_id": "R35-10",
+      "document": 3,
+      "start": 23,
+      "end": 35,
+      "anchor": "All 180 full orders from the cached projections match the reference fixture. For each channel, one d",
+      "evidence_class": "archived_scope",
+      "claim": "Host-specific timings exclude authority and transport; serialized feature bytes are not heap.",
+      "check": "Pinned timing receipt, separated from reused quality outcome.",
+      "limits": "No new timing run and no typical-host claim.",
+      "falsifier": "Independent same-receipt order, timer or feature-count discrepancy.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/CHANNEL-COST-01/evidence.json",
+        "blob": "e9107cc40fd5a45ba131f027df4410b7deb717e8"
+      }
+    },
+    {
+      "claim_id": "R35-11",
+      "document": 3,
+      "start": 39,
+      "end": 56,
+      "anchor": "Bind each generation to a workspace namespace, immutable snapshot, description digest, visibility re",
+      "evidence_class": "archive_recalculation",
+      "claim": "Complete generation and atomic ready-marker publication are separate requirements.",
+      "check": "Recomputed totals from separate protocol and split schedules (not from summary).",
+      "limits": "Index maintenance work and bucketized timings not a production recommendation.",
+      "falsifier": "A published partial projection returned as exact by a full-key protocol control.",
+      "affected": [
+        "provider-selection-races/c1"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PERSISTENT-INDEX-01/evidence.json",
+        "blob": "7ba72058932adf2123e20fdcfd530582a0881703"
+      }
+    },
+    {
+      "claim_id": "R35-12",
+      "document": 4,
+      "start": 10,
+      "end": 12,
+      "anchor": "Should suggestions in an active function catalog be allowed to change when only archived description",
+      "evidence_class": "fresh_sqlite",
+      "claim": "Identical active documents can have different rank context solely from archive content.",
+      "check": "New native in-memory controls use exact protocol rows, each insertion order and active scope filter.",
+      "limits": "One FTS5 ranker, not other retrieval models.",
+      "falsifier": "Any active eligibility change with the same inputs, or unmatched independent score.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/CORPUS-LOCAL-RANKING-01/evidence.json",
+        "blob": "c7215ff7783a337295f7a07a26631957fbff3cbe"
+      }
+    },
+    {
+      "claim_id": "R35-13",
+      "document": 4,
+      "start": 29,
+      "end": 42,
+      "anchor": "Both routes returned exactly the same two eligible IDs in every run. The shared route changed top-1 ",
+      "evidence_class": "fresh_sqlite",
+      "claim": "Parse skew reverses top-one only in the shared collection, while dedicated output remains invariant.",
+      "check": "All 32 scores agree with the independent equal-length, one-term BM25 calculation and saved results.",
+      "limits": "No relevance utility finding or storage measurements.",
+      "falsifier": "Any changed dedicated score or missing shared reversal.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/CORPUS-LOCAL-RANKING-01/evidence.json",
+        "blob": "c7215ff7783a337295f7a07a26631957fbff3cbe"
+      }
+    },
+    {
+      "claim_id": "R35-14",
+      "document": 5,
+      "start": 9,
+      "end": 16,
+      "anchor": "| Types and ownership | Match the exact input/output type pair and the required ownership mode. |",
+      "evidence_class": "proposal_and_existing_scope",
+      "claim": "Seven distinct compatibility facets must be checked with applicable evidence; mismatch and unknown are separate.",
+      "check": "Source distinguishes actual typed obligations from finite classifications.",
+      "limits": "No arbitrary predicate-refinement theorem.",
+      "falsifier": "Missing evidence generating a compatible verdict.",
+      "affected": [
+        "provider-selection-races/c1"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/COMPATIBILITY-EXPLANATION-01/evidence.json",
+        "blob": "f6f658dbc9e7dfa4892bfe320bd80ec3c520cbc3"
+      }
+    },
+    {
+      "claim_id": "R35-15",
+      "document": 5,
+      "start": 29,
+      "end": 31,
+      "anchor": "Across 2,187 combinations of seven passing, failing or unknown facets, one is compatible, 2,059 are ",
+      "evidence_class": "fresh_finite",
+      "claim": "Seven ternary facet combinations split 1 compatible, 2,059 excluded, 127 unknown; ambiguity differs from repeated identity.",
+      "check": "Independent 3^7 enumeration; alias and conflicting-evidence outcomes remain archived unless checked on other fixtures.",
+      "limits": "Alias dedup does not collapse distinct callable artifacts.",
+      "falsifier": "A failed facet classifying compatible or stale alternatives yielding uniqueness.",
+      "affected": [
+        "provider-selection-races/c1"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/COMPATIBILITY-EXPLANATION-01/evidence.json",
+        "blob": "f6f658dbc9e7dfa4892bfe320bd80ec3c520cbc3"
+      }
+    },
+    {
+      "claim_id": "R35-16",
+      "document": 6,
+      "start": 7,
+      "end": 9,
+      "anchor": "A query receives an already selected, authorized local SQLite connection and expected generation dig",
+      "evidence_class": "archived_scope",
+      "claim": "Exact contract adjudication and derived FTS/structured/combined ranking are separate.",
+      "check": "Compared five held-out fixture families, not learned or externally representative labels.",
+      "limits": "Trusted caller supplies local DB.",
+      "falsifier": "Exhaustive reference conflicts with hand-specified fixture outcome.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/LOCAL-SCALE-01/evidence.json",
+        "blob": "87b249ea44fbd0987d04b8decf3e70764fff3016"
+      }
+    },
+    {
+      "claim_id": "R35-17",
+      "document": 6,
+      "start": 27,
+      "end": 39,
+      "anchor": "Each size covers 20 authorization contexts (two databases × five families × two wordings) containing",
+      "evidence_class": "archive_recalculation",
+      "claim": "At each size every cutoff has false uniqueness; combined @8 has 2,4,4 false uniques.",
+      "check": "Recomputed 540 distinct shortlist records against 60 exact observations.",
+      "limits": "Seven timings do not increase independent sample count.",
+      "falsifier": "Any archive case not paired to its matching tenant/query exact reference.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/LOCAL-SCALE-01/evidence.json",
+        "blob": "87b249ea44fbd0987d04b8decf3e70764fff3016"
+      }
+    },
+    {
+      "claim_id": "R35-18",
+      "document": 6,
+      "start": 43,
+      "end": 49,
+      "anchor": "The figure uses medians and observed ranges. There are 140 query timings per size and channel at cut",
+      "evidence_class": "archived_scope",
+      "claim": "Delta publishes fewer writes but archive reports full projection validation and local warm-connection timing.",
+      "check": "Pinned raw receipt and timing scope, not new samples.",
+      "limits": "No distributed throughput or sublinear total updates.",
+      "falsifier": "A deterministic replay showing a smaller claimed validation roster.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/LOCAL-SCALE-01/evidence.json",
+        "blob": "87b249ea44fbd0987d04b8decf3e70764fff3016"
+      }
+    },
+    {
+      "claim_id": "R35-19",
+      "document": 7,
+      "start": 7,
+      "end": 28,
+      "anchor": "A workspace namespace identifies one logical projection. Within that namespace its key contains a di",
+      "evidence_class": "archived_scope",
+      "claim": "Exact key includes semantic root, descriptions and policy/projection/model generations; same commit publishes rows and ready header.",
+      "check": "Read protocol and compare scenario subject binding.",
+      "limits": "No new process-abort/WAL run.",
+      "falsifier": "A freshness pass after wrong authorized generation under the declared protocol.",
+      "affected": [
+        "provider-selection-races/c1"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PERSISTENT-INDEX-01/evidence.json",
+        "blob": "7ba72058932adf2123e20fdcfd530582a0881703"
+      }
+    },
+    {
+      "claim_id": "R35-20",
+      "document": 7,
+      "start": 32,
+      "end": 43,
+      "anchor": "The fixture crosses seven changes with five schedules. Changes include a no-op, exact artifact repla",
+      "evidence_class": "archive_recalculation",
+      "claim": "Complete-key protocol has ten exact and eighteen refused; split-ready controls yield five incomplete.",
+      "check": "Reconstructed all 35 saved scenarios by actual stage label and exact oracle rows.",
+      "limits": "Terminates process, not power-loss durability or distributed failures.",
+      "falsifier": "Any apparent exact result differing from its ordered authoritative oracle.",
+      "affected": [
+        "provider-selection-races/c1"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PERSISTENT-INDEX-01/evidence.json",
+        "blob": "7ba72058932adf2123e20fdcfd530582a0881703"
+      }
+    },
+    {
+      "claim_id": "R35-21",
+      "document": 7,
+      "start": 47,
+      "end": 60,
+      "anchor": "The 24 measurements cross 64, 256 and 1,024 source rows, two update methods and four change types. A",
+      "evidence_class": "archived_scope",
+      "claim": "Delta reduces writes while complete validation still scans.",
+      "check": "Pinned 24 archived maintenance rows; separates saved allocations, visits, and writes.",
+      "limits": "Do not extrapolate physical byte savings or latency.",
+      "falsifier": "Mismatched rebuild/delta projection or scope in retained runs.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PERSISTENT-INDEX-01/evidence.json",
+        "blob": "7ba72058932adf2123e20fdcfd530582a0881703"
+      }
+    },
+    {
+      "claim_id": "R35-22",
+      "document": 8,
+      "start": 23,
+      "end": 24,
+      "anchor": "| retained · Rebind in a new draft based on the old immutable snapshot after v2 publishes. | Changed",
+      "evidence_class": "archived_scope",
+      "claim": "Reusing version 1 with changed bytes fails, unused retained-3 succeeds, active tie remains until explicit authored choice.",
+      "check": "Read pinned native report and exact archived rows for 42/43 and 44.",
+      "limits": "One exact target, no new maintained server replay.",
+      "falsifier": "Incorrect version reuse or v1/v2 reads change after retained publication.",
+      "affected": [
+        "provider-selection-races/c2",
+        "ADR-020"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PROVIDER-AUTHORED-REBINDS-01/evidence.json",
+        "blob": "c67665b124f114f7fc6d7a167a2da6800e31d82d"
+      }
+    },
+    {
+      "claim_id": "R35-23",
+      "document": 8,
+      "start": 73,
+      "end": 76,
+      "anchor": "| R1 | Changing the old architecture row to 44 is a valid retained draft. Publishing it as v1 return",
+      "evidence_class": "archived_scope",
+      "claim": "Stale revision and wrong row expectation are distinct; persisted refinement is scoped to exact provider and version.",
+      "check": "Join separate archived active and retained observations without treating duplicate receipt status as proof.",
+      "limits": "No argument that all automatic writes are admitted.",
+      "falsifier": "A stale authoring request succeeds or hashes differ at publication.",
+      "affected": [
+        "provider-selection-races/c2",
+        "ADR-036"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PROVIDER-AUTHORED-REBINDS-01/evidence.json",
+        "blob": "c67665b124f114f7fc6d7a167a2da6800e31d82d"
+      }
+    },
+    {
+      "claim_id": "R35-24",
+      "document": 8,
+      "start": 25,
+      "end": 25,
+      "anchor": "| automatic · Establish the availability of an ordinary candidate-only bind. | An ordinary productio",
+      "evidence_class": "open_capability",
+      "claim": "Maintained discovery does not itself submit an ordinary candidate-only bind.",
+      "check": "Report distinguishes current read, authored operation and checked publication.",
+      "limits": "No automatic live endpoint is demonstrated.",
+      "falsifier": "A deployed candidate-only route actually producing an ordinary bound row under these conditions.",
+      "affected": [
+        "provider-selection-races/c2"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PROVIDER-AUTHORED-REBINDS-01/evidence.json",
+        "blob": "c67665b124f114f7fc6d7a167a2da6800e31d82d"
+      }
+    },
+    {
+      "claim_id": "R35-25",
+      "document": 9,
+      "start": 35,
+      "end": 41,
+      "anchor": "| Active table after edit | Active exhaustive client | Retained snapshot client | Candidate-only cli",
+      "evidence_class": "archive_recalculation",
+      "claim": "Nine adapter cells have six checked publications and three holds; candidate-only under a tie can author a more specific row.",
+      "check": "Recount policy/case matrix, preserve three policy-specific outcome totals.",
+      "limits": "Research client supplies actions; fresh daemon untested.",
+      "falsifier": "A held policy publishing, or report asserting unique exhaustive choice in tie.",
+      "affected": [
+        "provider-selection-races/c2"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PROVIDER-POLICY-ADAPTER-01/evidence.json",
+        "blob": "30dc5327ae0a6dd5088790ddd4e85cca01889a54"
+      }
+    },
+    {
+      "claim_id": "R35-26",
+      "document": 9,
+      "start": 43,
+      "end": 49,
+      "anchor": "One cost of the candidate-only strategy is the loss of information about competing equal-priority ro",
+      "evidence_class": "open_capability",
+      "claim": "Provider refinement of authored row does not justify the original candidate-only selection policy.",
+      "check": "Separate maintained dispatcher behavior from simulated choosing client.",
+      "limits": "One serialized two-client scalar fixture, not production automatic behavior.",
+      "falsifier": "A maintained automatic endpoint reproduces independent tie and incompatible controls.",
+      "affected": [
+        "provider-selection-races/c2"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/evidence.json",
+        "blob": "af0504ecca7dbb7570891b554eea03ef1f99390e"
+      }
+    },
+    {
+      "claim_id": "R35-27",
+      "document": 10,
+      "start": 26,
+      "end": 28,
+      "anchor": "| revision · Interleave A's selection with B's contract and target edits. Retry against the old revi",
+      "evidence_class": "archive_recalculation",
+      "claim": "Target priority can expose draft exact value 41 but publish rejects after public bound 42; tie remains before correction.",
+      "check": "Independently derive priorities by populated target axes, compare literal values with archived lower bounds, join refused code.",
+      "limits": "Source-model finite, ordinary logs archived.",
+      "falsifier": "A verified publication of the same incompatible exact row.",
+      "affected": [
+        "provider-selection-races/c2",
+        "ADR-036"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PROVIDER-REVISION-BINDING-01/evidence.json",
+        "blob": "d9e39ffcfcec4b86c6f75bec0378ad301f0faa98"
+      }
+    },
+    {
+      "claim_id": "R35-28",
+      "document": 10,
+      "start": 92,
+      "end": 95,
+      "anchor": "| PR-01 | Current revision check and row-level optimistic expectation both block their corresponding",
+      "evidence_class": "archive_recalculation",
+      "claim": "Retained and corrected versions give 42 and 44; stale revision and row CAS are independent.",
+      "check": "Join exact producer native outputs and independently computed highest tier sets.",
+      "limits": "No fresh native link or multiprocess schedule.",
+      "falsifier": "Saved execution or exact published implementation hashes drift.",
+      "affected": [
+        "provider-selection-races/c2",
+        "ADR-020"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PROVIDER-REVISION-BINDING-01/evidence.json",
+        "blob": "d9e39ffcfcec4b86c6f75bec0378ad301f0faa98"
+      }
+    },
+    {
+      "claim_id": "R35-29",
+      "document": 11,
+      "start": 22,
+      "end": 24,
+      "anchor": "| Resolve active rows independently at every observed revision | All 48 successful queries agreed wi",
+      "evidence_class": "prior_independent_review",
+      "claim": "Two serialized orders and four profiles agree with exhaustive current resolution, retain old selections, and expose modeled candidate-only disagreement.",
+      "check": "Bound to prior Q3 independent report, no new production replay.",
+      "limits": "48 queries not 48 independent workflows; candidate comparison never binds.",
+      "falsifier": "Any obsolete request changing active state or exhaustive mismatch.",
+      "affected": [
+        "provider-selection-races/c2"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PROVIDER-TARGET-ORDER-01/evidence.json",
+        "blob": "66e5b6f4d8a1612daaf6ac060afa0f5316108b11"
+      }
+    },
+    {
+      "claim_id": "R35-30",
+      "document": 11,
+      "start": 72,
+      "end": 75,
+      "anchor": "| Linux x86-64 | 42 | Tie between 42 and 43 | 44 | 44 |",
+      "evidence_class": "prior_independent_review",
+      "claim": "Contract-first and row-first yield different intermediate outputs; both refreshed converge on the reported target table.",
+      "check": "Archived per-profile rows retained; no duplicate promotion of Q3 result.",
+      "limits": "Four declared target profiles do not imply compiled execution on all four.",
+      "falsifier": "Either final exact row disagrees across order on the same starting snapshot.",
+      "affected": [
+        "provider-selection-races/c2",
+        "ADR-036"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/PROVIDER-TARGET-ORDER-01/evidence.json",
+        "blob": "66e5b6f4d8a1612daaf6ac060afa0f5316108b11"
+      }
+    },
+    {
+      "claim_id": "R35-31",
+      "document": 12,
+      "start": 7,
+      "end": 9,
+      "anchor": "The response model checks ready versus current generation, tenant, workspace, authorized package and",
+      "evidence_class": "fresh_finite",
+      "claim": "Projection is exact across 384 outcome coordinates, eight admitted and 376 refused.",
+      "check": "Independent row and case identity verifier; explicitly distinguishes empty authorized object from refusal.",
+      "limits": "Caller supplies authority; no real access service.",
+      "falsifier": "An ineligible field or stale policy generation yields a response.",
+      "affected": [
+        "provider-selection-races/c1"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/RESPONSE-GATE-01/evidence.json",
+        "blob": "7988a344e1e141d901cf0a4859cf8a55917dbb04"
+      }
+    },
+    {
+      "claim_id": "R35-32",
+      "document": 12,
+      "start": 27,
+      "end": 31,
+      "anchor": "The fixture crosses two candidates' three compatibility states with five coverage sets, two iteratio",
+      "evidence_class": "fresh_finite",
+      "claim": "180 decision coordinates give 4 bound, 2 ambiguous, 2 no-match, 172 pending.",
+      "check": "Independent exact truth table, including stale-binding and duplicate controls.",
+      "limits": "Exactly two selected identities, finite synthetic only.",
+      "falsifier": "Resolving incomplete/current-mismatched scope as bound.",
+      "affected": [
+        "provider-selection-races/c1",
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/RESPONSE-GATE-01/evidence.json",
+        "blob": "7988a344e1e141d901cf0a4859cf8a55917dbb04"
+      }
+    },
+    {
+      "claim_id": "R35-33",
+      "document": 13,
+      "start": 21,
+      "end": 31,
+      "anchor": "**RT35-K1 · Experimental result.** Each entry under *k* counts false uniqueness claims out of 36 con",
+      "evidence_class": "fresh_finite",
+      "claim": "Changing hybrid cutoff from 3 to 5 raises hits but false uniques from 17 to 20; representative alternatives ranks 5 and 8.",
+      "check": "Derive 8,640 prefix dispositions from pinned rank orders using independent oracle.",
+      "limits": "Producer supplies exact fixture and ranker; no deployment risk estimate.",
+      "falsifier": "All tested longer prefixes monotonically reduce false uniqueness.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/SCOPED-RETRIEVAL-01/evidence.json",
+        "blob": "812f28f5a523d0a7960494b9c2a45bbe557faafd"
+      }
+    },
+    {
+      "claim_id": "R35-34",
+      "document": 13,
+      "start": 40,
+      "end": 42,
+      "anchor": "**RT35-K2 · Experimental result.** Even recalling every confirmed match can leave a false claim of u",
+      "evidence_class": "fresh_finite",
+      "claim": "Lexical cutoff 39 finds all confirmed pairs yet remains falsely unique for lexical review until missing evidence at rank 47.",
+      "check": "Confirm entire reported compressed sweep and exact representative rank.",
+      "limits": "No portable threshold; finite unknown-case archetype.",
+      "falsifier": "All full confirmed-pair recall implies empirical exact agreement in this corpus.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/SCOPED-RETRIEVAL-01/evidence.json",
+        "blob": "812f28f5a523d0a7960494b9c2a45bbe557faafd"
+      }
+    },
+    {
+      "claim_id": "R35-35",
+      "document": 14,
+      "start": 7,
+      "end": 11,
+      "anchor": "The catalog contains 72 cards for 66 distinct content-addressed objects. Six function families each ",
+      "evidence_class": "fresh_finite",
+      "claim": "Synthetic corpus has 72 cards and 66 exact object identities; scope-aware distinct identity precedes cutoff.",
+      "check": "Check dataset identity and roster in fresh rank replay; exact alias dedup.",
+      "limits": "No bare equality between equal meaning and equal identity.",
+      "falsifier": "Scope admits foreign ID or duplicate card as second identity.",
+      "affected": [
+        "LL-003",
+        "ADR-074"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/SCOPED-RETRIEVAL-01/evidence.json",
+        "blob": "812f28f5a523d0a7960494b9c2a45bbe557faafd"
+      }
+    },
+    {
+      "claim_id": "R35-36",
+      "document": 14,
+      "start": 31,
+      "end": 43,
+      "anchor": "A query hit recovers at least one compatible artifact. Compatible recall counts artifacts across all",
+      "evidence_class": "fresh_finite",
+      "claim": "Exact retained contexts separate 12 bound, 12 ambiguous and 12 pending with leading channels at 42/48 compatible pairs.",
+      "check": "Same top-three identities and independent cutoff adjudication. Old-receipt and omitted-index action are archived controls.",
+      "limits": "No new external proof validation or approximate rank claims.",
+      "falsifier": "Compatible receipt from prior snapshot remains eligible without revalidation.",
+      "affected": [
+        "LL-003",
+        "ADR-020"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/SCOPED-RETRIEVAL-01/evidence.json",
+        "blob": "812f28f5a523d0a7960494b9c2a45bbe557faafd"
+      }
+    },
+    {
+      "claim_id": "R35-37",
+      "document": 15,
+      "start": 9,
+      "end": 15,
+      "anchor": "| Function address | Immutable callable content, declared contract and execution profile |",
+      "evidence_class": "archived_scope",
+      "claim": "Callable address, derived fingerprint, index and description have independent domains.",
+      "check": "Inspect fixture record and pin its recorded fingerprints without treating this as production canonical encoding.",
+      "limits": "A simulated hard query has no real approval evidence.",
+      "falsifier": "A fingerprint-version or layout change alters exact callable identity.",
+      "affected": [
+        "LL-003",
+        "ADR-020"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/DESCRIPTION-QUERY-01/evidence.json",
+        "blob": "ccc1ba2baa80e27347a1d9241e94e37eae10c3b6"
+      }
+    },
+    {
+      "claim_id": "R35-38",
+      "document": 15,
+      "start": 29,
+      "end": 31,
+      "anchor": "The model crosses three query forms, presence of intent text, three constraint states, three provena",
+      "evidence_class": "fresh_finite",
+      "claim": "Stable shape/provenance truth table accepts 22/108, rejects 86; intent prose supplies no hard clause.",
+      "check": "Independent enumeration from form, exact source/scope and declared strength.",
+      "limits": "Unsupported-form and unknown-strength controls are retained producer tests.",
+      "falsifier": "Untrusted free prose creates a hard clause.",
+      "affected": [
+        "provider-selection-races/c1"
+      ],
+      "support": {
+        "path": "research/semantic-representation/RT-35/DESCRIPTION-QUERY-01/evidence.json",
+        "blob": "ccc1ba2baa80e27347a1d9241e94e37eae10c3b6"
+      }
+    },
+    {
+      "claim_id": "R35-39",
+      "document": 16,
+      "start": 16,
+      "end": 42,
+      "anchor": "- derive one or more semantic fingerprints from a canonical semantic description of each discoverabl",
+      "evidence_class": "proposal_and_existing_scope",
+      "claim": "Derived semantic discovery must not change callable identity; hard compatibility needs independent authority.",
+      "check": "Source brief compared to scoped finite and exact native advisory evidence.",
+      "limits": "LL-003 remains open; architecture research, not an accepted ranking or language rule.",
+      "falsifier": "A matching finalized normative decision making similarity part of call semantics.",
+      "affected": [
+        "LL-003",
+        "ADR-020"
+      ],
+      "support": null
+    },
+    {
+      "claim_id": "R35-40",
+      "document": 16,
+      "start": 49,
+      "end": 52,
+      "anchor": "1. **Function identity:** the exact immutable semantic/operation version identified by its project-d",
+      "evidence_class": "proposal_and_existing_scope",
+      "claim": "Search index, versioned semantic projections, canonical descriptions and invocation identities serve separate roles.",
+      "check": "Read named role boundaries; exact discovery fixture demonstrates bounded example.",
+      "limits": "No production canonical field set selected.",
+      "falsifier": "Changing derived material modifies function identity under accepted semantics.",
+      "affected": [
+        "LL-003",
+        "ADR-020"
+      ],
+      "support": null
+    },
+    {
+      "claim_id": "R35-41",
+      "document": 16,
+      "start": 179,
+      "end": 199,
+      "anchor": "## 11. Candidate architecture vectors",
+      "evidence_class": "open_capability",
+      "claim": "Five retrieval architecture vectors and outcome metrics remain hypotheses, not comparative release evidence.",
+      "check": "Read exit criteria and compare existing controlled finite studies against required representative workload evidence.",
+      "limits": "No independent held-out task corpus or service SLO is established by this audit.",
+      "falsifier": "A pinned and representative comparison plus a reviewed authority/selection criterion closure.",
+      "affected": [
+        "LL-003"
+      ],
+      "support": null
+    }
+  ]
+}

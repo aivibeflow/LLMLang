@@ -12694,7 +12694,33 @@ Base `45ff9813ba7be9f33e2f2629e03c65199066619c`. The
 checks proposed pipe2 and poll operands with selected read, write, close
 and raw primitive emission inside a refused caller. No package selects
 these two proposed providers. The [dispatch decision](draft/reports/implementation-074-pipe-dispatch-proposal.md)
-remains pending. A closed comparison cannot certify a deployed process.
+was pending at that checkpoint. A closed comparison cannot certify a deployed process.
+
+### U123–127 Conditional kernel decision for 0006
+
+On 2026-12-26 at 21:39:27 MSK the owner selected option 0
+«Принять эти два контракта» (`Sentinel_b052530c19308191a3f727448c1f4383`
+for `Sentinel_c1b40a8cc4388191b6c91bd47d228b3c`). The
+[exact 50287e7c proposal](draft/reports/implementation-074-pipe-dispatch-proposal.md)
+is accepted as two [conditional ADR-059 assumptions](draft/adr/059-linux-syscall-result-domains.md#conditional-dispatch-for-0006).
+Only the stated noninterposed native Linux v6.12 pipe2 and poll operations
+are covered. The private lowering now binds the assumption set to the
+whole-pair caller, selected transfer and cleanup edges and exact primitive.
+The private root records both missing typed providers. Keep 0006 refused
+until exact provider implementations, contract rows, whole-place address
+adaptation, protected issuance and cleanup, process restart exclusion
+and deployment conditions are checked. No production catalog row exists
+to approve by implementation hash. No new pointer syntax or authority
+for other calls follows.
+
+The File and SQLite MCP scripts `tools/bootstrap/check_pipe_lowering.py`
+and `tools/bootstrap/check_pipe_root.py` take a unified server binary and
+separate fresh directories. Preserve the historical pre-decision JSON.
+The current conditional lowering query is
+`024f79839f0a536c99705c203550fd11bfb91b5d90f46781de68e57bd6f10a09`
+and the private root query is
+`62cfec1a68fb13a0b7e5e951b49733bbf261fbace4ad95703a6bfbec866034be`.
+Neither is a production receipt. Native code remains unchecked.
 
 ### U123–127 File transfer progress and pre-transfer interruption
 
@@ -12782,6 +12808,33 @@ walks check 13 reachable implementations. The process condition remains
 undischarged for the attempted library edit. A different selected entry
 sharing the same disposal implementation cannot supply it.
 
+The [private Result replay](draft/reports/implementation-074-scoped-rows.md)
+supersedes the [proposed-node experiment](draft/reports/implementation-074-staged-read-entry.md).
+An ordinary seven-operation edit now selects main and its scoped helper on
+a clone. Both target and entry-only walks reach 15 functions and the exact
+retained cleanup. The [private Rust lowering](draft/reports/implementation-074-scoped-lowering.md)
+now reconciles the actual emitted closure, ABI, startup and disposal and
+checks three exact contract implications. No verification run was issued.
+The [private path replay](draft/reports/implementation-074-scoped-path.md)
+keeps the selected owned conversion before open and passes the exact six
+initialized bytes in a stack-backed shared CStr through acquisition and
+fallback. The public implementation and allocation policy are unchanged.
+A separate [literal conversion library](draft/reports/implementation-074-literal-c-str.md)
+verifies nine borrowed C-string discriminants and refinements through
+ordinary MCP and clean Git recovery. It has no process or descriptor.
+The [shared ByteSlice check](draft/reports/implementation-074-bounded-c-str.md)
+now accepts runtime inputs under the existing length-64 refusal rule.
+The stronger terminal and interior byte facts stay internal to the body.
+The [finite guard replay](draft/reports/implementation-074-finite-c-str.md)
+adds lengths 1, 8 and 16 with the existing range refusal rule. Only the
+internal check uses exact NUL placement. These cases impose no general cap.
+Freestanding main still performs signal setup and exit, and selected File
+acquisition still requires hosted support.
+Hosted runtime effects remain unproved, so the environment premise stays
+unapplied and both publication and generic File.read_exact remain refused.
+A separate smaller owned-buffer Result control passes verification and Git
+recovery on both stores.
+
 Reproduce in a fresh directory with Linux procfs, ptrace access to the
 test child, strace, Z3 and the normal proof tools. The filtered Rust run
 passed 11 tests and left five fixture-dependent tests ignored. It excludes
@@ -12799,15 +12852,16 @@ adds a nonempty contract case for direct and imported whole-record
 tails. The adopted flat unsigned `record_result` fragment requires one
 complete mapping, exact contract identity and independent provider
 proof. Signed and nested state invariants continue to work separately.
-Signed or nested function mappings and additional requires clauses
-are outside the specified contract fragment.
+The later [typed-path extension](draft/reports/implementation-074-typed-result-paths.md)
+adds signed and nested mappings. Additional requires clauses remain outside this fragment.
 
 U147 [multiple copyable record values](draft/reports/implementation-074-record-multiplicity.md)
 covers repeated and different flat record declarations with per-slot
 invariants, a distinct public result role and exact direct or imported
 bindings. Mixed arguments use the existing unsigned scalar mapping.
-Copy-forbidden arguments cannot enter this path. A public relation
-between record argument fields and results remains unsupported.
+Copy-forbidden arguments cannot enter this path. The separate
+[typed record route](draft/reports/implementation-074-inherited-relations.md)
+relates explicit input fields to result leaves.
 
 U147 [ordered copies of composed children](draft/reports/implementation-074-multiple-parents.md)
 extends invariant-only direct and imported calls to multiple selected
@@ -12897,3 +12951,42 @@ adds ten conditional state obligations to ordinary verification, with
 inverse lowering and exact emitted source checks. Public guarded receipt
 cases remain a proposal. Machine exclusion and Rust runtime semantics
 remain assumptions and compatibility stays deferred.
+
+[Managed protocol replay](draft/reports/implementation-074-managed-protocol.md#run-reuse-and-compatible-rebind)
+now requires an exact local run for every property or fresh verification.
+Both stores exercised an equivalent local rebind and a distinct receipt
+layout. No public receipt or machine concurrency guarantee follows.
+
+[U147 complete owner inputs](draft/reports/implementation-074-owned-assembly.md)
+cover multiple explicit forbidden-copy moves into parent slots and reverse
+cleanup of the staged prefix on Result failure. Earlier guards
+account separately for unmoved parameters and initialized locals.
+ADR-063 now orders completed locals first in reverse initialization
+order, then still-owned parameters in reverse signature order. The
+four-tag test stages b then a and requires a,b,d,c on error.
+Parent extraction and implicit conversion remain refused.
+
+[U147 inherited result relations](draft/reports/implementation-074-inherited-relations.md)
+bind each qualified read to its record parameter. Explicit copyable
+construction and direct or pinned forwarding now support multiple
+by-value records or immutable shared sources under the complete
+typed integer mapping. Guarded construction follows ADR-063 separately.
+
+[U147 mixed record inputs](draft/reports/implementation-074-mixed-relations.md)
+combine one by-value argument with shared sources. Fresh construction
+retains recursive Copy checks. Immutable whole-owner returns can use the
+complete typed relation when the move chain reaches the returned slot.
+Managed guarded receipt syntax remains outside this work.
+
+[U147 single release transfer](draft/reports/implementation-074-transfer-release.md)
+binds one static root cleanup across immutable owner moves and a local
+mixed call. The separate fallible consumer checks both exit dispositions.
+
+[U147 repeated diamond cleanup](draft/reports/implementation-074-owned-assembly.md#repeated-diamonds-across-a-guarded-exit)
+checks two mixed failure boundaries, preserving the complete release tree
+of each staged and outstanding owner across an exact Base.release repin.
+
+For current C03/C05/C08 acceptance and the remaining imported-release
+caller case, see [class scope](plan-classes.md#current-c03-c05-and-c08-scope).
+The local static release check and the guarded multi-owner destruction
+order cover different exits. Neither supplies an imported cleanup proof.

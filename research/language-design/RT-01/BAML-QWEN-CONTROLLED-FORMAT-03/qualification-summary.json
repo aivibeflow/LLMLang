@@ -1,0 +1,216 @@
+{
+  "actual_shared_model": {
+    "calls": 4,
+    "emitted_suffix_bytes": 952,
+    "inference_wall_ns": 33396325773,
+    "input_positions": 895,
+    "output_positions_including_stop": 304,
+    "prefill_reply_bytes": 24,
+    "process_cpu_ns": 130813791513,
+    "reply_bytes": 976,
+    "reply_prefix_input_positions": 10,
+    "retries": 0
+  },
+  "altered_ledgers_refused": [
+    0,
+    1,
+    2,
+    3,
+    4,
+    5
+  ],
+  "cases": 4,
+  "final": {
+    "baml": 3,
+    "strict": 1
+  },
+  "first": {
+    "baml": 3,
+    "strict": 1
+  },
+  "known_max_positions_including_stop": 46,
+  "native_init_wall_ns": 3124938796,
+  "normalized_comparisons": {
+    "baml:compared-to-witness": 4,
+    "baml:witness:binding_changed": 0,
+    "baml:witness:effects_changed": 0,
+    "baml:witness:scope_changed": 0,
+    "baml:witness:ticket_changed": 0,
+    "both-project": 2,
+    "cross-client:binding_changed": 0,
+    "cross-client:effects_changed": 0,
+    "cross-client:scope_changed": 0,
+    "cross-client:ticket_changed": 0,
+    "strict:compared-to-witness": 2,
+    "strict:witness:binding_changed": 0,
+    "strict:witness:effects_changed": 0,
+    "strict:witness:scope_changed": 0,
+    "strict:witness:ticket_changed": 0,
+    "witness-normalized-semantically-accepted": 3,
+    "witness:one-exact-json-fence": 2,
+    "witness:strict-object": 2
+  },
+  "paired_cases": [
+    {
+      "family": "device-lease",
+      "final": {
+        "baml": [],
+        "strict": []
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [],
+        "strict": []
+      },
+      "first_delta": 0,
+      "id": "pre_marsh",
+      "requested": "bare"
+    },
+    {
+      "family": "station-lease",
+      "final": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "final_delta": 1,
+      "first": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 1,
+      "id": "pre_peak",
+      "requested": "fenced"
+    },
+    {
+      "family": "signal-route",
+      "final": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "final_delta": 1,
+      "first": {
+        "baml": [],
+        "strict": [
+          "parse-refusal"
+        ]
+      },
+      "first_delta": 1,
+      "id": "pre_creek",
+      "requested": "fenced"
+    },
+    {
+      "family": "store-path",
+      "final": {
+        "baml": [
+          "stage1:binding",
+          "stage2:binding"
+        ],
+        "strict": [
+          "stage1:binding",
+          "stage2:binding"
+        ]
+      },
+      "final_delta": 0,
+      "first": {
+        "baml": [
+          "stage1:binding",
+          "stage2:binding"
+        ],
+        "strict": [
+          "stage1:binding",
+          "stage2:binding"
+        ]
+      },
+      "first_delta": 0,
+      "id": "pre_oak",
+      "requested": "bare"
+    }
+  ],
+  "parsed_or_refused": {
+    "baml:parsed": 4,
+    "strict:invalid-json": 2,
+    "strict:parsed": 2
+  },
+  "qualified": true,
+  "receipt_sha256": "a2c6f60f40ef11e67ed383da2aa1c6f69c8650d422610fa56d91b6f4a30da19e",
+  "requested_format_strata": {
+    "bare": {
+      "baml_final": 1,
+      "baml_first": 1,
+      "strict_final": 1,
+      "strict_first": 1
+    },
+    "fenced": {
+      "baml_final": 2,
+      "baml_first": 2,
+      "strict_final": 0,
+      "strict_first": 0
+    }
+  },
+  "route_cost_per_accept": {
+    "baml": {
+      "calls": 1.3333333333333333,
+      "emitted_suffix_bytes": 317.3333333333333,
+      "inference_wall_ns": 11132108591.0,
+      "input_positions": 298.3333333333333,
+      "judge_ns": 69987.33333333333,
+      "output_positions_including_stop": 101.33333333333333,
+      "parser_ns": 1102772.6666666667,
+      "prefill_reply_bytes": 8.0,
+      "process_cpu_ns": 43604597171.0,
+      "reply_bytes": 325.3333333333333,
+      "reply_prefix_input_positions": 3.3333333333333335,
+      "retries": 0.0
+    },
+    "strict": {
+      "calls": 4.0,
+      "emitted_suffix_bytes": 952.0,
+      "inference_wall_ns": 33396325773.0,
+      "input_positions": 895.0,
+      "judge_ns": 127509.0,
+      "output_positions_including_stop": 304.0,
+      "parser_ns": 59757.0,
+      "prefill_reply_bytes": 24.0,
+      "process_cpu_ns": 130813791513.0,
+      "reply_bytes": 976.0,
+      "reply_prefix_input_positions": 10.0,
+      "retries": 0.0
+    }
+  },
+  "route_stop_cost": {
+    "baml": {
+      "calls": 4,
+      "emitted_suffix_bytes": 952,
+      "inference_wall_ns": 33396325773,
+      "input_positions": 895,
+      "judge_ns": 209962,
+      "output_positions_including_stop": 304,
+      "parser_ns": 3308318,
+      "prefill_reply_bytes": 24,
+      "process_cpu_ns": 130813791513,
+      "reply_bytes": 976,
+      "reply_prefix_input_positions": 10,
+      "retries": 0
+    },
+    "strict": {
+      "calls": 4,
+      "emitted_suffix_bytes": 952,
+      "inference_wall_ns": 33396325773,
+      "input_positions": 895,
+      "judge_ns": 127509,
+      "output_positions_including_stop": 304,
+      "parser_ns": 59757,
+      "prefill_reply_bytes": 24,
+      "process_cpu_ns": 130813791513,
+      "reply_bytes": 976,
+      "reply_prefix_input_positions": 10,
+      "retries": 0
+    }
+  }
+}

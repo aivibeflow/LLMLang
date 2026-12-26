@@ -208,7 +208,15 @@ pub(super) fn state_context(check: &Value) -> Value {
             }
         }
     }
-    for key in ["loan_update", "immutable_exits", "projected_input_digest", "initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
+    // Retain the exact release selection for bounded and mixed ownership paths.
+    if check.get("selected_cleanups").is_some() {
+        for key in ["selected_cleanups", "owner_exit", "exit", "error_code"] {
+            if let Some(value) = check.get(key) {
+                context[key] = value.clone();
+            }
+        }
+    }
+    for key in ["owned_moves", "loan_update", "immutable_exits", "transfer_release", "projected_input_digest", "initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
                 "parent_projection", "component_projection", "callee_step", "certificate_query_digest",
                 "observation_call_chain"] {
         if let Some(value) = check.get(key) {
@@ -224,7 +232,13 @@ fn sequence_row(check: &Value) -> Value {
 
 // Supplemental body equation scoped to the role using it. In particular
 // this is never a verdict on the entire call-compatibility obligation.
-fn decimal_context(check: &Value) -> Value {
+fn equation_context(check: &Value) -> Value {
+    if check.get("typed_paths").is_some() {
+        return json!({"check_kind":"closed-record-valuation/v1","role":check["kind"],
+            "rule_hash":check["rule_hash"],"contract_hash":check["contract_hash"],
+            "struct_impl_hash":check["struct_impl_hash"],"typed_paths":check["typed_paths"],
+            "context_hash":check["context_hash"],"certificate_query_digest":check["record_equation_key"]});
+    }
     json!({"check_kind":"unsigned_decimal_equation/v1", "role":check["kind"],
         "rule_hash":check["rule_hash"], "contract_hash":check["contract_hash"],
         "struct_impl_hash":check["struct_impl_hash"], "signature":check["signature"],
@@ -249,6 +263,10 @@ pub(super) struct History<'a> {
 }
 
 impl<'a> History<'a> {
+    pub fn selected(server: &Server, program: &'a Program, dependencies: &BTreeMap<String, &Program>) -> Result<Self> {
+        Self::from_inputs(server, program, dependencies, false)
+    }
+
     pub fn open(
         server: &'a Server, program: &'a Program, package: &llmlang_spg::Package, checks: &[Value],
     ) -> Result<Self> {
@@ -390,12 +408,37 @@ impl<'a> History<'a> {
 
     pub fn decimal_trace_identity(&self, check: &Value) -> Option<(String, String)> {
         let mut row = sequence_row(check);
-        let id = obligation(&mut row, &decimal_context(check), &self.input).ok()?;
+        let id = obligation(&mut row, &equation_context(check), &self.input).ok()?;
         Some((id, row["verification_context_hash"].as_str()?.to_owned()))
     }
 
-    pub fn decimal(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
-        self.candidates(sequence_row(check), decimal_context(check))
+    pub fn closed_result_owner(&self, job: &Value) -> bool {
+        if !self.program.unified || self.embedded {
+            return false;
+        }
+        let Some(id) = job["implementation_hash"].as_str() else {
+            return false;
+        };
+        let Some(f) = self.program.tables["functions"].get(id) else {
+            return false;
+        };
+        f["provided_contract_hash"] == job["contract_hash"]
+            && f["function_signature_hash"] == job["typed_paths"]["signature_hash"]
+            && self.program.tables["static_variables"].values().any(|s| {
+                s["struct_impl_hash"] == job["struct_impl_hash"]
+                    && s["canonical_initializer"]
+                        .as_str()
+                        .and_then(|c| llmlang_spg::structure_layout::static_call(c).ok())
+                        .is_some_and(|(i, p)| i == id && job["contract_hash"] == p)
+            })
+    }
+
+    pub fn equation(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
+        self.candidates(sequence_row(check), equation_context(check))
+    }
+
+    pub fn protocol(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
+        self.candidates(state_row(check), state_context(check))
     }
 
     pub fn state(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
@@ -666,7 +709,8 @@ fn project<'a>(
                 && check.evidence["primitive_contract"].is_object(),
             status: check.status,
             certificate,
-            local_proof_key: (check.status == "VERIFIED" && context.get("certificate_query_digest").is_some())
+            local_proof_key: (check.status == "VERIFIED" && (context.get("certificate_query_digest").is_some()
+                || context["phase"] == "runtime_protocol" && context["protocol_query"].is_string()))
                 .then(|| check.evidence["local_run_proof_key"].as_str()).flatten(),
             local_certificate: certificate.is_some()
                 && check.evidence["verification_run_reuse"]["source"] != "package",
@@ -696,7 +740,7 @@ fn project<'a>(
         if check["status"] == "VERIFIED" && check["record_equation_key"].is_string()
             && check.get("checked_certificate").is_some()
             && check["implementation_hash"].as_str().is_some_and(|id| program.tables["functions"].contains_key(id)) {
-            add(sequence_row(check), decimal_context(check), Check { status: "VERIFIED", evidence: check })?;
+            add(sequence_row(check), equation_context(check), Check { status: "VERIFIED", evidence: check })?;
         }
     }
     for check in rows(report, "sequence_checks") {
@@ -946,9 +990,9 @@ fn record_projection(
 }
 
 fn clear_proof_keys(verification: &mut Value) {
-    if let Some(checks) = verification["report"]["report"].get_mut("sequence_checks").and_then(Value::as_array_mut) {
-        for check in checks {
-            check.as_object_mut().expect("sequence check object").remove("local_run_proof_key");
+    for section in ["sequence_checks", "managed_region_checks"] {
+        for check in verification["report"]["report"].get_mut(section).and_then(Value::as_array_mut).into_iter().flatten() {
+            check.as_object_mut().expect("proof check object").remove("local_run_proof_key");
         }
     }
 }
@@ -1110,7 +1154,7 @@ mod tests {
             ])).unwrap();
             let mut check = job.clone();
             check["record_equation_key"] = json!(query);
-            let run = history.decimal(&check).next().expect("fresh role");
+            let run = history.equation(&check).next().expect("fresh role");
             assert_eq!(run["certificate"]["format"], "llmlang-u64-decimal/v1");
             let (identity, context) = history.decimal_trace_identity(&check).unwrap();
             assert_eq!(run["obligation_hash"], identity);
@@ -1140,13 +1184,13 @@ mod tests {
             row["solver_check"] = json!(true);
             assert!(!accepts(&row));
             ids.insert(run["obligation_hash"].as_str().unwrap());
-            assert!(stale.decimal(&check).next().is_none());
-            assert!(incomplete.decimal(&check).next().is_none());
+            assert!(stale.equation(&check).next().is_none());
+            assert!(incomplete.equation(&check).next().is_none());
             for field in ["kind", "contract_hash", "rule_hash", "struct_impl_hash", "caller_impl_hash",
                           "interface_hash", "implementation_hash", "record_equation_key", "signature"] {
                 let mut wrong = check.clone();
                 wrong[field] = json!("stale");
-                assert!(history.decimal(&wrong).next().is_none(), "{field}");
+                assert!(history.equation(&wrong).next().is_none(), "{field}");
             }
         }
         assert_eq!(ids.len(), 3);
@@ -1178,7 +1222,7 @@ mod tests {
             if check.get("c_string_providers").is_some() {
                 assert_eq!(key, CSTRING);
                 assert_eq!(history.trace_identity(check, Some(&key)).unwrap().0,
-                    "f44c0373e79080a9f2571baeca6f4b7daab7b826d2b4fc0c1b0985370830fa44",
+                    "3c62006c689c767e0b9feb9c4bc033a67fc3357d4d4654b1a270756407253dfa",
                     "selected trap assumption and both providers must match the current run");
             }
             if history.sequence(check, &key).next().is_none() { continue; }

@@ -1,0 +1,86 @@
+{
+  "as-checked-in": {
+    "artifact_sha256": "af3379a2b2b7c11310487b2fac4dd268939c02012da0ec9a1ff41f63cd28a00a",
+    "lane": "as-checked-in",
+    "native_cases": 13,
+    "omitted": 0,
+    "resources": [
+      "llmlang://workspace/{workspace_id}",
+      "llmlang://workspace/{workspace_id}/object/{table}/{id}",
+      "llmlang://snapshot/{snapshot_id}/object/{table}/{id}",
+      "llmlang://workspace/{workspace_id}/verification/{revision}"
+    ],
+    "retained": 49,
+    "snapshot": "2eaffaba6df801b04679c09e216648bcade856d1e73914da3fa0dfcf816fb08d",
+    "status": "accepted",
+    "tools": [
+      "create_package",
+      "import_package",
+      "open_workspace",
+      "inspect_workspace",
+      "inspect_spg",
+      "find_functions_by_parameter_types",
+      "apply_change_set",
+      "verify_workspace",
+      "commit_workspace",
+      "build_package"
+    ]
+  },
+  "authoritative-no-debug": {
+    "artifact_sha256": "e495d6a4064ec9ace1989b2a95dc112fd5a160b925b613d93c4b99fd2dd64da2",
+    "lane": "authoritative-no-debug",
+    "native_cases": 13,
+    "omitted": 15,
+    "resources": [
+      "llmlang://workspace/{workspace_id}",
+      "llmlang://workspace/{workspace_id}/object/{table}/{id}",
+      "llmlang://snapshot/{snapshot_id}/object/{table}/{id}",
+      "llmlang://workspace/{workspace_id}/verification/{revision}"
+    ],
+    "retained": 34,
+    "snapshot": "2eaffaba6df801b04679c09e216648bcade856d1e73914da3fa0dfcf816fb08d",
+    "status": "accepted",
+    "tools": [
+      "create_package",
+      "import_package",
+      "open_workspace",
+      "inspect_workspace",
+      "inspect_spg",
+      "find_functions_by_parameter_types",
+      "apply_change_set",
+      "verify_workspace",
+      "commit_workspace",
+      "build_package"
+    ]
+  },
+  "whole-text-projection": {
+    "diagnostic": {
+      "code": "ValidationFailed",
+      "message": "No such file or directory (os error 2)"
+    },
+    "lane": "whole-text-projection",
+    "native_cases": 0,
+    "omitted": 15,
+    "publication": "unchanged",
+    "resources": [
+      "llmlang://workspace/{workspace_id}",
+      "llmlang://workspace/{workspace_id}/object/{table}/{id}",
+      "llmlang://snapshot/{snapshot_id}/object/{table}/{id}",
+      "llmlang://workspace/{workspace_id}/verification/{revision}"
+    ],
+    "retained": 34,
+    "status": "refused",
+    "tools": [
+      "create_package",
+      "import_package",
+      "open_workspace",
+      "inspect_workspace",
+      "inspect_spg",
+      "find_functions_by_parameter_types",
+      "apply_change_set",
+      "verify_workspace",
+      "commit_workspace",
+      "build_package"
+    ]
+  }
+}

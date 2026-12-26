@@ -1,0 +1,4 @@
+root ::= "BODY " line "\n" case ("\n" case)* "\n"?
+case ::= "CASE " key " " line
+key ::= [-a-zA-Z0-9_.]+
+line ::= [^\r\n]+

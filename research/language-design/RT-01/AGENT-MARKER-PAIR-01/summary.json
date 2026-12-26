@@ -1,0 +1,61 @@
+{
+  "clusters": 1,
+  "paired": [
+    0,
+    -1
+  ],
+  "rows": {
+    "balance-release-refusal-marker/semantic": {
+      "accepted": false,
+      "completion_tokens": 46,
+      "ns": 10109015562,
+      "prompt_tokens": 294,
+      "reference_tokens": 34,
+      "status": "format",
+      "total_tokens": 340
+    },
+    "balance-release-refusal-marker/text": {
+      "accepted": true,
+      "completion_tokens": 29,
+      "ns": 17579254220,
+      "prompt_tokens": 294,
+      "reference_tokens": 29,
+      "status": "eligible",
+      "total_tokens": 323
+    },
+    "balance-release-success-marker/semantic": {
+      "accepted": false,
+      "completion_tokens": 42,
+      "ns": 8699689020,
+      "prompt_tokens": 286,
+      "reference_tokens": 26,
+      "status": "format",
+      "total_tokens": 328
+    },
+    "balance-release-success-marker/text": {
+      "accepted": false,
+      "completion_tokens": 25,
+      "ns": 8750421821,
+      "prompt_tokens": 286,
+      "reference_tokens": 21,
+      "status": "format",
+      "total_tokens": 311
+    }
+  },
+  "totals": {
+    "semantic": {
+      "accepted": 0,
+      "ns": 18808704582,
+      "ns_per_accept": null,
+      "tokens": 668,
+      "tokens_per_accept": null
+    },
+    "text": {
+      "accepted": 1,
+      "ns": 26329676041,
+      "ns_per_accept": 26329676041.0,
+      "tokens": 634,
+      "tokens_per_accept": 634.0
+    }
+  }
+}

@@ -1,0 +1,63 @@
+{
+  "scope": "structural heuristic only; not claim validation or policy adoption",
+  "reports_checked": 4,
+  "warnings": 36,
+  "reports": [
+    {
+      "path": "research/semantic-representation/RT-05/RT-05-MUTABLE-REFERENCE-TOPOLOGY-2026-11-25.md",
+      "warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for experiments/method",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline"
+      ]
+    },
+    {
+      "path": "research/semantic-representation/RT-05/RT-05-NAMED-RECORD-EVALUATION-2026-11-25.md",
+      "warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for formal model/assumptions",
+        "missing section for experiments/method",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline"
+      ]
+    },
+    {
+      "path": "research/semantic-representation/RT-05/RT-05-SHARED-INSTRUCTION-PROVENANCE-2026-11-25.md",
+      "warnings": [
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for formal model/assumptions",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "no recognizable evidence class; human claim-level review required"
+      ]
+    },
+    {
+      "path": "research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md",
+      "warnings": [
+        "missing section for question/problem",
+        "missing section for hypotheses/alternatives",
+        "missing section for prior art/sources",
+        "missing section for experiments/method",
+        "missing section for limitations",
+        "missing section for decision boundary",
+        "missing section for draft impact/traceability",
+        "missing metadata: Status",
+        "missing metadata: Baseline",
+        "negative/rejected/UNKNOWN cases or justified N/A not located"
+      ]
+    }
+  ]
+}

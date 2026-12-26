@@ -1,5 +1,6 @@
 //! Check one logical parent occurrence against both its declared revision and
 //! its physical slot. Repeated declarations in a diamond have distinct paths.
+mod assembly;
 mod expressions;
 mod joins;
 mod scalars;
@@ -19,12 +20,47 @@ use llmlang_spg::{
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
+// ADR-063 uses the ordinary associated target binding. The selected
+// public contract is the implicit caller requirement, never the body claim.
+pub(super) fn bounded(package: &Package, contract: &str) -> Result<bool> {
+    changes::check_exact_function_contract(package, contract)?;
+    let mut rules = package.tables["contract_rules"].values().filter(|r| r["contract_hash"] == contract);
+    match (rules.next(), rules.next()) {
+        (None, None) => Ok(false),
+        (Some(rule), None) if rule["kind"] == "scheduling_effects" => Ok(true),
+        _ => Err(validation("expected an empty or scheduling-only record contract")),
+    }
+}
+
+pub(super) fn release<'a>(package: &'a Package, name: &str) -> Result<(&'a Value, &'a str, &'a Value)> {
+    let table = &package.tables;
+    let mut matches = table["bindings"].values().filter_map(|binding| {
+        let interface = table["interfaces"].get(binding["interface_hash"].as_str()?)?;
+        (interface["name"] == name && binding["arch"] == "x86_64" && binding["os"] == "linux")
+            .then_some((binding, interface))
+    });
+    let (binding, interface) = matches.next().ok_or_else(|| validation(format!("missing exact {name} binding")))?;
+    let id = binding["impl_hash"].as_str().ok_or_else(|| validation("missing cleanup pin"))?;
+    let provider = table["functions"].get(id).ok_or_else(|| validation("missing cleanup provider"))?;
+    let required = interface["public_contract_hash"].as_str().ok_or_else(|| validation("missing cleanup requirement"))?;
+    let provided = provider["provided_contract_hash"].as_str().ok_or_else(|| validation("missing cleanup declaration"))?;
+    if matches.next().is_some() || provider["impl_hash"] != id
+        || provider["function_signature_hash"] != interface["function_signature_hash"]
+        || llmlang_spg::target_scope(provider).map_err(validation)? != native::LINUX_X86_64
+        || bounded(package, required)? != bounded(package, provided)?
+    {
+        return Err(validation(format!("ambiguous or incompatible {name} cleanup binding")));
+    }
+    Ok((provider, required, interface))
+}
+
 struct Plan<'a> {
     package: &'a Package,
     available: BTreeMap<String, ExactLayout>,
     used: BTreeMap<String, ExactLayout>,
     jobs: Vec<Value>,
     cleanups: Vec<Value>,
+    move_types: Option<Vec<String>>,
 }
 
 impl Plan<'_> {
@@ -66,13 +102,7 @@ impl Plan<'_> {
                 return Err(validation("only static non-resource cleanup is modeled"));
             }
             let name = format!("{}.{operation}", d.name);
-            let empty = changes::contract_identity(
-                &self.package.manifest,
-                "function",
-                &Value::Null,
-                std::iter::empty(),
-            )?;
-            let provider = super::decimal_write::provider(self.package, &name, &empty)?;
+            let (provider, required, interface) = release(self.package, &name)?;
             if provider["canonical_body"]["body"]["kind"]
                 != llmlang_spg::named_function_text::record_mutation::KIND
             {
@@ -91,10 +121,15 @@ impl Plan<'_> {
             {
                 return Err(validation("wrong exact parent cleanup operation"));
             }
-            self.cleanups
-                .push(json!({"component_path":path,"struct_impl_hash":pin,
-                "callee_impl_hash":provider["impl_hash"],"required_contract_hash":empty,
-                "type_hash":exact.type_hash().map_err(validation)?,"layout_hash":layout}));
+            let mut edge = json!({"component_path":path,"struct_impl_hash":pin,
+                "callee_impl_hash":provider["impl_hash"],"required_contract_hash":required,
+                "type_hash":exact.type_hash().map_err(validation)?,"layout_hash":layout});
+            // Preserve existing empty-contract evidence byte for byte.
+            if bounded(self.package, required)? {
+                edge["interface_hash"] = interface["interface_hash"].clone();
+                edge["provided_contract_hash"] = provider["provided_contract_hash"].clone();
+            }
+            self.cleanups.push(edge);
         }
         Ok(())
     }
@@ -210,7 +245,7 @@ impl Plan<'_> {
                 return Err(validation("initialize host-order fields in declaration order"));
             }
             let MemberType::Scalar(kind)=&field.kind else {return Err(validation("expected a scalar field"))};
-            fields.insert(name.clone(), joins::scalar(value,inputs,kind,exact.target_abi_profile())?);
+            fields.insert(name.clone(), joins::scalar(value,inputs.or(self.move_types.as_deref()),kind,exact.target_abi_profile())?);
         }
         if let Some(contract) = d.contract_hash {
             let state = self.package.tables["contracts"]
@@ -359,8 +394,9 @@ pub(super) fn project(
     let rules = package.tables["contract_rules"].values()
         .filter(|r| r["contract_hash"] == provided).collect::<Vec<_>>();
     let relation = matches!(rules.as_slice(), [r] if super::record_result::is_record_result(r));
-    if target != native::LINUX_X86_64 || (!rules.is_empty() && !relation) {
-        return Err(validation("parent record requires Linux x86-64 and an empty or record_result contract"));
+    let scheduled = !relation && bounded(package, provided)?;
+    if target != native::LINUX_X86_64 || (!rules.is_empty() && !relation && !scheduled) {
+        return Err(validation("parent record requires Linux x86-64 and an empty, scheduling-only or record_result contract"));
     }
     let mut plan = Plan {
         package,
@@ -368,6 +404,7 @@ pub(super) fn project(
         used: BTreeMap::new(),
         jobs: Vec::new(),
         cleanups: Vec::new(),
+        move_types: None,
     };
     let root = sig.typed["result"]["struct_impl_hash"]
         .as_str()
@@ -492,7 +529,19 @@ pub(super) fn project(
     let (named, mut node) =
         parent_record::project_with_factory(&sig.typed, source, &ty, &refs).map_err(validation)?;
     let ast = node.ast(&ty).map_err(validation)?;
-    if nested_literal {
+    let closed = sig.typed["parameters"] == json!([]) && matches!(&node, Initializer::Record {..});
+    fn arithmetic(n: &Initializer) -> bool {
+        match n {
+            Initializer::Record { members, .. } => members.iter().any(|(_, v)| arithmetic(v)),
+            Initializer::Fallible { complete, .. } => arithmetic(complete),
+            Initializer::Arithmetic { .. } => true,
+            _ => false,
+        }
+    }
+    if arithmetic(&node) && !(closed && relation) {
+        return Err(validation("closed component arithmetic requires record_result"));
+    }
+    if nested_literal || (closed && relation) {
         // The additional ADR-062 shape has no parent, factory, moves,
         // fallible completion or cleanup. Validate before specialization.
         llmlang_spg::structure_layout::closed_nested_return(&node, root, &layout, &|pin, hash| {
@@ -568,12 +617,16 @@ pub(super) fn project(
         }
         evidence = Some(call);
     }
+    let (owners, node) = match &node {
+        Initializer::Assembly {owners, value} => (Some(owners.as_slice()), value.as_ref()),
+        other => (None, other),
+    };
     let mut failure = None;
     let complete = if let Initializer::Fallible {
         complete,
         initialized,
         error,
-    } = &node
+    } = node
     {
         let owned = declaration
             .fields
@@ -586,15 +639,20 @@ pub(super) fn project(
         failure = Some((*initialized, *error));
         complete.as_ref()
     } else {
-        &node
+        node
     };
-    if relation && !matches!(&node, Initializer::Projected {guard:false,..}) {
+    if relation && !closed && !matches!(&node, Initializer::Projected {guard:false,..} | Initializer::Sources {..}) {
         return Err(validation("typed record_result needs a direct projected constructor"));
     }
     if relation {
         super::record_result::validate_projection(package,&sig.typed,rules[0])?;
     }
-    if let Initializer::Projected { struct_impl_hash, guard, value } = complete {
+    if let Some(owners) = owners {
+        plan.assemble(root, &layout, owners, complete, failure)?;
+    } else if let Initializer::Sources { value, .. } = complete {
+        if !relation { return Err(validation("multiple record sources require record_result")); }
+        plan.sources(sig, root, &layout, value)?;
+    } else if let Initializer::Projected { struct_impl_hash, guard, value } = complete {
         plan.projected(sig, root, &layout, struct_impl_hash, *guard, value, &mut syntax, relation)?;
     } else if let Initializer::Conditional { parameters, value } = complete {
         let args = sig.typed["parameters"].as_array().ok_or_else(|| validation("missing constructor parameters"))?;
@@ -611,6 +669,13 @@ pub(super) fn project(
         }
     } else {
         plan.construct(complete, root, &layout, &mut Vec::new(), None)?;
+        if closed && relation {
+            for job in &mut plan.jobs {
+                if job["construction"]["fields"].as_object().unwrap().values().any(|v| v.get("integer").is_some()) {
+                    job["construction"]["component_inputs"] = json!([]);
+                }
+            }
+        }
     }
     lower_word_literals(&mut syntax, plan.used[root].target_abi_profile())?;
     for job in &mut plan.jobs {
@@ -641,6 +706,14 @@ pub(super) fn project(
             let sequence = cleanup_prefix(count);
             job["partial_initialization"] =
                 json!({"initialized":prefix,"error":error,"cleanup_sequence":sequence});
+            if let Some(inventory) = job["projected_input"].get("guard_ownership").cloned() {
+                let partial = &mut job["partial_initialization"];
+                // ADR-063: staged locals first, then still-owned parameters.
+                let remaining = inventory["parameter_cleanups"].as_array()
+                    .ok_or_else(|| validation("missing outstanding owner cleanups"))?;
+                partial["cleanup_sequence"].as_array_mut().unwrap().extend_from_slice(remaining);
+                partial["ownership"] = inventory;
+            }
             if let Some((index, field, partial)) = &nested_failure {
                 // The callee has already dropped its own completed prefix
                 // before ? returns through the enclosing initialized locals.
@@ -667,6 +740,9 @@ pub(super) fn project(
         job["root_type_hash"] = json!(ty);
         job["root_layout_hash"] = json!(layout);
         job["construction"]["root_struct_impl_hash"] = json!(root);
+    }
+    if scheduled && (plan.cleanups.is_empty() || plan.jobs.is_empty()) {
+        return Err(validation("bounded constructor requires a checked cleanup plan"));
     }
     let checked = CheckedRow {
         body: syntax,
@@ -706,16 +782,16 @@ pub(super) fn mutation(
     projections: &[Vec<String>],
     cleanup: bool,
 ) -> Result<(CheckedRow, Value)> {
-    mutation_inner(package, body, syntax, projections, cleanup, false)
+    mutation_inner(package, body, syntax, projections, cleanup, false, false)
 }
 
 // Only the immutable transfer/loan checker uses this view. The ordinary
 // projected constructor and whole-copy routes still require recursive Copy.
-pub(super) fn immutable_input(package: &Package, pin: &str) -> Result<(CheckedRow, Value)> {
+pub(super) fn immutable_input(package: &Package, pin: &str, transfer: bool) -> Result<(CheckedRow, Value)> {
     let body = llmlang_spg::named_function_text::record_mutation::Body::whole(
         &json!({"struct_impl_hash":pin}),
     ).map_err(validation)?;
-    mutation_inner(package, &body, syn::parse_quote!({}), &[], false, true)
+    mutation_inner(package, &body, syn::parse_quote!({}), &[], false, true, transfer)
 }
 
 fn mutation_inner(
@@ -725,6 +801,7 @@ fn mutation_inner(
     projections: &[Vec<String>],
     cleanup: bool,
     immutable: bool,
+    transfer: bool,
 ) -> Result<(CheckedRow, Value)> {
     use llmlang_spg::{
         named_function_text::record_mutation::Step,
@@ -738,8 +815,31 @@ fn mutation_inner(
         used: BTreeMap::new(),
         jobs: Vec::new(),
         cleanups: Vec::new(),
+        move_types: None,
     };
-    let root_layout = plan.selected(&native_record::declaration(package, root)?.name)?;
+    let declaration = native_record::declaration(package, root)?;
+    // A direct scalar read on a flat borrowed receiver uses the same exact
+    // host layout as a field write. Such declarations do not have a separate
+    // local structure binding. Never bypass a binding or retained import.
+    let local_leaf = package.is_unified_profile() && !cleanup && projections.is_empty()
+        && body.steps.is_empty() && body.parameters.len() == 1
+        && matches!(mode, ReceiverMode::Shared | ReceiverMode::Exclusive)
+        && matches!(body.returned, llmlang_spg::named_function_text::record_mutation::Read::Field {slot:0,..})
+        && declaration.parents.is_empty()
+        && declaration.fields.iter().all(|field| matches!(field.kind, MemberType::Scalar(_)))
+        && !package.tables["structure_bindings"].values().any(|row| row["structure_name"] == declaration.name)
+        && !package.tables["imports"].values().any(|row|
+            declaration.name.rsplit_once('.').is_some_and(|(owner,_)| row["library"] == owner));
+    let root_layout = if local_leaf {
+        let (_, _, ty) = super::structural_result::record_layout(package, root, "read", true)?;
+        if ty != super::record_call::exact_type(package, root)? {
+            return Err(validation("borrowed field has a different selected layout"));
+        }
+        package.tables["structure_types"][&ty]["layout_hash"].as_str()
+            .ok_or_else(|| validation("missing borrowed field layout"))?.to_owned()
+    } else {
+        plan.selected(&declaration.name)?
+    };
     let whole = body.steps.is_empty() && projections.is_empty() && !cleanup && !body.qualified();
     let direct = projections.is_empty() && (body.qualified() || cleanup);
     let abi = plan.available.get(&root_layout).ok_or_else(|| validation("missing root layout"))?
@@ -753,11 +853,15 @@ fn mutation_inner(
             .available
             .get(&layout)
             .ok_or_else(|| validation("missing parent mutation layout"))?.clone();
+        // A single complete root can carry its selected release to the
+        // result. Shared sources and nested cleanup remain excluded.
+        let carry = transfer && immutable && whole && path.is_empty()
+            && decl.copy_policy == llmlang_spg::structure::CopyPolicy::Forbidden;
         if exact.declaration_hash() != pin
-            || plan.selected(&decl.name)? != layout
+            || (!path.is_empty() && plan.selected(&decl.name)? != layout)
             // Projected arguments are checked reborrows. Only the scalar
             // leaves are copied, even when their containing owner is linear.
-            || (!cleanup && !direct && decl.cleanup.is_some())
+            || (!carry && !cleanup && !direct && decl.cleanup.is_some())
             || (cleanup && path.is_empty() && decl.cleanup.is_none())
             || decl.resource.is_some()
             || decl.variants.is_some()
@@ -773,7 +877,7 @@ fn mutation_inner(
         {
             return Err(validation("whole record requires copyable static components"));
         }
-        if direct && !cleanup {
+        if carry || (direct && !cleanup) {
             plan.operation(&decl, &pin, &layout, &exact, &path)?;
         }
         for field in decl.fields.into_iter().rev() {
@@ -869,9 +973,15 @@ fn mutation_inner(
             }
         }
         let record_fields = leaves.into_iter().map(|(name, ty)| json!({"name":name,"type":ty})).collect::<Vec<_>>();
-        let job = json!({"signature":{"roles":[{"name":"p0","shape":{"struct_impl_hash":root}}],
+        let mut job = json!({"signature":{"roles":[{"name":"p0","shape":{"struct_impl_hash":root}}],
             "compatibility":"static"},"rules":rules,
             "mutation":{"whole_value":true,"record_fields":record_fields,"parameters":{},"steps":[]}});
+        if let Some(mut op) = plan.cleanups.pop() {
+            let provider = &package.tables["functions"][op["callee_impl_hash"].as_str().unwrap()];
+            op["function_signature_hash"] = provider["function_signature_hash"].clone();
+            op["provided_contract_hash"] = provider["provided_contract_hash"].clone();
+            job["root_release"] = op;
+        }
         return Ok((CheckedRow {body:syntax, layouts:plan.used}, job));
     }
     let mut writes = Vec::new();
@@ -1066,4 +1176,96 @@ pub(super) fn word_scope(package: &Package) -> Result<Option<Value>> {
     let layout = abi.word_layout().map_err(validation)?;
     Ok(Some(json!({"target_abi_profile":abi,"word_bits":layout.width.bits(),
         "alignment_bytes":layout.alignment_bytes,"size_bytes":layout.size_bytes(),"layouts":subjects})))
+}
+
+// Keep the flat receipt unchanged. A composed receipt appends the complete
+// ordered list of descendants, including repeated physical occurrences.
+pub(super) fn frame_operations(root: &Value) -> impl Iterator<Item=&Value> {
+    std::iter::once(root).chain(root["components"].as_array().into_iter().flatten())
+}
+
+pub(super) fn frame_release(package: &Package, pin: &str) -> Result<Value> {
+    let mut plan = Plan {
+        package, available: changes::exact_layouts(package, &[])?,
+        used: BTreeMap::new(), jobs: Vec::new(), cleanups: Vec::new(),
+    };
+    let layout = plan.selected(&native_record::declaration(package, pin)?.name)?;
+    let abi = llmlang_spg::structure_layout::TargetAbiProfile::for_native_target(native::LINUX_X86_64)
+        .map_err(validation)?;
+    let mut pending = vec![(pin.to_owned(), layout, Vec::<String>::new())];
+    let mut operations = Vec::new();
+    while let Some((pin, layout, path)) = pending.pop() {
+        let d = native_record::declaration(package, &pin)?;
+        let exact = plan.available.get(&layout).ok_or_else(||validation("missing frame layout"))?.clone();
+        if exact.declaration_hash() != pin || plan.selected(&d.name)? != layout
+            || exact.target_abi_profile() != &abi || d.cleanup.is_none()
+            || d.copy_policy != llmlang_spg::structure::CopyPolicy::Forbidden
+            || d.variants.is_some() || d.resource.is_some()
+        {
+            return Err(validation("hosted capture requires complete static affine components"));
+        }
+        // Match native_record::definitions. Push in reverse so each
+        // parent subtree precedes all own fields on the complete path.
+        let mut push = |name:&str, child:&str| -> Result<()> {
+            let nested = exact.nested_layout_hash(name).ok_or_else(||validation("missing frame component layout"))?;
+            let mut child_path = path.clone();
+            child_path.push(name.to_owned());
+            pending.push((child.to_owned(), nested.to_owned(), child_path));
+            Ok(())
+        };
+        for f in d.fields.iter().rev() {
+            match &f.kind {
+                MemberType::Structure { struct_impl_hash } => push(&f.name, struct_impl_hash)?,
+                MemberType::Scalar(t) if t == "I64" && exact.field_byte_order(&f.name) == ByteOrder::Host => (),
+                _ => return Err(validation("unsupported frame component field")),
+            }
+        }
+        for parent in d.parents.iter().rev() {
+            push(&parent.name, &parent.struct_impl_hash)?;
+        }
+        if d.parents.is_empty() && !d.fields.iter().any(|f| matches!(f.kind,MemberType::Structure{..})) {
+            let (_, leaf, _) = super::structural_result::cleanup_layout(package, &pin)?;
+            if leaf != exact { return Err(validation("changed frame leaf layout")); }
+        }
+        plan.operation(&d, &pin, &layout, &exact, &path)?;
+        let edge = plan.cleanups.pop().ok_or_else(|| validation("missing frame release"))?;
+        operations.push(checked_frame_edge(package, edge, d)?);
+    }
+    let mut edges = operations.into_iter();
+    let mut root = edges.next().ok_or_else(||validation("missing frame root"))?;
+    if edges.len() != 0 { root["components"] = Value::Array(edges.collect()); }
+    Ok(root)
+}
+
+fn checked_frame_edge(package: &Package, mut edge: Value, d: llmlang_spg::structure::Declaration) -> Result<Value> {
+    use llmlang_spg::named_function_text::record_mutation::{Body, Step, Read};
+    let id = edge["callee_impl_hash"].as_str().ok_or_else(|| validation("missing frame release implementation"))?;
+    let body: Body = serde_json::from_value(package.tables["functions"][id]["canonical_body"]["body"].clone())?;
+    if !matches!(body.returned, Read::Unit) || !body.steps.iter().all(|s|
+        matches!(s, Step::Write { value: Read::I64(_), .. })) {
+        return Err(validation("unclassified frame release helper"));
+    }
+    let required = edge["required_contract_hash"].as_str().ok_or_else(||validation("missing frame requirement"))?;
+    let provided = edge["provided_contract_hash"].as_str().ok_or_else(||validation("missing frame release scheduling declaration"))?;
+    let mask = |hash:&str| {
+        let bits = package.tables["contract_rules"].values()
+            .find(|r| r["contract_hash"] == hash && r["kind"] == "scheduling_effects")
+            .and_then(|r| r["predicate"]["scheduling_effects"]["allowed_mask"].as_u64())
+            .and_then(|m| u32::try_from(m).ok()).ok_or_else(|| validation("missing frame release mask"))?;
+        llmlang_spg::scheduling::SchedulingClause::from_mask(bits).map_err(validation)
+    };
+    let public = mask(required)?;
+    if public != public.in_coroutine() || public.check_provider(Some(mask(provided)?)) != llmlang_spg::SchedulingExclusionCheck::Satisfied {
+        return Err(validation("thread_block or wider provider in frame release"));
+    }
+    let provider = &package.tables["functions"][id];
+    let contract = d.contract_hash.ok_or_else(|| validation("missing owner invariant"))?;
+    let rules: Vec<_> = package.tables["contract_rules"].values().filter(|r| r["contract_hash"] == contract).collect();
+    if rules.is_empty() || rules.iter().any(|r| r["kind"] != "invariant") {
+        return Err(validation("hosted capture requires static invariant checks"));
+    }
+    edge["invariant_contract"] = json!(contract);
+    edge["release_body_hash"] = provider["body_hash"].clone();
+    edge["public_allowed_mask"] = json!(public.allowed_mask());
+    Ok(edge)
 }

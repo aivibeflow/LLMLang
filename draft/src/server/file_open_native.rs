@@ -1,4 +1,5 @@
 //! Exact Linux File.open source, selection, storage and cleanup replay.
+mod scoped_path;
 use crate::{
     dependent_syscall, hash, native, native_constant, native_record,
     native_resource::stdio_shape,
@@ -24,6 +25,7 @@ pub(crate) struct Plan {
     pub providers: Vec<(PackageCall, ResolvedCall)>,
     pub obligations: BTreeMap<String, Value>,
     pub evidence: Value,
+    scoped_path: bool,
     wrappers: Vec<Block>,
 }
 
@@ -248,6 +250,7 @@ pub(crate) fn derive(
         providers,
         obligations,
         evidence,
+        scoped_path: false,
         wrappers,
     })
 }
@@ -354,7 +357,11 @@ impl Plan {
             .ok_or_else(|| validation("missing assembled File open"))?
             .clone();
         actual.vis = self.item.vis.clone();
-        check_loans(&actual, &self.providers)?;
+        if self.scoped_path {
+            self.check_scoped_loans(&actual)?;
+        } else {
+            check_loans(&actual, &self.providers)?;
+        }
         if found.len() != 3
             || actual.to_token_stream().to_string() != self.item.to_token_stream().to_string()
         {

@@ -1,0 +1,848 @@
+{
+  "AGGREGATE-CROSS-ABI-2026-11-25": [
+    [
+      5,
+      7,
+      "scope",
+      "Field geometry is distinct from call ABI; three fixed aggregate types define the admitted subject",
+      "Layout dimensions alone cannot justify call interoperability"
+    ],
+    [
+      21,
+      27,
+      "archived",
+      "Three target calling profiles preserve distinct register and indirect-result classifications in the recorded compiler/emulator fixture",
+      "No general hardware or ABI class theorem"
+    ],
+    [
+      29,
+      31,
+      "reconstructed",
+      "Recompute 24 expected aggregate value vectors, compare twelve positive stream receipts and retained wrong mixed fields",
+      "Matched positive digests do not provide separately retained native row arrays"
+    ],
+    [
+      35,
+      35,
+      "recipe",
+      "Tool selection and user-mode environment are exact prerequisites",
+      "No new emulator or external download"
+    ],
+    [
+      45,
+      45,
+      "recipe",
+      "Clang library paths and invoked linker driver name affect reproducibility",
+      "Not a target execution claim"
+    ]
+  ],
+  "ALLOCATOR-LEASES-2026-11-25": [
+    [
+      3,
+      3,
+      "scope",
+      "Allocator provider and generation track ownership independently of machine pointer shape",
+      "No universal zero-size or ownership model"
+    ],
+    [
+      13,
+      15,
+      "concrete",
+      "Two optimization builds retain exact typed lease/borrow/cancel/settle traces; heap and mapping backend errors differ",
+      "Only one cooperating serialized client"
+    ],
+    [
+      17,
+      17,
+      "open",
+      "One exclusive borrow and serialized provider route do not establish general lifetime, allocation or platform rules",
+      "Native sharing or foreign behavior generalization unmeasured"
+    ],
+    [
+      19,
+      19,
+      "recipe",
+      "Captured versions and replay commands qualify past observations",
+      "No new allocator invocation"
+    ]
+  ],
+  "BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25": [
+    [
+      3,
+      3,
+      "archived",
+      "Two C↔LLVM directions and two link modes each across 16 object/link cells",
+      "Host-native is limited to separately marked Linux rows"
+    ],
+    [
+      14,
+      14,
+      "scope",
+      "Pointer ABI checked addition carries both result and ordered events",
+      "Not arbitrary ABI or callback semantics"
+    ],
+    [
+      16,
+      21,
+      "archived",
+      "Matrix keeps native, user-mode, cross-link and deployment evidence separately",
+      "SDK and deployment cannot be inferred from link artifacts"
+    ],
+    [
+      23,
+      25,
+      "open",
+      "Stale provider, versions and ownership/cancellation controls keep their original scopes; production emitter unresolved",
+      "No compiled production route proved by cross-links"
+    ],
+    [
+      27,
+      27,
+      "recipe",
+      "Pinned tool route and two seed receipt are historical",
+      "No fresh 16-target toolchain"
+    ]
+  ],
+  "CALLBACK-LIFETIME-2026-11-25": [
+    [
+      5,
+      7,
+      "scope",
+      "Registration identity, complete callback return and separate native worker/bridge assumptions define one bounded fixture",
+      "Not language-wide FFI callback convention"
+    ],
+    [
+      20,
+      22,
+      "archived",
+      "Two distinct provider instances, reservations, joins and generation renewal traced on bounded driver",
+      "Recorded control behavior not additional live native process here"
+    ],
+    [
+      24,
+      31,
+      "reconstructed",
+      "Recalculate all 504 actual archived return values and their 42 explicit subjects per route",
+      "Only fixture offsets, payloads and two join orders"
+    ],
+    [
+      33,
+      33,
+      "open",
+      "Candidate declaration needs callback signature, lifetime, ownership and typed error boundaries",
+      "No universal concurrency or panic guarantee"
+    ],
+    [
+      37,
+      37,
+      "recipe",
+      "Exact archived Linux/CPython/Rust tool profiles remain pinned",
+      "No live tool acquisition"
+    ]
+  ],
+  "CONDITIONAL-RECEIPTS-2026-11-25": [
+    [
+      5,
+      7,
+      "reported",
+      "Original caller theorem asserts conditional decode properties with independent storage and provider premises",
+      "No fresh Lean/kernel and axiom audit; do not treat as source authority or theorem transfer"
+    ],
+    [
+      9,
+      20,
+      "archived",
+      "15 exact retained evidence scope controls and 1,440 replay slots from the six-language fixture",
+      "Archive recount, not proof of universal deployment, freshness or unaffected premise"
+    ],
+    [
+      24,
+      24,
+      "recipe",
+      "Original theorem/tool stack is recipe only",
+      "Not executed here"
+    ],
+    [
+      34,
+      34,
+      "reported",
+      "Two original full replay results reported; retained ledger does not provide new independent original environment transcript",
+      "Needs separately retained exact original commands and outputs to verify chronology"
+    ]
+  ],
+  "CROSS-BUILD-CACHE-2026-11-25": [
+    [
+      5,
+      7,
+      "scope",
+      "Target triple alone cannot identify call ABI; six exact build jobs use three ABI kinds and two optimizations",
+      "Local cache fixture only"
+    ],
+    [
+      23,
+      33,
+      "archived",
+      "Recount six action requests, 36 artifact roles, twelve historical builds and precise wrong-key/refusal outcomes",
+      "No fresh binaries, emulator or production cache writes"
+    ],
+    [
+      35,
+      37,
+      "open",
+      "Atomic SQLite storage and receipt validation are scoped designs; compiled bytes, compatible target and selected action differ",
+      "No remote authority or cross-profile policy proof"
+    ],
+    [
+      41,
+      41,
+      "recipe",
+      "Original cross execution names pinned tools; repeats remain historical",
+      "Host tool identity required before any replay"
+    ],
+    [
+      51,
+      51,
+      "recipe",
+      "Compiler library path qualifier affects reproduction",
+      "Not admissible-artifact evidence"
+    ]
+  ],
+  "EMBEDDED-CPYTHON-2026-11-25": [
+    [
+      3,
+      3,
+      "scope",
+      "Interpreter and generation lifetime define the exact native callback boundary",
+      "Not arbitrary Python extension state or model availability"
+    ],
+    [
+      13,
+      15,
+      "concrete",
+      "Two build profiles each retain two complete initialization/finalization sequences; count values, errors, stale and finalized event labels",
+      "Lifecycle bytes retained; no foreign-thread or alternate host replay"
+    ],
+    [
+      17,
+      17,
+      "open",
+      "Other runtimes' bridge results are not covered by these interpreter-local executions",
+      "No general shutdown rule"
+    ],
+    [
+      19,
+      19,
+      "recipe",
+      "Pinned host/compiler/CPython replay boundary",
+      "No new embedding session"
+    ]
+  ],
+  "FREESTANDING-ARCHIVE-2026-11-25": [
+    [
+      5,
+      13,
+      "archived",
+      "Four selected emulated executable profiles, distinct two Xtensa object-only profiles and separate support archives",
+      "Emulator probes are not full board integration or hardware validation"
+    ],
+    [
+      15,
+      17,
+      "concrete",
+      "Preserving, omitted event and omitted startup fixtures retain distinct trace bytes; Xtensa compiler or object outcomes are not execution",
+      "No vendor SDK full build or hardware route"
+    ],
+    [
+      19,
+      19,
+      "open",
+      "Separate RT-37 vendor-specific studies are separate subject and dependencies",
+      "No transfer of one board result to different firmware"
+    ],
+    [
+      23,
+      23,
+      "recipe",
+      "Exact CPU emulator and tool pins only for original replay",
+      "No independent tool acquisition"
+    ],
+    [
+      33,
+      33,
+      "reported",
+      "Original pair of compiled artifacts is described as reproducible at the archived ledger",
+      "Citation does not prove fresh build in this audit"
+    ]
+  ],
+  "HEADER-IMPORT-2026-11-25": [
+    [
+      5,
+      7,
+      "scope",
+      "Declared C shape is separate from ownership, object state and cleanup behavior; names and source headers are exact subject",
+      "No universal C importer or third-party library guarantee"
+    ],
+    [
+      22,
+      26,
+      "archived",
+      "Count SQLite and POSIX equal-shape different-behavior pairs; preserve named library boundary",
+      "Independent audit does not inspect cryptographic computations"
+    ],
+    [
+      28,
+      28,
+      "archived",
+      "Preserved SQLite source-shape behavior differs with a live statement under strict close and deferred close",
+      "No fresh native provider or callback teardown"
+    ],
+    [
+      30,
+      30,
+      "scope",
+      "High-level record: this is an API lifecycle observation, not a statement about cryptographic protection",
+      "No algorithm result or security assessment audited"
+    ],
+    [
+      32,
+      32,
+      "archived",
+      "Exact supported declaration roster and syntactic refusals remain attached; reject global type-inference claim",
+      "Declaration count does not validate all per-name semantics"
+    ],
+    [
+      36,
+      36,
+      "recipe",
+      "Platform/package tool pins bound the historic route",
+      "This audit performs no fresh rebuild"
+    ],
+    [
+      46,
+      46,
+      "recipe",
+      "Compiler library discovery and resource-header provenance remain distinct",
+      "No supported system-wide path implied"
+    ]
+  ],
+  "HOSTED-CLOSURE-RECHECK": [
+    [
+      3,
+      7,
+      "scope",
+      "Compile, link, SDK closure and runtime are separately claimed; supplemental ELF fixture holds typed consumer/provider fixed",
+      "No transfer from earlier native Linux environment to new OS"
+    ],
+    [
+      20,
+      22,
+      "archived",
+      "Eight archive and eight shared SDK-free routes retain independent dependency observations and separate compiler-default failures",
+      "No new target execution or production publication"
+    ],
+    [
+      26,
+      40,
+      "open",
+      "Matrix records strongest predecessor evidence, missing target SDK/execution and separate freestanding/hosted scopes",
+      "Cross-link success cannot populate runtime cells"
+    ],
+    [
+      44,
+      44,
+      "recipe",
+      "Pinned artifact inspect and replay paths; no acquisition or new verification here",
+      "Cross-host inputs must match"
+    ]
+  ],
+  "HOSTED-PROFILE-MATRIX-2026-11-25": [
+    [
+      3,
+      16,
+      "archived",
+      "Sixteen exact target rows identify object scope and prior evidence type for each OS/CPU",
+      "Version spelling is not SDK version proof"
+    ],
+    [
+      27,
+      29,
+      "concrete",
+      "Independently check pointer width, record geometry, endianness and LLP64 contrast from each observed object record",
+      "Direct metadata facts retained; no fresh binary readback"
+    ],
+    [
+      31,
+      31,
+      "open",
+      "Target OS/deployment, toolchain, runtime and foreign failure require separate receipts",
+      "No adoption of a platform or SDK"
+    ]
+  ],
+  "LINK-LOAD-AND-SIGNATURE-BOUNDARIES-2026-11-25": [
+    [
+      3,
+      9,
+      "scope",
+      "Archive link, declared dynamic dependency and actual resolved artifact are distinct across ELF/COFF/Mach-O sources",
+      "A cross-reference is not a fresh target execution"
+    ],
+    [
+      10,
+      10,
+      "excluded",
+      "Report additionally references package integrity evidence; no cryptographic evaluation undertaken in this audit",
+      "Excluded separate claim scope"
+    ],
+    [
+      21,
+      27,
+      "excluded",
+      "Report contains a separate signing/integrity method and result family, held outside technical audit",
+      "No cryptographic protection work or recipe rerun"
+    ],
+    [
+      29,
+      29,
+      "open",
+      "Cross link and package eligibility remain separate native evidence gates",
+      "No current loader or complete maintained profile"
+    ],
+    [
+      31,
+      31,
+      "excluded",
+      "Historical signing/integrity provenance pointer only",
+      "Nested content not opened"
+    ]
+  ],
+  "LINUX-TRIPLE-REPLAY-2026-11-25": [
+    [
+      5,
+      13,
+      "archived",
+      "One native x86-64 and two user-mode Linux profiles preserve static-provider and load-time shared observations separately",
+      "Static provider linkage still uses dynamic libc; not hardware or SDK evidence for foreign targets"
+    ],
+    [
+      15,
+      15,
+      "archived",
+      "Six preserving receipts, one common digest, and three omitted-effect variants distinguish scalar and full mismatch",
+      "Original provider effects archived as digests/counters rather than independent native trace here"
+    ],
+    [
+      17,
+      17,
+      "open",
+      "Exact pinned glibc and loader scopes do not imply physical hardware or complete C ABI",
+      "Native AArch64/RV64 omitted"
+    ],
+    [
+      21,
+      21,
+      "recipe",
+      "Historical tools and startup objects remain exact prerequisites",
+      "No fresh compiler/emulator"
+    ],
+    [
+      32,
+      32,
+      "recipe",
+      "Existing receipt separates native and user-mode classification",
+      "Environment not retested"
+    ]
+  ],
+  "LOADED-CALLBACK-2026-11-25": [
+    [
+      5,
+      9,
+      "scope",
+      "Same provider bytes, independent session and per-bridge containment define the scoped callback test",
+      "No general panic or inter-runtime delivery guarantee"
+    ],
+    [
+      13,
+      13,
+      "concrete",
+      "96 complete archived native scenario rows expose completions/cancellation and named stale checks",
+      "No fresh execution and no asynchronous cancel-after-start tests"
+    ],
+    [
+      15,
+      15,
+      "open",
+      "One worker per provider and cancellation before delivery limit the conclusion",
+      "Retire/join assumptions must not be generalized"
+    ],
+    [
+      19,
+      19,
+      "recipe",
+      "Original tool identities given in pinned report",
+      "No new native bridge run"
+    ],
+    [
+      27,
+      27,
+      "recipe",
+      "Exact archived trace and artifact identities point to evidence",
+      "No independent ELF read of these archived binaries"
+    ]
+  ],
+  "LOADER-SCOPE-2026-11-25": [
+    [
+      5,
+      7,
+      "scope",
+      "Requested provider and actually observed bound leaf can differ in an ordinary local ABI fixture",
+      "No security attack or cross-platform loader inference"
+    ],
+    [
+      23,
+      31,
+      "concrete",
+      "Recount benign recorded stage labels and exact bound/declared equality across 126 already executed cases",
+      "This audit does not recreate loader scenarios or analyze bypasses"
+    ],
+    [
+      33,
+      41,
+      "concrete",
+      "378 call and mapping observation occurrences, 126 metadata matches, 70 semantic matches, 42 exact identities",
+      "One serial fixture and ordinary cited observation only; same observed integer is not identity"
+    ],
+    [
+      43,
+      43,
+      "open",
+      "Pinned native Linux/glibc route is limited to local files and serialized queries",
+      "Unmeasured interop platforms and old artifacts"
+    ],
+    [
+      47,
+      47,
+      "recipe",
+      "Original native compiler and readback environment pinned",
+      "Do not replay loader setup here"
+    ],
+    [
+      55,
+      55,
+      "recipe",
+      "Machine-readable tabulation preserved",
+      "Original process environment not rerun"
+    ]
+  ],
+  "MACHO-PROFILES-2026-11-25": [
+    [
+      5,
+      7,
+      "archived",
+      "Three exact Mach-O cross-build subject records; fixed aggregate carrier data and static/dynamic artifact dependencies",
+      "No native Apple execution or SDK guarantee"
+    ],
+    [
+      9,
+      15,
+      "archived",
+      "Wrong platform/CPU/deployment controls cannot be conflated with artifact linkage or runtime eligibility",
+      "Package admission observations are from bounded cross-build only"
+    ],
+    [
+      17,
+      17,
+      "open",
+      "Exact deployment floor and two-replay claim do not establish Apple deployment",
+      "No signing or runtime validation in this audit"
+    ],
+    [
+      21,
+      21,
+      "recipe",
+      "Clang/LLD/AR/ObjDump versions qualify historical scope",
+      "No cross build in this audit"
+    ],
+    [
+      29,
+      29,
+      "recipe",
+      "Cited declared metadata, format and result remain in target record",
+      "Not independently read original binary bytes"
+    ]
+  ],
+  "MANAGED-CALLBACKS-2026-11-25": [
+    [
+      5,
+      5,
+      "scope",
+      "Go and Java reuse exact C provider and driver; runtime retention is part of comparison",
+      "Not generic managed runtime interoperability"
+    ],
+    [
+      18,
+      20,
+      "method",
+      "Wrapper strategies differ in context ownership carrier and lifetime management",
+      "No claim that all supported language runtimes have equivalent lifetime behavior"
+    ],
+    [
+      22,
+      32,
+      "reconstructed",
+      "Independently recount and recompute 672 managed archived returns across 168 distinct scheduled cases",
+      "A historical exception control is retained, not a new runtime failure exercise"
+    ],
+    [
+      34,
+      34,
+      "open",
+      "Admitted bridge needs runtime profile, ABI, rooting, generation and typed exception boundary",
+      "No LLMLang production callback feature"
+    ],
+    [
+      38,
+      38,
+      "recipe",
+      "Original Go/Java/preview/ABI configuration pinned",
+      "No new Java or Go builds"
+    ]
+  ],
+  "SIX-LANGUAGE-EXPORT-2026-11-25": [
+    [
+      5,
+      7,
+      "scope",
+      "Bounded checked versioned unsigned operation, static and named shared binary routes",
+      "Does not imply package ABI metadata sufficient for semantic equality"
+    ],
+    [
+      9,
+      16,
+      "archived",
+      "Eight baseline and six compatible preserving routes give 1,008 recorded observations; six behavior controls give 432 slots and 198 divergences",
+      "Only archive counters/digests, no independent old native artifact run"
+    ],
+    [
+      18,
+      18,
+      "recipe",
+      "Profile+runtime and matching symbol versions are explicit scope",
+      "Not wide ecosystem support"
+    ],
+    [
+      30,
+      30,
+      "reported",
+      "Historical repeat identity reported for archived ledgers",
+      "No independent second live replay"
+    ]
+  ],
+  "TAGGED-SUM-AND-CALL-ABI-2026-11-25": [
+    [
+      3,
+      3,
+      "scope",
+      "Value layout, active variant and call ABI all matter",
+      "Same width cannot imply function compatibility"
+    ],
+    [
+      12,
+      12,
+      "concrete",
+      "Two optimization ledgers retain paired exact tagged results and compile-time wrong calling-convention refusal",
+      "No new native compiler or Windows OS verification"
+    ],
+    [
+      14,
+      22,
+      "open",
+      "Adjacent interoperability profile claims remain distinct, and anchored layout does not cover batch or variadic/callback calls",
+      "No integrated package type proof across platforms"
+    ],
+    [
+      24,
+      24,
+      "recipe",
+      "Pinned GCC/Linux profile restore recipe only",
+      "No fresh native run"
+    ]
+  ],
+  "TARGET-PACKAGE-CACHE-2026-11-25": [
+    [
+      3,
+      3,
+      "scope",
+      "One logical package root can select different outputs by target, exact configuration and toolchain",
+      "Native packaging trust distinct from source semantics"
+    ],
+    [
+      13,
+      22,
+      "archived",
+      "Four targets, three object formats and recorded exact-hit/wrong-result distinctions combined with stable core package root",
+      "Artifact inspection only, not native/SDK execution; no replay of production catalog policy"
+    ],
+    [
+      24,
+      24,
+      "open",
+      "Prototype exact delivery and authority scope do not establish distributed policy",
+      "No remote production decision"
+    ],
+    [
+      26,
+      26,
+      "recipe",
+      "Pinned toolchain exact artifact scope only",
+      "No native run"
+    ]
+  ],
+  "TYPED-HEADER-IMPORT-2026-11-25": [
+    [
+      5,
+      11,
+      "archived",
+      "Three exact declaration slots; scope consists of typed signatures and stated independent contract inputs",
+      "Count the ordinary API observations only; no crypto-algorithm or experimental conclusion audited"
+    ],
+    [
+      13,
+      15,
+      "archived",
+      "O0/O2 size/call track and independent disposition; width refusal does not imply behavior by parsed shape",
+      "Only exact name and native profile, not cold SDK verification"
+    ],
+    [
+      17,
+      17,
+      "open",
+      "General parser, alternate APIs, layouts and compiler policy outside the studied scope",
+      "No general native backend evidence"
+    ],
+    [
+      21,
+      21,
+      "recipe",
+      "Exact original providers/compiler/header provenance needed for replay",
+      "No package extraction or algorithm verification"
+    ],
+    [
+      30,
+      30,
+      "reported",
+      "Historical native replays are reported, not freshly run here",
+      "Independent rerun requires exact environment"
+    ]
+  ],
+  "VARIADIC-ABI-2026-11-25": [
+    [
+      5,
+      7,
+      "scope",
+      "Actual default promotions and architecture-dependent variadic calls differ from fixed-calling classes",
+      "No inference from a bare ellipsis"
+    ],
+    [
+      20,
+      27,
+      "archived",
+      "Five scoped placement records and Microsoft convention on Linux separated from Windows deployment",
+      "Target condition labels are not an OS/SDK result"
+    ],
+    [
+      29,
+      31,
+      "reconstructed",
+      "Independent conversion to binary32 then promotion to binary64 agrees with retained per-vector data; inspect incompatible recorded controls",
+      "Other per-row fields not re-measured, general C promotions not verified broadly"
+    ],
+    [
+      35,
+      35,
+      "recipe",
+      "Original cross-tool lock maintained",
+      "No artifact replay"
+    ],
+    [
+      45,
+      45,
+      "recipe",
+      "Clang library-path extraction qualifier",
+      "No execution proof"
+    ]
+  ],
+  "WIN32-HEADER-IMPORT-2026-11-25": [
+    [
+      3,
+      9,
+      "archived",
+      "Three Win32 declarations require independent last-error/lifetime premises",
+      "Matching header widths and names do not establish native ownership behavior"
+    ],
+    [
+      11,
+      11,
+      "recipe",
+      "Author-supplied platform specification pointers only",
+      "No independent primary spec retrieval in this audit"
+    ],
+    [
+      22,
+      24,
+      "reconstructed",
+      "Eight concrete Linux mock output rows independently reconstructed; PE link artifacts preserve exact import inventory",
+      "Linux behavior is a mock, not Windows execution"
+    ],
+    [
+      26,
+      26,
+      "open",
+      "The bounded target has cross-link/ABI evidence only; no general Win32 validation",
+      "Actual target/SDK runtime remains needed"
+    ],
+    [
+      30,
+      30,
+      "recipe",
+      "Exact Clang/LLD/GCC and MinGW archive requirements scoped",
+      "No fresh target tools"
+    ]
+  ],
+  "WINDOWS-COFF-PROFILES-2026-11-25": [
+    [
+      5,
+      7,
+      "archived",
+      "Two target subjects preserve LLP64 geometry but differ in call ABI",
+      "No native Windows compiler/host acceptance"
+    ],
+    [
+      9,
+      18,
+      "archived",
+      "Static archive, import-library and PE metadata observe distinct library requirements and wrong target entries",
+      "Receipt checks only; no wrong-architecture links rerun"
+    ],
+    [
+      20,
+      22,
+      "open",
+      "COFF object timestamp and deterministic archive headers are distinct; platform rollout remains separate",
+      "No runtime/signing/ABI widening"
+    ],
+    [
+      26,
+      26,
+      "recipe",
+      "Tool profile and cross-build named",
+      "No production exporter run"
+    ],
+    [
+      34,
+      34,
+      "recipe",
+      "Ledger contains resolved target/format artifacts, not OS SDK validation",
+      "No native execution"
+    ]
+  ]
+}

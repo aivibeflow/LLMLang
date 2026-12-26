@@ -1,0 +1,16 @@
+{
+  "python": "889c603f0d17cb54060951bcf4c4f9b8c9ebd9e52b392c70209bbb9755d797d9",
+  "kernel": "6.18.64",
+  "arch": "x86_64",
+  "orders": [["C0","D0","D1","C1"],["D0","C1","C0","D1"],["C1","D1","D0","C0"],["D1","C0","C1","D0"]],
+  "paths": ["/data/report","/bin/interpreter","/svc/socket","/hosts/local/archive"],
+  "bindings": [
+    ["stock","direct",true],
+    ["custom","direct",true],
+    ["custom","filtered",true],
+    ["stock","filtered",true],
+    ["stock","direct",false]
+  ],
+  "files": {"left":"ABC","right":"XYZ","stock":"stock","custom":"custom","direct":"direct","filtered":"filtered","archive":"local-archive"},
+  "passive": ["direct","filtered","archive"]
+}

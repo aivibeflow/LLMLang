@@ -149,7 +149,7 @@ impl Candidate {
         result["solver_check"] = json!(true);
         let mut hit = None;
         let mut saw_candidate = false;
-        for run in history.decimal(result) {
+        for run in history.equation(result) {
             saw_candidate = true;
             let value = &run["certificate"];
             if value["format"] != FORMAT {

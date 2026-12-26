@@ -1,0 +1,12 @@
+case q0 q1 native_leases elf_leases
+normal A C 2 2
+early A C 2 2
+late A C 2 2
+purge -5 -5 2 2
+revoke -5 -5 2 2
+failed -5 -5 2 2
+cancel -125 C 2 2
+full A -11 1 1
+reverse A C 2 2
+repeat -5 -5 2 2
+direct Linux matched 2

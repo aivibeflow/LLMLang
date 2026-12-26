@@ -1,0 +1,3 @@
+session RT38_Refinement_Witness = CRefine +
+  sessions Refine
+  theories RT38_Refinement_Witness

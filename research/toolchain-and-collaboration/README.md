@@ -1,5 +1,7 @@
 # Toolchain, build, storage and collaboration
 
+- [Local action register](RT-11/LOCAL-ACTION-REGISTER-01/REPORT.md) finds a stale request-only match after a C header edit. Remote build authorization remains untested.
+
 - [Branch-local bound migration replay](RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md) checks two exact bound targets, their compatibility hashes and native values after rebinding one implementation.
 - [On-demand effect migration recovery](RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md) repairs the exact failed-rebind workspace, rejects a stale commit, and checks selected and bypassed offloads through cold native builds.
 

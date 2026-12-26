@@ -1,0 +1,90 @@
+[
+  {
+    "id": "xdev1",
+    "family": "gain",
+    "current": "p27",
+    "previous": "p26",
+    "state": {
+      "east": {
+        "gain": 2,
+        "bias": 0
+      },
+      "west": {
+        "gain": 6,
+        "bias": 4
+      }
+    },
+    "brief": "In the east slot, change the gain to 8 and leave bias and the west slot unchanged.",
+    "target": {
+      "slot": "east",
+      "field": "gain",
+      "value": 8
+    }
+  },
+  {
+    "id": "xdev2",
+    "family": "bias",
+    "current": "p35",
+    "previous": "p32",
+    "state": {
+      "east": {
+        "gain": 4,
+        "bias": 0
+      },
+      "west": {
+        "gain": 2,
+        "bias": 4
+      }
+    },
+    "brief": "Set only the west bias to -2; keep its gain and the east slot unchanged.",
+    "target": {
+      "slot": "west",
+      "field": "bias",
+      "value": -2
+    }
+  },
+  {
+    "id": "xdev3",
+    "family": "gain",
+    "current": "p41",
+    "previous": "p40",
+    "state": {
+      "east": {
+        "gain": 2,
+        "bias": 8
+      },
+      "west": {
+        "gain": 6,
+        "bias": 2
+      }
+    },
+    "brief": "The west slot should multiply each input by 4 rather than 6, while preserving its offset.",
+    "target": {
+      "slot": "west",
+      "field": "gain",
+      "value": 4
+    }
+  },
+  {
+    "id": "xdev4",
+    "family": "bias",
+    "current": "p55",
+    "previous": "p58",
+    "state": {
+      "east": {
+        "gain": 8,
+        "bias": -4
+      },
+      "west": {
+        "gain": 4,
+        "bias": 8
+      }
+    },
+    "brief": "Use the east slot and set its additive bias to 6. Do not alter either gain.",
+    "target": {
+      "slot": "east",
+      "field": "bias",
+      "value": 6
+    }
+  }
+]

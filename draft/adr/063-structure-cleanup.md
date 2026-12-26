@@ -66,6 +66,15 @@ without an operation still destroys its initialized components.
 | Fully initialized owner | Owner's cleanup operation, if any; then own fields in reverse declaration order; then parent subobjects in reverse parent declaration order. |
 | Construction ends before the complete owner exists | No owner cleanup operation. Destroy only components that finished initialization, in reverse order of completed initialization. |
 
+On an ordinary early construction error, first destroy initialized
+local parts in reverse order of completed initialization. Then destroy
+still-owned input parameters in reverse signature declaration order.
+Exclude moved parameters. Each live owner is destroyed exactly once,
+with its established complete-value cleanup order. The incomplete root
+has no cleanup call. For parameters a, b, c, d with b staged before a,
+the error order is a, b, d, c. This rule adds no unwind, panic or
+foreign disposal behavior.
+
 Parent subobjects initialize in declaration order before own fields
 in declaration order. A failure during nested construction applies
 the same partial-initialization rule inside the failing component
@@ -165,4 +174,4 @@ cannot establish their own required safety premises. Run the tests
 through authoring, commit or the applicable negative check, fresh
 import and native builds at O0 and O3.
 
-The [native integration test](../build/server/tests/structure_cleanup_target.py) saves and imports a package and exercises a real Linux descriptor through an owner move, a nested owner, an early return, and explicit close on success and failure. It also checks reachability of the cleanup provider through a C ABI export. The current verifier reports required behavioral proofs or applicable state checks as unsupported when the relevant scope includes automatic cleanup. The [resource ownership test](../build/server/tests/resource_ownership_target.py) checks that foreign callers can read the descriptor number and cannot forge, modify, or prematurely release a file owner. The earlier `stdlib.io` release retains its native owner.
+The [native integration test](../build/server/tests/structure_cleanup_target.py) saves and imports a package and exercises a real Linux descriptor through an owner move, a nested owner, an early return, and explicit close on success and failure. It also checks reachability of the cleanup provider through a C ABI export. The descriptor path still lacks general verification of automatic cleanup. [Static record cleanup](../reports/implementation-070-static-cleanup.md) checks a separate closed set of non-resource owners and associated scheduling contracts. The [resource ownership test](../build/server/tests/resource_ownership_target.py) checks that foreign callers can read the descriptor number and cannot forge, modify, or prematurely release a file owner. The earlier `stdlib.io` release retains its native owner.

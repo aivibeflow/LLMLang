@@ -1,0 +1,32 @@
+{
+  "held-birch": {
+    "committed": true,
+    "observed_applied_revisions": [
+      2,
+      3
+    ],
+    "snapshot": "bf592979618d3652e624113c95a19e60db68e38fde7ea340432988f9cabce556",
+    "stale_unchanged_r1": true,
+    "total_with_setup_ns": 1212615422
+  },
+  "held-elm": {
+    "committed": true,
+    "observed_applied_revisions": [
+      2,
+      3
+    ],
+    "snapshot": "2ff0fcfaa241ad1f77f672fda5342472433a3580433b8a46917b91ad4211f0c1",
+    "stale_unchanged_r1": true,
+    "total_with_setup_ns": 1292584528
+  },
+  "held-iris": {
+    "committed": true,
+    "observed_applied_revisions": [
+      2,
+      3
+    ],
+    "snapshot": "585b8a18dd3636e70a91c3ef091f23c34bec85056987e24ea0cb2992e6d2bfad",
+    "stale_unchanged_r1": true,
+    "total_with_setup_ns": 1961977424
+  }
+}

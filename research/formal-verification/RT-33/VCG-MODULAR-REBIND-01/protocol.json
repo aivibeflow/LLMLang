@@ -1,0 +1,19 @@
+{
+  "id": "VCG-MODULAR-REBIND-01",
+  "study": "vcg-04-modular-generation",
+  "criteria": ["c3", "c4"],
+  "base": "1233bb1dc2c38873df7735e62ec8f39e9300a982",
+  "question": "Does the ordinary generator distinguish changed projected writes and providers even when all decisions agree? Can an independent consumer detect missing roles, stale steps and a swapped progress formula?",
+  "inputs": "At base, use ../VCG-MODULAR-WAVE-01/{capture.py,audit.py,protocol.json,bodies.json}, including all nine arms and their named semantic oracles, plus these two new arms run with the same warm preview as call_reference.",
+  "bodies": {
+    "provider_safe": {"canonicalBody": "{ self.upper = 1i64; self.lower = 1i64; }"},
+    "caller_safe": {"canonicalBody": "{ call(\"@provider@\", \"@plain@\", &mut self.left.base); self.left.base.lower = 1i64; }"}
+  },
+  "extra": {
+    "call_safe_provider": {"provider":"provider_safe","caller":"caller_reference","ownerCapFailures":[],"publish":true},
+    "call_safe_path": {"provider":"provider_reference","caller":"caller_safe","ownerCapFailures":[],"publish":true}
+  },
+  "budget": "Linux x86_64, locked debug build without debug symbols, Rust 1.85.1, Python 3.12, Z3 4.13.3. Record actual executable digests. Seeds 37 then 91, eleven disposable MCP catalogs per seed, 30 s per request, 240 s per seed. No recursive execution.",
+  "c3": "Use the wave independent transition, formula and receipt checks for all cases. Expect all three positive state catalogs to publish with different caller identities, identical required contract and distinct caller write footprints for the redirected path. Compare caller publication obligation identities for overlap. Recompute strict descent for guarded n=1..3 from actual self-call requests. Expect Conflict before recursion generation and combined iterator progress only.",
+  "c4": "In each positive state preview omit each individual row and separately duplicate it. Substitute old provider or old write footprint alone in each new positive. Change required contract and verdict on reference. Drop each sequence role individually and replace stride-zero progress goal with stride-one progress, retaining all other goals. Require independent rejection of every mutation. Compare seed summaries. Any unexpected acceptance or incorrect rule, identity or gate prediction falsifies the corresponding bounded expectation. No inference of product tamper detection or total termination."
+}

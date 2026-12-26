@@ -4,7 +4,7 @@
     {
       "id": "corpus-reconciliation",
       "goal": "Reconcile the research inventory and the claims that depend on each source at a pinned revision.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md",
         "r2": "research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md",
@@ -54,7 +54,15 @@
         "r46": "research/research-management/RT-00/RT-00-RT13-ADJACENCY.md",
         "r47": "research/research-management/RT-00/RT-00-RT07-ADJACENCY.md",
         "r48": "research/research-management/RT-00/RT-00-RT05-ADJACENCY.md",
-        "r49": "research/research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md"
+        "r49": "research/research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md",
+        "r50": "research/research-management/RT-00/RT-00-RT12-ADJACENCY.md",
+        "r51": "research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-BATCH.md",
+        "r52": "research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-SEMANTIC-TRANCHE.md",
+        "r53": "research/research-management/RT-00/RT-00-INDEX-AND-PROVENANCE-RELATIONSHIPS.md",
+        "r54": "research/research-management/RT-00/RT-00-RESIDUAL-CROSS-STUDY-SCOPE.md",
+        "r55": "research/research-management/RT-00/RT-00-FINAL-RESIDUAL-C5-HANDOFF.md",
+        "r56": "research/research-management/RT-00/RT-00-C5-RESIDUAL-SOURCE-REVIEW.md",
+        "r57": "research/research-management/RT-00/RT-00-C5-CITATION-CLAIM-REGISTER.md"
       },
       "criteria": [
         {
@@ -104,7 +112,7 @@
         {
           "id": "c5",
           "test": "Record each outstanding discrepancy or inaccessible source against its revision and affected claims, including any unresolved translation, citation or upstream coverage gaps.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r32",
             "r33",
@@ -122,7 +130,15 @@
             "r46",
             "r47",
             "r48",
-            "r49"
+            "r49",
+            "r50",
+            "r51",
+            "r52",
+            "r53",
+            "r54",
+            "r55",
+            "r56",
+            "r57"
           ]
         }
       ]
@@ -220,7 +236,26 @@
         "r31": "research/research-management/RT-00/RT-00-PUBLISHED-CLAIM-DELTA.md",
         "r32": "research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md",
         "r33": "research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md",
-        "r34": "research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md"
+        "r34": "research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md",
+        "r35": "research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md",
+        "r36": "research/research-management/RT-00/RT-00-VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT.md",
+        "r37": "research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md",
+        "r38": "research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md",
+        "r39": "research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md",
+        "r40": "research/research-management/RT-00/RT-00-RT30-TRANSLATION-CLAIM-AUDIT.md",
+        "r41": "research/research-management/RT-00/RT-00-RT13-FFI-CLAIM-FAMILY-AUDIT.md",
+        "r42": "research/research-management/RT-00/RT-00-CLAIM-INVENTORY.md",
+        "r43": "research/research-management/RT-00/RT-00-FORMAL-CLAIMS.md",
+        "r44": "research/research-management/RT-00/RT-00-RT33-RESIDUAL.md",
+        "r45": "research/research-management/RT-00/RT-00-FORMAL-RESIDUAL.md",
+        "r46": "research/research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md",
+        "r47": "research/research-management/RT-00/RT-00-MANAGEMENT-RESIDUAL.md",
+        "r48": "research/research-management/RT-00/RT-00-TOOLCHAIN-RESIDUAL.md",
+        "r49": "research/research-management/RT-00/RT-00-RUNTIME-RESIDUAL.md",
+        "r50": "research/research-management/RT-00/RT-00-SEMANTIC-RESIDUAL.md",
+        "r51": "research/research-management/RT-00/RT-00-COMPILER-RESIDUAL.md",
+        "r52": "research/research-management/RT-00/RT-00-EMBEDDED.md",
+        "r53": "research/research-management/RT-00/CSV-CLAIMS-01/REPORT.md"
       },
       "criteria": [
         {
@@ -268,7 +303,26 @@
             "r31",
             "r32",
             "r33",
-            "r34"
+            "r34",
+            "r35",
+            "r36",
+            "r37",
+            "r38",
+            "r39",
+            "r40",
+            "r41",
+            "r42",
+            "r43",
+            "r44",
+            "r45",
+            "r46",
+            "r47",
+            "r48",
+            "r49",
+            "r50",
+            "r51",
+            "r52",
+            "r53"
           ]
         },
         {
@@ -288,7 +342,25 @@
             "r31",
             "r32",
             "r33",
-            "r34"
+            "r34",
+            "r35",
+            "r36",
+            "r37",
+            "r38",
+            "r39",
+            "r40",
+            "r41",
+            "r42",
+            "r43",
+            "r44",
+            "r45",
+            "r46",
+            "r47",
+            "r48",
+            "r49",
+            "r50",
+            "r51",
+            "r52"
           ]
         }
       ]

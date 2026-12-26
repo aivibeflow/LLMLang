@@ -292,7 +292,12 @@ fn project_body_with_syntax(
                 _ => None,
             };
             let spelling = expanded.as_deref().unwrap_or(spelling);
-            (parse_type(spelling, &type_parameters).map_err(validation)?, None)
+            if active && llmlang_spg::named_function_text::parametric_sum::shared_input(&signature.typed)
+                && spelling.starts_with("Shared<") {
+                (BodyType::SharedInput, None)
+            } else {
+                (parse_type(spelling, &type_parameters).map_err(validation)?, None)
+            }
         };
         parameters.push((name.to_owned(), ty.clone()));
         slots.insert(name.to_owned(), Slot { ty, mutable: false, callback });

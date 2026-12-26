@@ -36,6 +36,7 @@ mod computation;
 pub mod floating;
 pub mod ordinary_validator;
 mod file_buffer;
+pub mod scoped_read;
 mod dispatch;
 mod ordinary_run_frame;
 mod portable_total;
@@ -44,6 +45,8 @@ pub mod sequence_empty;
 mod ordinary_project_helper;
 mod ordinary_launcher;
 mod layout_size;
+mod c_str_match;
+pub mod bounded_c_str;
 mod unit_store;
 pub mod simd;
 pub mod instruction;
@@ -133,6 +136,11 @@ pub mod transaction;
 pub mod nominal;
 pub mod parent_record;
 pub mod parametric_move;
+pub mod iterator_chain;
+pub mod owned_event;
+pub mod zip_consumer;
+pub mod vector_call;
+pub mod observation_call;
 pub mod parametric_sum;
 pub mod sum_call;
 pub mod record_call;
@@ -2303,6 +2311,10 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = scoped_read::replay(self)? {
+            if contract != crate::canonical_ast::memory_read::PLAIN { return Err(invalid("unexpected scoped Result contract")); }
+            return Ok(body);
+        }
         // A declaration has no code references or alternate signature.
         // Reject stray metadata before dispatching on any of those fields.
         if self.text.starts_with("extern ") {
@@ -2338,6 +2350,11 @@ impl NamedFunctionText {
         if self.checked_forward() { return self.checked_forward_body(contract); }
         if let Some(body) = nominal::replay(self)? { return Ok(body); }
         if let Some(body) = record_call::replay(self)? { return Ok(body); }
+        if let Some(body) = observation_call::replay(self)? { return Ok(body); }
+        if let Some(body) = vector_call::replay(self)? { return Ok(body); }
+        if let Some(body) = zip_consumer::replay(self)? { return Ok(body); }
+        if let Some(body) = owned_event::replay(self)? { return Ok(body); }
+        if let Some(body) = iterator_chain::replay(self)? { return Ok(body); }
         if let Some(body) = sum_call::replay(self)? { return Ok(body); }
         if let Some(body) = parametric_sum::replay(self)? { return Ok(body); }
         if let Some(body) = parametric_move::replay(self)? { return Ok(body); }
@@ -2379,6 +2396,8 @@ impl NamedFunctionText {
         if let Some(body) = self.bootstrap_stdio_forward_body()? {
             return Ok(body);
         }
+        if let Some(body) = bounded_c_str::replay(self, contract)? { return Ok(body); }
+        if let Some(body) = self.c_str_match()? { return Ok(serde_json::to_value(body)?); }
         if let Some(body) = self.layout_size_body()? {
             return Ok(serde_json::to_value(body)?);
         }
@@ -2523,7 +2542,7 @@ impl NamedFunctionText {
             }
             return Ok(());
         }
-        if sum_call::replay(self)?.is_some() || parametric_sum::replay(self)?.is_some() {
+        if bounded_c_str::recognizes(self) || self.c_str_match()?.is_some() || vector_call::replay(self)?.is_some() || scoped_read::replay(self)?.is_some() || zip_consumer::replay(self)?.is_some() || observation_call::replay(self)?.is_some() || owned_event::replay(self)?.is_some() || iterator_chain::replay(self)?.is_some() || sum_call::replay(self)?.is_some() || parametric_sum::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("generic sum named signature mismatch"));
             }

@@ -1,0 +1,190 @@
+{
+  "experiment": "ORDINARY-SEMANTIC-IDENTITY-CLAIMS-01",
+  "registry": {
+    "path": "research/research-management/registry/stage-0.json",
+    "blob": "3e51ed4c476c828e6d10e5a9d0d30f01c720a230"
+  },
+  "baseline": "89ae7c729cf8b80e9fab6dbc852445520f975879",
+  "criteria": {
+    "c3": "Inventory the remaining claims across the pinned corpus, including reports without structural warnings.",
+    "c4": "For each claim, verify the source and record the evidence class, reproduction outcome, limits, falsifier and affected decisions."
+  },
+  "question": "Which published material claims distinguish correct normalization of ordinary typed data from omission of evaluation order, source occurrences, reference topology or a captured receiver?",
+  "selection": "Four direct RT-05 reports about the executable identity of aggregate operations and retained context. Equal scalar fields, object contents or instructions can leave a different trace or source mapping. Read every line of the four fixed reports and cover every material claim in this scope, with exact spans and a decision link. Do not select by warnings or direction-wide credit. A counted unit may group tightly coupled counts and findings sharing the same evidence, falsifier and decision impact.",
+  "reports": {
+    "named-record": {
+      "report": {
+        "path": "research/semantic-representation/RT-05/RT-05-NAMED-RECORD-EVALUATION-2026-11-25.md",
+        "blob": "a3ef6d53d2426f54e962d49d9a4f32aa2f77e8e4"
+      },
+      "fixture": [
+        {
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/evidence.json",
+          "blob": "3160c4cf0310b719c0fffa8304bf9235da7714df"
+        },
+        {
+          "path": "research/semantic-representation/RT-05/NAMED-RECORD-01/run.py",
+          "blob": "b97ef8999991c1c43b5d789c49c70a228fd6db3f"
+        },
+        {
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/__init__.py",
+          "blob": "a611c5c0ef8f5d435524387e328c928550f5cd9b"
+        },
+        {
+          "path": "research/PROTOTYPES/DEPENDENCY-GRAPH-01/src/semantic_graph.py",
+          "blob": "0e86564830d3668ee888ee7f7f5994be953a2598"
+        }
+      ],
+      "scope": "Whole direct report for material claims about deterministic semantic projection and execution."
+    },
+    "shared-instruction": {
+      "report": {
+        "path": "research/semantic-representation/RT-05/RT-05-SHARED-INSTRUCTION-PROVENANCE-2026-11-25.md",
+        "blob": "ca6d4c4545f9bb8e6cfbf81bdd1b8005621f5027"
+      },
+      "fixture": [
+        {
+          "path": "research/semantic-representation/RT-05/SHARED-INSTRUCTION-PROVENANCE-01/evidence.json",
+          "blob": "c8716216386e120ebf8ecb697bc0e1c6e994b3ac"
+        },
+        {
+          "path": "research/semantic-representation/RT-05/SHARED-INSTRUCTION-PROVENANCE-01/run.py",
+          "blob": "5882c650237d7de954da8a0e7789bf6bdcece1fb"
+        }
+      ],
+      "scope": "Whole direct report for material claims about deterministic semantic projection and execution."
+    },
+    "mutable-reference": {
+      "report": {
+        "path": "research/semantic-representation/RT-05/RT-05-MUTABLE-REFERENCE-TOPOLOGY-2026-11-25.md",
+        "blob": "3d6c6d08afa8a3039a41c9823bc519caab1e4399"
+      },
+      "fixture": [
+        {
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/evidence.json",
+          "blob": "86b663ecf2cb97c5504e1fbd2e608fd39a094e6f"
+        },
+        {
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/observe.js",
+          "blob": "494b0adfe643b0f38d841fb8203e3b7a8377076a"
+        },
+        {
+          "path": "research/semantic-representation/RT-05/MUTABLE-REFERENCE-TOPOLOGY-01/run.py",
+          "blob": "a75c48a542f95c2649dde8b1b11b742b7eff02fc"
+        }
+      ],
+      "scope": "Whole direct report for material claims about deterministic semantic projection and execution."
+    },
+    "bound-method": {
+      "report": {
+        "path": "research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md",
+        "blob": "cc0daf19e69156eb71e955615746b5cd249a85bc"
+      },
+      "fixture": [
+        {
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/evidence.json",
+          "blob": "d3404f52136c97abd11cfc9fbd48945ec821d973"
+        },
+        {
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.c",
+          "blob": "578fe323aaf9f196ebea9ef8876495c5fba89490"
+        },
+        {
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/observe.rs",
+          "blob": "0fe093d7d2a149b68548bc88d3f168754d9a6f60"
+        },
+        {
+          "path": "research/semantic-representation/RT-05/STATEFUL-BOUND-METHOD-01/run.py",
+          "blob": "82c4f5d7eafd1b30fa9bc50583f50029d625b2c6"
+        }
+      ],
+      "scope": "Whole direct report for material claims about deterministic semantic projection and execution."
+    }
+  },
+  "deduplication_inputs": [
+    {
+      "path": "research/research-management/RT-00/MARKDOWN-COVERAGE-RT27-01/partition-1.json",
+      "blob": "19ec0fe867d8df0f0a3f850f9e775dd0d9b4a6a1"
+    },
+    {
+      "path": "research/research-management/RT-00/MARKDOWN-COVERAGE-RT27-01/partition-2.json",
+      "blob": "1fd4fd9bc3470e9b49aa38e0d96d33dbdb350eb6"
+    },
+    {
+      "path": "research/research-management/RT-00/MARKDOWN-COVERAGE-RT27-01/partition-3.json",
+      "blob": "1c16cf7f0e935b94a4628f10562d7f022e51a0fc"
+    },
+    {
+      "path": "research/research-management/RT-00/RT05-ADJACENCY-01/review.tsv",
+      "blob": "c8988233c81a34e2ca72ececdf06eaf1ac94ff03"
+    },
+    {
+      "path": "research/research-management/RT-00/RT05-ADJACENCY-01/protocol.json",
+      "blob": "7a722f3e4a734a49a245be29a7427aa2fc4e6f01"
+    },
+    {
+      "path": "research/research-management/RT-00/PUBLISHED-CLAIM-DELTA-01/claims.tsv",
+      "blob": "80f9d91b678bde01bd98141d5d14fc65a0e88cb7"
+    },
+    {
+      "path": "research/research-management/RT-00/RECENT-IMPLEMENTATION-CLAIM-CENSUS-01/claims.tsv",
+      "blob": "0f89d432b9c94ecb2ceb53af8b4bab8142506254"
+    },
+    {
+      "path": "research/research-management/RT-00/WORKSPACE-RECOVERY-CLAIM-AUDIT-01/claims.json",
+      "blob": "7534588080004e92cc09f861926466652e4bfb73"
+    },
+    {
+      "path": "research/research-management/RT-00/VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT-01/claims.json",
+      "blob": "38b24d6ee9932aacbb1c87c6a17140581252c1a2"
+    },
+    {
+      "path": "research/research-management/RT-00/RT30-TRANSLATION-CLAIMS-01/claim-assignments.json",
+      "blob": "651e166cba54a1aff83b5dc5faec18d33eb98801"
+    },
+    {
+      "path": "research/research-management/RT-00/RT13-FFI-CLAIM-FAMILY-01/claims.json",
+      "blob": "8e168979bf90e1290b6a17ccf359a5eb976f1449"
+    },
+    {
+      "path": "research/research-management/RT-00/C5-CITATION-CLAIMS-01/claims.json",
+      "blob": "93f14adf3a37cf816644c6227d46184f45752682"
+    }
+  ],
+  "deduplication_rule": "Check the coordinated Markdown partition by exact path, blob and existing claim spans. Check later direct claim ledgers and adjacent RT-05 relationships for exact overlapping coordinates; inventory, citation, adjacency or source identity alone earns no second scientific claim credit. Full report or existing claim overlap withhold new credit until reviewed. Report the duplicate universe actually checked.",
+  "accepted_sources": [
+    {
+      "path": "draft/adr/020-immutable-objects-and-implhash-calls.md",
+      "blob": "d23c5ef57913910bd64b61e815e79cae59921563"
+    },
+    {
+      "path": "draft/adr/052-ownership-and-memory-model.md",
+      "blob": "1ba1089707c30350df9449409e085269eeb7717a"
+    },
+    {
+      "path": "draft/adr/030-per-table-package-dumps.md",
+      "blob": "49689466ffb2e4f61f49275800abc0d52ad5a1f6"
+    },
+    {
+      "path": "draft/adr/082-native-verification-ir-and-vcg.md",
+      "blob": "f080c7a28d0eab42b2671a0f844b09fcad1110f3"
+    }
+  ],
+  "plan": [
+    "Publish and verify this exact selection on the isolated branch before inspecting archived measured results or executing replays. Preserve all four listed artifacts even if reproduction fails. Keep registry wording and status untouched.",
+    "Compare fresh deterministic runner output against archive after recording runtime/compiler identity. Recompute independent semantic controls from the retained unit-level inputs/observations without importing the producer. Explain byte mismatches, shared assumptions and any unavailable proof or native execution.",
+    "Test negative controls for omitted or duplicate observations, changed ordered behavior at the same scalar result, changed aliasing at equal contained values or a stale/missing source occurrence. Bind results to exact paths and retained blobs.",
+    "Keep baseline pin, reported original inputs, reproducing toolchain and applicable accepted ADRs distinct. Record precise source, evidence class, reproduction result, scope limits, falsifier and affected decisions in machine-readable entries."
+  ],
+  "exclusions": [
+    "No cryptographic properties, digest design, performance of hash algorithms or attacks. Stored labels are opaque identifiers only; compare decoded records, observable traces and exact registered source coordinates.",
+    "No security or offensive workflows, private or benchmark organizer material or held-out data. No compiler cache work, new candidate scoring, production changes or final compatibility audit.",
+    "Only synthetic public studies and their exact artifacts. Wider RT-05 scope and general corpus closure remain pending. No fresh measured speed comparison."
+  ],
+  "controls": [
+    "Independent direct evaluation of at least one pinned deterministic fixture and archive comparison or precise unavailable reason.",
+    "Two clean runs of the scoped auditor under different Python hash seeds. Reject wrong source identity, omitted or duplicate case, and false behavioral equivalence.",
+    "No automatic promotion from facts about archive layout, preserved values or source-map acceptance to production refinement or adoption."
+  ],
+  "execution_budget": "Local standard-library auditor with seeds 37 and 91, 60 seconds each; local published fixture runners capped at 180 seconds each."
+}

@@ -53,6 +53,10 @@ def check_construction(ids, manifest, row, generated, n, other):
     for i, value in enumerate((n, other)):
         wire += f"(declare-const slot_{premise}_{i} Int)\n(assert (= slot_{premise}_{i} {value}))\n"
     wire += f"(assert (not (= slot_{premise}_0 {n})))\n(check-sat)\n(exit)\n"
+    return check_wire(manifest, row, generated, wire)
+
+
+def check_wire(manifest, row, generated, wire):
     fmt = "alethe/carcara-qf-lia-v1"
     semantics = [manifest["language_version"], manifest["language_component_registry_digest"]]
     query = digest(["llmlang-certificate-query/v1", fmt, semantics, wire])
@@ -73,7 +77,7 @@ def check_construction(ids, manifest, row, generated, n, other):
         verdict = subprocess.check_output([os.environ["LLMLANG_CERTIFICATE_CARCARA"], "check",
                                            proof_file, query_file], text=True, timeout=5)
         assert verdict.strip() == "valid"
-    return dict(implementation=subject, structure=ids["state"], contract=ids["bound"], rule=row["rule_hash"],
+    return dict(implementation=row["implementation_hash"], structure=row["struct_impl_hash"], contract=row["contract_hash"], rule=row["rule_hash"],
                 query=query, wire_bytes=len(wire), wire_sha256=sha256(wire.encode()).hexdigest(),
                 payload_bytes=len(payload), payload_sha256=sha256(payload).hexdigest(),
                 tools=evidence["tools"], semantics=semantics), wire, payload

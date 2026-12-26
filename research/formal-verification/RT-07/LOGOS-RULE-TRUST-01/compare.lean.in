@@ -1,0 +1,38 @@
+import Lean
+import Cpc.Logos
+import Cpc.SmtTyping
+section
+open Lean Elab Command
+open Eo SmtEval Smtm
+set_option maxHeartbeats 10000000
+set_option maxRecDepth 4096
+
+elab "#recheck " source:ident " as " target:ident : command => do
+  let root ← liftCoreM <| resolveGlobalConstNoOverloadCore source.getId
+  let allNames ← Lean.collectAxioms root
+  let [ax] := allNames.toList.filter (fun n => n.toString.contains "native_decide")
+    | throwError "expected one native dependency"
+  let some (.axiomInfo info) := (← getEnv).find? ax
+    | throwError "missing native assumption"
+  let type := info.type
+  unless type.isAppOfArity ``Eq 3 && type.getAppArgs[0]!.isConstOf ``Bool &&
+      type.getAppArgs[2]!.isConstOf ``Bool.true do
+    throwError "unexpected assumption type"
+  let evidence := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)
+  liftCoreM <| addDecl (.thmDecl { name := target.getId, type := type, value := evidence, levelParams := [] })
+  let deps ← Lean.collectAxioms target.getId
+  let proposition ← liftTermElabM <| Meta.ppExpr type
+  logInfo (Json.mkObj [("root",toJson root.toString), ("assumption",toJson ax.toString),
+    ("claim",toJson proposition.pretty), ("kernel",toJson target.getId.toString),
+    ("dependencies",toJson (deps.toList.map Name.toString)),
+    ("constants",toJson (type.getUsedConstants.toList.map Name.toString))]).compress
+
+end
+open Eo SmtEval Smtm
+
+-- Exact proof-only aliases from Cpc/Proofs/TermCompat.lean.
+namespace Term
+abbrev Char := Term.UOp UserOp.Char
+abbrev Seq := Term.UOp UserOp.Seq
+abbrev RegLan := Term.UOp UserOp.RegLan
+end Term

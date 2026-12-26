@@ -4,11 +4,12 @@
     {
       "id": "synthesis-aspect-coverage",
       "goal": "Establish which aspect results apply to an integrated language candidate.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
         "r2": "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION.md",
-        "r3": "research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md"
+        "r3": "research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md",
+        "r4": "research/research-management/planning-and-synthesis/CANDIDATE-ASPECT-MAP.md"
       },
       "criteria": [
         {
@@ -22,10 +23,11 @@
         {
           "id": "c2",
           "test": "For each candidate map the semantics, type, ownership, effect and security requirements to the same workload and assumptions. Identify gaps and withhold claims where evidence applies to a different profile.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]
@@ -41,7 +43,10 @@
         "r4": "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md",
         "r5": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md",
         "r6": "research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md",
-        "r7": "research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md"
+        "r7": "research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md",
+        "r8": "research/research-management/planning-and-synthesis/CHECKED-READ-VECTOR-JOINS.md",
+        "r9": "research/research-management/planning-and-synthesis/VECTOR-COMPATIBILITY.md",
+        "r10": "research/research-management/planning-and-synthesis/VECTOR-INTERACTIONS-02/REPORT.md"
       },
       "criteria": [
         {
@@ -62,7 +67,10 @@
             "r4",
             "r5",
             "r6",
-            "r7"
+            "r7",
+            "r8",
+            "r9",
+            "r10"
           ]
         }
       ]
@@ -70,13 +78,16 @@
     {
       "id": "synthesis-specification-space",
       "goal": "Construct complete candidate specifications from compatible vectors.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md",
         "r2": "research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md",
         "r3": "research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md",
         "r4": "research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md",
-        "r5": "research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md"
+        "r5": "research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md",
+        "r6": "research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md",
+        "r7": "research/research-management/planning-and-synthesis/CONSTRUCTION-PUBLICATION-SPECIFICATION.md",
+        "r8": "research/research-management/planning-and-synthesis/NORMALIZED-SPECIFICATION-SPACE.md"
       },
       "criteria": [
         {
@@ -90,12 +101,15 @@
         {
           "id": "c2",
           "test": "Extend enumeration to the remaining language vectors. Document constraints, sampling or equivalence classes and preserve reasons for excluding each family of combinations.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
             "r3",
             "r4",
-            "r5"
+            "r5",
+            "r6",
+            "r7",
+            "r8"
           ]
         }
       ]
@@ -103,14 +117,16 @@
     {
       "id": "synthesis-candidate-comparison",
       "goal": "Determine whether complete candidates can be ranked on common workloads.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md",
         "r2": "research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md",
         "r3": "research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md",
         "r4": "research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md",
         "r5": "research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION.md",
-        "r6": "research/research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md"
+        "r6": "research/research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md",
+        "r7": "research/research-management/planning-and-synthesis/COMPILED-DELIVERIES.md",
+        "r8": "research/research-management/planning-and-synthesis/TYPED-PROFILES.md"
       },
       "criteria": [
         {
@@ -125,12 +141,14 @@
         {
           "id": "c2",
           "test": "Pin workloads and weights before scoring. Compare integrated implementations with independent checks and show how missing observations or changed weights affect any ranking.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r3",
             "r4",
             "r5",
-            "r6"
+            "r6",
+            "r7",
+            "r8"
           ]
         }
       ]
@@ -138,11 +156,12 @@
     {
       "id": "synthesis-recommendations",
       "goal": "Derive whole-language recommendations from integrated evidence.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md",
         "r2": "research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md",
-        "r3": "research/research-management/planning-and-synthesis/NATIVE-BOUNDARY-REVERSALS.md"
+        "r3": "research/research-management/planning-and-synthesis/NATIVE-BOUNDARY-REVERSALS.md",
+        "r4": "research/research-management/planning-and-synthesis/QUESTION-REVIEW.md"
       },
       "criteria": [
         {
@@ -156,10 +175,11 @@
         {
           "id": "c2",
           "test": "Revisit each affected question after integrated comparison. Publish supported trade-offs, conditions that reverse the recommendation and unresolved ties with the smallest distinguishing test.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4"
           ]
         }
       ]

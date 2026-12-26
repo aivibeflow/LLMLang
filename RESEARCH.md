@@ -3728,39 +3728,58 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Archived scalar MVP release](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md)
 - **mvp-release** (completed) — Make the archived release profile and replay commands discoverable.
   - [Archived scalar MVP release](https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md)
-- **sglang-generation-and-branching** (partial) — Separate the effects of SGLang schema constraints and branching on the cost of verified edits.
+- **sglang-generation-and-branching** (completed) — Separate the effects of SGLang schema constraints and branching on the cost of verified edits.
   - [RT-01 — SGLang independent requests and shared-prefix DSL branches](research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md)
   - [RT-01 SGLang handoff of a revision-specific response schema](research/language-design/RT-01/RT-01-SGLANG-REVISION-HANDOFF.md)
   - [SGLang and LLMLang](research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md)
   - [RT-00 — Bounded checks of the SGLang comparison](research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md)
   - [RT-01 — SGLang branching and schema on pinned local inference](research/language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md)
-- **lmql-operation-constraints** (partial) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
+  - [RT-01: SGLang native-backend qualification and held-out timeout boundary](research/language-design/RT-01/SGLANG-LIVE-FACTORIAL-01/QUALIFICATION.md)
+  - [RT-01: native schema constraints and SGLang branching on fresh staged edits](research/language-design/RT-01/SGLANG-LIVE-FACTORIAL-01/REPORT.md)
+- **lmql-operation-constraints** (completed) — Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.
   - [RT-01 — LMQL operation constraints before reply completion](research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md)
   - [LMQL intermediate operation constraints with a pinned model and Toolchain](research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md)
-- **baml-client-parsing** (partial) — Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.
+  - [RT-01: live LMQL operation choices joined to the ordinary Toolchain](research/language-design/RT-01/LMQL-LIVE-WIRE-01/REPORT.md)
+- **baml-client-parsing** (completed) — Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.
   - [RT-01 — Generated BAML and strict scalar reply clients](research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md)
   - [RT-01 generated BAML parsing of staged edits](research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md)
   - [RT-01 BAML and strict JSON on live staged replies](research/language-design/RT-01/RT-01-BAML-INHERITED-LIVE.md)
-- **guidance-dependent-fields** (partial) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
+  - [RT-01 — BAML live staged parser development qualification](research/language-design/RT-01/BAML-QWEN-STAGED-LIVE-01/REPORT.md)
+  - [RT-01 — BAML qualification with no concrete example values](research/language-design/RT-01/BAML-QWEN-EXPLICIT-STAGED-LIVE-02/REPORT.md)
+  - [RT-01 — Live BAML and strict JSON on matched staged edits with controlled presentation](research/language-design/RT-01/BAML-QWEN-CONTROLLED-FORMAT-03/REPORT.md)
+- **guidance-dependent-fields** (completed) — Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.
   - [RT-01 — Operation-dependent edit generation in Guidance](research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md)
   - [Whole and operation-first prompts for live dependent edits](research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md)
   - [Whole and staged Guidance decoding on a pinned local model](research/language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md)
-- **outlines-typed-schemas** (partial) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
+  - [RT-01 — Instruction-tuned Guidance qualification for dependent edits](research/language-design/RT-01/GUIDANCE-QWEN-STAGED-01/REPORT.md)
+  - [Guidance qualification telemetry amendment](research/language-design/RT-01/GUIDANCE-QWEN-STAGED-01/qualification-amendment.md)
+  - [RT-01 — Matched whole and staged Guidance edits after 1.5B qualification](research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/REPORT.md)
+  - [Evaluation interruption and exact retry](research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/evaluation-interruption.md)
+- **outlines-typed-schemas** (completed) — Check whether typed Outlines constraints and a handwritten schema admit the same edits.
   - [RT-01 — Outlines constraints from typed and handwritten scalar edits](research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md)
   - [Outlines staged edit constraints on a production tokenizer](research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md)
-- **xgrammar-conformance** (partial) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
+  - [RT-01 — Native Outlines schema-origin development qualification](research/language-design/RT-01/OUTLINES-QWEN-LIVE-STAGED-01/REPORT.md)
+  - [RT-01 — Live native Outlines comparison of typed and handwritten staged schemas](research/language-design/RT-01/OUTLINES-QWEN-LIVE-EDGEID-02/REPORT.md)
+- **xgrammar-conformance** (completed) — Measure XGrammar acceptance errors and the cost of enforcing reply constraints.
   - [RT-01 — XGrammar and independently checked scalar edits](research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md)
   - [XGrammar staged edit masks on a production vocabulary](research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md)
   - [Pinned local model inference with and without XGrammar](research/language-design/RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md)
-- **dspy-instruction-optimization** (partial) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
+  - [RT-01 — XGrammar qualification distinguishes JSON framing from staged semantics](research/language-design/RT-01/XGRAMMAR-QWEN-STAGED-01/REPORT.md)
+  - [RT-01 — Prospective held-out XGrammar comparison with a shared bounded normalizer](research/language-design/RT-01/XGRAMMAR-QWEN-NORMALIZED-01/REPORT.md)
+- **dspy-instruction-optimization** (completed) — Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.
   - [RT-01 — DSPy instruction selection and held-out edit verification](research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md)
   - [Development-only instruction selection and live held-out edits](research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md)
   - [RT-01 — Development-only instruction selection with a pinned local model](research/language-design/RT-01/RT-01-DSPY-PINNED-LOCAL.md)
+  - [RT-01 — Prospective development freeze for DSPy instruction selection](research/language-design/RT-01/DSPY-PROSPECTIVE-FREEZE-01/REPORT.md)
+  - [RT-01 — Actual DSPy COPRO instruction optimization on native held-out staged edits](research/language-design/RT-01/DSPY-COPRO-NATIVE-QWEN-01/REPORT.md)
 - **vllm-sglang-prefix-reuse** (partial) — Compare vLLM and SGLang request latency, throughput and prefix reuse under matched serving conditions.
   - [RT-01 — Matched SGLang and vLLM prefix-trace protocol](research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md)
   - [RT-01 — Prefix accounting in SGLang and vLLM cache structures](research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md)
   - [RT-01 — CPU route preflight for matched SGLang and vLLM serving](research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md)
-- **corpus-reconciliation** (partial) — Reconcile the research inventory and the claims that depend on each source at a pinned revision.
+  - [RT-01 — BF16 execution and local serving prerequisites](research/language-design/RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md)
+  - [RT-01 — Independent admission of paired prefix trace counters](research/language-design/RT-01/ENGINE-PREFIX-TRACE-AUDIT-01/REPORT.md)
+  - [RT-01: qualify the matched prefix trace receipt before a live comparison](research/language-design/RT-01/ENGINE-PREFIX-TRACE-AUDIT-01/PROTOCOL.md)
+- **corpus-reconciliation** (completed) — Reconcile the research inventory and the claims that depend on each source at a pinned revision.
   - [RT-00 changed-role inventory queue replay](research/research-management/RT-00/RT-00-CHANGED-ROLE-QUEUE-REPLAY.md)
   - [RT-00 verification archive routes and receipt boundaries](research/research-management/RT-00/RT-00-VERIFICATION-ARCHIVE-ROUTES.md)
   - [RT-00 — Pinned corpus reconciliation](research/research-management/RT-00/RT-00-CORPUS-RECONCILIATION-2026-12-18.md)
@@ -3810,6 +3829,14 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 residual RT-07 evidence relationships](research/research-management/RT-00/RT-00-RT07-ADJACENCY.md)
   - [RT-00 residual public interface and typed identity relationships](research/research-management/RT-00/RT-00-RT05-ADJACENCY.md)
   - [Recovery of the first historical E link scan](research/research-management/RT-00/RT-00-E-EXACT-SCAN-RECOVERY.md)
+  - [RT-00 residual public interface and package relationships](research/research-management/RT-00/RT-00-RT12-ADJACENCY.md)
+  - [RT-00 mechanical review of the full residual adjacency queue](research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-BATCH.md)
+  - [RT-00 cross-study semantic review of residual adjacency cues](research/research-management/RT-00/RT-00-RESIDUAL-ADJACENCY-SEMANTIC-TRANCHE.md)
+  - [RT-00 index and source-provenance relationship review](research/research-management/RT-00/RT-00-INDEX-AND-PROVENANCE-RELATIONSHIPS.md)
+  - [RT-00 residual cross-study evidence and scope review](research/research-management/RT-00/RT-00-RESIDUAL-CROSS-STUDY-SCOPE.md)
+  - [RT-00 final residual relationship dispositions and c5 handoff](research/research-management/RT-00/RT-00-FINAL-RESIDUAL-C5-HANDOFF.md)
+  - [RT-00 c5 residual sources: public acquisition, translation and custody](research/research-management/RT-00/RT-00-C5-RESIDUAL-SOURCE-REVIEW.md)
+  - [RT-00 c5: frozen citation gaps and affected passages](research/research-management/RT-00/RT-00-C5-CITATION-CLAIM-REGISTER.md)
 - **scenario-16-history** (completed) — Determine whether published records identify the intended subject of Scenario 16.
   - [RT-00 — Scenario 16 archival search](research/research-management/RT-00/RT-00-SCENARIO-16-ARCHIVE-2026-12-18.md)
 - **historical-run-provenance** (completed) — Separate publication history from execution provenance for eight historical records.
@@ -3850,6 +3877,25 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 claim audit across the RT-25 allocator research partition](research/research-management/RT-00/RT-00-RT25-CLAIM-AUDIT.md)
   - [RT-00 claim audit for RT-20 caller migration](research/research-management/RT-00/RT-00-RT20-MIGRATION-CLAIM-AUDIT.md)
   - [RT-00 claim audit across the RT-28 migration partition](research/research-management/RT-00/RT-00-RT28-CLAIM-AUDIT.md)
+  - [RT-00 claim audit: RT-35 function discovery and binding](research/research-management/RT-00/RT-00-RT35-CLAIM-AUDIT.md)
+  - [RT-00 claim audit: ordinary values, cleanup and resource accounting](research/research-management/RT-00/RT-00-VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT.md)
+  - [RT-00 claim audit: exact workspace recovery and Git identity](research/research-management/RT-00/RT-00-WORKSPACE-RECOVERY-CLAIM-AUDIT.md)
+  - [RT-00 claim audit: observations, composition and stored proof boundaries](research/research-management/RT-00/RT-00-OBSERVATIONAL-PROOF-CLAIM-AUDIT.md)
+  - [RT-00 — Pinned research Markdown coverage and RT-27 storage claim audit](research/research-management/RT-00/RT-00-MARKDOWN-COVERAGE-AND-RT27-CLAIMS.md)
+  - [RT-00 — Complete scoped claim audit of the direct RT-30 translation family](research/research-management/RT-00/RT-00-RT30-TRANSLATION-CLAIM-AUDIT.md)
+  - [RT-00 — Direct RT-13 FFI family: exact claims and independent archive checks](research/research-management/RT-00/RT-00-RT13-FFI-CLAIM-FAMILY-AUDIT.md)
+  - [RT-00 claim inventory and two December publications](research/research-management/RT-00/RT-00-CLAIM-INVENTORY.md)
+  - [RT-00 evidence for contract, coverage, resource and trust claims](research/research-management/RT-00/RT-00-FORMAL-CLAIMS.md)
+  - [RT-00 evidence for RT-33 verification claims](research/research-management/RT-00/RT-00-RT33-RESIDUAL.md)
+  - [RT-00 remaining formal-verification evidence](research/research-management/RT-00/RT-00-FORMAL-RESIDUAL.md)
+  - [RT-00 language-design evidence review](research/research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md)
+  - [RT-00 research-management evidence review](research/research-management/RT-00/RT-00-MANAGEMENT-RESIDUAL.md)
+  - [RT-00 toolchain and collaboration evidence review](research/research-management/RT-00/RT-00-TOOLCHAIN-RESIDUAL.md)
+  - [RT-00 runtime and systems evidence review](research/research-management/RT-00/RT-00-RUNTIME-RESIDUAL.md)
+  - [RT-00 semantic representation evidence review](research/research-management/RT-00/RT-00-SEMANTIC-RESIDUAL.md)
+  - [RT-00 compiler and remaining corpus evidence review](research/research-management/RT-00/RT-00-COMPILER-RESIDUAL.md)
+  - [RT-00 independent claims inside mixed records](research/research-management/RT-00/RT-00-EMBEDDED.md)
+  - [RT-00 paired replies and state in compressed CSV tables](research/research-management/RT-00/CSV-CLAIMS-01/REPORT.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
@@ -3874,11 +3920,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **requirement-clause-provenance** (completed) — Trace formal clauses to frozen requirements and clarifications for order confirmation and CF-006 withdrawal.
   - [RT-02 — Clause reconstruction and semantic mutation on a finite order contract](research/language-design/RT-02/RT-02-CLAUSE-ROUNDTRIP-AND-MUTATION-2026-11-25.md)
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
-- **source-blind-reconstruction** (partial) — Compare deterministic, model-assisted and hybrid reconstruction from typed clauses while reserving the source request and expected outcomes for an independent evaluator.
+- **source-blind-reconstruction** (completed) — Compare deterministic, model-assisted and hybrid reconstruction from typed clauses while reserving the source request and expected outcomes for an independent evaluator.
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
   - [RT-02 — Compare independent checks and fallback for reconstruction drafts](research/language-design/RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md)
   - [Source-blind live drafting on order and withdrawal clauses](research/language-design/RT-02/RT-02-INHERITED-SOURCE-BLIND.md)
   - [RT-02 — Pinned local source-blind reconstruction](research/language-design/RT-02/RT-02-PINNED-SOURCE-BLIND.md)
+  - [RT-02 — Preregistered source-blind reconstruction replay](research/language-design/RT-02/RT-02-SOURCE-BLIND-PREREGISTERED.md)
 - **review-view-discrimination** (completed) — Determine which discrepancies the prompt, formal clauses, reconstructed text and text augmented with scenarios and provenance expose on identical cases.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [RT-02 — Compare review views and reconstruct a state-transition requirement](research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md)
@@ -3962,6 +4009,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [POB-025 direct typed records and maintained copy-address proof](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md)
   - [POB-006 cleanup through emitted Rust control flow](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md)
   - [POB-025 source-derived model for direct ByteSlice indexing](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md)
+  - [Proof Obligation Benchmark — exact remaining ordinary route blockers](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-ROUTE-BLOCKERS.md)
+  - [Fresh ordinary Toolchain run for the three open c3 obligations](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-MAINTAINED-TOOLCHAIN-01/REPORT.md)
+  - [POB-028 O1 — ordinary detached-record result and frame](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB028-DETACHED-FRAME-01/REPORT.md)
+  - [POB-025 — isolate the ordinary typed record-result signature gate](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-SIGNATURE-LADDER-01/REPORT.md)
+  - [POB-006 — ordinary cleanup subject for one user-defined abstract owner](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-LOCAL-ABSTRACT-OWNER-01/REPORT.md)
+  - [Which benchmark obligations reach ordinary verification?](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-FULL-ROSTER-01/REPORT.md)
 - **contract-clause-mutations** (completed) — Test whether a review packet preserves each supported clause and reveals changes to the approved requirement.
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
   - [Contract IR and exact review presentations for three finite slices](research/formal-verification/CONTRACT-CNL-REVIEW-PROFILE.md)
@@ -4003,6 +4056,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — F16 widening, signed zero and public claim scope](research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md)
   - [Durable F32 verification across daemon and solver changes](research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md)
   - [F80 sign-copy source, solver and linked artifact correspondence](research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md)
+  - [RT-33 — Ordinary integer claims across fresh verification and reuse](research/formal-verification/RT-33/RT-33-BACKEND-INTEGER-REUSE.md)
+  - [RT-33 — Production verification routes across publication and reuse](research/formal-verification/RT-33/RT-33-BACKEND-ROUTES.md)
+  - [RT-33 — Forwarded public domain blocked at daemon startup](research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-01/REPORT.md)
+  - [RT-33 — Forwarded I32 calls across a provider domain change](research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-02/REPORT.md)
 - **review-scenarios-provenance** (completed) — Measure how scenarios and provenance affect the review of controlled prose.
   - [RT-02 — Protocol for a controlled human review comparison](research/language-design/RT-02/RT-02-CONTROLLED-REVIEW-PROTOCOL-2026-11-25.md)
   - [Controlled contract clauses, mutation coverage and review-packet checks](research/formal-verification/CONTRACT-CNL-MUTATION-MATRIX.md)
@@ -4020,6 +4077,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-03 ordinary cleanup panic during return and unwind](research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md)
   - [RT-03 — Ordinary process deadlines on the composed parsed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md)
   - [RT-03 — Source-loop budgets on the composed cleanup workload](research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md)
+  - [RT-03 — One composed parsed cleanup path, and the maintained analyzer boundary](research/language-design/RT-03/RT03-EXACT-COMPOSED-SOURCE-ROUTE-02/REPORT.md)
+  - [Ordinary LLMLang typed release and cancellation settlement](research/language-design/RT-03/RT03-TYPED-SETTLEMENT-STOCK-01/findings.md)
+  - [RT-03 · Cancellation while holding a returned owner](research/language-design/RT-03/RT03-TYPED-CANCEL-UNWIND-01/findings.md)
 - **execution-profile-oracles** (completed) — Cross-check profile observations against an independent model and identify when each evaluation order and effect model is defensible.
   - [RT-03 — One parsed resource program across four semantic profiles](research/language-design/RT-03/RT-03-PARSED-RESOURCE-PROFILES.md)
   - [RT-03/04 hosted semantics, resource observations and evidence recheck](research/language-design/RT-03/RT-03-04-HOSTED-SEMANTIC-EVIDENCE-RECHECK.md)
@@ -4047,6 +4107,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 ordinary portable premise lifecycle](research/formal-verification/RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md)
   - [RT-32 — Rotating one premise for an exact two-edge caller](research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md)
   - [Required C-string and callback leaves without managed verifier discovery](research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md)
+  - [RT-36 — Exact premise impact across multiple consumers](research/formal-verification/RT-36/RT-36-PREMISE-IMPACT.md)
+  - [RT-36 signed premise policies on a stored caller](research/formal-verification/RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md)
 - **cx19-independent-labels** (completed) — Derive expected labels for all 14 provisional CX-19 cases from cost rules, assumptions and witnesses before comparing analyzer verdicts.
   - [RT-34 CX-19 independent pointwise budget adjudication](research/formal-verification/RT-34/RT-34-CX19-INDEPENDENT-ADJUDICATION.md)
   - [RT-34 provisional resource inference comparison](research/formal-verification/RT-34/RT-34-INFERENCE-VECTORS-2026-11-25.md)
@@ -4071,6 +4133,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-07 — Maintained certificate profiles and ordinary first-event evidence](research/formal-verification/RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md)
   - [RT-07 mixed Boolean and numeric state premises in Alethe evidence](research/formal-verification/RT-07/RT-07-ALETHE-MIXED-STATE-PREMISES.md)
   - [RT-07 — Mutable cursor claims and the scope of a co-packaged Boolean certificate](research/formal-verification/RT-07/RT-07-MUTABLE-CURSOR-CERTIFICATE-BOUNDARY.md)
+  - [RT-07 — Which source claims survive certificate replay?](research/formal-verification/RT-07/RT-07-PROFILE-REPLAY.md)
+  - [RT-07 — Axiom checks for the executable Logos binding](research/formal-verification/RT-07/RT-07-LOGOS-BINDING-GATE.md)
+  - [RT-07 — Which assumptions connect the Logos verdict to the source?](research/formal-verification/RT-07/RT-07-LOGOS-RULE-TRUST.md)
 - **spg-lean-translation** (partial) — Verify that the Lean proof applies to the exact program represented by the SPG.
   - [RT-32 — Generated termination obligations for mutually recursive SPG members](research/formal-verification/RT-32/RT-32-GENERATED-MUTUAL-TERMINATION-2026-11-24.md)
   - [RT-32 — Replay SPG observation binding with Lean 4.36.0 on macOS](research/formal-verification/RT-32/RT-32-DARWIN-SPG-OBSERVATION-REPLAY-2026-12-18.md)
@@ -4079,6 +4144,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-32 Stored callee obligation and issuer evidence boundary](research/formal-verification/RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md)
   - [Contract and termination from a published acyclic scalar SPG](research/formal-verification/RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md)
   - [RT-32 — An exact stored callee across ordinary checker changes](research/formal-verification/RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md)
+  - [RT-32 — live maintained proof-issuer surface across storage modes](research/formal-verification/RT-32/MAINTAINED-ISSUER-SURFACE-01/REPORT.md)
+  - [RT-32 exact caller and signed premise replay](research/formal-verification/RT-32/EXACT-CALL-REFERENCE-01/REPORT.md)
 - **optimization-preservation** (partial) — Determine when an optimization preserves source values, errors and ordered effects.
   - [RT-13 — Prove exact LLVM checked-add predicates without native reflection](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-SYMBOLIC-2026-11-25.md)
   - [RT-13 — Replay exact LLVM checked-add goals with Lean and LRAT](research/compiler-and-translation/RT-13/RT-13-LLVM-CHECKED-ADD-LEAN-2026-11-25.md)
@@ -4088,6 +4155,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 T41 — Byte-decoded arithmetic paths in the archived O3 sum](research/language-design/RT-01/RT-01-T41-BINARY-ARITHMETIC-PATHS.md)
   - [RT-01 T41 — Independent hosted replay of archived proof inputs](research/language-design/RT-01/RT-01-T41-HOSTED-REPLAY.md)
   - [F80 sign-copy source, solver and linked artifact correspondence](research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md)
+  - [RT-33: decode the optimized F80 sign-copy subject](research/formal-verification/RT-33/F80-OPTIMIZED-BYTE-DECODER-01/REPORT.md)
+  - [RT-33 · Live F80 sign-copy export](research/formal-verification/RT-33/F80-LIVE-EXPORT-01/REPORT.md)
+  - [RT-13 first errors and ordered record fields in optimized code](research/compiler-and-translation/RT-13/OPTIMIZED-SOURCE-CORRESPONDENCE-01/REPORT.md)
 - **dafny-proof-guidance** (completed) — Compare proof guidance, diagnostics and mutation detection for Dafny and LLMLang on P01–P05.
   - [Dafny reference and fault corpus for P01–P05](research/formal-verification/RT-07/RT-07-DAFNY-ACCEPTANCE-CORPUS.md)
   - [RT-07 — Checked transfer boundaries for Dafny P02–P05](research/formal-verification/RT-07/RT-07-DAFNY-TRANSFER-BOUNDARIES.md)
@@ -4128,6 +4198,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Ordinary lazy split loop and separate rank checks](research/formal-verification/RT-33/RT-33-VCG-SPLIT-LOOP-RANK.md)
   - [Ordinary VCG obligations for repeated projected observations](research/formal-verification/RT-33/RT-33-VCG-REPEATED-OBSERVATION.md)
   - [Ordinary filter iteration and the callback observation cap](research/formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md)
+  - [RT-33 — Projected provider replacement, iterator progress, and the recursion boundary](research/formal-verification/RT-33/RT-33-VCG-MODULAR-WAVE.md)
+  - [RT-33 — Countdown termination support and missing obligation history](research/formal-verification/RT-33/RT-33-VCG-TERMINATION-ADMISSION.md)
+  - [RT-33 — ordinary two-member recursion admission and its acyclic control](research/formal-verification/RT-33/VCG-MUTUAL-ADMISSION-01/REPORT.md)
+  - [RT-33 • Same-verdict changes to projected calls](research/formal-verification/RT-33/VCG-MODULAR-REBIND-01/REPORT.md)
 - **vcg-05-direct-smt** (completed) — Bind typed scalar conditions to exact Z3 and cvc5 requests and classify witness and process outcomes.
   - [RT-33 — Typed scalar verification conditions through direct SMT adapters](research/formal-verification/RT-33/RT-33-NATIVE-VCG-DIRECT-SMT.md)
   - [RT-33 direct SMT process dispositions and recovery](research/formal-verification/RT-33/RT-33-NATIVE-VCG-PROCESS.md)
@@ -4151,6 +4225,14 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Phase timing with solver-issued certificates](research/formal-verification/RT-33/RT-33-VCG-CERTIFICATE-PHASE.md)
   - [RT-33 paired state composition and verification phases](research/formal-verification/RT-33/RT-33-VCG-COMPOSITION-PHASE.md)
   - [POB-039 ordinary joint-law gate and complete finite roster](research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB-039-ORDINARY-JOINT-GATE.md)
+  - [RT-33 — ordinary cold/warm construction receipts and measured phases](research/formal-verification/RT-33/VCG-ORDINARY-CONSTRUCTION-RECEIPT-PHASE-01/REPORT.md)
+  - [RT-33 — Cold and warm checking of an ordinary record certificate](research/formal-verification/RT-33/RT-33-VCG-RECORD-CHECKER-PHASE.md)
+  - [RT-33 paired obligations and ordinary construction encoding](research/formal-verification/RT-33/VCG-FAMILY-MATRIX-01/REPORT.md)
+  - [RT-33 checked increment through verify and commit](research/formal-verification/RT-33/CHECKED-INCREMENT-01/REPORT.md)
+  - [RT-33 consumed provider edits and ordinary verification costs](research/formal-verification/RT-33/VCG-EDIT-PHASE-01/REPORT.md)
+  - [RT-33 — Checked same-name replacement after an accepted preview](research/formal-verification/RT-33/CHECKED-REPLACEMENT-01/REPORT.md)
+  - [CONSTRUCTION-ENCODER-SLICE-01](research/formal-verification/RT-33/CONSTRUCTION-ENCODER-SLICE-01/PROTOCOL.md)
+  - [RT-33 — Detached construction query encoder slice](research/formal-verification/RT-33/CONSTRUCTION-ENCODER-SLICE-01/REPORT.md)
 - **vcg-09-fragment-soundness** (completed) — Prove soundness of the supported scalar fragment against the exact emitted artifacts.
   - [RT-33 — Exact emitted scalar guards composed with the checked path model](research/formal-verification/RT-33/RT-33-NATIVE-VCG-COMPOSITION.md)
   - [RT-33 checked closure for complete emitted scalar path artifacts](research/formal-verification/RT-33/RT-33-VCG-COMPLETE-ARTIFACT.md)
@@ -4197,9 +4279,17 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 necessary guards for admission of an exact DIMACS and LRAT pair](research/formal-verification/RT-33/RT-33-LRAT-DIMACS-GUARD-LEMMAS.md)
   - [RT-33 — The Alethe certificate writer cutoff in ordinary publication](research/formal-verification/RT-33/RT-33-ALETHE-WRITER-LIMIT.md)
   - [Alethe proof and countermodels across ordinary constructor changes](research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md)
-- **smt-13-19-sat-search** (partial) — Implement and verify propositional search, certificate and model production, and incremental solving.
+  - [RT-33 — Stock Boolean decoder and witness conformance](research/formal-verification/RT-33/RT-33-BOOL-DECODER-CONFORMANCE.md)
+  - [RT-33 — Exact Boolean wire and witness languages](research/formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPORT.md)
+  - [RT-33 — Canonical DIMACS and ordered RUP text through native execution](research/formal-verification/RT-33/LRAT-PARSER-CORRESPONDENCE-01/REPORT.md)
+- **smt-13-19-sat-search** (completed) — Implement and verify propositional search, certificate and model production, and incremental solving.
   - [RT-33 two-Boolean reference DPLL replay](research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md)
   - [RT-33 — Finite Boolean evidence and solver scope recovery](research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md)
+  - [RT-33 — Learning and discharging Boolean clauses across scopes](research/formal-verification/RT-33/SAT-TRAIL-01/REPORT.md)
+  - [RT-33 — A total executable DPLL reference and checked conflict transitions](research/formal-verification/RT-33/SAT-EXECUTABLE-01/REPORT.md)
+  - [RT-33 — Terminating automatic CDCL on finite typed CNFs](research/formal-verification/RT-33/SAT-CDCL-01/REPORT.md)
+  - [RT-33 — Checked watched scheduling and progress after clause deletion](research/formal-verification/RT-33/SAT-OPT-01/REPORT.md)
+  - [RT-33 — Cancelling an incremental SAT session inside resolution](research/formal-verification/RT-33/SAT-INCREMENTAL-01/REPORT.md)
 - **smt-20-31-theory-combination** (partial) — Check the admitted mathematical theories and the conditions under which their models and proofs compose.
   - [RT-33 array frame and extensionality baseline](research/formal-verification/RT-33/RT-33-SMT-ARRAY-FRAME.md)
   - [RT-33 finite model replay for array witnesses](research/formal-verification/RT-33/RT-33-SMT-ARRAY-MODELS.md)
@@ -4210,6 +4300,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Ordinary first-byte verification with arrays and bit-vectors](research/formal-verification/RT-33/RT-33-SMT-FIRST-BYTE-COMBINATION.md)
   - [RT-33 — Shared lookup equality and integer consistency](research/formal-verification/RT-33/RT-33-SMT-SHARED-FUNCTION-LIA.md)
   - [RT-33 ordinary shared Boolean and integer state composition](research/formal-verification/RT-33/RT-33-SMT-SHARED-STATE-COMBINATION.md)
+  - [RT-33 Exact joins of theory models](research/formal-verification/RT-33/RT-33-SMT-EXACT-JOIN.md)
+  - [RT-33 — Deriving a complete finite interface from repeated state components](research/formal-verification/RT-33/RT-33-SMT-GRAPH-COVER.md)
 - **smt-32-37-integration** (partial) — Integrate typed and SMT-LIB interfaces with incremental, cached and parallel solving and compare the results independently.
   - [RT-33 incremental SMT contexts for frozen typed scalar obligations](research/formal-verification/RT-33/RT-33-NATIVE-VCG-INCREMENTAL.md)
   - [RT-33 typed witness binding across parallel SMT jobs](research/formal-verification/RT-33/RT-33-SMT-PARALLEL-TYPED-PROJECTION.md)
@@ -4218,12 +4310,15 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 typed workspace recovery after a native solver resource limit](research/formal-verification/RT-33/RT-33-SMT-TYPED-RESOURCE.md)
   - [RT-33 — Typed verification under an ordinary MCP cancellation notice](research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md)
   - [Ordinary checked state evidence across an optimistic revision cut](research/formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md)
+  - [Floating proof reuse during ordinary MCP verification](research/formal-verification/RT-33/RT-33-SMT-FLOAT-BOUNDARY.md)
+  - [RT-33 — Typed Boolean sessions and stale evidence at publication](research/formal-verification/RT-33/TYPED-INTEGRATION-01/REPORT.md)
 - **smt-38-40-bootstrap** (partial) — Qualify exact solver and checker artifacts and establish independent trust in the self-hosted bootstrap.
   - [RT-33 independent kernel replay for an affine checker artifact](research/formal-verification/RT-33/RT-33-SMT-KERNEL-EXPORT-RECHECK.md)
   - [RT-33 — Native artifact replay of the affine certificate checker](research/formal-verification/RT-33/RT-33-SMT-AFFINE-NATIVE.md)
   - [RT-33 — Clean rollback to the retained affine proof package](research/formal-verification/RT-33/RT-33-SMT-AFFINE-ROLLBACK.md)
   - [RT-33 qualification of shipped Boolean checker artifacts](research/formal-verification/RT-33/RT-33-SMT-BOOLEAN-ARTIFACT-QUALIFICATION.md)
   - [RT-33 — Clean bounded LRAT package builds and exact-seed rollback](research/formal-verification/RT-33/RT-33-SMT-LRAT-CLEAN-SEED.md)
+  - [RT-33 — Compiling a finite SAT checker to executable bytes](research/formal-verification/RT-33/SMT-CNF-COMPILER-01/REPORT.md)
 - **call-dependency-coverage** (completed) — Determine which call dependencies the Toolchain can recover from source and graph records.
   - [RT-06 — Exact call dependencies across recursion and native imports](research/semantic-representation/RT-06/RT-06-CALL-DEPENDENCY-BOUNDARIES.md)
   - [RT-06 — Guarded calls across provider rebinding](research/semantic-representation/RT-06/RT-06-SERVER-CALL-REPLAY.md)
@@ -4242,6 +4337,11 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-11 rustc metadata views after a consumed contract edit](research/toolchain-and-collaboration/RT-11/RT-11-ORDINARY-RUSTC-DECODED-METADATA.md)
   - [Native invalidation after a consumed Rust crate changes](research/toolchain-and-collaboration/RT-11/RT-11-CROSS-CRATE-CONSUMED-EDIT.md)
   - [Exact linked delivery across a consumed crate edit](research/toolchain-and-collaboration/RT-11/RT-11-REPRODUCIBLE-LINKED-EDIT.md)
+  - [RT-11 — Split debug delivery after a consumed Rust edit](research/toolchain-and-collaboration/RT-11/RT-11-SPLIT-DELIVERY-CONTROLS.md)
+  - [Ordinary compilation after consumed and unconsumed contract edits](research/toolchain-and-collaboration/RT-11/ORDINARY-COMPILED-ACTION-BOUNDARY-01/REPORT.md)
+  - [Static archive reuse across a consumed contract edit](research/toolchain-and-collaboration/RT-11/STATIC-IMPORT-CONTRACT-01/REPORT.md)
+  - [Primed archive withdrawal after a consumed contract edit](research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/REPORT.md)
+  - [Withdrawal refuses a new build while the previous ELF remains callable](research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/QUALIFIED-REPLAY.md)
 - **build-action-authority** (partial) — Establish which build inputs and authorities allow an action result to be shared remotely.
   - [RT-11 — Registry, edition and proof reuse boundaries](research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md)
   - [RT-11 — Native rebuild after a consumed dependency contract edit](research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md)
@@ -4254,6 +4354,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Ordinary Toolchain admission and retained native delivery](research/toolchain-and-collaboration/RT-11/RT-11-NORMAL-DELIVERY-BOUNDARY.md)
   - [RT-11 — Location-dependent unoptimized C shared ELF](research/toolchain-and-collaboration/RT-11/RT-11-UNOPTIMIZED-SHARED-ELF.md)
   - [RT-11 thin archive closure and ordinary native admission](research/toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md)
+  - [RT-11 — Current ordinary native build authority boundary](research/toolchain-and-collaboration/RT-11/RT-11-CURRENT-BUILD-ROUTE-BOUNDARY.md)
+  - [RT-11 — Local action register against fresh native delivery](research/toolchain-and-collaboration/RT-11/LOCAL-ACTION-REGISTER-01/REPORT.md)
+  - [Static archive search order changes the delivered code](research/toolchain-and-collaboration/RT-11/STATIC-SEARCH-ORDER-01/REPORT.md)
 - **native-build-workloads** (completed) — Exercise the LLMLang pipeline on cold builds, warm rebuilds and controlled edits.
   - [RT-11 — Native rebuilds after editing a shipped package](research/toolchain-and-collaboration/RT-11/RT-11-SHIPPED-EDIT-REPLAY.md)
   - [Measure verification reuse and native rebuilding in the LLMLang server](research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md)
@@ -4304,6 +4407,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-24 — Ordinary structural recovery after Git prepare](research/toolchain-and-collaboration/RT-24/RT-24-ORDINARY-STRUCTURAL-PREPARE.md)
   - [Shallow divergent Git history and ordinary package selection](research/toolchain-and-collaboration/RT-24/RT-24-SHALLOW-DIVERGENT-LINEAGE.md)
   - [Explicit caller revisions on recovered split and merge histories](research/toolchain-and-collaboration/RT-24/RT-24-AUTHORED-STRUCTURAL-CALLERS.md)
+  - [Git selection after an interrupted Toolchain publication](research/toolchain-and-collaboration/RT-24/GIT-SPG-PUBLICATION-CUTS-01/REPORT.md)
+  - [Narrowed caller contract across Git and Toolchain recovery](research/toolchain-and-collaboration/RT-24/NARROWED-CONTRACT-RECOVERY-01/REPORT.md)
+  - [RT-24 · A matching public binding can conceal a lost caller migration](research/toolchain-and-collaboration/RT-24/CHAIN-HEAD-01/REPORT.md)
 - **type-provider-composition** (partial) — Compare type and ownership extensions at a provider boundary.
   - [RT-04 provider type compatibility and separate behavior guarantees](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md)
   - [RT-04 — Distinguish owned-return contracts on cleanup failure](research/language-design/RT-04/RT-04-OWNED-PROVIDER-CONTRACT-REPLAY-2026-11-24.md)
@@ -4315,6 +4421,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-04 — Exact-layout invariant at a private by-value receiver](research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md)
   - [Caller-managed prepare and retention at a provider boundary](research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md)
   - [Verified provider rebinding on a move-only receiver](research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md)
+  - [RT-04 ordinary owned handoff contract matrix](research/language-design/RT-04/OWNED-HANDOFF-CONTRACT-MATRIX-01/findings.md)
+  - [RT-04: static managed publication and typed provider compatibility](research/language-design/RT-04/MANAGED-COMPATIBILITY-BOUNDARY-01/REPORT.md)
+  - [RT-04 · Calling an exact provider inside an owned handoff](research/language-design/RT-04/OWNED-PINNED-CALL-01/REPORT.md)
+  - [RT-04 · Owned Ticket transfer across active provider selections](research/language-design/RT-04/ACTIVE-OWNED-PROVIDER-01/REPORT.md)
 - **runtime-migration-cleanup** (completed) — Check ownership and visible state when a migrating task is cancelled during an update.
   - [RT-04 cancellation between two related writes](research/language-design/RT-04/RT-04-CANCELLATION-VISIBILITY.md)
   - [RT-01 — Protected T33 cleanup after native worker handoff](research/language-design/RT-01/RT-01-T33-COOPERATIVE-HANDOFF.md)
@@ -4333,6 +4443,9 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Managed read credits across movable delivery and cancellation refusal](research/runtime-and-systems/RT-26/RT-26-MANAGED-MOVABLE-QUOTA-CANCEL.md)
   - [CPU brackets for delegated native reads and task-side observations](research/runtime-and-systems/RT-26/RT-26-MANAGED-QUOTA-CPU-BRACKETS.md)
   - [TCP transport after native task cancellation acknowledgment](research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md)
+  - [RT-26 maintained executor quota reachability](research/runtime-and-systems/RT-26/EXECUTOR-PRODUCTION-QUOTA-REACHABILITY-01/REPORT.md)
+  - [RT-26 — Maintained provider and interval-accounting wiring](research/runtime-and-systems/RT-26/RT-26-MAINTAINED-PROVIDER-WIRING.md)
+  - [RT-26 — Cancellation on the poll that consumes a delegated result](research/runtime-and-systems/RT-26/RESUMED-READ-01/REPORT.md)
 - **posix-profile-comparison** (completed) — Recommend a portable starting subset of POSIX and map LL-013 through LL-019 to supporting tests or documented gaps.
   - [Differential regular-file copy through LLMLang and two POSIX libraries](research/runtime-and-systems/RT-10/RT-10-LLMLANG-POSIX-COPY-COMPARISON.md)
 - **first-native-linux-architecture** (completed) — Identify the first native Linux architecture and the boundaries of its ABI commitments.
@@ -4368,10 +4481,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 — Floating-point environment scope across hosted Linux targets](research/compiler-and-translation/RT-13/RT-13-FENV-SCOPE-PORTABILITY.md)
   - [Positioned I/O across two independent descriptors](research/compiler-and-translation/RT-13/POSITIONED-DESCRIPTOR-PORTABILITY-01/REPORT.md)
   - [RT-13 inherited pipe EOF and descriptor release across Linux and WASI](research/compiler-and-translation/RT-13/PIPE-EOF-PORTABILITY-01/REPORT.md)
+  - [RT-13 inherited descriptor alias semantics across Linux and WASI](research/compiler-and-translation/RT-13/INHERITED-DESCRIPTOR-ALIAS-01/REPORT.md)
+  - [RT-13 inherited file cursors under LLVM and Cranelift](research/compiler-and-translation/RT-13/INHERITED-CODEGEN-02/REPORT.md)
 - **llvm-workload-coverage** (completed) — Build a reproducible LLVM benchmark that covers repository applications and generated boundary cases.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 repository workloads and generated LLVM boundaries](research/compiler-and-translation/RT-13/RT-13-REPOSITORY-LLVM-WORKLOADS.md)
-- **backend-mode-alternatives** (partial) — Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.
+- **backend-mode-alternatives** (completed) — Assess when Debug, Release and JIT should share a backend and when a separate implementation is justified.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
   - [RT-13 matched Debug, Release and JIT checked-add modes](research/compiler-and-translation/RT-13/RT-13-MATCHED-BACKEND-MODES.md)
   - [RT-13 source-origin maintenance across Debug, Release and JIT modes](research/compiler-and-translation/RT-13/RT-13-MODE-ORIGIN-REFRESH.md)
@@ -4382,6 +4497,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-13 Cranelift JIT on the matched AArch64 guest](research/compiler-and-translation/RT-13/RT-13-CRANELIFT-AARCH64-PORTABILITY.md)
   - [RT-13 separate GNU Debug and Rust Release on AArch64](research/compiler-and-translation/RT-13/RT-13-SEPARATE-AOT-AARCH64.md)
   - [Independent completion review of the matched backend modes](research/compiler-and-translation/RT-13/RT-13-MODE-COMPARISON-COMPLETION.md)
+  - [RT-13 fresh six-mode backend requalification](research/compiler-and-translation/RT-13/BACKEND-C3-REQUALIFICATION-01/REPORT.md)
 - **backend-fallback-policy** (completed) — Recommend an initial backend configuration and a safe fallback for unsupported combinations.
   - [RT-13 — Shared LLVM code generation and mode-specific JITs](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md)
 - **provider-selection-races** (partial) — Test whether concurrent provider updates can invalidate an implementation choice before binding.
@@ -4392,6 +4508,10 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 — Independent Q3 review of four closure records](research/research-management/RT-00/RT-00-Q3-FOUR-CLOSURE-REVIEW.md)
   - [RT-35 ordinary retained and explicitly authored provider rebinds](research/semantic-representation/RT-35/RT-35-PROVIDER-AUTHORED-REBINDS.md)
   - [RT-35 provider policy replay through ordinary binding](research/semantic-representation/RT-35/RT-35-PROVIDER-POLICY-ADAPTER.md)
+  - [RT-35 maintained selection-to-publication boundary](research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/REPORT.md)
+  - [RT-35 ordinary discovery and exact application dependencies](research/semantic-representation/RT-35/LOCAL-DISCOVERY-DEPENDENCY-01/findings.md)
+  - [RT-35 published provider races and native consumers](research/semantic-representation/RT-35/PUBLISHED-RACES-01/REPORT.md)
+  - [RT-35 concurrent provider writes across three local stores](research/semantic-representation/RT-35/CONCURRENT-WRITES-01/REPORT.md)
 - **rv64-kernel-pilot** (completed) — Determine which freestanding assumptions transfer to the RV64 kernel pilot and what further evidence multicore and device effects require.
   - [Exact archive replay of the RV64 emulator and reuse cohort](research/research-management/RT-00/RT-00-RV64-COHORT-REPLAY-2026-11-25.md)
 - **x64-m0-upstream-refinement** (partial) — Reproduce the pinned upstream PC99 proof chain from the abstract specification through the design to C.
@@ -4414,6 +4534,17 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 optional cold X64 ASpec one-shot](research/runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md)
   - [RT-38 optional cold X64 ExecSpec one-shot](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED.md)
   - [X64 ExecSpec build graph and a separate theorem inspection](research/runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/DEPENDENCY-METHOD.md)
+  - [RT-38 strict seL4 17.0.0 X64 PC99 refinement replay](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REPORT.md)
+  - [RT-38 complete PC99 refinement replay protocol](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/PROTOCOL.md)
+  - [Reproduce the RT-38 PC99 refinement attempt](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REPRODUCE.md)
+  - [Refine resource retry](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/REFINE-RESOURCE-RETRY.md)
+  - [Strict PC99 C-chain continuation result](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/continuation-01/RESULT.md)
+  - [Strict PC99 C-chain continuation 01](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/continuation-01/PROTOCOL.md)
+  - [PC99 CBaseRefine parent-heap split](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-01/PROTOCOL.md)
+  - [PC99 CBaseRefine parent-heap split result](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-01/RESULT.md)
+  - [RT-38 PC99 strict multi-parent replay](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/PROTOCOL.md)
+  - [PC99 cold replay with four saved-heap boundaries](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/RESULT.md)
+  - [Cold replay from the registered release](research/runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/REBUILD.md)
 - **x64-m1-machine-model** (partial) — Qualify a privileged x86-64 machine model and ABI for the exact freestanding PC99 image.
   - [RT-38 higher-half X64 ELF load-layout pilot](research/runtime-and-systems/RT-38/RT-38-X64-HIGHER-HALF-ELF.md)
   - [RT-38 source scope of two X64 ISA model routes](research/runtime-and-systems/RT-38/RT-38-X64-MODEL-SOURCE-SCOPE.md)
@@ -4433,6 +4564,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 stock PC99 descriptor loads and the installed IDT](research/runtime-and-systems/RT-38/PC99-DESCRIPTOR-LOADS-01/REPORT.md)
   - [RT-38 PC99 boot control-register feature projection](research/runtime-and-systems/RT-38/PC99-BOOT-CONTROL-REGISTERS-01/REPORT.md)
   - [RT-38 PC99 Page Attribute Table initializer correspondence](research/runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md)
+  - [RT-38 PC99 machine boundaries from boot to user return](research/runtime-and-systems/RT-38/PC99-M1-BOUNDARIES-01/REPORT.md)
 - **x64-m2-source-refinement** (partial) — Establish source refinement for the admitted kernel components and then for all reachable operations.
   - [RT-38 linked seL4_Yield dispatch on both exact PC99 images](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-YIELD-DISPATCH.md)
   - [RT-38 — Ready-priority projection on PC99 x86-64](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-READY-PRIORITY.md)
@@ -4441,6 +4573,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 actual singleton queue and TCB state during PC99 Yield](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-SINGLETON-QUEUE-STATE.md)
   - [PC99 Yield with two same-priority thread control blocks](research/runtime-and-systems/RT-38/PC99-TWO-READY-QUEUE-01/REPORT.md)
   - [RT-38 ordinary self-priority changes on exact PC99](research/runtime-and-systems/RT-38/PC99-SELF-PRIORITY-01/REPORT.md)
+  - [PC99 source simulation for a frame and a waiting thread](research/runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/REPORT.md)
+  - [RT38-PC99-SOURCE-CHAIN-01](research/runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/PROTOCOL.md)
 - **x64-m3-binary-refinement** (partial) — Connect checked kernel source semantics to the exact linked and loaded single-core image.
   - [RT-38 exact PC99 kernel load bytes at the GRUB handoff](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOADER-MATERIAL.md)
   - [RT-38 composition of PC99 physical load observations](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-LOAD-COMPOSITION.md)
@@ -4459,6 +4593,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [PC99 ordinary remote stall completion](research/runtime-and-systems/RT-38/PC99-SMP-STALL-01/REPORT.md)
   - [Two sequential PC99 blocking stall rounds](research/runtime-and-systems/RT-38/PC99-SMP-TWO-ROUNDS-01/REPORT.md)
   - [RT-38 live PC99 thread-affinity migration](research/runtime-and-systems/RT-38/PC99-SMP-AFFINITY-MIGRATION-01/REPORT.md)
+  - [RT-38 · Two-core dispatch and translation handoff](research/runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md)
 - **x64-m6-virtualization-and-dma** (partial) — Verify CPU virtualization and device address translation under distinct hardware profiles.
   - [RT-38 distinct VT-x and VT-d provider projections on PC99](research/runtime-and-systems/RT-38/RT-38-X64-VIRTUALIZATION-PROJECTION.md)
 - **x64-m7-combined-profile** (partial) — Independently qualify each claimed combination of kernel features and publish the limits of its guarantees.
@@ -4466,6 +4601,57 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 detached replay of the combined PC99 manifest](research/runtime-and-systems/RT-38/PC99-COMBINED-MANIFEST-01/REPORT.md)
   - [RT-38 passive and single-stop observation of combined PC99 startup](research/runtime-and-systems/RT-38/PC99-APIC-OBSERVER-01/REPORT.md)
   - [RT-38 passive PC99 startup across Bochs quantum and IPS](research/runtime-and-systems/RT-38/PC99-PASSIVE-QUANTUM-01/REPORT.md)
+- **os-resource-domains** (partial) — Can independently replaceable LLMLang components confine authority and account for all delegated resources?
+  - [RT-38 OS-02 · Linux descriptor leases and an interrupted ledger check](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/REPORT.md)
+  - [RT-38 OS-02 · Descriptor ledger qualification on archived traces](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-AUDIT-01/REPORT.md)
+  - [CQ-LEASE-01 — Linux descriptor transfer through wrap and peer exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md)
+- **os-async-ipc** (partial) — When do asynchronous protocols improve on a synchronous seL4 call while preserving delivery and buffer ownership?
+  - [RT-38 OS-03 · Conditional signalling in a single-slot completion queue](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md)
+  - [RT-38 OS-03 · Repeated waits across two generations](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md)
+  - [RT-38 OS-03 · A Linux eventfd read can cover 100 completions](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md)
+  - [CQ-LEASE-01 — Linux descriptor transfer through wrap and peer exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md)
+  - [CQ-WAKE-01 — Linux poll across arming, sleep and rearming](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-WAKE-01/REPORT.md)
+  - [RT-38 OS-03 · Recovery after publishing replies without signalling](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REPORT.md)
+  - [RT-38 OS-03 · Review of completion delivery after peer exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REVIEW.md)
+- **os-namespace-routing** (completed) — Can applications customize resource lookup without changing the authority or identity of existing open objects?
+  - [RT-38 OS-05 · os-namespace-routing/c1 · protocol 1](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md)
+  - [RT-38 OS-05 · Two client roots and translator launches](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md)
+  - [RT-38 OS-05 · Retained descriptor rights across rebinding](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md)
+  - [RT-38 OS-05 · Retained access after Linux pathname replacement](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/REPORT.md)
+  - [RT-38 OS-05 · Concurrent activation and failed child cleanup](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/protocol.md)
+  - [RT-38 OS-05 · Shared activation trace and interrupted control check](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/REPORT.md)
+  - [RT-38 OS-05 · Prospective amendment for activation evidence](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md)
+  - [RT-38 OS-05 · Activation after a shared startup failure](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md)
+  - [OS-05-COST-01 — Linux route caching reduced traffic with mixed elapsed costs](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REPORT.md)
+  - [RT-38 OS-05 · Review of translator routing and lookup costs](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REVIEW.md)
+  - [RT-38 OS-05 · Live namespace routes and retained Linux descriptors](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REPORT.md)
+  - [RT-38 OS-05 · Review of live lookup and retained grants](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REVIEW.md)
+- **os-recovery** (completed) — Which service state and external effects can be recovered safely across a change of process generation?
+  - [RT-38 OS-06 · Counter recovery and append replay after process exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md)
+  - [RT-38 OS-06 · Recovering a counter after an unacknowledged append](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md)
+  - [RT-38 OS-06 · Quarantine before counter reconstruction](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/protocol.md)
+  - [RT-38 OS-06 · Quarantine comparison blocked before the first pair](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/REPORT.md)
+  - [RT-38 OS-06 · Quarantine before counter reconstruction, revision 2](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-V2/protocol.md)
+  - [RT-38 OS-06 · Counter recovery on sealed incomplete and duplicate histories](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-V2/REPORT.md)
+  - [RT-38 OS-06 · Separate journal, live standby and planned migration](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/protocol.md)
+  - [RT-38 OS-06 · Recovery through a journal, standby or planned transfer](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/REPORT.md)
+  - [RT-38 OS-06 · Detecting lost progress and retiring a generation](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-PROGRESS-C2/protocol.md)
+  - [RT-38 OS-06 · A responsive worker can stop making progress](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-PROGRESS-C2/REPORT.md)
+  - [RT-38 OS-06 · One retry after an uncertain effect](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-RETRY-C2/protocol.md)
+  - [RT-38 OS-06 · Acknowledgement and effect counts after one retry](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-RETRY-C2/REPORT.md)
+  - [OS-06-GAP-C2 · What survives a service exit between effect and cache insertion?](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/protocol.md)
+  - [OS-06-GAP-C2 · Service restoration with an unresolved prior effect](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/REPORT.md)
+  - [OS-06 · Recovery and bounded retry review](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/C2-REVIEW.md)
+  - [OS-06-MATCHED-C1 · Six recovery policies for a counter and a terminal](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/protocol.md)
+  - [OS-06 · Six recovery policies at one acknowledged boundary](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/REPORT.md)
+  - [OS-06 · Review of the six recovery policies](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/C1-REVIEW.md)
+- **os-linux-abi** (partial) — Which Linux binary interface can a user-space LLMLang service reproduce safely on the selected x86-64 profile?
+  - [OS-07-ELF-01 — Four Linux and Unicorn pairs agree on the static read client](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REPORT.md)
+  - [OS-07 · Review of the fixed Linux ELF and Unicorn file service](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REVIEW.md)
+- **os-integrated-read** (partial) — Can the complete system preserve open-file identity across replacement for both a native and an unmodified Linux client?
+  - [OS-09-READ-C1 · Two positioned reads through a service replacement](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/protocol.md)
+  - [OS-09 · Versioned reads through rebinding and replacement](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/REPORT.md)
+  - [OS-09 · Review of versioned reads across replacement](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/C1-REVIEW.md)
 - **ffi-toolchain-coverage** (completed) — Identify the strongest import and export evidence available for each target and linkage mode.
   - [Hosted FFI replay and SDK dependency boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md)
   - [RT-13 Bidirectional hosted FFI build and conformance boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md)
@@ -4509,12 +4695,26 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 archived evaluator provenance across staged releases](research/language-design/RT-01/RT-01-STAGED-JUDGE-ARCHIVE.md)
   - [RT-01 pinned live pricing edits through the ordinary Toolchain](research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md)
   - [RT-01 pinned live T03 and T04 provider and caller workflow](research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md)
+  - [RT-01 actual source-readback placement in a bounded edit workflow](research/language-design/RT-01/AGENT-INCUMBENT-READBACK-01/REPORT.md)
+  - [RT-01 public calculator: text authoring route qualification](research/language-design/RT-01/PUBLIC-CALCULATOR-TEXT-ROUTE-01/REPORT.md)
+  - [RT-01 context for ordinary two-unit changes on existing CLI projects](research/language-design/RT-01/PUBLIC-PROCESS-CONTEXT-01/REPORT.md)
+  - [RT-01 neutral record grammar before public release edits](research/language-design/RT-01/PUBLIC-NEUTRAL-RECORD-ROUTE-01/REPORT.md)
+  - [RT-01 neutral-record stock dev gate: first recovered run](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/REPORT.md)
+  - [RT-01 explicit exit for the two ordinary dev controls](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/exit-correction/RESULT.md)
+  - [Paired dev readiness preflight — blocked before inference](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/PREFLIGHT.md)
+  - [Development-only byte comparison](research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/DEV-PROMPT-DIFF.md)
+  - [AGENT-MARKER-PAIR-01 • prospective public release split](research/language-design/RT-01/AGENT-MARKER-PAIR-01/PROTOCOL.md)
+  - [RT-01 paired public marker edits through MCP and sed](research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md)
 - **contract-author-and-auditor-trials** (partial) — Evaluate contract authors and auditors separately against frozen implementations.
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [RT-01 public semantic calibration for T56–T69](research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md)
   - [RT-01 — Public contract-only role transport and evaluator preflight](research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md)
   - [Score T58 and T59 against a transactional ledger reference](research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md)
   - [RT-01 pinned local author and auditor work on frozen pricing and lowering](research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md)
+  - [RT-01: Exact public author/auditor natural-document route qualification](research/language-design/RT-01/CONTRACT-ROLE-NATURAL-QWEN-02/REPORT.md)
+  - [RT-01 CONTRACT-ROLE-ASTRA-03](research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/PROTOCOL.md)
+  - [Development gate](research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/GATE.md)
+  - [RT-01 public contract roles with Astra medium](research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md)
 - **sealed-assignment-calibration** (partial) — Prepare disjoint development and sealed evaluation cases for all 69 assignments.
   - [RT-01 — Ten public development variants for T04](research/language-design/RT-01/RT-01-T04-VARIANT-CALIBRATION.md)
   - [RT-01 — Public starter and staged-release preflight for all 69 assignments](research/language-design/RT-01/RT-01-PUBLIC-ASSIGNMENT-PREFLIGHT.md)
@@ -4596,6 +4796,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [T13 sealed preflight for concurrent reservation policies](research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md)
   - [T14 sealed preflight for rolling pricing changes](research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md)
   - [T15 sealed preflight for tagged promotion choices](research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md)
+  - [Paired contract calibration for T56–T69](research/language-design/RT-01/RT-01-PAIRED-SEALED.md)
 - **formal-pilot-qualification** (completed) — Qualify the T33 scheduler, T42 range copy and T51 ledger references independently within their stated scopes.
   - [Reference qualification for scheduler, range copy and stale publication](research/language-design/RT-01/RT-01-FORMAL-PILOT-QUALIFICATION.md)
   - [RT-01 — T42 typed copy subject, Lean model and native memory guards](research/language-design/RT-01/RT-01-T42-TYPED-COPY-REPLAY.md)
@@ -4616,6 +4817,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-01 — Contract-only preflight and A–F accounting controls](research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md)
   - [T04 diagnostic delivery and repair on the same workspace](research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md)
   - [RT-01 live A–F contract feedback on a bounded stock operation](research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md)
+  - [RT-01 contract feedback on public expiry predicates](research/language-design/RT-01/RT-01-EXPIRY-FEEDBACK.md)
 - **clean-authoring-and-review** (completed) — Reproduce first use, diagnostic repair and independent review from a clean checkout.
   - [RT-01 — Clean scalar authoring, diagnostic repair and local rollback](research/language-design/RT-01/RT-01-CLEAN-WORKFLOW-AND-ROLLBACK.md)
 - **staged-release-rollback** (completed) — Test independent evidence checks and rollback before considering a staged release.
@@ -4639,6 +4841,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Ordinary workspace permissions across restart](research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md)
   - [Authenticated Git receipt recovery after a lost response](research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md)
   - [RT-19 dirty worktree import after a persistent restart](research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md)
+  - [Same-version worktree arbitration after Toolchain restart](research/toolchain-and-collaboration/RT-19/SAME-VERSION-WORKTREE-RECOVERY-01/REPORT.md)
+  - [Competing Git child after a lost workspace publication reply](research/toolchain-and-collaboration/RT-19/ADVANCED-HEAD-PUBLICATION-01/REPORT.md)
 - **verified-caller-migration** (partial) — Test whether the Toolchain Server validates a complete Change Impact Plan before mutation and commits only the exact verified Git tree.
   - [RT-20 — Candidate semantic diff and CIP enforcement](research/toolchain-and-collaboration/RT-20/RT-20-CANDIDATE-SEMANTIC-DIFF.md)
   - [RT-20 — CIP Action-to-Obligation Coverage](research/toolchain-and-collaboration/RT-20/RT-20-CIP-ACTION-OBLIGATION-COVERAGE.md)
@@ -4654,14 +4858,18 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [On-demand bound receiver effects after ordinary caller repair](research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md)
   - [Ordinary caller migration with single omitted operations](research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md)
   - [Branch-local bound caller migration with two exact targets](research/toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md)
+  - [RT-20 — Exact selection evidence for a verified caller migration](research/toolchain-and-collaboration/RT-20/EXACT-SELECTION-EVIDENCE-01/REPORT.md)
+  - [RT-20 · A verified chain can omit a caller or add one](research/toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md)
 - **knowledge-context-coverage** (completed) — Measure how accurately a bounded Knowledge Context selects the required authorized facts.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **task-context-lifecycle** (completed) — Check whether delegation, revision and cancellation preserve the current task obligations.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
-- **context-recovery-trials** (partial) — Compare full, bounded and incomplete contexts for the same task revisions.
+- **context-recovery-trials** (completed) — Compare full, bounded and incomplete contexts for the same task revisions.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
   - [RT-31 — Exact token costs for public task and pinned knowledge contexts](research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md)
   - [RT-14 paired live context recovery with a pinned local model](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md)
+  - [RT-14 — Live matched context-recovery development gate (not qualified)](research/toolchain-and-collaboration/RT-14/RT14-NATIVE-CONTEXT-02/REPORT.md)
+  - [RT-14 — Paired native context recovery at exact task revisions](research/toolchain-and-collaboration/RT-14/RT14-NATIVE-EXACT-LOOKUP-03/REPORT.md)
 - **joint-context-design** (completed) — Compare representations and lifecycle rules for Knowledge Context and Task Context.
   - [RT-14 — Context sufficiency and task revision checks on pinned Git sources](research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md)
 - **syntax-profile-trials** (partial) — Isolate the effect of syntax, instructions or a Toolchain change on independently accepted edits.
@@ -4669,17 +4877,24 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-31 — Production scalar authoring, identity and native equivalence](research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md)
   - [Live authoring across three syntax profiles with a common trace oracle](research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md)
   - [Three syntax profiles under pinned local constrained inference](research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md)
+  - [RT-31 — Qualification of a shared label decoder for three syntax profiles](research/language-design/RT-31/RT-31-DECODER-QUALIFICATION.md)
+  - [RT-31 — Live, unmasked three-profile development gate (not qualified)](research/language-design/RT-31/RT31-NATIVE-UNMASKED-01/REPORT.md)
+  - [RT-31 — Local learned edits across three starter surfaces](research/language-design/RT-31/RT31-LOCAL-EDIT-01/REPORT.md)
+  - [RT31-LOCAL-EDIT-01 prospective protocol](research/language-design/RT-31/RT31-LOCAL-EDIT-01/PROTOCOL.md)
+  - [RT31-LOCAL-EDIT-02 preregistration](research/language-design/RT-31/RT31-LOCAL-EDIT-01/serial/PROTOCOL.md)
 - **mcp-log-retention** (completed) — Test how logging limits and retention affect attribution of MCP session failures.
   - [RT-31 — Capture limits and retention for MCP failure attribution](research/language-design/RT-31/RT-31-ATTRIBUTION-CAPTURE-LIMITS.md)
 - **scoped-function-retrieval** (completed) — Check whether ranked function suggestions preserve exact selection within authorized local snapshots.
   - [Bounded scoped retrieval and exact function binding](research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md)
   - [Scoped function retrieval across local catalog sizes](research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md)
+  - [RT-35 — Does changing the archive change active-catalog relevance?](research/semantic-representation/RT-35/RT-35-CORPUS-LOCAL-RANKING.md)
 - **function-catalog-scale** (completed) — Measure retrieval quality and index maintenance costs across catalog sizes and held-out query families.
   - [Scoped function retrieval across local catalog sizes](research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md)
-- **synthesis-aspect-coverage** (partial) — Establish which aspect results apply to an integrated language candidate.
+- **synthesis-aspect-coverage** (completed) — Establish which aspect results apply to an integrated language candidate.
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)
   - [Exact publication for a two-order actor scope](research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION.md)
   - [Scope of combined aspect evidence on one parsed workload](research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md)
+  - [Which candidate requirements have evidence on the same workload?](research/research-management/planning-and-synthesis/CANDIDATE-ASPECT-MAP.md)
 - **synthesis-vector-compatibility** (partial) — Normalize candidate vectors and assess interactions beyond the first feature audit.
   - [LLMLang feature compatibility and feasibility audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md)
   - [Compatibility audit for exact publication across four source profiles](research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-COMPATIBILITY-AUDIT.md)
@@ -4688,23 +4903,32 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [Compatible evidence joins across matched backend modes](research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md)
   - [Descriptor replacement across ownership and target profiles](research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md)
   - [Descriptor transfer through an ordinary LLMLang owner](research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md)
-- **synthesis-specification-space** (partial) — Construct complete candidate specifications from compatible vectors.
+  - [Checked read composition: arithmetic, effects, ownership and logical quota](research/research-management/planning-and-synthesis/CHECKED-READ-VECTOR-JOINS.md)
+  - [Which normalized choices have actually been tested together?](research/research-management/planning-and-synthesis/VECTOR-COMPATIBILITY.md)
+  - [Can a typed caller preserve omitted, null and zero across two encodings?](research/research-management/planning-and-synthesis/VECTOR-INTERACTIONS-02/REPORT.md)
+- **synthesis-specification-space** (completed) — Construct complete candidate specifications from compatible vectors.
   - [Integrated candidate enumeration for a bounded owned-result workflow](research/research-management/planning-and-synthesis/INTEGRATED-SOURCE-PUBLICATION-CANDIDATES-2026-11-25.md)
   - [Candidate specification space for declared delivery and observation scope](research/research-management/planning-and-synthesis/SCHEDULE-SPECIFICATION-SPACE.md)
   - [Selected archive identity in a finite artifact-reuse specification](research/research-management/planning-and-synthesis/ARCHIVE-REUSE-SPECIFICATION.md)
   - [Owned-provider selection and complete observations in the specification space](research/research-management/planning-and-synthesis/OWNED-PROVIDER-SPECIFICATION-SPACE.md)
   - [Versioned outcome specifications for an outstanding owner](research/research-management/planning-and-synthesis/VERSIONED-OWNED-WIRE-SPECIFICATION.md)
-- **synthesis-candidate-comparison** (partial) — Determine whether complete candidates can be ranked on common workloads.
+  - [Residual language vectors: conversion, presence, resolution and resource budgets](research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md)
+  - [Typed construction and publication with two read-only owners](research/research-management/planning-and-synthesis/CONSTRUCTION-PUBLICATION-SPECIFICATION.md)
+  - [Enumerating the normalized language specification space](research/research-management/planning-and-synthesis/NORMALIZED-SPECIFICATION-SPACE.md)
+- **synthesis-candidate-comparison** (completed) — Determine whether complete candidates can be ranked on common workloads.
   - [Comparative evidence for the four integrated candidate vectors](research/research-management/planning-and-synthesis/CANDIDATE-COMPARISON-2026-11-25.md)
   - [One parsed source across four source-to-publication candidates](research/research-management/planning-and-synthesis/PARSED-PROFILE-PUBLICATION-COMPARISON.md)
   - [Costs of fixed-order routes on one typed resource workload](research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-ROUTE-COSTS.md)
   - [Timing preferences and missing evidence for six matched backend paths](research/research-management/planning-and-synthesis/MATCHED-BACKEND-DECISION-COMPARISON.md)
   - [Fixed-order candidate costs through local publication](research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION.md)
   - [Standalone and C-callable delivery of the same stdout workload](research/research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md)
-- **synthesis-recommendations** (partial) — Derive whole-language recommendations from integrated evidence.
+  - [Four compiled resource profiles through full delivery publication](research/research-management/planning-and-synthesis/COMPILED-DELIVERIES.md)
+  - [Candidate-specific typing and execution on two ledger workloads](research/research-management/planning-and-synthesis/TYPED-PROFILES.md)
+- **synthesis-recommendations** (completed) — Derive whole-language recommendations from integrated evidence.
   - [Architecture recommendations for a future LLMLang RFC](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md)
   - [Recommendation reversals for ordered resource observations](research/research-management/planning-and-synthesis/SCOPED-RECOMMENDATION-REVERSALS.md)
   - [Recommendation reversals at native evidence boundaries](research/research-management/planning-and-synthesis/NATIVE-BOUNDARY-REVERSALS.md)
+  - [What changes after typed integration?](research/research-management/planning-and-synthesis/QUESTION-REVIEW.md)
 - **feature-audit-snapshot** (completed) — Reconcile the published feature audit with its evidence, interactions and unresolved questions.
   - [Research plan reconciliation and remaining evidence](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md)
   - [LLMLang feature compatibility and feasibility audit](research/research-management/planning-and-synthesis/FEATURE-COMPATIBILITY-AND-FEASIBILITY-AUDIT.md)

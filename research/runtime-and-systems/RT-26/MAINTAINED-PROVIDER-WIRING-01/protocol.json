@@ -1,0 +1,27 @@
+{
+  "study": "runtime-budget-settlement/c3",
+  "experiment": "MAINTAINED-PROVIDER-WIRING-01",
+  "question": "Does the ordinary Linux hosted build wire the accepted ADR-056 worker interval ledger into native task execution and expose an observation with runtime-owned task identity, rather than reconstructing it in a test?",
+  "subjects": {
+    "main": "153976c60f209f761da543f3a8b7e3e3760287f9",
+    "integration": "f19868791f96dbc7644676b61c80bc19450e851b"
+  },
+  "sources": [
+    "draft/src/server/lib.rs",
+    "draft/src/server/native.rs",
+    "draft/src/server/native_local_tasks.rs",
+    "draft/src/server/interval_accounting.rs",
+    "draft/src/server/interval_trace.rs",
+    "draft/build/server/tests/interval_accounting.rs",
+    "draft/build/server/tests/interval_trace.rs",
+    ".github/workflows/llmlang-server-build.yml",
+    "draft/adr/056-resource-accounting-and-attribution.md"
+  ],
+  "controls": [
+    "Ordinary native emitter positively includes maintained scheduler source; an empty emitter scan is not acceptable.",
+    "Test-side CI and probe must positively identify the interval modules, worker clock samples, and compiled native task source.",
+    "Find production owner/worker identity and delegation controls separately from clock-source module inclusion. If the source includes live observation of the applicable provider, do not claim it absent; preregister a later read-only runtime case rather than simulating a result.",
+    "Do not run or repeat test-host fixtures; scope covers named source entry points, not every hidden or future route."
+  ],
+  "decision_rule": "A clock or task-generation type alone does not establish telemetry. Absent the ordinary link across deployed executable, observation, and receipt path, report availability as not measured, not measured zero, and leave c3 open."
+}

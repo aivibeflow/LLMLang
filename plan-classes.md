@@ -528,7 +528,7 @@ without advancing the workspace revision.
 
 ## C08. Implement ordered parent subobjects
 
-**Implement.** Use the ordered parent aliases and exact declaration pins in C01. Derive recursive member paths and layout for LLMLang targets. Reject inheritance and by-value layout cycles. Preserve each parent subobject and its contract under its complete path. Resolve an inherited unqualified name only when one path matches, and check ownership and contract obligations along the whole path. Explicit parent borrows retain applicable enclosing obligations. Initialize parents explicitly in declaration order, then own fields, and observe the reverse order during destruction. No implicit upcast, inherited method selection, virtual base, or C++ class ABI is introduced.
+**Implement.** Use the ordered parent aliases and exact declaration pins in C01. Derive recursive member paths and layout for LLMLang targets. Reject inheritance and by-value layout cycles. Preserve each parent subobject and its contract under its complete path. Resolve an inherited unqualified name only when one path matches, and check ownership and contract obligations along the whole path. Explicit parent borrows retain applicable enclosing obligations. Initialize parents explicitly in declaration order, then own fields. On an ordinary early construction error apply the [ADR-063](draft/adr/063-structure-cleanup.md) partial order below. Preserve the established destruction tree of each complete value. No implicit upcast, inherited method selection, virtual base, or C++ class ABI is introduced.
 
 **Acceptance.** Build a two-parent record with duplicate field names and a diamond. Qualified access reaches distinct base subobjects and the unqualified ambiguous form fails. Mutate one base path and prove any affected child invariant. Reject an implicit parent conversion, a projection that violates ownership rules, a redefined inherited field, incompatible parent rule, and a cycle. Instrument parent and child initialization and cleanup including failure partway through construction. [Inheritance and composition candidate](research/packages-and-ecosystem/RT-12/STRUCTURE-INHERITANCE-COMPOSITION-AND-TEMPLATE-SPECIALIZATION.md)
 
@@ -641,6 +641,41 @@ record every edge in source order. Binding an intermediate observer
 as a public function is refused. The observation fixture checks the
 full chain in the verification report and retains the write and
 invalid-observation controls.
+
+### Current C03, C05 and C08 scope
+
+The current signature uses logical `struct_impl_hash`. Verify the selected
+type, physical layout and function ABI separately. These are scoped Linux
+x86-64 unified MCP cases. Native traces remain unchecked.
+
+* [Typed integer relations](draft/reports/implementation-074-typed-result-paths.md)
+  cover signed leaves and explicit paths in the sole complete `record_result`
+  postcondition. [Inherited paths](draft/reports/implementation-074-inherited-relations.md)
+  distinguish argument slots, repeated ancestors and each invariant boundary.
+  Check arithmetic intermediates and provider conformance independently.
+  Callers get only the required public equations.
+* [Mixed arguments](draft/reports/implementation-074-mixed-relations.md)
+  permit one value and shared record sources. Fresh construction requires
+  recursive Copy. Whole forbidden-copy transfer requires the live owner
+  on every return. [Qualified loans](draft/reports/implementation-074-parent-loans.md)
+  check affected ancestors and siblings under each declared boundary.
+  Bare parent extraction and implicit conversion remain forbidden.
+* [Guarded assembly](draft/reports/implementation-074-owned-assembly.md#repeated-diamonds-across-a-guarded-exit)
+  destroys initialized locals in reverse initialization order, then live
+  owned parameters in reverse signature order. Exclude moved parameters
+  and the incomplete root. Staging b then a leaves c and d outstanding,
+  so Err destroys a,b,d,c. Each diamond keeps both Base occurrences.
+  This establishes ordinary guarded exits only, without panic or unwinding.
+
+**Next acceptance case.** The [single-release transfer](draft/reports/implementation-074-transfer-release.md#imported-caller-boundary)
+checks a local mixed call. Before admitting its imported equivalent,
+retain the provider's exact release selection, receiver ABI and contract
+through graph recovery, require independent release verification, and
+emit exactly one selected release after transfer. Rebind the provider
+under an unchanged caller and reject stale evidence on both stores.
+Keep foreign resource authority separate. C07 and C11 still require
+[managed runtime evidence](draft/reports/implementation-074-managed-protocol.md)
+and the integrated executable. Neither follows from class cleanup.
 
 ## C11. Integrate production examples and release checks
 

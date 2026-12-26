@@ -1,0 +1,160 @@
+{
+  "CDCL": [
+    0,
+    [
+      "'Cdcl.traceSound' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.phase' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.minimize' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.progress' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.jumpEquivalent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.deleteLearned' depends on axioms: [propext, Quot.sound]",
+      "'Cdcl.exactCDCL' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.checked' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.restart_equivalent' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ]
+  ],
+  "Search": [
+    0,
+    [
+      "'Sat.exactDPLL' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.complete' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.accepted' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.checker_spec' depends on axioms: [propext, Quot.sound]",
+      "'Sat.backjump' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.afterJump' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.sameVerdict' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.preserves' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Sat.refutation' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ]
+  ],
+  "Watches": [
+    0,
+    [
+      "'Cdcl.watchEquivalent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.unitAgreement' depends on axioms: [propext, Classical.choice, Quot.sound]"
+    ]
+  ],
+  "extension": "c3547f544871012cf58fc4400b842ad7e22d6f13",
+  "files": {
+    "../SAT-EXECUTABLE-01/Search.lean": "cf12e9000bcc52ea43d36ba5e0dbd02c9796f7baf8ccca0167e6493ac2fe647f",
+    "CDCL.lean": "8fa39332da38f1a7c99d236dfc7cfe83156d8e1e1f1132cadbcd51c55ab456aa",
+    "Main.lean": "01c02fe91af6270609804012649f3cc2a38a653ea970019d927f34d9c2a30560",
+    "Watches.lean": "148bb7e5a3997ea6da0b4908cfe476eae2036dace88ab853107547feb1e5b86a"
+  },
+  "lean": "db7f559d05795e7af52e42bc966c90240a39dcb9712161c54c97afa546e20c00",
+  "learning": [
+    "b7dc4ca1f02e396e6b9f21fa4eac42518b7280617bb55420f55dee3c73cb9479",
+    1,
+    [
+      "Mutant.lean:229:35: error: Application type mismatch: The argument",
+      "  proof.down",
+      "has type",
+      "  Blocks d (i :: j :: tail)",
+      "but is expected to have type",
+      "  Blocks d (i :: tail)",
+      "in the application",
+      "  minimize d i tail \u22ef",
+      "'Cdcl.traceSound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.phase' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.minimize' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.progress' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.jumpEquivalent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.deleteLearned' depends on axioms: [propext, Quot.sound]",
+      "'Cdcl.exactCDCL' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.equivalent' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.checked' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.restart_equivalent' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    ]
+  ],
+  "protocol": "944be025ea8410f39496ab6daf91c31becf9436f",
+  "runner": [
+    0,
+    [
+      "input empty 0 []",
+      "empty restart=false answer=some []",
+      "empty restart=true answer=some []",
+      "input clash 0 [[]]",
+      "clash restart=false answer=none",
+      "clash restart=true answer=none",
+      "input duplicates 1 [[1, 1]]",
+      "duplicates restart=false answer=some [true]",
+      "duplicates restart=true answer=some [true]",
+      "input opposed 1 [[1], [-1]]",
+      "opposed restart=false answer=none",
+      "opposed restart=true answer=none",
+      "input four 2 [[1, 2], [1, -2], [-1, 2], [-1, -2]]",
+      "four restart=false answer=none",
+      "  decisions=[1] learned=[1] keep=[]",
+      "four restart=true answer=none",
+      "  decisions=[1] learned=[1] keep=[]",
+      "input root 3 [[1, 3], [1, -3], [2, -2]]",
+      "root restart=false answer=some [true, false, false]",
+      "  decisions=[1] learned=[1] keep=[]",
+      "root restart=true answer=some [true, false, false]",
+      "  decisions=[1] learned=[1] keep=[]",
+      "input jump 4 [[1, 3, 4], [1, 3, -4], [2, -2]]",
+      "jump restart=false answer=some [false, false, true, false]",
+      "  decisions=[1, 2, 3] learned=[3, 1] keep=[1]",
+      "jump restart=true answer=some [false, false, true, false]",
+      "  decisions=[1, 2, 3] learned=[3, 1] keep=[]",
+      "bad model and false UNSAT rejected",
+      "jump budget=0 UNKNOWN",
+      "jump budget=1 UNKNOWN",
+      "jump budget=2 SAT",
+      "watch repair, retention, unit, satisfaction and conflict OK"
+    ]
+  ],
+  "termination": [
+    "423022ce47616bea7dc99f59ee9d6b7414bb0ee9d2e9dddcfb5ba795af6ac33f",
+    1,
+    [
+      "Mutant.lean:386:14: error: Type mismatch",
+      "  progress (cutSafe cut (Eq.mpr (id (congrArg (fun _a => Safe d _a) (Eq.symm he))) free))",
+      "has type",
+      "  (pool (pos (i :: cut.retained) :: d)).length < (pool d).length",
+      "but is expected to have type",
+      "  0 < 0",
+      "'Cdcl.traceSound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.phase' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.minimize' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.progress' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.jumpEquivalent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.deleteLearned' depends on axioms: [propext, Quot.sound]",
+      "'Cdcl.exactCDCL' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.equivalent' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.checked' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.restart_equivalent' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    ]
+  ],
+  "trace": [
+    "f102b8f7067bc2584aba1ee56d6842c773214561c648dee52798559240598d50",
+    1,
+    [
+      "Mutant.lean:376:29: error: Application type mismatch: The argument",
+      "  cut.valid",
+      "has type",
+      "  Blocks d (i :: cut.retained)",
+      "but is expected to have type",
+      "  Blocks d { decisions := ds, learned := [], retained := keep }.learned",
+      "in the application",
+      "  entailsPos cut.valid",
+      "Mutant.lean:383:25: error: Type mismatch: After simplification, term",
+      "  assertingCut cut uniq",
+      " has type",
+      "  asserting (pos (i :: cut.retained)) (neg (List.reverse cut.retained)) = [(i, true)]",
+      "but is expected to have type",
+      "  asserting (pos []) (neg (List.reverse cut.retained)) = [(i, true)]",
+      "'Cdcl.traceSound' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.phase' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.minimize' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.progress' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.jumpEquivalent' depends on axioms: [propext, Classical.choice, Quot.sound]",
+      "'Cdcl.deleteLearned' depends on axioms: [propext, Quot.sound]",
+      "'Cdcl.exactCDCL' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.equivalent' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.checked' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]",
+      "'Cdcl.restart_equivalent' depends on axioms: [propext, sorryAx, Classical.choice, Quot.sound]"
+    ]
+  ]
+}

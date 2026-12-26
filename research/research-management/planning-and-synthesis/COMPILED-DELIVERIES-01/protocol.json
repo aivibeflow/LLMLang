@@ -1,0 +1,73 @@
+{
+  "study": "synthesis-candidate-comparison",
+  "criterion": "c2",
+  "experiment": "COMPILED-DELIVERIES-01",
+  "baseline": "f25b80b649f1b15fb717574890eefde24e694e25",
+  "pins": [
+    "research/language-design/RT-03/COMMON-RESOURCE-PROFILES-01/check.py",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/run.py",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/parser.py",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/workload.py",
+    "research/language-design/RT-03/PARSED-RESOURCE-PROFILES-01/evidence.json",
+    "research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-COST-01/measure.py",
+    "research/research-management/planning-and-synthesis/FIXED-ORDER-PARSED-COST-01/protocol.json",
+    "research/research-management/planning-and-synthesis/PROFILE-PUBLICATION-AUDIT-01/run.py",
+    "research/research-management/planning-and-synthesis/PARSED-PUBLICATION-01/evidence.json",
+    "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION-01/check.py",
+    "research/research-management/planning-and-synthesis/TWO-ORDER-ACTOR-PUBLICATION-01/protocol.json",
+    "research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION-01/run.py",
+    "research/research-management/planning-and-synthesis/END-TO-END-FIXED-ORDER-PUBLICATION-01/protocol.json"
+  ],
+  "question": "Can any integrated C1-C4 implementation lead robustly for full finite delivery publication? Can this evidence order the complete vectors?",
+  "implementations": {
+    "C1": "compiled calls to immutable Pure frame with final effect materialization",
+    "C2": "compiled calls to mutable Owner",
+    "C3": "one fresh worker thread and FIFO per delivery, private Owner",
+    "C4": "compiled yielding primitives with explicit resumption into Owner handler"
+  },
+  "domain": "Compile pinned RT03 typed workload.py after read, with call, branch and cleanup instrumentation. All 768 records x six permutation views for every route before cost. Exhaustive external driver, including sequential replay on C1/C2/C4, no implicit actor restriction.",
+  "orders": [
+    "abx",
+    "axb",
+    "bax",
+    "bxa",
+    "xab",
+    "xba"
+  ],
+  "cohort": "Reuse the two-order audit: group by initial balance, cancellation target, grants and both cleanup depths. In sorted stratum i select sorted job pair at i mod 16. Split 48 chosen cases into two 24-case workloads by target a/b, preserve stratum order.",
+  "oracle": "Uncompiled RT03 evaluator, independent trace and branch control and archived per-order digest. Require exact result, ordered effects, retained roles, full call journal and settlements. Require expected envelope and independently reconstructed Git bytes/IDs and reopened catalog history for every publication. Any disagreement or missing observation withholds comparison.",
+  "controls": "Each route: accept correct packet, reject changed lease with unchanged balance and omitted order. Audit also mutate raw roster by omission, duplication, stale source, swapped subject, changed verdict and missing cost. Equal synthetic costs tie.",
+  "interval": "Fresh WAL FULL catalog and bare Git per sweep on /dev/shm. Wall ns from source read, parse, typecheck and compile once through six executions per input, envelope, Git storage and last SQLite publication. Exclude oracle preparation and reopened checks. Also sum canonical published packet bytes, excluding storage overhead. No outlier removal.",
+  "seeds": [
+    37,
+    91
+  ],
+  "blocks": [
+    [
+      "C1",
+      "C2",
+      "C4",
+      "C3"
+    ],
+    [
+      "C2",
+      "C3",
+      "C1",
+      "C4"
+    ],
+    [
+      "C3",
+      "C4",
+      "C2",
+      "C1"
+    ],
+    [
+      "C4",
+      "C1",
+      "C3",
+      "C2"
+    ]
+  ],
+  "budget": "One sweep per route per target per block per seed, reverse block list and target order at 91. No timed retries. Retain failures. Semantic pass warms each route. No live prompts or participants.",
+  "analysis": "For each seed use median paired wall ratio to C2 across four blocks per target and canonical byte ratio to C2. Lower weighted mean log ratio wins. Target a weights 0,0.5,1 crossed with wall weights 0,0.5,1, equal weights primary. Within factor 1.05 of minimum ties. Require same sole leader across both seeds and all leave-one-block-out estimates for a conditional lead. Robust only across grid. Report block ranges, no population inference. Missing any required input suppresses rank. Also test 10% positive weight individually for each unavailable full matrix criterion, no imputation. Full rank requires all ten matrix requirements across four full vectors, otherwise withhold."
+}

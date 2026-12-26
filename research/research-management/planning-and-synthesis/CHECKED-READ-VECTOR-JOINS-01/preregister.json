@@ -1,0 +1,121 @@
+{
+  "id": "CHECKED-READ-VECTOR-JOINS-01",
+  "study": "synthesis-vector-compatibility",
+  "criterion": "c2",
+  "baseline": "f19868791f96dbc7644676b61c80bc19450e851b",
+  "research_tree": "040bb1e051ba3b6693e1968532c515033042ed58",
+  "pins": {
+    "research/research-management/planning-and-synthesis/TYPED-CALLER-PUBLICATION-COMPATIBILITY.md": "a0570d34fb54772c55395a2efd230aebac984c17",
+    "research/research-management/planning-and-synthesis/OWNED-EFFECT-ROLLBACK-COMPATIBILITY.md": "366e047f38a601f9c6c6005397dc267e6e0de00b",
+    "research/research-management/planning-and-synthesis/MATCHED-BACKEND-VECTOR-JOINS.md": "ec29efca288fcd3ccce03fd8cae6dfd19f832758",
+    "research/research-management/planning-and-synthesis/DESCRIPTOR-RENUMBER-INTERACTIONS.md": "3fc4555b230e98dae8b2e3ec6290e927b2000d09",
+    "research/research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md": "da7ec0997fbed334a635cdba551f87e5347b20ae",
+    "research/research-management/planning-and-synthesis/SAME-WORKLOAD-ASPECT-COMPOSITION.md": "289f1808fd910ec9cacbeb2ba15b031a8ec9739a",
+    "research/research-management/planning-and-synthesis/RESIDUAL-LANGUAGE-VECTORS.md": "a5610d62a1d8472c8e264af0d7d4a98115131c2c",
+    "research/research-management/registry/synthesis.json": "ded1d118afaa084077141a317402d73f911b9e56",
+    "research/research-management/RESEARCH-DEPENDENCY-MAP.md": "78d21376a7bf7ff3a732457739b06881b672c49b",
+    "draft/adr/057-resource-limits-and-policy.md": "30d11ec2948d055e7db05261389d77240e060f22",
+    "draft/adr/065-affine-resource-contracts.md": "1d2594ac081dceaabee236f3d84cccd2e808e351",
+    "research/runtime-and-systems/RT-26/RT-26-LINUX-FILE-BUDGET-SETTLEMENT-2026-11-24.md": "05d762fb91a37f2807ebdef3505f4d925ed62ee3",
+    "research/runtime-and-systems/RT-26/RT-26-LINUX-SOCKET-BYTE-SETTLEMENT-2026-11-24.md": "0e0d4285d75e99fcb1948c1f32abe48df4ac0912",
+    "research/research-management/RESEARCH-OPTION-MATRIX-01.md": "9e51dcb94c4b64572b8ef53654d9976042862669"
+  },
+  "question": "On one benign sealed-byte-source and typed U8 request builder, which projected language/effect/ownership/provider interfaces preserve the first strict logical read accounting rule when the selected provider delivers only a prefix?",
+  "orient": "r3 typed caller retained or changed provider; r4 owned release/rollback; r5 arithmetic/backend+callback origins; r6 descriptor renumber; r7 native typed descriptor arguments. f1d75c requires exact source/provider/observation join. Latest 744c78c1 checked separated value and budget cells; this study does not recollect them.",
+  "axes": {
+    "addends": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        1
+      ],
+      [
+        1,
+        1
+      ],
+      [
+        3,
+        3
+      ],
+      [
+        4,
+        7
+      ],
+      [
+        127,
+        128
+      ],
+      [
+        128,
+        128
+      ],
+      [
+        255,
+        1
+      ],
+      [
+        255,
+        2
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "scope_caps": [
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        6
+      ],
+      [
+        6,
+        2
+      ],
+      [
+        255,
+        255
+      ]
+    ],
+    "selector": [
+      "full",
+      "short",
+      "overread"
+    ],
+    "offered_provider": [
+      "same",
+      "unrecorded",
+      "different"
+    ],
+    "builder": [
+      "checked",
+      "wrap-negative"
+    ],
+    "ledger": [
+      "logical",
+      "requested-negative",
+      "physical-negative"
+    ],
+    "profile": [
+      "owner",
+      "handler",
+      "plan",
+      "actor-unimplemented"
+    ]
+  },
+  "subject": "Exactly one fresh local blocking POSIX pipe per executed read with source bytes 0..254, seeded and write end closed by harness; no networking or files. Zero-valued request calls read(0) on closed-writer pipe but remains one specified invocation when admitted. full reads/delivers requested n; short reads/delivers min(n,3); overread reads n but delivers min(n,3), to separate private consumed bytes from API bytes. One affine reader token scoped to the request; fresh descriptor close checked immediately, before any new pipe.",
+  "admission": "Public source takes mathematical x+y, rejects >255 before acquisition; existing capacity must cover whole request at leaf and ancestor; no OS read before both reserve. Native positive uses exact named provider; missing offered receipt -> unresolved (no execution required), known wrong offered identity -> conflicting when effect would start; structural overflow/limit refusals precede provider check. Handler and direct are synchronous Python wrappers only. Pure plan and actor unimplemented are unresolved as integrated effects, although a separate pure witness exists. Tracked owner expected discharged exactly once. Logical charge exact delivered prefix, not requested or provider-internal consumed bytes; only matching terminal receipt releases remainder.",
+  "oracle": "Independent arithmetic widened sum, tuple state and direct expected prefix/delivered observation from roster plus negative checks; producer uses int.to_bytes(1) and actual os.pipe/read with observable trace, ledger and explicit ownership wrapper. Native clauses check fd liveness and material bytes; independent oracle cannot read producer outputs to select its expectation. Verify all row keys and deterministic bytes across two PYTHONHASHSEED values, no timing claims.",
+  "limits": "Serial local analog only. No maintained LLMLang namespace, typechecker, effect proof or callbacks, target ABI or physical storage accounting, no supervisor/authorization, concurrent scheduling, retries, cancellation or durable recovery. Open actor integration. Fairness, loss and foreign-target transfer unmeasured.",
+  "falsifiers": [
+    "Wrapped out-of-range source misses or delays exact refusal, wrong or missing binding supplied in place of exact receipt, charge differs from delivery or incorrectly releases/retains hold, unsafe borrow/own liveness, incorrect payload or effect order.",
+    "All aggregate counts computed from full grid, preserve exact eligible refusal before provider invocation and separately note conflicts and missing bridges.",
+    "Paired controls: same prefix+same result but different private consume; equal n across calls and wrong receipt; low bits equal but effect newly reachable; required read invoked with zero length; leaf-only and ancestor-only limit boundaries; no claim of global c2 coverage."
+  ]
+}

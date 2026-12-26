@@ -1,0 +1,20 @@
+{
+  "context": 4096,
+  "cap": 896,
+  "seed": 42,
+  "threads": 4,
+  "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+  "tokenizer": {
+    "vocab_size": 151936,
+    "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+    "stops": [
+      128247,
+      151643,
+      151645,
+      151662,
+      151663,
+      151664
+    ],
+    "nonordinary": 526
+  }
+}

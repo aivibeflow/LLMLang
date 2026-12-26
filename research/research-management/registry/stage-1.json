@@ -33,12 +33,13 @@
     {
       "id": "source-blind-reconstruction",
       "goal": "Compare deterministic, model-assisted and hybrid reconstruction from typed clauses while reserving the source request and expected outcomes for an independent evaluator.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-02/RT-02-REVIEW-PACKET-AND-WITHDRAWAL-CHECKS.md",
         "r2": "research/language-design/RT-02/RT-02-SOURCE-BLIND-RECONSTRUCTION-ROUTING-2026-11-25.md",
         "r3": "research/language-design/RT-02/RT-02-INHERITED-SOURCE-BLIND.md",
-        "r4": "research/language-design/RT-02/RT-02-PINNED-SOURCE-BLIND.md"
+        "r4": "research/language-design/RT-02/RT-02-PINNED-SOURCE-BLIND.md",
+        "r5": "research/language-design/RT-02/RT-02-SOURCE-BLIND-PREREGISTERED.md"
       },
       "criteria": [
         {
@@ -53,10 +54,11 @@
         {
           "id": "c2",
           "test": "Run the same typed-only inputs through a pinned model and hybrid fallback. Record runner and model revisions, settings, budgets, raw outputs, leakage controls, parse failures and source disagreements for both corpora.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]
@@ -357,7 +359,13 @@
         "r53": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-SYMBOLIC-CLEANUP.md",
         "r54": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-COPY-ADDRESS.md",
         "r55": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-EMITTED-MIR.md",
-        "r56": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md"
+        "r56": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md",
+        "r57": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-ROUTE-BLOCKERS.md",
+        "r58": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-MAINTAINED-TOOLCHAIN-01/REPORT.md",
+        "r59": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB028-DETACHED-FRAME-01/REPORT.md",
+        "r60": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-SIGNATURE-LADDER-01/REPORT.md",
+        "r61": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB006-LOCAL-ABSTRACT-OWNER-01/REPORT.md",
+        "r62": "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/C3-FULL-ROSTER-01/REPORT.md"
       },
       "criteria": [
         {
@@ -438,7 +446,13 @@
             "r53",
             "r54",
             "r55",
-            "r56"
+            "r56",
+            "r57",
+            "r58",
+            "r59",
+            "r60",
+            "r61",
+            "r62"
           ]
         },
         {
@@ -561,7 +575,11 @@
         "r31": "research/formal-verification/RT-33/RT-33-RECORD-CLAIM-REUSE.md",
         "r32": "research/formal-verification/RT-33/RT-33-F16-ZERO-CLAIM-BOUNDARY.md",
         "r33": "research/formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md",
-        "r34": "research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md"
+        "r34": "research/formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md",
+        "r35": "research/formal-verification/RT-33/RT-33-BACKEND-INTEGER-REUSE.md",
+        "r36": "research/formal-verification/RT-33/RT-33-BACKEND-ROUTES.md",
+        "r37": "research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-01/REPORT.md",
+        "r38": "research/formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-02/REPORT.md"
       },
       "criteria": [
         {
@@ -595,7 +613,8 @@
             "r29",
             "r30",
             "r32",
-            "r34"
+            "r34",
+            "r36"
           ]
         },
         {
@@ -607,7 +626,11 @@
             "r30",
             "r31",
             "r32",
-            "r33"
+            "r33",
+            "r35",
+            "r36",
+            "r37",
+            "r38"
           ]
         }
       ]
@@ -700,7 +723,10 @@
         "r6": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-ANALYSIS-BUDGET.md",
         "r7": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PANIC.md",
         "r8": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-PROCESS-BUDGET.md",
-        "r9": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md"
+        "r9": "research/language-design/RT-03/RT-03-PARSED-CLEANUP-TERMINATION.md",
+        "r10": "research/language-design/RT-03/RT03-EXACT-COMPOSED-SOURCE-ROUTE-02/REPORT.md",
+        "r11": "research/language-design/RT-03/RT03-TYPED-SETTLEMENT-STOCK-01/findings.md",
+        "r12": "research/language-design/RT-03/RT03-TYPED-CANCEL-UNWIND-01/findings.md"
       },
       "criteria": [
         {
@@ -734,7 +760,10 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10",
+            "r11",
+            "r12"
           ]
         }
       ]

@@ -138,6 +138,15 @@ Field construction uses a private partially initialized place. Evaluate parent i
 
 The ordinary factory is a function returning the structure or a fallible result. Successful construction establishes the invariant before the value crosses the factory boundary. On failure, destroy only initialized parts in reverse order. For the adopting edition, the cleanup decision releases own fields in reverse declaration order, then parents in reverse declaration order. The current native backend destroys initialized members in layout declaration order. Component destruction is recursive. A move transfers ownership of the complete value and its cleanup obligations. Shared borrows preserve their referents when copied. An exclusive borrow transfers its permission when moved.
 
+On an ordinary early construction error, first destroy initialized
+local parts in reverse order of completed initialization. Then destroy
+still-owned input parameters in reverse signature declaration order.
+Exclude moved parameters. Each live owner is destroyed exactly once,
+with its established complete-value cleanup order. The incomplete root
+has no cleanup call. For parameters a, b, c, d with b staged before a,
+the error order is a, b, d, c. This rule adds no unwind, panic or
+foreign disposal behavior.
+
 The closed native constructor profile also accepts exact composed record literals with `I64` leaves. The proof checks the enclosing invariant and each embedded or parent instance's invariant at its own path, including an instance whose declaration is imported from a dependency. Each obligation records the root revision, component path, component revision and contract. Separate occurrences of the same declaration have separate obligations. The constructor returns the value only after these construction obligations have been proved.
 
 The exact-layout native profile also admits a closed observation through one private function in the same package. The caller initializes an owned record from a complete exact literal and passes that local directly to the pinned implementation with its exact empty function contract. The callee projects one scalar from the record or a nested component. The caller proves each enclosing and component invariant before the call, with the callee, contract, projected path and type and layout pins in the proof context. The private callee cannot be an interface binding or a C export.

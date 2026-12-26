@@ -1,0 +1,269 @@
+{
+  "r9": {
+    "commit": "0bbb18f085bb698f70aa097c48a192b5d7f0ee54",
+    "blobs": {
+      "draft/src/server/main.rs": "d28c5fd282378037daa6f7dcae5c6346a2235160",
+      "draft/src/server/lib.rs": "2af164228dd52d32478ef0a4a0b4c07aefd925de",
+      "draft/src/server/http.rs": "09f7d9879bb9a41e61c446272a94715a570e009e",
+      "draft/src/server/native.rs": "f697b28fae700270abad97aa16195ec58df9c82e",
+      "draft/src/server/c_abi.rs": "85f0f6b3e81fa0a9cb61517e45a37944f0981dfe"
+    },
+    "strict_build_fields": [
+      "snapshot_id",
+      "target",
+      "artifact_kind",
+      "runtime_profile",
+      "optimize",
+      "pinned_heavy_loop",
+      "pinned_heavy_quantum_ns",
+      "pinned_heavy_policy"
+    ],
+    "locations": {
+      "public_tool": [
+        949
+      ],
+      "ordinary_dispatch": [
+        449
+      ],
+      "request_auth": [
+        311
+      ],
+      "request_dispatch": [
+        376
+      ],
+      "staging": [
+        2643,
+        2644
+      ],
+      "lower": [
+        2646
+      ],
+      "compile": [
+        2651
+      ],
+      "published_receipt": [
+        2683
+      ],
+      "output_write": [
+        2691,
+        2698,
+        2704,
+        2705,
+        2708
+      ],
+      "output_names": [
+        2651,
+        2672,
+        2673,
+        2677,
+        2679,
+        2681,
+        2688,
+        2690,
+        2695,
+        2696,
+        2703
+      ],
+      "staged_archive": [
+        4609
+      ],
+      "generated_rust": [
+        4611
+      ],
+      "selected_compiler": [
+        4612,
+        4613,
+        4677
+      ],
+      "execute_compiler": [
+        4696
+      ],
+      "cache_candidate_terms_in_build_compile": [],
+      "archive_route": [
+        573,
+        577,
+        678,
+        721,
+        793
+      ]
+    }
+  },
+  "main": {
+    "commit": "153976c60f209f761da543f3a8b7e3e3760287f9",
+    "blobs": {
+      "draft/src/server/main.rs": "d28c5fd282378037daa6f7dcae5c6346a2235160",
+      "draft/src/server/lib.rs": "2af164228dd52d32478ef0a4a0b4c07aefd925de",
+      "draft/src/server/http.rs": "09f7d9879bb9a41e61c446272a94715a570e009e",
+      "draft/src/server/native.rs": "f697b28fae700270abad97aa16195ec58df9c82e",
+      "draft/src/server/c_abi.rs": "85f0f6b3e81fa0a9cb61517e45a37944f0981dfe"
+    },
+    "strict_build_fields": [
+      "snapshot_id",
+      "target",
+      "artifact_kind",
+      "runtime_profile",
+      "optimize",
+      "pinned_heavy_loop",
+      "pinned_heavy_quantum_ns",
+      "pinned_heavy_policy"
+    ],
+    "locations": {
+      "public_tool": [
+        949
+      ],
+      "ordinary_dispatch": [
+        449
+      ],
+      "request_auth": [
+        311
+      ],
+      "request_dispatch": [
+        376
+      ],
+      "staging": [
+        2643,
+        2644
+      ],
+      "lower": [
+        2646
+      ],
+      "compile": [
+        2651
+      ],
+      "published_receipt": [
+        2683
+      ],
+      "output_write": [
+        2691,
+        2698,
+        2704,
+        2705,
+        2708
+      ],
+      "output_names": [
+        2651,
+        2672,
+        2673,
+        2677,
+        2679,
+        2681,
+        2688,
+        2690,
+        2695,
+        2696,
+        2703
+      ],
+      "staged_archive": [
+        4609
+      ],
+      "generated_rust": [
+        4611
+      ],
+      "selected_compiler": [
+        4612,
+        4613,
+        4677
+      ],
+      "execute_compiler": [
+        4696
+      ],
+      "cache_candidate_terms_in_build_compile": [],
+      "archive_route": [
+        573,
+        577,
+        678,
+        721,
+        793
+      ]
+    }
+  },
+  "tranche": {
+    "commit": "92b6a902e0b8005b3ae7ff07ba16d696de6dd718",
+    "blobs": {
+      "draft/src/server/main.rs": "d28c5fd282378037daa6f7dcae5c6346a2235160",
+      "draft/src/server/lib.rs": "2af164228dd52d32478ef0a4a0b4c07aefd925de",
+      "draft/src/server/http.rs": "09f7d9879bb9a41e61c446272a94715a570e009e",
+      "draft/src/server/native.rs": "f697b28fae700270abad97aa16195ec58df9c82e",
+      "draft/src/server/c_abi.rs": "85f0f6b3e81fa0a9cb61517e45a37944f0981dfe"
+    },
+    "strict_build_fields": [
+      "snapshot_id",
+      "target",
+      "artifact_kind",
+      "runtime_profile",
+      "optimize",
+      "pinned_heavy_loop",
+      "pinned_heavy_quantum_ns",
+      "pinned_heavy_policy"
+    ],
+    "locations": {
+      "public_tool": [
+        949
+      ],
+      "ordinary_dispatch": [
+        449
+      ],
+      "request_auth": [
+        311
+      ],
+      "request_dispatch": [
+        376
+      ],
+      "staging": [
+        2643,
+        2644
+      ],
+      "lower": [
+        2646
+      ],
+      "compile": [
+        2651
+      ],
+      "published_receipt": [
+        2683
+      ],
+      "output_write": [
+        2691,
+        2698,
+        2704,
+        2705,
+        2708
+      ],
+      "output_names": [
+        2651,
+        2672,
+        2673,
+        2677,
+        2679,
+        2681,
+        2688,
+        2690,
+        2695,
+        2696,
+        2703
+      ],
+      "staged_archive": [
+        4609
+      ],
+      "generated_rust": [
+        4611
+      ],
+      "selected_compiler": [
+        4612,
+        4613,
+        4677
+      ],
+      "execute_compiler": [
+        4696
+      ],
+      "cache_candidate_terms_in_build_compile": [],
+      "archive_route": [
+        573,
+        577,
+        678,
+        721,
+        793
+      ]
+    }
+  }
+}

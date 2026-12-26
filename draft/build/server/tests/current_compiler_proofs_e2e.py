@@ -548,7 +548,7 @@ def save(work, build, tables, replies, expected, facts):
     assert records[0] == records[1]
     assert (
         digest(json.dumps(records[0], sort_keys=True).encode())
-        == "d7e87fe7b0d5941236cca229df812414e5b3042c1b2d28ab2b4f5e27a8f84cd7"
+        == "327cc089e8e77f3b7dc99d466f92eb601c49bba0bbf0a749dcffcd5f1b7c3dc3"
     )
     for i, reply in enumerate(replies):
         check_solver_work(reply, i == 0)

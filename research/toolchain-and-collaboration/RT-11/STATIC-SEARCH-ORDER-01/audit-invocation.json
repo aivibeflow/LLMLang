@@ -1,0 +1,18 @@
+{
+  "args": [
+    "timeout",
+    "120",
+    "python3",
+    "-B",
+    "research/toolchain-and-collaboration/RT-11/STATIC-SEARCH-ORDER-01/audit.py",
+    "/workspace/scratch/rt11-order-results-dae55f2e/first.json.gz",
+    "/workspace/scratch/rt11-order-results-dae55f2e/clean.json.gz"
+  ],
+  "root": "/workspace/scratch/rt11-order-clean-dae55f2e",
+  "revision": "dae55f2eaec9114faa2873962883917feb05883e",
+  "status": "",
+  "elapsed_ns": 284694945,
+  "exit": 0,
+  "stdout": "{\"comparisons\": 66, \"counts\": {\"initial_path\": {\"aliases\": 8, \"splits\": 9}, \"prefix\": {\"aliases\": 0, \"splits\": 7}, \"request\": {\"aliases\": 53, \"splits\": 0}, \"unordered\": {\"aliases\": 2, \"splits\": 9}}, \"elapsed_ns\": 20023653020, \"results\": {\"A\": [\"566bfc6d064feb25004275313115f9abeeec6aa0e214127a014c515e5983fec9\", \"cc6e4a14d577cb6b78298b5c70d6b27b704cf28ccd81aab3dc445522b1af242b\"], \"B\": [\"d0add06730ef50c8908f2e3ee594898b221a930b69aeb1e7b2d9dadc3caca006\", \"cc6e4a14d577cb6b78298b5c70d6b27b704cf28ccd81aab3dc445522b1af242b\"], \"C\": [\"4ae914746d28948fd884d7d45a851df73c3b6c0a311cde1d4bfdbc5bc4d60025\", \"cc6e4a14d577cb6b78298b5c70d6b27b704cf28ccd81aab3dc445522b1af242b\"], \"D\": [\"51bd25c25e7bc67de8ff79050e9bb51b448612aceb37e0473987ef894e98af3e\", \"cc6e4a14d577cb6b78298b5c70d6b27b704cf28ccd81aab3dc445522b1af242b\"], \"X\": [\"refused\"]}}\n{\"comparisons\": 66, \"counts\": {\"initial_path\": {\"aliases\": 8, \"splits\": 9}, \"prefix\": {\"aliases\": 0, \"splits\": 7}, \"request\": {\"aliases\": 53, \"splits\": 0}, \"unordered\": {\"aliases\": 2, \"splits\": 9}}, \"elapsed_ns\": 22146366791, \"results\": {\"A\": [\"566bfc6d064feb25004275313115f9abeeec6aa0e214127a014c515e5983fec9\", \"cc6e4a14d577cb6b78298b5c70d6b27b704cf28ccd81aab3dc445522b1af242b\"], \"B\": [\"d0add06730ef50c8908f2e3ee594898b221a930b69aeb1e7b2d9dadc3caca006\", \"cc6e4a14d577cb6b78298b5c70d6b27b704cf28ccd81aab3dc445522b1af242b\"], \"C\": [\"4ae914746d28948fd884d7d45a851df73c3b6c0a311cde1d4bfdbc5bc4d60025\", \"cc6e4a14d577cb6b78298b5c70d6b27b704cf28ccd81aab3dc445522b1af242b\"], \"D\": [\"51bd25c25e7bc67de8ff79050e9bb51b448612aceb37e0473987ef894e98af3e\", \"cc6e4a14d577cb6b78298b5c70d6b27b704cf28ccd81aab3dc445522b1af242b\"], \"X\": [\"refused\"]}}\n",
+  "stderr": ""
+}

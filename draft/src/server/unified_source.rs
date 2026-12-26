@@ -358,6 +358,11 @@ pub(super) fn is_empty_sequence(row: &Value) -> bool {
 /// Preserve primitive references for pin inspection without admitting the
 /// special result types to the ordinary scalar compiler or proof backend.
 pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
+    if super::observation_call::covers(row) { return super::observation_call::references(package, row); }
+    if super::vector_call::covers(row) { return super::vector_call::references(package, row); }
+    if super::zip_consumer::covers(row) { return super::zip_consumer::references(package, row); }
+    if super::owned_event::covers(row) { return super::owned_event::references(package, row); }
+    if super::iterator_chain::covers(row) { return super::iterator_chain::references(package, row); }
     if super::hosted::covers(row) {
         return Ok(json!(super::hosted::refs(row)?.into_iter().map(|r|json!({"package_call":r})).collect::<Vec<_>>()));
     }
@@ -374,6 +379,15 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return Ok(json!(calls.iter().map(|call| json!({
             "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
         })).chain(refs.into_iter().map(|r| json!({"package_call":r}))).collect::<Vec<_>>()));
+    }
+    if llmlang_spg::named_function_text::scoped_read::covers(&row["canonical_body"]) {
+        let body = &row["canonical_body"]["body"];
+        if body["kind"] == llmlang_spg::named_function_text::scoped_read::HELPER {
+            return Ok(json!([{"package_call":body["acquire"]["reference"]},
+                {"package_call":body["while"]["scrutinee"]["reference"]}]));
+        }
+        let pin = &body["scrutinee"]["reference"];
+        return Ok(json!([{"callee_impl_hash":pin["impl_hash"],"required_contract_hash":pin["required_contract_hash"]}]));
     }
     if super::file_buffer::covers(row) {
         let (_, calls) = llmlang_spg::canonical_ast::file_buffer::decode(&row["canonical_body"]).map_err(validation)?;
@@ -648,6 +662,20 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
         return Ok(super::structural_result::proof::project(package, row, &declaration.typed)?.1);
     }
     if super::structural_result::checked_row(package, row)?.is_some() {
+        if row["named_text"]["record_constructor_type_hash"].is_string()
+            && row["canonical_body"]["body"].get("kind").is_none()
+        {
+            // Keep the original direct edges when lowering inlines the
+            // checked scalar additions. Obligations deduplicate exact pins,
+            // while the precondition job checks every occurrence.
+            let mut ast = serde_json::from_value(row["canonical_body"].clone())?;
+            let sites = llmlang_spg::structure_layout::static_helper::expand(&mut ast, &package.tables)
+                .map_err(validation)?;
+            return Ok(json!(sites.iter().map(|site| json!({
+                "callee_impl_hash": site.reference.impl_hash,
+                "required_contract_hash": site.reference.required_contract_hash,
+            })).collect::<Vec<_>>()));
+        }
         return Ok(json!([]));
     }
     if let Some(calls) = super::frame_layout::checked_row(package, row)? {
@@ -770,6 +798,9 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     if super::native_region::transaction::matches(row) || super::native_region::unified(row) || super::native_region::observes(row) {
         return Ok(false);
     }
+    if super::vector_call::covers(row) { return Ok(false); }
+    if super::zip_consumer::covers(row) { return Ok(false); }
+    if super::iterator_chain::covers(row) || super::owned_event::covers(row) || super::observation_call::covers(row) { return Ok(false); }
     if super::hosted::covers(row) || row["canonical_body"]["body"]["kind"] == llmlang_spg::primitive::HOSTED {
         return Ok(false);
     }
@@ -783,6 +814,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     }
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND
         || super::stream_dispatch::covers(row)
+        || llmlang_spg::named_function_text::scoped_read::covers(&row["canonical_body"])
         || super::file_buffer::covers(row)
         || super::foreign_tail::covers(row)
         || llmlang_spg::checked_record_transform::covers(&row["canonical_body"])
@@ -933,8 +965,18 @@ fn array_name(expr: &Expression, parameters: &[String]) -> Result<String> {
     }
 }
 
+pub(super) fn check_c_str_intrinsic(package: &Package) -> Result<()> {
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || package.tables["interfaces"].values().any(|row| row["name"] == "slice.as_c_str")
+        || package.tables["imports"].values().any(|row| row["library"] == "slice") {
+        return Err(validation("ambiguous or unavailable slice::as_c_str intrinsic"));
+    }
+    Ok(())
+}
+
 fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
     Ok(match expr {
+        Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } => return Err(unsupported("nested C-string literal match")),
         Expression::Bool { value } => json!(["bool", value]),
         Expression::I64 { value } => json!(["i64", value]),
         Expression::Integer { ty, value } => integer(*ty, value)?,
@@ -1199,6 +1241,19 @@ pub(super) fn lower_scalar_ir(package: &Package, row: &Value, native: bool) -> R
         Default::default()
     };
     let parameters = binding_names(package, row)?;
+    if let [Statement::Return { value: Expression::LiteralCStrMatch { bytes, .. } }] = envelope.body.statements.as_slice() {
+        check_c_str_intrinsic(package)?;
+        let replay = llmlang_spg::named_function_text::NamedFunctionText::from_c_str_match(
+            &package.function_signature(row).map_err(validation)?,
+            row["named_text"]["text"].as_str().ok_or_else(|| validation("missing named literal match"))?,
+        ).map_err(validation)?;
+        if replay.1 != envelope || serde_json::to_value(replay.0)? != row["named_text"] {
+            return Err(validation("changed literal C-string match or references"));
+        }
+        // The only observable output is the discriminant. No UTF-8 or pointer fact.
+        let valid = bytes.split_last().is_some_and(|(last, prefix)| *last == 0 && !prefix.contains(&0));
+        return Ok(json!([["return", ["bool", valid]]]));
+    }
     if envelope.body.parameters == [BodyType::Scalar(ScalarType::Usize)]
         && envelope.body.result == BodyType::Scalar(ScalarType::Usize)
     {

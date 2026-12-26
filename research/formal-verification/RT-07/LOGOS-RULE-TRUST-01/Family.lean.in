@@ -1,0 +1,24 @@
+open Lean Elab Command
+elab "#family " subject:ident : command => do
+  let root ← liftCoreM <| resolveGlobalConstNoOverloadCore subject.getId
+  let some (.thmInfo info) := (← getEnv).find? root
+    | throwError "missing theorem"
+  let statement ← liftTermElabM <| Meta.ppExpr info.type
+  let deps ← Lean.collectAxioms root
+  let mut native := #[]
+  for ax in deps do
+    if [``Classical.choice, ``propext, ``Quot.sound].contains ax then continue
+    let some (.axiomInfo decl) := (← getEnv).find? ax
+      | throwError "missing axiom"
+    let claim ← liftTermElabM <| Meta.ppExpr decl.type
+    let evidence := mkApp2 (mkConst ``Eq.refl [1]) (mkConst ``Bool) (mkConst ``Bool.true)
+    let target := Name.mkSimple s!"recheck_{native.size}"
+    liftCoreM <| addDecl (.thmDecl { name := target, type := decl.type, value := evidence, levelParams := [] })
+    let checked ← Lean.collectAxioms target
+    native := native.push (Json.mkObj [("name", toJson ax.toString), ("claim",toJson claim.pretty),
+      ("constants",toJson (decl.type.getUsedConstants.toList.map Name.toString)),
+      ("checked",toJson (checked.toList.map Name.toString))])
+  logInfo (Json.mkObj [("root",toJson root.toString), ("statement",toJson statement.pretty),
+    ("assumptions",toJson (deps.toList.map Name.toString)), ("native",toJson native)]).compress
+
+#family typeof_args_of_prog_bool_not_ite_elim_bool

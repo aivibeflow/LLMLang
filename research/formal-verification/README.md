@@ -1,5 +1,9 @@
 # Formal verification and evidence
 
+- [Forwarded I32 domain change](RT-33/FORWARDED-PUBLIC-DOMAIN-02/REPORT.md) compares ten paired decisions across version, binding, public precondition and recovery changes.
+
+- [Forwarded public-domain startup](RT-33/FORWARDED-PUBLIC-DOMAIN-01/REPORT.md) records a pre-RPC refusal and the unexecuted reuse controls.
+
 - [F80 copysign correspondence](RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md) checks exact ordinary proof roles, paired native artifact outputs, and the word effects of one linked O3 symbol.
 
 - [Durable F32 verifier restart replay](RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md) compares retained exact verified roles with fresh runs when restarting JSON and SQLite catalogs with the same or a different verifier artifact.
@@ -48,6 +52,17 @@
 
 - [Ordinary certificate profile inventory and first-event replay](RT-07/RT-07-CERTIFICATE-ADMISSION-PROFILES.md) distinguishes two admitted certificate formats and checks cold replay of the same proof against separate exact first-event obligations.
 
+- [Consumed provider edits](RT-33/VCG-EDIT-PHASE-01/REPORT.md) compare ordinary verification, cache invalidation and fresh rebuilds for linked scalar and composed state graphs. Weakening the public premise alone left the caller unresolved.
+- The [same-name replacement study](RT-33/CHECKED-REPLACEMENT-01/REPORT.md) checks cold File and SQLite recovery after missing overflow evidence and one valid switch. The extra Lean gate runs in a disposable conformance build. Production checked receipts remain open.
+
+- [Checked I64 increment](RT-33/CHECKED-INCREMENT-01/REPORT.md) proves the reference successor and overflow cases and compares 41 verification and publication calls. Only the disposable overlay required complete Lean evidence. Production correspondence, persistent checked receipts and V7 remain open.
+
+- [Graph-derived theory interfaces](RT-33/RT-33-SMT-GRAPH-COVER.md) check two ordinary embedded paths and 11 finite state, array and function observations in a research extension.
+
+- [Typed sessions and stale evidence](RT-33/TYPED-INTEGRATION-01/REPORT.md) compares both publication orders with fresh Boolean runs and measures four false cache hits under altered solver status.
+
+- [Incremental SAT cancellation](RT-33/SAT-INCREMENTAL-01/REPORT.md) checks fresh and retained evidence across analysis, discharge and pop in a compiled research worker.
+
 - [Ordinary boolean boundary replay](RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md) checks 776 finite queries and independent witnesses, existing external solver scopes and ordinary timeout recovery while native conflict-driven search remains open.
 
 - [Ordinary provider premise lifecycle](RT-32/RT-32-ORDINARY-PORTABLE-PREMISE-LIFECYCLE.md) separates unchanged local verification from fresh proof context admission across provider revisions and checks missing, conflicting and stale inputs.
@@ -70,6 +85,7 @@ This direction groups related research studies without changing their RT identif
 - [Stored callee issuer boundary](RT-32/RT-32-STORED-CALLEE-ISSUER-BOUNDARY.md) reads exact ordinary proof obligations and compares two Lean release identities and offline applicability cases.
 - [Stored callee checker replay](RT-32/RT-32-STORED-CALLEE-CHECKER-REPLAY.md) pins one unchanged callee obligation across independently captured checker queries and checks missing-checker refusal with retained historical runs.
 - [Published acyclic SPG rank](RT-32/RT-32-PRODUCTION-ACYCLIC-RANK.md) checks a source-derived calling contract and strict rank relation against ordinary native execution.
+- [RT-36 signed premise policies on a stored caller](RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md)
 - [Proof methods, evidence and trust](proof-methods-and-trust/README.md) · RT-08, RT-33, RT-36
 - [Complexity and resource guarantees](complexity-and-resource-guarantees/README.md) · RT-34
 - [Resource-aware lowering](RT-34/RT-34-RESOURCE-AWARE-LOWERING-2026-11-25.md) · Native budget regressions, exact foreign binding and Lean inequalities

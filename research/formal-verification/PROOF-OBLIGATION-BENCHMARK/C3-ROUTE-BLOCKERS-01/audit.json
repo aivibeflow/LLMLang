@@ -1,0 +1,90 @@
+{
+  "cleanup": {
+    "deferred": {
+      "cases": 8,
+      "inner_failures": [
+        "cleanup-1-1",
+        "cleanup-2-1",
+        "cleanup-3-1"
+      ],
+      "outer_failures": []
+    },
+    "reference": {
+      "cases": 8,
+      "inner_failures": [],
+      "outer_failures": []
+    }
+  },
+  "index": {
+    "native_original": {
+      "O0": {
+        "admitted": 6,
+        "original_cases": 20,
+        "outside": 14,
+        "shifted_guard_returns": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "shifted_wrong_reads": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      },
+      "O3": {
+        "admitted": 6,
+        "original_cases": 20,
+        "outside": 14,
+        "shifted_guard_returns": [
+          [
+            1,
+            0
+          ],
+          [
+            2,
+            1
+          ],
+          [
+            3,
+            2
+          ]
+        ],
+        "shifted_wrong_reads": [
+          [
+            2,
+            0
+          ],
+          [
+            3,
+            0
+          ],
+          [
+            3,
+            1
+          ]
+        ]
+      }
+    },
+    "ordinary_unsupported_roles": 6,
+    "solver_assertions_for_exact_typed_cases": 0
+  }
+}

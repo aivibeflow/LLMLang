@@ -1,12 +1,18 @@
 # Language design, requirements and contracts
 
+- [Active Ticket transfer](RT-04/ACTIVE-OWNED-PROVIDER-01/REPORT.md) compares direct owned calls and shared reborrows under two provider selections and checks the copy policy on emitted clients.
 - [Owned provider rebinding](RT-04/RT-04-OWNED-PROVIDER-REBIND.md) checks exact receiver invariants, retained call pins and new provider-induced ordered state changes.
 - [Pinned Toolchain Agent Workflow](RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md) checks actual structured and text submissions with generic and witness-guided repair on a bounded T01/T02 cohort.
 - [T11 Sealed Expiry Preflight](RT-01/RT-01-T11-SEALED-EXPIRY.md) checks ten private policy changes covering exact expiry, order and timing boundary observations.
 - [CPU serving route preflight](RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging.
+- [BF16 execution follow-up](RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md) verifies BF16 and VNNI on five logical CPUs. Matched engine measurements remain unavailable.
 - [Pinned role trial](RT-01/RT-01-CONTRACT-ROLE-PINNED.md) measures separate live author and auditor dispositions against exact public source controls.
 - [T12 sealed recovery preflight](RT-01/RT-01-T12-SEALED-RECOVERY.md) checks ten guarded process-fault and recovery variants against the independent lifecycle model.
 - [Pinned provider workflow trial](RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md) checks matched T03/T04 local agent edits, real ordinary verification and independent native behavior.
+- [Public expiry feedback](RT-01/RT-01-EXPIRY-FEEDBACK.md) compares six feedback conditions on two scalar projections and records unsuccessful repairs.
+- [Astra public contract trial](RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md) reports author and auditor results for seven public projects and separates seeded controls from natural defects.
+- [Paired public marker edits](RT-01/AGENT-MARKER-PAIR-01/REPORT.md) compares four local model submissions on two releases of one project.
+- [T56–T69 paired contract calibration](RT-01/RT-01-PAIRED-SEALED.md) checks 70 private policy changes and the disclosure boundary for 73 public packets.
 - [T15 sealed promotion preflight](RT-01/RT-01-T15-SEALED-PROMOTION.md) checks exact tagged chooser values and journal/stock behavior with an independent finite oracle.
 - [T14 sealed cutover preflight](RT-01/RT-01-T14-SEALED-CUTOVER.md) checks exact provider pins, historical answers and actual SQLite activation recovery.
 - [T13 sealed contention preflight](RT-01/RT-01-T13-SEALED-CONTENTION.md) checks actual SQLite writer overlap and independently reconstructed durable states.

@@ -59,9 +59,8 @@ fn term(expr: &Expr, kind: &str, types: &Fields, values: &Fields) -> Result<Stri
     })
 }
 
-fn shape(package: &Package, ty: &Value) -> Result<(Fields, Value)> {
-    let body = Body::whole(ty).map_err(validation)?;
-    let (_, job) = parent_record::mutation(package, &body, syn::parse_quote!({}), &[], false)?;
+fn shape(package: &Package, ty: &Value, transfer: bool) -> Result<(Fields, Value)> {
+    let (_, job) = view(package, ty, transfer)?;
     let mut fields = Fields::new();
     for field in job["mutation"]["record_fields"]
         .as_array()
@@ -100,13 +99,21 @@ fn guarantee(
 }
 
 pub(crate) fn validate(package: &Package, sig: &Value, rule: &Value) -> Result<()> {
-    let (output, _) = shape(package, &sig["result"])?;
-    let arg = &sig["parameters"][0];
-    let (input, _) = shape(package, &arg["type"])?;
-    let types = input
-        .into_iter()
-        .map(|(p, k)| (format!("{}.{p}", arg["name"].as_str().unwrap()), k))
-        .collect();
+    let transfer = transfer_slot(sig).is_some();
+    let (output, _) = shape(package, &sig["result"], transfer)?;
+    let mut types = Fields::new();
+    for arg in sig["parameters"]
+        .as_array()
+        .ok_or_else(|| validation("missing record_result inputs"))?
+    {
+        let (input, _) = shape(package, &arg["type"], transfer)?;
+        for (p, k) in input {
+            let name = format!("{}.{p}", arg["name"].as_str().unwrap());
+            if types.insert(name, k).is_some() {
+                return Err(validation("duplicate record_result source"));
+            }
+        }
+    }
     let claim = fields(&rule["predicate"])?.ok_or_else(|| validation("missing record_result"))?;
     guarantee(&claim, &output, &types, &types)?;
     Ok(())
@@ -131,7 +138,10 @@ pub(super) fn job(
     let mut job = obligation.clone();
     let mut script = String::new();
     let mut goals = Vec::new();
-    let flat = parameters.iter().all(|p| p["type"].is_string());
+    let transfer = transfer_slot(sig);
+    let closed = parameters.is_empty() && row["canonical_body"]["body"]["kind"]
+        == llmlang_spg::named_function_text::parent_record::KIND;
+    let flat = !closed && parameters.iter().all(|p| p["type"].is_string());
     let (types, output, premises) = if flat {
         let mut types = Fields::new();
         for p in sig["parameters"].as_array().unwrap() {
@@ -157,7 +167,7 @@ pub(super) fn job(
             json!({"layout_hash":l.layout_hash(),"type_hash":t,"contract_hash":d.contract_hash}),
         )
     } else {
-        let (output, result_rules) = shape(package, root)?;
+        let (output, result_rules) = shape(package, root, transfer.is_some())?;
         let mut types = Fields::new();
         let mut input_rules = Vec::new();
         for p in parameters {
@@ -166,7 +176,7 @@ pub(super) fn job(
                 state_solver::integer_bounds(kind)?;
                 types.insert(name.to_owned(), kind.to_owned());
             } else {
-                let (inputs, rules) = shape(package, &p["type"])?;
+                let (inputs, rules) = shape(package, &p["type"], transfer.is_some())?;
                 for (path, k) in inputs {
                     types.insert(format!("{name}.{path}"), k);
                 }
@@ -219,6 +229,9 @@ pub(super) fn job(
         model.result
     } else if crate::record_call::covers(row) {
         let checked = crate::record_call::checked(package, row)?;
+        if let Some(edge) = checked.jobs.first().and_then(|j| j.get("transfer_release")) {
+            job["transfer_release"] = edge.clone();
+        }
         let call = &row["canonical_body"]["body"]["call"];
         let callee = &checked.call.callee_impl_hash;
         let provider = &package.tables["functions"][callee];
@@ -263,23 +276,58 @@ pub(super) fn job(
     } else if row["canonical_body"]["body"]["kind"]
         == llmlang_spg::named_function_text::record_mutation::KIND
     {
-        let body = serde_json::from_value(row["canonical_body"]["body"].clone())?;
-        let finals = crate::record_mutation::result_fields(&body, sig, package)?
-            .into_iter()
-            .collect();
-        guarantee(&finals, &output, &types, &args)?
+        let body: Body = serde_json::from_value(row["canonical_body"]["body"].clone())?;
+        if let Some(slot) = transfer {
+            // Only the provider knows that each leaf comes from the live
+            // owner. Callers above get just the required public equations.
+            let (_, checked) = crate::record_mutation::checked(package, row)?;
+            let exits = &checked["immutable_exits"];
+            if !body.immutable_exits() || exits["owner"] != slot {
+                return Err(validation("missing exact whole-owner transfer"));
+            }
+            job["immutable_exits"] = exits.clone();
+            if let Some(edge) = checked.get("transfer_release") {
+                job["transfer_release"] = edge.clone();
+            }
+            let name = parameters[slot]["name"].as_str().unwrap();
+            output
+                .keys()
+                .map(|path| {
+                    let v = args
+                        .get(&format!("{name}.{path}"))
+                        .ok_or_else(|| validation("missing transferred result leaf"))?;
+                    Ok((path.clone(), v.clone()))
+                })
+                .collect::<Result<Fields>>()?
+        } else {
+            let finals = crate::record_mutation::result_fields(&body, sig, package)?
+                .into_iter()
+                .collect();
+            guarantee(&finals, &output, &types, &args)?
+        }
     } else {
         let (_, jobs) = parent_record::checked(package, row)?;
         let construction = jobs
             .iter()
             .find(|j| j["construction"]["component_path"] == json!([]))
             .ok_or_else(|| validation("missing root construction"))?;
+        let mut resolved;
+        let construction = if closed {
+            if construction.get("projected_input").is_some() || premises["input"] != json!([]) {
+                return Err(validation("unexpected closed constructor input"));
+            }
+            resolved = construction.clone();
+            resolved["construction"]["component_inputs"] = json!([]);
+            &resolved
+        } else { construction };
         let mut input = premises["input"].clone();
-        for r in input.as_array_mut().unwrap() {
-            r.as_object_mut().unwrap().remove("argument_name");
+        if construction["projected_input"].get("sources").is_none() {
+            for r in input.as_array_mut().unwrap() {
+                r.as_object_mut().unwrap().remove("argument_name");
+            }
         }
         if construction["construction"]["parameters"] != json!(types)
-            || construction["projected_input"]["rules"] != input
+            || (!closed && construction["projected_input"]["rules"] != input)
         {
             return Err(validation("typed record_result input context mismatch"));
         }

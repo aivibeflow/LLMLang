@@ -1,0 +1,4 @@
+{"step": "first", "exit": 0, "elapsed_ns": 34901631443, "stdout_sha256": "f04e86eb29752809221fe7c446c55f4c0ba5683cb8c685a506fdf30359099638", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_bytes": 0}
+{"step": "clean", "exit": 0, "elapsed_ns": 33087236470, "stdout_sha256": "f04e86eb29752809221fe7c446c55f4c0ba5683cb8c685a506fdf30359099638", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_bytes": 0}
+{"step": "cmp", "exit": 0, "elapsed_ns": 2990238, "stdout_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_bytes": 0}
+{"step": "audit", "exit": 0, "elapsed_ns": 87539599108, "stdout_sha256": "a3078d9ae998ab060a76f65408bf09adb721dba18b8b96be3cb780ce6b365567", "stderr_sha256": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855", "stderr_bytes": 0}

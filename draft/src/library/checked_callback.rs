@@ -361,14 +361,14 @@ pub fn check_provider(
         if record_operand(typed).is_none() || pin.required_contract_hash != function.provided_contract_hash {
             return Err(invalid("record transformation must match its selected public contract"));
         }
-        scalar_rules(graph, &function.provided_contract_hash)?;
+        scalar_rules(graph, &function.provided_contract_hash, false)?;
         return Ok(());
     }
     if identity_shape(typed) {
         if function.canonical_body != identity_body(record_operand(typed).is_some(), false)
             || function.provided_contract_hash != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
             || pin.required_contract_hash != function.provided_contract_hash
-            || scalar_rules(graph, &pin.required_contract_hash)?
+            || scalar_rules(graph, &pin.required_contract_hash, false)?
         {
             return Err(invalid("identity target must return exactly its argument without effects"));
         }
@@ -380,8 +380,8 @@ pub fn check_provider(
     check_scalar(ty)?;
     // A graph can establish the shape of the obligation, never implication.
     // Distinct empty rule sets cannot have different canonical contract IDs.
-    let required = scalar_rules(graph, &pin.required_contract_hash)?;
-    let provided = scalar_rules(graph, &function.provided_contract_hash)?;
+    let required = scalar_rules(graph, &pin.required_contract_hash, true)?;
+    let provided = scalar_rules(graph, &function.provided_contract_hash, true)?;
     if pin.required_contract_hash != function.provided_contract_hash && !required && !provided {
         return Err(invalid(
             "callback implementation contract or target mismatch",
@@ -406,7 +406,7 @@ pub fn check_provider(
 /// Reject unsupported effects and state clauses before they could be
 /// silently erased by the scalar verifier. The server checks the predicates
 /// against the exact nested signature and proves both directions of variance.
-fn scalar_rules(graph: &Graph, hash: &str) -> Result<bool> {
+fn scalar_rules(graph: &Graph, hash: &str, scheduling: bool) -> Result<bool> {
     let contract = graph
         .get("contracts", &[hash])
         .ok_or_else(|| invalid("missing callback contract"))?;
@@ -418,9 +418,9 @@ fn scalar_rules(graph: &Graph, hash: &str) -> Result<bool> {
         let Row::ContractRule(rule) = &source.object().row else {
             return Err(invalid("invalid callback rule"));
         };
-        if !matches!(
+        if (rule.kind == "scheduling_effects" && !scheduling) || !matches!(
             rule.kind.as_str(),
-            "requires" | "ensures" | "error_declaration" | "error_guard" | "only_features"
+            "requires" | "ensures" | "error_declaration" | "error_guard" | "only_features" | "scheduling_effects"
         ) || rule.check_boundary.is_some()
         {
             return Err(invalid("unsupported callback effect or state rule"));
@@ -468,7 +468,7 @@ pub(crate) fn check_graph(
                     if !unary(&shape, &typed) {
                         return Err(invalid("incompatible nested callback signature"));
                     }
-                    scalar_rules(graph, &pin.required_contract_hash)?;
+                    scalar_rules(graph, &pin.required_contract_hash, !identity_shape(&typed))?;
                 }
             }
             Row::UnifiedFunction(f) => {
@@ -495,12 +495,12 @@ pub(crate) fn check_graph(
                         let record = record_operand(&shape).ok_or_else(||invalid("expected record transform signature"))?;
                         if !unary(&shape,&shape) || !f.arch.is_empty() || !f.os.is_empty()
                             || graph.manifest.language_version != crate::CALLABLE_EFFECTS_LANGUAGE_VERSION
-                            || !scalar_rules(graph,&f.provided_contract_hash)? {
+                            || !scalar_rules(graph,&f.provided_contract_hash, false)? {
                             return Err(invalid("expected portable contracted record transformation"));
                         }
                         crate::checked_record_transform::validate(tables,record,ast)?;
                     } else if identity_shape(&shape) && (f.provided_contract_hash != crate::canonical_ast::bootstrap_stdio_forward::EMPTY
-                        || scalar_rules(graph, &f.provided_contract_hash)? || !f.arch.is_empty() || !f.os.is_empty())
+                        || scalar_rules(graph, &f.provided_contract_hash, false)? || !f.arch.is_empty() || !f.os.is_empty())
                     {
                         return Err(invalid("checked identity forwarding requires a portable rule-free implementation"));
                     }

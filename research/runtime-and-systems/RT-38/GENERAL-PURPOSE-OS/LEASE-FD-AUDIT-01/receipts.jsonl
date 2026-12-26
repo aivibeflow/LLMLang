@@ -1,0 +1,32 @@
+{"archive": "aa61bf9c878a8e9d129307f263d2c9edf639cd53", "hashes": {"archive.json": "f0cc344bcb944791dc3cd92cd5ec79a9d73911b8ab3627c0eb6e58d3072f22b2", "ledger.py": "f367a8b9e26cb697f2634dd96f87c49227b93a0681e988ac33867cbdc48ca3f1", "protocol.md": "3d6c5f6de7efc368da5a9f1387dd365d86cd3f9b9531fe46db131216e4d24812", "qualify.py": "3c311fc7203d20643215e0134d82c440a52d937e3ff62823cf51c1e8d8ea3018"}, "kind": "inputs", "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]", "raw": "c4816ed10f05001663c2821b785183ced3e7d5f3d47d3934d9466664fb07fbfb", "revision": "3fd654967df369d2692be443ab79fc8c522dd2e6"}
+{"cleanup": [], "fault": null, "index": 1, "kind": "original", "policy": "central", "sha256": "94923d31c5b9d5e58154a8c814857bbf7c554c16d014722e954077a6c3a8033a", "steps": 12, "uncharged": []}
+{"cleanup": [], "fault": null, "index": 2, "kind": "original", "policy": "delegated", "sha256": "e8659bf94565494ae17146591828a23a83c392f65dacab945d131195ca6eee13", "steps": 12, "uncharged": []}
+{"cleanup": ["A0"], "fault": "rollback-leak", "index": 3, "kind": "original", "policy": "central", "sha256": "9e34f44de19a9c2f933a03c369dc0981909e4dc715bab6250d3f3fda4eb4382e", "steps": 1, "uncharged": ["A0"]}
+{"cleanup": ["A0"], "fault": "rollback-leak", "index": 4, "kind": "original", "policy": "delegated", "sha256": "061080bcf501439c7da7ed41e114bbd57d7f7082c0025b84e4fb878ddc89b5a5", "steps": 1, "uncharged": ["A0"]}
+{"cleanup": ["A1/lease"], "fault": "early-credit", "index": 5, "kind": "original", "policy": "central", "sha256": "41c86c12c578ecdf5dd28c52be33eb45243fb73805880f303538b3a104635cb9", "steps": 4, "uncharged": ["A1"]}
+{"cleanup": ["A1/lease"], "fault": "early-credit", "index": 6, "kind": "original", "policy": "delegated", "sha256": "ede680ac56b098715a00ad0c66b175e38a02307f64d3e9ceae7cde9c4552828a", "steps": 4, "uncharged": ["A1"]}
+{"cleanup": ["A1/lease", "A2"], "fault": "alias-leak", "index": 7, "kind": "original", "policy": "central", "sha256": "8e940472e7b04cd35c499ebe45b8515942888eaabaedc299fb576f37ffe168e3", "steps": 8, "uncharged": ["A1"]}
+{"cleanup": ["A1/lease", "B1"], "fault": "alias-leak", "index": 8, "kind": "original", "policy": "delegated", "sha256": "ff5d48d03e33b81d8a7a8cb38171bcf6ba3a44e238c5eabb645f90296d0680d6", "steps": 8, "uncharged": ["A1"]}
+{"kind": "start", "name": "omit", "sha256": "789b353dce73b443b1e85ca669d8d3b2ab902975f349762d73af9cac4cef8bf4"}
+{"actual": "count", "expected": "count", "kind": "control", "name": "omit", "passed": true, "sha256": "789b353dce73b443b1e85ca669d8d3b2ab902975f349762d73af9cac4cef8bf4"}
+{"kind": "start", "name": "duplicate", "sha256": "91d63a67c509dfff33a08e72ab50c01be8f49e3fa3111b6569430586ab2321dc"}
+{"actual": "count", "expected": "count", "kind": "control", "name": "duplicate", "passed": true, "sha256": "91d63a67c509dfff33a08e72ab50c01be8f49e3fa3111b6569430586ab2321dc"}
+{"kind": "start", "name": "order", "sha256": "96af1fb14db29aa8085acf837505f93cc36ce22b41e0ac628aba7ad09c9a72c4"}
+{"actual": "policy", "expected": "policy", "kind": "control", "name": "order", "passed": true, "sha256": "96af1fb14db29aa8085acf837505f93cc36ce22b41e0ac628aba7ad09c9a72c4"}
+{"kind": "start", "name": "stale", "sha256": "032ab81e898e7b47165b9ef22adeb373682eb93be957921effd949cc8b2735a4"}
+{"actual": "source", "expected": "source", "kind": "control", "name": "stale", "passed": true, "sha256": "032ab81e898e7b47165b9ef22adeb373682eb93be957921effd949cc8b2735a4"}
+{"kind": "start", "name": "credit", "sha256": "e26ed4edb190b734e1a9985a4bf10662eed80e221af318994dcf6cd43bb65e6e"}
+{"actual": "credit", "expected": "credit", "kind": "control", "name": "credit", "passed": true, "sha256": "e26ed4edb190b734e1a9985a4bf10662eed80e221af318994dcf6cd43bb65e6e"}
+{"kind": "start", "name": "alias", "sha256": "9609a6aa4d82d600649408747aa55fde02c0dadd3d9e4fadf5fffa2458e86396"}
+{"actual": "alias", "expected": "alias", "kind": "control", "name": "alias", "passed": true, "sha256": "9609a6aa4d82d600649408747aa55fde02c0dadd3d9e4fadf5fffa2458e86396"}
+{"kind": "start", "name": "contents", "sha256": "71a5258f3df998435b0e8edf265ed512ce190325ffc27b6cc34b386b7022f9b7"}
+{"actual": "contents", "expected": "contents", "kind": "control", "name": "contents", "passed": true, "sha256": "71a5258f3df998435b0e8edf265ed512ce190325ffc27b6cc34b386b7022f9b7"}
+{"kind": "start", "name": "close", "sha256": "e993f35a583e08457e20e6d5877dcb76e9275e1a0841e9f29f69f3adea20fdb5"}
+{"actual": "close", "expected": "close", "kind": "control", "name": "close", "passed": true, "sha256": "e993f35a583e08457e20e6d5877dcb76e9275e1a0841e9f29f69f3adea20fdb5"}
+{"kind": "start", "name": "result", "sha256": "c6c50400f03fdcac83f5688f859a8d754f1e42cf8b6ba97bde529f259056fd4a"}
+{"actual": "result", "expected": "result", "kind": "control", "name": "result", "passed": true, "sha256": "c6c50400f03fdcac83f5688f859a8d754f1e42cf8b6ba97bde529f259056fd4a"}
+{"kind": "start", "name": "cleanup", "sha256": "b68c415e6bd2530faaec90ae062630b7250ed06cbcdaaafc51d4cffa899092d5"}
+{"actual": "cleanup", "expected": "cleanup", "kind": "control", "name": "cleanup", "passed": true, "sha256": "b68c415e6bd2530faaec90ae062630b7250ed06cbcdaaafc51d4cffa899092d5"}
+{"kind": "start", "name": "missing-opened", "sha256": "4b206b2ad5bb6a74c890708fd46b3adfffe13e25c330826ab3f3c07c4ae4c0c8"}
+{"actual": "evidence-shape", "expected": "evidence-shape", "kind": "control", "name": "missing-opened", "passed": true, "sha256": "4b206b2ad5bb6a74c890708fd46b3adfffe13e25c330826ab3f3c07c4ae4c0c8"}
+{"kind": "summary", "matched": 11, "originals": 8, "qualified": true}

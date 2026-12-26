@@ -1628,16 +1628,58 @@ pub(super) fn put_unified_function(
         }
     }
     if (arch, os) == native::LINUX_X86_64 && super::hosted::uses_operations(source) {
+        if parsed.callable_kind() == llmlang_spg::CallableKind::Async
+            && parsed.typed["parameters"].as_array().into_iter().flatten()
+                .any(|p| p["type"]["struct_impl_hash"].is_string())
+            && !package.tables["contract_rules"].values()
+                .any(|r| r["contract_hash"] == provided && r["kind"] == "ensures")
+        {
+            return Err(invalid("hosted record owner has no selected frame release proof without a checked result contract"));
+        }
         let signature = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
         let (text, ast) = super::hosted::author(package, &signature, source, provided, (arch, os))?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     parsed.check_unified_computation_signature().map_err(crate::validation)?;
+    if names.contains("as_c_str") && names.contains("slice") && names.contains("match") {
+        if names.contains("len") {
+            let (named, ast) = llmlang_spg::named_function_text::bounded_c_str::author(parsed, source, provided)
+                .map_err(crate::validation)?;
+            check_exact_function_contract(package, provided)?;
+            super::unified_source::check_c_str_intrinsic(package)?;
+            return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(named));
+        }
+        let (named, ast) = llmlang_spg::named_function_text::NamedFunctionText::from_c_str_match(parsed,source)
+            .map_err(crate::validation)?;
+        super::unified_source::check_c_str_intrinsic(package)?;
+        return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), Some(named));
+    }
     if owner == "stdlib" && (arch, os) == native::LINUX_X86_64
         && ["open", "while", "read"].iter().all(|name| names.contains(*name))
         && super::memory_read::lexical::prototype(&parsed.typed)
     {
         return super::memory_read::lexical::refusal(package, parsed, source, provided);
+    }
+    if owner != "stdlib" && (arch,os) == native::LINUX_X86_64
+        && provided == llmlang_spg::canonical_ast::memory_read::PLAIN
+    {
+        use llmlang_spg::named_function_text::scoped_read;
+        if super::memory_read::lexical::prototype(&parsed.typed)
+            && ["open","while","read"].iter().all(|name| names.contains(*name))
+        {
+            let refs = ["stdlib.io.open","stdlib.io.read"].map(|name| pinned_package_requirement(package,"stdlib",name))
+                .into_iter().collect::<Result<Vec<_>>>()?;
+            let (named, body) = scoped_read::helper(source, refs).map_err(crate::validation)?;
+            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+        }
+        if names.contains("lexical_read") && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus" {
+            let pins: Vec<_> = package.tables["functions"].iter().filter(|(_,row)|
+                row["canonical_body"]["body"]["kind"] == scoped_read::HELPER).collect();
+            if let [(pin,_)] = pins.as_slice() {
+                let (named, body) = scoped_read::entry(source, owner, pin).map_err(crate::validation)?;
+                return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+            }
+        }
     }
     if parsed.callable_kind() == llmlang_spg::CallableKind::Async {
         check_exact_function_contract(package, provided)?;
@@ -1830,6 +1872,11 @@ pub(super) fn put_unified_function(
     use llmlang_spg::canonical_ast::syscall_adapter::SyscallTail;
     let dependent = !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty();
     if let Ok(tail) = syn::parse_str::<SyscallTail>(source) {
+        if owner == "syscalls" && (arch, os) == native::LINUX_X86_64 && tail.main == "builtin::syscall"
+            && matches!(tail.number, 7 | 293)
+        {
+            application_abi::preflight(package, parsed, source, provided, tail.number)?;
+        }
         if tail.main == "builtin::syscall" && (dependent || matches!(tail.number, 2 | 3 | 4 | 5 | 8 | 32 | 72 | 74 | 77 | 91 | 257 | 292)) {
             if matches!(tail.number, 32 | 74 | 77 | 91 | 292) && owner != "syscalls" {
                 return Err(invalid("scalar syscall requires the syscalls owner"));
@@ -2038,6 +2085,32 @@ pub(super) fn put_unified_function(
         super::native_region::observation(package, &package.tables["functions"][&hash])?;
         return Ok(hash);
     }
+    if let Some(mode) = llmlang_spg::named_function_text::vector_call::recognize(&parsed.typed) {
+        let (text, body) = llmlang_spg::named_function_text::vector_call::project(mode, source).map_err(crate::validation)?;
+        super::vector_call::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
+    if let Some(mode) = llmlang_spg::named_function_text::observation_call::recognize(&parsed.typed) {
+        let (text, body) = llmlang_spg::named_function_text::observation_call::project(mode, source).map_err(crate::validation)?;
+        super::observation_call::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
+    if llmlang_spg::named_function_text::zip_consumer::recognize(&parsed.typed).is_some() {
+        let (text, body) = llmlang_spg::named_function_text::zip_consumer::project(&parsed.typed, source).map_err(crate::validation)?;
+        super::zip_consumer::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
+    if llmlang_spg::named_function_text::owned_event::cursor(&parsed.typed).is_some() {
+        let (text, body) = llmlang_spg::named_function_text::owned_event::project(&parsed.typed, source).map_err(crate::validation)?;
+        super::owned_event::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
+    if llmlang_spg::named_function_text::iterator_chain::element(&parsed.typed).is_some()
+        && source.contains("call") && source.contains("Shared") {
+        let (text, body) = llmlang_spg::named_function_text::iterator_chain::project(&parsed.typed, source).map_err(crate::validation)?;
+        super::iterator_chain::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::sum_call::candidate(&parsed.typed, source) {
         let (text, body) = super::sum_call::author(package, owner, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
@@ -2087,6 +2160,7 @@ pub(super) fn put_unified_function(
         let declaration = super::native_record::declaration(package, pin)?;
         if !declaration.parents.is_empty()
             || llmlang_spg::named_function_text::parent_record::projection_candidate(&parsed.typed, source)
+            || (parsed.typed["parameters"] == json!([]) && declaration.fields.iter().any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. })))
             || (declaration.fields.iter().any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }))
                 && (llmlang_spg::named_function_text::parent_record::conditional_candidate(source)
                     || parsed.typed["parameters"] == json!([])))

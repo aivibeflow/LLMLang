@@ -11,6 +11,26 @@ from check_application_abi import ex, guard, io
 DOMAIN = "llmlang-pipe-lowering/v1"
 
 
+def approved_lowering():
+    # Keep the historical pre-decision receipt immutable. Only the reviewed
+    # assumptions and explicit independent gates change in the current query.
+    q = deepcopy(guard.packet("074-pipe-lowering")["lowering"]["query"])
+    assert q["dispatch_result_effects_approved"] is False
+    q.update(dispatch_result_effects_approved=True, selected_dispatch_providers=[],
+             dispatch_preconditions_established=False, conditional_dispatch=dict(
+                 status="ASSUMED", scope="ADR-059/0006", kernel="adc218676eef25575469234709c2d87185ca223a",
+                 abi="native-x86_64-linux-LP64", noninterposed_final_return_only=True,
+                 errno=[-4095, -1], error_output="discard", requires_exclusive_table_and_loans=True,
+                 requires_process_restart_exclusion=True,
+                 pipe2=dict(number=293, flags=524288, pair="initialized-I32x2",
+                            zero=["fresh_blocking_cloexec_reader", "fresh_blocking_cloexec_writer"],
+                            errno_installs=[], effects=["allocate_descriptor", "create_pipe", "modify_user_buffer"]),
+                 poll=dict(number=7, nfds=1, fd="live_reader", events=1, revents_in=0, timeouts_ms=[10, 1000],
+                           zero="zero_revents", one="nonzero_revents", ownership_change=False,
+                           effects=["modify_user_buffer", "suspend_calling_thread"])))
+    return dict(query=q, query_hash=abi.digest([DOMAIN, q]))
+
+
 def outcomes(c):
     # Observations only, never an issuer. One means both attempts were due
     # and the application failed, two means success, zero means no cleanup.
@@ -53,7 +73,8 @@ def replay(server, work, graph, store):
             assert q["primitive"] == prior["primitive"]["edge"]
             assert q["explicit_syscalls_in_comparison"] == [0, 1, 3, 7, 293]
             assert q["kernel_memory"] == "ASSUMED"
-            assert not any(q[k] for k in ("process_restart_exclusion_checked", "dispatch_result_effects_approved",
+            assert item == approved_lowering()
+            assert not any(q[k] for k in ("process_restart_exclusion_checked", "dispatch_preconditions_established",
                                           "native_binary_verified", "application_admitted"))
             native = q["native_source"]
             # The comparison tail occupies a single line. Only remove
@@ -74,7 +95,7 @@ def replay(server, work, graph, store):
                 assert req["required_contract_hash"] == expected["public"]
                 assert req["function_signature_hash"] == expected["signature"]
                 assert q["selected"][role]["implementation"] == expected["implementation"]
-            for field in ("primitive", "memory_query", "ownership", "selected", "native_source", "requirements"):
+            for field in ("conditional_dispatch", "primitive", "memory_query", "ownership", "selected", "native_source", "requirements"):
                 changed = deepcopy(item)
                 changed["query"][field] = None
                 changed["query_hash"] = abi.digest([DOMAIN, changed["query"]])

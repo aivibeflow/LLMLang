@@ -1,0 +1,1962 @@
+{
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "230e2443a8d6fa95bc68cd61f0f6f06743dffae1\n",
+      "elapsed_ns": 10617833
+    },
+    {
+      "argv": [
+        "git",
+        "merge-base",
+        "--is-ancestor",
+        "023c590405e6527689e015389b48e3b2ae882f51",
+        "HEAD"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "",
+      "elapsed_ns": 7699384
+    },
+    {
+      "argv": [
+        "git",
+        "diff",
+        "--exit-code",
+        "023c590405e6527689e015389b48e3b2ae882f51",
+        "--",
+        "draft",
+        "/tmp/llmlang-rt11/research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/run.py",
+        "/tmp/llmlang-rt11/research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/audit.py",
+        "/tmp/llmlang-rt11/research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/schedule.json",
+        "/tmp/llmlang-rt11/research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/protocol.md"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "",
+      "elapsed_ns": 15032923
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/tmp/llmlang-rt11/research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/qualify.py"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "c08e1087d512a884426b3550a706217553641b5e4d0a2419aa03ad638d23fb29  /tmp/llmlang-rt11/research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/qualify.py\n",
+      "elapsed_ns": 5362518
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "draft/build/server/Cargo.lock"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ea9db76288df58b696d713508d2745c8d8a7d12e8b1469bfe78a54035547f6aa  draft/build/server/Cargo.lock\n",
+      "elapsed_ns": 6514236
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/ahash-0.8.16.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "df3ca8d1551af9c10613a1d38022524dc2ea76206f87b36e9d273bbe8e3e8d05  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/ahash-0.8.16.crate\n",
+      "elapsed_ns": 6439339
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/aho-corasick-1.1.5.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/aho-corasick-1.1.5.crate\n",
+      "elapsed_ns": 4319205
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/anyhow-1.0.105.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/anyhow-1.0.105.crate\n",
+      "elapsed_ns": 5014782
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/atomic-waker-1.1.2.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/atomic-waker-1.1.2.crate\n",
+      "elapsed_ns": 6932328
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.1.crate\n",
+      "elapsed_ns": 6086134
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/axum-0.8.9.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "31b698c5f9a010f6573133b09e0de5408834d0c82f8d7475a89fc1867a71cd90  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/axum-0.8.9.crate\n",
+      "elapsed_ns": 4896696
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/axum-core-0.5.6.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "08c78f31d7b1291f7ee735c1c6780ccde7785daae9a9206026862dab7d8792d1  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/axum-core-0.5.6.crate\n",
+      "elapsed_ns": 4403842
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/base64-0.22.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/base64-0.22.1.crate\n",
+      "elapsed_ns": 5815896
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/bitflags-2.13.2.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/bitflags-2.13.2.crate\n",
+      "elapsed_ns": 6000447
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/block-buffer-0.10.4.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/block-buffer-0.10.4.crate\n",
+      "elapsed_ns": 5288899
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/bumpalo-3.20.4.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/bumpalo-3.20.4.crate\n",
+      "elapsed_ns": 7932290
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/bytes-1.12.2.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/bytes-1.12.2.crate\n",
+      "elapsed_ns": 4013294
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/cc-1.11.3.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "02f0e023adb368345ce0ca6cdfc0f24a06554468d0e8503e14a0841de79bfa69  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/cc-1.11.3.crate\n",
+      "elapsed_ns": 4406950
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/cfg-if-1.0.5.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/cfg-if-1.0.5.crate\n",
+      "elapsed_ns": 5435344
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/cpufeatures-0.2.17.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/cpufeatures-0.2.17.crate\n",
+      "elapsed_ns": 4455225
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/crypto-common-0.1.7.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/crypto-common-0.1.7.crate\n",
+      "elapsed_ns": 4001670
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/digest-0.10.7.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/digest-0.10.7.crate\n",
+      "elapsed_ns": 3587154
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/either-1.19.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/either-1.19.0.crate\n",
+      "elapsed_ns": 6033301
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/equivalent-1.0.3.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/equivalent-1.0.3.crate\n",
+      "elapsed_ns": 8494364
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/errno-0.3.15.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/errno-0.3.15.crate\n",
+      "elapsed_ns": 7001577
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fallible-iterator-0.3.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fallible-iterator-0.3.0.crate\n",
+      "elapsed_ns": 4494765
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fallible-streaming-iterator-0.1.9.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fallible-streaming-iterator-0.1.9.crate\n",
+      "elapsed_ns": 8283491
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fastrand-2.5.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fastrand-2.5.0.crate\n",
+      "elapsed_ns": 3092794
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/find-msvc-tools-0.1.15.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/find-msvc-tools-0.1.15.crate\n",
+      "elapsed_ns": 4726969
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fixedbitset-0.5.9.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "5905ec755cc8386d7928353e4d356d2be3e89e81e5ca01fe630a1ca4d08dc175  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fixedbitset-0.5.9.crate\n",
+      "elapsed_ns": 14205592
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "9564fc758e15025b46aa6643b1b77d047d1a56a1aea6e01002ac0c7026876213  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3.crate\n",
+      "elapsed_ns": 6166477
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-core-0.3.34.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-core-0.3.34.crate\n",
+      "elapsed_ns": 3180216
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-task-0.3.34.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-task-0.3.34.crate\n",
+      "elapsed_ns": 7359801
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.34.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.34.crate\n",
+      "elapsed_ns": 6634497
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/generic-array-0.14.7.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/generic-array-0.14.7.crate\n",
+      "elapsed_ns": 6565357
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/getrandom-0.2.17.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/getrandom-0.2.17.crate\n",
+      "elapsed_ns": 3367942
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/getrandom-0.4.4.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/getrandom-0.4.4.crate\n",
+      "elapsed_ns": 5151528
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hashbrown-0.14.5.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hashbrown-0.14.5.crate\n",
+      "elapsed_ns": 5451873
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.2.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.2.crate\n",
+      "elapsed_ns": 4707176
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hashlink-0.9.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "6ba4ff7128dee98c7dc9794b6a411377e1404dba1c97deb8d1a55297bd25d8af  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hashlink-0.9.1.crate\n",
+      "elapsed_ns": 8089814
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/heck-0.5.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/heck-0.5.0.crate\n",
+      "elapsed_ns": 3776203
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hex-0.4.3.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hex-0.4.3.crate\n",
+      "elapsed_ns": 4938061
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/http-1.5.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "918d3568bebf352712bc2ef3d46a8bcf1a75b373be6539de198e9105cbbf9ce0  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/http-1.5.0.crate\n",
+      "elapsed_ns": 4403796
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/http-body-1.1.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ca2a8f2913ee65f60facd6a5905613afaa448497a0230cc41ce022d93290bc2c  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/http-body-1.1.0.crate\n",
+      "elapsed_ns": 4766881
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/http-body-util-0.1.5.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "23169fe34a5fbcdd3f3862e78fb9b6fccd5f02a6dc6f732547005d45631ce71c  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/http-body-util-0.1.5.crate\n",
+      "elapsed_ns": 3629360
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/httparse-1.10.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/httparse-1.10.1.crate\n",
+      "elapsed_ns": 5396384
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/httpdate-1.0.3.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/httpdate-1.0.3.crate\n",
+      "elapsed_ns": 5810085
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hyper-1.13.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "229c6ff5584df4c6becbfe00567128bac768c8cd32ebc8a8366bd81ed072e8f3  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hyper-1.13.0.crate\n",
+      "elapsed_ns": 4748297
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hyper-util-0.1.21.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ddc03d96684f9226b8a787cdb71488417b53ab5ea8fdb1dac946cb9431cc8bff  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hyper-util-0.1.21.crate\n",
+      "elapsed_ns": 5327530
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.2.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.2.crate\n",
+      "elapsed_ns": 4880895
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/itertools-0.14.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "2b192c782037fadd9cfa75548310488aabdbf3d2da73885b31bd0abd03351285  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/itertools-0.14.0.crate\n",
+      "elapsed_ns": 4470987
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/itoa-1.0.19.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/itoa-1.0.19.crate\n",
+      "elapsed_ns": 3398275
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/js-sys-0.3.107.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/js-sys-0.3.107.crate\n",
+      "elapsed_ns": 4328551
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/libc-0.2.191.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/libc-0.2.191.crate\n",
+      "elapsed_ns": 7465172
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.30.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "2e99fb7a497b1e3339bc746195567ed8d3e24945ecd636e3619d20b9de9e9149  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.30.1.crate\n",
+      "elapsed_ns": 13593816
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/linux-raw-sys-0.4.15.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/linux-raw-sys-0.4.15.crate\n",
+      "elapsed_ns": 12658354
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/log-0.4.35.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/log-0.4.35.crate\n",
+      "elapsed_ns": 7908544
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/lz4-1.28.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "a20b523e860d03443e98350ceaac5e71c6ba89aea7d960769ec3ce37f4de5af4  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/lz4-1.28.1.crate\n",
+      "elapsed_ns": 5824824
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/lz4-sys-1.11.1+lz4-1.10.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "6bd8c0d6c6ed0cd30b3652886bb8711dc4bb01d637a68105a3d5158039b418e6  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/lz4-sys-1.11.1+lz4-1.10.0.crate\n",
+      "elapsed_ns": 4293748
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/matchit-0.8.4.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/matchit-0.8.4.crate\n",
+      "elapsed_ns": 4770857
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/memchr-2.8.3.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/memchr-2.8.3.crate\n",
+      "elapsed_ns": 7436454
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/mime-0.3.18.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/mime-0.3.18.crate\n",
+      "elapsed_ns": 7259013
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/mio-1.2.5.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "20521a903f02b0a573cd6840e9d0a5a0cc043d361fe924092cd70f8556cc9c4a  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/mio-1.2.5.crate\n",
+      "elapsed_ns": 5296341
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/multimap-0.10.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1d87ecb2933e8aeadb3e3a02b828fed80a7528047e68b4f424523a0981a3a084  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/multimap-0.10.1.crate\n",
+      "elapsed_ns": 5867174
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8.crate\n",
+      "elapsed_ns": 6949087
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/num-integer-0.1.47.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/num-integer-0.1.47.crate\n",
+      "elapsed_ns": 4975285
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/num-traits-0.2.19.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/num-traits-0.2.19.crate\n",
+      "elapsed_ns": 4917083
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/once_cell-1.21.4.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/once_cell-1.21.4.crate\n",
+      "elapsed_ns": 5933169
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/percent-encoding-2.3.2.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/percent-encoding-2.3.2.crate\n",
+      "elapsed_ns": 6269471
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/petgraph-0.7.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "3672b37090dbd86368a4145bc067582552b29c27377cad4e0a306c97f9bd7772  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/petgraph-0.7.1.crate\n",
+      "elapsed_ns": 11761511
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/pin-project-lite-0.2.18.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/pin-project-lite-0.2.18.crate\n",
+      "elapsed_ns": 3759327
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/pkg-config-0.3.34.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/pkg-config-0.3.34.crate\n",
+      "elapsed_ns": 6193751
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prettyplease-0.2.37.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "479ca8adacdd7ce8f1fb39ce9ecccbfe93a3f1344b3d0d97f20bc0196208f62b  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prettyplease-0.2.37.crate\n",
+      "elapsed_ns": 5033885
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/proc-macro2-1.0.107.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/proc-macro2-1.0.107.crate\n",
+      "elapsed_ns": 3082959
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-0.13.5.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "2796faa41db3ec313a31f7624d9286acf277b52de526150b7e69f3debf891ee5  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-0.13.5.crate\n",
+      "elapsed_ns": 5884173
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-build-0.13.5.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "be769465445e8c1474e9c5dac2018218498557af32d9ed057325ec9a41ae81bf  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-build-0.13.5.crate\n",
+      "elapsed_ns": 5912701
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-derive-0.13.5.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "8a56d757972c98b346a9b766e3f02746cde6dd1cd1d1d563472929fdd74bec4d  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-derive-0.13.5.crate\n",
+      "elapsed_ns": 3899997
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-types-0.13.5.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "52c2c1bf36ddb1a1c396b3601a3cec27c2462e45f07c386894ec3ccf5332bd16  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-types-0.13.5.crate\n",
+      "elapsed_ns": 5975738
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-3.3.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "8760a25b6ff9c620324822737e468478fa092234190d2e449760344354896ed9  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-3.3.0.crate\n",
+      "elapsed_ns": 7135477
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-aarch_64-3.3.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "73fa2624782ca04cd44f51554566717377acd240e4c0016d757dd74fccc9324f  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-aarch_64-3.3.0.crate\n",
+      "elapsed_ns": 12199914
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-ppcle_64-3.3.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "e2417e9817fa237dab803ad4dda7357a111656e242959cc6b8f9a1a583367d42  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-ppcle_64-3.3.0.crate\n",
+      "elapsed_ns": 11472485
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-s390_64-3.3.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "4d189c34636356a46a7ed3188233dc8a88c431278cc54d4a19b096a2d270e985  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-s390_64-3.3.0.crate\n",
+      "elapsed_ns": 9349218
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-x86_32-3.3.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "171e39f1e846e5f322ced1ac3b8d4cd3a3833ca24b6e5d58b3632574fe6204fa  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-x86_32-3.3.0.crate\n",
+      "elapsed_ns": 8967445
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-x86_64-3.3.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "873cdcc097593432086661aa432b8078f1cd87bfb02847c332e98ae2c119e966  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-x86_64-3.3.0.crate\n",
+      "elapsed_ns": 8971242
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-macos-aarch_64-3.3.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "eeb72df001783b8297847fe8f5f874ee400fd742c843d60583e8c23d96977c7f  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-macos-aarch_64-3.3.0.crate\n",
+      "elapsed_ns": 8462094
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-macos-x86_64-3.3.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "b04652167eca899dda05f32f5481adeaf25c623a98ce2fc146a001cc59a2add7  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-macos-x86_64-3.3.0.crate\n",
+      "elapsed_ns": 7595888
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-win32-3.3.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "263a3f48f01e7309e857138bd47f785585b4a005e8e56c6d2824ce91195999c3  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-win32-3.3.0.crate\n",
+      "elapsed_ns": 16591674
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/quote-1.0.47.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/quote-1.0.47.crate\n",
+      "elapsed_ns": 3323618
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/r-efi-7.2.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/r-efi-7.2.0.crate\n",
+      "elapsed_ns": 7071260
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/regex-1.13.2.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/regex-1.13.2.crate\n",
+      "elapsed_ns": 4971929
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.19.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.19.crate\n",
+      "elapsed_ns": 5845682
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/regex-syntax-0.8.12.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/regex-syntax-0.8.12.crate\n",
+      "elapsed_ns": 5700414
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/rusqlite-0.32.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "7753b721174eb8ff87a9a0e799e2d7bc3749323e773db92e0984debb00019d6e  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/rusqlite-0.32.1.crate\n",
+      "elapsed_ns": 6171399
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/rustix-0.38.44.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fdb5bc1ae2baa591800df16c9ca78619bf65c0488b41b96ccec5d11220d8c154  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/rustix-0.38.44.crate\n",
+      "elapsed_ns": 9866912
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/rustversion-1.0.23.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/rustversion-1.0.23.crate\n",
+      "elapsed_ns": 4157261
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde-1.0.229.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde-1.0.229.crate\n",
+      "elapsed_ns": 6243486
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229.crate\n",
+      "elapsed_ns": 4395679
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_derive-1.0.229.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_derive-1.0.229.crate\n",
+      "elapsed_ns": 6269730
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.154.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.154.crate\n",
+      "elapsed_ns": 6203838
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_path_to_error-0.1.20.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "10a9ff822e371bb5403e391ecd83e182e0e77ba7f6fe0160b795797109d1b457  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_path_to_error-0.1.20.crate\n",
+      "elapsed_ns": 7750308
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/sha2-0.10.9.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/sha2-0.10.9.crate\n",
+      "elapsed_ns": 4522667
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/shlex-2.0.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/shlex-2.0.1.crate\n",
+      "elapsed_ns": 4857463
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/signal-hook-registry-1.4.8.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/signal-hook-registry-1.4.8.crate\n",
+      "elapsed_ns": 5314250
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/slab-0.4.12.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/slab-0.4.12.crate\n",
+      "elapsed_ns": 5533709
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6.crate\n",
+      "elapsed_ns": 7222630
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/socket2-0.6.5.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/socket2-0.6.5.crate\n",
+      "elapsed_ns": 6569338
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1.crate\n",
+      "elapsed_ns": 4374191
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/syn-2.0.119.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/syn-2.0.119.crate\n",
+      "elapsed_ns": 4844515
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/syn-3.0.10.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/syn-3.0.10.crate\n",
+      "elapsed_ns": 7448788
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/sync_wrapper-1.0.2.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0bf256ce5efdfa370213c1dabab5935a12e49f2c58d15e9eac2870d3b4f27263  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/sync_wrapper-1.0.2.crate\n",
+      "elapsed_ns": 10631665
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tempfile-3.15.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "9a8a559c81686f576e8cd0290cd2a24a2a9ad80c98b3478856500fcbd7acd704  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tempfile-3.15.0.crate\n",
+      "elapsed_ns": 3161440
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21.crate\n",
+      "elapsed_ns": 3568222
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.21.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.21.crate\n",
+      "elapsed_ns": 3275516
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1.crate\n",
+      "elapsed_ns": 9723359
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tokio-macros-2.7.2.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tokio-macros-2.7.2.crate\n",
+      "elapsed_ns": 5944355
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tower-0.5.3.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ebe5ef63511595f1344e2d5cfa636d973292adc0eec1f0ad45fae9f0851ab1d4  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tower-0.5.3.crate\n",
+      "elapsed_ns": 5800541
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tower-layer-0.3.3.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "121c2a6cda46980bb0fcd1647ffaf6cd3fc79a013de288782836f6df9c48780e  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tower-layer-0.3.3.crate\n",
+      "elapsed_ns": 7441280
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tower-service-0.3.3.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tower-service-0.3.3.crate\n",
+      "elapsed_ns": 4940680
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/typenum-1.20.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/typenum-1.20.1.crate\n",
+      "elapsed_ns": 6965461
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/unicode-ident-1.0.27.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/unicode-ident-1.0.27.crate\n",
+      "elapsed_ns": 3060619
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/vcpkg-0.2.15.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/vcpkg-0.2.15.crate\n",
+      "elapsed_ns": 4199135
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5.crate\n",
+      "elapsed_ns": 17442264
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasi-0.11.1+wasi-snapshot-preview1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasi-0.11.1+wasi-snapshot-preview1.crate\n",
+      "elapsed_ns": 3544126
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-0.2.130.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-0.2.130.crate\n",
+      "elapsed_ns": 6965104
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-macro-0.2.130.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-macro-0.2.130.crate\n",
+      "elapsed_ns": 3099358
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-macro-support-0.2.130.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-macro-support-0.2.130.crate\n",
+      "elapsed_ns": 3926844
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-shared-0.2.130.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-shared-0.2.130.crate\n",
+      "elapsed_ns": 5717641
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/winapi-0.3.9.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "5c839a674fcd7a98952e593242ea400abe93992746761e38641405d28b00f419  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/winapi-0.3.9.crate\n",
+      "elapsed_ns": 6297551
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/winapi-i686-pc-windows-gnu-0.4.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ac3b87c63620426dd9b991e5ce0329eff545bccbbb34f3be09ff6fb6ab51b7b6  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/winapi-i686-pc-windows-gnu-0.4.0.crate\n",
+      "elapsed_ns": 10324089
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/winapi-x86_64-pc-windows-gnu-0.4.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/winapi-x86_64-pc-windows-gnu-0.4.0.crate\n",
+      "elapsed_ns": 11455558
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-link-0.2.1.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-link-0.2.1.crate\n",
+      "elapsed_ns": 3618213
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-sys-0.59.0.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-sys-0.59.0.crate\n",
+      "elapsed_ns": 9415361
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-sys-0.61.2.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-sys-0.61.2.crate\n",
+      "elapsed_ns": 9448112
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-targets-0.52.6.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-targets-0.52.6.crate\n",
+      "elapsed_ns": 4310839
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_aarch64_gnullvm-0.52.6.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_aarch64_gnullvm-0.52.6.crate\n",
+      "elapsed_ns": 7856704
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_aarch64_msvc-0.52.6.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_aarch64_msvc-0.52.6.crate\n",
+      "elapsed_ns": 8257974
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_gnu-0.52.6.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_gnu-0.52.6.crate\n",
+      "elapsed_ns": 5240110
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_gnullvm-0.52.6.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_gnullvm-0.52.6.crate\n",
+      "elapsed_ns": 4693397
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_msvc-0.52.6.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_msvc-0.52.6.crate\n",
+      "elapsed_ns": 9637388
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_gnu-0.52.6.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_gnu-0.52.6.crate\n",
+      "elapsed_ns": 17182878
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_gnullvm-0.52.6.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_gnullvm-0.52.6.crate\n",
+      "elapsed_ns": 6819094
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_msvc-0.52.6.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_msvc-0.52.6.crate\n",
+      "elapsed_ns": 5727029
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/zerocopy-0.8.66.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/zerocopy-0.8.66.crate\n",
+      "elapsed_ns": 4868894
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/zerocopy-derive-0.8.66.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f89bca3b96ceb3cfcb4572790402f977442270d252b9a8504ebc258760c55f94  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/zerocopy-derive-0.8.66.crate\n",
+      "elapsed_ns": 4568603
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/zmij-1.0.23.crate"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b  /workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/zmij-1.0.23.crate\n",
+      "elapsed_ns": 5679331
+    },
+    {
+      "argv": [
+        "sha512sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/sdk.tar.gz"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "33212bb99a2bf003973d41106c7e8fe94208a12958ff601d4a476be379403c85a7dc9183a6ec64dfb44ded7102965be09f35add1758e68e9251bae7891d7b7bf  /workspace/scratch/rt11-qualification-58a180fd/sdk.tar.gz\n",
+      "elapsed_ns": 476354769
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/boogie.3.5.5.nupkg"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f3efd91c962f680a771285860ca7550d6304bf543c31d4eccc353dc45a4a0469  /workspace/scratch/rt11-qualification-58a180fd/boogie.3.5.5.nupkg\n",
+      "elapsed_ns": 7533335
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/boogie/.store/boogie/3.5.5/boogie/3.5.5/boogie.3.5.5.nupkg"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f3efd91c962f680a771285860ca7550d6304bf543c31d4eccc353dc45a4a0469  /workspace/scratch/rt11-qualification-58a180fd/boogie/.store/boogie/3.5.5/boogie/3.5.5/boogie.3.5.5.nupkg\n",
+      "elapsed_ns": 13634930
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/z3_solver-4.13.3.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "794843e4946ade1561e40a75ffc1163b45d36b493fd6cc269ad1d6a65bddb8e5  /workspace/scratch/rt11-qualification-58a180fd/z3_solver-4.13.3.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl\n",
+      "elapsed_ns": 38821946
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed  /workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc\n",
+      "elapsed_ns": 11101774
+    },
+    {
+      "argv": [
+        "rustc",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "rustc 1.85.1 (4eb161250 2025-03-15)\n",
+      "elapsed_ns": 67698462
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/cargo"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "87e9ff02f95ea17d877e7c4eeb0f365f50fe3827f5afec132131ff3b8031a57e  /workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/cargo\n",
+      "elapsed_ns": 61443275
+    },
+    {
+      "argv": [
+        "cargo",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cargo 1.85.1 (d73d2caf9 2024-12-31)\n",
+      "elapsed_ns": 19144262
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt33-tools/cargo/bin/rustup"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13  /workspace/scratch/rt33-tools/cargo/bin/rustup\n",
+      "elapsed_ns": 44330474
+    },
+    {
+      "argv": [
+        "rustup",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "info: This is the version for the rustup toolchain manager, not the rustc compiler.\ninfo: the currently active `rustc` version is `rustc 1.85.1 (4eb161250 2025-03-15)`\n",
+      "stdout": "rustup 1.29.4 (373310ae7 2026-12-15)\n",
+      "elapsed_ns": 20809141
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/usr/bin/x86_64-linux-gnu-gcc-14"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f  /usr/bin/x86_64-linux-gnu-gcc-14\n",
+      "elapsed_ns": 11032006
+    },
+    {
+      "argv": [
+        "cc",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cc (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n",
+      "elapsed_ns": 4158470
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/usr/bin/x86_64-linux-gnu-ar"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb  /usr/bin/x86_64-linux-gnu-ar\n",
+      "elapsed_ns": 7243885
+    },
+    {
+      "argv": [
+        "ar",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "GNU ar (GNU Binutils for Debian) 2.44\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n",
+      "elapsed_ns": 3590136
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/usr/bin/x86_64-linux-gnu-ld.bfd"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b  /usr/bin/x86_64-linux-gnu-ld.bfd\n",
+      "elapsed_ns": 8359591
+    },
+    {
+      "argv": [
+        "ld",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "GNU ld (GNU Binutils for Debian) 2.44\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) a later version.\nThis program has absolutely no warranty.\n",
+      "elapsed_ns": 2285748
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/usr/bin/x86_64-linux-gnu-objcopy"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "403f90bbd5d26c8ab9a2ad51f56255b812e8858a83aa8740ee71791071ddb580  /usr/bin/x86_64-linux-gnu-objcopy\n",
+      "elapsed_ns": 7318515
+    },
+    {
+      "argv": [
+        "objcopy",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "GNU objcopy (GNU Binutils for Debian) 2.44\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) any later version.\nThis program has absolutely no warranty.\n",
+      "elapsed_ns": 2121505
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/usr/bin/sha256sum"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "89f8c1d1ba3c76138f3771e1a91e2796ade6180b1c1e4258c04698ff32787c97  /usr/bin/sha256sum\n",
+      "elapsed_ns": 5462098
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "sha256sum (GNU coreutils) 9.7\nPackaged by Debian (9.7-3)\nCopyright (C) 2025 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Ulrich Drepper, Scott Miller, and David Madore.\n",
+      "elapsed_ns": 4359173
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/usr/bin/sha512sum"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "de92f2178fb65d544858562784706a2e1513aee5b8d9d57361761820a5d14a1d  /usr/bin/sha512sum\n",
+      "elapsed_ns": 4904959
+    },
+    {
+      "argv": [
+        "sha512sum",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "sha512sum (GNU coreutils) 9.7\nPackaged by Debian (9.7-3)\nCopyright (C) 2025 Free Software Foundation, Inc.\nLicense GPLv3+: GNU GPL version 3 or later <https://gnu.org/licenses/gpl.html>.\nThis is free software: you are free to change and redistribute it.\nThere is NO WARRANTY, to the extent permitted by law.\n\nWritten by Ulrich Drepper, Scott Miller, and David Madore.\n",
+      "elapsed_ns": 5059548
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/sdk/dotnet"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "c74333747814ad5fdf5fe643393922001ff2e9019b53e8c075115ee26c9afef2  /workspace/scratch/rt11-qualification-58a180fd/sdk/dotnet\n",
+      "elapsed_ns": 3416229
+    },
+    {
+      "argv": [
+        "dotnet",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "8.0.428\n",
+      "elapsed_ns": 224731303
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/boogie/boogie"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9  /workspace/scratch/rt11-qualification-58a180fd/boogie/boogie\n",
+      "elapsed_ns": 5320979
+    },
+    {
+      "argv": [
+        "boogie",
+        "/version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.\n",
+      "elapsed_ns": 252568150
+    },
+    {
+      "argv": [
+        "sha256sum",
+        "/workspace/scratch/rt11-qualification-58a180fd/solver/bin/z3"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c  /workspace/scratch/rt11-qualification-58a180fd/solver/bin/z3\n",
+      "elapsed_ns": 61247322
+    },
+    {
+      "argv": [
+        "z3",
+        "--version"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "Z3 version 4.13.3 - 64 bit\n",
+      "elapsed_ns": 2929363
+    },
+    {
+      "argv": [
+        "rustup",
+        "which",
+        "rustc"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc\n",
+      "elapsed_ns": 12882693
+    },
+    {
+      "argv": [
+        "cc",
+        "-print-file-name=librtprobe.a"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout": "librtprobe.a\n",
+      "elapsed_ns": 2361904
+    },
+    {
+      "argv": [
+        "cargo",
+        "metadata",
+        "--locked",
+        "--offline",
+        "--format-version",
+        "1",
+        "--manifest-path",
+        "draft/build/server/Cargo.toml"
+      ],
+      "exit": 0,
+      "stderr": "",
+      "stdout_sha256": "a13ec8c23db3399d0d1c8f5e3cd6d1f8f88b919977cb36b587b4b2a5b15e1c85",
+      "elapsed_ns": 388850834
+    }
+  ],
+  "digests": {
+    "/tmp/llmlang-rt11/research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/qualify.py": "c08e1087d512a884426b3550a706217553641b5e4d0a2419aa03ad638d23fb29",
+    "draft/build/server/Cargo.lock": "ea9db76288df58b696d713508d2745c8d8a7d12e8b1469bfe78a54035547f6aa",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/ahash-0.8.16.crate": "df3ca8d1551af9c10613a1d38022524dc2ea76206f87b36e9d273bbe8e3e8d05",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/aho-corasick-1.1.5.crate": "c982642fa9e8606056828ee9a8505737230110bb1099153c79efe865c59d12ba",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/anyhow-1.0.105.crate": "2cb931c189b85683d69a5cfad41d4d418671e1ac413dd209f3f2fc31e3cfd902",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/atomic-waker-1.1.2.crate": "1505bd5d3d116872e7271a6d4e16d81d0c8570876c8de68093a09ac269d8aac0",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/autocfg-1.5.1.crate": "f2032f911046de80f0a198e0901378627c33f59ea0ac00e363d481118bd70a53",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/axum-0.8.9.crate": "31b698c5f9a010f6573133b09e0de5408834d0c82f8d7475a89fc1867a71cd90",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/axum-core-0.5.6.crate": "08c78f31d7b1291f7ee735c1c6780ccde7785daae9a9206026862dab7d8792d1",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/base64-0.22.1.crate": "72b3254f16251a8381aa12e40e3c4d2f0199f8c6508fbecb9d91f575e0fbb8c6",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/bitflags-2.13.2.crate": "3ded4057c258ba199e2d26386d3af3780957ecaee6c4ef4041c6b4b8b97c0b06",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/block-buffer-0.10.4.crate": "3078c7629b62d3f0439517fa394996acacc5cbc91c5a20d8c658e77abd503a71",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/bumpalo-3.20.4.crate": "87a0cf66fd1eb2fb7b822cb78370d82303750809bc6ba855f3f58e517d3238db",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/bytes-1.12.2.crate": "776dfebd015e2d8732c684a2c71003674ccb49457b539b9e82151ba38e96dd7c",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/cc-1.11.3.crate": "02f0e023adb368345ce0ca6cdfc0f24a06554468d0e8503e14a0841de79bfa69",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/cfg-if-1.0.5.crate": "4e7648175b45a9a48536d676f68d918270699102aa8dab5496df06904c914600",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/cpufeatures-0.2.17.crate": "59ed5838eebb26a2bb2e58f6d5b5316989ae9d08bab10e0e6d103e656d1b0280",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/crypto-common-0.1.7.crate": "78c8292055d1c1df0cce5d180393dc8cce0abec0a7102adb6c7b1eef6016d60a",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/digest-0.10.7.crate": "9ed9a281f7bc9b7576e61468ba615a66a5c8cfdff42420a70aa82701a3b1e292",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/either-1.19.0.crate": "0e9c71c2167ca323c882b99918929403426e2373ea17242ff5653e0d5e1058be",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/equivalent-1.0.3.crate": "00d174d5400e5e8fd687ad1049e2f578285fa914201b1af7e8b112a4546bd826",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/errno-0.3.15.crate": "e35d6e78f4cebb90e51d543db8fe41528851d6deeef6ef21ebd4bfdc1e784776",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fallible-iterator-0.3.0.crate": "2acce4a10f12dc2fb14a218589d4f1f62ef011b2d0cc4b3cb1bba8e94da14649",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fallible-streaming-iterator-0.1.9.crate": "7360491ce676a36bf9bb3c56c1aa791658183a54d2744120f27285738d90465a",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fastrand-2.5.0.crate": "da7c62ceae207dd37ea5b845da6a0696c799f85e97da1ab5b7910be3c1c80223",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/find-msvc-tools-0.1.15.crate": "1c66915cc5391097de7a2b0b972e8505aa33c0df401fd3a6811dbdb32881ba48",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fixedbitset-0.5.9.crate": "5905ec755cc8386d7928353e4d356d2be3e89e81e5ca01fe630a1ca4d08dc175",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/fs2-0.4.3.crate": "9564fc758e15025b46aa6643b1b77d047d1a56a1aea6e01002ac0c7026876213",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-core-0.3.34.crate": "92d699e522242e69e3003b94ecc1f960f3a5e015aa7c5d7486e65ad01dd94f5e",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-task-0.3.34.crate": "cd417de3d1d015fc3bfd2b1ea46dfc7bab72ef86f1cc7cc9c78e728b34a6d1fd",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/futures-util-0.3.34.crate": "0d50a92467f8ba5dd6e3ee5d4bd04d73ab2e4e1c44474a0674821dfce14b79bc",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/generic-array-0.14.7.crate": "85649ca51fd72272d7821adaf274ad91c288277713d9c18820d8499a7ff69e9a",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/getrandom-0.2.17.crate": "ff2abc00be7fca6ebc474524697ae276ad847ad0a6b3faa4bcb027e9a4614ad0",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/getrandom-0.4.4.crate": "5f75376cdd048a779756122d303fbc591883b726d51683b0d6f681990d188f3f",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hashbrown-0.14.5.crate": "e5274423e17b7c9fc20b6e7e208532f9b19825d82dfd615708b70edd83df41f1",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hashbrown-0.17.2.crate": "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hashlink-0.9.1.crate": "6ba4ff7128dee98c7dc9794b6a411377e1404dba1c97deb8d1a55297bd25d8af",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/heck-0.5.0.crate": "2304e00983f87ffb38b55b444b5e3b60a884b5d30c0fca7d82fe33449bbe55ea",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hex-0.4.3.crate": "7f24254aa9a54b5c858eaee2f5bccdb46aaf0e486a595ed5fd8f86ba55232a70",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/http-1.5.0.crate": "918d3568bebf352712bc2ef3d46a8bcf1a75b373be6539de198e9105cbbf9ce0",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/http-body-1.1.0.crate": "ca2a8f2913ee65f60facd6a5905613afaa448497a0230cc41ce022d93290bc2c",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/http-body-util-0.1.5.crate": "23169fe34a5fbcdd3f3862e78fb9b6fccd5f02a6dc6f732547005d45631ce71c",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/httparse-1.10.1.crate": "6dbf3de79e51f3d586ab4cb9d5c3e2c14aa28ed23d180cf89b4df0454a69cc87",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/httpdate-1.0.3.crate": "df3b46402a9d5adb4c86a0cf463f42e19994e3ee891101b1841f30a545cb49a9",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hyper-1.13.0.crate": "229c6ff5584df4c6becbfe00567128bac768c8cd32ebc8a8366bd81ed072e8f3",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/hyper-util-0.1.21.crate": "ddc03d96684f9226b8a787cdb71488417b53ab5ea8fdb1dac946cb9431cc8bff",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/indexmap-2.14.2.crate": "cc4e190f5d26ca7051642629da2c52fc03bde85a03197c99408dcd291734c855",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/itertools-0.14.0.crate": "2b192c782037fadd9cfa75548310488aabdbf3d2da73885b31bd0abd03351285",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/itoa-1.0.19.crate": "3bd1574e617a9a6c1f8f8181bd7e841e1f20e4277607ef28945765188d6284d4",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/js-sys-0.3.107.crate": "8dc09d2154098bbf4ef54eab6b117a3c24cbbffe94046b16ee6d6d4510584d3a",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/libc-0.2.191.crate": "65cd87c9a6d60536580b316ad985726104730a5151c99845f2490428ef91240a",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/libsqlite3-sys-0.30.1.crate": "2e99fb7a497b1e3339bc746195567ed8d3e24945ecd636e3619d20b9de9e9149",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/linux-raw-sys-0.4.15.crate": "d26c52dbd32dccf2d10cac7725f8eae5296885fb5703b261f7d0a0739ec807ab",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/log-0.4.35.crate": "5d15f86d12da44cd8d4ec3c73984537eb7f4cadcb9776a575a0a8a05ca11005c",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/lz4-1.28.1.crate": "a20b523e860d03443e98350ceaac5e71c6ba89aea7d960769ec3ce37f4de5af4",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/lz4-sys-1.11.1+lz4-1.10.0.crate": "6bd8c0d6c6ed0cd30b3652886bb8711dc4bb01d637a68105a3d5158039b418e6",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/matchit-0.8.4.crate": "47e1ffaa40ddd1f3ed91f717a33c8c0ee23fff369e3aa8772b9605cc1d22f4c3",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/memchr-2.8.3.crate": "cf8baf1c55e62ffcace7a9f06f4bd9cd3f0c4beb022d3b367256b91b87513d98",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/mime-0.3.18.crate": "d5848f5a9e8117cf94f2f90faac24a87ff81600ff8628c1e3deaab572e76bfa1",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/mio-1.2.5.crate": "20521a903f02b0a573cd6840e9d0a5a0cc043d361fe924092cd70f8556cc9c4a",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/multimap-0.10.1.crate": "1d87ecb2933e8aeadb3e3a02b828fed80a7528047e68b4f424523a0981a3a084",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/num-bigint-0.4.8.crate": "c89e69e7e0f03bea5ef08013795c25018e101932225a656383bd384495ecc367",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/num-integer-0.1.47.crate": "7ce2d95d4b3734dc35aa2f45e1aa22cd416814592a4f9d9205e11affd5b8e10b",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/num-traits-0.2.19.crate": "071dfc062690e90b734c0b2273ce72ad0ffa95f0c74596bc250dcfd960262841",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/once_cell-1.21.4.crate": "9f7c3e4beb33f85d45ae3e3a1792185706c8e16d043238c593331cc7cd313b50",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/percent-encoding-2.3.2.crate": "9b4f627cb1b25917193a259e49bdad08f671f8d9708acfd5fe0a8c1455d87220",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/petgraph-0.7.1.crate": "3672b37090dbd86368a4145bc067582552b29c27377cad4e0a306c97f9bd7772",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/pin-project-lite-0.2.18.crate": "c938015719552d665fd0553b90d96cd7ff58e83e4c061ca99e6bb78865a72752",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/pkg-config-0.3.34.crate": "f6b464fbc74e149a392436b17d523f769e057cb6877f6a5c4618bc6f11800548",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prettyplease-0.2.37.crate": "479ca8adacdd7ce8f1fb39ce9ecccbfe93a3f1344b3d0d97f20bc0196208f62b",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/proc-macro2-1.0.107.crate": "985e7ec9bb745e6ce6535b544d84d6cd6f7ad8bd711c398938ae983b91a766d9",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-0.13.5.crate": "2796faa41db3ec313a31f7624d9286acf277b52de526150b7e69f3debf891ee5",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-build-0.13.5.crate": "be769465445e8c1474e9c5dac2018218498557af32d9ed057325ec9a41ae81bf",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-derive-0.13.5.crate": "8a56d757972c98b346a9b766e3f02746cde6dd1cd1d1d563472929fdd74bec4d",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/prost-types-0.13.5.crate": "52c2c1bf36ddb1a1c396b3601a3cec27c2462e45f07c386894ec3ccf5332bd16",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-3.3.0.crate": "8760a25b6ff9c620324822737e468478fa092234190d2e449760344354896ed9",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-aarch_64-3.3.0.crate": "73fa2624782ca04cd44f51554566717377acd240e4c0016d757dd74fccc9324f",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-ppcle_64-3.3.0.crate": "e2417e9817fa237dab803ad4dda7357a111656e242959cc6b8f9a1a583367d42",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-s390_64-3.3.0.crate": "4d189c34636356a46a7ed3188233dc8a88c431278cc54d4a19b096a2d270e985",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-x86_32-3.3.0.crate": "171e39f1e846e5f322ced1ac3b8d4cd3a3833ca24b6e5d58b3632574fe6204fa",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-linux-x86_64-3.3.0.crate": "873cdcc097593432086661aa432b8078f1cd87bfb02847c332e98ae2c119e966",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-macos-aarch_64-3.3.0.crate": "eeb72df001783b8297847fe8f5f874ee400fd742c843d60583e8c23d96977c7f",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-macos-x86_64-3.3.0.crate": "b04652167eca899dda05f32f5481adeaf25c623a98ce2fc146a001cc59a2add7",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/protoc-bin-vendored-win32-3.3.0.crate": "263a3f48f01e7309e857138bd47f785585b4a005e8e56c6d2824ce91195999c3",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/quote-1.0.47.crate": "1fbf4db142a473a8d80c26bbf18454ed458bf8d26c8219c331daecfdbd079001",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/r-efi-7.2.0.crate": "985ede7b27e96936c369ba18787c9178af0ef38d130792fc88e936242a7071c4",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/regex-1.13.2.crate": "9807af0e638c12e753aa1b4e601791bf2a8f71274023c8bbeec12fc149950857",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/regex-automata-0.4.19.crate": "41d60ef07df457506a0a1a2073112eb4aae5733dbd2813c3da77d1b0fd441158",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/regex-syntax-0.8.12.crate": "d902046e6a28a1e4c3cab97258a0ce11e994903f01c2d97a9447a0b3df85f4f6",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/rusqlite-0.32.1.crate": "7753b721174eb8ff87a9a0e799e2d7bc3749323e773db92e0984debb00019d6e",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/rustix-0.38.44.crate": "fdb5bc1ae2baa591800df16c9ca78619bf65c0488b41b96ccec5d11220d8c154",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/rustversion-1.0.23.crate": "cf54715a573b99ac80df0bc206da022bcd442c974952c7b9720069370852e21f",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde-1.0.229.crate": "4148590afebada386688f18773da617792bf2ef03ffc1e4cbd2b1d45b023e0ba",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_core-1.0.229.crate": "67dca2c9c51e58a4791a4b1ed58308b39c64224d349a935ab5039aa360942a48",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_derive-1.0.229.crate": "e7a5d71263a5a7d47b41f6b3f06ba276f10cc18b0931f1799f710578e2309348",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_json-1.0.154.crate": "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/serde_path_to_error-0.1.20.crate": "10a9ff822e371bb5403e391ecd83e182e0e77ba7f6fe0160b795797109d1b457",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/sha2-0.10.9.crate": "a7507d819769d01a365ab707794a4084392c824f54a7a6a7862f8c3d0892b283",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/shlex-2.0.1.crate": "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/signal-hook-registry-1.4.8.crate": "c4db69cba1110affc0e9f7bcd48bbf87b3f4fc7c61fc9155afd4c469eb3d6c1b",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/slab-0.4.12.crate": "0c790de23124f9ab44544d7ac05d60440adc586479ce501c1d6d7da3cd8c9cf5",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/smallvec-1.16.6.crate": "3244542535d5de959d90ec55d1b5ff0fd2bb7b1310223907d5f11932847f7b59",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/socket2-0.6.5.crate": "c3d1e2c7f27f8d4cb10542a02c49005dbd6e93095799d6f3be745fae9f8fedd4",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/subtle-2.6.1.crate": "13c2bddecc57b384dee18652358fb23172facb8a2c51ccc10d74c157bdea3292",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/syn-2.0.119.crate": "872831b642d1a07999a962a351ed35b955ea2cfc8f3862091e2a240a84f17297",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/syn-3.0.10.crate": "4ae9ccbea3a7b0b09443036490c8f34a8b1b760fd345e5c0dae0aac718faea79",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/sync_wrapper-1.0.2.crate": "0bf256ce5efdfa370213c1dabab5935a12e49f2c58d15e9eac2870d3b4f27263",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tempfile-3.15.0.crate": "9a8a559c81686f576e8cd0290cd2a24a2a9ad80c98b3478856500fcbd7acd704",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/thiserror-2.0.21.crate": "09e52cb86a36cede5cb101bf8908837b3e4c6e5e59fe7fd85c23fb56200d189e",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/thiserror-impl-2.0.21.crate": "fe5197923287db20a58125f0bc85c062f7f2c892de97b18c356f9efb14b28524",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tokio-1.54.1.crate": "b52fd3255258d26fac7264ab5a76b53c13367136dc011d3d6ad4f8ed070396a3",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tokio-macros-2.7.2.crate": "78773a2a397f451582ce068015985c33193cf6dea8b74d2a639fe457b2f07b0e",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tower-0.5.3.crate": "ebe5ef63511595f1344e2d5cfa636d973292adc0eec1f0ad45fae9f0851ab1d4",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tower-layer-0.3.3.crate": "121c2a6cda46980bb0fcd1647ffaf6cd3fc79a013de288782836f6df9c48780e",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/tower-service-0.3.3.crate": "8df9b6e13f2d32c91b9bd719c00d1958837bc7dec474d94952798cc8e69eeec3",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/typenum-1.20.1.crate": "b6f5e870be6c3b371b77fe0ee0bafb859fa4964b4404c27de1d380043c4dda20",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/unicode-ident-1.0.27.crate": "a2c754d6c33795a1c324727428e5a7dedb5b06195f9890bdbcba760d3e246563",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/vcpkg-0.2.15.crate": "accd4ea62f7bb7a82fe23066fb0957d48ef677f6eeb8215f372f52e48bb32426",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/version_check-0.9.5.crate": "0b928f33d975fc6ad9f86c8f283853ad26bdd5b10b7f1542aa2fa15e2289105a",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasi-0.11.1+wasi-snapshot-preview1.crate": "ccf3ec651a847eb01de73ccad15eb7d99f80485de043efb2f370cd654f4ea44b",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-0.2.130.crate": "a0181c14ddd6c7b8b0b0132a5f1ea2f32be0d893cd3ea97b6e3b28886b8a3d1c",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-macro-0.2.130.crate": "6e931a02a39abdbf66966fc35902b5ed58344750a70885bed4ebb3d8eaf28ed9",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-macro-support-0.2.130.crate": "2ca4b54280e455bd831e33a6b8e734baf432fe63fbc35c42ac14ce67a043a53a",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/wasm-bindgen-shared-0.2.130.crate": "3b1f9c3798725016c6ee5f2f57869ec0831e8bbc0ab0310a86e787e97f41389e",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/winapi-0.3.9.crate": "5c839a674fcd7a98952e593242ea400abe93992746761e38641405d28b00f419",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/winapi-i686-pc-windows-gnu-0.4.0.crate": "ac3b87c63620426dd9b991e5ce0329eff545bccbbb34f3be09ff6fb6ab51b7b6",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/winapi-x86_64-pc-windows-gnu-0.4.0.crate": "712e227841d057c1ee1cd2fb22fa7e5a5461ae8e48fa2ca79ec42cfc1931183f",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-link-0.2.1.crate": "f0805222e57f7521d6a62e36fa9163bc891acd422f971defe97d64e70d0a4fe5",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-sys-0.59.0.crate": "1e38bc4d79ed67fd075bcc251a1c39b32a1776bbe92e5bef1f0bf1f8c531853b",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-sys-0.61.2.crate": "ae137229bcbd6cdf0f7b80a31df61766145077ddf49416a728b02cb3921ff3fc",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows-targets-0.52.6.crate": "9b724f72796e036ab90c1021d4780d4d3d648aca59e491e6b98e725b84e99973",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_aarch64_gnullvm-0.52.6.crate": "32a4622180e7a0ec044bb555404c800bc9fd9ec262ec147edd5989ccd0c02cd3",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_aarch64_msvc-0.52.6.crate": "09ec2a7bb152e2252b53fa7803150007879548bc709c039df7627cabbd05d469",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_gnu-0.52.6.crate": "8e9b5ad5ab802e97eb8e295ac6720e509ee4c243f69d781394014ebfe8bbfa0b",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_gnullvm-0.52.6.crate": "0eee52d38c090b3caa76c563b86c3a4bd71ef1a819287c19d586d7334ae8ed66",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_i686_msvc-0.52.6.crate": "240948bc05c5e7c6dabba28bf89d89ffce3e303022809e73deaefe4f6ec56c66",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_gnu-0.52.6.crate": "147a5c80aabfbf0c7d901cb5895d1de30ef2907eb21fbbab29ca94c5b08b1a78",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_gnullvm-0.52.6.crate": "24d5b23dc417412679681396f2b49f3de8c1473deb516bd34410872eff51ed0d",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/windows_x86_64_msvc-0.52.6.crate": "589f6da84c646204747d1270a2a5661ea66ed1cced2631d546fdfb155959f9ec",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/zerocopy-0.8.66.crate": "cba8a86aee14fc8cc6c208af60854b3d4ab7185a9a369a12c648faa2716ff42a",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/zerocopy-derive-0.8.66.crate": "f89bca3b96ceb3cfcb4572790402f977442270d252b9a8504ebc258760c55f94",
+    "/workspace/scratch/rt11-qualification-58a180fd/cargo/registry/cache/index.crates.io-1949cf8c6b5b557f/zmij-1.0.23.crate": "29666d0abbfad1e3dc4dcf6144730dd3a3ab225bbbdac83319345b1b44ccfc1b",
+    "/workspace/scratch/rt11-qualification-58a180fd/sdk.tar.gz": "33212bb99a2bf003973d41106c7e8fe94208a12958ff601d4a476be379403c85a7dc9183a6ec64dfb44ded7102965be09f35add1758e68e9251bae7891d7b7bf",
+    "/workspace/scratch/rt11-qualification-58a180fd/boogie.3.5.5.nupkg": "f3efd91c962f680a771285860ca7550d6304bf543c31d4eccc353dc45a4a0469",
+    "/workspace/scratch/rt11-qualification-58a180fd/boogie/.store/boogie/3.5.5/boogie/3.5.5/boogie.3.5.5.nupkg": "f3efd91c962f680a771285860ca7550d6304bf543c31d4eccc353dc45a4a0469",
+    "/workspace/scratch/rt11-qualification-58a180fd/z3_solver-4.13.3.0-py3-none-manylinux_2_17_x86_64.manylinux2014_x86_64.whl": "794843e4946ade1561e40a75ffc1163b45d36b493fd6cc269ad1d6a65bddb8e5",
+    "/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/cargo": "87e9ff02f95ea17d877e7c4eeb0f365f50fe3827f5afec132131ff3b8031a57e",
+    "/workspace/scratch/rt33-tools/cargo/bin/rustup": "dd881cd289f588cae10e098b675fe77e2dc66cba7246a2ef2381f33a0f363c13",
+    "/usr/bin/x86_64-linux-gnu-gcc-14": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+    "/usr/bin/x86_64-linux-gnu-ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+    "/usr/bin/x86_64-linux-gnu-ld.bfd": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "/usr/bin/x86_64-linux-gnu-objcopy": "403f90bbd5d26c8ab9a2ad51f56255b812e8858a83aa8740ee71791071ddb580",
+    "/usr/bin/sha256sum": "89f8c1d1ba3c76138f3771e1a91e2796ade6180b1c1e4258c04698ff32787c97",
+    "/usr/bin/sha512sum": "de92f2178fb65d544858562784706a2e1513aee5b8d9d57361761820a5d14a1d",
+    "/workspace/scratch/rt11-qualification-58a180fd/sdk/dotnet": "c74333747814ad5fdf5fe643393922001ff2e9019b53e8c075115ee26c9afef2",
+    "/workspace/scratch/rt11-qualification-58a180fd/boogie/boogie": "f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9",
+    "/workspace/scratch/rt11-qualification-58a180fd/solver/bin/z3": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c"
+  },
+  "tools": {
+    "rustc": "/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/rustc",
+    "cargo": "/workspace/scratch/rt33-tools/rustup/toolchains/1.85.1-x86_64-unknown-linux-gnu/bin/cargo",
+    "rustup": "/workspace/scratch/rt33-tools/cargo/bin/rustup",
+    "cc": "/usr/bin/x86_64-linux-gnu-gcc-14",
+    "ar": "/usr/bin/x86_64-linux-gnu-ar",
+    "ld": "/usr/bin/x86_64-linux-gnu-ld.bfd",
+    "objcopy": "/usr/bin/x86_64-linux-gnu-objcopy",
+    "sha256sum": "/usr/bin/sha256sum",
+    "sha512sum": "/usr/bin/sha512sum",
+    "dotnet": "/workspace/scratch/rt11-qualification-58a180fd/sdk/dotnet",
+    "boogie": "/workspace/scratch/rt11-qualification-58a180fd/boogie/boogie",
+    "z3": "/workspace/scratch/rt11-qualification-58a180fd/solver/bin/z3"
+  },
+  "qualified": true,
+  "platform": "Linux-6.18.64-x86_64-with-glibc2.41",
+  "python": "3.12.16 (main, Dec  8 2026, 22:30:23) [Clang 23.1.3 ]",
+  "revision": "230e2443a8d6fa95bc68cd61f0f6f06743dffae1",
+  "elapsed_ns": 4947729567
+}

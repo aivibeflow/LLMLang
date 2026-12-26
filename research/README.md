@@ -6,7 +6,33 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 # LLMLang Research Index
 
+The [RT-11 qualified withdrawal replay](toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/QUALIFIED-REPLAY.md) finds that a failed build leaves the prior warm ELF callable. Installing a changed library updates the same pathname.
+
+The [RT-11 static search-order study](toolchain-and-collaboration/RT-11/STATIC-SEARCH-ORDER-01/REPORT.md) checks how identical archive inventories can produce different code when lookup order changes.
+
+The [RT-11 local action register](toolchain-and-collaboration/RT-11/LOCAL-ACTION-REGISTER-01/REPORT.md) checks optimized native reuse against fresh delivery and policy changes. Remote admission remains open.
+
 Research documents are exploratory evidence and do not change the candidate or normative language specification unless a decision is explicitly accepted.
+
+The [first formal verification audit](research-management/RT-00/RT-00-FORMAL-CLAIMS.md), [RT-33 audit](research-management/RT-00/RT-00-RT33-RESIDUAL.md) and [remaining formal audit](research-management/RT-00/RT-00-FORMAL-RESIDUAL.md) assign all 2,669 pinned formal paths. The last audit corrects the contract mutation totals to 5,054 distinguishable and 2,738 indistinguishable changes. Other corpus work remains open.
+
+The [language-design evidence review](research-management/RT-00/RT-00-LANGUAGE-RESIDUAL.md) covers 473 claim groups in 369 documents. It leaves 104 producer references unverified.
+
+The [research-management review](research-management/RT-00/RT-00-MANAGEMENT-RESIDUAL.md) covers 371 claim groups in 304 documents and records historical discrepancies. Six RT-35 records lack separate supporting artifacts.
+
+The [toolchain and collaboration audit](research-management/RT-00/RT-00-TOOLCHAIN-RESIDUAL.md) covers 341 claim groups and records ten historical digest differences.
+
+The [runtime and systems audit](research-management/RT-00/RT-00-RUNTIME-RESIDUAL.md) reviews 230 claim groups and retains 117 unresolved fields.
+
+The [semantic representation audit](research-management/RT-00/RT-00-SEMANTIC-RESIDUAL.md) reviews 152 claim groups. Eight Dafny output digests remain unverified.
+
+The [compiler and remaining corpus audit](research-management/RT-00/RT-00-COMPILER-RESIDUAL.md) assigns the remaining 249 reports. Across nine partitions, all 2,074 residual reports, 163,132 outstanding lines and 8,266 supporting paths have assignments. That audit left 404 digest fields unverified. Corpus c3 and c4 remain open because coverage of distinct embedded claims still needs independent review.
+
+The [paired CSV inventory](research-management/RT-00/CSV-CLAIMS-01/REPORT.md) finds 67,464 matching replies with differing state across 2,757,426 archived pairs. Whole-corpus claim review remains open.
+
+The [embedded evidence audit](research-management/RT-00/RT-00-EMBEDDED.md) traces 7,709 fields across 149 receipts. It confirms 121 against bytes and identifies 521 unresolved inputs or outputs and 7,067 digest-map entries. Archived observations reproduce the missing retrieval cutoff, but the server binary remains unauthenticated.
+
+The [claim inventory](research-management/RT-00/RT-00-CLAIM-INVENTORY.md) distinguishes file coverage from semantic review across 10,466 files at the pinned revision. The [caller migration study](toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md) shows how verified publication can omit a requested caller or add an unrequested one. The [matched recovery study](toolchain-and-collaboration/RT-24/CHAIN-HEAD-01/REPORT.md) follows the omitted wrapper through nine interruption points.
 
 The [study registry](research-management/registry/README.md) lists goals and individual tests. The [index of study reports](../RESEARCH.md#study-reports-by-id) links evidence for completed and open work.
 
@@ -30,6 +56,8 @@ The [native comparative claims review](research-management/RT-00/RT-00-NATIVE-CO
 
 The [receipt source resolution audit](research-management/RT-00/RT-00-RECEIPT-SOURCE-RESOLUTION.md) distinguishes verified source paths, historical pins, producer-backed aliases and content-only candidates across 747 evidence receipts.
 
+The [ordered error and record study](compiler-and-translation/RT-13/OPTIMIZED-SOURCE-CORRESPONDENCE-01/REPORT.md) compares seven ordinary SPG selections with O0, O3 and size-optimized code. Lean checks both optimized profiles under explicit register and ABI assumptions.
+
 The [six-mode backend comparison](compiler-and-translation/RT-13/RT-13-MODE-COMPARISON-COMPLETION.md) completes the bounded Debug, Release and JIT comparison for checked-add across native x86-64 and emulated AArch64.
 
 The [pinned corpus citation audit](research-management/RT-00/RT-00-CORPUS-CITATION-REACHABILITY.md) maps source blocks and observed public acquisition status across 1,249 research documents. Exact retrieval, link presence and verification of the cited claim are separate evidence.
@@ -46,7 +74,11 @@ The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-
 
 The [direct-source ByteSlice model](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md) distinguishes bounded computed indices, actual addresses and byte results for the open POB-025 obligations.
 
+The [Astra contract role trials](language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md) compare fourteen public first answers with independent project rules and separate scalar controls.
+
 The [pinned Guidance inference comparison](language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md) measures both released dependent-generation routes with actual local logits and independently checks each held-out edit.
+
+The [same-name replacement study](formal-verification/RT-33/CHECKED-REPLACEMENT-01/REPORT.md) checks cold File and SQLite recovery after missing overflow evidence and one valid switch. The extra Lean gate runs in a disposable conformance build. Production checked receipts remain open.
 
 The [F32 verifier catalog restart study](formal-verification/RT-33/RT-33-F32-VERIFIER-CATALOG-RESTART.md) compares stored evidence across two actual same-version binaries and fresh JSON and SQLite daemons.
 
@@ -58,7 +90,19 @@ The [T08 sealed order preflight](language-design/RT-01/RT-01-T08-SEALED-ORDER.md
 
 The [X64 proof-admission census](runtime-and-systems/RT-38/X64-PROOF-ADMISSION-CENSUS-01/REPORT.md) traces scoped proof commands and initialization assumptions in exact upstream source.
 
+The [PC99 staged refinement replay](runtime-and-systems/RT-38/X64-M0-FULL-REFINEMENT-WAVE-01/split-02/RESULT.md) records saved sessions covering 284 of 338 post-CSpec theories through Untyped. CNode reached the deadline without a verdict. All 49 CRefine theories remain unrun.
+
 The [T09 sealed journal preflight](language-design/RT-01/RT-01-T09-SEALED-JOURNAL.md) checks ten prepared held development cases and records the available preflight and custody evidence.
+
+The [compiled delivery comparison](research-management/planning-and-synthesis/COMPILED-DELIVERIES.md) finds no stable sole leader across four finite resource profiles. The later [typed profile study](research-management/planning-and-synthesis/TYPED-PROFILES.md) compares candidate-specific checking, execution and publication. Missing observations still preclude a complete-vector rank.
+
+The [typed question review](research-management/planning-and-synthesis/QUESTION-REVIEW.md) gives conditional choices and distinguishing tests for all 29 LL questions.
+
+The [vector compatibility study](research-management/planning-and-synthesis/VECTOR-COMPATIBILITY.md) maps dependencies for four bundles and distinguishes bounded interactions from unresolved pairs. The [optional presence follow-up](research-management/planning-and-synthesis/VECTOR-INTERACTIONS-02/REPORT.md) tests two encodings through a typed scalar caller and records 18 scoped interactions.
+
+The [normalized specification space](research-management/planning-and-synthesis/NORMALIZED-SPECIFICATION-SPACE.md) enumerates 59 language decisions across 112 axes and records why combinations are excluded or withheld. Surviving the finite screen leaves production compatibility unresolved.
+
+The [Candidate aspect map](research-management/planning-and-synthesis/CANDIDATE-ASPECT-MAP.md) traces all four bundles across five aspects and separates the three actor scopes.
 
 The [typed descriptor comparison](research-management/planning-and-synthesis/TYPED-DESCRIPTOR-PROVIDER.md) compares exact ordinary source ownership, native descriptor observations and bounded historical WASI overlap.
 
@@ -66,7 +110,11 @@ The [pinned live SGLang comparison](language-design/RT-01/RT-01-SGLANG-PINNED-IN
 
 The [pinned three-profile trial](language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md) checks actual inference, refusal and paired outcomes with fixed semantic alternatives.
 
+The [competing Git child replay](toolchain-and-collaboration/RT-19/ADVANCED-HEAD-PUBLICATION-01/REPORT.md) distinguishes two publication outcomes behind the same workspace retry conflict.
+
 The [dirty-view import replay](toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md) distinguishes committed, indexed and physically imported package generations across restart.
+
+The [consumed provider edit study](formal-verification/RT-33/VCG-EDIT-PHASE-01/REPORT.md) compares ordinary incremental verification and rebuilds for linked calls, composed invariants and native loop edits.
 
 The [required scheduling replay](formal-verification/RT-33/RT-33-VCG-REQUIRED-SCHEDULING-LEAVES.md) checks ordinary migration leaves and records a reproducible resource limit.
 
@@ -80,15 +128,21 @@ The [required FFI VCG replay](formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-L
 
 The [pinned paired context trial](toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md) measures actual local inference and independently checked recovery over four views.
 
+The [active provider study](language-design/RT-04/ACTIVE-OWNED-PROVIDER-01/REPORT.md) traces invariant-bearing moves and reborrows through a separately pinned conformance build.
+
 The [owned provider rebinding replay](language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md) checks exact caller pins, transitive writes and invariant refusal on two layouts.
 
 The [thin archive action study](toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md) checks action keys, selected external-member discovery and ordinary archive admission.
+
+The [PC99 source projection](runtime-and-systems/RT-38/PC99-SOURCE-CHAIN-01/REPORT.md) checks a finite LLMLang lifecycle and the obligations for connecting its traces to l4v.
 
 The [PC99 PAT initialization study](runtime-and-systems/RT-38/PC99-PAT-INITIALIZATION-01/REPORT.md) observes and independently checks the pinned upstream source-to-linked register transformation.
 
 The [T10 sealed basket preflight](language-design/RT-01/RT-01-T10-SEALED-BASKET.md) checks ten held development cases and records the temporary custody and participant-review boundary.
 
 The [F80 copysign study](formal-verification/RT-33/RT-33-F80-COPYSIGN-CORRESPONDENCE.md) links ordinary proof roles, bounded native observations and an independently checked O3 word model.
+
+The [paired public marker trial](language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md) compares live field edits and sed submissions on two releases of Balance Transfer.
 
 The [pinned Toolchain agent workflow](language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md) checks actual structured and text submissions with generic and witness-guided repair on a bounded T01/T02 cohort.
 
@@ -98,7 +152,7 @@ The [authored structural caller replay](toolchain-and-collaboration/RT-24/RT-24-
 
 The [X64 ExecSpec cold-input preflight](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/REPORT.md) reproduces exact generated release inputs and records the selected cold-session boundary.
 
-The [CPU serving route preflight](language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging.
+The [CPU serving route preflight](language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md) checks actual x86 features against pinned engine defaults and CPU packaging. The [BF16 execution follow-up](language-design/RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md) verifies both dot products and records missing local serving inputs. The [offline trace checker](language-design/RT-01/ENGINE-PREFIX-TRACE-AUDIT-01/REPORT.md) separates missing telemetry from measured cache outcomes.
 
 The [pinned role trial](language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md) measures separate live author and auditor dispositions against exact public source controls.
 
@@ -108,13 +162,35 @@ The [T12 sealed recovery preflight](language-design/RT-01/RT-01-T12-SEALED-RECOV
 
 The [ordinary caller omission study](toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md) checks exact graph, selected export and entry identities under controlled omitted operations.
 
+The [finite SAT compiler study](formal-verification/RT-33/SMT-CNF-COMPILER-01/REPORT.md) proves two-variable CNF evaluation in a restricted byte interpreter and checks the emitted code against a separate assembly implementation.
+
+The [SAT scheduling study](formal-verification/RT-33/SAT-OPT-01/REPORT.md) checks watched propagation and learned clause deletion in the Lean reference and compares costs on 773 finite formulas.
+
+The [RT-03 cleanup study](language-design/RT-03/RT03-TYPED-CANCEL-UNWIND-01/findings.md) follows a returned owner through cancellation and nested cleanup failure. The [RT-33 paired benchmark](formal-verification/RT-33/VCG-FAMILY-MATRIX-01/REPORT.md) compares three command-line projections and measures ordinary construction verification separately.
+
+The [detached construction encoder study](formal-verification/RT-33/CONSTRUCTION-ENCODER-SLICE-01/REPORT.md) measures exact assertion-string extraction on a bounded fixture; full in-server cold/warm serialization and memory remain open.
+
+The [forwarded I32 provider study](formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-02/REPORT.md) found matching warm and fresh refusals at zero after a stricter public precondition, with warm reuse restored when the domain returned.
+
+The [forwarded public-domain attempt](formal-verification/RT-33/FORWARDED-PUBLIC-DOMAIN-01/REPORT.md) stopped before MCP initialization because the daemon rejected its state directory.
+
+The [backend route study](formal-verification/RT-33/RT-33-BACKEND-ROUTES.md) compares seeded and fresh verification across 44 paired previews per seed and checks imported package evidence.
+
+The [floating verification study](formal-verification/RT-33/RT-33-SMT-FLOAT-BOUNDARY.md) checks MCP argument rejection and mid-request receipt reuse across five formats.
+
 The [ordinary state-certificate revision study](formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md) checks exact evidence and typed query relationships across independent runs and workspace revisions.
 
 The [first hosted ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RECEIPT-01/REPORT.md) verifies exact inputs, strict options and the failed document phase.
 
 The [T13 sealed contention preflight](language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md) checks ten overlapping scenarios against an independent order and state model.
 
+The [RT-07 profile replay](formal-verification/RT-07/RT-07-PROFILE-REPLAY.md) traces both ordinary certificate formats through six cold history rechecks and individual premise controls. The [Logos binding audit](formal-verification/RT-07/RT-07-LOGOS-BINDING-GATE.md) checks local theorem dependencies and separates the upstream rule proof. The [Lean 4.34 rule audit](formal-verification/RT-07/RT-07-LOGOS-RULE-TRUST.md) tests native decisions, source binding and the limits of the upstream proof build.
+
 The [RT-07 adjacency audit](research-management/RT-00/RT-00-RT07-ADJACENCY.md) rechecks seventeen exact historical relationships and refines the Logos proof-availability boundary.
+
+The [RT-32 exact call reference](formal-verification/RT-32/EXACT-CALL-REFERENCE-01/REPORT.md) checks both consumed premises and tests signed evidence across caller bindings in a reference policy.
+
+The [public expiry trials](language-design/RT-01/RT-01-EXPIRY-FEEDBACK.md) compare all six feedback conditions on T11 and T19 with a separate finite oracle.
 
 The [pinned contract feedback trial](language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md) checks bounded live feedback conditions and independent authored-versus-reference contract mutations.
 
@@ -134,15 +210,21 @@ The [pinned provider workflow trial](language-design/RT-01/RT-01-PINNED-PROVIDER
 
 The [qualified cold ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-INPUT-01/HOSTED-RETRY-RECEIPT-01/REPORT.md) preserves strict hosted session results, observed resources and a fresh heap identity for exact X64 release inputs.
 
+The [PC99 two-core handoff model](runtime-and-systems/RT-38/PC99-SMP-HANDOFF-01/REPORT.md) checks scheduler and translation behavior and states the fairness assumptions needed for lock release.
+
+The [PC99 M1 boundary replay](runtime-and-systems/RT-38/PC99-M1-BOUNDARIES-01/REPORT.md) checks ABI returns, interrupt frames and page permissions against archived Bochs observations.
+
+The [T56–T69 paired contract calibration](language-design/RT-01/RT-01-PAIRED-SEALED.md) checks 70 private policy changes and the disclosure boundary for 73 public packets.
+
 The [T15 sealed promotion preflight](language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md) checks ten prepared variant cases and retains temporary custody and review limits.
 
 The [ordinary filter budget study](formal-verification/RT-33/RT-33-VCG-FILTER-BUDGET.md) checks generated query roles, native output and the callback observation bound.
 
 The [ordinary stdout delivery comparison](research-management/planning-and-synthesis/ORDINARY-STDOUT-DELIVERY-COMPARISON.md) measures exact standalone and C-callable forms on one published working package.
 
-The [ASpec input qualification](runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md) checks exact release inputs from two fresh preparations. Strict ASpec proof execution remains open.
+The [ASpec input qualification](runtime-and-systems/RT-38/X64-ASPEC-COLD-INPUT-01/REPORT.md) checks exact release inputs from two fresh preparations. The subsequent hosted ASpec result is recorded separately below.
 
-The [cold ASpec one-shot](runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md) prepares a reproducible guarded hosted proof execution after the exact input qualification.
+The [cold ASpec one-shot](runtime-and-systems/RT-38/X64-ASPEC-HOSTED-01/REPORT.md) now preserves the successful hosted ZIP and offline checks of its 96 inputs and ASpec session; no new ExecSpec heap or refinement verdict follows.
 
 ## Research directory layout
 
@@ -223,8 +305,13 @@ The [independent scalar wire audit](formal-verification/RT-33/RT-33-VCG-SMT-WIRE
 
 [ADR-083](../draft/adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) adds a strategic native solver and independently certified checker. [Research protocol](formal-verification/RT-33/SELF-HOSTED-SMT-RESEARCH.md) and [plan-smt.md](../plan-smt.md) track the open work.
 
+The [ordered LRAT text study](formal-verification/RT-33/LRAT-PARSER-CORRESPONDENCE-01/REPORT.md) proves canonical byte and live-reference checks in Lean. Next, prove the native decoder and checker agree on every admitted frame and exercise strict proof and model submission through the server.
+
+The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPORT.md) checks the complete witness languages of two shipped queries against Lean and records the ordinary strict policy boundary.
+
 ## Formal verification assumptions and trust boundaries
 
+- [RT-36 signed premise policies on a stored caller](formal-verification/RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md)
 - [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md) — P0 research on typed assumptions, foreign bindings, proof closure and discharge, independent evidence/status dimensions, policy-controlled admission and adversarial benchmark. [Issue #436](https://github.com/aivibeflow/LLMLang/issues/436).
 
 ## Freestanding, embedded and OS-kernel research
@@ -234,6 +321,48 @@ The [independent scalar wire audit](formal-verification/RT-33/RT-33-VCG-SMT-WIRE
 - [seL4 specification reuse and Isabelle/HOL evaluation](runtime-and-systems/RT-38/README.md#8-research-plan-for-implementing-against-an-existing-specification) — planned RT-38 / RT-07 study of implementing an LLMLang fragment against an existing formal contract and checking it with Isabelle/HOL.
 - [RT-38 X64 end-to-end verification roadmap](runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) — planned proof-preservation and binary, security, SMP and virtualization extension; existing RT-38 remains the owner.
 - [RT-38 general-purpose OS research plan](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md) — compare a seL4-compatible LLMLang kernel with upstream seL4 and test replaceable services, asynchronous IPC, recovery, namespaces and Linux compatibility.
+- [OS-05 retained grant review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REVIEW.md) — c2 met for the bounded resolver comparison. The [lookup cost review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REVIEW.md) closes c1 for the paired Linux workloads.
+- [OS-05 live namespace comparison](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REPORT.md) — 104 requests matched the reference across delegation, parent traversal, links, refusals and retained handles. See the [protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/protocol.md).
+- [OS-05 Linux descriptor results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/REPORT.md) — old and new descriptors retained distinct access modes through permission changes and replacement.
+- [OS-05 retained descriptor protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md) — test old and new descriptor rights across permission changes and rebinding on Linux.
+- [OS-05 amended activation results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md) — the archived and fresh traces each passed 14 mutation checks.
+- [OS-05 live lookup costs](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REPORT.md) — caching saved 120 central or 148 delegated packets per history, with mixed elapsed costs.
+- [OS-07 fixed ELF comparison](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REPORT.md) — native Linux and the Unicorn file service produced identical 176-byte records in all four pairs. The [review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REVIEW.md) closes c2 for this client. Native entry remains open.
+- [OS-06 journal and handoff results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/REPORT.md) — a lagging standby missed an acknowledged effect while planned migration transferred the settled prefix.
+- [OS-09 host matrix review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/C1-REVIEW.md) — c1 met for the broker API and interpreted ELF. The kernel comparison remains open.
+- [OS-09 versioned read results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/REPORT.md) — native API and interpreted ELF clients agreed on ten schedules. Direct Linux execution covered normal rebinding.
+- [OS-09 versioned read protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/protocol.md) — pair native and interpreted ELF clients across ten service schedules and check the unchanged ELF directly on Linux for rebinding.
+- [OS-06 matched policy review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/C1-REVIEW.md) — c1 met for the counter and terminal workloads, completing the serial Linux recovery study.
+- [OS-06 matched recovery results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/REPORT.md) — three policies retained the full state on both subjects. The lagging replica lost one operation from service state.
+- [OS-06 matched recovery protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/protocol.md) — compare six policies after the same three acknowledgements on a counter and a private terminal.
+- [OS-06 recovery and retry review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/C2-REVIEW.md) — c2 met for serial private Linux processes, with uncertainty after replacement and a duplicate in the blind retry control.
+- [OS-06 process exit results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/REPORT.md) — five replacements completed new work while four prior outcomes remained ambiguous.
+- [OS-06 process exit protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/protocol.md) — distinguish an unresolved effect from successful service restoration after losing the process cache.
+- [OS-06 retry results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-RETRY-C2/REPORT.md) — the same acknowledgement accompanied one keyed effect and two blind effects.
+- [OS-06 uncertain effect protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-RETRY-C2/protocol.md) — compare refusal and one retry with or without a service cache after delivery loss.
+- [OS-06 progress watchdog results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-PROGRESS-C2/REPORT.md) — a worker kept answering heartbeats without advancing its request.
+- [OS-06 progress watchdog protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-PROGRESS-C2/protocol.md) — distinguish graceful exit and lost progress, measuring detection and restoration separately.
+- [OS-06 journal and handoff protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/protocol.md) — compare a separate journal, a lagging live standby and planned migration.
+- [OS-06 append recovery results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md) — identical replies hid different retained records after process exit.
+- [OS-06 quarantine setup failure](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/REPORT.md) — missing Python seal constants blocked all six pairs before launch.
+- [OS-06 sealed recovery results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-V2/REPORT.md) — reversing conflicting records changed the original answer. The strict reader refused both orders.
+- [OS-06 quarantine revision 2](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-V2/protocol.md) — pin system Python and require an empty-file seal check before the six pairs.
+- [OS-06 quarantine protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/protocol.md) — compare recovery on sealed partial records and conflicting ID histories.
+- [OS-06 counter recovery protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md) — compare cold, checkpoint and retained-device reconstruction across three interruption points.
+- [OS-05 activation amendment](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md) — separate the archived trace check from a fresh run and validate receipt shape.
+- [OS-05 interrupted activation check](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/REPORT.md) — both children exited, but a checker exception left ten controls untested.
+- [OS-05 concurrent activation protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/protocol.md) — force two outstanding opens through failure, cleanup and fresh activation.
+- [OS-05 two-root model](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md) — both policies agreed on 48 pairs. Relaying the reply added one message per open.
+- [OS-02 descriptor leases](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/REPORT.md) — Linux quota traces and a checker interrupted by reordered evidence.
+- [OS-02 archived ledger qualification](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-AUDIT-01/REPORT.md) — eight archived traces and eleven reason-specific rejections.
+- [OS-03 single-slot completion model](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md) — six paired schedules and five injected faults.
+- [OS-03 repeated waits](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md) — delayed signals and cancellation across two generations.
+- [OS-03 Linux eventfd ring](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md) — one successful read covered 100 shared records after producer exit.
+- [OS-02 and OS-03 Linux descriptor transfers](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md) — each policy settled 20,002 loans including two after peer exit.
+- [OS-03 completion review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REVIEW.md) — c1 met for the cooperative Linux operation ledger. Hardware comparison remains open.
+- [OS-03 interrupted completion delivery](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REPORT.md) — both Linux runs preserved the published prefix and settled each of 740 loans once per run.
+- [OS-03 Linux poll and rearming](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-WAKE-01/REPORT.md) — one ready return covered 100 records. Skipping the recheck stranded two.
+- [OS-05 namespace lookup protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md) — planned comparison of message counts, routes and translator launches across two client roots.
 
 ## Contract formalization evaluation corpus
 
@@ -258,6 +387,8 @@ The [independent scalar wire audit](formal-verification/RT-33/RT-33-VCG-SMT-WIRE
 
 - [RT-35 — Semantic Function Discovery and Retrieval](semantic-representation/RT-35/RT-35-SEMANTIC-FUNCTION-DISCOVERY-AND-RETRIEVAL.md) studies intent/requirements-based function discovery through canonical semantic descriptions, derived fingerprints, KNN/ANN and hybrid retrieval, mandatory compatibility checks, ambiguity handling, and exact hash binding. It is a Toolchain research proposal; it does not make similarity part of function identity or invocation semantics.
 - [RT-35 provider target order](semantic-representation/RT-35/RT-35-PROVIDER-TARGET-ORDER.md) compares two authoring orders with exhaustive four-target discovery and retained snapshots.
+- [RT-35 published provider races](semantic-representation/RT-35/PUBLISHED-RACES-01/REPORT.md) compares fresh, retained and cached choices through native consumers.
+- [RT-35 concurrent provider writes](semantic-representation/RT-35/CONCURRENT-WRITES-01/REPORT.md) tests simultaneous contract and binding requests on three stores.
 
 ## Core semantic and type research
 

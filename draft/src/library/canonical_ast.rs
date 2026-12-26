@@ -241,6 +241,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         crate::named_function_text::managed::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::record_mutation::KIND {
         crate::named_function_text::record_mutation::canonical(ast)?
+    } else if crate::named_function_text::scoped_read::covers(ast) {
+        crate::named_function_text::scoped_read::canonical(ast)?
     } else if ast["body"]["kind"] == file_buffer::KIND {
         file_buffer::decode(ast)?;
         ast.clone()
@@ -360,6 +362,22 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         vector_extend_body()
     } else if ast["body"]["kind"] == crate::named_function_text::parametric_move::KIND {
         crate::named_function_text::parametric_move::body()
+    } else if ast["body"]["kind"] == crate::named_function_text::observation_call::KIND
+        || ast["body"]["kind"] == crate::named_function_text::observation_call::ZIP_KIND {
+        crate::named_function_text::observation_call::decode(ast)?;
+        ast.clone()
+    } else if ast["body"]["kind"] == crate::named_function_text::vector_call::KIND {
+        crate::named_function_text::vector_call::decode(ast)?;
+        ast.clone()
+    } else if ast["body"]["kind"] == crate::named_function_text::zip_consumer::KIND {
+        crate::named_function_text::zip_consumer::decode(ast)?;
+        ast.clone()
+    } else if ast["body"]["kind"] == crate::named_function_text::owned_event::KIND {
+        crate::named_function_text::owned_event::decode(ast)?;
+        ast.clone()
+    } else if ast["body"]["kind"] == crate::named_function_text::iterator_chain::KIND {
+        crate::named_function_text::iterator_chain::decode(ast)?;
+        ast.clone()
     } else if ast["body"]["kind"] == "generic_vector_push" {
         vector_push_body()
     } else if let Some(form) = owned_text::Form::of_body(ast) {
@@ -575,6 +593,9 @@ pub enum BodyType {
     /// concrete type (arithmetic, comparisons, conversions) fail closed on
     /// specialization grounds until monomorphic instantiation supplies it.
     TypeVar { name: String },
+    /// Exact first-binder shared input in ADR-046 sum headers only.
+    /// Never a value, payload, local, result or explicit type argument.
+    SharedInput,
     /// An exact record revision: the record's type hash, exactly like the
     /// exact layout query's reference. The revision identity commits to the
     /// declaration; the wire spelling is `Record_<type hash>`, matching the
@@ -674,7 +695,7 @@ impl BodyType {
             | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
-            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Iterator { .. } | Self::SharedInput | Self::TypeVar { .. } => None,
         }
     }
 
@@ -685,7 +706,7 @@ impl BodyType {
             | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
-            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Iterator { .. } | Self::SharedInput | Self::TypeVar { .. } => None,
         }
     }
 
@@ -708,7 +729,7 @@ impl BodyType {
             | Self::Result(_, _) | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
-            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Iterator { .. } | Self::SharedInput | Self::TypeVar { .. } => None,
         }
     }
 
@@ -750,7 +771,7 @@ impl BodyType {
             | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput | Self::Array { .. } | Self::Vector { .. }
             | Self::Owner { .. } | Self::Record(_) | Self::Callable { .. }
             | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::Unit | Self::AbiResult | Self::Never | Self::CMutPtrI32
-            | Self::Iterator { .. } | Self::TypeVar { .. } => None,
+            | Self::Iterator { .. } | Self::SharedInput | Self::TypeVar { .. } => None,
         }
     }
 
@@ -935,6 +956,7 @@ impl BodyType {
             Self::AbiResult => "AbiResult".to_owned(),
             Self::Never => "Never".to_owned(),
             Self::CMutPtrI32 => "CMutPtr<I32>".to_owned(),
+            Self::SharedInput => "Shared<T>".into(),
             Self::TypeVar { name } => name.clone(),
             Self::Sequence { element, role } => format!(
                 "{}<{}>",
@@ -976,7 +998,7 @@ impl BodyType {
         Self::Scalar(_) | Self::Float(_) | Self::U128 | Self::Sequence { .. } | Self::DependentBytes { .. } | Self::ScopedCString | Self::ScopedStatOutput
         | Self::Array { .. } | Self::Vector { .. } | Self::Owner { .. } | Self::Record(_)
         | Self::Callable { .. } | Self::Unit | Self::Iterator { .. }
-        | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::TypeVar { .. } => None,
+        | Self::LaunchArgs | Self::Utf8 | Self::MutText | Self::Text | Self::Computation(_) | Self::CheckedScalarError | Self::AbiResult | Self::Never | Self::CMutPtrI32 | Self::SharedInput | Self::TypeVar { .. } => None,
     }
     }
 
@@ -1592,6 +1614,7 @@ impl Serialize for BodyType {
             // the canonical sequence name of its declaration position. The
             // authored spelling never reaches the wire, so the decode-side
             // canonical-name rule and the encode output agree byte for byte.
+            Self::SharedInput => serializer.serialize_str("Shared<T>"),
             Self::TypeVar { name } => serializer.serialize_str(name),
             Self::Array { element, length } => serializer
                 .serialize_str(&format!("[{}; {}]", element.annotation_name(), length)),
@@ -1630,7 +1653,20 @@ impl<'de> Deserialize<'de> for BodyType {
             }
             return Err(serde::de::Error::custom("expected a canonical scalar computation"));
         }
+        if name == "Shared<T>" { return Ok(Self::SharedInput); }
         Self::from_wire_name(&name).map_err(serde::de::Error::custom)
+    }
+}
+
+/// The shared loan and the independently moved sum have the same binder.
+/// No result position carries the borrow, including propagation exits.
+pub(crate) fn shared_sum_header(parameters: &[BodyType], result: &BodyType) -> bool {
+    let [BodyType::SharedInput, owned] = parameters else { return false };
+    let binder = |ty: &BodyType| matches!(ty, BodyType::TypeVar { name } if name == "T");
+    owned == result && match owned {
+        BodyType::Option(t) => binder(t),
+        BodyType::Result(t, u) => binder(t) && binder(u),
+        _ => false,
     }
 }
 
@@ -1854,6 +1890,10 @@ pub enum Expression {
     /// The exact bytes of a complete shared U8 input to a comparison
     /// call. Its element type is intrinsic even for an empty literal.
     ByteString { length: u64, bytes: Vec<u8> },
+    /// Closed match on a shared byte literal. Some(_) returns true and None false.
+    LiteralCStrMatch { length: u64, bytes: Vec<u8> },
+    /// Discriminant only, following the same shared binding's checked length guard.
+    SharedCStrMatch { binding: u32 },
     DirectCall { reference: DirectCall, signature: DirectCallSignature, arguments: Vec<Expression> },
     PackageCall { reference: PackageCall, signature: PackageCallSignature, arguments: Vec<Expression> },
     LayoutQuery { reference: ExactLayoutQuery },
@@ -2570,7 +2610,7 @@ fn expr_contains_from_fn(expr: &Expression) -> bool {
         Expression::Bool { .. } | Expression::I64 { .. } | Expression::Integer { .. }
         | Expression::FloatLiteral { .. } | Expression::Binding { .. }
         | Expression::DirectCall { .. } | Expression::PackageCall { .. }
-        | Expression::LayoutQuery { .. } | Expression::U128 { .. } | Expression::ByteString { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. } | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::OptionNone { .. }
         | Expression::None { .. } => false,
         Expression::PrimitiveCall { operand, .. } => {
@@ -4533,6 +4573,7 @@ fn expr_type(expr: &Expression, active: &BTreeMap<u32, BodyType>, next: &mut Bin
         _ => Err(invalid(what)),
     };
     match expr {
+        Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } => Err(invalid("nested C-string literal match")),
         Expression::Bool { .. } => scalar(ScalarType::Bool),
         Expression::I64 { .. } => scalar(ScalarType::I64),
         Expression::Integer { ty, value } => { ty.validate_integer(value)?; scalar(*ty) }
@@ -5745,7 +5786,7 @@ fn expr_contains_record_form(expr: &Expression) -> bool {
         | Expression::Integer { .. }
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
-        | Expression::LayoutQuery { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
         | Expression::U128 { .. } | Expression::ByteString { .. } => false,
         Expression::PrimitiveCall { operand, .. } => {
             operand.as_deref().is_some_and(expr_contains_record_form)
@@ -5849,7 +5890,7 @@ fn expr_contains_sum_form(expr: &Expression) -> bool {
         | Expression::Integer { .. }
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
-        | Expression::LayoutQuery { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
         | Expression::U128 { .. } | Expression::ByteString { .. } => false,
         Expression::PrimitiveCall { operand, .. } => {
             operand.as_deref().is_some_and(expr_contains_sum_form)
@@ -6065,7 +6106,7 @@ impl BoundaryFacts {
             | Expression::Integer { .. }
             | Expression::FloatLiteral { .. }
             | Expression::Binding { .. }
-            | Expression::LayoutQuery { .. }
+            | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
             | Expression::U128 { .. } | Expression::ByteString { .. }
             | Expression::None { .. }
             | Expression::OptionNone { .. } => {}
@@ -6095,6 +6136,7 @@ fn check_type_variable_tree(ty: &BodyType) -> Result<()> {
         BodyType::AbiResult | BodyType::Never | BodyType::CMutPtrI32 => {
             Err(invalid("primitive result types are restricted to their registered wrapper"))
         }
+        BodyType::SharedInput => Err(invalid("shared input requires a checked generic call header")),
         BodyType::TypeVar { name } => {
             if !CANONICAL_TYPE_VARIABLES.contains(&name.as_str()) {
                 return Err(invalid(format!(
@@ -6134,6 +6176,9 @@ fn check_body_type_variables(
     result: &BodyType,
     statements: &[Statement],
 ) -> Result<()> {
+    let parameters = if shared_sum_header(parameters, result) {
+        &parameters[1..]
+    } else { parameters };
     for parameter in parameters {
         check_type_variable_tree(parameter)?;
     }
@@ -6341,7 +6386,7 @@ fn check_expression_type_variables(expr: &Expression) -> Result<()> {
         }
         Expression::Bool { .. } | Expression::I64 { .. } | Expression::Integer { .. }
         | Expression::FloatLiteral { .. } | Expression::Binding { .. }
-        | Expression::LayoutQuery { .. } | Expression::U128 { .. } | Expression::ByteString { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. } | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::OptionNone { .. } | Expression::CpuSupports { .. } => Ok(()),
     }
 }
@@ -6499,7 +6544,7 @@ fn check_try_context(
         | Expression::Integer { .. }
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
-        | Expression::LayoutQuery { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
         | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::None { .. }
         | Expression::OptionNone { .. } => Ok(()),
@@ -6799,7 +6844,7 @@ impl ClosureBindingScan {
             | Expression::I64 { .. }
             | Expression::Integer { .. }
             | Expression::FloatLiteral { .. }
-            | Expression::LayoutQuery { .. }
+            | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
             | Expression::U128 { .. } | Expression::ByteString { .. }
             | Expression::None { .. }
             | Expression::OptionNone { .. } => {}
@@ -7000,7 +7045,7 @@ fn closure_position(expr: &Expression, discarded: bool) -> Result<()> {
         | Expression::Integer { .. }
         | Expression::FloatLiteral { .. }
         | Expression::Binding { .. }
-        | Expression::LayoutQuery { .. }
+        | Expression::SharedCStrMatch { .. } | Expression::LiteralCStrMatch { .. } | Expression::LayoutQuery { .. }
         | Expression::U128 { .. } | Expression::ByteString { .. }
         | Expression::None { .. }
         | Expression::OptionNone { .. } => Ok(()),
@@ -7914,6 +7959,22 @@ impl ScalarBody {
     }
 
     pub fn validate(&self) -> Result<()> {
+        if matches!(self.statements.last(), Some(Statement::Return { value: Expression::SharedCStrMatch { .. } })) {
+            return if crate::named_function_text::bounded_c_str::extent(self).is_some() { Ok(()) }
+                else { Err(invalid("shared C-string match requires exact binding and length guard")) };
+        }
+        if let [Statement::Return { value: Expression::LiteralCStrMatch { length, bytes } }]
+            = self.statements.as_slice()
+        {
+            if self.callable_form != ScalarCallableForm::Ordinary
+                || self.callable_kind != ScalarCallableKind::Synchronous
+                || !self.parameters.is_empty() || self.result != BodyType::Scalar(ScalarType::Bool)
+                || *length != bytes.len() as u64
+            {
+                return Err(invalid("expected synchronous closed C-string literal test with exact length"));
+            }
+            return Ok(());
+        }
         if self.callable_form == ScalarCallableForm::FixedIntegerOption {
             return fixed_integer_comparison::validate(self);
         }
@@ -8072,7 +8133,12 @@ impl ScalarBody {
             ..BindingIds::default()
         };
         let mut active = BTreeMap::new();
-        for ty in &self.parameters { active.insert(next_id(&mut next)?, ty.clone()); }
+        for ty in &self.parameters {
+            // Reserve the loan's binding position but never authorize a
+            // value read, move, capture, or return from this slot.
+            let id = next_id(&mut next)?;
+            if ty != &BodyType::SharedInput { active.insert(id, ty.clone()); }
+        }
         if !validate_block(&self.statements, &mut active, &mut next, &self.result, None, &mut 0, false)?
             && !unit_store
         {

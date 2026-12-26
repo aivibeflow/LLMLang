@@ -294,7 +294,17 @@
         "r5": "research/language-design/RT-01/RT-01-PAIRED-DESIGN-SENSITIVITY.md",
         "r6": "research/language-design/RT-01/RT-01-STAGED-JUDGE-ARCHIVE.md",
         "r7": "research/language-design/RT-01/RT-01-PINNED-TOOLCHAIN-WORKFLOW.md",
-        "r8": "research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md"
+        "r8": "research/language-design/RT-01/RT-01-PINNED-PROVIDER-WORKFLOW.md",
+        "r9": "research/language-design/RT-01/AGENT-INCUMBENT-READBACK-01/REPORT.md",
+        "r10": "research/language-design/RT-01/PUBLIC-CALCULATOR-TEXT-ROUTE-01/REPORT.md",
+        "r11": "research/language-design/RT-01/PUBLIC-PROCESS-CONTEXT-01/REPORT.md",
+        "r12": "research/language-design/RT-01/PUBLIC-NEUTRAL-RECORD-ROUTE-01/REPORT.md",
+        "r13": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/REPORT.md",
+        "r14": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/exit-correction/RESULT.md",
+        "r15": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/PREFLIGHT.md",
+        "r16": "research/language-design/RT-01/PUBLIC-NEUTRAL-STOCK-DEV-01/paired-dev-readiness/DEV-PROMPT-DIFF.md",
+        "r17": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/PROTOCOL.md",
+        "r18": "research/language-design/RT-01/AGENT-MARKER-PAIR-01/REPORT.md"
       },
       "criteria": [
         {
@@ -316,7 +326,17 @@
           "status": "open",
           "evidence": [
             "r7",
-            "r8"
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r13",
+            "r14",
+            "r15",
+            "r16",
+            "r17",
+            "r18"
           ]
         },
         {
@@ -325,7 +345,13 @@
           "status": "open",
           "evidence": [
             "r7",
-            "r8"
+            "r8",
+            "r9",
+            "r10",
+            "r11",
+            "r12",
+            "r17",
+            "r18"
           ]
         }
       ]
@@ -339,7 +365,11 @@
         "r2": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-PUBLIC-ORACLES.md",
         "r3": "research/language-design/RT-01/RT-01-CONTRACT-ONLY-ROLE-TRANSPORT.md",
         "r4": "research/language-design/RT-01/RT-01-LEDGER-ROLE-SCORING.md",
-        "r5": "research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md"
+        "r5": "research/language-design/RT-01/RT-01-CONTRACT-ROLE-PINNED.md",
+        "r6": "research/language-design/RT-01/CONTRACT-ROLE-NATURAL-QWEN-02/REPORT.md",
+        "r7": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/PROTOCOL.md",
+        "r8": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/GATE.md",
+        "r9": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md"
       },
       "criteria": [
         {
@@ -358,7 +388,11 @@
           "evidence": [
             "r3",
             "r4",
-            "r5"
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9"
           ]
         }
       ]
@@ -447,7 +481,8 @@
         "r77": "research/language-design/RT-01/RT-01-T12-SEALED-RECOVERY.md",
         "r78": "research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md",
         "r79": "research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md",
-        "r80": "research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md"
+        "r80": "research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md",
+        "r81": "research/language-design/RT-01/RT-01-PAIRED-SEALED.md"
       },
       "criteria": [
         {
@@ -541,7 +576,8 @@
             "r77",
             "r78",
             "r79",
-            "r80"
+            "r80",
+            "r81"
           ]
         },
         {
@@ -564,7 +600,8 @@
             "r77",
             "r78",
             "r79",
-            "r80"
+            "r80",
+            "r81"
           ]
         }
       ]
@@ -630,7 +667,8 @@
         "r1": "research/language-design/RT-01/RT-01-T04-NATIVE-QUALIFICATION.md",
         "r2": "research/language-design/RT-01/RT-01-CONTRACT-STUDY-HARNESS.md",
         "r3": "research/language-design/RT-01/RT-01-T04-FEEDBACK-RETRY.md",
-        "r4": "research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md"
+        "r4": "research/language-design/RT-01/RT-01-CONTRACT-FEEDBACK-LIVE.md",
+        "r5": "research/language-design/RT-01/RT-01-EXPIRY-FEEDBACK.md"
       },
       "criteria": [
         {
@@ -648,7 +686,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         },
         {
@@ -657,7 +696,8 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5"
           ]
         }
       ]
@@ -738,7 +778,9 @@
         "r14": "research/toolchain-and-collaboration/RT-19/RT-19-TRACKED-JOINT-SYNC.md",
         "r15": "research/toolchain-and-collaboration/RT-19/RT-19-WORKSPACE-PERMISSION-CONTEXT.md",
         "r16": "research/toolchain-and-collaboration/RT-19/RT-19-AUTHENTICATED-GIT-RECEIPT.md",
-        "r17": "research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md"
+        "r17": "research/toolchain-and-collaboration/RT-19/RT-19-DIRTY-IMPORT-VIEWS.md",
+        "r18": "research/toolchain-and-collaboration/RT-19/SAME-VERSION-WORKTREE-RECOVERY-01/REPORT.md",
+        "r19": "research/toolchain-and-collaboration/RT-19/ADVANCED-HEAD-PUBLICATION-01/REPORT.md"
       },
       "criteria": [
         {
@@ -779,7 +821,9 @@
             "r12",
             "r15",
             "r16",
-            "r17"
+            "r17",
+            "r18",
+            "r19"
           ]
         },
         {
@@ -813,7 +857,9 @@
         "r11": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-REVISION-COMMIT.md",
         "r12": "research/toolchain-and-collaboration/RT-20/RT-20-ON-DEMAND-EFFECT-RECOVERY.md",
         "r13": "research/toolchain-and-collaboration/RT-20/RT-20-ORDINARY-CALLER-OMISSIONS.md",
-        "r14": "research/toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md"
+        "r14": "research/toolchain-and-collaboration/RT-20/RT-20-BRANCH-LOCAL-BOUND-MIGRATION.md",
+        "r15": "research/toolchain-and-collaboration/RT-20/EXACT-SELECTION-EVIDENCE-01/REPORT.md",
+        "r16": "research/toolchain-and-collaboration/RT-20/CHAIN-INTENT-01/REPORT.md"
       },
       "criteria": [
         {
@@ -851,7 +897,8 @@
             "r9",
             "r10",
             "r12",
-            "r14"
+            "r14",
+            "r16"
           ]
         },
         {
@@ -862,7 +909,9 @@
             "r7",
             "r11",
             "r12",
-            "r13"
+            "r13",
+            "r15",
+            "r16"
           ]
         }
       ]
@@ -922,11 +971,13 @@
     {
       "id": "context-recovery-trials",
       "goal": "Compare full, bounded and incomplete contexts for the same task revisions.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-CONTEXT-REPLAY.md",
         "r2": "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md",
-        "r3": "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md"
+        "r3": "research/toolchain-and-collaboration/RT-14/RT-14-PINNED-LIVE-CONTEXT.md",
+        "r4": "research/toolchain-and-collaboration/RT-14/RT14-NATIVE-CONTEXT-02/REPORT.md",
+        "r5": "research/toolchain-and-collaboration/RT-14/RT14-NATIVE-EXACT-LOOKUP-03/REPORT.md"
       },
       "criteria": [
         {
@@ -941,9 +992,11 @@
         {
           "id": "c2",
           "test": "Run paired live trials and report task success, missed constraints, scope violations, recovery, actual token usage and cost by context. Attribute review effort to the evaluator who performed it.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "r3"
+            "r3",
+            "r4",
+            "r5"
           ]
         }
       ]
@@ -982,7 +1035,12 @@
         "r1": "research/language-design/RT-31/RT-31-CONTEXT-TOKENIZATION.md",
         "r2": "research/language-design/RT-31/RT-31-PRODUCTION-SCALAR-PROFILES.md",
         "r3": "research/language-design/RT-31/RT-31-INHERITED-SYNTAX-PROFILES.md",
-        "r4": "research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md"
+        "r4": "research/language-design/RT-31/RT-31-PINNED-PROFILE-TRIALS.md",
+        "r5": "research/language-design/RT-31/RT-31-DECODER-QUALIFICATION.md",
+        "r6": "research/language-design/RT-31/RT31-NATIVE-UNMASKED-01/REPORT.md",
+        "r7": "research/language-design/RT-31/RT31-LOCAL-EDIT-01/REPORT.md",
+        "r8": "research/language-design/RT-31/RT31-LOCAL-EDIT-01/PROTOCOL.md",
+        "r9": "research/language-design/RT-31/RT31-LOCAL-EDIT-01/serial/PROTOCOL.md"
       },
       "criteria": [
         {
@@ -1000,7 +1058,12 @@
           "status": "open",
           "evidence": [
             "r3",
-            "r4"
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9"
           ]
         }
       ]
@@ -1037,7 +1100,8 @@
       "status": "completed",
       "reports": {
         "r1": "research/semantic-representation/RT-35/RT-35-SCOPED-RETRIEVAL-2026-11-25.md",
-        "r2": "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md"
+        "r2": "research/semantic-representation/RT-35/RT-35-LOCAL-CATALOG-SCALE.md",
+        "r3": "research/semantic-representation/RT-35/RT-35-CORPUS-LOCAL-RANKING.md"
       },
       "criteria": [
         {

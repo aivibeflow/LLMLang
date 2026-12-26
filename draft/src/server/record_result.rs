@@ -1,5 +1,45 @@
 //! Functional integer postconditions for C records.
 mod typed;
+
+// Read the referent only for immutable borrows. This never changes the
+// passing mode of an actual argument.
+pub(super) fn source_type(ty: &Value) -> &Value {
+    if ty["borrow"] == "shared" {
+        &ty["type"]
+    } else {
+        ty
+    }
+}
+
+pub(super) fn transfer_slot(sig: &Value) -> Option<usize> {
+    let args = sig["parameters"].as_array()?;
+    let slot = llmlang_spg::named_function_text::record_call::mixed_owner(
+        args.iter().map(|p| &p["type"]),
+    )?;
+    (args[slot]["type"] == sig["result"]).then_some(slot)
+}
+
+// A complete immutable transfer requires no copy permission. A fresh
+// constructor still proves recursive Copy separately for every input.
+pub(super) fn view(
+    package: &Package,
+    ty: &Value,
+    transfer: bool,
+) -> Result<(super::structural_result::CheckedRow, Value)> {
+    let owned = ty["struct_impl_hash"].is_string();
+    let ty = source_type(ty);
+    if transfer {
+        let pin = ty["struct_impl_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing transfer type"))?;
+        super::parent_record::immutable_input(package, pin, owned)
+    } else {
+        let body = llmlang_spg::named_function_text::record_mutation::Body::whole(ty)
+            .map_err(validation)?;
+        super::parent_record::mutation(package, &body, syn::parse_quote!({}), &[], false)
+    }
+}
+
 pub(crate) use typed::validate as validate_projection;
 
 use super::{native_record, validation, Package, Result};
@@ -240,13 +280,49 @@ pub(super) fn job(
             obligation,
         );
     }
+    let function = &package.tables["functions"][implementation];
+    let mut sites = Vec::new();
+    if function["named_text"]["record_constructor_type_hash"].is_string()
+        && function["canonical_body"]["body"].get("kind").is_none()
+    {
+        let mut ast = serde_json::from_value(function["canonical_body"].clone())?;
+        sites = llmlang_spg::structure_layout::static_helper::expand(&mut ast, &package.tables).map_err(validation)?;
+    }
+    if !sites.is_empty() && obligation["kind"] == "callee_precondition" {
+        // All occurrences matter, including repeated identical pins. Evaluate
+        // actual arguments from the closed tree, never from return claims.
+        super::structural_result::checked_row(package, function)?;
+        let mut checks = Vec::new();
+        let mut arguments = Vec::new();
+        for site in sites {
+            if obligation["callee_impl_hash"] == site.reference.impl_hash
+                && obligation["contract_hash"] == site.reference.required_contract_hash
+            {
+                arguments.push(site.argument);
+                checks.push(format!("(<= {} {})", site.argument, site.limit));
+            }
+        }
+        let Some(rule) = rules.iter().find(|rule| rule["kind"] == "requires") else { return Ok(None) };
+        if checks.is_empty() { return Ok(None); }
+        let mut job = obligation.clone();
+        job["implementation_hash"] = json!(implementation);
+        job["rule_hash"] = rule["rule_hash"].clone();
+        let caller = package.function_signature(function).map_err(validation)?;
+        let result = caller.typed["result"]["struct_impl_hash"].as_str()
+            .ok_or_else(|| validation("missing closed helper caller result"))?;
+        job["struct_impl_hash"] = json!(result);
+        job["signature"] = json!({"roles": [{"name":"result","shape":{"struct_impl_hash": result}}]});
+        job["closed_arguments"] = json!(arguments);
+        job["record_result"] = json!({"script":"","guarantee":format!("(and {})",checks.join(" ")),
+            "inputs":{}, "result":{}, "expected":{}});
+        return Ok(Some(job));
+    }
     let [rule] = rules else { return Ok(None) };
     if rule["kind"] != "ensures"
         || package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
     {
         return Ok(None);
     }
-    let function = &package.tables["functions"][implementation];
     // Exact equality discharges refinement without reasoning about distinct contracts.
     if function["provided_contract_hash"] != obligation["contract_hash"] {
         return Ok(None);
@@ -271,8 +347,10 @@ pub(super) fn job(
     let declaration = native_record::declaration(package, record)?;
     let is_parent_record = function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND;
     let signed = declaration.fields.iter().any(|f| matches!(&f.kind,MemberType::Scalar(k) if matches!(k.as_str(),"I8"|"I16"|"I32"|"I64")));
-    if is_parent_record || (forward && typed["parameters"].as_array().is_some_and(|p| p.len()==1))
-        || (named && signed) {
+    let typed_call = forward && typed["parameters"].as_array().is_some_and(|p| {
+        p.len() == 1 || p.iter().all(|a| source_type(&a["type"])["struct_impl_hash"].is_string())
+    });
+    if is_parent_record || (mutation && transfer_slot(&typed).is_some()) || typed_call || (named && signed) {
         return typed::job(package,implementation,obligation,rule,&typed,&claim).map(Some);
     }
     if !declaration.parents.is_empty()
@@ -317,8 +395,8 @@ pub(super) fn job(
     // selected layout. Revalidate and render it outside the local cache.
     let mut public_call = None;
     let generate = || render(package, function, &typed, &declaration, record, named,
-        members, claim, &mut public_call);
-    let query = if forward {
+        members, claim, &mut public_call, &sites);
+    let query = if forward || !sites.is_empty() {
         generate()?.map(|q| json!(q))
     } else {
         projected(
@@ -365,6 +443,7 @@ fn render(
     members: Option<Vec<(String, Expr)>>,
     claim: BTreeMap<String, Expr>,
     public_call: &mut Option<Value>,
+    sites: &[llmlang_spg::structure_layout::static_helper::Site],
 ) -> Result<Option<Query>> {
     let mutation = members.is_some();
     let forward = super::record_call::covers(function);
@@ -377,17 +456,15 @@ fn render(
     } else if let Some(members) = members {
         members
     } else {
-        let source = if named {
-            &function["named_text"]["text"]
-        } else {
-            &function["canonical_body"]
-        };
-        let Some(block) = source
-            .as_str()
+        let source = if named { &function["named_text"]["text"] } else { &function["canonical_body"] };
+        let Some(mut block) = source.as_str()
             .and_then(|text| syn::parse_str::<Block>(text).ok())
         else {
             return Ok(None);
         };
+        if !sites.is_empty() {
+            super::structural_result::expand_calls(&mut block, sites)?;
+        }
         let literal = if named {
             llmlang_spg::named_function_text::record_constructor_literal(&block)
         } else if let [Stmt::Expr(Expr::Struct(literal), None)] = block.stmts.as_slice() {
@@ -588,4 +665,23 @@ fn result_receipts_bind_selection_and_permutation() {
     assert!(fields(&json!("record_result(a = x)(a = y)")).is_err());
     assert!(fields(&json!("record_result(a.b = x)")).unwrap().unwrap().contains_key("a.b"));
     assert!(fields(&json!("record_result(a.b = x, a.b = y)")).is_err());
+}
+
+#[test]
+fn result_receipts_bind_immutable_value_slot_and_live_return() {
+    let flow = json!({"owner":1,"moves":[[1,3],[3,4]],
+        "origins":[{"exit":"normal","transfer":4}]});
+    let release = json!({"owner":1,"selected":{"callee_impl_hash":"drop","layout_hash":"layout"},
+        "owner_exit":"transfer","cleanup_sequence":[]});
+    let job = json!({"implementation_hash":"provider","transfer_release":release,"immutable_exits":flow,"record_result":{}});
+    let receipt = json!({"implementation_hash":"provider","transfer_release":release,"immutable_exits":flow,"status":"VERIFIED"});
+    assert!(verified(&job, &receipt));
+    for path in ["/immutable_exits/owner", "/immutable_exits/moves/0/0",
+                 "/immutable_exits/origins/0/transfer","/transfer_release/owner",
+                 "/transfer_release/selected/callee_impl_hash","/transfer_release/selected/layout_hash",
+                 "/transfer_release/cleanup_sequence"] {
+        let mut stale = receipt.clone();
+        *stale.pointer_mut(path).unwrap() = json!(0);
+        assert!(!verified(&job, &stale));
+    }
 }

@@ -352,10 +352,15 @@ fn layout(server: &Server, owner: &Program, frame: &Value) -> Result<Value> {
     Ok(evidence)
 }
 
-pub(super) fn with_layout(server: &Server, owner: &Program, mut error: ServerError) -> ServerError {
+pub(super) fn with_layout(server: &Server, owner: &Program, operations: &Value, mut error: ServerError) -> ServerError {
     if let Some(report) = error.verification.as_deref_mut().filter(|v| v.get("pipe_memory").is_some()) {
-        report["pipe_lowering"] = pipe_lowering::review(server, owner, report)
-            .unwrap_or_else(|e|json!({"status":"REJECTED","message":e.message}));
+        match pipe_lowering::review(server, owner, report, operations) {
+            Ok((lowering, root)) => {
+                report["pipe_lowering"] = lowering;
+                report["pipe_root"] = root;
+            }
+            Err(e) => report["pipe_lowering"] = json!({"status":"REJECTED","message":e.message}),
+        }
     }
     if let Some(frame) = error.verification.as_deref_mut().and_then(|v|v.get_mut("linux_frame")) {
         if frame["kind"] == "socket" {

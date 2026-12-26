@@ -1,0 +1,7 @@
+{
+ "namespace":"vcg_shelf_count","version":"1","edition":"2.5.8.1.1",
+ "record":"Shelf","member":"count","type":"U8","upper":255,
+ "function":"place","signature":"(amount: U8) -> Structure<vcg_shelf_count.Shelf>",
+ "body":"{ record::vcg_shelf_count::Shelf { count: amount } }",
+ "claim":"operation-exit invariant count <= 255"
+}

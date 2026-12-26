@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 795 244" role="img" aria-labelledby="tt dd">
+<title id="tt">Strict accepted edits and measured model elapsed by RT-14 view</title>
+<desc id="dd">Bars show summed model inference wall only; annotations show first and final strict task accepts and actual independent review count.</desc>
+<rect width="795" height="244" fill="white"/>
+<g font-family="system-ui" font-size="15" fill="#172554">
+<text x="14" y="51">full</text>
+<rect x="110" y="35" width="199.62" height="22" fill="#167080"/>
+<text x="319.62" y="51">44.29 s; strict 6→6/8; 10 reviews</text>
+<text x="14" y="94">bounded</text>
+<rect x="110" y="78" width="153.18" height="22" fill="#167080"/>
+<text x="273.18" y="94">33.98 s; strict 7→7/8; 9 reviews</text>
+<text x="14" y="137">incomplete</text>
+<rect x="110" y="121" width="315.00" height="22" fill="#167080"/>
+<text x="435.00" y="137">69.88 s; strict 0→4/8; 16 reviews</text>
+<text x="14" y="180">stale</text>
+<rect x="110" y="164" width="311.81" height="22" fill="#167080"/>
+<text x="431.81" y="180">69.18 s; strict 0→3/8; 16 reviews</text>
+<text x="14" y="220">Elapsed bars exclude the independent CPython reviewer and runtime initialization.</text>
+</g>
+</svg>

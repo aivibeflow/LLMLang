@@ -92,6 +92,14 @@ pub fn scalar(t: &Value) -> bool {
     )
 }
 
+// A borrowed receiver may observe a scalar leaf at depth one using
+// exactly the same checked path machinery as a nested scalar read.
+// Keep owned projections on their distinct by-value frontend.
+fn borrowed_leaf(input: &Value, result: &Value) -> bool {
+    scalar(result) && matches!(receiver_type(input),
+        Some((_, ReceiverMode::Shared | ReceiverMode::Exclusive)))
+}
+
 impl Body {
     /// Whole-value slot shape. No field assignments or inferred conversions.
     pub fn whole(ty: &Value) -> Result<Self> {
@@ -109,6 +117,8 @@ impl Body {
     pub fn qualified(&self) -> bool {
         self.multi_update()
             || matches!(self.result.as_str(), Some("IWord" | "UWord"))
+            || (self.steps.is_empty() && matches!(self.returned, Read::Field { slot: 0, .. })
+                && matches!(self.parameters.as_slice(), [input] if borrowed_leaf(input, &self.result)))
             || self.returned.expression()
             || self.steps.iter().any(|step| matches!(step, Step::Write {value,..} | Step::Bind(value) if value.expression()))
             || self.steps.iter().any(|step| matches!(step, Step::Write {value:Read::Pod(n),..} if n.is_word()))
@@ -828,6 +838,36 @@ mod tests {
         let mut forged = node.ast()?;
         forged["body"]["steps"][0]["return_if"]["value"]["at"]["slot"] = json!(2);
         assert!(encode_body(&forged).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn direct_scalar_observation_preserves_borrow_and_exact_field() -> Result<()> {
+        let pin = json!({"struct_impl_hash":"c".repeat(64)});
+        let sig = |mode: &str| json!({"parameters":[{"name":"p",
+            "type":{"borrow":mode,"type":pin}}],"result":"I16"});
+        let source = "{ return p.revents; }";
+        let mut identities = std::collections::BTreeSet::new();
+        for mode in ["shared", "exclusive"] {
+            let signature = sig(mode);
+            assert!(candidate(&signature, source));
+            let (named, body) = project(&signature, source)?;
+            let ast = body.ast()?;
+            assert!(body.qualified() && body.steps.is_empty());
+            assert_eq!(named.project(&"a".repeat(64))?, ast);
+            assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+            assert_eq!(project(&signature, "{ p.revents }")?.1.ast()?, ast);
+            assert!(identities.insert(body_hash(&ast)?));
+            assert!(identities.insert(body_hash(&project(&signature, "{ p.events }")?.1.ast()?)?));
+            assert!(project(&signature, "{ return other.revents; }").is_err());
+            let mut forged = body;
+            forged.returned = Read::Field {slot:1,field:"revents".into()};
+            assert!(forged.ast().is_err());
+        }
+        let mut owned = sig("shared");
+        owned["parameters"][0]["type"] = pin.clone();
+        assert!(!candidate(&owned, source));
+        assert!(project(&sig("shared"), "{ p.revents = 1i16; return p.revents; }").is_err());
         Ok(())
     }
 

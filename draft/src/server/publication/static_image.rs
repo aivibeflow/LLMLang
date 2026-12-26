@@ -10,8 +10,11 @@ use std::collections::{BTreeMap, BTreeSet};
 impl ClosureMembers {
     pub(crate) fn static_plan_for(&self, target: native::Target<'_>) -> Result<Plan> {
         let mut plan = self.static_plan()?;
-        if target != native::LINUX_X86_64 || plan.0.is_empty() {
+        if plan.0.is_empty() {
             return Ok(plan);
+        }
+        if target != native::LINUX_X86_64 {
+            return Err(validation("unsupported static constructor image target"));
         }
         let mut owners = BTreeSet::new();
         let mut selected = BTreeSet::new();

@@ -1,0 +1,11 @@
+{
+  "experiment": "SPLIT-DELIVERY-CONTROLS-01",
+  "protocol_commit": "9dc1f5ea98e5a775fbfd4b04e231f78d0f7a1492",
+  "first_run_revision": "c64473ea3367fc7fefc65cafcae523cea149d843",
+  "reason": "The first run failed the predeclared plain addr2line criterion: at the global marker, GNU addr2line resolved the optimized leaf to the inlined bridge location, rather than to the consumer line. Preserve that outcome.",
+  "change": "Rebuild the complete matrix unchanged. Supplement the separate plain lookup with addr2line -i -f at the same exact linked address; require the first source location to be bridge.rs:1 and a later frame to be consumer.rs line 5–7. Record both and hold all prior controls fixed.",
+  "falsifiers": [
+    "An inline location observed without the consumer frame is not success.",
+    "Only a symbol/line resolving in the specified concrete address is success; no claim that the companion was consumed or that debugger stepping is functional."
+  ]
+}

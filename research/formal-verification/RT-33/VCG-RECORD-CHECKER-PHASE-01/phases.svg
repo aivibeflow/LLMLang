@@ -1,0 +1,79 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 840 665" role="img" aria-labelledby="t d">
+<title id="t">Stock construction verification by phase</title>
+<desc id="d">Observed minima, medians and maxima for six samples per arm and phase. Unmeasured entries are omitted. Panel scales differ.</desc>
+<rect width="100%" height="100%" fill="white"/>
+<g font-family="sans-serif" font-size="14" fill="#192a34">
+<text x="25" y="32" font-size="23" font-weight="bold">Stock construction verification</text>
+<text x="25" y="57">Elapsed time in milliseconds · six samples per measured phase</text>
+<text x="25" y="94" font-weight="bold">Whole verify RPC</text>
+<line x1="238.0" y1="111" x2="238.0" y2="203" stroke="#d8e2e6"/>
+<text x="238.0" y="223" text-anchor="middle">0</text>
+<line x1="329.7" y1="111" x2="329.7" y2="203" stroke="#d8e2e6"/>
+<text x="329.7" y="223" text-anchor="middle">100</text>
+<line x1="421.3" y1="111" x2="421.3" y2="203" stroke="#d8e2e6"/>
+<text x="421.3" y="223" text-anchor="middle">200</text>
+<line x1="513.0" y1="111" x2="513.0" y2="203" stroke="#d8e2e6"/>
+<text x="513.0" y="223" text-anchor="middle">300</text>
+<line x1="604.7" y1="111" x2="604.7" y2="203" stroke="#d8e2e6"/>
+<text x="604.7" y="223" text-anchor="middle">400</text>
+<line x1="696.3" y1="111" x2="696.3" y2="203" stroke="#d8e2e6"/>
+<text x="696.3" y="223" text-anchor="middle">500</text>
+<line x1="788.0" y1="111" x2="788.0" y2="203" stroke="#d8e2e6"/>
+<text x="788.0" y="223" text-anchor="middle">600</text>
+<text x="25" y="134">Total</text>
+<text x="220" y="135" text-anchor="end" font-size="11">positive cold</text>
+<line x1="462.8" x2="787.4" y1="131" y2="131" stroke="#125073" stroke-width="3"/>
+<circle cx="714.5" cy="131" r="4" fill="#125073"/>
+<text x="220" y="151" text-anchor="end" font-size="11">positive warm</text>
+<line x1="303.0" x2="383.1" y1="147" y2="147" stroke="#1f795b" stroke-width="3"/>
+<circle cx="341.5" cy="147" r="4" fill="#1f795b"/>
+<text x="220" y="167" text-anchor="end" font-size="11">negative cold</text>
+<line x1="409.0" x2="533.8" y1="163" y2="163" stroke="#a05021" stroke-width="3"/>
+<circle cx="445.8" cy="163" r="4" fill="#a05021"/>
+<text x="220" y="183" text-anchor="end" font-size="11">negative warm</text>
+<line x1="254.0" x2="298.8" y1="179" y2="179" stroke="#883476" stroke-width="3"/>
+<circle cx="271.1" cy="179" r="4" fill="#883476"/>
+<text x="25" y="256" font-weight="bold">Observed internal boundaries</text>
+<line x1="238.0" y1="273" x2="238.0" y2="617" stroke="#d8e2e6"/>
+<text x="238.0" y="637" text-anchor="middle">0</text>
+<line x1="329.7" y1="273" x2="329.7" y2="617" stroke="#d8e2e6"/>
+<text x="329.7" y="637" text-anchor="middle">25</text>
+<line x1="421.3" y1="273" x2="421.3" y2="617" stroke="#d8e2e6"/>
+<text x="421.3" y="637" text-anchor="middle">50</text>
+<line x1="513.0" y1="273" x2="513.0" y2="617" stroke="#d8e2e6"/>
+<text x="513.0" y="637" text-anchor="middle">75</text>
+<line x1="604.7" y1="273" x2="604.7" y2="617" stroke="#d8e2e6"/>
+<text x="604.7" y="637" text-anchor="middle">100</text>
+<line x1="696.3" y1="273" x2="696.3" y2="617" stroke="#d8e2e6"/>
+<text x="696.3" y="637" text-anchor="middle">125</text>
+<line x1="788.0" y1="273" x2="788.0" y2="617" stroke="#d8e2e6"/>
+<text x="788.0" y="637" text-anchor="middle">150</text>
+<text x="25" y="296">Workspace prepare</text>
+<text x="220" y="297" text-anchor="end" font-size="11">positive cold</text>
+<line x1="350.3" x2="753.5" y1="293" y2="293" stroke="#125073" stroke-width="3"/>
+<circle cx="476.4" cy="293" r="4" fill="#125073"/>
+<text x="220" y="329" text-anchor="end" font-size="11">negative cold</text>
+<line x1="365.2" x2="501.6" y1="325" y2="325" stroke="#a05021" stroke-width="3"/>
+<circle cx="450.5" cy="325" r="4" fill="#a05021"/>
+<text x="25" y="380">Z3 request/reply</text>
+<text x="220" y="381" text-anchor="end" font-size="11">positive cold</text>
+<line x1="297.9" x2="620.6" y1="377" y2="377" stroke="#125073" stroke-width="3"/>
+<circle cx="371.6" cy="377" r="4" fill="#125073"/>
+<text x="220" y="413" text-anchor="end" font-size="11">negative cold</text>
+<line x1="315.6" x2="406.4" y1="409" y2="409" stroke="#a05021" stroke-width="3"/>
+<circle cx="383.0" cy="409" r="4" fill="#a05021"/>
+<text x="220" y="429" text-anchor="end" font-size="11">negative warm</text>
+<line x1="249.5" x2="265.1" y1="425" y2="425" stroke="#883476" stroke-width="3"/>
+<circle cx="256.2" cy="425" r="4" fill="#883476"/>
+<text x="25" y="464">cvc5 solve/export</text>
+<text x="220" y="465" text-anchor="end" font-size="11">positive cold</text>
+<line x1="276.7" x2="358.0" y1="461" y2="461" stroke="#125073" stroke-width="3"/>
+<circle cx="319.8" cy="461" r="4" fill="#125073"/>
+<text x="25" y="548">Carcara check</text>
+<text x="220" y="549" text-anchor="end" font-size="11">positive cold</text>
+<line x1="247.9" x2="271.4" y1="545" y2="545" stroke="#125073" stroke-width="3"/>
+<circle cx="267.5" cy="545" r="4" fill="#125073"/>
+<text x="220" y="565" text-anchor="end" font-size="11">positive warm</text>
+<line x1="253.9" x2="278.5" y1="561" y2="561" stroke="#1f795b" stroke-width="3"/>
+<circle cx="261.1" cy="561" r="4" fill="#1f795b"/>
+</g></svg>

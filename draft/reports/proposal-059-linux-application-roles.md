@@ -5,8 +5,10 @@
 [ADR-065](../adr/065-affine-resource-contracts.md) and
 [ADR-059](../adr/059-linux-syscall-result-domains.md). On 2026-12-26 at 20:11:22
 MSK the owner separately accepted the [narrow pipe2 and poll memory
-axioms](../adr/052-ownership-and-memory-model.md). Other memory proposals
-here, process semantics and individual correspondences remain pending.
+axioms](../adr/052-ownership-and-memory-model.md). At 21:39:27 MSK the owner also
+accepted the two narrow [0006 dispatch premises](../adr/059-linux-syscall-result-domains.md#conditional-dispatch-for-0006).
+Other memory proposals here, process semantics and the other ten
+correspondences remain pending.
 
 Base `56619a18cd6f11a6baa47b4ade6094f9f69d0abb` of #1069.
 These restrictions concern 0006–0008 only. All twelve calls remain

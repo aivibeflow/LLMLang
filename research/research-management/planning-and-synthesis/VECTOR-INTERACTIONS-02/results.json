@@ -1,0 +1,770 @@
+{
+  "roster": {
+    "9/47": {
+      "families": [
+        "Optional values and nullability",
+        "Sum-type layout, ABI, and interoperability"
+      ],
+      "prediction": "Two canonical encodings preserve every branch. One-level null collapse changes the tag despite equal default.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ],
+        "DEP-017": [
+          155,
+          "RT-04 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-023": [
+          161,
+          "RT-09 \u2192 RT-13",
+          "Requires"
+        ],
+        "DEP-024": [
+          162,
+          "RT-10 \u2192 RT-13",
+          "Influences"
+        ]
+      }
+    },
+    "9/20": {
+      "families": [
+        "Optional values and nullability",
+        "Public record and variant evolution"
+      ],
+      "prediction": "Read omitted under defaults 0 and 7. Extra key rejected by strict reader and lost by permissive reader.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ]
+      }
+    },
+    "9/22": {
+      "families": [
+        "Optional values and nullability",
+        "Operators, conversions, and precedence"
+      ],
+      "prediction": "Checked octet injection refuses -1 and 256. Explicit low-byte conversion aliases 255 and zero.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-007": [
+          145,
+          "RT-03 \u2192 RT-07",
+          "Requires"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ],
+        "DEP-016": [
+          154,
+          "RT-03 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-018": [
+          156,
+          "RT-03 \u2192 RT-10",
+          "Constrains"
+        ]
+      }
+    },
+    "9/23": {
+      "families": [
+        "Optional values and nullability",
+        "Equality, identity, and hashing"
+      ],
+      "prediction": "Structural equality separates all three default-zero branches. Equality on defaulted reads merges them.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ]
+      }
+    },
+    "9/25": {
+      "families": [
+        "Optional values and nullability",
+        "Error propagation and recovery"
+      ],
+      "prediction": "Malformed source and wrong field types must never become absence or valid zero.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-007": [
+          145,
+          "RT-03 \u2192 RT-07",
+          "Requires"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ],
+        "DEP-016": [
+          154,
+          "RT-03 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-018": [
+          156,
+          "RT-03 \u2192 RT-10",
+          "Constrains"
+        ]
+      }
+    },
+    "9/31": {
+      "families": [
+        "Optional values and nullability",
+        "Pattern matching and exhaustiveness"
+      ],
+      "prediction": "An omitted null arm loses that exact branch even when the default is unchanged.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ]
+      }
+    },
+    "9/44": {
+      "families": [
+        "Optional values and nullability",
+        "Value construction and initialization invariants"
+      ],
+      "prediction": "Absence and null require zero inactive payload. Reject dirty payload and unknown constructor.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ]
+      }
+    },
+    "20/31": {
+      "families": [
+        "Public record and variant evolution",
+        "Pattern matching and exhaustiveness"
+      ],
+      "prediction": "Adding a fourth case defeats the old exhaustive match. Require compile diagnostic and old binary rejection.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ]
+      }
+    },
+    "20/47": {
+      "families": [
+        "Public record and variant evolution",
+        "Sum-type layout, ABI, and interoperability"
+      ],
+      "prediction": "Reserved codes assigned to a fourth case stay invalid in old binary for both layouts.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ],
+        "DEP-017": [
+          155,
+          "RT-04 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-023": [
+          161,
+          "RT-09 \u2192 RT-13",
+          "Requires"
+        ],
+        "DEP-024": [
+          162,
+          "RT-10 \u2192 RT-13",
+          "Influences"
+        ]
+      }
+    },
+    "22/47": {
+      "families": [
+        "Operators, conversions, and precedence",
+        "Sum-type layout, ABI, and interoperability"
+      ],
+      "prediction": "Low-byte narrowing aliases distinct wire meanings. Preserve full width.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-007": [
+          145,
+          "RT-03 \u2192 RT-07",
+          "Requires"
+        ],
+        "DEP-016": [
+          154,
+          "RT-03 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-017": [
+          155,
+          "RT-04 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-018": [
+          156,
+          "RT-03 \u2192 RT-10",
+          "Constrains"
+        ],
+        "DEP-023": [
+          161,
+          "RT-09 \u2192 RT-13",
+          "Requires"
+        ],
+        "DEP-024": [
+          162,
+          "RT-10 \u2192 RT-13",
+          "Influences"
+        ]
+      }
+    },
+    "25/47": {
+      "families": [
+        "Error propagation and recovery",
+        "Sum-type layout, ABI, and interoperability"
+      ],
+      "prediction": "Invalid wire results are distinguishable from both valid empty cases across both encodings.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-007": [
+          145,
+          "RT-03 \u2192 RT-07",
+          "Requires"
+        ],
+        "DEP-016": [
+          154,
+          "RT-03 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-017": [
+          155,
+          "RT-04 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-018": [
+          156,
+          "RT-03 \u2192 RT-10",
+          "Constrains"
+        ],
+        "DEP-023": [
+          161,
+          "RT-09 \u2192 RT-13",
+          "Requires"
+        ],
+        "DEP-024": [
+          162,
+          "RT-10 \u2192 RT-13",
+          "Influences"
+        ]
+      }
+    },
+    "31/47": {
+      "families": [
+        "Pattern matching and exhaustiveness",
+        "Sum-type layout, ABI, and interoperability"
+      ],
+      "prediction": "A wildcard mapping unknown tags to absence loses failure information.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ],
+        "DEP-017": [
+          155,
+          "RT-04 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-023": [
+          161,
+          "RT-09 \u2192 RT-13",
+          "Requires"
+        ],
+        "DEP-024": [
+          162,
+          "RT-10 \u2192 RT-13",
+          "Influences"
+        ]
+      }
+    },
+    "44/47": {
+      "families": [
+        "Value construction and initialization invariants",
+        "Sum-type layout, ABI, and interoperability"
+      ],
+      "prediction": "Reject every noncanonical code. Both encoders round trip every valid constructor.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ],
+        "DEP-017": [
+          155,
+          "RT-04 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-023": [
+          161,
+          "RT-09 \u2192 RT-13",
+          "Requires"
+        ],
+        "DEP-024": [
+          162,
+          "RT-10 \u2192 RT-13",
+          "Influences"
+        ]
+      }
+    },
+    "46/47": {
+      "families": [
+        "Aliases, nominal wrappers, and opaque abstractions",
+        "Sum-type layout, ABI, and interoperability"
+      ],
+      "prediction": "Distinct wrapper structs block implicit layout substitution. Typedef aliases allow it with changed meaning.",
+      "edges": {
+        "DEP-004": [
+          142,
+          "RT-03 \u2192 RT-04",
+          "Constrains"
+        ],
+        "DEP-006": [
+          144,
+          "RT-04 \u2192 RT-05",
+          "Influences"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ],
+        "DEP-017": [
+          155,
+          "RT-04 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-023": [
+          161,
+          "RT-09 \u2192 RT-13",
+          "Requires"
+        ],
+        "DEP-024": [
+          162,
+          "RT-10 \u2192 RT-13",
+          "Influences"
+        ]
+      }
+    },
+    "47/49": {
+      "families": [
+        "Sum-type layout, ABI, and interoperability",
+        "Operation identity and implementation binding"
+      ],
+      "prediction": "Two providers meet one contract but give distinct invalid results. Repin caller. Missing pin refused.",
+      "edges": {
+        "DEP-009": [
+          147,
+          "RT-05 \u2192 RT-06",
+          "Requires"
+        ],
+        "DEP-012": [
+          150,
+          "RT-05 \u2192 RT-11",
+          "Requires"
+        ],
+        "DEP-017": [
+          155,
+          "RT-04 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-023": [
+          161,
+          "RT-09 \u2192 RT-13",
+          "Requires"
+        ],
+        "DEP-024": [
+          162,
+          "RT-10 \u2192 RT-13",
+          "Influences"
+        ]
+      }
+    },
+    "47/51": {
+      "families": [
+        "Sum-type layout, ABI, and interoperability",
+        "Verification and evidence"
+      ],
+      "prediction": "Collapse null to absence in one branch. Verification and publication must refuse.",
+      "edges": {
+        "DEP-007": [
+          145,
+          "RT-03 \u2192 RT-07",
+          "Requires"
+        ],
+        "DEP-008": [
+          146,
+          "RT-04 \u2192 RT-07",
+          "Constrains"
+        ],
+        "DEP-014": [
+          152,
+          "RT-07 \u2192 RT-08",
+          "Enables"
+        ],
+        "DEP-017": [
+          155,
+          "RT-04 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-023": [
+          161,
+          "RT-09 \u2192 RT-13",
+          "Requires"
+        ],
+        "DEP-024": [
+          162,
+          "RT-10 \u2192 RT-13",
+          "Influences"
+        ]
+      }
+    },
+    "47/54": {
+      "families": [
+        "Sum-type layout, ABI, and interoperability",
+        "Runtime and backend"
+      ],
+      "prediction": "Compare optimized and unoptimized results of the same published caller on every code.",
+      "edges": {
+        "DEP-017": [
+          155,
+          "RT-04 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-023": [
+          161,
+          "RT-09 \u2192 RT-13",
+          "Requires"
+        ],
+        "DEP-024": [
+          162,
+          "RT-10 \u2192 RT-13",
+          "Influences"
+        ]
+      }
+    },
+    "47/55": {
+      "families": [
+        "Sum-type layout, ABI, and interoperability",
+        "Compilation and binding"
+      ],
+      "prediction": "Compare exact caller and provider IDs, snapshots and artifacts across substitution and optimization. Forbid stale joins.",
+      "edges": {
+        "DEP-017": [
+          155,
+          "RT-04 \u2192 RT-09",
+          "Constrains"
+        ],
+        "DEP-023": [
+          161,
+          "RT-09 \u2192 RT-13",
+          "Requires"
+        ],
+        "DEP-024": [
+          162,
+          "RT-10 \u2192 RT-13",
+          "Influences"
+        ]
+      }
+    }
+  },
+  "results": {
+    "subjects": {
+      "strict": {
+        "ids": {
+          "goal": "8a8928e271d581e1fed259d46f06303603fab34f05b2bfe96d7149bdb48cd56f",
+          "provider": "afeb99e5968e2619703e16cdbe3169d716ed497519dbcbcde28446e9efe77b35",
+          "api": "c2677de12833d823cbb094fe1025017073afc0305ac38d0299ec39802a44d551",
+          "caller": "4783088ce4d7451965e577948831693e2d7801676d1a4730d2a5b1cef9f183d1"
+        },
+        "status": "VERIFIED",
+        "bpl": "e3769fdde486ffb4fb342bda190c94706fe572c6568140b79def0a3d47c1c088",
+        "snapshot": "c56e32826024a7afc05190b1d678d5a1519dba742073b342f18c94922e451a8f",
+        "builds": [
+          {
+            "client": "893e9b6f65a63f4b846fac4d033e9407be5249b7b105aa9fdeef34af523297e3",
+            "artifact": "cadf5944ba1854eeb029ec05a52ea71455e9034443cc00bcc5aa4e253bf310fc"
+          },
+          {
+            "client": "baecd2dce34c6815aacad68be3471f504e9cb99cb51ba19a07c86a04612be9bd",
+            "artifact": "98f27ad1e27b5606c5b9ec2dd0400ab5b2e71e1c3f08e82212dfec18b11ffe20"
+          }
+        ]
+      },
+      "alternate": {
+        "ids": {
+          "goal": "8a8928e271d581e1fed259d46f06303603fab34f05b2bfe96d7149bdb48cd56f",
+          "provider": "29eba51744b34917007d0a2f68eceff47420a92a47ff45f5ce7c6ad28c7e88b0",
+          "api": "c2677de12833d823cbb094fe1025017073afc0305ac38d0299ec39802a44d551",
+          "caller": "77b1b89dc0e8ec6aaa60842be1fbf65504a820a63b67c23132307f7fb8f724a2"
+        },
+        "status": "VERIFIED",
+        "bpl": "610f69230cd81b70b09632e3fa142a282ff01c6e611654485f83f99ea94c094e",
+        "snapshot": "6ca3869fd4f12ce551083173e74dd872734970e7257008f1734115362e1ca82b",
+        "builds": [
+          {
+            "client": "59fbd958541563837085c84e7621aac3e53b1ccf8a2ad0418ba3f40a46d78a09",
+            "artifact": "35a0027f43dff74bdd35376e97388f8a08a37d0971e17312ed22d7d5b7a1216f"
+          },
+          {
+            "client": "62bbb5d9c4ac24e501d07619112ba92292d3689d0beb4055c9f84447a6f9e3b8",
+            "artifact": "0cee165dba2812cf52c41a070700f202d39377758a6ba2f028b1d81f309935a9"
+          }
+        ]
+      },
+      "collapse": {
+        "ids": {
+          "goal": "8a8928e271d581e1fed259d46f06303603fab34f05b2bfe96d7149bdb48cd56f",
+          "provider": "9af91c1dfce237e565c1f9e2ad11d6f883c9acd56b01075a2866efc7d6149c3a",
+          "api": "c2677de12833d823cbb094fe1025017073afc0305ac38d0299ec39802a44d551",
+          "caller": "d1923807c83321ca90ea020f0bd6bbd2c1d7b5b9b282b8fd981a0152d9ac9562"
+        },
+        "status": "REJECTED",
+        "bpl": "e281bdd1f09c0bad1a45253520095de969ddd6e0f5d96b039ed86faacab71ebd",
+        "witness": {
+          "arguments": {
+            "n": 256
+          },
+          "kind": "body-postcondition",
+          "observed_outcome": {
+            "error": null,
+            "value": 0
+          },
+          "status": "confirmed-source"
+        }
+      }
+    },
+    "counts": {
+      "wire_calls": 524288,
+      "ordinal_calls": 2064,
+      "json_calls": 184,
+      "constructor_refusals": 24
+    },
+    "provider_differences": [
+      65278,
+      65278
+    ],
+    "branches": [
+      [
+        0,
+        0
+      ],
+      [
+        1,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        2,
+        255
+      ]
+    ],
+    "defaults": [
+      [
+        0,
+        0,
+        0,
+        7,
+        255
+      ],
+      [
+        7,
+        7,
+        0,
+        7,
+        255
+      ]
+    ],
+    "missing_null": [
+      [
+        0,
+        0
+      ],
+      [
+        0,
+        0
+      ],
+      [
+        2,
+        0
+      ],
+      [
+        2,
+        7
+      ],
+      [
+        2,
+        255
+      ]
+    ],
+    "future": [
+      -1,
+      -1
+    ],
+    "wildcard": [
+      0,
+      0
+    ],
+    "swapped_valid_changes": [
+      257,
+      257
+    ],
+    "truncated_valid_changes": [
+      257,
+      2
+    ],
+    "wall_ns": 8380831912,
+    "peak_child_KiB": 107016
+  },
+  "rejected": [
+    "stale",
+    "omission",
+    "duplicate",
+    "changed",
+    "subject",
+    "swap",
+    "status"
+  ]
+}

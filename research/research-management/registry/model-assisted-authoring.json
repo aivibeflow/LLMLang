@@ -4,13 +4,15 @@
     {
       "id": "sglang-generation-and-branching",
       "goal": "Separate the effects of SGLang schema constraints and branching on the cost of verified edits.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-SGLANG-FRONTEND-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-SGLANG-REVISION-HANDOFF.md",
         "r3": "research/language-design/RT-01/COMPARISON-SGLANG-LLMLANG.md",
         "r4": "research/research-management/RT-00/RT-00-SGLANG-COMPARISON-CLAIM-REPLAY-2026-12-18.md",
-        "r5": "research/language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md"
+        "r5": "research/language-design/RT-01/RT-01-SGLANG-PINNED-INFERENCE.md",
+        "r6": "research/language-design/RT-01/SGLANG-LIVE-FACTORIAL-01/QUALIFICATION.md",
+        "r7": "research/language-design/RT-01/SGLANG-LIVE-FACTORIAL-01/REPORT.md"
       },
       "criteria": [
         {
@@ -32,9 +34,11 @@
         {
           "id": "c3",
           "test": "Run matched live comparisons on held-out staged edits. Vary schema constraints and branching separately at equal attempt budgets, check binding, scope and ordered effects, and report paired outcomes and total cost per accepted edit.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "r5"
+            "r5",
+            "r6",
+            "r7"
           ]
         },
         {
@@ -51,10 +55,11 @@
     {
       "id": "lmql-operation-constraints",
       "goal": "Determine which invalid operations an intermediate LMQL where clause prevents and which valid choices it excludes.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-LMQL-OPERATION-WHERE.md",
-        "r2": "research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md"
+        "r2": "research/language-design/RT-01/RT-01-LMQL-PINNED-ROSTER.md",
+        "r3": "research/language-design/RT-01/LMQL-LIVE-WIRE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -68,9 +73,10 @@
         {
           "id": "c2",
           "test": "Repeat the comparison on held-out staged edits with an independent operation roster per revision. Measure exclusions, Toolchain acceptance and cost with a pinned live model and tokenizer.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "r2"
+            "r2",
+            "r3"
           ]
         }
       ]
@@ -78,11 +84,14 @@
     {
       "id": "baml-client-parsing",
       "goal": "Compare the edit a generated BAML client delivers with the raw reply and a strict JSON client.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-BAML-SCALAR-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-BAML-STAGED-PARSER.md",
-        "r3": "research/language-design/RT-01/RT-01-BAML-INHERITED-LIVE.md"
+        "r3": "research/language-design/RT-01/RT-01-BAML-INHERITED-LIVE.md",
+        "r4": "research/language-design/RT-01/BAML-QWEN-STAGED-LIVE-01/REPORT.md",
+        "r5": "research/language-design/RT-01/BAML-QWEN-EXPLICIT-STAGED-LIVE-02/REPORT.md",
+        "r6": "research/language-design/RT-01/BAML-QWEN-CONTROLLED-FORMAT-03/REPORT.md"
       },
       "criteria": [
         {
@@ -96,10 +105,13 @@
         {
           "id": "c2",
           "test": "Compare both clients on identical live replies for held-out staged edits. Track changes to binding, scope and effect order after normalization, independent acceptance and cost including retries.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4",
+            "r5",
+            "r6"
           ]
         }
       ]
@@ -107,11 +119,15 @@
     {
       "id": "guidance-dependent-fields",
       "goal": "Test whether generating an operation before its fields reduces invalid combinations at an acceptable inference cost.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-GUIDANCE-DEPENDENT-EDITS.md",
         "r2": "research/language-design/RT-01/RT-01-GUIDANCE-INHERITED-LIVE.md",
-        "r3": "research/language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md"
+        "r3": "research/language-design/RT-01/RT-01-GUIDANCE-PINNED-DEPENDENT.md",
+        "r4": "research/language-design/RT-01/GUIDANCE-QWEN-STAGED-01/REPORT.md",
+        "r5": "research/language-design/RT-01/GUIDANCE-QWEN-STAGED-01/qualification-amendment.md",
+        "r6": "research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/REPORT.md",
+        "r7": "research/language-design/RT-01/GUIDANCE-QWEN-1P5-STAGED-01/evaluation-interruption.md"
       },
       "criteria": [
         {
@@ -125,10 +141,12 @@
         {
           "id": "c2",
           "test": "Compare whole and staged generation on held-out dependent edits. Measure actual model calls, inconsistent fields, independently verified edits and cost under matched live settings.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4",
+            "r6"
           ]
         }
       ]
@@ -136,10 +154,12 @@
     {
       "id": "outlines-typed-schemas",
       "goal": "Check whether typed Outlines constraints and a handwritten schema admit the same edits.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-OUTLINES-SCALAR-REPLAY.md",
-        "r2": "research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md"
+        "r2": "research/language-design/RT-01/RT-01-OUTLINES-STAGED-TOKENIZER.md",
+        "r3": "research/language-design/RT-01/OUTLINES-QWEN-LIVE-STAGED-01/REPORT.md",
+        "r4": "research/language-design/RT-01/OUTLINES-QWEN-LIVE-EDGEID-02/REPORT.md"
       },
       "criteria": [
         {
@@ -153,9 +173,11 @@
         {
           "id": "c2",
           "test": "Test both schema sources with a real tokenizer on held-out staged edits. Compare independent parsing, binding and scope checks, ordered effects and cost per accepted edit.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "r2"
+            "r2",
+            "r3",
+            "r4"
           ]
         }
       ]
@@ -163,11 +185,13 @@
     {
       "id": "xgrammar-conformance",
       "goal": "Measure XGrammar acceptance errors and the cost of enforcing reply constraints.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-XGRAMMAR-SCALAR-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-XGRAMMAR-STAGED-MASK.md",
-        "r3": "research/language-design/RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md"
+        "r3": "research/language-design/RT-01/RT-01-XGRAMMAR-PINNED-INFERENCE.md",
+        "r4": "research/language-design/RT-01/XGRAMMAR-QWEN-STAGED-01/REPORT.md",
+        "r5": "research/language-design/RT-01/XGRAMMAR-QWEN-NORMALIZED-01/REPORT.md"
       },
       "criteria": [
         {
@@ -189,10 +213,12 @@
         {
           "id": "c3",
           "test": "Repeat conformance and timing checks on held-out staged edits with a production tokenizer. Measure the effect of constraints on independently accepted edits and total inference cost separately from matcher time.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4",
+            "r5"
           ]
         }
       ]
@@ -200,11 +226,13 @@
     {
       "id": "dspy-instruction-optimization",
       "goal": "Estimate whether DSPy instruction optimization improves results on unseen edits after accounting for optimization and repairs.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-DSPY-INSTRUCTION-REPLAY.md",
         "r2": "research/language-design/RT-01/RT-01-DSPY-INHERITED-LIVE.md",
-        "r3": "research/language-design/RT-01/RT-01-DSPY-PINNED-LOCAL.md"
+        "r3": "research/language-design/RT-01/RT-01-DSPY-PINNED-LOCAL.md",
+        "r4": "research/language-design/RT-01/DSPY-PROSPECTIVE-FREEZE-01/REPORT.md",
+        "r5": "research/language-design/RT-01/DSPY-COPRO-NATIVE-QWEN-01/REPORT.md"
       },
       "criteria": [
         {
@@ -218,10 +246,12 @@
         {
           "id": "c2",
           "test": "Optimize only on development tasks and compare the frozen selection with the original prompt on held-out live task families. Report first-pass and repaired success, individual regressions, paired uncertainty and costs including optimization.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
-            "r3"
+            "r3",
+            "r4",
+            "r5"
           ]
         }
       ]
@@ -233,7 +263,10 @@
       "reports": {
         "r1": "research/language-design/RT-01/RT-01-ENGINE-PREFIX-TRACE.md",
         "r2": "research/language-design/RT-01/RT-01-ENGINE-CACHE-STRUCTURES.md",
-        "r3": "research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md"
+        "r3": "research/language-design/RT-01/RT-01-ENGINE-CPU-ROUTE-PREFLIGHT.md",
+        "r4": "research/language-design/RT-01/ENGINE-CPU-ROUTE-PREFLIGHT-02/REPORT.md",
+        "r5": "research/language-design/RT-01/ENGINE-PREFIX-TRACE-AUDIT-01/REPORT.md",
+        "r6": "research/language-design/RT-01/ENGINE-PREFIX-TRACE-AUDIT-01/PROTOCOL.md"
       },
       "criteria": [
         {
@@ -259,7 +292,10 @@
           "test": "Replay identical cold and warm traces with the same hardware, model, tokenizer, concurrency and decoding settings. Verify reset and cache telemetry and report time to first token, throughput, reuse and unsupported configurations.",
           "status": "open",
           "evidence": [
-            "r3"
+            "r3",
+            "r4",
+            "r5",
+            "r6"
           ]
         }
       ]

@@ -787,17 +787,40 @@ First author the pure function with `put_function`. Use
 `call("implementation_hash", "required_contract_hash")` with full pins
 and no value arguments in the declaration. The current constructor
 path requires a Linux x86-64 layout and type and one closed copyable
-record result. Use the empty function contract or, for a flat unsigned
+record result. Use the empty function contract or, for a fixed integer
 record, the same provided and required contract with one unconditional
 `ensures` rule such as `record_result(n = 42, other = 5)`. For example,
 `n: (6u8 * 8u8) - 6u8` evaluates to 42. Each intermediate must fit.
 The spelling and order of all field assignments in this guarantee must
 match the complete decimal projection. Use an explicit return for a flat
 record or the existing nested record tail expression with exact selected
-layout bindings. Initialize parents then fields in declaration order with
+layout bindings. A nested result can promise
+`record_result(left.x = -2, right.x = 7)` with two occurrences of the
+same child type. For example, `(-4i32 * 2i32) + 6i32` supplies the
+first leaf. Closed signed arithmetic supports same-width addition,
+subtraction and multiplication. Initialize parents then fields in declaration order with
 host-order Boolean and fixed-width integer leaves. Applicable static
 structure invariants must pass. Bare literals in the declaration,
 allocation, cleanup and effectful or recursive bodies are unsupported.
+
+For a selected closed signed constructor, inspect each component of
+`state_construction_checks` and the separate `record_result_checks` row.
+The [recovery example](../reports/static-typed-replay.md) checks each
+witness against the regenerated query and distinguishes direct solver
+checks, certificate rechecks and local verdict hits. Imported history
+alone does not establish the result.
+
+A flat constructor with this guarantee can call a portable helper.
+For example, author `(x: U8) -> U8` with body `{ return x + 1u8; }`,
+`requires` predicate `x <= 41` and `ensures` predicate `result == x + 1`.
+Use `call("implementation_hash", "required_contract_hash", 41u8)` in
+the field, replacing both placeholders with the exact returned hashes.
+The constructor itself still takes no arguments. Each selected helper
+must have no target restriction and no other clauses. Its single return
+may compose checked additions of U8 literals and exact calls to other
+such helpers, starting at `x`. The server rejects cycles and checks all
+intermediate ranges and call preconditions over the entire declared
+input range, including repeated calls to the same provider.
 
 The owner-approved AG-1 rule identifies a variable by package and local
 name. The returned object key is the canonical JSON string
@@ -1182,6 +1205,19 @@ server reuses locally proven scalar procedures and floating-point checks
 when their proof inputs and toolchain fingerprints match. Local proof cache
 entries can be reused after restarting with the same working directory.
 An unrelated edit can leave a proof applicable.
+For static compatibility and composition, the server also checks the
+saved satisfying assignment against current field domains, predicate
+paths and ordered rule provenance. A miss invokes the ordinary solver.
+See the [five signed state queries](../reports/static-state-models.md)
+for local verdict and function certificate accounting.
+See [ordinary record callers](../reports/record-model-replay.md) for
+repinning, changed inputs and recovery with damaged local models.
+When a projected construction checks the same eligible input repeatedly
+in one verification, `cache_stats.projected_input_sat` counts lookups.
+A miss asks Z3 for a fresh model. A hit validates the complete in-memory
+assignment against the current predicates. These counts are separate
+from local verdicts and certificate rechecks. See the
+[request-local example](../reports/record-input-reuse.md).
 Rejected or inconclusive checks remain eligible for a fresh attempt.
 In the verifier report, `reused_obligations` counts reused scalar
 procedures and `reused_checks` counts fully reused scalar checks.

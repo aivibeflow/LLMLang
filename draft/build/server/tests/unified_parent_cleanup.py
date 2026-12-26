@@ -12,15 +12,15 @@ from unified_parent_record import (
 )
 
 
-def check_drop_order(work, artifact, pins):
+def check_drop_order(work, artifact, pins, *, witness="cleanup", owner_pin="pair", members=("part","other")):
     """Inspect the O0 consumer's normal drop path, ignoring exceptional edges."""
     output = work / "drop.ll"
     subprocess.run([
         os.environ.get("RUSTC", "rustc"), "--edition=2021", "--emit=llvm-ir", "-C", "opt-level=0",
-        "--extern", f"llmlang_native={artifact['artifact']}", str(work / "cleanup_0.rs"), "-o", str(output),
+        "--extern", f"llmlang_native={artifact['artifact']}", str(work / f"{witness}_0.rs"), "-o", str(output),
     ], check=True, timeout=60)
     ir = output.read_text()
-    [owner] = re.findall(r"^define [^\n]*drop_in_place[^\n]*Record_" + pins["pair"]
+    [owner] = re.findall(r"^define [^\n]*drop_in_place[^\n]*Record_" + pins[owner_pin]
                          + r"[^\n]*\n(.*?)^}", ir, re.M | re.S)
     blocks = dict(re.findall(r"^(\w+):[^\n]*\n(.*?)(?=^\w+:|\Z)", owner, re.M | re.S))
     label = next(iter(blocks))
@@ -33,7 +33,7 @@ def check_drop_order(work, artifact, pins):
         if "ret void" in block:
             break
         label = re.search(r"(?:to|br) label %(\w+)", block).group(1)
-    assert order == [pins["part"], pins["other"]], order
+    assert order == [pins[k] for k in members], order
 
 
 def cleanup(name, key, ids, value):

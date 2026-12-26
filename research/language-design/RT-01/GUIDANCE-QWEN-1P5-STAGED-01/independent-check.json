@@ -1,0 +1,28 @@
+{
+  "arms": {
+    "staged": {
+      "counts": {
+        "accepted": 4,
+        "stale": 4
+      },
+      "elapsed_ns": 43422456548,
+      "native_calls": 59,
+      "native_positions": 1715
+    },
+    "whole": {
+      "counts": {
+        "accepted": 4,
+        "stale": 4
+      },
+      "elapsed_ns": 42359086387,
+      "native_calls": 35,
+      "native_positions": 1707
+    }
+  },
+  "mutations_refused": [
+    "omit",
+    "duplicate",
+    "stale_as_success",
+    "mismatched_prefix"
+  ]
+}

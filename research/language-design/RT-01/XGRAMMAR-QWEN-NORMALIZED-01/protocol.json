@@ -1,0 +1,24 @@
+{
+  "id": "XGRAMMAR-QWEN-NORMALIZED-01",
+  "study": "xgrammar-conformance",
+  "criterion": "c3",
+  "question": "With the same bounded ingress normalizer in both arms, does the real XGrammar next-token mask change raw conformance, independently normalized staged edit outcomes, or total inference and matcher cost on a fresh frozen development and then held-out cohort?",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "routes": [
+    "Unmasked native greedy logits with common non-EOG special/empty-token exclusion.",
+    "Exactly the same native model, prompt, context, budget, stop policy and argmax, with released XGrammar CPU bitmask applied to actual logits before greedy selection. No masks may contain evaluator gold or a chosen stage binding/revision/value/order."
+  ],
+  "qualification": "Freeze four wholly new development inputs and same native tokenizer, code, normalization and limits before inference. Verify bare and bounded wrapped known positives and show concatenated fences and appended prose are unmodified. All actual scored inputs need exact production tokenizer and positive matcher controls as in prior route. Require at least one same-task joint independent normalized semantic accept and no infrastructure budget failure. A known control is not a scored call. Only after a separately committed qualification receipt and independently verified grade author 8 new held-out cases, 2 per family, then preregister before calls.",
+  "evaluation": "Only after positive gate and separately committed development freeze, author 8 new cases with 2 per independent family. Freeze exact roster before either arm, alternate arm order per case, no retries. Preserve malformed responses, nontermination at cap and independent acceptance, exact token IDs/bytes, all model forward, mask-only and full elapsed counters, and report uncertainty by family as descriptive only.",
+  "metrics": "Report two independent denominators: raw strict syntax and normalized semantic results, plus both raw and normalized exact statuses and paired differences over independent families. Keep common setup, schema compilation, full inference, model prefill+decode, matcher init/fill/apply/consume, and bounded normalizer and grade timings separate. Provide elapsed cost per normalized accept only if nonzero. Contrast applies to this fixed ingress policy, not the earlier strict policy.",
+  "staged": "Stage 1 resolves a revision and a slot. Stage 2 selects an explicit same slot and changes one gain or bias. The ordered read/write record and resulting independent state/bounded value traces are checked outside the mask. Grammar restricts shape and allowed atoms only, never identical slots, correct current revision, intended operation or effects order.",
+  "falsifiers": [
+    "Different prefixes/stop policy or mask admits unavailable/nonfinite selected token.",
+    "Native observed reply differs from byte reconstruction. Any semantic control with right data but wrong effect order is accepted.",
+    "Missing routes or hidden host errors treated as model dispositions, or matcher-only timing reported as end-to-end latency.",
+    "The transport normalizer changes the member selection, JSON payload bytes, or order, handles extra prose or multiple fenced blocks, or one arm receives a different normalizing policy."
+  ],
+  "limits": "One public synthetic two-stage scalar authoring route using an embedded production tokenizer and offline inference. Not ordinary Toolchain verification, provider billing or population performance.",
+  "prior_strict_commit": "2091b8eee53ee369764f6d5b84f2e063acf20a02",
+  "normalization": "For either arm, remove exactly one outer ASCII ```json LF opening and LF ``` closing with at most one terminal LF, only if the interior contains no fence marker and is nonempty. Otherwise pass bytes unchanged. Do not trim arbitrary prose, repair JSON, inject fields, select among multiple blocks, change value syntax, reorder any stage, or supply known references. This normalization is a prospective alternate transport policy, not an amendment or rescoring of the prior strict study. Store exact raw and normalized bytes and the transformation flag, and report strict raw XGrammar conformance and independent raw semantic eligibility separately from normalized semantics."
+}

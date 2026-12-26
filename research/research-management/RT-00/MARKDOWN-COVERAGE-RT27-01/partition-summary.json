@@ -1,0 +1,139 @@
+{
+  "audit_ledgers": {
+    "MARKDOWN-COVERAGE-RT27-01": [
+      "research/research-management/RT-00/MARKDOWN-COVERAGE-RT27-01/rt27-claims.json",
+      "43753c4fda7524678f8389ee2537817a49769212"
+    ],
+    "OBSERVATIONAL-PROOF-CLAIM-AUDIT-01": [
+      "research/research-management/RT-00/OBSERVATIONAL-PROOF-CLAIM-AUDIT-01/claims.json",
+      "159597e6e2c4e97f972344df3b102a39e2dfe5a9"
+    ],
+    "RT13-UNFLAGGED-CLAIMS-01": [
+      "research/research-management/RT-00/RT13-UNFLAGGED-CLAIMS-01/evidence.json",
+      "49caa4fbda1f24c92e1d6dbdfb716f643325075b"
+    ],
+    "RT20-MIGRATION-CLAIM-AUDIT-01": [
+      "research/research-management/RT-00/RT20-MIGRATION-CLAIM-AUDIT-01/evidence.json",
+      "aeb74b8ab601e51bb436674716d7a034d850af9d"
+    ],
+    "RT25-CLAIM-AUDIT-01": [
+      "research/research-management/RT-00/RT25-CLAIM-AUDIT-01/evidence.json",
+      "bbb73fb29545ac5fce94bab54092aa2f34d1c45b"
+    ],
+    "RT28-CLAIM-AUDIT-01": [
+      "research/research-management/RT-00/RT28-CLAIM-AUDIT-01/ledger.json",
+      "d67fb835e753955df564b87295dce1b862385742"
+    ],
+    "RT35-CLAIM-AUDIT-01": [
+      "research/research-management/RT-00/RT35-CLAIM-AUDIT-01/claims.json",
+      "aed30af0db114e9c9a96f79b49bf72335211f512"
+    ],
+    "VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT-01": [
+      "research/research-management/RT-00/VALUES-CLEANUP-ACCOUNTING-CLAIM-AUDIT-01/claims.json",
+      "38b24d6ee9932aacbb1c87c6a17140581252c1a2"
+    ],
+    "WORKSPACE-RECOVERY-CLAIM-AUDIT-01": [
+      "research/research-management/RT-00/WORKSPACE-RECOVERY-CLAIM-AUDIT-01/claims.json",
+      "7534588080004e92cc09f861926466652e4bfb73"
+    ]
+  },
+  "by_direction": {
+    "(root)": {
+      "in_scope_uncovered": 3
+    },
+    "PROTOTYPES": {
+      "in_scope_uncovered": 18
+    },
+    "compiler-and-translation": {
+      "in_scope_uncovered": 161,
+      "named_coordinates_reviewed": 11
+    },
+    "formal-verification": {
+      "in_scope_uncovered": 357,
+      "named_coordinates_reviewed": 33
+    },
+    "language-design": {
+      "in_scope_uncovered": 330,
+      "named_coordinates_reviewed": 16,
+      "protected_metadata_only": 16
+    },
+    "packages-and-ecosystem": {
+      "in_scope_uncovered": 61
+    },
+    "preparation": {
+      "in_scope_uncovered": 9
+    },
+    "quality-audit": {
+      "in_scope_uncovered": 1
+    },
+    "references": {
+      "in_scope_uncovered": 6
+    },
+    "research-management": {
+      "in_scope_uncovered": 297
+    },
+    "runtime-and-systems": {
+      "in_scope_uncovered": 193,
+      "named_coordinates_reviewed": 25
+    },
+    "security": {
+      "in_scope_uncovered": 13
+    },
+    "semantic-representation": {
+      "in_scope_uncovered": 132,
+      "named_coordinates_reviewed": 17
+    },
+    "templates": {
+      "excluded_template": 2
+    },
+    "toolchain-and-collaboration": {
+      "in_scope_uncovered": 285,
+      "named_coordinates_reviewed": 50
+    }
+  },
+  "controls": {
+    "bare_report_not_excluded": true,
+    "index_with_claim_not_excluded": true,
+    "link_only_index": true,
+    "same_slug_different_path_not_equal": true,
+    "uncovered_coordinate_complement": true
+  },
+  "counts": {
+    "excluded_template": 2,
+    "in_scope_uncovered": 1866,
+    "named_coordinates_reviewed": 152,
+    "protected_metadata_only": 16
+  },
+  "named_receipt_spans": 360,
+  "receipt_schema": [
+    "archive_id",
+    "claim_id",
+    "line_start",
+    "line_end"
+  ],
+  "research_tree": "494f518e20dd48f3c7f00bc6b894414fd399c082",
+  "reviewed_with_remaining_line_ranges": 152,
+  "schema": [
+    "path",
+    "git_blob",
+    "disposition",
+    "line_count_if_reviewed",
+    "exact_named_receipts",
+    "remaining_line_ranges_if_reviewed",
+    "routing_hint_not_coverage"
+  ],
+  "snapshot": "b8b6605b72a50525e6290eab9159370586fbb232",
+  "unmatched_receipt_rows": {},
+  "independent_check": {
+    "github_git_tree_count": 2036,
+    "local_partition_rows": 2036,
+    "exact_path_blob_map_equal": true,
+    "joined_present_scopes": 360,
+    "routing_hints": {
+      "other-material-candidate": 1891,
+      "protocol-or-administration-candidate": 127,
+      "protected-title": 16,
+      "template": 2
+    }
+  }
+}

@@ -187,7 +187,7 @@ fn item<'a>(items: &'a [Item], name: &syn::Ident) -> Result<&'a ItemFn> {
 /// The ordinary record emitter moves an owner's functions into a module
 /// when the same build reaches one of that owner's records. Follow only the
 /// emitted unaliased root re-export, not arbitrary nested definitions.
-pub(super) fn linked_scope<'a>(file: &'a syn::File, name: &syn::Ident) -> Result<&'a [Item]> {
+pub(crate) fn linked_scope<'a>(file: &'a syn::File, name: &syn::Ident) -> Result<&'a [Item]> {
     let mut references = file.items.iter().filter_map(|item| match item {
         Item::Use(import) => match &import.tree {
             syn::UseTree::Path(path) if matches!(path.tree.as_ref(),

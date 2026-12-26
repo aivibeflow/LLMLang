@@ -1,0 +1,58 @@
+{
+  "experiment": "SPLIT-DELIVERY-CONTROLS-01",
+  "study": "compiler-invalidation/c2",
+  "baseline": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "Can an ordinary linker profile produce byte-identical original executables after a consumed Rust crate signature/API change without dropping split debug address-to-line resolution in a self-contained native control?",
+  "scope": "Synthetic Rust control, not the LLMLang package, compiler, pinned server replay or a full debugger stepping experiment. Compare with the distinct RT-11 REPRODUCIBLE-LINKED-EDIT-01 evidence without transferring findings.",
+  "tools": {
+    "rustc_sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "ld_sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+    "readelf_sha256": "4a387d80a70e6e97ef940a666fab59d5c38e7cf19ff907192fa983cb8505a7de"
+  },
+  "repetitions": 2,
+  "timeout_seconds_per_command": 45,
+  "fixed_flags": [
+    "--edition=2021",
+    "-C",
+    "opt-level=3",
+    "-C",
+    "codegen-units=4",
+    "-C",
+    "debuginfo=2",
+    "-C",
+    "split-debuginfo=packed"
+  ],
+  "profiles": {
+    "split": [],
+    "no_build_id": [
+      "-C",
+      "link-arg=-Wl,--build-id=none"
+    ],
+    "discard_local": [
+      "-C",
+      "link-arg=-Wl,--build-id=none",
+      "-C",
+      "link-arg=-Wl,--discard-all"
+    ]
+  },
+  "phases": [
+    "prime_v1",
+    "warm_v1",
+    "edit_v2",
+    "warm_v2",
+    "fresh_v2"
+  ],
+  "fixture": {
+    "bridge_v1": "pub fn score(x: i64) -> i64 { x + 10 }\npub fn retired() -> i64 { 17 }\n",
+    "bridge_v2": "pub fn score(x: i64) -> i64 { x + 20 }\n",
+    "consumer": "mod first { #[inline(never)] pub fn f(x: i64) -> i64 { x + 3 } }\nmod second { #[inline(never)] pub fn f(x: i64) -> i64 { x + 5 } }\n#[no_mangle]\n#[inline(never)]\npub extern \"C\" fn debug_marker(x: i64) -> i64 {\n    std::hint::black_box(bridge::score(x))\n}\nfn main() {\n    for x in [-11, 0, 29] {\n        let x = std::hint::black_box(x);\n        println!(\"{} {} {}\", debug_marker(x), first::f(x), second::f(x));\n    }\n}\n",
+    "old_probe": "fn main() { println!(\"{}\", bridge::retired()); }\n"
+  },
+  "controls": [
+    "At v1 require old API to link and print 17. At v2 require old API to fail specifically with E0425.",
+    "The independent oracle requires exact three-line ordered behavior for both versions based on inputs and offsets, and addr2line must place the global marker in consumer.rs lines 5 through 7.",
+    "Compare exact retained/clean executable and DWP digests and section identities. Report the result even if the marker becomes unusable or no profile meets both criteria; do not treat matching .text or optional metadata as executable byte equality.",
+    "Measure physically retained incremental .o and .pre-lto.bc files with held open descriptors and device/inode/length/mtime/hash, distinguishing a recycled inode. Include all commands, successful or failed. Elapsed samples are descriptive only; no speedup inference."
+  ],
+  "falsifier": "For a candidate, any synthetic wrong output, stale API, missing marker/companion, incorrect source resolution, or difference in original linked or companion bytes between edit_v2 and fresh_v2 prevents claiming it preserves both exact delivery and this debug observation."
+}

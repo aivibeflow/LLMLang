@@ -11,6 +11,21 @@ use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use syn::{Expr, Stmt};
 
+/// Exactly one value parameter and one or more immutable whole-record
+/// loans. The slot, not the logical type, identifies the sole value.
+pub fn mixed_owner<'a>(parameters: impl IntoIterator<Item = &'a Value>) -> Option<usize> {
+    let mut owner = None;
+    let mut shared = false;
+    for (i, ty) in parameters.into_iter().enumerate() {
+        match receiver_type(ty)?.1 {
+            ReceiverMode::Owned if owner.is_none() => owner = Some(i),
+            ReceiverMode::Shared => shared = true,
+            _ => return None,
+        }
+    }
+    owner.filter(|_| shared)
+}
+
 pub const KIND: &str = "record_forward";
 #[derive(Clone, Serialize, Deserialize)]
 #[serde(untagged)]
@@ -77,6 +92,9 @@ impl Body {
         let mut slots = std::collections::BTreeSet::new();
         let mut owner = None;
         let copies = self.parameters.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1;
+        let shared_sources = (self.parameters.iter().all(|p| p["borrow"]=="shared")
+            || mixed_owner(&self.parameters).is_some())
+            && self.result["struct_impl_hash"].is_string();
         let mut layouts = std::collections::BTreeMap::new();
         let mut declarations = std::collections::BTreeMap::new();
         let projected = !self.call.projections.is_empty();
@@ -152,8 +170,8 @@ impl Body {
                 return Err(invalid("missing exact record argument type"));
             };
             crate::check_hash(layout)?;
-            if copies {
-                if projected || mode != ReceiverMode::Owned
+            if copies || shared_sources {
+                if projected || (copies && mode != ReceiverMode::Owned)
                     || layouts.insert(pin, layout).is_some_and(|prior| prior != layout)
                     || declarations.insert(layout, pin).is_some_and(|prior| prior != pin)
                 {
@@ -165,6 +183,32 @@ impl Body {
             } else if mode == ReceiverMode::Owned {
                 owner = Some((slot, ty));
             }
+        }
+        // A fresh result can differ from every input. Reconcile all
+        // occurrences with the same logical-to-physical mapping.
+        if owner.is_none()
+            && !projected
+            && (shared_sources
+                || copies
+                    && self
+                        .parameters
+                        .iter()
+                        .all(|p| p["struct_impl_hash"].is_string()))
+        {
+            let Some((pin, ReceiverMode::Owned)) = receiver_type(&self.result) else {
+                return Err(invalid("missing constructed result"));
+            };
+            let BodyType::Record(out) = &self.call.signature.result else {
+                return Err(invalid("missing constructed result layout"));
+            };
+            crate::check_hash(pin)?;
+            crate::check_hash(out)?;
+            if layouts.get(pin).is_some_and(|prior| *prior != out)
+                || declarations.get(out).is_some_and(|prior| *prior != pin)
+            {
+                return Err(invalid("inconsistent constructed result layout"));
+            }
+            return Ok(json!({"encoding_version":1,"body":self}));
         }
         if copies && owner.is_none() {
             return Err(invalid("missing exact whole value result type"));
@@ -629,6 +673,40 @@ mod tests {
             let mut forged = ast.clone();
             *forged.pointer_mut(path).unwrap() = value;
             assert!(encode_body(&forged).is_err(), "{path}");
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn mixed_record_call_preserves_modes_and_occurrences() -> Result<()> {
+        let value = json!({"struct_impl_hash":"a".repeat(64)});
+        let shared = json!({"borrow":"shared","type":value});
+        let sig = json!({"parameters":[{"name":"a","type":shared},{"name":"b","type":value},
+            {"name":"c","type":shared}], "result":value});
+        let ty = BodyType::Record("b".repeat(64));
+        let signature = RecordCallSignature {
+            parameters: vec![ty.clone(); 3],
+            result: ty,
+        };
+        let reference = Reference::Direct(DirectCall {
+            impl_hash: "c".repeat(64),
+            required_contract_hash: "d".repeat(64),
+        });
+        let read = |s| project(&sig, s, reference.clone(), signature.clone());
+        let (named, ast) = read("{ return pkg::pass(&*c, &*a, b); }")?;
+        assert_eq!(named.project(&"d".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        assert_eq!(ast["body"]["call"]["arguments"], json!([2, 0, 1]));
+        assert!(read("{ return pkg::pass(&*a, &*a, b); }").is_err());
+        assert!(read("{ return pkg::pass(&*a, b, b); }").is_err());
+        assert!(read("{ return pkg::pass(&*a, &*b, c); }").is_err());
+        for path in [
+            "/body/call/signature/parameters/1",
+            "/body/call/signature/result",
+        ] {
+            let mut stale = ast.clone();
+            *stale.pointer_mut(path).unwrap() = json!(BodyType::Record("e".repeat(64)));
+            assert!(encode_body(&stale).is_err());
         }
         Ok(())
     }

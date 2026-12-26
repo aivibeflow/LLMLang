@@ -88,6 +88,49 @@ impl Certificates {
     }
 }
 
+// cvc5 can emit holes for rewriting negative integer constants. For a
+// single closed component equality x=n and negated lower bound x<k,
+// Alethe la_generic with unit coefficients cancels x. Carcara checks
+// the clause and both resolutions against the complete original wire.
+fn component_lower_bound(wire: &str) -> Option<Vec<u8>> {
+    fn integer(s: &str) -> Option<i64> {
+        if let Some(n) = s.strip_prefix("(- ") {
+            let n = n.strip_suffix(')')?;
+            let x = n.parse::<i128>().ok()?;
+            return (x > 0 && x.to_string() == n).then(|| i64::try_from(-x).ok())?;
+        }
+        let n = s.parse::<i64>().ok()?;
+        (n >= 0 && n.to_string() == s).then_some(n)
+    }
+    if wire.len() > 1024 {
+        return None;
+    }
+    let rest = wire.strip_prefix("(set-logic QF_LIA)\n(declare-const ")?;
+    let (x, rest) = rest.split_once(" Int)\n")?;
+    let id = x.strip_prefix("slot_")?.strip_suffix("_0")?;
+    if id.len() != 64 || !id.bytes().all(|b| b.is_ascii_hexdigit()) {
+        return None;
+    }
+    let rest = rest.strip_prefix(&format!("(assert (= {x} "))?;
+    let (value, rest) = rest.split_once("))\n")?;
+    let bound = rest
+        .strip_prefix(&format!("(assert (not (>= {x} "))?
+        .strip_suffix(")))\n(check-sat)\n(exit)\n")?;
+    if integer(value)? < integer(bound)? {
+        return None;
+    }
+    let eq = format!("(= {x} {value})");
+    let ge = format!("(>= {x} {bound})");
+    Some(
+        format!(
+            "(assume a {eq})\n(assume b (not {ge}))\n\
+        (step t (cl (not {eq}) {ge}) :rule la_generic :args (1 1))\n\
+        (step end (cl) :rule resolution :premises (t a b))\n"
+        )
+        .into_bytes(),
+    )
+}
+
 impl Candidate<'_> {
     pub fn checker_identity(&self) -> &Value { &self.route.versions }
 
@@ -115,7 +158,17 @@ impl Candidate<'_> {
     }
 
     pub fn issue(&self, report: &mut Value) {
-        let Some(checked) = self.route.bounded(|deadline| self.try_issue(deadline)) else { return };
+        let lower = report["component_path"]
+            .as_array()
+            .is_some_and(|p| !p.is_empty())
+            .then(|| component_lower_bound(&self.wire))
+            .flatten();
+        let Some(checked) = self.route.bounded(|deadline| match lower {
+            Some(proof) => self.check_wire(proof, deadline),
+            None => self.try_issue(deadline),
+        }) else {
+            return;
+        };
         // Keep the entire checked artifact locally, even above the package cutoff.
         let _ = self.save(&checked);
         self.annotate(report, checked, "generated");
@@ -204,5 +257,23 @@ mod tests {
         for invalid in ["sat\n", "unsat\n", "unsat\n(\n", "unknown\n(\nx\n)\n"] {
             assert!(payload(invalid).is_none());
         }
+    }
+}
+
+#[cfg(test)]
+#[test]
+fn closed_component_lower_bound_keeps_the_exact_premises() {
+    let x = format!("slot_{}_0", "a".repeat(64));
+    let wire=format!("(set-logic QF_LIA)\n(declare-const {x} Int)\n(assert (= {x} (- 2)))\n(assert (not (>= {x} (- 20))))\n(check-sat)\n(exit)\n");
+    assert!(component_lower_bound(&wire).is_some());
+    assert!(component_lower_bound(&wire.replace("(- 2)", "(- 20)")).is_some());
+    for wrong in [
+        wire.replace("(- 2)", "(- 21)"),
+        wire.replace("(- 2)", "-2"),
+        wire.replace(">=", ">"),
+        wire.replace("(- 20)", "(- 020)"),
+        format!("{wire}(exit)\n"),
+    ] {
+        assert!(component_lower_bound(&wrong).is_none());
     }
 }

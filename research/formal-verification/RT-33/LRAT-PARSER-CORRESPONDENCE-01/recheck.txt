@@ -1,0 +1,16 @@
+replaying Ordered
+Ordered source, log, C and replay passed
+replaying Trace
+Trace source, log, C and replay passed
+replaying Strict
+Strict source, log, C and replay passed
+replaying Wire
+Wire source, log, C and replay passed
+replaying Dimacs
+Dimacs source, log, C and replay passed
+replaying Guards
+Guards source, log, C and replay passed
+replaying Bridge
+Bridge source, log, C and replay passed
+replaying Main
+Main source, log, C and replay passed

@@ -1,0 +1,61 @@
+Lean (version 4.36.0, x86_64-unknown-linux-gnu, commit 611c117bfaf7b7ae1cfcf246ce6fba31e8f509e9, Release)
+8323de02039e9e2173f70d0f6705181123529450c48f5dcc1807aba219d2b45c  protocol.json
+ff927b106f9e0325a1d2e26fc8f054586a201726aa4f4498191573d975e79dbe  extension.json
+9234a52b2ed4376079e45b9d30e9713e8f6f58052d42f473b72df897a3c8dd22  Join.lean
+357b48642dc255ddaf68df40fca1e256381c493e6cfc4edfb756942c6ef7732a  Profiles.lean
+0f6a9cd53e9855889d0f45ba69bcb00769a696392eb3766787be268c49914bcc  Interface.lean
+'Exact.glue' does not depend on any axioms
+'Exact.covered' does not depend on any axioms
+'Exact.merge' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Exact.modelRule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Exact.proofRule' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Exact.exactDecision' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Exact.admission' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Exact.refusal' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Exact.sufficient' depends on axioms: [propext, Classical.choice, Quot.sound]
+[("20", false, true, true, true),
+ ("21", false, true, true, true),
+ ("22", false, true, true, true),
+ ("23", false, true, true, true),
+ ("24", false, true, true, true),
+ ("25", false, true, true, true),
+ ("26", false, true, true, true),
+ ("27", false, true, true, true),
+ ("28", false, true, true, true),
+ ("29", false, true, true, true),
+ ("30", false, true, true, true)]
+[("wrong key", false),
+ ("invalid local", false),
+ ("missing", false),
+ ("extra", false),
+ ("wrong reason", false),
+ ("polarity", false),
+ ("unsupported", false),
+ ("disabled replay", false),
+ ("unknown", false),
+ ("underfunded replay", false),
+ ("stale", false),
+ ("changed query", false)]
+'Profiles.implies' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Profiles.wrapped' depends on axioms: [propext]
+'Profiles.uf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Profiles.rational' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Profiles.interval' depends on axioms: [propext]
+'Profiles.readBack' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Profiles.zero' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Profiles.present' depends on axioms: [propext, Quot.sound]
+'Profiles.appendSize' depends on axioms: [propext]
+'Profiles.product' depends on axioms: [propext]
+'Profiles.forallIn' depends on axioms: [propext, Quot.sound]
+'Profiles.finite' does not depend on any axioms
+'Profiles.differences' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Profiles.expected' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Profiles.refused' depends on axioms: [propext, Quot.sound]
+(true, false)
+'Interface.missing' depends on axioms: [propext]
+'Interface.transfer' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Interface.slots' depends on axioms: [propext, Quot.sound]
+'Interface.spurious' depends on axioms: [propext]
+'Interface.inadequate' depends on axioms: [propext]
+'Interface.bounded' depends on axioms: [propext, Quot.sound]
+'Interface.overlap' depends on axioms: [propext, Classical.choice, Quot.sound]

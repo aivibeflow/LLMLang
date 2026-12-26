@@ -1,0 +1,31 @@
+{
+  "experiment": "RT26-EXECUTOR-PRODUCTION-QUOTA-REACHABILITY-01",
+  "study": "runtime-budget-settlement",
+  "criterion": "c2",
+  "commits": {
+    "main": "153976c60f209f761da543f3a8b7e3e3760287f9",
+    "research": "b617cd30bd2c407cb17679585d8855d7b9f540eb"
+  },
+  "question": "Is the five-byte shared read budget composed with the ordinary maintained task admission, cancellation and receipt path, without fixture-only provider wiring?",
+  "scope": "Source examination of the pinned Linux x86-64 server emitter, native task admission and offload, test-host module wiring and the published stdlib read/read_exact bindings. Excludes local workspaces, other revisions, undisclosed entry points, physical I/O measurements and executing an unsupported production case.",
+  "observables": [
+    "Read the declared movable-child builtin signature and emitter inclusion.",
+    "Inspect the maintained submission, cancellation, receipt and dynamic offload context.",
+    "Inventory tracked read-quota adapter references under the scoped source, build and test paths; require positive test-harness hits.",
+    "Follow the bound published Linux x86-64 read_exact and read bodies by interface and implementation IDs.",
+    "Retain exact file hashes, matched lines and artifact identity; identify any changed precondition across the two pinned trees."
+  ],
+  "decision_rule": "If an ordinary linked route reaches a quota-aware provider before task/read admission and carries authenticated task/reservation/terminal identities, register a separate execution fixture before trying c2. Otherwise publish the exact missing edge without claiming a failed or successful end-to-end execution. A compiled test target or a host adapter that checks credit before handing work to the runtime is not evidence of maintained production integration.",
+  "follow_up": {
+    "roster": "Fresh root ceiling 5; child A requests max 3 and waits at a deterministic pre-delivery barrier; sibling B independently requests max 3 before and after cancellation acknowledgment. Deliver an authenticated matching two-byte result to A exactly once in the delivery-wins branch. Replay the same terminal identity and reject a mismatched result. In a cancellation-wins branch, explicitly authenticate discard instead of counting a worker's result as delivery.",
+    "falsifiers": [
+      "Receipt or observation lacks the exact task generation/reservation identity.",
+      "Either B operation enters the provider or consumes bytes while only 2 credits are free.",
+      "Cancellation ACK releases any of A's 3 held bytes before a terminal result.",
+      "Two-byte accepted delivery does not take held/spent from 3/0 to 0/2 exactly once; same identity replay mutates state; mismatched terminal evidence is accepted.",
+      "When cancellation wins, worker completion is counted as caller delivery."
+    ],
+    "success": "Collect executor admission before provider start, cancellation acknowledgment and terminal accounting from the same maintained build and route. A fresh three-byte sibling request becomes permissible after the matching two-byte delivery leaves three credits. Preserve refusal dispositions by request identity."
+  },
+  "amendment": "Initial census assertion exited 1 before emitting a receipt: lexical hits in live_lease.rs and native_local_tasks.rs are test-only configuration hooks outside the adapter component files. The revised census records those two exact hits and independently checks both definitions' enclosing test gates. Pinned trees, question, roster, other controls, decision rule and planned runtime discriminator are unchanged; rerun both complete source censuses."
+}

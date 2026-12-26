@@ -1,0 +1,87 @@
+{
+  "classes": {
+    "analysis": 21,
+    "archive": 8,
+    "authority": 1,
+    "counterexample": 15,
+    "historical": 1,
+    "method": 7,
+    "model": 2,
+    "native": 1,
+    "proposal": 47,
+    "provenance": 1,
+    "recount": 16,
+    "rerun": 2,
+    "scope": 18,
+    "specification": 12,
+    "template": 1
+  },
+  "groups": {
+    "formal-verification": {
+      "lines": 695,
+      "pending": 7
+    },
+    "formal-verification/CONTRACT-CNL-01": {
+      "artifact-pending": 6,
+      "lines": 0
+    },
+    "formal-verification/CONTRACT-CNL-FULL-FORM-MUTATIONS-01": {
+      "artifact-pending": 2,
+      "lines": 0
+    },
+    "formal-verification/CONTRACT-CNL-MUTATION-MATRIX-01": {
+      "artifact-pending": 5,
+      "lines": 0
+    },
+    "formal-verification/PROOF-OBLIGATION-BENCHMARK": {
+      "artifact-pending": 835,
+      "lines": 6840,
+      "pending": 79
+    },
+    "formal-verification/RT-07": {
+      "artifact-pending": 305,
+      "lines": 6759,
+      "partial": 21,
+      "pending": 74
+    },
+    "formal-verification/RT-32": {
+      "artifact-pending": 151,
+      "lines": 2309,
+      "partial": 12,
+      "pending": 28
+    },
+    "formal-verification/RT-33": {
+      "artifact-pending": 863,
+      "lines": 12704,
+      "pending": 173
+    },
+    "formal-verification/SCHEDULE-INVARIANCE-01": {
+      "artifact-pending": 3,
+      "lines": 0
+    },
+    "formal-verification/complexity-and-resource-guarantees": {
+      "lines": 12,
+      "pending": 1
+    },
+    "formal-verification/program-semantics-and-verification": {
+      "lines": 13,
+      "pending": 1
+    },
+    "formal-verification/proof-methods-and-trust": {
+      "lines": 16,
+      "pending": 1
+    }
+  },
+  "lines": 2816,
+  "prior": "50e0f6b1bde7e71f488fbf3c3c7e22298fc73022",
+  "residual_files": {
+    "artifact-pending": 2170,
+    "partial": 33,
+    "pending": 364
+  },
+  "residual_lines": 29348,
+  "retained_receipts": 66,
+  "reviewed": 32,
+  "revision": "6aaa24a3bfd67723ca570aeeeb5bd7abec3413b9",
+  "support": 70
+}

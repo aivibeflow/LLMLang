@@ -254,7 +254,10 @@ fn comparison(file: &File, symbols: [Ident; 3]) -> Result<(Value, String)> {
     Ok((facts, source))
 }
 
-pub(super) fn review(server: &Server, owner: &Program, report: &Value) -> Result<Value> {
+#[path = "pipe_lowering/root.rs"]
+mod root;
+
+pub(super) fn review(server: &Server, owner: &Program, report: &Value, operations: &Value) -> Result<(Value, Value)> {
     let package = owner.package();
     let requirements = requirements(&package)?;
     let memory = &report["pipe_memory"];
@@ -321,7 +324,7 @@ pub(super) fn review(server: &Server, owner: &Program, report: &Value) -> Result
         symbols.push(symbol);
     }
     let file = syn::parse_file(&output.source).map_err(validation)?;
-    let (facts, _) = comparison(
+    let (facts, unit) = comparison(
         &file,
         symbols
             .try_into()
@@ -331,9 +334,25 @@ pub(super) fn review(server: &Server, owner: &Program, report: &Value) -> Result
         "caller_source_hash":source,"memory_query":memory["query_hash"],"ownership":report["descriptor_ownership"],
         "primitive":edge,"selected":selected,"native_source":facts,
         "explicit_syscalls_in_comparison":[0,1,3,7,293],"process_restart_exclusion_checked":false,
-        "kernel_memory":"ASSUMED","dispatch_result_effects_approved":false,
+        "kernel_memory":"ASSUMED","dispatch_result_effects_approved":true,
+        "conditional_dispatch":{
+            "status":"ASSUMED","scope":"ADR-059/0006","kernel":"adc218676eef25575469234709c2d87185ca223a",
+            "abi":"native-x86_64-linux-LP64","noninterposed_final_return_only":true,
+            "errno":[-4095,-1],"error_output":"discard","requires_exclusive_table_and_loans":true,
+            "requires_process_restart_exclusion":true,
+            "pipe2":{"number":293,"flags":524288,"pair":"initialized-I32x2",
+                "zero":["fresh_blocking_cloexec_reader","fresh_blocking_cloexec_writer"],
+                "errno_installs":[],"effects":["allocate_descriptor","create_pipe","modify_user_buffer"]},
+            "poll":{"number":7,"nfds":1,"fd":"live_reader","events":1,"revents_in":0,
+                "timeouts_ms":[10,1000],"zero":"zero_revents","one":"nonzero_revents",
+                "ownership_change":false,"effects":["modify_user_buffer","suspend_calling_thread"]}
+        },
+        "selected_dispatch_providers":[],"dispatch_preconditions_established":false,
         "native_binary_verified":false,"application_admitted":false});
-    Ok(json!({"query_hash":hash(&("llmlang-pipe-lowering/v1",&query))?,"query":query}))
+    let lowering = json!({"query_hash":hash(&("llmlang-pipe-lowering/v1",&query))?,"query":query});
+    let root = root::review(server, owner, provider, operations, &lowering, &unit)
+        .unwrap_or_else(|e|json!({"status":"REJECTED","message":e.message}));
+    Ok((lowering, root))
 }
 
 #[cfg(test)]

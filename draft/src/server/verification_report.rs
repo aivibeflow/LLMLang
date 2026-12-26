@@ -542,3 +542,50 @@ fn contract(package: &Package, report: &Value, implementation: &str, hash: &str)
     }
     Ok(resolved)
 }
+
+/// Join a modular counterexample to this request's independently checked target
+/// selections. Never add a concrete implementation to the caller proof input.
+pub(super) fn bind_forwarded_failures(
+    program: &super::Program, upgrade: Option<&Value>, failures: &mut [Value],
+) -> Result<()> {
+    for failure in failures {
+        let evidence = &failure["evidence"];
+        let Some(slots) = evidence.get("forwarded_slots") else { continue };
+        let call = evidence.get("public_call").unwrap_or(&evidence["invalid_call"]);
+        let function = &failure["function"];
+        let source = &function["canonical_body"]["body"]["statements"][0]["value"];
+        let reference = &source["reference"];
+        let parameters = &function["function_signature"]["typed_signature"]["parameters"];
+        let expected = source["arguments"].as_array().ok_or_else(|| super::validation("missing forwarded operands"))?
+            .iter().map(|a| {
+                let id = a["id"].as_u64().filter(|_| a["kind"] == "binding")
+                    .ok_or_else(|| super::validation("invalid forwarded binding"))?;
+                Ok(json!(["var", field(&parameters[id as usize], "name")?]))
+            }).collect::<Result<Vec<_>>>()?;
+        if evidence["status"] != "confirmed-contract" || source["kind"] != "package_call"
+            || reference["required_interface_hash"] != call["interface_hash"]
+            || reference["required_contract_hash"] != call["required_contract_hash"]
+            || slots.as_array() != Some(&expected)
+        {
+            return Err(super::validation("changed forwarded counterexample site"));
+        }
+        let selections = upgrade.filter(|gate| gate["ok"] == true)
+            .and_then(|gate| gate["checks"].as_array()).into_iter().flatten()
+            .filter(|check| check["caller_package"] == program.name
+                && check["caller_impl_hash"] == function["impl_hash"]
+                && check["call_site"] == "/canonical_body/body/statements/0/value"
+                && check["package_slot"] == reference["package_slot"]
+                && check["qualified_interface"] == reference["qualified_interface"]
+                && check["required_interface_hash"] == call["interface_hash"]
+                && check["required_contract_hash"] == call["required_contract_hash"]
+                && check["function_signature_hash"] == reference["function_signature_hash"])
+            .map(|check| check["verification_context_hash"].as_str()
+                .ok_or_else(|| super::validation("missing provider context")))
+            .collect::<Result<BTreeSet<_>>>()?;
+        if selections.is_empty() {
+            return Err(super::validation("missing selected forwarded counterexample provider"));
+        }
+        failure["provider_contexts"] = json!(selections);
+    }
+    Ok(())
+}

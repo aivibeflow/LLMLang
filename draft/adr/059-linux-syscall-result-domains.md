@@ -51,6 +51,45 @@ no acquisition. No other role gains a memory premise here. Keep an
 unmatched boundary unsupported even when its proposed ABI matches
 the register plan.
 
+### Conditional dispatch for 0006
+
+On 2026-12-26 at 21:39:27 MSK the owner accepted both contracts in
+the [two-call proposal](../reports/implementation-074-pipe-dispatch-proposal.md)
+at `50287e7c7f510463bf389ef54a38ee76935686b3`. The following facts are
+**ASSUMED** only for enabled native Linux v6.12
+`adc218676eef25575469234709c2d87185ca223a` x86-64 LP64 operations.
+Require the exact native ABI and ordinary dispatch without interposition.
+Exclude x32, compat, emulation, tracing and any policy or signal mechanism
+that substitutes arguments, dispatch, effects or results. Require exclusive
+descriptor table access for the protected slots and the ADR-052 stable,
+initialized, aligned, whole-place exclusive loans. Retain loans across
+internal restarts to final synchronous return. Exclude explicit
+`restart_syscall` access after release across the entire process.
+
+* **pipe2 (293)** takes the whole two-I32 pair followed by exactly
+  `O_CLOEXEC` (524288). Signed I64 zero installs two distinct fresh
+  blocking close-on-exec descriptors in reader then writer order,
+  possibly including descriptor zero. Apply ADR-065 D separately to
+  each owner. Negative errno installs neither. Ignore even partially
+  copied numbers on error and close none of them. Effects are exactly
+  `allocate_descriptor`, `create_pipe`, `modify_user_buffer`.
+* **poll (7)** takes one initialized pollfd for the live reader with
+  POLLIN and zero revents, count one and timeout 10 then 1000 ms at
+  the respective sites. Only revents may be written. Signed I64 zero
+  implies zero revents, one implies nonzero revents, and negative errno
+  discards output meaning. Ownership is unchanged. Effects are exactly
+  `modify_user_buffer`, `suspend_calling_thread`. Error or hangup may
+  produce a positive count. Check POLLIN and the subsequent read separately.
+
+Negative errno means [-4095,-1]. Any other final word outside these
+cases invalidates the premise. No fatal-path coverage, implicit retry,
+error preservation, future readiness, progress, termination, durability
+or offset isolation follows. No socket, process or duplication rights
+change. The assumptions supply no pointer syntax or selected catalog row.
+Require independent exact wrapper and primitive bindings, argument and
+whole-place ABI lowering, caller, cleanup and process checks before use.
+Keep unmatched providers unsupported.
+
 ### Unified Linux x86-64 return type
 
 The active unified Linux x86-64 boundary returns ordinary LLMLang

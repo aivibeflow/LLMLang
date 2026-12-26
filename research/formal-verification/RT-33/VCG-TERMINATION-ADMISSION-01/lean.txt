@@ -1,0 +1,6 @@
+'countdown_exit' does not depend on any axioms
+'decrement_progress' depends on axioms: [propext, Classical.choice, Quot.sound]
+'rank_bounded' does not depend on any axioms
+'inverse_rank_not_decreasing' does not depend on any axioms
+'stutter_not_decreasing' does not depend on any axioms
+'wrong_exit_not_zero' does not depend on any axioms

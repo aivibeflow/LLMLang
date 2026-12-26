@@ -217,6 +217,8 @@ mod owned_text;
 mod owned_c_string;
 mod utf8_transfer;
 mod errno_adapter;
+mod scoped_emission;
+mod scalar_emission;
 mod hosted;
 mod byte_output;
 mod numeric_entry;
@@ -302,6 +304,11 @@ mod read_exact_return_layout;
 mod structural_result;
 mod record_call;
 mod sum_call;
+mod iterator_chain;
+mod vector_call;
+mod zip_consumer;
+mod owned_event;
+mod observation_call;
 mod record_mutation;
 mod parent_record;
 mod decimal_write;
@@ -1010,7 +1017,7 @@ impl Server {
             )
         }).map_err(|error| {
             let error = memory_read::file_frame::with_selection(self, current, error);
-            let error = application_frames::with_layout(self, current, error);
+            let error = application_frames::with_layout(self, current, &args.operations, error);
             let error = bounded_transfer::with_providers(self, current, error);
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
@@ -1020,6 +1027,9 @@ impl Server {
         })?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
+        if memory_read::entry::transient(&workspace.program) {
+            return Err(memory_read::entry::gate(self, &workspace.program, &args.operations));
+        }
         run_timing::measure("mcp-stage", "apply_change_set/validate edited program", || {
             self.validate_edit(&mut workspace.program)?;
             self.check_live_inputs(&workspace.program)
@@ -1232,6 +1242,9 @@ impl Server {
     }
 
     fn validate_in(&self, program: &Program, views: Option<&publication::Views>) -> Result<Package> {
+        if memory_read::entry::transient(program) {
+            return Err(validation("scoped Result requires checked startup and runtime"));
+        }
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && program.selection.entry_point.is_some()
         {
@@ -2018,68 +2031,10 @@ impl Server {
         Ok(dependencies)
     }
 
-    fn native_output_selected(
-        &self,
-        program: &Program,
-        package: &mut Package,
-        target: native::Target<'_>,
-        c_shared: bool,
-        runtime_profile: RuntimeProfile,
-        pinned_heavy_loop: Option<native::PinnedHeavyLoop<'_>>,
-        selected: Option<(&BTreeMap<String, &Program>, publication::ClosureMembers)>,
-        expected_native: Option<&Vec<Value>>,
-        #[cfg(test)] pinned_probe: Option<native::PinnedProbe<'_>>,
-    ) -> Result<(native::Output, Option<String>)> {
-        #[cfg(test)]
-        if pinned_probe.is_some() && (c_shared || runtime_profile == RuntimeProfile::Independent) {
-            return Err(validation("pinned probe requires hosted native lowering"));
-        }
-        if c_shared && runtime_profile == RuntimeProfile::Independent {
-            return Err(ServerError::new(
-                "UnsupportedProfile",
-                "independent Linux runtime profile requires a native executable",
-            ));
-        }
-        let mut exports = BTreeMap::new();
-        let mut declarations = BTreeMap::new();
-        let mut missing = None;
-        let main = format!("{}.main", program.name);
-        for (name, binding) in Self::native_catalog(program)? {
-            let declaration = if c_shared {
-                let Some(export) = program.native_export(&binding.pin.interface_hash) else { continue };
-                Some(llmlang_spg::CExport::from_value(&package.manifest, export).map_err(validation)?)
-            } else {
-                None
-            };
-            match binding.select(target, &package.tables["functions"]) {
-                Ok((_, implementation)) => {
-                    if let Some(declaration) = declaration {
-                        declarations.insert(name.clone(), declaration);
-                    }
-                    exports.insert(name, implementation.into());
-                }
-                Err(error) if !c_shared && error.code == "MissingImplementation" && name != main => {
-                    missing.get_or_insert(error);
-                }
-                Err(error) => return Err(error),
-            }
-        }
-        if exports.is_empty() {
-            if c_shared {
-                return Err(invalid("package has no selected C exports"));
-            }
-            if let Some(error) = missing {
-                return Err(error);
-            }
-        }
-        if program.is_archived_builtin_with_retired_simd()? {
-            return Err(ServerError::new(
-                "MissingImplementation",
-                "archived builtin exports retired SIMD providers",
-            ));
-        }
-        let proof_dependencies = selected.as_ref().map(|(dependencies, _)| *dependencies);
-        let (owners, bindings) = if let Some((dependencies, members)) = selected {
+    fn lowering_catalog(
+        &self, program: &Program, package: &Package, target: native::Target<'_>,
+        dependencies: &BTreeMap<String, &Program>, members: publication::ClosureMembers,
+    ) -> Result<native::CallBindings> {
             let mut catalog = self.selected_catalogs(program, dependencies)?;
             for (owner, implementation) in std::iter::once(program).chain(dependencies.values().copied())
                 .flat_map(|owner| owner.tables["functions"].iter()
@@ -2200,6 +2155,72 @@ impl Server {
             catalog.package_links = members.links;
             catalog.dependent_bindings = members.dependent_bindings;
             catalog.foreign = Some(members.foreign);
+            Ok(catalog)
+    }
+
+    fn native_output_selected(
+        &self,
+        program: &Program,
+        package: &mut Package,
+        target: native::Target<'_>,
+        c_shared: bool,
+        runtime_profile: RuntimeProfile,
+        pinned_heavy_loop: Option<native::PinnedHeavyLoop<'_>>,
+        selected: Option<(&BTreeMap<String, &Program>, publication::ClosureMembers)>,
+        expected_native: Option<&Vec<Value>>,
+        #[cfg(test)] pinned_probe: Option<native::PinnedProbe<'_>>,
+    ) -> Result<(native::Output, Option<String>)> {
+        #[cfg(test)]
+        if pinned_probe.is_some() && (c_shared || runtime_profile == RuntimeProfile::Independent) {
+            return Err(validation("pinned probe requires hosted native lowering"));
+        }
+        if c_shared && runtime_profile == RuntimeProfile::Independent {
+            return Err(ServerError::new(
+                "UnsupportedProfile",
+                "independent Linux runtime profile requires a native executable",
+            ));
+        }
+        let mut exports = BTreeMap::new();
+        let mut declarations = BTreeMap::new();
+        let mut missing = None;
+        let main = format!("{}.main", program.name);
+        for (name, binding) in Self::native_catalog(program)? {
+            let declaration = if c_shared {
+                let Some(export) = program.native_export(&binding.pin.interface_hash) else { continue };
+                Some(llmlang_spg::CExport::from_value(&package.manifest, export).map_err(validation)?)
+            } else {
+                None
+            };
+            match binding.select(target, &package.tables["functions"]) {
+                Ok((_, implementation)) => {
+                    if let Some(declaration) = declaration {
+                        declarations.insert(name.clone(), declaration);
+                    }
+                    exports.insert(name, implementation.into());
+                }
+                Err(error) if !c_shared && error.code == "MissingImplementation" && name != main => {
+                    missing.get_or_insert(error);
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        if exports.is_empty() {
+            if c_shared {
+                return Err(invalid("package has no selected C exports"));
+            }
+            if let Some(error) = missing {
+                return Err(error);
+            }
+        }
+        if program.is_archived_builtin_with_retired_simd()? {
+            return Err(ServerError::new(
+                "MissingImplementation",
+                "archived builtin exports retired SIMD providers",
+            ));
+        }
+        let proof_dependencies = selected.as_ref().map(|(dependencies, _)| *dependencies);
+        let (owners, bindings) = if let Some((dependencies, members)) = selected {
+            let catalog = self.lowering_catalog(program, package, target, dependencies, members)?;
             (Self::selected_owners(program, package, dependencies)?, catalog)
         } else {
             (self.native_owners(program, package)?, self.native_catalogs(program)?)
@@ -2216,6 +2237,8 @@ impl Server {
             #[cfg(test)]
             pinned_probe,
         )?;
+        scalar_emission::check_output(package, &bindings, proof_dependencies, target, &output)?;
+        scoped_emission::check_output(package, &bindings, &output)?;
         bootstrap_scoped_command_projector::check_output(package, &output)?;
         output.ordinary_frames = startup_frame::ordinary_output::check_program(
             self, program, package, &bindings, &output, target,
@@ -2341,6 +2364,22 @@ impl Server {
                 && ["state_construction_checks", "state_mutation_checks"].iter().all(|section| {
                     !report["report"][*section].as_array().is_some_and(|checks| !checks.is_empty())
                 });
+            for &id in &managed_requirements {
+                let row = &package.tables["functions"][id];
+                if native_region::transaction::matches(row) {
+                    let (_, context) = native_region::transaction::check(package, row)?;
+                    let job = native_region::protocol::job(package, row, &context)?;
+                    let mut checks: Vec<_> = report["report"]["managed_region_checks"].as_array().into_iter()
+                        .flatten().filter(|r| r["implementation_hash"] == id).cloned().collect();
+                    if !state_solver::verified_protocol(&job, &checks) {
+                        return Err(ServerError::new("VerificationFailed", "incomplete managed runtime proof"));
+                    }
+                    for check in &mut checks {
+                        check.as_object_mut().unwrap().remove("local_run_proof_key");
+                    }
+                    output.managed_protocol_checks.insert(id.to_string(), checks);
+                }
+            }
             let missing_managed_evidence = managed_requirements.iter().any(|implementation| {
                 !report["report"]["managed_region_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
                     check["implementation_hash"] == *implementation && check["status"] == "VERIFIED"
@@ -3065,7 +3104,7 @@ impl Server {
         // Scoped output proof: retain every native gate. Only offer a proof
         // for a freshly generated owner query, with no foreign context and
         // the exact selected provider projection. No state or verdict reuse.
-        let scoped = if linux_executable && program.unified && native_context.is_none()
+        let scoped_certificates = if linux_executable && program.unified && native_context.is_none()
             && selected.is_some() && roots.is_some() && action == "verify"
             && !plan.sequence_checks.is_empty()
             && std::iter::once(program).chain(dependencies.values().copied())
@@ -3077,7 +3116,12 @@ impl Server {
         } else {
             None
         };
-        let result = self.check_plan_in_context(action, &plan, package, history_program, &unsupported, native_context, scoped.as_ref())
+        // A target build must never open unrelated catalog slots. Only a local
+        // protocol row with this exact selected projection is a reuse candidate.
+        let scoped = (action == "verify" && roots.is_some() && plan.request["managed_region_jobs"]
+            .as_array().is_some_and(|jobs| jobs.iter().any(|j| j.get("protocol").is_some())))
+            .then(|| verification_runs::History::selected(self, program, dependencies)).transpose()?;
+        let result = self.check_plan_in_context(action, &plan, package, history_program, &unsupported, native_context, scoped_certificates.as_ref(), scoped.as_ref())
             .map(|mut reply| {
                 if let Some(context) = native_context {
                     reply["verification_context"] = context.clone();
@@ -3521,6 +3565,15 @@ impl Server {
                             if checks.is_empty() && file_buffer::transferred_or_borrowed(
                                 self, program, dependencies, &edges, hash, &structure, row,
                             )? { continue; }
+                            if let Some(edge) = hosted::frame_release(package, row)? {
+                                if parent_record::frame_operations(&edge).any(|op| op["struct_impl_hash"] == structure
+                                    && op["callee_impl_hash"].as_str().is_some_and(|id|
+                                        checked.contains(id) && obligations.contains_key(id)))
+                                    && obligations.contains_key(hash)
+                                {
+                                    continue;
+                                }
+                            }
                             // These two projections validate their closed cleanup
                             // obligations below. All other implicit drops stay unsupported.
                             if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND
@@ -3529,8 +3582,17 @@ impl Server {
                             {
                                 continue;
                             }
+                            let carries = |job: &Value| {
+                                let op = &job["transfer_release"]["selected"];
+                                op["struct_impl_hash"] == structure
+                                    && op["callee_impl_hash"].as_str().is_some_and(|pin| checked.contains(pin))
+                            };
+                            if record_call::covers(row) && record_call::checked(package, row)?.jobs.iter().any(carries) {
+                                continue;
+                            }
                             if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
                                 let (_, job) = record_mutation::checked(package, row)?;
+                                if carries(&job) { continue; }
                                 if job["selected_cleanups"].as_array().is_some_and(|sequence|
                                     sequence.iter().any(|op| op["struct_impl_hash"] == structure)
                                     && sequence.iter().all(|op| op["callee_impl_hash"].as_str().is_some_and(|pin| checked.contains(pin))))
@@ -3550,6 +3612,28 @@ impl Server {
                     if !checks.is_empty() {
                         state_checks.insert(hash);
                         let row = &package.tables["functions"][hash];
+                        if let Some(edge) = hosted::frame_release(package, row)? {
+                            // No access to a field is expressible in this grammar.
+                            // Preserve the input invariant by identity up to the
+                            // one transfer or the independently checked release.
+                            if !obligations.contains_key(hash) || checks.iter().any(|c|
+                                c["rule_kind"] != "invariant" || !parent_record::frame_operations(&edge).any(|op|
+                                    c["struct_impl_hash"] == op["struct_impl_hash"] && c["contract_hash"] == op["invariant_contract"]))
+                            { return Err(validation("unsupported hosted state obligation")); }
+                            let body = &row["canonical_body"]["body"];
+                            if body["mode"] == "driver" {
+                                let worker = completion::owner_worker(body)?;
+                                let catalog = catalogs.interfaces.get(hash).ok_or_else(|| validation("missing frame catalog"))?;
+                                let binding = catalog.get(worker).ok_or_else(||validation("missing frame worker"))?;
+                                let (_, id) = binding.select(native::LINUX_X86_64, &package.tables["functions"])?;
+                                if !checked.contains(id) || !obligations.contains_key(id) || hosted::frame_release(package, &package.tables["functions"][id])? != Some(edge) {
+                                    return Err(validation("missing transferred frame proof"));
+                                }
+                                modeled_calls.entry(hash).or_default().insert((id.to_owned(), binding.pin.required_contract_hash.clone()));
+                            }
+                            modeled.push((hash, checks));
+                            continue;
+                        }
                         if record_call::covers(row) {
                             let call = record_call::checked(package, row)?;
                             if call.jobs.iter().any(|j| j["mutation"]["whole_value"] == true || j.get("immutable_exits").is_some() || j.get("loan_update").is_some())
@@ -3737,6 +3821,11 @@ impl Server {
                         syscall_checks.push(check);
                     }
                     forwarded.insert(hash);
+                    continue;
+                }
+                if program.unified && state_checks.contains(hash)
+                    && dependency_upgrade::effects::cleanup::behavioral(self, program, hash, row, checks)?
+                {
                     continue;
                 }
                 if errno_adapter::covers(row) {
@@ -3948,6 +4037,26 @@ impl Server {
             }
             let mut frame_proofs = BTreeSet::new();
             for &hash in &checked {
+                let row = &package.tables["functions"][hash];
+                if vector_call::covers(row) && !vector_call::forwarding(row)? {
+                    frame_proofs.insert(hash);
+                    let mut job = json!({"kind":llmlang_spg::named_function_text::vector_call::KIND,
+                        "implementation_hash":hash,"contract_hash":row["provided_contract_hash"]});
+                    vector_call::proof(package, hash, None, catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref), &mut job)?;
+                    sequence_checks.push(job);
+                }
+                if zip_consumer::covers(row) {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(zip_consumer::job(package, hash, row)?);
+                }
+                if owned_event::covers(row) {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(owned_event::job(package, hash, row)?);
+                }
+                if iterator_chain::covers(row) {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(iterator_chain::job(package, hash, row)?);
+                }
                 if memory_read::kind(&package.tables["functions"][hash]) == Some(true) {
                     frame_proofs.insert(hash);
                     sequence_checks.push(memory_read::loop_job(package, hash, &package.tables["functions"][hash])?);
@@ -4272,7 +4381,7 @@ impl Server {
         history_program: Option<&Program>,
         unsupported: &[&Value],
     ) -> Result<Value> {
-        self.check_plan_in_context(action, plan, package, history_program, unsupported, None, None)
+        self.check_plan_in_context(action, plan, package, history_program, unsupported, None, None, None)
     }
 
     fn proof_directory(&self, native_context: Option<&Value>) -> Result<PathBuf> {
@@ -4288,6 +4397,7 @@ impl Server {
         history_program: Option<&Program>,
         unsupported: &[&Value], native_context: Option<&Value>,
         scoped_certificates: Option<&verification_runs::History<'_>>,
+        scoped: Option<&verification_runs::History<'_>>,
     ) -> Result<Value> {
         let proof_directory = self.proof_directory(native_context)?;
         let mut platform_refusals = Vec::new();
@@ -4302,6 +4412,7 @@ impl Server {
         }
         let uses_run_history = !plan.sequence_checks.is_empty()
             || plan.request["record_result_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty())
+            || plan.request["managed_region_jobs"].as_array().is_some_and(|jobs| jobs.iter().any(|j| j.get("protocol").is_some()))
             || plan.request["state_construction_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty());
         let history = history_program.filter(|_| uses_run_history)
             .map(|program| verification_runs::History::open(self, program, package, &plan.sequence_checks)).transpose()?;
@@ -4354,7 +4465,7 @@ impl Server {
             }
         };
         let run = |input: &Value| scalar_backend::handle(input, &self.scalar_projections,
-            &self.boogie_queries, solve, || self.check_state(input, history.as_ref()));
+            &self.boogie_queries, solve, || self.check_state(input, history.as_ref(), scoped));
         let result = if request.get("word_inputs").is_some() {
             word_verification::check(package, &request, run)
         } else { run(&request) };
@@ -4404,7 +4515,8 @@ impl Server {
                         || request["record_result_jobs"].as_array().unwrap().iter().zip(checks)
                             .any(|(job, check)| !state_solver::verified_record_result(
                                 job, check, &request["package"]["manifest"], history.as_ref(),
-                            ))
+                            ) && !history.as_ref().is_some_and(|owner|
+                                    sequence_certificates::closed::verified(job, check, &request, owner)))
                 })
             {
                 return Err(ServerError::new("ToolError", "backend omitted required record result proofs"));
@@ -4447,8 +4559,8 @@ impl Server {
         Ok(reply)
     }
 
-    fn check_state(&self, request: &Value, history: Option<&verification_runs::History<'_>>) -> Result<Value> {
-        self.with_z3_solver(|solver| state_solver::evaluate(request, solver, &self.state_compositions, &self.record_queries, history))
+    fn check_state(&self, request: &Value, history: Option<&verification_runs::History<'_>>, scoped: Option<&verification_runs::History<'_>>) -> Result<Value> {
+        self.with_z3_solver(|solver| state_solver::evaluate(request, solver, &self.state_compositions, &self.record_queries, history, scoped))
     }
 
     fn with_z3_solver<T>(&self, operation: impl FnOnce(&mut z3_solver::Solver) -> Result<T>) -> Result<T> {
@@ -4836,7 +4948,9 @@ impl Server {
             }
         }
         let failures = if portable.is_none() {
-            verification_report::failures(&package, &report["report"])?
+            let mut failures = verification_report::failures(&package, &report["report"])?;
+            verification_report::bind_forwarded_failures(program, upgrade.as_ref(), &mut failures)?;
+            failures
         } else {
             Vec::new()
         };
@@ -5484,8 +5598,15 @@ impl Server {
             None,
         )?;
         let package_entry = bootstrap_package_entry::attach(self, program, &mut output)?;
-        if !feature_contexts.is_empty() {
-            dependency_upgrade::effects::check_runtime(&output, program.selection.entry_point.is_some())?;
+        let captures_record = output.calls.keys().any(|id| package.tables["functions"].get(id)
+            .is_some_and(|row| hosted::covers(row) && hosted::owner_pin(&row["canonical_body"]["body"]).is_some()));
+        if captures_record {
+            if feature_contexts.is_empty() {
+                return Err(validation("missing compiled release evidence for hosted frame"));
+            }
+            hosted::check_frame_artifact(self, program, &package, &output, target)?;
+        } else if !feature_contexts.is_empty() {
+            dependency_upgrade::effects::check_runtime(program, &output, target, program.selection.entry_point.is_some())?;
         }
         let native_receipt = unified_native::receipt(&output)?;
         // Only the final linked executable identifies backend-introduced
@@ -5627,6 +5748,9 @@ impl Server {
         }
         if !output.reserved_renderers.subjects.is_empty() {
             response["ordinary_reserved_renderer"] = json!(output.reserved_renderers.subjects);
+        }
+        if !output.managed_protocol_checks.is_empty() {
+            response["managed_protocol_checks"] = json!(output.managed_protocol_checks);
         }
         if !output.ordinary_frames.subjects.is_empty() {
             response["ordinary_run_frame"] = json!(output.ordinary_frames.subjects);

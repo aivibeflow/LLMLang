@@ -1,0 +1,23 @@
+{
+  "pointer": {
+    "canonicalBody": "{ unsafe { c_offset(task, 1) } }"
+  },
+  "mutation": {
+    "canonicalBody": "{ self.balance = -1i64; }"
+  },
+  "plain": {
+    "canonicalBody": "{ return 0i32; }"
+  },
+  "weak": {
+    "canonicalBody": "{ return 37i32; }"
+  },
+  "bounded": {
+    "canonicalBody": "{ return 81i32; }"
+  },
+  "variant": {
+    "canonicalBody": "{ portable_integer_providers::variant() }"
+  },
+  "conditional": {
+    "canonicalBody": "{ if true { portable_integer_providers::variant() } else { 0i32 } }"
+  }
+}

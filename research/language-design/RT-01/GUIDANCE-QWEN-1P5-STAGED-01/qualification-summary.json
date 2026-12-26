@@ -1,0 +1,80 @@
+{
+  "arms": {
+    "staged": {
+      "cases": 4,
+      "elapsed_ms_per_accepted": 13247.2148785,
+      "guidance_round_trips": 32,
+      "logit_requests": 34,
+      "native_calls": 30,
+      "native_positions": 836,
+      "native_wall_ns": 25393057247,
+      "process_cpu_ns": 98369924914,
+      "verdicts": {
+        "accepted": 2,
+        "dependent": 0,
+        "edit-refused": 1,
+        "infrastructure": 0,
+        "shape": 0,
+        "stale": 1
+      },
+      "visible_output_tokens": 36,
+      "wall_ns": 26494429757
+    },
+    "whole": {
+      "cases": 4,
+      "elapsed_ms_per_accepted": 13363.799367,
+      "guidance_round_trips": 8,
+      "logit_requests": 18,
+      "native_calls": 18,
+      "native_positions": 832,
+      "native_wall_ns": 25784038774,
+      "process_cpu_ns": 99477833201,
+      "verdicts": {
+        "accepted": 2,
+        "dependent": 0,
+        "edit-refused": 1,
+        "infrastructure": 0,
+        "shape": 0,
+        "stale": 1
+      },
+      "visible_output_tokens": 36,
+      "wall_ns": 26727598734
+    }
+  },
+  "both_accepted": [
+    "dev_a",
+    "dev_b"
+  ],
+  "common_setup_wall_ns": 2818559527,
+  "controls_case_count": 4,
+  "pair_mean_task_delta": 0,
+  "paired_family_resample_range_95": [
+    0.0,
+    0.0
+  ],
+  "pairs": [
+    [
+      "dev_a",
+      "label",
+      0
+    ],
+    [
+      "dev_b",
+      "ceiling",
+      0
+    ],
+    [
+      "dev_c",
+      "format",
+      0
+    ],
+    [
+      "dev_d",
+      "window",
+      0
+    ]
+  ],
+  "phase": "qualification",
+  "qualification_wall_ns": 7455000326,
+  "qualified": true
+}

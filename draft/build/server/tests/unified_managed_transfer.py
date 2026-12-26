@@ -180,7 +180,12 @@ def run(binary, work, store):
         report = c.call("verify_workspace",scope(ws))["report"]["report"]
         replay = c.call("verify_workspace",scope(ws))["report"]["report"]
         assert replay["reused_state_checks"] >= len(report["managed_region_checks"]) == 36
-        assert replay["managed_region_checks"] == report["managed_region_checks"]
+        def proof_rows(r):
+            return [{k:v for k,v in x.items() if k != "verification_run_reuse"} for x in r["managed_region_checks"]]
+        assert proof_rows(replay) == proof_rows(report)
+        reused = [r["verification_run_reuse"] for r in replay["managed_region_checks"] if r["phase"] == "runtime_protocol"]
+        assert len({v["run_id"] for v in reused}) == len({v["obligation_hash"] for v in reused}) == 10
+        assert all(v["source"] == "local" and v["solver_check_avoided"] for v in reused)
         context, = report["managed_observations"]
         assert context["layouts"] == {ids[k]:dict(type_hash=ids[k+"_type"],layout_hash=ids[k+"_layout"])
                                      for k in ("account","journal","ledger","result")}

@@ -28,6 +28,8 @@ fn inputs(
     let mut roles = Vec::new();
     let mut fields = BTreeMap::new();
     let mut owner = None;
+    let mut release = None;
+    let mixed = llmlang_spg::named_function_text::record_call::mixed_owner(&body.parameters);
 
     for (i, ty) in body.parameters.iter().enumerate() {
         if ty == "Bool" {
@@ -37,7 +39,11 @@ fn inputs(
         if mode == ReceiverMode::Owned && owner.replace(i).is_some() {
             return Err(validation("multiple live owners"));
         }
-        let (row, job) = crate::parent_record::immutable_input(package, pin)?;
+        let transfer = body.immutable_exits() && mixed == Some(i) && *ty == body.result;
+        let (row, job) = crate::parent_record::immutable_input(package, pin, transfer)?;
+        if let Some(op) = job.get("root_release") {
+            release = Some(super::transfer_release(i, op));
+        }
         for (id, layout) in row.layouts {
             if layouts
                 .insert(id, layout.clone())
@@ -76,9 +82,12 @@ fn inputs(
         .iter()
         .map(|(name, ty)| json!({"name":name,"type":ty}))
         .collect::<Vec<_>>();
-    let job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
+    let mut job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
         "mutation":{"record_fields":leaves,"parameters":{},"steps":[],
         "input_count":count,"result_slot":owner.unwrap_or(count)}});
+    if let Some(edge) = release {
+        job["transfer_release"] = edge;
+    }
     Ok((
         CheckedRow {
             body: syntax,

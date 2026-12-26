@@ -39,6 +39,7 @@ struct Counters {
     direct_z3_checks_started: u64,
     history_lookups: Lookups,
     history_misses: HistoryMisses,
+    projected_input_sat: Lookups,
 }
 
 thread_local! {
@@ -90,6 +91,9 @@ impl Scope {
                 "lookups": counts.history_lookups},
             "direct_z3_checks_started": counts.direct_z3_checks_started,
         });
+        if counts.projected_input_sat.hits + counts.projected_input_sat.misses != 0 {
+            stats["projected_input_sat"] = json!(counts.projected_input_sat);
+        }
         if counts.native_cleanup_proofs.hits != 0 || counts.native_cleanup_proofs.misses != 0 {
             stats["native_cleanup_proofs"] = json!(counts.native_cleanup_proofs);
         }
@@ -144,6 +148,10 @@ pub(super) fn history_lookup(hit: bool, saw_candidate: bool, discharged: bool) {
             misses.secondary_hits += u64::from(discharged);
         }
     });
+}
+
+pub(super) fn projected_input_sat(hit: bool) {
+    update(|stats| stats.projected_input_sat.record(hit));
 }
 
 pub(super) fn direct_z3_check() {

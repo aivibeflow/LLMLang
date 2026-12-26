@@ -1,0 +1,32 @@
+{
+  "study": "vcg-08-paired-benchmark",
+  "criterion": "c4",
+  "experiment": "VCG-RECORD-CHECKER-PHASE-01",
+  "baseline": "6de89b69ef3b4bad73126441299ebdd29230b9ef",
+  "baselineRef": "refs/pull/1098/head",
+  "previousEvidence": ["RT-33-VCG-PHASE-BENCHMARK.md", "RT-33-VCG-CERTIFICATE-PHASE.md", "RT-33-VCG-COMPOSITION-PHASE.md", "VCG-ORDINARY-CONSTRUCTION-RECEIPT-PHASE-01/REPORT.md"],
+  "serverTree": "13334cefbc0292e144faf2ac0044bab31259426c",
+  "libraryTree": "fb14e0d746727e0e17610d629ff08eba5930e1c7",
+  "cargoLockBlob": "afa57b127593dbc905698fa6986099fac0578f43",
+  "tools": {
+    "server": "c12f24db383b374e709439d19190e3d2f9179380987c5e51e81626584d05630c",
+    "z3": "c28f5598836fe6312ed4b25a98525fb58e2800d4c4f8117a1daeb04e6327686c",
+    "cvc5": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+    "carcara": "37fa4204911ea77c9a450fd4585cf9c434fc479b4b7cb572fae496102e6c9773",
+    "versions": "Linux x86-64, CPython 3.12.14, Z3 4.13.3, cvc5 1.4.2, Carcara 1.2.0"
+  },
+  "checkerSource": "https://github.com/ufmg-smite/carcara/releases/download/carcara-1.2.0/carcara-linux",
+  "question": "Does the ordinary exact U8 tray constructor produce an independently checkable certificate, and what observable phases remain under exact warm verification?",
+  "qualification": "Before pooling times, capture the exact positive cold Z3 construction assertions and the exact SMT-LIB file passed to ordinary cvc5/Carcara. Match all declarations and assertions plus production key semantics. Run the pinned real checker independently on the exact positive payload and its own query with no waived rule options; require exit 0, stdout valid, empty stderr. Submit the same honest proof separately against the exact ordinary strict changed-claim query; it must fail. Compare actual ordinary history payloads and the declared solver/checker actions. A failing or holey proof remains a recorded attempt and disqualifies the certificate timing lane.",
+  "oracle": "Enumerate items 0 through 255 and set reserved = 0. The positive claim holds at all 256 inputs. The strict rule fails precisely at input 0. Require ordinary positive publication and negative VerificationFailed with source witness 0. Independently reconstruct the exact supported QF_LIA ranges and guarantee from the stored SPG rule and the real source mapping. Both phases of each pair share the exact workspace revision and obligation IDs.",
+  "measurement": {
+    "pairsPerArm": 6,
+    "order": "Pair index 0..5 alternating arm order; each arm starts in a fresh local catalog, then repeats the same revision in that daemon. The separate qualification pair and its opposite claim are excluded.",
+    "boundary": "Outer monotonic verify RPC latency, native workspace-obligation journal span, native Z3 request/reply spans, actual cvc5 and checker child elapsed and peak RSS via wait4, daemon and live Z3 lifetime high-water RSS, exact pre-check SMT bytes, proof payload bytes, persisted role IDs and cache statistics. Capture ordinary commit separately after comparison. Native encoder work inside state verification has no independent span; report unavailable, without treating residual time or detached work as native encoding.",
+    "success": "Fresh emits Z3 compatibility and construction checks, then cvc5 export and Carcara. Warm checks the same positive job evidence in the stock checker and avoids the construction solver while the compatible record may reuse its verdict. Negative keeps checking the actual violating obligation and refuses commit. Preserve other behaviors as discrepancies.",
+    "timeoutSecondsPerRpc": 35,
+    "maxSecondsPerBatch": 180,
+    "cpu": "Lowest allowed CPU for all sampled processes. Warm means same daemon and exact revision. No OS page-cache flushing."
+  },
+  "decisionRule": "Any changed query or subject, wrong claim accepted, missing phase reported as executed, unavailable exact checker binding, or failure of direct wrong-claim refusal overturns the corresponding scoped claim. Keep c4 open for unobserved separate native encoding, missing costs for inapplicable lanes, and applicable workload coverage."
+}

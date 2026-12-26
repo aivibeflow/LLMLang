@@ -1,0 +1,39 @@
+{
+  "study": "baml-client-parsing",
+  "criterion": "c2",
+  "experiment": "BAML-QWEN-EXPLICIT-STAGED-LIVE-02",
+  "base": "153976c60f209f761da543f3a8b7e3e3760287f9",
+  "question": "When real staged-edit replies are fed byte-for-byte to the generated BAML client and a closed strict JSON reference, do the admitted bindings, scopes or ordered effects change, and how much measured native inference/retry demand differs under each route's stopping rule?",
+  "scope": "Fresh public author-created two-stage graph authorization and activation fixtures. Two graph areas, exact selected binding, distinct stage phase, exact target, ordered effects and changed nodes. Finite semantics only; not production Toolchain/SPG publication or model quality.",
+  "producer": "Official Qwen2.5-Coder-1.5B-Instruct GGUF Q4_K_M, public model revision f86cb2c1fa58255f8052cc32aeede1b7482d4361, local CPU native llama.cpp 0.3.19 exact shared library hashes and production tokenizer inventory. Greedy argmax, clear KV per call, same prompt+generation for both parsers.",
+  "runtime": {
+    "context": 2048,
+    "threads": 4,
+    "seed": 42,
+    "cap": 160,
+    "model_sha256": "cc324af070c2ecbfd324a30884d2f951a7ff756aba85cb811a6ec436933bb046",
+    "tokenizer": {
+      "vocab_size": 151936,
+      "piece_sha256": "4cc002014bb43cd1de0c05a4a2617ae1ec62e4b0676d88db2614c77a8605bae2",
+      "stop_ids": [
+        128247,
+        151643,
+        151645,
+        151662,
+        151663,
+        151664
+      ],
+      "common_disallowed": 526
+    }
+  },
+  "clients": [
+    "BAML generated sync b.parse.Propose only, not its transport; actual pinned package, generated client sources, Pydantic and native runtime hashed",
+    "CPython JSON strict Unicode decode with exact envelopes, exact field types and duplicate property refusal at every nest; no wrapper recovery"
+  ],
+  "raw_witness": "Read-only categorical projection from a strict object or exactly one ASCII json Markdown fence with a strict interior. Neither a normalizer nor a fallback for strict-route admission. No unambiguous witness for conflicts or any other formatting; unknown is never no-change.",
+  "qualification": "Four predeclared development task states, first attempt only, two requested bare/two requested fenced, actual output form independently witnessed. Every exact known bare or fenced completion must fit the fixed tokenizer/cap and pass the expected parser+semantics controls. Each wrong binding/scope/order must still parse and be refused by independent evaluator. Require at least one BAML independently accepted actual reply in each formatting stratum and at least one joint accepted actual reply overall, or stop with no held-out release.",
+  "evaluation": "Only after public freeze with qualifying raw digest, author separately eight new task IDs, both output forms balanced inside four distinct matched families. No reuse of qualification, XGrammar or Guidance cases. Case IDs, exact brief and separate oracle inputs commit before calls. First attempt shared verbatim bytes; if either client fails independently (or estimated output capped), exactly one shared retry, deterministic prompt with prior reply quoted plus fixed neutral instructions and bare format. No parser-specific prompts, no manual repair, no other retries; each route stops on its first independently accepted complete emission. Model calls for audit are actual one shared pool, not sum of counterfactual route consumption. Preserve every reply including refusal/cap and every actually requested retry.",
+  "metrics": "Per-row parse/refuse, witness and two-client projected differences in binding/scope/effect order, independent outcomes and exact stage violations; first pass and after at most one retry, actual shared vs route-stop calls, exact input/output positions incl stop separately, bytes, full model wall/process CPU timings, parser/judge wall separated, cost per accepted under each denominator and unknown monetary usage. Cold init reported separately. Record query attempt order and case-specific old/new graph values. Report both formatting strata and descriptive pair differences; no population inference.",
+  "exclusions": "Synthetic positive and mutation controls are not model observations. Prior c1 fixture observations remain untouched. No billed/remote inference, no external participation or paid service.",
+  "changed_before_any_calls": "New development cases and task briefs express the exact input values in unambiguous numbered prose. The example contains only uppercase metavariables instead of unrelated effect literals. The bare-format instruction specifies first { and last }; no forced output prefill, postprocessing, arm-specific producer, or client/oracle/threshold/model/budget changes. Original negative qualification remains archival and was not rescored."
+}

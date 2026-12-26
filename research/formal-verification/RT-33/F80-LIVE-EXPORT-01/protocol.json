@@ -1,0 +1,11 @@
+{
+  "id": "F80-LIVE-EXPORT-01",
+  "criterion": "optimization-preservation/c2",
+  "base": "1233bb1dc2c38873df7735e62ec8f39e9300a982",
+  "question": "Does the current ordinary sign-copy SPG export, linked at O3, expose the same code at its live address as in its executable segment and preserve every canonical F80 word under a restricted independently checked byte model?",
+  "fixtures": "Sibling F80-COPYSIGN-CORRESPONDENCE-01 check.py ordinary, corpus and probe.rs from base. Preserve retired refusal and both mutant refusals. Capture inspect_spg tables, compiler arguments and emitted package.rs. Rebuild via build_package at O0/O3 and add O3 pointer-byte reporting to probe. Keep O3 rlib and reader. Match export and prior 72 byte instruction projection. Cross-check sibling F80-OPTIMIZED-BYTE-DECODER-01 decode.",
+  "budget": "One fresh Linux x86_64 publication, Rust 1.85.1, Z3 4.13.3, 131472 ordered pairs per level, timeout 300 seconds excluding cargo build. Lean 4.36.0 120 seconds per proof. Retry setup failures with disclosure. No timing inference.",
+  "oracle": "Independently enumerate exponent and boundary pairs. Replace only bit 79 with donor bit, retain all other bits including quiet/signaling and NaN payload. Generate a Lean theorem from mapped bytes, recognizing fixed opcodes/registers, extracting both AND and both fallback immediates. Compose with sibling LoadedCopysign source and canonical theorem. No assumption of compiler correctness for output equality under this model.",
+  "controls": "In data only clear donor mask bit 15, require Lean failure and a signed-zero witness invisible to numeric-zero comparison. Drop or exchange the two final stores, require refusal by ordered byte profile even where final words would agree on exchange. Reject stale graph, duplicate, omitted or substituted evidence and changed verdict by recomputation. Never execute controls.",
+  "decision": "Any mismatch, missed control or unverified proof prevents support. Keep c2 open for trusted source and ISA mapping, caller ABI, effect coverage and hosted proof replay. No workflow or admission changes."
+}
