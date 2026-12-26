@@ -1656,6 +1656,13 @@ mod unified_admission {
         }));
         let graph = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap();
         let node = graph.get("contract_rules", &[&fixture.required, &rule]).unwrap();
+        let caller = graph.get("functions", &[&fixture.package_caller]).unwrap();
+        let required: llmlang_spg::canonical_ast::PackageCall =
+            serde_json::from_value(reference).unwrap();
+        for origin in [node, caller] {
+            assert_eq!(origin.package_references(), &std::collections::BTreeSet::from([required.clone()]));
+        }
+        assert!(graph.get("functions", &[&fixture.caller]).unwrap().package_references().is_empty());
         assert!(node.outgoing().any(|(relation, target)| relation == llmlang_spg::Relation::Import
             && target.object().storage_key == format!("{SLOT}:native_package")));
         for (field, other) in [("required_contract_hash",fixture.required),

@@ -332,46 +332,6 @@ fn historical_pins(
     Ok((pins, packages))
 }
 
-/// Recover the external requirements of a reached implementation.
-/// Exact local edges already come from the graph. The envelope was strictly validated
-/// before admission, so the walk reads the typed node spellings and never
-/// inspects source text; unknown shapes carry no pins.
-fn unified_ast_pins(
-    value: &Value,
-    package_calls: &mut BTreeSet<PackageCall>,
-) -> Result<()> {
-    match value {
-        Value::Object(fields) => {
-            match fields.get("kind").and_then(Value::as_str) {
-                Some("syscall_adapter") => {
-                    package_calls.extend(unified_source::adapter_calls(value)?
-                        .into_iter().map(|(_, call)| call));
-                    return Ok(());
-                }
-                Some("package_call") => {
-                    let reference = fields.get("reference")
-                        .ok_or_else(|| validation("the package call node carries no reference"))?;
-                    let parsed: PackageCall = serde_json::from_value(reference.clone())
-                        .map_err(|error| validation(format!("invalid package call reference: {error}")))?;
-                    parsed.validate().map_err(|error| validation(error.to_string()))?;
-                    package_calls.insert(parsed);
-                }
-                _ => {}
-            }
-            for child in fields.values() {
-                unified_ast_pins(child, package_calls)?;
-            }
-        }
-        Value::Array(items) => {
-            for child in items {
-                unified_ast_pins(child, package_calls)?;
-            }
-        }
-        _ => {}
-    }
-    Ok(())
-}
-
 /// The lowered call pins of one package, keyed by caller implementation.
 #[derive(Default)]
 struct OwnerPins {
@@ -950,18 +910,14 @@ fn visit_implementation<'a>(
             view, provider, &provider_key, Some(callee), None, target, walked, members,
         )?;
     }
-    let mut references: BTreeSet<PackageCall> = members.lowered.get(owner_key).filter(|_| first)
-        .and_then(|lowered| lowered.packages.get(impl_hash))
-        .map(|calls| calls.iter().cloned().collect())
-        .unwrap_or_default();
-    if first && owner.unified {
-        let ast = &function["canonical_body"];
-        if let Some(close) = llmlang_spg::canonical_ast::file_release::FileRelease::close_requirement(ast).map_err(validation)? {
-            references.insert(close);
-        } else {
-            unified_ast_pins(ast, &mut references)?;
-        }
-    }
+    let references = if owner.unified {
+        edges.runtime_packages
+    } else {
+        members.lowered.get(owner_key).filter(|_| first)
+            .and_then(|lowered| lowered.packages.get(impl_hash))
+            .cloned()
+            .unwrap_or_default()
+    };
     visit_requirements(view, owner, owner_key, impl_hash, target, walked, members,
         &references, &edges.packages)
 }
