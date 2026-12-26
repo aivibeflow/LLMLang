@@ -789,7 +789,8 @@
         "cq1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md",
         "cq2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md",
         "eventfd1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md",
-        "cqlease1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md"
+        "cqlease1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md",
+        "cqwake1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-WAKE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -800,7 +801,8 @@
             "cq1",
             "cq2",
             "eventfd1",
-            "cqlease1"
+            "cqlease1",
+            "cqwake1"
           ]
         },
         {

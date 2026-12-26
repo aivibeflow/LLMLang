@@ -121,7 +121,7 @@ In the [Linux eventfd prototype](CQ-EVENTFD-01/REPORT.md), one counter read retu
 
 The [Linux lease and completion run](CQ-LEASE-01/REPORT.md) checked reversed replies through 79 wraps per policy and settled two outstanding loans on each peer exit.
 
-The [Linux wake protocol](CQ-WAKE-01/protocol.md) preregisters five wait placements and one omitted recheck, including a blocked 100-in-128 drain.
+The [Linux wake experiment](CQ-WAKE-01/REPORT.md) observed a sleeping waiter drain 100 records from 128 slots after one signal. Omitting the recheck stranded both records in the paired gap control.
 
 ## OS-04 CPU policy and scaling
 
