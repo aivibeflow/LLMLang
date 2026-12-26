@@ -102,21 +102,67 @@ fn provider(
     }
     let signature = package.function_signature(row).map_err(validation)?;
     if covers(row) {
-        if caller.typed.get("type_parameters").is_some()
-            || signature.typed.get("type_parameters").is_none()
-        {
-            return Err(validation(
-                "expected a single forwarding step from a closed instance",
-            ));
+        ast::prototype(&signature.typed).map_err(validation)?;
+        if caller.typed.get("type_parameters").is_none() {
+            ast::instantiate(&row["canonical_body"], types).map_err(validation)?;
         }
-        // Recheck the forwarding declaration against its pinned leaf first.
-        // A generic caller above cannot itself select a forwarder.
-        replay(package, row, None)?;
-        ast::instantiate(&row["canonical_body"], types).map_err(validation)?;
+        // Never recursively replay from a merged table. The declaration
+        // owner validates its own outgoing edge and its own exact pins.
     } else {
         structural_result::checked_generic_sum(package, row, &signature)?;
     }
     Ok(signature)
+}
+
+/// Validate the complete local prefix before linking other packages.
+/// For an import the retained requirement is all that is available here.
+/// Selected provider replay checks the linked body and receipt separately.
+pub(super) fn check_declaration(package: &Package, owner: &str, root: &Value) -> Result<()> {
+    let mut row = root;
+    let mut visited = std::collections::BTreeSet::new();
+    while covers(row) {
+        let key = row["impl_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing forwarding identity"))?;
+        if !visited.insert(key) {
+            return Err(validation("cyclic generic forwarding"));
+        }
+        let signature = package.function_signature(row).map_err(validation)?;
+        ast::prototype(&signature.typed).map_err(validation)?;
+        if let Some(reference) = super::record_call::external(row)? {
+            if reference.package_slot == owner {
+                return Err(validation("self import in forwarding declaration"));
+            }
+            let provided = row["provided_contract_hash"]
+                .as_str()
+                .ok_or_else(|| validation("missing forwarding contract"))?;
+            let source = row["named_text"]["text"]
+                .as_str()
+                .ok_or_else(|| validation("missing forwarding source"))?;
+            let (named, body) = author(
+                package,
+                owner,
+                &signature,
+                provided,
+                source,
+                llmlang_spg::target_scope(row).map_err(validation)?,
+            )?;
+            if body != row["canonical_body"] || serde_json::to_value(named)? != row["named_text"] {
+                return Err(validation("changed generic forwarding requirement"));
+            }
+            break;
+        }
+        let edge = replay(package, row, None)?;
+        if edge.name.is_empty() {
+            native::check_direct_target(&package.tables["functions"][&edge.call.callee_impl_hash])?;
+        } else if local(package, &edge.name, &edge.call.required_contract_hash)?
+            != edge.call.callee_impl_hash
+        {
+            return Err(validation("changed local forwarding binding"));
+        }
+        row = &package.tables["functions"][&edge.call.callee_impl_hash];
+    }
+    Ok(())
 }
 
 pub(super) fn author(

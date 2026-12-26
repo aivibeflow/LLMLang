@@ -1,0 +1,122 @@
+{
+  "after": [
+    {
+      "arguments": [
+        "U8",
+        "Option<I32>"
+      ],
+      "caller": "bd79830f92dbb92f09e9398148cb33b3bf9d7e6295b32cf95d369add8b1d2fee",
+      "context": "0f0f5d48bb25961b48a28b0d97febe92b3c94fbdb5e1243e5a04b25f4c686628",
+      "dependency_context": "ce4d85ebe23b7a989d0e5bb15ebfd2c6f0daddc8d299844d8e2c5f64574549fe",
+      "obligation": "ca2b488f1af1d2dd6203409c01c14f62d89824f6a72bbd326dba0b862c15a804",
+      "owner": "client",
+      "provider": "ae5b8e1630b172c759ea2c28d9e2ff69310ae22d864b057da671b496d4adc3f9"
+    },
+    {
+      "arguments": [
+        "T",
+        "U"
+      ],
+      "caller": "ae5b8e1630b172c759ea2c28d9e2ff69310ae22d864b057da671b496d4adc3f9",
+      "context": "31a410d6cf2b516b6c425815a49a339a0f01055778290a6fcd7fa51f67b2307d",
+      "obligation": "d35be40c7060d9c8ce61d923eec4ad8764ee28a39e73e97a391754030dbc8cbd",
+      "owner": "relay",
+      "provider": "dc04772e3052a120bad317492a485f2b142a63c49e17bd1d877ff774cd7a4e59"
+    },
+    {
+      "arguments": [
+        "T",
+        "U"
+      ],
+      "caller": "dc04772e3052a120bad317492a485f2b142a63c49e17bd1d877ff774cd7a4e59",
+      "context": "455207d658ad684b068d8e1dfac7cadf3226c5d8b37bbc7208f1efab748bb354",
+      "dependency_context": "78c407dd47491451216d670800dbfddf4afbebad7d00b7ed5670abcd4fc29d10",
+      "obligation": "68d1032b4bf4016d0fb4f156a80637463191ea71f5bd8fdf21e25b73c32ee549",
+      "owner": "relay",
+      "provider": "03169b462803b0b84be787506910d1abd99e70c6dca724bc61430bd2966ac6b2"
+    },
+    {
+      "arguments": [
+        "U",
+        "Result<T,U>"
+      ],
+      "caller": "03169b462803b0b84be787506910d1abd99e70c6dca724bc61430bd2966ac6b2",
+      "context": "b8cbd8acb724d1f318d8311147afaece9e5261f0aec09b6f8880e18776ac95c2",
+      "dependency_context": "caa9b2a1855fcb49fcfefcb666a2a58b79887ed85d4a9593af3ce614069b49b9",
+      "obligation": "50457a4cbd62fe48b6009032f6408b489f1429249461b49eee8d1e339a60fd4c",
+      "owner": "bridge",
+      "provider": "74b988ed7c4db21aa423b88d7492320503cdcacb85622e6a93900c18c2db34c7"
+    }
+  ],
+  "before": [
+    {
+      "arguments": [
+        "U8",
+        "Option<I32>"
+      ],
+      "caller": "bd79830f92dbb92f09e9398148cb33b3bf9d7e6295b32cf95d369add8b1d2fee",
+      "context": "5bcf86c5644711ea20b151a7b92e4eac3594071d735c04ba311894cf1b1d26ee",
+      "dependency_context": "455dde9a9d7ec0ec28156993348cea22db82aa48f34786675600c582a7361e95",
+      "obligation": "609750cfd225a800d5aaae5c4ee132c7083e4ec8e3712710382ab4af3a69cf0f",
+      "owner": "client",
+      "provider": "ae5b8e1630b172c759ea2c28d9e2ff69310ae22d864b057da671b496d4adc3f9"
+    },
+    {
+      "arguments": [
+        "T",
+        "U"
+      ],
+      "caller": "ae5b8e1630b172c759ea2c28d9e2ff69310ae22d864b057da671b496d4adc3f9",
+      "context": "31a410d6cf2b516b6c425815a49a339a0f01055778290a6fcd7fa51f67b2307d",
+      "obligation": "d35be40c7060d9c8ce61d923eec4ad8764ee28a39e73e97a391754030dbc8cbd",
+      "owner": "relay",
+      "provider": "dc04772e3052a120bad317492a485f2b142a63c49e17bd1d877ff774cd7a4e59"
+    },
+    {
+      "arguments": [
+        "T",
+        "U"
+      ],
+      "caller": "dc04772e3052a120bad317492a485f2b142a63c49e17bd1d877ff774cd7a4e59",
+      "context": "3fc44881fa2dfa676b7197a323dd6db7720e6d8d73b68f76e049b68a144b25fe",
+      "dependency_context": "6d77871241f5b2694c6c9c8467470942af0fdaa67343de7b1898485769cabad9",
+      "obligation": "fb3499be9b484b553fa1afa5c5008c536d24f01748984a9456c905072f4b2246",
+      "owner": "relay",
+      "provider": "3194c3d8f0f43a17fc12bb49fb9c8a9a0fa162ddefd201627876355c8a75c8e0"
+    },
+    {
+      "arguments": [
+        "U",
+        "Result<T,U>"
+      ],
+      "caller": "3194c3d8f0f43a17fc12bb49fb9c8a9a0fa162ddefd201627876355c8a75c8e0",
+      "context": "a6d2aa156b8281ed8ce9891b849bb6516535c76eca92edc9f2b278b33fcc6dbe",
+      "dependency_context": "6feb01404d7b6af888027a592e89c7d272def9a1182968c214c0c7bd2545f3df",
+      "obligation": "98e3cc1a8da011612b966ff8763325060bc5ab43647f9351c3c2f1cf2893c324",
+      "owner": "bridge",
+      "provider": "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517"
+    }
+  ],
+  "versions": {
+    "blue": [
+      "b65162c7863fe164c2c0343abc5ef38e2d36c38e91c9cf2ae65303807780df3f",
+      "b65162c7863fe164c2c0343abc5ef38e2d36c38e91c9cf2ae65303807780df3f"
+    ],
+    "bridge": [
+      "476d4d204222c8dd12f300e12a6acfe1aebf4ac5d3ff6ec6d46e414b7812abfa",
+      "d5261c1a4dd6a873bb15f3d1c01b39b645f089810052e6b854d71b9b3a453c87"
+    ],
+    "client": [
+      "1a5e06447657d72c63180ec798568dac798d83fde304164efeccf324065a3b78",
+      "1a5e06447657d72c63180ec798568dac798d83fde304164efeccf324065a3b78"
+    ],
+    "red": [
+      "825a729c5268d1da5b5267969cd7615fd06148be5ab4542d85bdbcea44c0b26d",
+      "825a729c5268d1da5b5267969cd7615fd06148be5ab4542d85bdbcea44c0b26d"
+    ],
+    "relay": [
+      "77b64ae7524ffd892e95d13505c92b263504d2b9c551fac45723354ea44e8d49",
+      "77b64ae7524ffd892e95d13505c92b263504d2b9c551fac45723354ea44e8d49"
+    ]
+  }
+}

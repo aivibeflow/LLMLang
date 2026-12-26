@@ -1106,11 +1106,7 @@ impl Gate<'_> {
                             )?;
                             // This gate checks exact interface compatibility. The ordinary
                             // state solver checks the actual writes in the caller's places.
-                            let plan = if super::record_call::covers(row) {
-                                selected::record_plan(self.server, owner, provider, row, implementation)?
-                            } else {
-                                super::record_call::checked(&self.server.combined_package(owner)?, row)?
-                            };
+                            let plan = selected::record_plan(self.server, owner, provider, row, implementation)?;
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = if owner.tables["contract_rules"].values()
                                 .any(|r| r["contract_hash"] == call.required_contract_hash) {
@@ -1122,7 +1118,8 @@ impl Gate<'_> {
                                     "provider":implementation, "type_arguments":args,
                                     "obligation_hash":id});
                                 if super::sum_call::covers(function) {
-                                    let inner = selected::forwarded_sum(provider, implementation, args)?;
+                                    let dependencies = self.server.resolve_unified_dependencies(provider)?;
+                                    let inner = selected::forwarded_sum(self.server, &dependencies, provider, implementation, args)?;
                                     json!(hash(&("llmlang-forwarded-sum-context/v1", &context, &expected, args, inner))?)
                                 } else {
                                     json!(hash(&("llmlang-parametric-sum-context/v1", &context, &expected, args))?)

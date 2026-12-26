@@ -206,9 +206,6 @@ impl Body {
             result: parse(&self.result)?,
         };
         let count = arity(&sig)?;
-        if !matches!(self.call.reference, Reference::Direct(_)) {
-            return Err(invalid("expected local sum call with enclosing binders"));
-        }
         for arg in &self.call.type_arguments {
             if substitute(&parse(arg)?, &vars[..count])? != *arg {
                 return Err(invalid("noncanonical enclosing binder"));
@@ -269,11 +266,20 @@ impl Body {
 /// Compose one checked forwarding edge with a concrete outer instance.
 /// Replay the full specialized signature and slot moves at the inner edge.
 pub fn instantiate(ast: &Value, outer: &[String]) -> Result<Vec<String>> {
+    if outer.iter().any(|s| concrete_type(s).is_err()) {
+        return Err(invalid("expected a closed outer instance"));
+    }
+    compose(ast, outer)
+}
+
+/// Compose already checked ordered arguments. An abstract incoming edge
+/// keeps the original enclosing binder positions through every hop.
+pub fn compose(ast: &Value, outer: &[String]) -> Result<Vec<String>> {
     let mut body: Body = serde_json::from_value(ast["body"].clone())?;
     body.ast()?;
     let sig = body.abstract_signature()?;
-    if arity(&sig)? != outer.len() || outer.iter().any(|s| concrete_type(s).is_err()) {
-        return Err(invalid("expected a closed outer instance"));
+    if arity(&sig)? != outer.len() {
+        return Err(invalid("wrong forwarder arity"));
     }
     body.parameters = sig
         .parameters
@@ -713,6 +719,31 @@ mod tests {
         }
         named.text = named.text.replace("Right, Left", "Left, Right");
         assert!(replay(&named).is_err());
+    }
+
+    #[test]
+    fn relative_chain_preserves_simultaneous_arguments() {
+        let sig = decode_signature("<A, B>(a: Option<A>, b: Option<B>) -> Option<A>").unwrap();
+        let provider = decode_signature("<X, Y>(b: Option<Y>, a: Option<X>) -> Option<X>").unwrap();
+        let reference = Reference::Direct(DirectCall {
+            impl_hash: "a".repeat(64),
+            required_contract_hash: "b".repeat(64),
+        });
+        let (_, tree) = project(
+            &sig,
+            "{ local::choose::<A, B>(b, a) }",
+            reference,
+            prototype(&provider).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(
+            compose(&tree, &["U".into(), "T".into()]).unwrap(),
+            ["U", "T"]
+        );
+        assert!(compose(&tree, &["T".into(), "Missing".into()]).is_err());
+        assert!(instantiate(&tree, &["U".into(), "T".into()]).is_err());
+        let args = ["Result<U8,Bool>".into(), "Option<I32>".into()];
+        assert_eq!(instantiate(&tree, &args).unwrap(), args);
     }
 
     #[test]

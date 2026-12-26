@@ -5859,15 +5859,15 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             .and_then(|signature| signature["function_signature_content"].as_str())
             .is_some_and(|signature| signature.starts_with('<'));
         if generic {
-            if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
+            if program.unified && sum_call::covers(row) {
+                sum_call::check_declaration(&program.package(), &program.name, row)?;
+            } else if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
                 if !program.unified {
                     return Err(validation("unsupported generic function outside builtin and stdlib"));
                 }
                 let package = program.package();
                 if body["body"]["kind"] == llmlang_spg::named_function_text::parametric_move::KIND {
                     parent_record::checked_move(&package, row)?;
-                } else if sum_call::covers(row) {
-                    sum_call::replay(&package, row, None)?;
                 } else {
                     let signature = package.function_signature(row).map_err(validation)?;
                     structural_result::checked_generic_sum(&package, row, &signature)?;

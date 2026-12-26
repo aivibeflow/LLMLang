@@ -104,7 +104,7 @@ def controls(c, stage, ids):
         (SIG, BODY.replace("Item", "_")),
         (SIG, BODY.replace("Item", "I32")),
         (SIG.replace("Item", "Bool"), BODY.replace("Item", "Bool")),
-        (SIG, BODY.replace("or_else", "pick")),
+        (SIG, BODY.replace("or_else", "absent")),
         (REV, SWAP.replace("Right, Left", "Left, Right")),
         (REV, SWAP.replace("Right, Left", "Right, Right")),
         (REV, SWAP.replace("Right, Left", "Right, Option<Left>")),
@@ -120,7 +120,7 @@ def controls(c, stage, ids):
         )
         reason = (
             ["exact generic sum constructor"] * 4
-            + ["shadows a built-in", "single forwarding step"]
+            + ["shadows a built-in", "missing generic sum interface"]
             + ["argument disagrees"] * 4
             + [
                 "duplicate type parameter",
