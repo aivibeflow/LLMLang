@@ -349,7 +349,17 @@ pub(super) fn value_call(package: &Package, sig: &FunctionSignature, provided: &
     }
     for ty in records {
         let pin = ty["struct_impl_hash"].as_str().ok_or_else(|| validation("missing record input"))?;
-        let (d, _, _) = super::structural_result::record_layout(package, pin, "result call", true)?;
+        let d = super::native_record::declaration(package, pin)?;
+        let composed = !d.parents.is_empty() || d.fields.iter().any(|f|
+            matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }));
+        if composed && !mapping {
+            // Imported requirements must pass the physical walk at authoring,
+            // before the selected provider is available for verification.
+            let shape = Body::whole(ty).map_err(validation)?;
+            super::parent_record::mutation(package, &shape, syn::parse_quote!({}), &[], false)?;
+        } else {
+            super::structural_result::record_layout(package, pin, "result call", true)?;
+        }
         if d.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable
             || d.contract_hash.is_none()
             || (mapping && d.fields.iter().any(|f| !matches!(&f.kind,
@@ -370,7 +380,11 @@ pub(super) fn author(
     target: native::Target<'_>,
 ) -> Result<(NamedFunctionText, Value)> {
     if let Some(arms) = record_call::arms(&sig.typed, source).map_err(validation)? {
-        if value_call(package, &arms.signature, provided)? {
+        // Invariant-only whole copies may permute their inputs independently
+        // on each arm. A scalar result mapping still needs one substitution.
+        if value_call(package, &arms.signature, provided)?
+            && package.tables["contract_rules"].values().any(|r| r["contract_hash"] == provided)
+        {
             return Err(validation("record_result requires one unconditional call"));
         }
         let (_, yes) = author(package, owner, &arms.signature, provided, &arms.yes, target)?;
@@ -446,7 +460,11 @@ fn project(
     linked: Option<(PackageCall, &str)>,
 ) -> Result<(NamedFunctionText, Value, Checked)> {
     if let Some(arms) = record_call::arms(&sig.typed, source).map_err(validation)? {
-        if value_call(package, &arms.signature, provided)? {
+        // Invariant-only whole copies may permute their inputs independently
+        // on each arm. A scalar result mapping still needs one substitution.
+        if value_call(package, &arms.signature, provided)?
+            && package.tables["contract_rules"].values().any(|r| r["contract_hash"] == provided)
+        {
             return Err(validation("record_result requires one unconditional call"));
         }
         let (_, _, mut yes) = project(

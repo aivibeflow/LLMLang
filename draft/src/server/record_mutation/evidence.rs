@@ -9,6 +9,7 @@ fn identity(row: &Value) -> Result<String> {
         &row["implementation_hash"],
         &row["struct_impl_hash"],
         &row["rule_kind"],
+        &row["declared_boundary"],
         &row["write"],
         state_context(row),
     ))
@@ -59,6 +60,9 @@ fn footprint(
             "rule_kind":rule["kind"], "check_boundary":whole.unwrap_or(boundary), "step":step,
             "writes":writes, "reads":reads,
         });
+        if whole.is_some() {
+            row["declared_boundary"] = rule["check_boundary"].clone();
+        }
         if let [write] = writes {
             row["write"] = write.clone();
         }
@@ -312,4 +316,35 @@ fn copies_require_each_input_and_a_distinct_result() {
         forged[index][key] = value;
         assert!(check(&jobs, &forged).is_err());
     }
+}
+
+#[test]
+fn whole_child_cannot_reuse_a_sibling_receipt() {
+    let rules = ["left", "right"].map(|alias| json!({
+        "kind":"invariant","check_boundary":"write","parameter_index":0,"struct_impl_hash":"part","contract_hash":"state",
+        "type_hash":"part_type","layout_hash":"part_layout","rule_hash":"bound",
+        "component_path":[alias],"root_struct_impl_hash":"pair",
+        "root_type_hash":"pair_type","root_layout_hash":"pair_layout"
+    }));
+    let mut job = json!({
+        "implementation_hash":"project", "rules":rules,
+        "mutation":{"record_fields":[{"name":"p0_left.x","type":"I64"},{"name":"p0_right.x","type":"I64"}],
+            "steps":[],"whole_value":true}
+    });
+    let checks = [0,1,0,1].into_iter().enumerate().map(|(i, slot)| {
+        let mut row = rules[slot].clone();
+        row.as_object_mut().unwrap().extend(json!({
+            "kind":"structure_mutation","implementation_hash":"project","status":"VERIFIED",
+            "rule_kind":"invariant","declared_boundary":"write","check_boundary":if i<2 {"whole_input"} else {"whole_result"},
+            "writes":[],"reads":[["p0_left.x"],["p0_right.x"]]
+        }).as_object().unwrap().clone());
+        row
+    }).collect::<Vec<_>>();
+    check(std::slice::from_ref(&job), &checks).unwrap();
+    assert!(check(std::slice::from_ref(&job), &checks[1..]).is_err());
+    let mut forged = checks.clone();
+    forged[2]["declared_boundary"] = json!("operation_exit");
+    assert!(check(std::slice::from_ref(&job), &forged).is_err());
+    job["rules"][0]["component_path"] = json!(["right"]);
+    assert!(check(&[job], &checks).is_err());
 }

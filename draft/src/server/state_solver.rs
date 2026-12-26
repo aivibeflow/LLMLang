@@ -1335,7 +1335,8 @@ fn evaluate_mutation(
         if let Some(prefix) = rule.get("component_path") {
             let parts = list(prefix)?.iter().chain(list(&operand["path"])?)
                 .map(text).collect::<Result<Vec<_>>>()?;
-            return value_at(values, &format!("p0_{}", parts.join(".")));
+            let slot = rule["parameter_index"].as_u64().ok_or_else(|| invalid("missing component argument index"))?;
+            return value_at(values, &format!("p{slot}_{}", parts.join(".")));
         }
         let field = first_field(operand)?;
         match rule["parameter_index"].as_u64() {

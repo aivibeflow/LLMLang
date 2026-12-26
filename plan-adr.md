@@ -12011,3 +12011,9 @@ invariants, a distinct public result role and exact direct or imported
 bindings. Mixed arguments use the existing unsigned scalar mapping.
 Copy-forbidden arguments cannot enter this path. A public relation
 between record argument fields and results remains unsupported.
+
+U147 [ordered copies of composed children](draft/reports/implementation-074-multiple-parents.md)
+extends invariant-only direct and imported calls to multiple selected
+copyable children and guarded argument permutations. The diamond check
+keeps each base occurrence and declared boundary distinct. Owned parent
+conversion and additional result relations remain outside this route.

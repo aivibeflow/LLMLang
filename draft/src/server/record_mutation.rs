@@ -87,6 +87,57 @@ pub(super) fn project(
     Ok((text, body.ast().map_err(validation)?, checked, job))
 }
 
+// Reuse the single-root physical walk for every occurrence. The solver
+// namespace includes the ABI argument index even for identical child types.
+fn composed_values(
+    package: &Package,
+    inputs: &[Value],
+    result: &Value,
+    returned: Option<usize>,
+    syntax: syn::Block,
+) -> Result<Option<(CheckedRow, Value)>> {
+    let mut composed = false;
+    for ty in inputs {
+        let Some(pin) = ty["struct_impl_hash"].as_str() else { return Ok(None) };
+        let d = super::native_record::declaration(package, pin)?;
+        composed |= !d.parents.is_empty() || d.fields.iter().any(|f|
+            matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }));
+    }
+    if !composed { return Ok(None); }
+    if !inputs.contains(result) || returned.is_some_and(|i| inputs.get(i) != Some(result)) {
+        return Err(validation("expected an exact whole composed result"));
+    }
+    let mut layouts = BTreeMap::new();
+    let mut roles = Vec::new();
+    let mut rules = Vec::new();
+    let mut fields = Vec::new();
+    let output = returned.is_none().then_some(result);
+    for (i, ty) in inputs.iter().chain(output).enumerate() {
+        let shape = record_mutation::Body::whole(ty).map_err(validation)?;
+        let (row, job) = super::parent_record::mutation(package, &shape, syn::parse_quote!({}), &[], false)?;
+        for (pin, layout) in row.layouts {
+            if layouts.insert(pin, layout.clone()).is_some_and(|old| old != layout) {
+                return Err(validation("inconsistent component layouts across value arguments"));
+            }
+        }
+        roles.push(json!({"name":format!("p{i}"),"shape":ty}));
+        for mut rule in job["rules"].as_array().ok_or_else(|| validation("missing component rules"))?.clone() {
+            rule["parameter_index"] = json!(i);
+            rules.push(rule);
+        }
+        for field in job["mutation"]["record_fields"].as_array().ok_or_else(|| validation("missing component fields"))? {
+            let suffix = field["name"].as_str().and_then(|s| s.strip_prefix("p0_"))
+                .ok_or_else(|| validation("missing physical field path"))?;
+            fields.push(json!({"name":place(i,suffix),"type":field["type"]}));
+        }
+    }
+    fields.sort_by(|a,b| a["name"].as_str().cmp(&b["name"].as_str()));
+    let job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
+        "mutation":{"whole_value":true,"record_fields":fields,"parameters":{},"steps":[],
+        "input_count":inputs.len(),"result_slot":returned.unwrap_or(inputs.len())}});
+    Ok(Some((CheckedRow { body:syntax, layouts }, job)))
+}
+
 pub(super) fn plan(
     package: &Package,
     body: &record_mutation::Body,
@@ -94,6 +145,12 @@ pub(super) fn plan(
     cleanup: bool,
 ) -> Result<(CheckedRow, Value)> {
     let copies = body.parameters.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1;
+    if copies && body.steps.is_empty() {
+        let Read::Slot(slot) = body.returned else { return Err(validation("missing composed result slot")) };
+        if let Some(plan) = composed_values(package, &body.parameters, &body.result, Some(slot), syntax.clone())? {
+            return Ok(plan);
+        }
+    }
     let composed_layout = if cleanup || (body.steps.is_empty() && !copies) {
         let (pin, _) = receiver_type(&body.parameters[0])
             .ok_or_else(|| validation("missing exact record input"))?;
@@ -120,6 +177,9 @@ pub(super) fn result_call_plan(
     syntax: syn::Block,
 ) -> Result<(CheckedRow, Value)> {
     if inputs.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1 {
+        if let Some(plan) = composed_values(package, inputs, result, None, syntax.clone())? {
+            return Ok(plan);
+        }
         // The public result has no alias to any input. Give it its own
         // role even if all input records share a declaration.
         let mut roles = inputs.to_vec();
