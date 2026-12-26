@@ -200,6 +200,8 @@ measurement or an adoption of experimental implementation paths.
 
 ## Publish on a shared branch
 
+Follow the [multi-agent development protocol](../../../MULTI-AGENT-DEVELOPMENT.md) for issue ownership, branch isolation and exact integration base. Do not use main as a substitute for a dev PR base. Its content-hash and project-journal chronology mechanism is the target for new research; retain the current commit-based checker until the journal-based migration is accepted.
+
 1. Fetch the latest branch and use an isolated worktree. Change only the
    relevant entries, report, topic index and plan lines. Retain concurrent
    additions. Write commentary outside the generated block in `RESEARCH.md`.
@@ -213,8 +215,10 @@ measurement or an adoption of experimental implementation paths.
 ```sh
 python3 -B tools/check_research_registry.py --write-index
 # Stage the intended files before the Git comparison.
-python3 -B tools/check_research_registry.py --base "$(git rev-parse origin/main)"
-python3 -B tools/check_research_transitions.py --base "$(git rev-parse origin/main)"
+# Set BASE_SHA to the exact actual PR target base (dev for task PRs, main for promotions).
+python3 -B tools/check_research_registry.py --base "$BASE_SHA"
+python3 -B tools/check_research_transitions.py --base "$BASE_SHA"
+# On synchronization, also pass --previous <full previous PR head SHA>.
 python3 -B -m unittest discover -s tools -p 'test_*research*.py'
 ```
 
