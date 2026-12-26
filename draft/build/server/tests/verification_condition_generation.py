@@ -128,7 +128,7 @@ def controls(binary, root, store):
                 assert refused["code"] == "ValidationFailed" and "incorrect File buffer selection" in refused["message"]
 
 
-def header(binary, root, store):
+def header(binary, root, store, *, integrated=False):
     """Use the actual published framing header as a small image and target control."""
     with session(binary, root / "before/state", store) as (client, _):
         tables = client.call("inspect_spg", {"package_name": FRAMING})["tables"]
@@ -156,12 +156,20 @@ def header(binary, root, store):
             assert result["code"] == "ValidationFailed" and refusal in result["message"]
         return result
 
-    def verify(workspace, fresh):
+    def verify(workspace, fresh, *, changed_image=False):
         timing.write_text("")
         result = client.call("verify_workspace", scope(workspace))
         counts = Counter(row["step"] for row in lines(timing))
         assert result["report"]["ok"] and counts[REQUEST] == 2
-        assert counts[GENERATE] == result["cache_stats"]["direct_z3_checks_started"] == fresh
+        assert counts[GENERATE] == fresh
+        stats = result["cache_stats"]
+        if changed_image and integrated:
+            # The generator must rederive the wire for this executable. The
+            # portable header certificate still needs independent replay.
+            assert stats["direct_z3_checks_started"] == 0
+            assert stats["certificates"]["replayed"] == stats["verification_runs"]["certificates_rechecked"] == 1
+        else:
+            assert stats["direct_z3_checks_started"] == fresh
 
     with patch.dict(os.environ, LLMLANG_TIMING_JOURNAL=str(timing)):
         with session(binary, state, store) as (client, _):
@@ -181,7 +189,7 @@ def header(binary, root, store):
         with changed.open("ab") as stream:
             stream.write(b"new image")
         with session(changed, state, store) as (client, _):
-            verify(original, 1)
+            verify(original, 1, changed_image=True)
         # A separate caller combines the same header with an actual public
         # contract edge. Changing the implementation behind that edge must
         # recheck the provider without invalidating the closed header query.

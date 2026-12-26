@@ -266,14 +266,19 @@ and four validator edges retain their original empty requirements. These
 local queries do not create new exported rules or portable history rows.
 The validator keeps its separate linked check.
 
-On each complete selection the first workspace check reused 28 verdicts
-and ran 25 queries (capacity, eight parsers and sixteen projection steps).
-Keeping the toolchain and process environment fixed across daemon restarts
-reused 53 verdicts with zero solver calls. Rotating the 40
-local receipts (15 from import and 25 from verification) among the wrong
-keys forced 40 checks, including every projection lemma. These replays
-used zero package history rows for proof and reproduced ledger digest
-`08f4b39b3ec5ca065cd38c806c2697d87863f048300898bff4bfdfb0b8426a92`.
+On both stores the integrated workspace reused 10 local verdicts and
+ran 25 queries (capacity, eight parsers and sixteen projection steps).
+Restarting with the same toolchain and process environment reused all 35
+local verdicts with zero solver calls. Rotating the 32 local receipts
+(seven from import and 25 from verification) among the wrong keys forced
+32 checks, including every projection lemma. In all three phases the
+selected stdlib append certificate was independently replayed against
+the current body, obligation and query. The current ledger digest is
+`7e9af3b6d3b444925773db398e53a75b1bb73e6b38acaa9ba58203c86262adfd`.
+The earlier digest
+`08f4b39b3ec5ca065cd38c806c2697d87863f048300898bff4bfdfb0b8426a92`
+belongs to the standalone local proof run before downstream certificate
+replay.
 
 The four-function MCP replay uses both File and SQLite. Each starts four
 Z3 checks, reuses four verdicts and verifies again after commit and reopen.

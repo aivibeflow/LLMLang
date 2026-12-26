@@ -44,7 +44,7 @@ def author(client, builtin, version, *, scan=FIRST_BYTE, join=JOIN_BYTES_BODY,
     return client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, version, operations))
 
 
-def run(binary, root, store, baseline):
+def run(binary, root, store, baseline, *, integrated=False):
     state, timing = root / "state", root / "events"
     root.mkdir(parents=True)
     results = {}
@@ -59,7 +59,17 @@ def run(binary, root, store, baseline):
         print(store, label, counts[REQUEST], counts[DERIVE], stats, flush=True)
         assert report["ok"] is ok
         assert stats["direct_z3_checks_started"] == starts and stats["boogie_batches_started"] == 0
-        assert stats["certificates"] == {"generated": 0, "replayed": 0}
+        if integrated:
+            # Compare the wave 12 reader with the selected-provider reader.
+            # The extra first-byte proof needs both the guarantee and the ABI.
+            ineligible = label in ("failed provider", "missing guarantee", "wrong provider type")
+            count = 4 if baseline or ineligible else 5
+            reused = label in ("warm", "restart", "wrong slot", "damage", "loss", "recover", "environment", "renderer")
+            assert stats["certificates"] == {
+                "generated": 0 if reused else count, "replayed": count if reused else 0,
+            }
+        else:
+            assert stats["certificates"] == {"generated": 0, "replayed": 0}
         if not baseline:
             expected = 7 if label in ("missing guarantee", "wrong provider type") else 9
             assert counts[REQUEST] == (0 if label == "warm" else expected)
@@ -136,14 +146,14 @@ def run(binary, root, store, baseline):
         # Vary only that input, leaving the renderer and local store intact.
         with patch.dict(os.environ, LLMLANG_TEST_PROVER_ENVIRONMENT="changed"):
             with session(binary, state, store) as (client, _):
-                verify("environment", opened, 7, 0)
+                verify("environment", opened, 2 if integrated else 7, 0)
                 assert results.pop("environment") == results["cold"]
         changed = root / "changed-renderer"
         shutil.copy2(binary, changed)
         with changed.open("ab") as stream:
             stream.write(b"new image")
         with session(changed, state, store) as (client, _):
-            verify("renderer", opened, 7, 4)
+            verify("renderer", opened, 2 if integrated else 7, 4)
             assert results.pop("renderer") == results["cold"]
     return results
 
@@ -154,10 +164,11 @@ if __name__ == "__main__":
     parser.add_argument("candidate", type=Path)
     parser.add_argument("root", type=Path)
     parser.add_argument("store", choices=("file", "sqlite"))
+    parser.add_argument("--integrated", action="store_true", help="compare wave 12 with the linked certificate reader")
     args = parser.parse_args()
     if not __debug__:
         parser.error("requires assertions")
     directory = args.root.resolve() / args.store
-    before = run(args.baseline.resolve(), directory / "baseline", args.store, True)
-    after = run(args.candidate.resolve(), directory / "candidate", args.store, False)
+    before = run(args.baseline.resolve(), directory / "baseline", args.store, True, integrated=args.integrated)
+    after = run(args.candidate.resolve(), directory / "candidate", args.store, False, integrated=args.integrated)
     assert before == after

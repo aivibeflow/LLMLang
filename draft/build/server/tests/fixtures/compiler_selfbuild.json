@@ -1,6 +1,6 @@
 {
   "functions": 35,
-  "handoff": "8f327d71bc610f18b6dd5c099db9ab1ca8085298abef801efebd0c66a3b8a77e",
+  "handoff": "f079227e815e8cca860c5d7def1e86d3c2d574cb2dab05a7c8580199839c3e73",
   "members": {
     "bootstrap_rust_compiller.authenticated_source": "d790305c1b92ec62e186a8bc7827eb73edbfe73fd452a703a5ff04bd51b9c645",
     "bootstrap_rust_compiller.binary": "9b63e077094dda3307b2691250271288e49134da42b25dcea75698f3035d1ac6",
@@ -52,11 +52,11 @@
     "wrong-root-index"
   ],
   "repeat_runs": 2,
-  "runtime": "094c93b63117a3b5366c53ee153a65a486e84624b0f7f3509f1552b9895c42ae",
+  "runtime": "7b820d5437614c7c3a680cbf583ab5a6f2b40ed4e774e9b16acbfceb19e9d6bb",
   "rust_inputs": [
     "runtime.rs",
     "owned.rs"
   ],
-  "seed": "d64ff91ab37e318a01cffe877b76319b1691c596aac9a494dc225b5d9eb00eaf",
+  "seed": "75dc567f7e88bf1af8acc819e4a93bbecb01f4c85e9cf5098a6f422f753bc0a1",
   "version": "6efa9576f5f6ed87c30d1c502cf2dcfdd7236d65b305af57d66b31629b890704"
 }

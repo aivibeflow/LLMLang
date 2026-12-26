@@ -97,10 +97,10 @@ def replay(binary, root, store, optimized, *, profile=False, integrated=False):
                 # The maintained publications now supply portable proofs.
                 # Keep the older comparison on its own input and denominators.
                 history = stats["verification_runs"]
-                package = 51 if name == FRAMING else 7
+                package = 53 if name == FRAMING else 8
                 assert history["certificates_rechecked"] == history["package_rows"] == package
                 assert history["local_rows"] == int(name == FRAMING and phase != "cold")
-                assert len(evidence(row)) == (3 if name == FRAMING else 2)
+                assert len(evidence(row)) == (5 if name == FRAMING else 4 if phase == "restart" else 1)
             counts, elapsed = Counter(), Counter()
             for event in lines(timing):
                 if event["step"] in ("check named signature", "reuse named signature", "encode named signature"):
@@ -148,7 +148,14 @@ def replay(binary, root, store, optimized, *, profile=False, integrated=False):
         for name in ("stdlib", FRAMING):
             cold, warm, commit, restarted = [p["evidence"] for p in phases if p["name"] == name]
             # Cold Z3 events can occupy some of the bounded trace slots.
-            assert cold and set(cold) <= set(warm) and warm == commit == restarted
+            if integrated and name == "stdlib":
+                # At restart framing is already installed. Its selected-provider
+                # checks contribute three additional sequence identities.
+                assert cold == warm == commit
+                framing = next(p["evidence"] for p in phases if p["name"] == FRAMING and p["phase"] == "restart")
+                assert set(warm) < set(restarted) < set(framing)
+            else:
+                assert cold and set(cold) <= set(warm) and warm == commit == restarted
     (root / "phases.json").write_text(json.dumps(phases, sort_keys=True))
     if profile:
         (root / "requests.json").write_text(json.dumps(requests, sort_keys=True))
@@ -218,7 +225,7 @@ if __name__ == "__main__":
             ["build_verification", "build_verification", "verify_workspace", "verify_workspace", "commit_workspace"] * 2
             + ["verify_workspace", "verify_workspace"])
         assert [r["cache_stats"]["direct_z3_checks_started"] for r in journal[5:]] == [
-            3, 0, 3, 0, 0, 4, 0, 1, 0, 0, 0, 0]
+            2, 0, 3, 0, 0, 0, 0, 1, 0, 0, 0, 0]
         raise SystemExit(0)
     if not args.base:
         parser.error("the paired benchmark requires a base binary")
