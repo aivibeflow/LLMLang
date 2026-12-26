@@ -1541,6 +1541,43 @@ fn project_unified_scoped_syscall(
     Ok((body, named))
 }
 
+/// Candidate selection only. Comments and literal contents cannot select a
+/// special renderer. Each candidate still checks the original source, typed
+/// signature, references and applicable contract before staging a row.
+fn dispatch_identifiers(source: &str) -> Result<BTreeSet<String>> {
+    let mut names = BTreeSet::new();
+    let mut pending = vec![source.parse::<TokenStream>().map_err(crate::validation)?];
+    while let Some(tokens) = pending.pop() {
+        let mut tokens = tokens.into_iter().peekable();
+        while let Some(token) = tokens.next() {
+            match token {
+                TokenTree::Group(group) => pending.push(group.stream()),
+                TokenTree::Ident(name) => {
+                    // These spellings can also be ordinary local names. Only
+                    // consider the call or qualified package form for dispatch.
+                    let name = name.to_string();
+                    let relevant = match name.as_str() {
+                        "total_scalar" | "try_arithmetic" | "write_all" => matches!(
+                            tokens.peek(), Some(TokenTree::Group(args))
+                                if args.delimiter() == proc_macro2::Delimiter::Parenthesis
+                        ),
+                        "balance_ops" | "calculator_ops" => matches!(
+                            tokens.peek(), Some(TokenTree::Punct(colon))
+                                if colon.as_char() == ':' && colon.spacing() == proc_macro2::Spacing::Joint
+                        ),
+                        _ => true,
+                    };
+                    if relevant {
+                        names.insert(name);
+                    }
+                }
+                TokenTree::Literal(_) | TokenTree::Punct(_) => {}
+            }
+        }
+    }
+    Ok(names)
+}
+
 /// Project an authored unified function and stage it with its semantic
 /// identity. Supported named bodies also retain their formatted source.
 pub(super) fn put_unified_function(
@@ -1558,8 +1595,11 @@ pub(super) fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
-    if ["builtin__atomic_", "builtin__task_", "builtin__thread_"]
-        .iter().any(|prefix| source.contains(prefix)) {
+    let names = dispatch_identifiers(source)?;
+    if names.iter().any(|name| {
+        ["builtin__atomic_", "builtin__task_", "builtin__thread_"]
+            .iter().any(|prefix| name.starts_with(prefix))
+    }) {
         if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
             let text = super::unified_source::named_primitive(source, provided)?;
             return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
@@ -1614,7 +1654,7 @@ pub(super) fn put_unified_function(
         }
     }
     if (arch, os) == native::LINUX_X86_64 && provided == llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT
-        && source.contains("stdlib") && source.contains("io")
+        && names.contains("stdlib") && names.contains("io")
     {
         let sig = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
         if let Some(names) = llmlang_spg::canonical_ast::file_buffer::interfaces(&sig) {
@@ -1631,7 +1671,7 @@ pub(super) fn put_unified_function(
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
         }
     }
-    if source.contains("EINTR") && source.contains("write")
+    if names.contains("EINTR") && names.contains("write")
         && syn::parse_str::<syn::Block>(source).is_ok_and(|block| matches!(block.stmts.get(3),
             Some(syn::Stmt::Expr(syn::Expr::While(_), None))))
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus"
@@ -1641,7 +1681,7 @@ pub(super) fn put_unified_function(
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
-    if let Some(helper) = ["calculator_ops", "balance_ops"].into_iter().find(|h| source.contains(h) && source.contains("write_all")) {
+    if let Some(helper) = ["calculator_ops", "balance_ops"].into_iter().find(|h| names.contains(*h) && names.contains("write_all")) {
         let template = llmlang_spg::canonical_ast::stdio_entry::Numeric::template(helper).map_err(crate::validation)?;
         if template["contract"] != provided || (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("numeric entry requires its exact Linux process cases"));
@@ -1656,7 +1696,7 @@ pub(super) fn put_unified_function(
         if named.scalar_signature.as_deref() != Some(&llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?) { return Err(invalid("wrong numeric entry signature")); }
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
-    if source.contains("join") && source.contains("write_all")
+    if names.contains("join") && names.contains("write_all")
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "(args: LaunchArgs) -> ExitStatus"
     {
         let stdout = pinned_package_requirement(package, "stdlib", "stdlib.io.stdout")?;
@@ -1666,7 +1706,7 @@ pub(super) fn put_unified_function(
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
-    if source.contains("stdout") && source.contains("write_all")
+    if names.contains("stdout") && names.contains("write_all")
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus"
     {
         let stdout = pinned_package_requirement(package, "stdlib", "stdlib.io.stdout")?;
@@ -1769,7 +1809,7 @@ pub(super) fn put_unified_function(
         })));
     }
     if (llmlang_spg::canonical_ast::foreign_tail::candidate(parsed)
-        || (parsed.typed["safety"] == "unsafe" && source.contains("CFunction")))
+        || (parsed.typed["safety"] == "unsafe" && names.contains("CFunction")))
         && super::scalar_source::has_qualified_calls(source)
     {
         let (named, body) = super::foreign_tail::author(package, parsed, source, provided, (arch, os))?;
@@ -1815,7 +1855,7 @@ pub(super) fn put_unified_function(
             package, parsed, llmlang_spg::canonical_ast::vector_extend_body(), provided, (arch, os), Some(text),
         );
     }
-    if owner == "stdlib" && source.contains("release")
+    if owner == "stdlib" && names.contains("release")
         && llmlang_spg::named_function_text::file_close_signature(parsed)
     {
         if (arch, os) != native::LINUX_X86_64 {
@@ -1831,7 +1871,7 @@ pub(super) fn put_unified_function(
         }
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
     }
-    if (arch, os) == native::LINUX_X86_64 && source.contains("release")
+    if (arch, os) == native::LINUX_X86_64 && names.contains("release")
         && super::native_resource::stdio_shape::has_file_cleanup_receiver(package, &parsed.typed)?
     {
         super::native_resource::stdio_shape::check_cleanup(source)?;
@@ -1881,7 +1921,7 @@ pub(super) fn put_unified_function(
     if owner == "libc" {
         foreign_loan::check(package, parsed, source, provided, (arch, os))?;
     }
-    if owner == "libc" && source.contains("libc_task_errno_slot") {
+    if owner == "libc" && names.contains("libc_task_errno_slot") {
         let prototype = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
         let op = super::errno_adapter::Op::recognize(&prototype, source)
             .ok_or_else(|| invalid(format!("invalid errno prototype {prototype}")))?;
@@ -2019,14 +2059,14 @@ pub(super) fn put_unified_function(
     }
     if parsed.typed["result"]["result"].is_array() {
         use llmlang_spg::canonical_ast::memory_read as stream;
-        if parsed.typed == stream::signature(false) || (source.contains("while") && stream::loop_signature(&parsed.typed)) {
+        if parsed.typed == stream::signature(false) || (names.contains("while") && stream::loop_signature(&parsed.typed)) {
             if owner != "stdlib" || (arch,os) != native::LINUX_X86_64 {
                 return Err(crate::validation("exact read requires the scoped stdlib owner"));
             }
             let (named, body) = super::memory_read::project(package, parsed, source, provided)?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
         }
-        if owner == "stdlib" && source.contains("while")
+        if owner == "stdlib" && names.contains("while")
             && llmlang_spg::canonical_ast::file_write_all::prototype(&parsed.typed).is_some()
         {
             if (arch, os) != native::LINUX_X86_64 {
@@ -2037,7 +2077,7 @@ pub(super) fn put_unified_function(
                 .map_err(crate::validation)?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
         }
-        if owner == "stdlib" && source.contains("syscalls")
+        if owner == "stdlib" && names.contains("syscalls")
             && llmlang_spg::canonical_ast::file_transfer::Mode::from_signature(&parsed.typed)
                 == Some(llmlang_spg::canonical_ast::file_transfer::Mode::Write)
         {
@@ -2067,7 +2107,7 @@ pub(super) fn put_unified_function(
                 provided, (arch, os), prepared.candidate.named_text);
         }
         super::structural_result::check_payloads(package, &parsed.typed)?;
-        if (arch, os) == native::LINUX_X86_64 && source.contains("acquire")
+        if (arch, os) == native::LINUX_X86_64 && names.contains("acquire")
             && super::native_resource::movable_stdio_result(package, &parsed.typed)?
         {
             let projection = super::native_resource::stdio_shape::check_acquisition(package, &parsed.typed, source)?;
@@ -2386,7 +2426,7 @@ pub(super) fn put_unified_function(
         ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), text);
     }
-    if matches!(owner, "libc" | "stdlib") && (arch, os) == ("", "") && source.contains("total_scalar") {
+    if matches!(owner, "libc" | "stdlib") && (arch, os) == ("", "") && names.contains("total_scalar") {
         check_exact_function_contract(package, provided)?;
         let edition = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
         let projection = super::scalar_source::project_canonical_source(parsed.clone(), source, edition)?;
@@ -2412,7 +2452,7 @@ pub(super) fn put_unified_function(
         }
         return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), Some(text));
     }
-    if source.contains("try_arithmetic") && owner == "stdlib"
+    if names.contains("try_arithmetic") && owner == "stdlib"
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "<T>(value: FixedInteger<T>, other: T) -> Option<T>"
     {
         if (arch, os) != ("", "") {
@@ -2423,7 +2463,7 @@ pub(super) fn put_unified_function(
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
-    if source.contains("total_scalar") || source.contains("try_arithmetic") {
+    if names.contains("total_scalar") || names.contains("try_arithmetic") {
         return Err(invalid(
             "total and overflow-option unified bodies are outside this increment",
         ));
@@ -5629,6 +5669,10 @@ mod tests {
         );
     }
 }
+
+#[cfg(test)]
+#[path = "named_print_tests.rs"]
+mod named_print_tests;
 
 /// A successful duplicate put can legitimately reuse a stored presentation.
 /// Remove the subject first so this also checks freshly printed local names,
