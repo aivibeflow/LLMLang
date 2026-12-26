@@ -52,6 +52,7 @@ mod scalar_frontend;
 mod scalar_replay;
 mod scalar_source;
 mod sequence_proof;
+mod bounded_index;
 mod errno_framing_proof;
 mod suffix_proof;
 mod pointer_origin;
@@ -2031,6 +2032,12 @@ impl Server {
                             check["reason"] = json!(
                                 "the verifier has no model for this callable signature and body"
                             );
+                            if let Some(evidence) = bounded_index::check(
+                                package, hash, &check, rules,
+                                catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
+                            ) {
+                                check["bounded_index"] = evidence;
+                            }
                         }
                         unsupported.push(check);
                     }
