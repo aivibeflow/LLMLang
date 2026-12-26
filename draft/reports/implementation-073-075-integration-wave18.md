@@ -31,6 +31,10 @@ Both stores preserved the 388 published libm obligations and their digest a1753f
 
 The compiler ledger matched across stores at 327cc089e8e77f3b7dc99d466f92eb601c49bba0bbf0a749dcffcd5f1b7c3dc3. Changes were limited to the assumptions digest and main and run_frame evidence. The seed matched the prior source with proof-file pins updated. Stage 2 reproduced all 35 outputs, 631525 bytes with SHA-256 816db413e0022584de43baeded4131afe09ce4d17a7ce8a0171e32c806eaa5ab. The composition replay using captured replies passed. Native output remains unchecked.
 
+## Descriptor consumers
+
+File and SQLite produced byte-identical receipts for six roots at O0 and O3 (24 builds, all unchecked). Each store and optimization level passed 14 balance-transfer and 27 calculator cold process cases. The receipt SHA-256 is `1cdd84074fc1a5ecd402d05171671d821b10c78de7e91e9e15c6c5da8e8bb710`. Only seven proof digests and the obligation and semantic digests for five packages changed. The syscall hello-world receipt was unchanged.
+
 ## Remaining work
 
-Resume the paired descriptor consumer replay first, comparing both stores before accepting the regenerated caller tables. Complete the descriptor executable SQLite comparison against File, the 44-row application replay and the selected graph audit before publication to any shared branch. Linked record and SQLite certificate controls, managed transfer, scalar slots, stackful effects, staged read and I/O emission controls remain incomplete. No new dispatch, cleanup order, platform or proof authority is implied.
+Complete the descriptor executable SQLite comparison against File, the 44-row application replay and the selected graph audit before publication to any shared branch. Linked record and SQLite certificate controls, managed transfer, scalar slots, stackful effects, staged read and I/O emission controls remain incomplete. No new dispatch, cleanup order, platform or proof authority is implied.
