@@ -11493,6 +11493,35 @@ exhaustive machine or runtime conformance. The independent Linux profile
 still uses ordinary freestanding startup. ADR-032 leaves direct-entry
 profiles open.
 
+**Open prerequisite for structure and domain limits.** At
+`fd7f66b0282b3f53c840b006ae8bd5002171f9e5`, the ordinary
+[server](draft/src/server/lib.rs) runs the scalar gate above through
+`dependency_upgrade::check_in` and repeats verification in `commit_workspace`.
+[MCP `put_contract`](draft/src/server/changes.rs#L2973) authors function
+contracts only. The [SPG graph](draft/src/library/graph.rs#L954) rejects
+`only_features` on any other contract kind with `only_features requires an
+admitted function boundary`.
+
+The read-only review at that revision found no `only_features` clause in
+74 tracked `contract_rules.dump` files searched for the literal name or
+1,115 rules parsed from 30 tracked `contract_rules.json` files. The
+[lifecycle](draft/build/server/tests/unified_lifecycle_repin_e2e.py#L135)
+and [provider](draft/build/server/tests/unified_record_target_repin.py#L186)
+repin tests construct function restrictions separately. This review read
+both tests without running them.
+
+To implement [ADR-076](draft/adr/076-target-profile-capability-bitset.md#the-only_features-contract),
+preserve the typed structure or domain constraints through authoring and
+resolve each governed operation independently at its declared boundary.
+A type reference alone cannot identify which invariants, initialization
+or cleanup apply. For acceptance, use maintained operations through MCP
+authoring, verification, commit and target build. Show that each complete
+closure satisfies every applicable allowlist while an unrelated operation
+on the same type stays outside it. Reject a forbidden transitive or
+implicit cleanup feature with its path. Fail strict admission for an
+applicable rule with an unresolved root, unknown target, incomplete
+summary or missing lowering or runtime evidence.
+
 #### Static storage and cleanup
 
 The [static emitter](draft/src/server/native_static.rs) takes the selected
