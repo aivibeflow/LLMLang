@@ -812,6 +812,15 @@ impl Server {
                 cache_stats::journal("verify_workspace", &verification.response["cache_stats"]);
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
+                // Preserve the last successful foreign selection on any
+                // failed retry, even without an explicit native candidate.
+                if verification.response["report"]["ok"] != true
+                    && workspace.reports.get(&args.expected_revision).is_some_and(|previous|
+                        previous["report"]["ok"] == true && !foreign_tail::selections(previous).is_empty())
+                {
+                    return Err(ServerError::new("VerificationFailed",
+                        "native provider dependency verification failed").with_verification(verification.response));
+                }
                 let result = verification.record(self, &mut workspace.program)?;
                 workspace.reports.insert(args.expected_revision, result.clone());
                 self.store(next)?;
@@ -5000,7 +5009,7 @@ impl Server {
         let mut receipt = json!([]);
         let mut selected_bindings = json!([]);
         let mut feature_contexts = BTreeSet::new();
-        let mut refinement_contexts = BTreeSet::new();
+        let mut refinements = None;
         let mut capability_graph = Value::Null;
         let (mut package, selected) = if program.unified {
             publication::check_revision(self, program)?;
@@ -5024,9 +5033,9 @@ impl Server {
             for provider in dependencies.values() {
                 self.check_live_snapshot(provider)?;
             }
-            refinement_contexts = dependency_upgrade::build_refinements(
+            refinements = Some(dependency_upgrade::build_refinements(
                 self, program, &dependencies, target, &members, &capability_graph["digest"],
-            )?;
+            )?);
             receipt = members.receipt();
             selected_bindings = members.selected_bindings();
             (self.combine_selected(program, &dependencies)?, Some((&dependencies, members)))
@@ -5076,8 +5085,11 @@ impl Server {
                 }
                 inputs["native_compiler"] = compiler;
             }
-            if !refinement_contexts.is_empty() {
-                inputs["refinement_contexts"] = json!(refinement_contexts);
+            if let Some(refinements) = refinements {
+                refinements.check_native(&output)?;
+                if !refinements.contexts.is_empty() {
+                    inputs["refinement_contexts"] = json!(refinements.contexts);
+                }
             }
             if args.expected_build_inputs.as_ref().is_some_and(|expected| *expected != inputs) {
                 return Err(ServerError::new("MissingDependency",
