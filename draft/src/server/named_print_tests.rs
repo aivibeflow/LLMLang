@@ -54,11 +54,11 @@ fn wave9_named_print() {
 fn corpus() {
     let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
     let inventory: Value = serde_json::from_str(include_str!(
-        "../../reports/implementation-073-075-integration-wave9.json"
+        "../../reports/implementation-073-075-integration-wave11.json"
     )).unwrap();
     let mut failures = Vec::new();
     let mut implementations = BTreeSet::new();
-    assert_eq!(inventory["unified"].as_object().unwrap().len(), 37);
+    assert_eq!(inventory["unified"].as_object().unwrap().len(), 39);
     let (mut rows, mut foreign) = (0, 0);
     for (path, selection) in inventory["unified"].as_object().unwrap() {
         let (program, _) = crate::Server::load_snapshot(&root.join(path)).unwrap();
@@ -80,6 +80,11 @@ fn corpus() {
             // reconstruct presentation names from normalized binding IDs.
             let tokens = source.parse::<TokenStream>().unwrap().to_string();
             let mut trial = format!("/* calculator_ops write_all total_scalar try_arithmetic */\r\n{tokens}\t");
+            if source.starts_with("// stdlib ") {
+                // The provider receipt selects the graph. TokenStream omits comments.
+                let (header, _) = source.split_once('\n').unwrap();
+                trial = format!("{header}\n{trial}");
+            }
             rows += 1;
             foreign += usize::from(source.starts_with("extern "));
             for pass in 0..2 {
@@ -105,7 +110,7 @@ fn corpus() {
             }
         }
     }
-    assert_eq!((rows, foreign, implementations.len()), (534, 10, 350));
+    assert_eq!((rows, foreign, implementations.len()), (625, 10, 358));
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
 
@@ -208,9 +213,9 @@ fn labeled_trials() {
             results.push(result);
         }
     }
-    assert_eq!(results.len(), 388);
+    assert_eq!(results.len(), 389);
     // Pin every (old implementation, selected path, current implementation,
     // result including both hashes or the exact refusal) in deterministic order.
     let digest = Sha256::digest(serde_json::to_vec(&results).unwrap());
-    assert_eq!(format!("{digest:x}"), "cf502440795c9f685399c7ce97d5d3fa4506a81f376833d0e6cd49aae53077ca");
+    assert_eq!(format!("{digest:x}"), "a8cc212cef3775d2e62cc97f318e6957b9f29e48ee8b929f2d1ff03a8f589202");
 }

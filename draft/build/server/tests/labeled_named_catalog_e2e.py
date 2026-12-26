@@ -13,7 +13,7 @@ from unified_duplicates_e2e import create, request
 from unified_local_identity_e2e import inspect
 from unified_size_spelling_e2e import function
 
-WAVE = json.loads((DRAFT / "reports/implementation-073-075-integration-wave9.json").read_bytes())
+WAVE = json.loads((DRAFT / "reports/implementation-073-075-integration-wave11.json").read_bytes())
 
 
 def read(path, table):

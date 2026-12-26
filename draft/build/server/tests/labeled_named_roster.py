@@ -37,7 +37,7 @@ def profiles():
 
 def roster():
     current = list(profiles())
-    assert len(current) == 534
+    assert len(current) == 625
     reports = DRAFT / "reports"
     numerical = read(reports, "implementation-080-composed")["numerical"]["pins"]
     residual = read(reports, "implementation-080-linux-residuals")
@@ -162,8 +162,8 @@ if __name__ == "__main__":
     if args.log:
         annotate(rows, args.log)
     # Bind every source, alias, selection, import, copied comparison and exclusion.
-    expected = ("5829d23196beddc0d38fbdf1effeaad103d5eca49a87616a2d10a747888ec3f2" if args.log else
-                "18e99d5bc164a1a0ccba68e571eb88c328fc61901f2fec7327e7f08ba02c542c")
+    expected = ("06eaf31fc93d6cff1f2db57f9ac5ae555a46ee18d2a0daae6eb426189ff22b16" if args.log else
+                "4fed0736505d7f274ddf253c1b28e82ff191f76f08e16a8a59aba1bee75d7a97")
     data = json.dumps(rows, sort_keys=True) + "\n"
     assert sha256(data.encode()).hexdigest() == expected
     print(data, end="")

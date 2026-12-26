@@ -1,4 +1,4 @@
-"""Reconcile wave 9 product rows and recover the 12 additional selections via MCP."""
+"""Reconcile current rows in the wave 9 selections and recover the 12 additional selections via MCP."""
 from concurrent.futures import ThreadPoolExecutor
 from hashlib import sha256
 import json
@@ -26,13 +26,19 @@ def inventory():
     base = {str(((PROVIDERS if n in ("builtin", "syscalls", "stdlib") else DRAFT / "packages") / n)
                 .relative_to(DRAFT)): count for n, count in COUNTS.items()}
     hosted = {k for k in ROWS if k.startswith("build/server/tests/fixtures/")}
-    assert sum(ROWS[k]["rows"] for k in hosted) == 18
+    assert sum(ROWS[k]["rows"] for k in hosted) == 23
     prior = {k: v["rows"] for k, v in ROWS.items() if k not in hosted}
     assert not base.keys() & prior.keys()
     prior.update(base)
     assert not prior.keys() & EXTRA.keys()
     counts = {**prior, **{k: v["rows"] for k, v in EXTRA.items()}}
-    assert counts == {k: v["rows"] for k, v in WAVE["unified"].items()}
+    expected = {k: v["rows"] for k, v in WAVE["unified"].items()}
+    # Only the ordinary application stdlib grew in this subset. The two
+    # descriptor executables are independently checked by their own replay.
+    app = "packages/profiles/linux-examples/stdlib"
+    assert expected[app] == 43
+    expected[app] += 1
+    assert counts == expected
     assert len(prior) == 25 and len(EXTRA) == 12
     pins = {}
     foreign = set()
@@ -48,10 +54,10 @@ def inventory():
                 assert text.startswith("{") and text.endswith("}"), (path, pin)
     old = set.union(*(pins[k] for k in prior))
     new = set.union(*(pins[k] for k in EXTRA))
-    assert (sum(prior.values()), len(old), sum(counts.values()), len(old | new)) == (417, 328, 534, 350)
+    assert (sum(prior.values()), len(old), sum(counts.values()), len(old | new)) == (418, 328, 535, 350)
     assert (len(new), len(new & old), len(new - old), len(foreign)) == (92, 70, 22, 10)
     assert not new & foreign
-    print("534 product rows, 350 distinct (340 bodies, 10 declarations), 18 hosted rows separate")
+    print("535 product rows in wave 9 selections, 350 distinct (340 bodies, 10 declarations), 23 fixture rows separate")
     print("117 added bodies, 92 distinct, 70 shared with prior product selections, 22 additional")
 
 
