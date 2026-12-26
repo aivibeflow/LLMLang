@@ -824,7 +824,8 @@
       "reports": {
         "protocol1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md",
         "model1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md",
-        "protocol2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md"
+        "protocol2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md",
+        "linux2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/REPORT.md"
       },
       "criteria": [
         {
@@ -839,7 +840,9 @@
           "id": "c2",
           "test": "Exercise cyclic delegation, parent traversal, symlinks, denied access and rebinding while a file is open. Compare old and new handles, rights and errors with a reference resolver.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "linux2"
+          ]
         }
       ]
     },
