@@ -89,6 +89,14 @@ fn extract(source: &str) -> Result<Value> {
                     let owner = &path.path.segments.last().ok_or_else(invalid)?.ident;
                     for method in i.items {
                         if let ImplItem::Fn(f) = method {
+                            // A method named drop in an inherent impl is not a
+                            // destructor. The method digest alone omits this role.
+                            if f.sig.ident == "drop"
+                                && (owner == "CompletionWait" || owner == "TaskDeadline")
+                                && !matches!(&i.trait_, Some((None, path, _)) if path.is_ident("Drop"))
+                            {
+                                return Err(invalid());
+                            }
                             let syntax = tokens(&f);
                             add(format!("{owner}.{}", f.sig.ident), f.block, syntax)?;
                         }
@@ -102,6 +110,34 @@ fn extract(source: &str) -> Result<Value> {
         if !blocks.contains_key(*name) {
             return Err(invalid());
         }
+    }
+    // The conditional frame obligations refer to these exact owners
+    // and keys. A key may already have been removed by settlement or expiry.
+    // Require a removal attempt with the original key, never a removal count.
+    let wait_drop: Block = syn::parse_quote!({
+        if let Some(registration) = self.registration {
+            let removed = self.completion.queue.state.lock().unwrap().slots[self.completion.task]
+                .completion_waiters
+                .remove(&registration);
+            drop(removed);
+        }
+    });
+    let timer_drop: Block = syn::parse_quote!({
+        if let Some(timer) = self.timer {
+            self.queue
+                .state
+                .lock()
+                .unwrap()
+                .timers
+                .remove(&(self.expires, timer));
+        }
+    });
+    let retained: Block = syn::parse_quote!({ control.target.get().cloned() });
+    if tokens(&blocks["CompletionWait.drop"]) != tokens(&wait_drop)
+        || tokens(&blocks["TaskDeadline.drop"]) != tokens(&timer_drop)
+        || tokens(&blocks["task_completion"]) != tokens(&retained)
+    {
+        return Err(invalid());
     }
     let driver = &blocks["drive_pinned_on"].stmts;
     let [.., Stmt::Expr(Expr::While(dispatch), _), Stmt::Expr(Expr::Path(result), None)] =
@@ -394,6 +430,25 @@ mod tests {
         let mut source = extract(RUNTIME).unwrap();
         source["priority"] = json!(["timeout", "ready"]);
         assert!(model(&source).is_err());
+    }
+
+    #[test]
+    fn retained_views_require_actual_drop_impls_and_matching_keys() {
+        for changed in [
+            edit(
+                "impl Drop for CompletionWait<'_>",
+                "impl CompletionWait<'_>",
+            ),
+            edit("impl Drop for TaskDeadline", "impl TaskDeadline"),
+            edit(".remove(&registration);", ".remove(&0);"),
+            edit(
+                ".remove(&(self.expires, timer));",
+                ".remove(&(self.expires, 0));",
+            ),
+            edit("control.target.get().cloned()", "None"),
+        ] {
+            assert!(extract(&changed).is_err());
+        }
     }
 
     #[test]
