@@ -198,7 +198,7 @@ pub(super) fn sum_instance(
 ) -> Result<(String, Value)> {
     let args = &row["canonical_body"]["body"]["call"]["type_arguments"];
     if !args.as_array().is_some_and(|a| (1..=2).contains(&a.len()) && a.iter().all(|t|
-        t.as_str().is_some_and(llmlang_spg::named_function_text::sum_call::scalar))) {
+        t.as_str().is_some_and(|s| llmlang_spg::named_function_text::sum_call::concrete_type(s).is_ok()))) {
         return Err(validation("missing explicit sum instance"));
     }
     compatibility_instance(manifest, caller, caller_provided, callee_provided, call, Some(args.clone()))

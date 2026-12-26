@@ -22,6 +22,56 @@ pub fn scalar(t: &str) -> bool {
     )
 }
 
+/// Closed instantiation keys use the compact signature spelling. Check the
+/// budget again on the *substituted* signature, including provider wrappers.
+pub fn concrete_type(text: &str) -> Result<BodyType> {
+    if text
+        .split(['<', '>', ','])
+        .any(|t| !t.is_empty() && !scalar(t) && !matches!(t, "Option" | "Result"))
+    {
+        return Err(invalid("unsupported sum specialization leaf"));
+    }
+    let ty = parse_body_type_annotation_in(&text.replace(',', ", "), &[])?;
+    if ty
+        .unified_annotation()?
+        .replace("Vector<U8>", "ByteVec")
+        .replace(", ", ",")
+        != text
+    {
+        return Err(invalid("noncanonical sum specialization"));
+    }
+    Ok(ty)
+}
+
+fn explicit_type(arg: &GenericArgument, depth: usize) -> Result<String> {
+    let bad = || invalid("expected a closed explicit sum argument");
+    let GenericArgument::Type(Type::Path(t)) = arg else {
+        return Err(bad());
+    };
+    if t.qself.is_some() || t.path.leading_colon.is_some() || t.path.segments.len() != 1 {
+        return Err(bad());
+    }
+    let seg = &t.path.segments[0];
+    let name = seg.ident.to_string();
+    match &seg.arguments {
+        PathArguments::None if scalar(&name) => Ok(name),
+        PathArguments::AngleBracketed(a)
+            if depth > 0
+                && a.colon2_token.is_none()
+                && !a.args.trailing_punct()
+                && matches!((name.as_str(), a.args.len()), ("Option", 1) | ("Result", 2)) =>
+        {
+            let inner = a
+                .args
+                .iter()
+                .map(|p| explicit_type(p, depth - 1))
+                .collect::<Result<Vec<_>>>()?;
+            Ok(format!("{name}<{}>", inner.join(",")))
+        }
+        _ => Err(bad()),
+    }
+}
+
 pub fn prototype(sig: &Value) -> Result<RecordCallSignature> {
     if !parametric_sum::covers(sig) && super::result_option_parameter(sig).is_none() {
         return Err(invalid("expected an abstract by-value sum provider"));
@@ -116,7 +166,11 @@ impl Body {
         let c = &self.call;
         if self.kind != KIND
             || arity(&c.signature)? != c.type_arguments.len()
-            || !c.type_arguments.iter().all(|a| scalar(a))
+            || c.type_arguments
+                .iter()
+                .chain(&self.parameters)
+                .chain([&self.result])
+                .any(|a| concrete_type(a).is_err())
         {
             return Err(invalid(
                 "explicit sum type arguments must be complete and concrete",
@@ -221,15 +275,7 @@ pub fn parse(source: &str) -> Result<Site> {
     let types = args
         .args
         .iter()
-        .map(|arg| match arg {
-            GenericArgument::Type(Type::Path(t)) if t.qself.is_none() => t
-                .path
-                .get_ident()
-                .map(ToString::to_string)
-                .filter(|n| scalar(n))
-                .ok_or_else(bad),
-            _ => Err(bad()),
-        })
+        .map(|arg| explicit_type(arg, crate::canonical_ast::MAX_SUM_NESTING))
         .collect::<Result<Vec<_>>>()?;
     let mut inputs = c.args.iter();
     let (name, direct) = match seg.len() {
@@ -441,7 +487,8 @@ mod tests {
 
     #[test]
     fn result_projection_keeps_ordered_binders_and_explicit_error_type() {
-        let provider = decode_signature("<Item, Fault>(value: Result<Item,Fault>) -> Option<Item>").unwrap();
+        let provider =
+            decode_signature("<Item, Fault>(value: Result<Item,Fault>) -> Option<Item>").unwrap();
         let original = decode_signature("<T, E>(value: Result<T,E>) -> Option<T>").unwrap();
         let abstract_sig = prototype(&provider).unwrap();
         assert_eq!(abstract_sig, prototype(&original).unwrap());
@@ -455,7 +502,8 @@ mod tests {
             "{ projections::ok::<U8, I32>(input) }",
             reference,
             abstract_sig,
-        ).unwrap();
+        )
+        .unwrap();
         assert_eq!(tree["body"]["call"]["type_arguments"], json!(["U8", "I32"]));
         assert_eq!(decode_body(&encode_body(&tree).unwrap()).unwrap(), tree);
         assert_eq!(replay(&named).unwrap(), Some(tree.clone()));
@@ -464,6 +512,54 @@ mod tests {
         assert!(replay(&named).is_err());
         let shadow = decode_signature("<U8, E>(value: Result<U8,E>) -> Option<U8>").unwrap();
         assert!(prototype(&shadow).is_err());
+    }
+
+    #[test]
+    fn nested_budget_is_checked_after_substitution_and_on_wire_replay() {
+        let provider = decode_signature("<Item>() -> Option<Item>").unwrap();
+        let instance = |n| {
+            let t = format!(
+                "{}Result<ByteVec,I32>{}",
+                "Option<".repeat(n),
+                ">".repeat(n)
+            );
+            let caller = decode_signature(&format!("() -> Option<{t}>"))?;
+            let reference = Reference::Direct(DirectCall {
+                impl_hash: "a".repeat(64),
+                required_contract_hash: "b".repeat(64),
+            });
+            project(
+                &caller,
+                &format!("{{ options::empty::<{t}>() }}"),
+                reference,
+                prototype(&provider)?,
+            )
+        };
+        let (named, mut tree) = instance(6).unwrap();
+        assert_eq!(replay(&named).unwrap(), Some(tree.clone()));
+        assert!(instance(7).is_err());
+        tree["body"]["call"]["type_arguments"][0] = json!("Option<I32>");
+        assert!(encode_body(&tree).is_err());
+        for bad in [
+            "Option<_>",
+            "Option<self::U8>",
+            "Option::<U8>",
+            "Option<U8,>",
+            "Result<U8>",
+            "Result<U8,T>",
+            "Option<Vector<U8>>",
+        ] {
+            assert!(parse(&format!("{{ options::empty::<{bad}>() }}")).is_err());
+        }
+        for bad in [
+            "Option",
+            "Option<Bool,>",
+            "Result<I32, U8>",
+            "Option<IWord>",
+            "Option<Vector<U8>>",
+        ] {
+            assert!(concrete_type(bad).is_err(), "{bad}");
+        }
     }
 
     #[test]

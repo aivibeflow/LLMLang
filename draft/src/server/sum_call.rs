@@ -263,27 +263,32 @@ pub(super) fn replay(
 }
 
 pub(super) fn native_type(s: &str) -> Result<syn::Type> {
-    let leaf = |t: &str| -> Result<syn::Type> {
-        if !ast::scalar(t) {
-            return Err(validation("unsupported concrete sum argument"));
+    use llmlang_spg::canonical_ast::BodyType;
+    fn lower(ty: &BodyType) -> Result<syn::Type> {
+        match ty {
+            BodyType::Option(inner) => {
+                let item = lower(inner)?;
+                Ok(syn::parse_quote!(Option<#item>))
+            }
+            BodyType::Result(a, b) => {
+                let ok = lower(a)?;
+                let err = lower(b)?;
+                Ok(syn::parse_quote!(Result<#ok,#err>))
+            }
+            _ => {
+                let leaf = ty
+                    .unified_annotation()
+                    .map_err(validation)?
+                    .replace("Vector<U8>", "ByteVec");
+                if !ast::scalar(&leaf) {
+                    return Err(validation("unsupported concrete sum argument"));
+                }
+                if leaf == "ByteVec" {
+                    return Ok(syn::parse_quote!(Vec<u8>));
+                }
+                syn::parse_str(&leaf.to_ascii_lowercase()).map_err(validation)
+            }
         }
-        if t == "ByteVec" {
-            return Ok(syn::parse_quote!(Vec<u8>));
-        }
-        syn::parse_str(&t.to_ascii_lowercase()).map_err(validation)
-    };
-    if let Some(inner) = s.strip_prefix("Option<").and_then(|s| s.strip_suffix('>')) {
-        let item = leaf(inner)?;
-        return Ok(syn::parse_quote!(Option<#item>));
     }
-    if let Some((ok, err)) = s
-        .strip_prefix("Result<")
-        .and_then(|s| s.strip_suffix('>'))
-        .and_then(|s| s.split_once(','))
-    {
-        let ok = leaf(ok)?;
-        let err = leaf(err)?;
-        return Ok(syn::parse_quote!(Result<#ok,#err>));
-    }
-    leaf(s)
+    lower(&ast::concrete_type(s).map_err(validation)?)
 }

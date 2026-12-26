@@ -5730,7 +5730,7 @@ pub(super) fn lower(
         let generic_sum_call = super::sum_call::covers(row);
         if generic_sum_call {
             requirements.requires_std |= row["canonical_body"]["body"]["call"]["type_arguments"]
-                .as_array().is_some_and(|args| args.iter().any(|t| t == "ByteVec"));
+                .as_array().is_some_and(|args| args.iter().any(|t| t.as_str().is_some_and(|s| s.contains("ByteVec"))));
         }
         let owned_cursor = unified && signature["result"] == "Iterator<U8>"
             && llmlang_spg::named_function_text::owned_cursor::signature(
