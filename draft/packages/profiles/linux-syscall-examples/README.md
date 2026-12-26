@@ -1,6 +1,7 @@
 # Local dependencies of Linux syscall examples 0004–0008
 
-The three independent publications in this directory have empty imports.
+The first three packages and the copy preflight have empty imports.
+Restore syscall_example_ops before syscall_entry_flow.
 They can be restored together with the [Linux example providers](../../../examples/profiles/linux-x86_64/README.md).
 Use an empty unified catalog. The bounded libc publication only exports
 `errno_message`. Keep other libc selections in their own catalogs.
@@ -10,6 +11,8 @@ Use an empty unified catalog. The bounded libc publication only exports
 | [syscall_example_ops](syscall_example_ops) | 8 | `28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7` |
 | [libc](libc) | 1 | `e0027bf6c35811422fd591b5c2d2d70c33942bdcf31cbf4cd718bd0b294d9023` |
 | [linux_net](linux_net) | 2 | `e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091` |
+| [syscall_entry_flow](syscall_entry_flow) | 7 | `fa962602e203f0cfd73dd1ba107de6790990bd61f28a51d2bdc83c30d3494936` |
+| [copy_arity](copy_arity) | 1 | `160792bfe8f4d31bd2328f29ac6cbd32cae7ca46be68aec92834a5e389d0cd86` |
 
 ## Proof boundary
 
@@ -40,6 +43,34 @@ The server checks the import, selected interface, public and provided
 contract, named constructor, declaration, type and Linux SysV layout.
 This permits retaining a declaration only. No socket pointer conversion
 or foreign call follows from it.
+
+## Entry control flow
+
+The [source and checks](../../../../tools/bootstrap/syscall_entry_flow.py)
+compare the named identities of equivalent spellings through MCP.
+A terminal scalar result can use a two-arm conditional or a labeled
+block with guarded breaks to that exact label and a final value.
+No statement may follow the terminal return. A Linux LaunchArgs count
+guard followed by an unconditional return uses the existing count
+dispatch. Only pure exit dispatch admits process cases here.
+
+* `copy_arity` uses 0005's main signature and first guard. Two arguments
+  yield 0 to indicate that conversion could start. Other counts yield 2.
+  Five process cases produce TESTED status. They perform no path conversion
+  or file operations. Without execution the cases remain pending.
+* `syscall_entry_flow` discharges seven body and seven refinement checks.
+  All eight imported calls retain the exact selected interface, signature
+  and public contract. The direct local call from `diagnostic_fd` to
+  `diagnostic_bytes` retains its implementation and contract obligation.
+  On encoded errors −4095 through −1 the expected diagnostic has 24–27
+  bytes. The fd intent is 2 only for an exact length match and −1 otherwise.
+  This proves the decision given the numbers. Agreement with the actual
+  formatter is sampled separately and no write is issued.
+* `echo_prefix` checks a read observation and bounds a progress step.
+  `copy_exit`, `pipe_exit` and `tcp_exit` map supplied operation and
+  cleanup results to exit codes. `wait_step` distinguishes child dispatch
+  (−2), retry (−1) and status. No marker creates a process continuation.
+  These pure calls cannot establish effect order or prove cleanup ran.
 
 ## Why the five program packages remain labeled
 
@@ -82,3 +113,18 @@ The scalar executable passes all 4,095 errno values to the diagnostic
 executable as signed little-endian words. These runs observe examples of
 the local operations. Native builds remain unchecked. No program entry
 is published or executed by this driver.
+
+
+Run the entry checks separately in a fresh directory.
+
+```sh
+python3 -Bu tools/bootstrap/syscall_entry_flow.py draft/build/server/target/debug/llmlang-server /tmp/llmlang-syscall-entry
+```
+
+The driver reauthors and commits both publications, compares semantic
+files and restores all five packages from clean Git checkouts on File
+and SQLite. It rechecks proofs and cases and compares exact build
+inputs across stores at O0 and O3. The [native witnesses](../../../../tools/bootstrap/syscall_entry_witness.rs)
+check formatter output, descriptor intent and control decisions. The
+driver also rejects invalid branches, a changed length calculation,
+a false process expectation, an incorrect import and stale build inputs.

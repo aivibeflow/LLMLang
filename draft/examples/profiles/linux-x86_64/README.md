@@ -60,7 +60,8 @@ only the cases run.
 
 The [additional Linux profile](../../../packages/profiles/linux-syscall-examples/README.md)
 publishes local decisions, the diagnostic and the address helpers for
-0004–0008. The five program entries remain gated. This ten-package
+0004–0008. Its separate copy preflight tests only argument count.
+The five full program entries remain gated. This ten-package
 driver compares archived call obligations with selected role names.
 An absent role blocks reuse. A matching name alone proves no contract.
 

@@ -58,8 +58,114 @@ pub(super) fn lower_unified(source: &str, language_version: &str) -> Result<Valu
     lower_source(source, language_version, SourceContext { active_size: true, calls: None })
 }
 
+// A block used directly as a return value has no continuation other
+// than the function exit. Normalize its guarded exits to ordinary scalar
+// statements before type checking. Never rewrite a break in a loop, an
+// initializer, or a block with a different target.
+fn terminal_guards(block: &mut Block) -> Result<()> {
+    let Some(Stmt::Expr(Expr::Return(exit), Some(_))) = block.stmts.last() else {
+        return Ok(());
+    };
+    if !exit.attrs.is_empty() {
+        return Ok(());
+    }
+    let Some(value) = exit.expr.as_deref() else {
+        return Ok(());
+    };
+    let returned = |expr: &Expr| {
+        let mut node = exit.clone();
+        node.expr = Some(Box::new(expr.clone()));
+        Stmt::Expr(Expr::Return(node), Some(Default::default()))
+    };
+    let tail = |stmt: &Stmt| match stmt {
+        Stmt::Expr(expr, None) => Ok(returned(expr)),
+        _ => Err(diagnostic(
+            stmt.span(),
+            "expected a scalar result expression",
+        )),
+    };
+    match value {
+        Expr::Block(result) if result.attrs.is_empty() && result.label.is_some() => {
+            let (last, guards) = result
+                .block
+                .stmts
+                .split_last()
+                .ok_or_else(|| diagnostic(result.span(), "missing labeled result"))?;
+            let target = &result.label.as_ref().unwrap().name;
+            let mut branches = Vec::<Stmt>::new();
+            for guard in guards {
+                let Stmt::Expr(Expr::If(branch), None) = guard else {
+                    return Err(diagnostic(guard.span(), "expected a result guard"));
+                };
+                let [Stmt::Expr(Expr::Break(stop), Some(_))] = branch.then_branch.stmts.as_slice()
+                else {
+                    return Err(diagnostic(guard.span(), "expected a single labeled break"));
+                };
+                if branch.else_branch.is_some()
+                    || !branch.attrs.is_empty()
+                    || !stop.attrs.is_empty()
+                    || stop.label.as_ref() != Some(target)
+                {
+                    return Err(diagnostic(
+                        guard.span(),
+                        "expected a break to the enclosing result label",
+                    ));
+                }
+                let value = stop
+                    .expr
+                    .as_deref()
+                    .ok_or_else(|| diagnostic(stop.span(), "missing labeled result value"))?;
+                let mut guard = branch.clone();
+                guard.then_branch.stmts = vec![returned(value)];
+                branches.push(Stmt::Expr(Expr::If(guard), None));
+            }
+            branches.push(tail(last)?);
+            block.stmts.pop();
+            block.stmts.extend(branches);
+        }
+        Expr::If(branch) if branch.attrs.is_empty() => {
+            let Some((_, otherwise)) = &branch.else_branch else {
+                return Err(diagnostic(
+                    value.span(),
+                    "scalar result requires an else block",
+                ));
+            };
+            let Expr::Block(other) = otherwise.as_ref() else {
+                return Err(diagnostic(otherwise.span(), "expected a scalar else block"));
+            };
+            let ([yes], [no]) = (
+                branch.then_branch.stmts.as_slice(),
+                other.block.stmts.as_slice(),
+            ) else {
+                return Err(diagnostic(
+                    value.span(),
+                    "expected one scalar result in each arm",
+                ));
+            };
+            if !other.attrs.is_empty() || other.label.is_some() {
+                return Err(diagnostic(
+                    other.span(),
+                    "expected a plain scalar else block",
+                ));
+            }
+            let mut guard = branch.clone();
+            let mut fallback = other.clone();
+            guard.then_branch.stmts = vec![tail(yes)?];
+            fallback.block.stmts = vec![tail(no)?];
+            guard.else_branch = Some((Default::default(), Box::new(Expr::Block(fallback))));
+            block.stmts.pop();
+            block.stmts.push(Stmt::Expr(Expr::If(guard), None));
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
 fn lower_source(source: &str, language_version: &str, context: SourceContext<'_>) -> Result<Value> {
-    let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    let mut syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
+    if context.active_size {
+        terminal_guards(&mut syntax)?;
+    }
     let block = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         total_body(&syntax).unwrap_or(&syntax)
     } else {

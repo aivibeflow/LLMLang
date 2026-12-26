@@ -1,0 +1,13 @@
+HR
+package_name:
+copy_arityRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfR∞
+rowsHR•
+Å7db280b9c9b22c76c694195de42af2c61d12d1766dcbee38ac57ae0288a2c893:551f47bf24895002f4447d9c07539c607f3e66600247bd4b1a66e85007d24ef8HR[
+analysis_context_digest:@551f47bf24895002f4447d9c07539c607f3e66600247bd4b1a66e85007d24ef8RF
+diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
+direct_featuresRM
+	impl_hash:@7db280b9c9b22c76c694195de42af2c61d12d1766dcbee38ac57ae0288a2c893R
+status:
+incompleteRP
+version_hash:@160792bfe8f4d31bd2328f29ac6cbd32cae7ca46be68aec92834a5e389d0cd86
