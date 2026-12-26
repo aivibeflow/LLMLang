@@ -1,0 +1,1194 @@
+{
+  "replay": "d716828b136644289e08c088bcfe9e227bf4c9c68e72e815f30d99de05911fcd",
+  "selections": {
+    "build/server/tests/fixtures/completion_work": {
+      "claims": 1,
+      "closure": 1,
+      "cold": 0,
+      "counts": {
+        "direct_call": 1
+      },
+      "declarations": 0,
+      "direct": 1,
+      "graph": "d442c7db310c79e8c5996b32e61c1fbf6ef59697f715aa6ce04c5a1d9670cbad",
+      "imported": 0,
+      "layouts": 0,
+      "manifest": "d82a7fbe12e900fad3a9bdbe2a3aec18a8947b17914271d22d6fd0e8c4970e9b",
+      "obligation_kinds": {
+        "body_conformance": 5,
+        "call_compatibility": 1,
+        "public_refinement": 5
+      },
+      "obligations": "785a7ee48d3ec7685337f73a316c55a11cfd019cb29fb733e033e69755de89dd",
+      "relations": {
+        "Callee": 1,
+        "ProvidedContract": 5,
+        "RequiredContract": 1,
+        "Signature": 5
+      },
+      "rows": 5,
+      "selected": 5,
+      "sites": "8e76d472d18671c268690120ca3f30c93058d829c5085e67e52632aff8def452",
+      "statuses": {
+        "VERIFIED": 22
+      },
+      "unselected": [],
+      "version": "b6dc3f5a547145c20d260246c09a3dfe641d4551a5d9a1c098a4228a06e4878f",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "build/server/tests/fixtures/hosted_typed/0011-atomic-publication": {
+      "claims": 4,
+      "closure": 4,
+      "cold": 0,
+      "counts": {
+        "hosted_call": 7,
+        "package_call": 4
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "008a56b9d4e56b9de176c49d05f6619564730afe607817fd1159f43cf4049ac8",
+      "imported": 4,
+      "layouts": 0,
+      "manifest": "6a32ef80e42813063ab50159c52101c47d4cf4cb3b9095909dc287fa05045831",
+      "obligation_kinds": {
+        "body_conformance": 1,
+        "call_compatibility": 4,
+        "public_refinement": 1
+      },
+      "obligations": "eea2a3407e9d76df3dce79afefbc51f76a1e2e450f1913fa9c865848c687b124",
+      "relations": {
+        "Import": 1,
+        "Interface": 4,
+        "ProvidedContract": 1,
+        "RequiredContract": 1,
+        "Signature": 5
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "47c5bb83cb8e3c81fa8161386ec0849912c55422a60f66aa928fcd921906b043",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 4
+      },
+      "unselected": [],
+      "version": "7c378792bc92ecdf3d701d062fe29e7fd11abb2edf852e1da05fd279a5f51c0b",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "build/server/tests/fixtures/hosted_typed/builtin": {
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {
+        "primitive": 13
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "8b15ead1b04c759210fb8f1e498c2a8c0380acf9258513dd6e30eab2723249c2",
+      "imported": 0,
+      "layouts": 0,
+      "manifest": "be4b3ccfcaf46217144e2203505391618161357f383ef25897f4b2011d8e06e9",
+      "obligation_kinds": {
+        "body_conformance": 13
+      },
+      "obligations": "e2f7dab55f3c393d63841f70aba10880de584e48fc2d1a1ac6db37b2c6ddcc01",
+      "relations": {
+        "ProvidedContract": 13,
+        "Signature": 13
+      },
+      "rows": 13,
+      "selected": 13,
+      "sites": "43bfdb4073dab05baa1f30aca5bc4f6c8a75daee0de653346176d93d20fed809",
+      "statuses": {
+        "ASSUMED": 26
+      },
+      "unselected": [],
+      "version": "5867f173c6ee16a305f895a46d3814f26fc0a9299e9e3f3a75d7510f1cba206c",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "build/server/tests/fixtures/hosted_typed/waits": {
+      "claims": 15,
+      "closure": 15,
+      "cold": 3,
+      "counts": {
+        "cold": 4,
+        "hosted_await": 6,
+        "hosted_call": 11,
+        "package_call": 12
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "7704bbaebd10f73b4ffdcbf48e32e0ff2e1ffb8564232a88ac0e07d8df91713b",
+      "imported": 12,
+      "layouts": 0,
+      "manifest": "2ba29da3cbd14cc539fe6f50169fdeb32f23428e23d797d0f131c356913be033",
+      "obligation_kinds": {
+        "call_compatibility": 15
+      },
+      "obligations": "88d6a68742acf1a53eaa576d47b2e96c7cf0e736344a8bf72846a321ee16a3c7",
+      "relations": {
+        "Import": 4,
+        "Interface": 12,
+        "ProvidedContract": 4,
+        "RequiredContract": 4,
+        "Signature": 15
+      },
+      "rows": 4,
+      "selected": 4,
+      "sites": "edaf067c8f32015ebff66fabe38e6ff08c1de7520d769bdfb49902c9ab95c7ea",
+      "statuses": {},
+      "unselected": [],
+      "version": "7463df30bdebe269abfa19d0c869d1683db747f70876f0d2b011610c79522d16",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-x86_64/0001-hello-world": {
+      "claims": 2,
+      "closure": 7,
+      "cold": 0,
+      "counts": {
+        "package_call": 2
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "1c36d9090245d01e3a0ccfb36001195b4ffb0533758c62be4c541b43c28cd480",
+      "imported": 2,
+      "layouts": 0,
+      "manifest": "88afaf75bdbd75e64876710ff19044d52058b3c617421f068ec90a1ca7a9e121",
+      "obligation_kinds": {
+        "body_conformance": 5,
+        "call_compatibility": 2
+      },
+      "obligations": "f32407cf7ee37eeacfdbad58dc0f87d420326fcf3d1a2c7f654561ea0927b8ae",
+      "relations": {
+        "Import": 1,
+        "Interface": 2,
+        "ProvidedContract": 1,
+        "RequiredContract": 1,
+        "Signature": 3
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "ded66adc34e63249aaff02581ad7d8511113a8be84cebe4695e016108e46f3f7",
+      "statuses": {
+        "NOT_RUN": 5,
+        "PASSED": 10
+      },
+      "unselected": [],
+      "version": "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-x86_64/0002-echo": {
+      "claims": 3,
+      "closure": 8,
+      "cold": 0,
+      "counts": {
+        "package_call": 3
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "99748112624fc028c5a313b48f113b0d800d6af87f267b723a4bd0fcf5094625",
+      "imported": 3,
+      "layouts": 0,
+      "manifest": "28d112b5be2bc29558c7b2c33fd8e8d5602fdbd16a28abb2fc7114eb89bc8dd3",
+      "obligation_kinds": {
+        "body_conformance": 9,
+        "call_compatibility": 3
+      },
+      "obligations": "a20b862defdfa005dd80b97047a1153213373673e7731979db0df430ac1f82ca",
+      "relations": {
+        "Import": 1,
+        "Interface": 3,
+        "ProvidedContract": 1,
+        "RequiredContract": 2,
+        "Signature": 4
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "1a1760e4c3b7a51da3d544491381758be354604bc0d4a7aa2c0aba40c6f5e8b7",
+      "statuses": {
+        "NOT_RUN": 9,
+        "PASSED": 18,
+        "VERIFIED": 3
+      },
+      "unselected": [],
+      "version": "1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-x86_64/0003-calculator": {
+      "claims": 22,
+      "closure": 31,
+      "cold": 0,
+      "counts": {
+        "package_call": 22
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "67d1c3bd4249d934f66a561f1f28ad928cf1cee16ea7347e0b221a1289305be8",
+      "imported": 22,
+      "layouts": 0,
+      "manifest": "734302b601723b15d8b07d2a06ded3b133807dee6117546eedef43b9cfa64c35",
+      "obligation_kinds": {
+        "body_conformance": 27,
+        "call_compatibility": 22
+      },
+      "obligations": "c1a4e1e0e878c4b4f0062a5c2fe12e0b21afe39033b61a1bf652c83780f7216a",
+      "relations": {
+        "Import": 2,
+        "Interface": 22,
+        "ProvidedContract": 1,
+        "RequiredContract": 17,
+        "Signature": 16
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "7c08947ffb3d8ce4bb9bf57b6f942e29eb6bd6404d0efbc1c94b66ad8ea8804e",
+      "statuses": {
+        "NOT_RUN": 27,
+        "PASSED": 54,
+        "PROVED_UNDER_ASSUMPTION": 3,
+        "VERIFIED": 36
+      },
+      "unselected": [],
+      "version": "2d625062059689ddae8281b73d0e1bd4c54c28c03a41ac4aa0e10a14078e8af8",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-x86_64/0009-syscall-hello-world": {
+      "claims": 1,
+      "closure": 2,
+      "cold": 0,
+      "counts": {
+        "package_call": 1
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "bdf980b2ca504fe7485afda88d39306149956fb3333e0fbcab6c3fd163a0d06f",
+      "imported": 1,
+      "layouts": 0,
+      "manifest": "5b705b3625b5a4dd8ea12a16c38d1b53eebaa468c3736d3a39c9cb05e55198d2",
+      "obligation_kinds": {
+        "call_compatibility": 1
+      },
+      "obligations": "d573a987d4fd318154258f33b911565c5e5d6ed1224ffcae3200b5d344c46668",
+      "relations": {
+        "Import": 1,
+        "Interface": 1,
+        "ProvidedContract": 1,
+        "RequiredContract": 1,
+        "Signature": 2
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "d64ad9f621de9d0a226de1ca1082867da5caf8d8f04aad8b5ade43d6a653450e",
+      "statuses": {},
+      "unselected": [],
+      "version": "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-x86_64/0010-balance-transfer": {
+      "claims": 14,
+      "closure": 21,
+      "cold": 0,
+      "counts": {
+        "package_call": 14
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "72790509f29aa3abfb7d216490517255d7a3503bb8d8b1eb9726bca8aa09d732",
+      "imported": 14,
+      "layouts": 0,
+      "manifest": "7b804017a1dec8498c3ad800f9c350645df8177d44f52508f45c4e1dc220b098",
+      "obligation_kinds": {
+        "body_conformance": 14,
+        "call_compatibility": 14
+      },
+      "obligations": "940fe92db229ee185d87634786b424559713fe92e517fafd5bc1adb703fb9c8f",
+      "relations": {
+        "Import": 2,
+        "Interface": 14,
+        "ProvidedContract": 1,
+        "RequiredContract": 10,
+        "Signature": 13
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "edada85b25554f9e3b12273a59f55d879e8470fc6ddb81a35517ce2d1703d1fd",
+      "statuses": {
+        "NOT_RUN": 14,
+        "PASSED": 28,
+        "VERIFIED": 21
+      },
+      "unselected": [],
+      "version": "b4f3e7a1f908b699440282ecc60d7d24d39888233302ac755bbf55b4fe71ed88",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/bootstrap_rust_compiller": {
+      "claims": 62,
+      "closure": 70,
+      "cold": 0,
+      "counts": {
+        "direct_call": 164,
+        "explicit_provider_context": 2,
+        "package_call": 349,
+        "provider_implementation": 9
+      },
+      "declarations": 0,
+      "direct": 53,
+      "graph": "9fe3f5d56af80dcd2efecb164bdb36ed679921b5acb7a62717d4ed98ab0b6bb1",
+      "imported": 39,
+      "layouts": 0,
+      "manifest": "5afd1155ee7ccb19ec503ee1dda065f539c4ce3268965966bd5ba80c6adbdac4",
+      "obligation_kinds": {
+        "call_compatibility": 62
+      },
+      "obligations": "7813e63f96ce867ae410f0bd2ffb11f8e2d6aaa25787643665be89b580758991",
+      "relations": {
+        "Callee": 53,
+        "Constant": 2,
+        "Import": 20,
+        "Interface": 39,
+        "ProvidedContract": 35,
+        "RequiredContract": 53,
+        "Signature": 72,
+        "Structure": 2
+      },
+      "rows": 35,
+      "selected": 35,
+      "sites": "f19b3cec760f01d9c47b14443458b6f63e28152ab847cf917e537d9757bd3c56",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 4,
+        "VERIFIED": 2
+      },
+      "unselected": [],
+      "version": "316b7414f7158e8aa24baf338015e2122d25689f54409987a2faf3f59c1a6e8d",
+      "without_claim": 30,
+      "without_claim_by_name": {
+        "stdlib.append_bytes": 1,
+        "stdlib.extend_from_slice": 13,
+        "stdlib.to_vec": 16
+      }
+    },
+    "packages/bootstrap_scalar_stdio": {
+      "claims": 4,
+      "closure": 12,
+      "cold": 0,
+      "counts": {
+        "package_call": 4
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "d805fe574c1301e9a811b7e48172effffb3415d1e2ebf478240130b0173cd7b2",
+      "imported": 4,
+      "layouts": 0,
+      "manifest": "e98cad3ecf4814d0ed296557d8e43faf1fab92a4fa4a419789a0fa8d4f68af89",
+      "obligation_kinds": {
+        "call_compatibility": 4
+      },
+      "obligations": "8aec92b9a0a9034ee87189e10cde0f24a77bde618fea1d993876e493f7f4017b",
+      "relations": {
+        "Import": 4,
+        "Interface": 4,
+        "ProvidedContract": 4,
+        "RequiredContract": 4,
+        "Signature": 4,
+        "Structure": 5
+      },
+      "rows": 4,
+      "selected": 4,
+      "sites": "5dcacef59662bd403e7d001f0986f2b47860a2083b8b27c76a20a75460247aaa",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 2
+      },
+      "unselected": [],
+      "version": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/bootstrap_spg_framing": {
+      "claims": 147,
+      "closure": 164,
+      "cold": 0,
+      "counts": {
+        "direct_call": 159,
+        "dispatch_Direct": 76,
+        "dispatch_Import": 72,
+        "explicit_provider_context": 2,
+        "package_call": 109,
+        "provider_implementation": 9,
+        "record_direct": 31
+      },
+      "declarations": 0,
+      "direct": 138,
+      "graph": "ad8847ed4b8452d6734323364dee0a927fe57b5b3b0ef958ad8d4024d5516192",
+      "imported": 95,
+      "layouts": 0,
+      "manifest": "8019d93776746e2ccd512bc364f36b7fbc5751273012009222624a75de0cda1b",
+      "obligation_kinds": {
+        "body_conformance": 106,
+        "call_compatibility": 147,
+        "public_refinement": 53
+      },
+      "obligations": "15fee6ecc83f3d7b17a108dbb56403f717565549527dd04e575a5dd58ba7e7d2",
+      "relations": {
+        "Callee": 138,
+        "Constant": 5,
+        "Import": 33,
+        "Interface": 95,
+        "ProvidedContract": 55,
+        "RequiredContract": 227,
+        "Signature": 149,
+        "Structure": 3
+      },
+      "rows": 55,
+      "selected": 55,
+      "sites": "913855e26898334ef1ef21d2e72ea953ad76ef516f906ef2741e5b46723f6178",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 4,
+        "VERIFIED": 536
+      },
+      "unselected": [],
+      "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a",
+      "without_claim": 86,
+      "without_claim_by_name": {
+        "stdlib.extend_from_slice": 29,
+        "stdlib.push_value": 26,
+        "stdlib.to_vec": 31
+      }
+    },
+    "packages/profiles/darwin/darwin_io": {
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {
+        "foreign": 10
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "49c034b63966c434c5453f41e6ced95429bb75834e83a14b3584fde3cbaad8da",
+      "imported": 0,
+      "layouts": 0,
+      "manifest": "d2ec14933ac04f55a5e33f0dc7919ea7c427eecb76f1b05102fd04e243f9771e",
+      "obligation_kinds": {},
+      "obligations": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "relations": {
+        "Import": 10,
+        "ProvidedContract": 10,
+        "Signature": 10
+      },
+      "rows": 10,
+      "selected": 10,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {},
+      "unselected": [],
+      "version": "a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/darwin/stdlib": {
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "declarations": 0,
+      "direct": 0,
+      "graph": "313b03640598b3a233880b932f251581589fd1c52bd310d8453357b35d0ef031",
+      "imported": 0,
+      "layouts": 3,
+      "manifest": "11757658324e9d98ff870db73c1641b1a60739f3e66970b3232c079489887fa1",
+      "obligation_kinds": {
+        "body_conformance": 32,
+        "public_refinement": 18
+      },
+      "obligations": "f3bf63cf0d1759460ee4e1ea1cd4f8378712accdc231fdc6cdd1658f7581ed82",
+      "relations": {
+        "ProvidedContract": 21,
+        "Signature": 21
+      },
+      "rows": 21,
+      "selected": 21,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "VERIFIED": 86
+      },
+      "unselected": [],
+      "version": "6831691c6ed2f47d0d2e9b5b39b488f43ab0ef19b7e435f14dd7960050e54d41",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-core/libc": {
+      "claims": 12,
+      "closure": 14,
+      "cold": 0,
+      "counts": {
+        "package_call": 12
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "990abe63bd73312399f87ba0d96c92bdae1f72a66b5707f1ecd6f03e9452234a",
+      "imported": 12,
+      "layouts": 0,
+      "manifest": "c933774fa52e0c35031fa64b7af07e51f040d4411676a64381d88ac172b553d3",
+      "obligation_kinds": {
+        "body_conformance": 10,
+        "call_compatibility": 12,
+        "public_refinement": 6
+      },
+      "obligations": "032c403b6d4d00b51ab8bf75ee172428bab4ca16599fa6aa1a6785e81d1f0c28",
+      "relations": {
+        "Import": 7,
+        "Interface": 12,
+        "ProvidedContract": 9,
+        "RequiredContract": 5,
+        "Signature": 15
+      },
+      "rows": 9,
+      "selected": 6,
+      "sites": "a9ecd2e756343b779a866f439be32e5c018520f2746f9a7c187519196aaaa3f6",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 30,
+        "VERIFIED": 18
+      },
+      "unselected": [
+        "463e753baf78670b1ecc5e1118196f0eee7e4a615144d929c78d51373e35a943",
+        "66195ac55dfc3efedd3d738e5c3069e3aa604c7155e178710560750c557d9f2f",
+        "6c40184a85f11e7c14578713f86d0e7a94bb797b9e6f1d7db0f66c3cebbdd07d"
+      ],
+      "version": "4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-core/libm": {
+      "claims": 113,
+      "closure": 113,
+      "cold": 0,
+      "counts": {
+        "float_direct_call": 120
+      },
+      "declarations": 0,
+      "direct": 113,
+      "graph": "049b8504e25766ecded6d210b74fcfada8eae4226243fc4666fcf3cf709425c5",
+      "imported": 0,
+      "layouts": 0,
+      "manifest": "0a35a93770af771ee9e842721aec37157a9372930ad956903b9457123e2f79e8",
+      "obligation_kinds": {
+        "body_conformance": 132,
+        "call_compatibility": 113,
+        "public_refinement": 143
+      },
+      "obligations": "a1753f768312d0db26ff6516f037e0a66c3f8ba716a5499a36603bd83198f572",
+      "relations": {
+        "Callee": 113,
+        "ProvidedContract": 121,
+        "RequiredContract": 113,
+        "Signature": 121
+      },
+      "rows": 121,
+      "selected": 121,
+      "sites": "134ce9a0c713b30f299b4b2bef134d7bdd746c4f0ee1b9e484c9b7f37a884689",
+      "statuses": {
+        "UNKNOWN": 375,
+        "VERIFIED": 1144
+      },
+      "unselected": [],
+      "version": "a8d5a70d86c5d6d0570a61fd490a5e162ecbf9cfc1adb94796917dffa4313a27",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-core/stdlib": {
+      "claims": 23,
+      "closure": 31,
+      "cold": 0,
+      "counts": {
+        "direct_call": 2,
+        "file_release": 1,
+        "interface_call": 10,
+        "package_call": 19
+      },
+      "declarations": 0,
+      "direct": 12,
+      "graph": "6421df4a85539c47cda58bfcb78be8c1f845e46feb35a166d6bf6bcb15c5ef0b",
+      "imported": 17,
+      "layouts": 4,
+      "manifest": "7e260b1eb1e687bac66508a39dfa9cdd8d6ca4dc1bf6da547cad2b9899fe57b1",
+      "obligation_kinds": {
+        "body_conformance": 50,
+        "call_compatibility": 23,
+        "public_refinement": 29
+      },
+      "obligations": "19ed9d1dbf4821d35862195a1f0683022ced9e908a7a8e767b282bbb140c339f",
+      "relations": {
+        "Callee": 12,
+        "Constant": 18,
+        "Import": 15,
+        "Interface": 17,
+        "ProvidedContract": 44,
+        "RequiredContract": 26,
+        "Signature": 61,
+        "Structure": 12,
+        "StructureType": 3
+      },
+      "rows": 44,
+      "selected": 44,
+      "sites": "3ee42fce21fb86648fb1c99aa77f164a2d52730a80e8c4a9adedd6f4a8d28459",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 42,
+        "VERIFIED": 221
+      },
+      "unselected": [],
+      "version": "fda3e677bb767ab27d9b95501ff9e922da9f118988ad8070e31b64b6d27fa1b2",
+      "without_claim": 6,
+      "without_claim_by_name": {
+        "builtin.trap": 6
+      }
+    },
+    "packages/profiles/linux-examples/balance_ops": {
+      "claims": 1,
+      "closure": 1,
+      "cold": 0,
+      "counts": {
+        "direct_call": 1
+      },
+      "declarations": 0,
+      "direct": 1,
+      "graph": "4ea5ea9d78b6b45c2bbb9db35c3c2e91fbcf15996bcffa872564375e1c545273",
+      "imported": 0,
+      "layouts": 0,
+      "manifest": "4dab34bc54d6d41741453c1c691dd9406e78e6e48b6962f4e0392f06a9dc578c",
+      "obligation_kinds": {
+        "body_conformance": 4,
+        "call_compatibility": 1,
+        "public_refinement": 3
+      },
+      "obligations": "6507776689b8c953c6ecc38c841afaa434e19d12ebac4869235915961ff9e3cd",
+      "relations": {
+        "Callee": 1,
+        "ProvidedContract": 4,
+        "RequiredContract": 1,
+        "Signature": 4
+      },
+      "rows": 4,
+      "selected": 4,
+      "sites": "17f28e6072d3bab0d1449d9bfa6333fc91700b8125137eae267b611bc3a95602",
+      "statuses": {
+        "VERIFIED": 16
+      },
+      "unselected": [],
+      "version": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-examples/calculator_ops": {
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "declarations": 0,
+      "direct": 0,
+      "graph": "3b27db12f3587c00d9358fba0ba9ef5670f1ea07eed43bb9d680fab9d7abce23",
+      "imported": 0,
+      "layouts": 0,
+      "manifest": "ffd74997273ae7bb68a3fd2121fe2d3cb85a7e14e6110cb83dbb61aeef0dbf0b",
+      "obligation_kinds": {
+        "body_conformance": 4,
+        "public_refinement": 4
+      },
+      "obligations": "5e74e205e78a857126f7904e6c89aba8a968919fcefc1589813195a5833c2bbe",
+      "relations": {
+        "ProvidedContract": 4,
+        "Signature": 4
+      },
+      "rows": 4,
+      "selected": 4,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "VERIFIED": 16
+      },
+      "unselected": [],
+      "version": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-examples/stdlib": {
+      "claims": 22,
+      "closure": 30,
+      "cold": 0,
+      "counts": {
+        "direct_call": 2,
+        "file_release": 1,
+        "interface_call": 9,
+        "package_call": 18
+      },
+      "declarations": 0,
+      "direct": 11,
+      "graph": "bc01ff778d954d6d2b3508fa5a351f636762792b779416f2c627c54e6ff8ebc7",
+      "imported": 16,
+      "layouts": 4,
+      "manifest": "2f01c574f73feed1bbb5fc19055ce2fe8a8ed6fa1c672c6034d3d258a5b0b7a2",
+      "obligation_kinds": {
+        "body_conformance": 49,
+        "call_compatibility": 22,
+        "public_refinement": 28
+      },
+      "obligations": "7edd4e00fcd5c4cc4032972824e9285c7f7406bd5479fa8d942bf7199ef7f732",
+      "relations": {
+        "Callee": 11,
+        "Constant": 18,
+        "Import": 14,
+        "Interface": 16,
+        "ProvidedContract": 43,
+        "RequiredContract": 24,
+        "Signature": 59,
+        "Structure": 12,
+        "StructureType": 3
+      },
+      "rows": 43,
+      "selected": 43,
+      "sites": "81e41eb671d431bde9acba5be44ea83d5754ceaa0d63722aafd4ed87aa45c6ee",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 24,
+        "VERIFIED": 144
+      },
+      "unselected": [],
+      "version": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438",
+      "without_claim": 5,
+      "without_claim_by_name": {
+        "builtin.trap": 5
+      }
+    },
+    "packages/profiles/linux-framing/builtin": {
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {
+        "primitive": 4
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "0c6def4225de927de858aec38ebc3874613bfc71bee9b62f700d66ac4138678c",
+      "imported": 0,
+      "layouts": 0,
+      "manifest": "82bab4175e3d89a68806b8a3b7c78b2d93b5185d43711b00754da029fd69949c",
+      "obligation_kinds": {
+        "body_conformance": 4
+      },
+      "obligations": "cb2b534f59ce18d1f94af0c8c42dc608b289d6aa292275bce3886ce15aea72c3",
+      "relations": {
+        "ProvidedContract": 4,
+        "Signature": 4
+      },
+      "rows": 4,
+      "selected": 4,
+      "sites": "6793affdf00dc34ab51c35f70af7b7e832d39c4ef759dc84d8e5ce0e324c79db",
+      "statuses": {
+        "ASSUMED": 4
+      },
+      "unselected": [],
+      "version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-framing/stdlib": {
+      "claims": 22,
+      "closure": 30,
+      "cold": 0,
+      "counts": {
+        "direct_call": 2,
+        "file_release": 1,
+        "interface_call": 9,
+        "package_call": 18
+      },
+      "declarations": 0,
+      "direct": 11,
+      "graph": "a134c688716ca7051bf0f62c016f1fcaea051ae09d809beaddd36e4bfa3f7a5f",
+      "imported": 16,
+      "layouts": 4,
+      "manifest": "fa742add340dd70f3d8d11944d6c70964823eda941f4adad63464493692f3187",
+      "obligation_kinds": {
+        "body_conformance": 23,
+        "call_compatibility": 22,
+        "public_refinement": 13
+      },
+      "obligations": "1e8a6fe78efc9ee3ecd161a6216428deb01d2e00ef72ade0b4dfba116b7fd3cd",
+      "relations": {
+        "Callee": 11,
+        "Constant": 18,
+        "Import": 14,
+        "Interface": 16,
+        "ProvidedContract": 25,
+        "RequiredContract": 24,
+        "Signature": 41,
+        "Structure": 12,
+        "StructureType": 3
+      },
+      "rows": 25,
+      "selected": 25,
+      "sites": "81e41eb671d431bde9acba5be44ea83d5754ceaa0d63722aafd4ed87aa45c6ee",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 24,
+        "VERIFIED": 66
+      },
+      "unselected": [],
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "without_claim": 5,
+      "without_claim_by_name": {
+        "builtin.trap": 5
+      }
+    },
+    "packages/profiles/linux-framing/syscalls": {
+      "claims": 9,
+      "closure": 9,
+      "cold": 0,
+      "counts": {
+        "package_call": 9
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "126c68f81e504e8784c1116441def08413804b52e7c7c1c18c85336446bf29dd",
+      "imported": 9,
+      "layouts": 0,
+      "manifest": "3dd0e869cf5563b4af4cc9cef14fdf3643525dfd268ed6fa43c36194c3111478",
+      "obligation_kinds": {
+        "call_compatibility": 9
+      },
+      "obligations": "05790d7d64a91a81132b2b193bb117892e73ece7b8d05a922ccc2079ef2a83da",
+      "relations": {
+        "Import": 9,
+        "Interface": 9,
+        "ProvidedContract": 9,
+        "RequiredContract": 9,
+        "Signature": 18
+      },
+      "rows": 9,
+      "selected": 9,
+      "sites": "4ae358d91deaf264d5e17d05a4452a01d1fc85a4d9939e3f26513e47bb216691",
+      "statuses": {},
+      "unselected": [],
+      "version": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-syscall-examples/copy_arity": {
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "declarations": 0,
+      "direct": 0,
+      "graph": "31cf358d9f9969d85b421c0fbecdc09f339057d8c9b4115c86eecc69d70fc131",
+      "imported": 0,
+      "layouts": 0,
+      "manifest": "bd7eb2d666ab74139fcf016c0cd058b4eb17e36c776fcf356f61ddb839081f87",
+      "obligation_kinds": {
+        "body_conformance": 5
+      },
+      "obligations": "f948f7a789334f1ef8f92b98a13860c96ecab4c5c621824dd7afe00b39bd95fb",
+      "relations": {
+        "ProvidedContract": 1,
+        "Signature": 1
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "NOT_RUN": 5,
+        "PASSED": 10
+      },
+      "unselected": [],
+      "version": "160792bfe8f4d31bd2328f29ac6cbd32cae7ca46be68aec92834a5e389d0cd86",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-syscall-examples/libc": {
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "declarations": 0,
+      "direct": 0,
+      "graph": "c930012b3252cc995575cca2dd906deeb5170cfb573cf7b308432c48ca75287e",
+      "imported": 0,
+      "layouts": 0,
+      "manifest": "174f98fba5e8fb8589880be12d73ef912e7bf60cbf9f8994d3595e37e2d70a30",
+      "obligation_kinds": {
+        "body_conformance": 2,
+        "public_refinement": 1
+      },
+      "obligations": "8d34bc9bd8da21e93c26b3fd6e6e2c9eeade0d865bf11906363cc3ec1c6aa85f",
+      "relations": {
+        "ProvidedContract": 1,
+        "Signature": 1
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "VERIFIED": 5
+      },
+      "unselected": [],
+      "version": "e0027bf6c35811422fd591b5c2d2d70c33942bdcf31cbf4cd718bd0b294d9023",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-syscall-examples/linux_net": {
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "declarations": 0,
+      "direct": 0,
+      "graph": "b98f28010fafea668ee61f58489677770bcbe75d0f76d5edf0e5e693230d19e7",
+      "imported": 0,
+      "layouts": 1,
+      "manifest": "22d4131d20df50465ded0ccb76a1d3c109230d30e634862f16de8ea0fa04a9b2",
+      "obligation_kinds": {
+        "body_conformance": 2,
+        "public_refinement": 2
+      },
+      "obligations": "ce2d319b7873629da5922a3d9e284cf75e39f1994eb3b7c7e5598e2e072537bc",
+      "relations": {
+        "ProvidedContract": 2,
+        "Signature": 2,
+        "StructureType": 2
+      },
+      "rows": 2,
+      "selected": 2,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "VERIFIED": 8
+      },
+      "unselected": [],
+      "version": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-syscall-examples/pipe_frame": {
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {
+        "package_call": 1
+      },
+      "declarations": 0,
+      "direct": 0,
+      "graph": "3718ebdf0fe1d36bf30ba27be3bd78c7c7f1511360bc62727bba83215bebf98d",
+      "imported": 1,
+      "layouts": 0,
+      "manifest": "4b0678a1b782cd9c3bff350ee00a8f0c7bdc0038bfaa30485394381510aaaf83",
+      "obligation_kinds": {
+        "body_conformance": 5,
+        "public_refinement": 5
+      },
+      "obligations": "82de2b1ec072591195fa3190f80a3db4b5eb127431cdfde34a39985ced4ef438",
+      "relations": {
+        "Import": 1,
+        "Interface": 1,
+        "ProvidedContract": 5,
+        "RequiredContract": 1,
+        "Signature": 6
+      },
+      "rows": 5,
+      "selected": 5,
+      "sites": "12791a46cd6a9500203154f17bfd04054d6cb0fe4f88b2b851e622a4d6eba326",
+      "statuses": {
+        "VERIFIED": 20
+      },
+      "unselected": [],
+      "version": "927a82b24b237b9dbf145595bbfd8fc35d4323c1a503f0993e03df4743b00ceb",
+      "without_claim": 1,
+      "without_claim_by_name": {
+        "syscall_example_ops.pipe_result": 1
+      }
+    },
+    "packages/profiles/linux-syscall-examples/syscall_entry_flow": {
+      "claims": 1,
+      "closure": 1,
+      "cold": 0,
+      "counts": {
+        "direct_call": 1,
+        "package_call": 8
+      },
+      "declarations": 0,
+      "direct": 1,
+      "graph": "71705d098d16d9649a0af836fca3d04fe41ed5a4f1fc90a0e92800295b9bc012",
+      "imported": 8,
+      "layouts": 0,
+      "manifest": "14ece18a61bafaa44ac740a1ab23d36ca34b4e75a9e480487f53ab89715acb39",
+      "obligation_kinds": {
+        "body_conformance": 7,
+        "call_compatibility": 1,
+        "public_refinement": 7
+      },
+      "obligations": "c8eec89e14c6a2120c614a925119624a24975dcc74f45598b99f512d9696d213",
+      "relations": {
+        "Callee": 1,
+        "Import": 6,
+        "Interface": 8,
+        "ProvidedContract": 7,
+        "RequiredContract": 9,
+        "Signature": 13
+      },
+      "rows": 7,
+      "selected": 7,
+      "sites": "e80d794db1ee782ab20314c016476dd718283394738cf0584474110b6fa784d2",
+      "statuses": {
+        "VERIFIED": 30
+      },
+      "unselected": [],
+      "version": "fa962602e203f0cfd73dd1ba107de6790990bd61f28a51d2bdc83c30d3494936",
+      "without_claim": 8,
+      "without_claim_by_name": {
+        "syscall_example_ops.advance": 1,
+        "syscall_example_ops.copy_result": 1,
+        "syscall_example_ops.diagnostic_errno": 1,
+        "syscall_example_ops.pipe_exchange": 1,
+        "syscall_example_ops.pipe_result": 1,
+        "syscall_example_ops.read_window": 1,
+        "syscall_example_ops.tcp_result": 1,
+        "syscall_example_ops.wait_result": 1
+      }
+    },
+    "packages/profiles/linux-syscall-examples/syscall_example_ops": {
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "declarations": 0,
+      "direct": 0,
+      "graph": "48ac130cf2f607966228ed5af84f6dbdbdf4c2690541de0b6187dfd5f963c012",
+      "imported": 0,
+      "layouts": 0,
+      "manifest": "8e2eaf09d24bc65de92482563f66103b2db5464c000b4227d0734e1ce6bc4d93",
+      "obligation_kinds": {
+        "body_conformance": 8,
+        "public_refinement": 8
+      },
+      "obligations": "b1cc13321aceac47597f6bfd939a25a28d2d73f3217018a94c12eaf8a60a922e",
+      "relations": {
+        "ProvidedContract": 8,
+        "Signature": 8
+      },
+      "rows": 8,
+      "selected": 8,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "VERIFIED": 32
+      },
+      "unselected": [],
+      "version": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    }
+  },
+  "stdio_contexts": {
+    "bootstrap_read_forward": {
+      "archived_context": "4186a4ce045b66679c2c5d9dc0e17f61983585d39f519d6feea227313231dbe0",
+      "archived_obligation": "315af0ab287543c26befd6583ab6a06933ffeec7c0f69bf174919922e7648cb4",
+      "callee": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+      "caller": "255521e443c13f4f3fe22c677e042cc9b1b009621201607c8f3f478fad3a906f",
+      "fresh_context": "4186a4ce045b66679c2c5d9dc0e17f61983585d39f519d6feea227313231dbe0",
+      "fresh_obligation": "315af0ab287543c26befd6583ab6a06933ffeec7c0f69bf174919922e7648cb4",
+      "required": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907"
+    },
+    "bootstrap_stdin_forward": {
+      "archived_context": "4bb5c658265338cde0d6f4f43c6c5b3fa1f87ea989f584e19fb8198446be235b",
+      "archived_obligation": "ad75659c600a2c93220833da261d4a8472dcd8e4290de8cf0385e953a25f52a1",
+      "callee": "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d",
+      "caller": "8b54b85a93923bde13e3e412a9be4c7e3bf5149198ccb45d07c90250bda581a5",
+      "fresh_context": "b881c3dc51019a16fcdf37dd1354ed5d8df2154fd086ec894bf979421a4b9822",
+      "fresh_obligation": "b34aa81869f63aee369731dea212f6c2c760e2a4538c58c0d6f387a5cae7c206",
+      "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    "bootstrap_stdout_forward": {
+      "archived_context": "df9e83614e6cda5a63027778f33f8e28a62254649313a89b27b26329d0ed252e",
+      "archived_obligation": "4b148105ff0b386aa716fb4effe2a6893530cbe78bf1df338dc4118e495ccd75",
+      "callee": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd",
+      "caller": "b598e3b11ee8e537986fa41b08e6cb320f3618ee7a3b76075c3400ea2e7e2204",
+      "fresh_context": "21b2bd7cfed68a6bdebda335a03b265c384a62f036e27fef25450ccec508766d",
+      "fresh_obligation": "ce0bb3bcaf6c29a1aa273c36e6c3160108ac016ef07e6eed8fd1968f687d3e08",
+      "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    "bootstrap_write_all_forward": {
+      "archived_context": "90a428c4e4cd79610d8e720f3b8011af46273d5dc39f9e1ef47b7fb16bb59397",
+      "archived_obligation": "a7408d880eae538ef450dd204e44cd7761e6d022974c2ecc72c0e67679a65bf5",
+      "callee": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+      "caller": "ee366eca4a3f213d5d96c3b9f70fa59a3f0a2335045ada0793fc56a5f4fadf1e",
+      "fresh_context": "90526aa4caf0399fa4d048c48dd1962460a53790da6a09f85f270ba43b196c2b",
+      "fresh_obligation": "c19f78784e317cd644c66aa2f172c6af41815534701e81ef67bc7dcb6d64db8f",
+      "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    }
+  },
+  "totals": {
+    "claims": 478,
+    "closure": 564,
+    "cold": 3,
+    "counts": {
+      "cold": 4,
+      "direct_call": 332,
+      "dispatch_Direct": 76,
+      "dispatch_Import": 72,
+      "explicit_provider_context": 4,
+      "file_release": 3,
+      "float_direct_call": 120,
+      "foreign": 10,
+      "hosted_await": 6,
+      "hosted_call": 18,
+      "interface_call": 28,
+      "package_call": 605,
+      "primitive": 17,
+      "provider_implementation": 18,
+      "record_direct": 31
+    },
+    "declarations": 0,
+    "direct": 341,
+    "imported": 275,
+    "layouts": 16,
+    "obligation_kinds": {
+      "body_conformance": 517,
+      "call_compatibility": 478,
+      "public_refinement": 326
+    },
+    "relations": {
+      "Callee": 341,
+      "Constant": 61,
+      "Import": 145,
+      "Interface": 275,
+      "ProvidedContract": 440,
+      "RequiredContract": 533,
+      "Signature": 690,
+      "Structure": 46,
+      "StructureType": 11
+    },
+    "rows": 440,
+    "selected": 437,
+    "statuses": {
+      "ASSUMED": 30,
+      "NOT_RUN": 60,
+      "PASSED": 120,
+      "PROVED_UNDER_ASSUMPTION": 137,
+      "UNKNOWN": 375,
+      "VERIFIED": 2426
+    },
+    "without_claim": 141,
+    "without_claim_by_name": {
+      "builtin.trap": 16,
+      "stdlib.append_bytes": 1,
+      "stdlib.extend_from_slice": 42,
+      "stdlib.push_value": 26,
+      "stdlib.to_vec": 47,
+      "syscall_example_ops.advance": 1,
+      "syscall_example_ops.copy_result": 1,
+      "syscall_example_ops.diagnostic_errno": 1,
+      "syscall_example_ops.pipe_exchange": 1,
+      "syscall_example_ops.pipe_result": 2,
+      "syscall_example_ops.read_window": 1,
+      "syscall_example_ops.tcp_result": 1,
+      "syscall_example_ops.wait_result": 1
+    }
+  }
+}

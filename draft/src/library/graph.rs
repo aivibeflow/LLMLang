@@ -1913,7 +1913,7 @@ fn ast_pins<'a>(
         Value::Object(object) => {
             if let Some(kind) = object.get("kind").and_then(Value::as_str) {
                 match kind {
-                    "direct_call" | "interface_call" | "method_call" | "float_direct_call" => {
+                    "direct_call" | "interface_call" | "method_call" | "float_direct_call" | "record_direct" => {
                         let reference = object.get("reference")
                             .ok_or_else(|| invalid(format!("the {kind} node carries no reference")))?;
                         let callee = reference["impl_hash"].as_str()
@@ -1923,6 +1923,39 @@ fn ast_pins<'a>(
                         calls.insert((callee, required));
                         pins.insert((Relation::Callee, "functions", Cow::Borrowed(callee)));
                         pins.insert((Relation::RequiredContract, "contracts", Cow::Borrowed(required)));
+                    }
+                    // Closed File and bootstrap projections carry selected nominal
+                    // rows alongside inline protocol and provider digests. Only the
+                    // nominal fields are keys in the local graph.
+                    "file_open" => {
+                        for name in ["file", "open_options"] {
+                            pins.insert((Relation::Structure, "structures", Cow::Borrowed(pin_str(&ir["types"][name])?)));
+                        }
+                        for name in ["access", "creation", "error"] {
+                            pins.insert((Relation::Constant, "constants", Cow::Borrowed(pin_str(&ir["types"][name])?)));
+                        }
+                    }
+                    "ordinary_run_frame" => {
+                        for name in ["error", "read_outcome"] {
+                            pins.insert((Relation::Constant, "constants", Cow::Borrowed(pin_str(&ir["receive"][name])?)));
+                        }
+                    }
+                    "ordinary_compiler_launcher" => {
+                        pins.insert((Relation::Structure, "structures", Cow::Borrowed(pin_str(&ir["receive"]["owner"])?)));
+                    }
+                    "bootstrap_write_all_forward" => {
+                        pins.insert((Relation::Structure, "structures", Cow::Borrowed(pin_str(&ir["transfer_error"])?)));
+                    }
+                    "scoped_file_buffer" => {
+                        pins.insert((Relation::Structure, "structures", Cow::Borrowed(pin_str(&ir["file"])?)));
+                        pins.insert((Relation::Constant, "constants", Cow::Borrowed(pin_str(&ir["error"])?)));
+                        let action = &ir["action"];
+                        if action["kind"] == "read_to_end" {
+                            pins.insert((Relation::Structure, "structures", Cow::Borrowed(pin_str(&action["options"])?)));
+                            for hash in [&action["outcome"], &action["access"][0], &action["creation"][0]] {
+                                pins.insert((Relation::Constant, "constants", Cow::Borrowed(pin_str(hash)?)));
+                            }
+                        }
                     }
                     "package_call" => {
                         let reference = object.get("reference")
@@ -1954,14 +1987,20 @@ fn ast_pins<'a>(
                     _ => {}
                 }
             } else {
-                if let Some(hash) = object.get("struct_impl_hash") {
+                if let Some(hash) = object.get("struct_impl_hash").or_else(|| object.get("record_impl_hash")) {
                     pins.insert((Relation::Structure, "structures", Cow::Borrowed(pin_str(hash)?)));
                 }
                 if let Some(hash) = object.get("constant_hash") {
                     pins.insert((Relation::Constant, "constants", Cow::Borrowed(pin_str(hash)?)));
                 }
             }
-            for child in object.values() {
+            for (field, child) in object {
+                // Text payloads, identifiers and foreign symbols do not name types.
+                if matches!(field.as_str(), "parameters" | "result" | "ty" | "binding" | "element" | "input") {
+                    for text in child.as_str().into_iter().chain(child.as_array().into_iter().flatten().filter_map(Value::as_str)) {
+                        record_surface_pins(text, pins)?;
+                    }
+                }
                 ast_pins(child, declared, pins, calls)?;
             }
         }
@@ -1970,7 +2009,6 @@ fn ast_pins<'a>(
                 ast_pins(child, declared, pins, calls)?;
             }
         }
-        Value::String(text) => record_surface_pins(text, pins)?,
         _ => {}
     }
     Ok(())
@@ -2010,6 +2048,37 @@ fn pin_str(value: &Value) -> Result<&str> {
 mod tests {
     use super::*;
     use crate::state_contract::Kind;
+
+    #[test]
+    fn dispatch_references_are_paired_without_obligations_or_text_scanning() {
+        let callee = "01".repeat(32);
+        let required = "02".repeat(32);
+        let nominal = "03".repeat(32);
+        let decoy = format!("Record_{}", "04".repeat(32));
+        let reference = serde_json::json!({
+            "kind":"record_direct",
+            "reference":{"impl_hash":callee, "required_contract_hash":required},
+            "signature":{"parameters":[format!("Record_{nominal}")], "result":"bool"}
+        });
+        let mut dispatch = serde_json::json!({
+            "kind":"checked_stream_dispatch", "direct":[reference],
+            "steps":[[0,"Bytes",{"Literal":decoy.as_bytes()}]],
+            "symbol":decoy, "text":decoy
+        });
+        {
+            let mut pins = BTreeSet::new();
+            let mut calls = CallPins::new();
+            ast_pins(&dispatch, &BTreeSet::new(), &mut pins, &mut calls).unwrap();
+            assert_eq!(calls, BTreeSet::from([(callee.as_str(), required.as_str())]));
+            assert_eq!(pins, BTreeSet::from([
+                (Relation::Callee, "functions", Cow::Borrowed(callee.as_str())),
+                (Relation::RequiredContract, "contracts", Cow::Borrowed(required.as_str())),
+                (Relation::StructureType, "structure_types", Cow::Borrowed(nominal.as_str())),
+            ]));
+        }
+        dispatch["direct"][0]["reference"]["required_contract_hash"] = Value::Null;
+        assert!(ast_pins(&dispatch, &BTreeSet::new(), &mut BTreeSet::new(), &mut CallPins::new()).is_err());
+    }
 
     #[test]
     fn syscall_adapter_references_cover_both_prototypes_without_direct_pins() {
