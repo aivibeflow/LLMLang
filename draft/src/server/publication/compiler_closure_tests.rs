@@ -103,7 +103,10 @@ fn maintained_compiler_closure() -> Result<()> {
         assert_eq!(counts[&format!("{compiler}[candidate]")], 35);
         assert!(minimum.is_subset(&known));
         assert_eq!(beyond_minimum, ["lang.cleanup"]);
-        assert!(!unknown.is_empty());
+        assert_eq!(selected.len(), 50);
+        assert_eq!(unknown.len(), 8);
+        assert_eq!(additional.len(), 5);
+        assert!(missing.is_empty());
     }
     Ok(())
 }
@@ -139,6 +142,82 @@ fn maintained_framing_bitwise_features() -> Result<()> {
                 .find(|r| binding["impl_hash"] == r.impl_hash)
                 .unwrap();
             assert_eq!(row.direct_features.as_ref().unwrap(), &expected, "{name}");
+        }
+    }
+    Ok(())
+}
+
+#[test]
+fn maintained_provider_features() -> Result<()> {
+    let packages = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/profiles");
+    for profile in ["linux-framing", "linux-descriptor-bootstrap"] {
+        let (program, _) = Server::load_snapshot(&packages.join(profile).join("stdlib"))?;
+        let index = program.feature_index()?;
+        let implementation = |name: &str| {
+            let binding = program.tables["bindings"]
+                .values()
+                .find(|binding| {
+                    let key = binding["interface_hash"].as_str().unwrap();
+                    program.tables["interfaces"][key]["name"] == name
+                })
+                .unwrap();
+            binding["impl_hash"].as_str().unwrap().to_owned()
+        };
+        let signed = "lang.type.i64";
+        let unsigned = "lang.type.u64";
+        for (name, expected) in [
+            ("stdlib.append_bytes", Some(vec![unsigned])),
+            ("stdlib.File.dispose", Some(vec![signed])),
+            (
+                "stdlib.io.stdin",
+                Some(vec!["lang.cleanup", signed, unsigned]),
+            ),
+            (
+                "stdlib.io.stdout",
+                Some(vec!["lang.cleanup", signed, unsigned]),
+            ),
+            ("stdlib.io.read", Some(vec![signed, unsigned])),
+            ("stdlib.io.write", Some(vec![signed, unsigned])),
+            ("stdlib.io.write_all", Some(vec![unsigned])),
+            ("stdlib.extend_from_slice", None),
+            ("stdlib.to_vec", None),
+        ] {
+            let id = implementation(name);
+            let row = index.rows().values().find(|r| r.impl_hash == id).unwrap();
+            assert_eq!(
+                row.direct_features
+                    .as_ref()
+                    .map(|v| v.iter().map(String::as_str).collect::<Vec<_>>()),
+                expected,
+                "{profile}/{name}"
+            );
+        }
+
+        // Keep the original function row intact and withhold its referenced
+        // declaration or writer. No prior partial flags may escape.
+        for (table, target, absent) in [
+            ("structures", "stdlib.io.read", None),
+            (
+                "functions",
+                "stdlib.io.write_all",
+                Some(implementation("stdlib.io.write")),
+            ),
+        ] {
+            let mut partial = program.clone();
+            let rows = partial.tables.get_mut(table).unwrap();
+            if let Some(pin) = absent {
+                assert!(rows.remove(&pin).is_some());
+            } else {
+                rows.clear();
+            }
+            let result = crate::dependency_upgrade::effects::projection(
+                &partial,
+                &[implementation(target)],
+            )?;
+            assert_eq!(result.len(), 1);
+            assert_eq!(result[0].status, "incomplete");
+            assert!(result[0].direct_features.is_none());
+            assert!(!result[0].diagnostics.is_empty());
         }
     }
     Ok(())

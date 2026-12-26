@@ -17,19 +17,18 @@ pub(super) fn covers(row: &Value) -> bool {
             ordinary_launcher::KIND | ordinary_project_helper::KIND | ordinary_run_frame::KIND,
         ) => true,
         // A shared byte input may be paired with a separate output
-        // slice. Destination-only writers and exclusive allocation APIs
+        // slice or an exclusive allocation loan. Destination-only writers
         // have distinct receiver semantics outside this fragment.
         None if b["statements"].is_array() => b["parameters"].as_array().is_some_and(|params| {
-            !params.iter().any(|v| v == "&mut Allocation<U8>")
-                && (params.iter().any(|v| {
-                    matches!(
-                        v.as_str(),
-                        Some("Sequence<U8>" | "Allocation<U8>" | "Vector<U8>")
-                    )
-                }) || matches!(
-                    b["result"].as_str(),
-                    Some("Vector<U8>" | "Allocation<U8>" | "Result<Allocation<U8>, U8>")
-                ))
+            params.iter().any(|v| {
+                matches!(
+                    v.as_str(),
+                    Some("Sequence<U8>" | "Allocation<U8>" | "Vector<U8>")
+                )
+            }) || matches!(
+                b["result"].as_str(),
+                Some("Vector<U8>" | "Allocation<U8>" | "Result<Allocation<U8>, U8>")
+            )
         }),
         _ => false,
     }
@@ -45,7 +44,12 @@ pub(super) fn context(row: &Value) -> &'static str {
             _ => false,
         }
     }
-    if uses_and(&row["canonical_body"]["body"]["statements"]) {
+    if row["canonical_body"]["body"]["parameters"]
+        .as_array()
+        .is_some_and(|p| p.iter().any(|v| v == "&mut Allocation<U8>"))
+    {
+        "adr-076/direct-byte-loan/v1"
+    } else if uses_and(&row["canonical_body"]["body"]["statements"]) {
         "adr-076/direct-byte-body/v2"
     } else {
         "adr-076/direct-byte-body/v1"
@@ -141,7 +145,7 @@ pub(super) fn direct(
     {
         return Err(unsupported("declaration mismatch"));
     }
-    let mut walk = Walk(flags);
+    let mut walk = Walk(flags, &params);
     walk.signature(&params, &body.result)?;
     let mut owners = BTreeSet::new();
     for (i, ty) in params.iter().enumerate() {
@@ -165,7 +169,7 @@ fn owned(t: &T) -> bool {
     )
 }
 
-struct Walk<'a>(&'a mut BTreeSet<&'static str>);
+struct Walk<'a>(&'a mut BTreeSet<&'static str>, &'a [T]);
 
 impl Walk<'_> {
     fn scalar(&mut self, ty: S) -> Result<()> {
@@ -263,6 +267,18 @@ impl Walk<'_> {
             E::Len { owner } | E::Capacity { owner } | E::SliceLen { operand: owner } => {
                 self.scalar(S::Usize)?;
                 self.expr(owner)
+            }
+            E::Push { owner, value }
+                if matches!(
+                    owner.as_ref(),
+                    E::Binding { id } if matches!(
+                        self.1.get(*id as usize),
+                        Some(T::Owner { borrow: OwnerBorrow::Exclusive, .. })
+                    )
+                ) =>
+            {
+                self.expr(owner)?;
+                self.expr(value)
             }
             E::Index { base, index } => {
                 self.scalar(S::Usize)?;

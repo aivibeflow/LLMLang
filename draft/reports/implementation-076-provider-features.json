@@ -1,0 +1,337 @@
+{
+  "selected_providers": {
+    "builtin.syscall": {
+      "direct_features": null,
+      "impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+      "resolved_calls": []
+    },
+    "builtin.trap": {
+      "direct_features": null,
+      "impl_hash": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2",
+      "resolved_calls": []
+    },
+    "stdlib.File.dispose": {
+      "direct_features": [
+        "lang.type.i64"
+      ],
+      "impl_hash": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+      "resolved_calls": [
+        "syscalls.close"
+      ]
+    },
+    "stdlib.append_bytes": {
+      "direct_features": [
+        "lang.type.u64"
+      ],
+      "impl_hash": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+      "resolved_calls": []
+    },
+    "stdlib.extend_from_slice": {
+      "direct_features": null,
+      "impl_hash": "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc",
+      "resolved_calls": []
+    },
+    "stdlib.io.read": {
+      "direct_features": [
+        "lang.type.i64",
+        "lang.type.u64"
+      ],
+      "impl_hash": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+      "resolved_calls": [
+        "syscalls.read"
+      ]
+    },
+    "stdlib.io.stdin": {
+      "direct_features": [
+        "lang.cleanup",
+        "lang.type.i64",
+        "lang.type.u64"
+      ],
+      "impl_hash": "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d",
+      "resolved_calls": [
+        "syscalls.fcntl"
+      ]
+    },
+    "stdlib.io.stdout": {
+      "direct_features": [
+        "lang.cleanup",
+        "lang.type.i64",
+        "lang.type.u64"
+      ],
+      "impl_hash": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd",
+      "resolved_calls": [
+        "syscalls.fcntl"
+      ]
+    },
+    "stdlib.io.write": {
+      "direct_features": [
+        "lang.type.i64",
+        "lang.type.u64"
+      ],
+      "impl_hash": "e32eed431d29857f2a603bb43421e1baabb931b4c11659e1b3b53b5214abbd52",
+      "resolved_calls": [
+        "syscalls.write"
+      ]
+    },
+    "stdlib.io.write_all": {
+      "direct_features": [
+        "lang.type.u64"
+      ],
+      "impl_hash": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+      "resolved_calls": [
+        "stdlib.io.write"
+      ]
+    },
+    "stdlib.to_vec": {
+      "direct_features": null,
+      "impl_hash": "2586a4057dfe353139650e34f95ac01cb28ed18d4efc279fd853a9e82444f628",
+      "resolved_calls": []
+    },
+    "syscalls.close": {
+      "direct_features": null,
+      "impl_hash": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+      "resolved_calls": [
+        "builtin.syscall"
+      ]
+    },
+    "syscalls.fcntl": {
+      "direct_features": null,
+      "impl_hash": "1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd",
+      "resolved_calls": [
+        "builtin.syscall"
+      ]
+    },
+    "syscalls.read": {
+      "direct_features": null,
+      "impl_hash": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+      "resolved_calls": [
+        "builtin.syscall"
+      ]
+    },
+    "syscalls.write": {
+      "direct_features": null,
+      "impl_hash": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+      "resolved_calls": [
+        "builtin.syscall"
+      ]
+    }
+  },
+  "selections": {
+    "linux-descriptor-bootstrap": {
+      "additional_names": [
+        "builtin.trap",
+        "stdlib.File.dispose",
+        "stdlib.extend_from_slice",
+        "stdlib.to_vec",
+        "syscalls.close"
+      ],
+      "beyond_minimum": [
+        "lang.cleanup"
+      ],
+      "bindings": 49,
+      "callbacks": 0,
+      "closure_status": "incomplete",
+      "counts": {
+        "bootstrap_rust_compiller[candidate]": 35,
+        "builtin[unified:builtin]": 2,
+        "stdlib[unified:stdlib]": 9,
+        "syscalls[unified:syscalls]": 4
+      },
+      "digest": "b9b52d884642c7c10b30ab501c232a08ca3161c24b9adfc84d81576835fd5fc9",
+      "edges": 70,
+      "extra": [
+        [
+          "builtin",
+          "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2"
+        ],
+        [
+          "stdlib",
+          "2586a4057dfe353139650e34f95ac01cb28ed18d4efc279fd853a9e82444f628"
+        ],
+        [
+          "stdlib",
+          "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc"
+        ],
+        [
+          "stdlib",
+          "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276"
+        ],
+        [
+          "syscalls",
+          "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba"
+        ]
+      ],
+      "foreign": 0,
+      "initialization": [],
+      "known": [
+        "lang.cleanup",
+        "lang.type.i64",
+        "lang.type.u64"
+      ],
+      "lifecycle": true,
+      "member_versions": {
+        "bootstrap_rust_compiller": "5e22e581f64a72b7d947f4760bff33e0be3e83793afd925e71b479a655a83c85",
+        "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "stdlib": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+        "syscalls": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+      },
+      "missing": [],
+      "routes": {
+        "c-lang": {
+          "entry": null,
+          "matching_bindings": 12,
+          "registered": false
+        },
+        "rust-lang": {
+          "entry": null,
+          "matching_bindings": 12,
+          "registered": false
+        }
+      },
+      "unknown": {
+        "builtin[unified:builtin]/211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2": [
+          "ValidationFailed: unsupported scalar signature type"
+        ],
+        "builtin[unified:builtin]/7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037": [
+          "ValidationFailed: unsupported callback helper type usize"
+        ],
+        "stdlib[unified:stdlib]/2586a4057dfe353139650e34f95ac01cb28ed18d4efc279fd853a9e82444f628": [
+          "ValidationFailed: generic signatures are outside the scalar fragment"
+        ],
+        "stdlib[unified:stdlib]/9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc": [
+          "ValidationFailed: generic signatures are outside the scalar fragment"
+        ],
+        "syscalls[unified:syscalls]/1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd": [
+          "ValidationFailed: unsupported callback intermediate type USize (fixed 64-bit)"
+        ],
+        "syscalls[unified:syscalls]/65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c": [
+          "ValidationFailed: unsupported scalar signature type"
+        ],
+        "syscalls[unified:syscalls]/7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba": [
+          "ValidationFailed: unsupported callback intermediate type USize (fixed 64-bit)"
+        ],
+        "syscalls[unified:syscalls]/ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627": [
+          "ValidationFailed: unsupported scalar signature type"
+        ]
+      },
+      "unknown_names": [
+        "builtin.syscall",
+        "builtin.trap",
+        "stdlib.extend_from_slice",
+        "stdlib.to_vec",
+        "syscalls.close",
+        "syscalls.fcntl",
+        "syscalls.read",
+        "syscalls.write"
+      ]
+    },
+    "linux-framing": {
+      "additional_names": [
+        "builtin.trap",
+        "stdlib.File.dispose",
+        "stdlib.extend_from_slice",
+        "stdlib.to_vec",
+        "syscalls.close"
+      ],
+      "beyond_minimum": [
+        "lang.cleanup"
+      ],
+      "bindings": 49,
+      "callbacks": 0,
+      "closure_status": "incomplete",
+      "counts": {
+        "bootstrap_rust_compiller[candidate]": 35,
+        "builtin[unified:builtin]": 2,
+        "stdlib[unified:stdlib]": 9,
+        "syscalls[unified:syscalls]": 4
+      },
+      "digest": "aa9accaf16373f3bc3ec16e565cfb29229f9e0cabc3060ef6d98d639ba6cfe7e",
+      "edges": 70,
+      "extra": [
+        [
+          "builtin",
+          "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2"
+        ],
+        [
+          "stdlib",
+          "2586a4057dfe353139650e34f95ac01cb28ed18d4efc279fd853a9e82444f628"
+        ],
+        [
+          "stdlib",
+          "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc"
+        ],
+        [
+          "stdlib",
+          "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276"
+        ],
+        [
+          "syscalls",
+          "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba"
+        ]
+      ],
+      "foreign": 0,
+      "initialization": [],
+      "known": [
+        "lang.cleanup",
+        "lang.type.i64",
+        "lang.type.u64"
+      ],
+      "lifecycle": true,
+      "member_versions": {
+        "bootstrap_rust_compiller": "6efa9576f5f6ed87c30d1c502cf2dcfdd7236d65b305af57d66b31629b890704",
+        "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "stdlib": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+        "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "missing": [],
+      "routes": {
+        "c-lang": {
+          "entry": null,
+          "matching_bindings": 12,
+          "registered": false
+        },
+        "rust-lang": {
+          "entry": null,
+          "matching_bindings": 12,
+          "registered": false
+        }
+      },
+      "unknown": {
+        "builtin[unified:builtin]/211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2": [
+          "ValidationFailed: unsupported scalar signature type"
+        ],
+        "builtin[unified:builtin]/7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037": [
+          "ValidationFailed: unsupported callback helper type usize"
+        ],
+        "stdlib[unified:stdlib]/2586a4057dfe353139650e34f95ac01cb28ed18d4efc279fd853a9e82444f628": [
+          "ValidationFailed: generic signatures are outside the scalar fragment"
+        ],
+        "stdlib[unified:stdlib]/9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc": [
+          "ValidationFailed: generic signatures are outside the scalar fragment"
+        ],
+        "syscalls[unified:syscalls]/1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd": [
+          "ValidationFailed: unsupported callback intermediate type USize (fixed 64-bit)"
+        ],
+        "syscalls[unified:syscalls]/65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c": [
+          "ValidationFailed: unsupported scalar signature type"
+        ],
+        "syscalls[unified:syscalls]/7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba": [
+          "ValidationFailed: unsupported callback intermediate type USize (fixed 64-bit)"
+        ],
+        "syscalls[unified:syscalls]/ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627": [
+          "ValidationFailed: unsupported scalar signature type"
+        ]
+      },
+      "unknown_names": [
+        "builtin.syscall",
+        "builtin.trap",
+        "stdlib.extend_from_slice",
+        "stdlib.to_vec",
+        "syscalls.close",
+        "syscalls.fcntl",
+        "syscalls.read",
+        "syscalls.write"
+      ]
+    }
+  }
+}

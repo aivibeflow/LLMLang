@@ -1,6 +1,6 @@
 HR
 package_name:stdlibRS
-registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfRËF
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfR¿F
 rowsHR∂
 Å1eda5da52fce5accec677611290fdbdfe6ddb45040b5ed2d3ba64d56065949ac:aaa71499c3f5596ad0f832fdc31bb5054f7627dd2ac10148318cc01d5086c50bHR[
 analysis_context_digest:@aaa71499c3f5596ad0f832fdc31bb5054f7627dd2ac10148318cc01d5086c50bRW
@@ -111,14 +111,13 @@ incompleteR∂
 direct_featuresRM
 	impl_hash:@b5e37518b6721d88d14f71a0b5123437ecd00a7e9fa54be38d3adfdd395eab43R
 status:
-incompleteR•
-Åc7d2343012155cd5789a531748e5c513912a42068be185b0635d62ad9e63ca9a:fe9ff9efc0e796cc39ef58f41cb17da238bd2fa80b12af37fd98930104837db9HR[
-analysis_context_digest:@fe9ff9efc0e796cc39ef58f41cb17da238bd2fa80b12af37fd98930104837db9RF
-diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
-direct_featuresRM
-	impl_hash:@c7d2343012155cd5789a531748e5c513912a42068be185b0635d62ad9e63ca9aR
-status:
-incompleteR∂
+incompleteR˝
+Åc7d2343012155cd5789a531748e5c513912a42068be185b0635d62ad9e63ca9a:e5b4b3ef0f3bc9b71d9d11b441ee41972b6f9e2c74a0becc911950e820fd2120HR[
+analysis_context_digest:@e5b4b3ef0f3bc9b71d9d11b441ee41972b6f9e2c74a0becc911950e820fd2120R
+diagnostics@R$
+direct_features@R:lang.type.u64RM
+	impl_hash:@c7d2343012155cd5789a531748e5c513912a42068be185b0635d62ad9e63ca9aR
+status:completeR∂
 Åcd15f9cc9ed2f8b17890de9654d0fbc00ba4c86c3efe296ebc17abf8d659f992:6fc23175212358a76b28a611d1d09c9756cb9f13c210af602385869d63557b91HR[
 analysis_context_digest:@6fc23175212358a76b28a611d1d09c9756cb9f13c210af602385869d63557b91RW
 diagnostics@RF:DValidationFailed: generic signatures are outside the scalar fragmentR

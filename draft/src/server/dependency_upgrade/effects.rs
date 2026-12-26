@@ -3,6 +3,7 @@
 //! gate also replays lowering and compiles each restricted scalar closure.
 mod byte_body;
 mod concrete;
+mod file_body;
 pub(crate) mod cleanup;
 pub(super) mod scheduling;
 use super::*;
@@ -1079,6 +1080,9 @@ pub(crate) fn projection(
             if concrete::direct(&package, row, &mut features)?.is_some() {
                 return Ok(());
             }
+            if file_body::covers(row) {
+                return file_body::direct(&package, id, row, &mut features);
+            }
             if byte_body::covers(row) {
                 return byte_body::direct(&package, row, &mut features);
             }
@@ -1246,6 +1250,8 @@ fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
     hash(&(
         if let Some(context) = concrete::leaf_context(row) {
             context
+        } else if file_body::covers(row) {
+            "adr-076/direct-file-body/v1"
         } else if byte_body::covers(row) {
             byte_body::context(row)
         } else if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
@@ -1347,8 +1353,9 @@ pub(crate) fn eligible(
         .rows()
         .get(&format!("{root}:{context}"))
         .ok_or_else(|| validation("missing provider feature context"))?;
-    // A direct byte summary supplies no verifier or lowering eligibility.
-    if (byte_body::covers(row) && concrete::leaf_context(row).is_none())
+    // A direct byte or descriptor summary supplies no verifier or lowering eligibility.
+    if file_body::covers(row)
+        || (byte_body::covers(row) && concrete::leaf_context(row).is_none())
         || summary.direct_features.is_none()
         || llmlang_spg::checked_callback::invokes_callback(&row["canonical_body"])
     {
