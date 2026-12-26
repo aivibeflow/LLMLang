@@ -1,6 +1,6 @@
 //! Typed workspace changes and their canonical identities.
 #[path = "foreign_loan.rs"]
-mod foreign_loan;
+pub(super) mod foreign_loan;
 #[path = "fixed_output_diagnostic.rs"]
 mod fixed_output_diagnostic;
 mod checked_callback;

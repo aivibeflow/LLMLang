@@ -78,11 +78,29 @@ pub(super) fn project(
             named
                 .replay_file_read_exact_candidate(&p.manifest, sig, pin, &transfer)
                 .map_err(validation)?;
+            use super::changes::foreign_loan::{pending, Role};
+            const FILE_READ: &str =
+                "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e";
+            llmlang_spg::semantic_identity::SemanticFunction::from_row(&pin.impl_hash, row)
+                .map_err(validation)?;
+            if pin.impl_hash != FILE_READ {
+                return Err(validation("stale Linux File loan provider"));
+            }
+            let review = pending(p, Role::Read, &transfer.call)?;
+            let mut site = json!({
+                "reader":pin, "source":named, "signature":sig.typed,
+                "receiver":{"parameter":0,"role":"exclusive_file"},
+                "destination":{"parameter":1,"role":"exclusive_suffix","range":"[base+p,base+n)"},
+                "progress":"only positive reported bytes", "errno_suffix":"unspecified",
+                "review_query":review["query_hash"]
+            });
+            site["query_hash"] = json!(hash(&("linux-read-exact-loan/v1", &site))?);
             return Err(validation(
                 "read_exact requires all-return suffix confinement, release and isolation evidence",
-            ));
+            )
+            .with_verification(json!({"loan_review":review,"site":site})));
         }
-        check(p, row, false)?;
+        ReadPlan::checked(p, pin.clone())?;
     }
     ast::project(sig, source, reader, false).map_err(validation)
 }
@@ -118,14 +136,13 @@ fn check(p: &Package, row: &Value, looping: bool) -> Result<()> {
     Ok(())
 }
 
-fn provider(p: &Package, row: &Value) -> Result<DirectCall> {
+fn provider(p: &Package, row: &Value) -> Result<ReadPlan> {
     check(p, row, true)?;
     let pin = selected(p)?;
     if row["canonical_body"]["body"]["reader"]["reference"] != json!(pin) {
         return Err(validation("stale read_exact reader"));
     }
-    check(p, &p.tables["functions"][&pin.impl_hash], false)?;
-    Ok(pin)
+    ReadPlan::checked(p, pin)
 }
 
 // Derived only after strict source replay. A receiver step reads one of
@@ -152,7 +169,16 @@ struct ReadPlan {
 }
 
 impl ReadPlan {
-    fn new(row: &Value, reader: DirectCall) -> Result<Self> {
+    // No caller-supplied branch flags or provider summaries. Reconstruct the
+    // whole closed source before extracting a store for a proof or cache hit.
+    fn checked(p: &Package, reader: DirectCall) -> Result<Self> {
+        let row = p.tables["functions"]
+            .get(&reader.impl_hash)
+            .filter(|_| reader.required_contract_hash == ast::PREFIX)
+            .ok_or_else(|| validation("missing exact loan provider"))?;
+        llmlang_spg::semantic_identity::SemanticFunction::from_row(&reader.impl_hash, row)
+            .map_err(validation)?;
+        check(p, row, false)?;
         let field = match row["canonical_body"]["body"]["branches"][4][1]["store"]["field"].as_str()
         {
             Some("byte") => ByteField::Byte,
@@ -185,9 +211,9 @@ impl ReadPlan {
     }
 }
 
-pub(super) fn provider_conditions(id: &str, row: &Value) -> Result<String> {
-    ReadPlan::new(
-        row,
+pub(super) fn provider_conditions(p: &Package, id: &str) -> Result<String> {
+    ReadPlan::checked(
+        p,
         DirectCall {
             impl_hash: id.into(),
             required_contract_hash: ast::PREFIX.into(),
@@ -197,7 +223,8 @@ pub(super) fn provider_conditions(id: &str, row: &Value) -> Result<String> {
 }
 
 pub(super) fn obligation(p: &Package, id: &str, row: &Value) -> Result<(String, Value)> {
-    let pin = provider(p, row)?;
+    let plan = provider(p, row)?;
+    let pin = &plan.reader;
     let call = ResolvedCall {
         callee_impl_hash: pin.impl_hash.clone(),
         required_contract_hash: ast::PREFIX.into(),
@@ -207,7 +234,7 @@ pub(super) fn obligation(p: &Package, id: &str, row: &Value) -> Result<(String, 
     edge["verification_context_hash"] = json!(hash(&(
         "llmlang-memory-read-exact/v1",
         &edge["verification_context_hash"],
-        ReadPlan::new(&p.tables["functions"][&pin.impl_hash], pin.clone())?,
+        &plan,
         &row["body_hash"]
     ))?);
     edge.as_object_mut().unwrap().remove("obligation_hash");
@@ -234,7 +261,8 @@ pub(super) fn validate(
 }
 
 pub(super) fn loop_job(p: &Package, id: &str, row: &Value) -> Result<Value> {
-    let pin = provider(p, row)?;
+    let plan = provider(p, row)?;
+    let pin = &plan.reader;
     let (key, edge) = obligation(p, id, row)?;
     if p.tables["verification_obligations"].get(&key) != Some(&edge) {
         return Err(validation("missing exact memory stream obligation"));
@@ -251,7 +279,6 @@ pub(super) fn loop_job(p: &Package, id: &str, row: &Value) -> Result<Value> {
     {
         return Err(validation("wrong stream prefix rule"));
     }
-    let plan = ReadPlan::new(&p.tables["functions"][&pin.impl_hash], pin.clone())?;
     let conditions = plan.conditions(true)?;
     Ok(json!({
         "kind":"read_exact_induction", "implementation_hash":id, "contract_hash":PLAIN,

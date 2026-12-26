@@ -17,6 +17,13 @@ QUERIES = {
     "read": "db9e0af1eb576e4422918e763306e0e60a0b06c14975cbe6a2bb98592c64a38d",
     "write": "1bc3d8348b40fb4dd817eb04a7cc9e859ad067ad393de23738c3d3173e1d1867",
 }
+# Diagnostic identities only. Neither this runner nor the server accepts
+# a review digest as permission to borrow foreign storage.
+REVIEWS = {
+    "read": "3ecaeb67ee6583fc75bbd7812d0bdd3f32a7ff3bc38a71f56aea86d94187bf2a",
+    "write": "f54b225623bc3d0b40f73bc0a436364407426b55dc5082051138119064024484",
+    "openat": "17d2fe85088c6d1bb5d3ee1288967065ad23d215dcf17f6e491d131b13b00c6f",
+}
 ROWS = {
     "read": (
         "(fd: I32, buffer: CMutPtr<U8>, count: U64) -> I64",
@@ -39,9 +46,92 @@ ROWS = {
 }
 
 
+def check_digest(domain, packet):
+    fields = packet.copy()
+    key = fields.pop("query_hash")
+    wire = json.dumps([domain, fields], ensure_ascii=False, separators=(",", ":"), sort_keys=True)
+    assert hashlib.sha256(wire.encode()).hexdigest() == key
+
+
+def check_review(review, role):
+    assert review["status"] == "REFUSED" and review["role"] == role.capitalize()
+    assert review["kernel_commit"] == "adc218676eef25575469234709c2d87185ca223a"
+    assert review["target"] == ["x86_64", "linux"]
+    assert review["provider_version"] == BASE["syscalls"] and review["builtin_version"] == BASE["builtin"]
+    assert review["reference"]["qualified_interface"] == "syscalls." + role
+    assert review["parameter"] == 1
+    assert review["access"] == {"read": "WriteBuffer", "write": "ReadBuffer", "openat": "CString"}[role]
+    scope = review["proposed_scope"]
+    if role == "openat":
+        assert scope["max_including_nul"] == 256 and scope["readable_padding"] == 7
+        assert scope["flags_and_mode"] == [["O_RDONLY|O_CLOEXEC", 0],
+                                           ["O_WRONLY|O_CREAT|O_EXCL|O_CLOEXEC", 0o600]]
+    else:
+        assert scope["count_parameter"] == 2 and scope["max_count"] == 16384
+    assert "no retained or deferred access on any return" in review["provider_requires"]
+    assert "exclude interference through observation" in review["caller_requires"]
+    check_digest("linux-loan-review/v1", review)
+    assert review["query_hash"] == REVIEWS[role]
+
+
+def stale_imports(client, ws, role, operations):
+    for package in ("syscalls", "builtin"):
+        stale = dict(op="put_import", library=package, type="native_package", version="0" * 64)
+        error = io.apply(client, ws, role + "-stale-" + package, [stale, *operations], succeeds=False)
+        assert error == dict(code="ValidationFailed", message="raw loan requires exact Linux syscall selection"), error
+    assert client.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == ws["revision"]
+
+
+def check_provider(tables, verified, review, role):
+    """Reconcile a refused review subject with real MCP bindings and approved correspondence."""
+    packet = json.loads(io.REVIEW.read_text())
+    assert review["transfer_review_catalog"] == packet["combined_catalog_digest"]
+    assert review["expected_primitive"] == packet["descriptor_catalog"]["selected_builtin_implementation"]
+    ref = review["reference"]
+    impl = review["expected_implementation"]
+    binding, = (b for b in tables["bindings"].values()
+                if b["interfaceHash"] == ref["required_interface_hash"]
+                and (b["arch"], b["os"]) == ("x86_64", "linux"))
+    assert binding["implHash"] == impl
+    fn = tables["functions"][impl]
+    assert fn["functionSignatureHash"] == ref["function_signature_hash"]
+    assert fn["providedContractHash"] == ref["required_contract_hash"]
+    call = fn["semanticBody"]["body"]["statements"][0]["value"]
+    assert call["reference"]["qualified_interface"] == "builtin.syscall"
+    operand = call["signature"]["abi_operands"][2]
+    entry = verified["ordinary_transfers"][impl]
+    primitive, = (b for b in verified["primitive_boundaries"] if b["primitive"] == "builtin__syscall")
+    assert primitive["status"] == "ASSUMED" and primitive["implementation_hash"] == review["expected_primitive"]
+    assert primitive["primitive_contract_hash"] == entry["primitive_contract_hash"]
+    proof = entry["correspondence"]
+    assert entry["status"] == proof["status"] == "CONDITIONAL"
+    assert proof["ordinary_implementation_hash"] == impl
+    assert proof["primitive_obligation_hash"] == entry["obligation_hash"]
+    if role == "openat":
+        assert operand == dict(kind="c_string_address"), operand
+        assert proof["catalog_digest"] == packet["descriptor_catalog"]["digest"]
+        prior = packet["descriptors"][role]
+        assert prior["signature_hash"] == ref["function_signature_hash"]
+    else:
+        assert operand == dict(kind="buffer_address", extent_operand=3,
+                               role="exclusive" if role == "read" else "shared")
+        assert proof["catalog_digest"] == packet["proposed_catalog"]["digest"]
+        prior = packet["transfers"][role]["unified_candidate"]
+        assert prior["function_signature_hash"] == ref["function_signature_hash"]
+        transfer = proof["conditional_transfer"]
+        assert (transfer["buffer_parameter"], transfer["count_parameter"]) == (1, 2)
+        assert transfer["requires_writable_buffer"] == (role == "read")
+        assert bool(transfer["successful_read_frame"]) == (role == "read")
+    assert proof["reviewed_implementation_hash"] == prior["implementation_hash"]
+
+
 def refusal(c):
     ws = c.call("open_workspace", dict(package_name="libc"))
     t = package_tables(c, "syscalls")
+    syscall_ws = c.call("open_workspace", dict(package_name="syscalls"))
+    checked = c.call("verify_workspace", io.scope(syscall_ws))["report"]
+    assert checked["ok"] and checked["report"]["status"] == "ASSUMPTIONS_RECORDED"
+    verified = checked["report"]
     ops = [io.PLAIN]
     for role in ROWS:
         (api,) = (a for a in t["interfaces"].values() if a["name"] == "syscalls." + role)
@@ -65,6 +155,13 @@ def refusal(c):
         )
         error = io.apply(c, ws, role + "pending", [contract, fn, api, bind], succeeds=False)
         plan = error["verification"]["foreign_loan"]
+        review = error["verification"]["loan_review"]
+        check_review(review, role)
+        check_provider(t, verified, review, role)
+        print(role, "pending loan review", review["query_hash"], flush=True)
+        assert plan["reference"] == review["reference"]
+        assert plan["expected_implementation"] == review["expected_implementation"]
+        stale_imports(c, ws, role, [contract, fn, api, bind])
         assert plan["status"] == "REFUSED" and plan["provider_version"] == BASE["syscalls"]
         assert plan["errno_set"] == EXPECTED["errno_set"] and len(plan["missing_provider_premises"]) == 2
         assert plan["reference"]["required_interface_hash"] == ws["identities"]["provider_" + role]
@@ -183,11 +280,21 @@ def main():
     p = argparse.ArgumentParser(description=__doc__)
     for k in ["server", "catalog", "work"]:
         p.add_argument(k, type=Path)
+    p.add_argument("--file-control", action="store_true", help="also refuse read_exact on the combined Linux File catalog")
     p.add_argument("--libc", type=Path, help="clean six-function libc checkout for this runtime")
     a = p.parse_args()
     if not __debug__:
         p.error("requires assertions")
     server, work, catalog = a.server.resolve(), a.work.resolve(), a.catalog.resolve()
+    if a.file_control:
+        from check_linux_stdlib_closure import refuse_read_exact
+        from bootstrap_current_unified_regenerate import OPEN_STDLIB
+        with session(server, work / "file-control") as c:
+            providers(c, catalog)
+            publication = c.call("import_package", dict(path=str(catalog / "packages/stdlib/@unified")))
+            assert publication["version_hash"] == OPEN_STDLIB
+            assert publication["imports"] == {k + ":native_package": v for k, v in BASE.items()}
+            refuse_read_exact(c, c.call("open_workspace", dict(package_name="stdlib")))
     if a.libc:
         checkout = a.libc.resolve()
     else:
