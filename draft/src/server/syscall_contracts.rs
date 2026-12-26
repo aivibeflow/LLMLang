@@ -493,6 +493,13 @@ pub(super) fn approved_descriptor(
     let operation = match function["canonical_body"]["body"]["number_operand"].as_u64() {
         Some(2) => "open",
         Some(3) => "close",
+        // These names enable lookup only. The pinned approved packet below
+        // has no matching entry for any of the five descriptor proposals.
+        Some(32) => "dup",
+        Some(74) => "fsync",
+        Some(77) => "ftruncate",
+        Some(91) => "fchmod",
+        Some(292) => "dup3",
         Some(72) => "fcntl",
         Some(257) => "openat",
         _ => return Ok(None),

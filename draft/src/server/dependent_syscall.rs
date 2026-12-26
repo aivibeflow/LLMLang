@@ -146,7 +146,7 @@ pub(super) fn ordinary_review(
         return Ok(Some(evidence));
     }
     let comparison_row = serde_json::to_value(&comparison)?;
-    if matches!(call.arguments[0], Operand::Literal { value: 2 | 3 | 72 | 257 }) {
+    if matches!(call.arguments[0], Operand::Literal { value: 2 | 3 | 32 | 72 | 74 | 77 | 91 | 257 | 292 }) {
         let Some((catalog_digest, descriptor)) = super::syscall_contracts::approved_descriptor(
             &comparison_row, &binding.interface.version_hash, &edge.callee_impl_hash, binding.provider_inputs_hash.as_deref(),
         )? else { return Ok(None) };
@@ -454,6 +454,57 @@ pub(super) fn unreviewed_diagnostic(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn scalar_descriptor_vectors_are_typed_but_unapproved() -> Result<()> {
+        let manifest = llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let packet: Value = serde_json::from_str(include_str!(
+            "../../reports/implementation-080-linux-residuals.json"
+        ))?;
+        let seek: Value = serde_json::from_str(include_str!(
+            "../../reports/implementation-073-075-linux-lseek-review.json"
+        ))?;
+        let reference: PackageCall = serde_json::from_value(
+            seek["wrapper"]["ordinary"]["canonical_ast"]["body"]["statements"][0]["value"]["reference"].clone()
+        )?;
+        let builtin = &packet["builtin"];
+        for (name, args) in [
+            ("dup", "fildes"), ("dup3", "oldfd, newfd, flags"), ("fsync", "fd"),
+            ("ftruncate", "fd, length"), ("fchmod", "fd, mode"),
+        ] {
+            let row = &packet["pending"]["wrappers"][name];
+            let signature = llmlang_spg::resolve_function_signature(
+                &manifest, row["signature_hash"].as_str().unwrap(), row["signature"].as_str().unwrap(),
+            ).map_err(validation)?;
+            let text = format!("{{ builtin::syscall({}, {args}) }}", row["number"]);
+            let tail = syn::parse_str(&text).map_err(validation)?;
+            let call = Call::project(&tail, &signature, reference.clone())?;
+            let ast = call.ordinary_body(&signature)?;
+            let decoded = Call::from_ordinary(&ast)?;
+            assert_eq!(call.arguments, decoded.arguments);
+            let make = |body| SemanticFunction::new(
+                row["signature_hash"].as_str().unwrap(), body,
+                &reference.required_contract_hash, "x86_64", "linux",
+            ).map_err(validation);
+            let ordinary = make(serde_json::to_value(&ast)?)?;
+            assert_eq!(row["proposed"]["impl_hash"], ordinary.impl_hash);
+            let adapter = make(decoded.comparison_body()?)?;
+            assert_eq!(row["comparison"], adapter.impl_hash);
+            assert!(crate::syscall_contracts::approved_descriptor(
+                &serde_json::to_value(adapter)?, builtin["version_hash"].as_str().unwrap(),
+                builtin["implementations"]["builtin.syscall"].as_str().unwrap(),
+                builtin["provider_inputs_hash"].as_str(),
+            )?.is_none());
+            let mut changed = ast;
+            changed.body.parameters[0] = BodyType::Scalar(ScalarType::I32);
+            assert!(Call::from_ordinary(&changed).is_err());
+        }
+        Ok(())
+    }
 
     #[test]
     fn lseek_source_projects_one_signed_64_bit_offset() -> Result<()> {

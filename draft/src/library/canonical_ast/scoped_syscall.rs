@@ -150,15 +150,15 @@ pub fn ordinary_body(
 
 /// Project the ordered ABI operands using the authored names and resolved loans.
 pub fn project_operands(tail: &SyscallTail, signature: &FunctionSignature) -> Result<[Operand; 7]> {
-    let seek = tail.number == 8;
+    let signed_offset = matches!(tail.number, 8 | 77);
     if matches!(tail.number, 0 | 1) {
         tail.check_byte_transfer_signature(&signature.typed)?;
     } else if tail.fallback.is_some()
         || !matches!(
             (tail.number, tail.args.len()),
-            (2, 3) | (3, 1) | (4 | 5, 2) | (8, 3) | (72, 3) | (257, 4)
+            (2, 3) | (3 | 32 | 74, 1) | (4 | 5 | 77 | 91, 2) | (8 | 72 | 292, 3) | (257, 4)
         )
-        || (seek && tail.main != "builtin::syscall")
+        || (matches!(tail.number, 8 | 32 | 74 | 77 | 91 | 292) && tail.main != "builtin::syscall")
     {
         return Err(invalid(
             "unsupported scoped descriptor operands or fallback",
@@ -190,7 +190,7 @@ pub fn project_operands(tail: &SyscallTail, signature: &FunctionSignature) -> Re
                 Some("MutPtr<stat>") if matches!(tail.number, 4 | 5) => Operand::StatOutputAddress { parameter: slot },
                 Some("CString") => Operand::CStringAddress { parameter: slot },
                 Some("I32") => Operand::SignedI32 { parameter: slot },
-                Some("I64") if seek => Operand::SignedI64 { parameter: slot },
+                Some("I64") if signed_offset => Operand::SignedI64 { parameter: slot },
                 Some(kind) => {
                     let width = match kind {
                         "U16" => Width::U16,

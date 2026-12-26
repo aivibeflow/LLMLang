@@ -1715,7 +1715,7 @@ pub(super) fn put_unified_function(
     use llmlang_spg::canonical_ast::syscall_adapter::SyscallTail;
     let dependent = !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty();
     if let Ok(tail) = syn::parse_str::<SyscallTail>(source) {
-        if tail.main == "builtin::syscall" && (dependent || matches!(tail.number, 2 | 3 | 4 | 5 | 8 | 72 | 257)) {
+        if tail.main == "builtin::syscall" && (dependent || matches!(tail.number, 2 | 3 | 4 | 5 | 8 | 32 | 72 | 74 | 77 | 91 | 257 | 292)) {
             let (ast, named) = project_unified_scoped_syscall(package, parsed, &tail, (arch, os))?;
             return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), Some(named));
         }

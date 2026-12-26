@@ -267,6 +267,11 @@ fn validate_scoped_abi(
         "4" => &[(ScopedCString, CStringAddress), (BodyType::ScopedStatOutput, AbiOperand::StatOutputAddress)],
         "5" => &[(Scalar(U32), ZeroExtendU32), (BodyType::ScopedStatOutput, AbiOperand::StatOutputAddress)],
         "8" => &[(Scalar(U32), ZeroExtendU32), (Scalar(I64), Word), (Scalar(U32), ZeroExtendU32)],
+        // Typed proposals still need exact registry correspondence at every use.
+        "32" | "74" => &[(Scalar(U32), ZeroExtendU32)],
+        "77" => &[(Scalar(U32), ZeroExtendU32), (Scalar(I64), Word)],
+        "91" => &[(Scalar(U32), ZeroExtendU32), (Scalar(U16), ZeroExtendU16)],
+        "292" => &[(Scalar(U32), ZeroExtendU32), (Scalar(U32), ZeroExtendU32), (Scalar(I32), SignExtendI32)],
         "72" => &[(Scalar(U32), ZeroExtendU32), (Scalar(U32), ZeroExtendU32), (Scalar(U64), Word)],
         "257" => &[(Scalar(I32), SignExtendI32), (ScopedCString, CStringAddress),
             (Scalar(I32), SignExtendI32), (Scalar(U16), ZeroExtendU16)],

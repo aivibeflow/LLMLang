@@ -1,0 +1,801 @@
+{
+  "admission": false,
+  "builtin": {
+    "implementations": {
+      "builtin.syscall": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+      "builtin.trap": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2"
+    },
+    "imports": {},
+    "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+    "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+  },
+  "comparison_catalog": "071720bd75682603180532986d6b461091e6d4dacec9c92f474b62e5635e5843",
+  "conditional": {
+    "checks": {
+      "dup": [
+        [
+          "registers",
+          "unsat"
+        ],
+        [
+          "failure_reachable",
+          "sat"
+        ],
+        [
+          "success_reachable",
+          "sat"
+        ],
+        [
+          "narrow",
+          "unsat"
+        ],
+        [
+          "failure",
+          "unsat"
+        ],
+        [
+          "success_errno",
+          "unsat"
+        ],
+        [
+          "bad_errno_boundary",
+          "sat"
+        ],
+        [
+          "truncated_success",
+          "sat"
+        ],
+        [
+          "wrong_sign_errno",
+          "sat"
+        ],
+        [
+          "clobbered_errno",
+          "sat"
+        ],
+        [
+          "no_domain",
+          "sat"
+        ],
+        [
+          "negation_overflow",
+          "sat"
+        ],
+        [
+          "token_frame",
+          "unsat"
+        ],
+        [
+          "new_slot_reachable",
+          "sat"
+        ],
+        [
+          "new_slot",
+          "unsat"
+        ],
+        [
+          "source_alias",
+          "sat"
+        ]
+      ],
+      "dup3": [
+        [
+          "registers",
+          "unsat"
+        ],
+        [
+          "wrong_sign",
+          "sat"
+        ],
+        [
+          "swapped",
+          "sat"
+        ],
+        [
+          "failure_reachable",
+          "sat"
+        ],
+        [
+          "success_reachable",
+          "sat"
+        ],
+        [
+          "narrow",
+          "unsat"
+        ],
+        [
+          "failure",
+          "unsat"
+        ],
+        [
+          "success_errno",
+          "unsat"
+        ],
+        [
+          "bad_errno_boundary",
+          "sat"
+        ],
+        [
+          "truncated_success",
+          "sat"
+        ],
+        [
+          "wrong_sign_errno",
+          "sat"
+        ],
+        [
+          "clobbered_errno",
+          "sat"
+        ],
+        [
+          "no_domain",
+          "sat"
+        ],
+        [
+          "negation_overflow",
+          "sat"
+        ],
+        [
+          "token_frame",
+          "unsat"
+        ],
+        [
+          "new_slot_reachable",
+          "sat"
+        ],
+        [
+          "new_slot",
+          "unsat"
+        ],
+        [
+          "source_alias",
+          "sat"
+        ],
+        [
+          "wrong_destination",
+          "unsat"
+        ],
+        [
+          "replacement_possible",
+          "sat"
+        ],
+        [
+          "stale_owner",
+          "sat"
+        ],
+        [
+          "retire",
+          "unsat"
+        ]
+      ],
+      "fchmod": [
+        [
+          "registers",
+          "unsat"
+        ],
+        [
+          "mode_mask",
+          "unsat"
+        ],
+        [
+          "mode_not_lossless",
+          "sat"
+        ],
+        [
+          "failure_reachable",
+          "sat"
+        ],
+        [
+          "success_reachable",
+          "sat"
+        ],
+        [
+          "narrow",
+          "unsat"
+        ],
+        [
+          "failure",
+          "unsat"
+        ],
+        [
+          "success_errno",
+          "unsat"
+        ],
+        [
+          "bad_errno_boundary",
+          "sat"
+        ],
+        [
+          "truncated_success",
+          "unsat"
+        ],
+        [
+          "wrong_sign_errno",
+          "sat"
+        ],
+        [
+          "clobbered_errno",
+          "sat"
+        ],
+        [
+          "no_domain",
+          "sat"
+        ],
+        [
+          "negation_overflow",
+          "sat"
+        ],
+        [
+          "token_frame",
+          "unsat"
+        ]
+      ],
+      "fsync": [
+        [
+          "registers",
+          "unsat"
+        ],
+        [
+          "failure_reachable",
+          "sat"
+        ],
+        [
+          "success_reachable",
+          "sat"
+        ],
+        [
+          "narrow",
+          "unsat"
+        ],
+        [
+          "failure",
+          "unsat"
+        ],
+        [
+          "success_errno",
+          "unsat"
+        ],
+        [
+          "bad_errno_boundary",
+          "sat"
+        ],
+        [
+          "truncated_success",
+          "unsat"
+        ],
+        [
+          "wrong_sign_errno",
+          "sat"
+        ],
+        [
+          "clobbered_errno",
+          "sat"
+        ],
+        [
+          "no_domain",
+          "sat"
+        ],
+        [
+          "negation_overflow",
+          "sat"
+        ],
+        [
+          "token_frame",
+          "unsat"
+        ]
+      ],
+      "ftruncate": [
+        [
+          "registers",
+          "unsat"
+        ],
+        [
+          "truncated_length",
+          "sat"
+        ],
+        [
+          "failure_reachable",
+          "sat"
+        ],
+        [
+          "success_reachable",
+          "sat"
+        ],
+        [
+          "narrow",
+          "unsat"
+        ],
+        [
+          "failure",
+          "unsat"
+        ],
+        [
+          "success_errno",
+          "unsat"
+        ],
+        [
+          "bad_errno_boundary",
+          "sat"
+        ],
+        [
+          "truncated_success",
+          "unsat"
+        ],
+        [
+          "wrong_sign_errno",
+          "sat"
+        ],
+        [
+          "clobbered_errno",
+          "sat"
+        ],
+        [
+          "no_domain",
+          "sat"
+        ],
+        [
+          "negation_overflow",
+          "sat"
+        ],
+        [
+          "token_frame",
+          "unsat"
+        ]
+      ]
+    },
+    "solver": "4.13.3"
+  },
+  "projections": {
+    "dup": "dc4e17849225e6cf2e9125149f226b7d75fb7c1027707099a71b3af985510c8d",
+    "dup3": "496ebc566c8b115cee4303ec0d3b431221953cfd48982236eed39bdfb2b9365d",
+    "fchmod": "6bb0df9084c35c6dcf3a8eb3ce179f6404050017d4cfaeeb85e142ecdffa0d1b",
+    "fsync": "2d2ff1da2338db379142d56aabd40ba2b797d5bf1663928bf3cd22c4c1fbe984",
+    "ftruncate": "894ffa24b1511b40a92b9902960c74ed2760d0d352167340b11161be0f2fecc6"
+  },
+  "proposal": "189cad14e72683dc8d87e9244b75b79a6428f70beb69f0e0a69e97b8f0be5c79",
+  "remaining_by_return": {
+    "byte_length": [
+      "tee"
+    ],
+    "effective_group_id": [
+      "getegid"
+    ],
+    "effective_user_id": [
+      "geteuid"
+    ],
+    "error_only": [
+      "pause"
+    ],
+    "file_descriptor": [
+      "dup2",
+      "epoll_create",
+      "epoll_create1",
+      "eventfd",
+      "eventfd2",
+      "fanotify_init",
+      "fsmount",
+      "inotify_init",
+      "inotify_init1",
+      "memfd_secret",
+      "pidfd_getfd",
+      "pidfd_open",
+      "socket",
+      "timerfd_create",
+      "userfaultfd"
+    ],
+    "ipc_identifier": [
+      "msgget",
+      "semget",
+      "shmget"
+    ],
+    "kernel_nice": [
+      "getpriority"
+    ],
+    "object_count": [
+      "timer_getoverrun"
+    ],
+    "parent_process_id": [
+      "getppid"
+    ],
+    "personality_word": [
+      "personality"
+    ],
+    "previous_filesystem_id": [
+      "setfsgid",
+      "setfsuid"
+    ],
+    "process_group_id": [
+      "getpgid",
+      "getpgrp"
+    ],
+    "process_id": [
+      "getpid"
+    ],
+    "protection_key": [
+      "pkey_alloc"
+    ],
+    "real_group_id": [
+      "getgid"
+    ],
+    "real_user_id": [
+      "getuid"
+    ],
+    "remaining_seconds": [
+      "alarm"
+    ],
+    "scheduler_policy": [
+      "sched_getscheduler"
+    ],
+    "scheduler_priority": [
+      "ioprio_get",
+      "sched_get_priority_max",
+      "sched_get_priority_min"
+    ],
+    "session_id": [
+      "getsid",
+      "setsid"
+    ],
+    "status": [
+      "close_range",
+      "fadvise64",
+      "fallocate",
+      "fchdir",
+      "fchown",
+      "fdatasync",
+      "flock",
+      "inotify_rm_watch",
+      "ioperm",
+      "iopl",
+      "ioprio_set",
+      "kill",
+      "landlock_restrict_self",
+      "listen",
+      "pkey_free",
+      "process_mrelease",
+      "readahead",
+      "sched_yield",
+      "setgid",
+      "setns",
+      "setpgid",
+      "setpriority",
+      "setregid",
+      "setresgid",
+      "setresuid",
+      "setreuid",
+      "setuid",
+      "shutdown",
+      "sync",
+      "sync_file_range",
+      "syncfs",
+      "tgkill",
+      "timer_delete",
+      "tkill",
+      "unshare",
+      "vhangup"
+    ],
+    "thread_id": [
+      "gettid"
+    ],
+    "umask": [
+      "umask"
+    ]
+  },
+  "rule_pairs": [
+    "2412652643886211acee9fe428b254106cc6c49340678db9852309f7a387f9aa:d7729377dd416ae845e18b840b987e792688e5cfe7f985e152957b5af06a8855",
+    "535ec600e9ad7d8daebeb0616b30450bbca97b69ae9cf8aadfbc439f1f62ac74:f16f058c7739ce0cd27dba006d7b544651543ac9cb9a3941b389af414cf905ab",
+    "644d6d3147dc513ee1b89b67a3cb206412fff72aa28504253a72ca35b9023d2d:7badec5c5ed61f96871d2a3054820332ff5585e41a15e9388341fdc8937d1e22",
+    "bc3408304d3285a0001d7267163e38b96bfe0f6f40695e231838b0de45d8f826:02126fc8fc5892b7ee818f6513bfb2615d8c6be374a5607639febb78dae7b320",
+    "ffa55c7a86a0f0f47dae6b0ca3a19e54d6a92b46ef61e2474bbc080a5fe1b1cc:e2ce9d56c1bbcfc06847dcd3f264d89bdc7ea93a3cbeb9a19d2806679d489535"
+  ],
+  "sources": {
+    "blobs": {
+      "arch/x86/entry/common.c": "94941c5a10ac107f48871c6728921c4a08c1a81f",
+      "arch/x86/entry/entry_64.S": "1b5be07f86698a3b634a0d83b6578775781d1739",
+      "arch/x86/entry/syscalls/syscall_64.tbl": "7093ee21c0d1c0410dbf17a77cb70a6bc6736f04",
+      "arch/x86/include/asm/syscall_wrapper.h": "7e88705e907f411b416d25e533e06623997555ea",
+      "arch/x86/kernel/ioport.c": "e2fab3ceb09fb7da1d307e69af014b24ea65735f",
+      "arch/x86/kernel/signal.c": "5f441039b5725fd1a23416a686f68a667e0a8774",
+      "block/ioprio.c": "73301a261429ff9e04a166aefa5c72df55eaee57",
+      "fs/attr.c": "c04d19b58f1224c2149da57e3224b7bbbc83561f",
+      "fs/eventfd.c": "22c934f3a080effc1b838293c5a7932b900fda46",
+      "fs/eventpoll.c": "1ae4542f0bd88b07e323d0dd75be6c0fe9fff54f",
+      "fs/ext4/fsync.c": "b40d3b29f7e5c5b88694794c28198afc2f951aa4",
+      "fs/file.c": "eb093e73697206c99f290fd9bea1e9e5fba52beb",
+      "fs/locks.c": "204847628f3efc689e94a19ed67b88e76a10f3b5",
+      "fs/namespace.c": "d26f5e6d2ca35f83205aa24ac4955c7f5ec937f5",
+      "fs/notify/fanotify/fanotify_user.c": "9644bc72e4573b18c523f212ec68d97a9386eb44",
+      "fs/notify/inotify/inotify_user.c": "0794dcaf1e471e278e5aa82257ca38cd50c6b453",
+      "fs/open.c": "5da4df2f9b18a637ed83cde8f2fe52f9034f5290",
+      "fs/splice.c": "06232d7e505f635e3ab8da494c136121b811e07b",
+      "fs/sync.c": "67df255eb189d835adbd2ccd163930ec40a01b98",
+      "fs/timerfd.c": "137523e0bb211389888283b1a87c25c1aa4991ef",
+      "fs/userfaultfd.c": "7c0bd0b55f8800c1af264e24c432b3d1259eab6b",
+      "include/linux/err.h": "a4dacd745fcf41f58ff1c81e18dd65c1b45fa9a9",
+      "include/linux/syscalls.h": "5758104921e66e2e3b815bacb1953ac892599a46",
+      "include/linux/types.h": "2bc8766ba20cab014a380f02e5644bd0d772ec67",
+      "include/uapi/asm-generic/fcntl.h": "80f37a0d40d7d4efefe406f73598f0f150bd9973",
+      "include/uapi/asm-generic/posix_types.h": "b5f7594eee7ab26ced0d3041ffa04a2662a39818",
+      "ipc/msg.c": "fd08b3cb36d798a9b70f30dd5df6f12e68390e39",
+      "ipc/sem.c": "a39cdc7bf88fa25828b73429845de8258df58534",
+      "ipc/shm.c": "99564c87008408b649f1f7f6733d30d2913765d2",
+      "kernel/exec_domain.c": "33f07c5f25150790bcbbd057171b467b5c0ed2b6",
+      "kernel/fork.c": "22f43721d031d48fd5be2606e86642334be9735f",
+      "kernel/nsproxy.c": "dc952c3b05afdd162890155186c51708861a3526",
+      "kernel/pid.c": "2715afb77eab8f6cf294fa81866ae790537019c7",
+      "kernel/sched/syscalls.c": "24f9f90b6574e57481a2d4e5dfbeb831b8a0f367",
+      "kernel/signal.c": "cbabb2d05e0ac840e6415fd4ae495bd936db252d",
+      "kernel/sys.c": "4da31f28fda81f7dc0fd56fb276133f6bc26e404",
+      "kernel/time/itimer.c": "00629e658ca196ec1b2c06c4d15fd7e700903ac2",
+      "kernel/time/posix-timers.c": "4576aaed13b23b0150b3de0d4de67ca7e53d64b7",
+      "man2/chmod.2": "ad17807829eb89a7b594898c6b4834c9c3157f05",
+      "man2/dup.2": "6dc8058cdc9b04d33717f33472554a7288571448",
+      "man2/fsync.2": "0f070ed2c7a887fb1cad292ef615f4571a11c18a",
+      "man2/truncate.2": "ebe3c4ef4fa50ef47099a78fb734fc5421ec8266",
+      "mm/fadvise.c": "532dee205c6e7119f3509934cff2de91cfd147ef",
+      "mm/mprotect.c": "6f450af3252eba89bfdacd199cd6c46c2121bde9",
+      "mm/oom_kill.c": "4d7a0004df2cac7f0eb8b892e24cdb66e3143479",
+      "mm/readahead.c": "3dc6c7a128dd35bfeda20ecb165a852f4b46eeaf",
+      "mm/secretmem.c": "399552814fd0ffaa00c598bb60f3203e5378c220",
+      "net/socket.c": "042451f01c6520b85496213e6b3d8d2116ab2533",
+      "security/landlock/syscalls.c": "c097d356fa4535c578b6c7f9116c231972be5bd4"
+    },
+    "definitions": {
+      "alarm": [
+        "kernel/time/itimer.c#306"
+      ],
+      "close_range": [
+        "fs/open.c#1590"
+      ],
+      "dup": [
+        "fs/file.c#1379"
+      ],
+      "dup2": [
+        "fs/file.c#1360"
+      ],
+      "dup3": [
+        "fs/file.c#1355"
+      ],
+      "epoll_create": [
+        "fs/eventpoll.c#2219"
+      ],
+      "epoll_create1": [
+        "fs/eventpoll.c#2214"
+      ],
+      "eventfd": [
+        "fs/eventfd.c#432"
+      ],
+      "eventfd2": [
+        "fs/eventfd.c#427"
+      ],
+      "fadvise64": [
+        "mm/fadvise.c#212"
+      ],
+      "fallocate": [
+        "fs/open.c#362"
+      ],
+      "fanotify_init": [
+        "fs/notify/fanotify/fanotify_user.c#1400"
+      ],
+      "fchdir": [
+        "fs/open.c#581"
+      ],
+      "fchmod": [
+        "fs/open.c#672"
+      ],
+      "fchown": [
+        "fs/open.c#878"
+      ],
+      "fdatasync": [
+        "fs/sync.c#223"
+      ],
+      "flock": [
+        "fs/locks.c#2135"
+      ],
+      "fsmount": [
+        "fs/namespace.c#4102"
+      ],
+      "fsync": [
+        "fs/sync.c#218"
+      ],
+      "ftruncate": [
+        "fs/open.c#205"
+      ],
+      "getegid": [
+        "kernel/sys.c#1013"
+      ],
+      "geteuid": [
+        "kernel/sys.c#1001"
+      ],
+      "getgid": [
+        "kernel/sys.c#1007"
+      ],
+      "getpgid": [
+        "kernel/sys.c#1181"
+      ],
+      "getpgrp": [
+        "kernel/sys.c#1188"
+      ],
+      "getpid": [
+        "kernel/sys.c#967"
+      ],
+      "getppid": [
+        "kernel/sys.c#984"
+      ],
+      "getpriority": [
+        "kernel/sys.c#297"
+      ],
+      "getsid": [
+        "kernel/sys.c#1195"
+      ],
+      "gettid": [
+        "kernel/sys.c#973"
+      ],
+      "getuid": [
+        "kernel/sys.c#995"
+      ],
+      "inotify_init": [
+        "fs/notify/inotify/inotify_user.c#724"
+      ],
+      "inotify_init1": [
+        "fs/notify/inotify/inotify_user.c#719"
+      ],
+      "inotify_rm_watch": [
+        "fs/notify/inotify/inotify_user.c#793"
+      ],
+      "ioperm": [
+        "arch/x86/kernel/ioport.c#152",
+        "arch/x86/kernel/ioport.c#206"
+      ],
+      "iopl": [
+        "arch/x86/kernel/ioport.c#173",
+        "arch/x86/kernel/ioport.c#211"
+      ],
+      "ioprio_get": [
+        "block/ioprio.c#184"
+      ],
+      "ioprio_set": [
+        "block/ioprio.c#69"
+      ],
+      "kill": [
+        "kernel/signal.c#3833"
+      ],
+      "landlock_restrict_self": [
+        "security/landlock/syscalls.c#473"
+      ],
+      "listen": [
+        "net/socket.c#1910"
+      ],
+      "memfd_secret": [
+        "mm/secretmem.c#233"
+      ],
+      "msgget": [
+        "ipc/msg.c#315"
+      ],
+      "pause": [
+        "kernel/signal.c#4686"
+      ],
+      "personality": [
+        "kernel/exec_domain.c#38"
+      ],
+      "pidfd_getfd": [
+        "kernel/pid.c#746"
+      ],
+      "pidfd_open": [
+        "kernel/pid.c#629"
+      ],
+      "pkey_alloc": [
+        "mm/mprotect.c#870"
+      ],
+      "pkey_free": [
+        "mm/mprotect.c#900"
+      ],
+      "process_mrelease": [
+        "mm/oom_kill.c#1199"
+      ],
+      "readahead": [
+        "mm/readahead.c#701"
+      ],
+      "sched_get_priority_max": [
+        "kernel/sched/syscalls.c#1526"
+      ],
+      "sched_get_priority_min": [
+        "kernel/sched/syscalls.c#1554"
+      ],
+      "sched_getscheduler": [
+        "kernel/sched/syscalls.c#1026"
+      ],
+      "sched_yield": [
+        "kernel/sched/syscalls.c#1418"
+      ],
+      "semget": [
+        "ipc/sem.c#624"
+      ],
+      "setfsgid": [
+        "kernel/sys.c#952"
+      ],
+      "setfsuid": [
+        "kernel/sys.c#908"
+      ],
+      "setgid": [
+        "kernel/sys.c#483"
+      ],
+      "setns": [
+        "kernel/nsproxy.c#546"
+      ],
+      "setpgid": [
+        "kernel/sys.c#1082"
+      ],
+      "setpriority": [
+        "kernel/sys.c#227"
+      ],
+      "setregid": [
+        "kernel/sys.c#437"
+      ],
+      "setresgid": [
+        "kernel/sys.c#840"
+      ],
+      "setresuid": [
+        "kernel/sys.c#751"
+      ],
+      "setreuid": [
+        "kernel/sys.c#603"
+      ],
+      "setsid": [
+        "kernel/sys.c#1267"
+      ],
+      "setuid": [
+        "kernel/sys.c#666"
+      ],
+      "shmget": [
+        "ipc/shm.c#842"
+      ],
+      "shutdown": [
+        "net/socket.c#2466"
+      ],
+      "socket": [
+        "net/socket.c#1728"
+      ],
+      "sync": [
+        "fs/sync.c#111"
+      ],
+      "sync_file_range": [
+        "fs/sync.c#370"
+      ],
+      "syncfs": [
+        "fs/sync.c#149"
+      ],
+      "tee": [
+        "fs/splice.c#2006"
+      ],
+      "tgkill": [
+        "kernel/signal.c#4035"
+      ],
+      "timer_delete": [
+        "kernel/time/posix-timers.c#1024"
+      ],
+      "timer_getoverrun": [
+        "kernel/time/posix-timers.c#768"
+      ],
+      "timerfd_create": [
+        "fs/timerfd.c#410"
+      ],
+      "tkill": [
+        "kernel/signal.c#4051"
+      ],
+      "umask": [
+        "kernel/sys.c#1906"
+      ],
+      "unshare": [
+        "kernel/fork.c#3382"
+      ],
+      "userfaultfd": [
+        "fs/userfaultfd.c#2155"
+      ],
+      "vhangup": [
+        "fs/open.c#1600"
+      ]
+    },
+    "kernel": "adc218676eef25575469234709c2d87185ca223a",
+    "man_pages": "091fbf1fef4808f0ccfe0ff8c333aedf833b8782"
+  }
+}
