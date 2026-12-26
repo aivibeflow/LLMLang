@@ -97,7 +97,7 @@ def refusal(c, ws, label, ops):
     return err
 
 
-def blocked(c, tables):
+def blocked(c, tables, *, only=None):
     ws = c.call("open_workspace", dict(package_name="syscalls"))
     package = DRAFT / "packages/syscalls"
     funcs = {r["implHash"]: r for r in read(package, "functions")}
@@ -107,7 +107,10 @@ def blocked(c, tables):
     }
     families = list(archived_roles())
     assert [path.name[:4] for path, _, _ in families] == list(MISSING)
+    assert only is None or only in MISSING
     for path, fn, refs in families:
+        if only is not None and path.name[:4] != only:
+            continue
         declarations = [io.PLAIN]
         seen = {}
         absent = set()

@@ -1,7 +1,7 @@
 # Local dependencies of Linux syscall examples 0004–0008
 
 The first three packages and the copy preflight have empty imports.
-Restore syscall_example_ops before syscall_entry_flow.
+Restore syscall_example_ops before syscall_entry_flow and pipe_frame.
 They can be restored together with the [Linux example providers](../../../examples/profiles/linux-x86_64/README.md).
 Use an empty unified catalog. The bounded libc publication only exports
 `errno_message`. Keep other libc selections in their own catalogs.
@@ -13,6 +13,7 @@ Use an empty unified catalog. The bounded libc publication only exports
 | [linux_net](linux_net) | 2 | `e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091` |
 | [syscall_entry_flow](syscall_entry_flow) | 7 | `fa962602e203f0cfd73dd1ba107de6790990bd61f28a51d2bdc83c30d3494936` |
 | [copy_arity](copy_arity) | 1 | `160792bfe8f4d31bd2328f29ac6cbd32cae7ca46be68aec92834a5e389d0cd86` |
+| [pipe_frame](pipe_frame) | 5 | `927a82b24b237b9dbf145595bbfd8fc35d4323c1a503f0993e03df4743b00ceb` |
 
 ## Proof boundary
 
@@ -72,6 +73,11 @@ dispatch. Only pure exit dispatch admits process cases here.
   (−2), retry (−1) and status. No marker creates a process continuation.
   These pure calls cannot establish effect order or prove cleanup ran.
 
+For 0006 the separate [pipe frame packet](../../../reports/implementation-080-pipe-frame.md)
+covers conditional storage, poll, short-circuit and close decisions.
+Its driver restores pipe_frame, syscall_example_ops, builtin and syscalls.
+No input number or release flag issues descriptor authority.
+
 ## Why the five program packages remain labeled
 
 The [driver](../../../../tools/bootstrap/check_syscall_examples.py)
@@ -122,7 +128,7 @@ python3 -Bu tools/bootstrap/syscall_entry_flow.py draft/build/server/target/debu
 ```
 
 The driver reauthors and commits both publications, compares semantic
-files and restores all five packages from clean Git checkouts on File
+files and restores the first five packages from clean Git checkouts on File
 and SQLite. It rechecks proofs and cases and compares exact build
 inputs across stores at O0 and O3. The [native witnesses](../../../../tools/bootstrap/syscall_entry_witness.rs)
 check formatter output, descriptor intent and control decisions. The

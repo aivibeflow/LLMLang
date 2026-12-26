@@ -33,9 +33,9 @@ Superseded historical snapshots remain recoverable from Git history.
 
 [Check the roster](../../tools/check_unified_coverage.py) from the
 repository root with `python3 -B tools/check_unified_coverage.py`.
-Count stored rows per selection. The 36 product directories contain
-807 function rows, including 56 in the Linux application selection and
-19 [local syscall example rows](profiles/linux-syscall-examples/README.md).
+Count stored rows per selection. The 37 product directories contain
+812 function rows, including 56 in the Linux application selection and
+24 [local syscall example rows](profiles/linux-syscall-examples/README.md).
 Each has a single version. The historical comparison still covers 694
 rows including 55 framing and four stdio inputs now held in test fixtures.
 
@@ -50,6 +50,7 @@ rows including 55 framing and four stdio inputs now held in test fixtures.
 | Unified example programs | 5 | One Linux entry per program |
 | Unified syscall example dependencies | 11 | Eight pure decisions, a bounded diagnostic and two address functions |
 | Unified syscall example control flow | 8 | Seven local decision functions and the copy argument preflight |
+| Unified pipe frame | 5 | Conditional pair, poll and settlement decisions for 0006 |
 | Unified framing and stdio | 59 | 55 current framing implementations and four replacement forwards |
 
 Across the 635 labeled rows, 582 distinct implementations have selected
