@@ -308,3 +308,26 @@ mod tests {
         }
     }
 }
+
+#[path = "boolean_session.rs"]
+pub mod session;
+
+/// Re-evaluate both assignments of a freshly lowered first-event VC.
+/// The caller supplies an independent source interpretation. Any mismatch
+/// between the source and the asserted counterexample formula is unresolved.
+pub(super) fn event_evidence(wire: &str, key: &str, violates: bool) -> Option<Value> {
+    let query = Query::parse(wire)?;
+    if !wire.starts_with("(declare-const yielded Bool)\n")
+        || query.valuations != 2 || query.assertions.len() != 1
+        || query.assertions[0].value(0) || query.assertions[0].value(1) != violates
+    {
+        return None;
+    }
+    if violates {
+        return Some(json!({"model":{"yielded":true}}));
+    }
+    // One assertion per VC. Its index must be zero on every assignment.
+    let mut payload = key.as_bytes().to_vec();
+    payload.extend([0, 0]);
+    query.check(key, &payload).then(|| json!({"false_indices":[0,0]}))
+}

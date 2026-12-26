@@ -1,0 +1,1666 @@
+{
+  "after": {
+    "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observe.o": "14e248918a31bf0c7bcd58db3b1ab62a6e4643438e241bef8339320d583363b5",
+    "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observed": "20c4166c4e9dfae678fac17389e5a4d4c583b2a2ef9dcd095844d0a35e5dc3ef",
+    "/workspace/scratch/42dda6eb8825/native-budget-4226/out/plain": "0f811c2dd176e661e2bb170461c07c5b0fa748b213d3753e93534849a004dc17",
+    "/workspace/scratch/42dda6eb8825/native-budget-4226/out/target/release/libllmlang_read_executor.rlib": "8593f09b0104f7fd79da3c5d53df870f6a62e77763e0425b9163d1f43e9ec78a"
+  },
+  "artifacts": {
+    "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observe.o": "14e248918a31bf0c7bcd58db3b1ab62a6e4643438e241bef8339320d583363b5",
+    "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observed": "20c4166c4e9dfae678fac17389e5a4d4c583b2a2ef9dcd095844d0a35e5dc3ef",
+    "/workspace/scratch/42dda6eb8825/native-budget-4226/out/plain": "0f811c2dd176e661e2bb170461c07c5b0fa748b213d3753e93534849a004dc17",
+    "/workspace/scratch/42dda6eb8825/native-budget-4226/out/target/release/libllmlang_read_executor.rlib": "8593f09b0104f7fd79da3c5d53df870f6a62e77763e0425b9163d1f43e9ec78a"
+  },
+  "commands": [
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD"
+      ],
+      "elapsed_ns": 29607045,
+      "exit": 0,
+      "stderr": "",
+      "stdout": "4226e85ad1f7b96635de3615986389b533b169b4\n"
+    },
+    {
+      "argv": [
+        "git",
+        "status",
+        "--porcelain"
+      ],
+      "elapsed_ns": 84807645,
+      "exit": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "git",
+        "rev-parse",
+        "HEAD^{tree}"
+      ],
+      "elapsed_ns": 5983096,
+      "exit": 0,
+      "stderr": "",
+      "stdout": "bafcac0de5e35e0022b4528f85508d5c8141d8f4\n"
+    },
+    {
+      "argv": [
+        "cargo",
+        "--version"
+      ],
+      "elapsed_ns": 37869968,
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cargo 1.85.1 (d73d2caf9 2024-12-31)\n"
+    },
+    {
+      "argv": [
+        "rustc",
+        "--version"
+      ],
+      "elapsed_ns": 61450983,
+      "exit": 0,
+      "stderr": "",
+      "stdout": "rustc 1.85.1 (4eb161250 2025-03-15)\n"
+    },
+    {
+      "argv": [
+        "cc",
+        "--version"
+      ],
+      "elapsed_ns": 3990647,
+      "exit": 0,
+      "stderr": "",
+      "stdout": "cc (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.\n\n"
+    },
+    {
+      "argv": [
+        "ld",
+        "--version"
+      ],
+      "elapsed_ns": 5682884,
+      "exit": 0,
+      "stderr": "",
+      "stdout": "GNU ld (GNU Binutils for Debian) 2.44\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) a later version.\nThis program has absolutely no warranty.\n"
+    },
+    {
+      "argv": [
+        "python3",
+        "--version"
+      ],
+      "elapsed_ns": 2973445,
+      "exit": 0,
+      "stderr": "",
+      "stdout": "Python 3.12.16\n"
+    },
+    {
+      "argv": [
+        "cargo",
+        "build",
+        "--locked",
+        "--offline",
+        "--release",
+        "--manifest-path",
+        "draft/build/read-executor/Cargo.toml",
+        "--target-dir",
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/target"
+      ],
+      "elapsed_ns": 12268244085,
+      "exit": 0,
+      "stderr": "   Compiling llmlang-read-executor v0.1.0 (/workspace/scratch/42dda6eb8825/native-budget/draft/build/read-executor)\n    Finished `release` profile [optimized] target(s) in 12.24s\n",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "cc",
+        "-std=c11",
+        "-O2",
+        "-Wall",
+        "-Werror",
+        "-c",
+        "/workspace/scratch/42dda6eb8825/native-budget/research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/observe.c",
+        "-o",
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observe.o"
+      ],
+      "elapsed_ns": 85439918,
+      "exit": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "rustc",
+        "--edition=2021",
+        "-O",
+        "/workspace/scratch/42dda6eb8825/native-budget/research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/client.rs",
+        "--extern",
+        "llmlang_read_executor=/workspace/scratch/42dda6eb8825/native-budget-4226/out/target/release/libllmlang_read_executor.rlib",
+        "-o",
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/plain"
+      ],
+      "elapsed_ns": 3496197112,
+      "exit": 0,
+      "stderr": "",
+      "stdout": ""
+    },
+    {
+      "argv": [
+        "rustc",
+        "--edition=2021",
+        "-O",
+        "/workspace/scratch/42dda6eb8825/native-budget/research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/client.rs",
+        "--extern",
+        "llmlang_read_executor=/workspace/scratch/42dda6eb8825/native-budget-4226/out/target/release/libllmlang_read_executor.rlib",
+        "-o",
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observed",
+        "--cfg",
+        "observe_calls",
+        "-C",
+        "link-arg=/workspace/scratch/42dda6eb8825/native-budget-4226/out/observe.o",
+        "-C",
+        "link-arg=-Wl,--wrap=read"
+      ],
+      "elapsed_ns": 3440406998,
+      "exit": 0,
+      "stderr": "",
+      "stdout": ""
+    }
+  ],
+  "elapsed_ns": 20149532531,
+  "inputs": {
+    "draft/build/read-executor/Cargo.lock": "4ab6bde84cc59f2aaa5dd44d31631fca3b8bafe42fff74d9ecf422ba05b70d22",
+    "draft/build/read-executor/Cargo.toml": "7eceb875059836009296bb1902a070b06f9edcbe6c3a8b8320f87eb5fe62b360",
+    "draft/src/server/mediated_read.rs": "c525ed6f8e88b324ed6372adf29c83466590dce6a6fa008ca027f7230694b1a5",
+    "draft/src/server/native_local_tasks.rs": "5169f14433072ec7c44444c2fdbb61722540cebccea1d6ce6938c0de1b7848bf",
+    "draft/src/server/read_executor.rs": "dd1890f87bf0283ffaef83283e6be174b48a123f7ee4e33bd0467dbfafc3fe11",
+    "draft/src/server/read_quota.rs": "cd6273109dd706d90a6229d9519e7eb399c4274a889b37533c8dec1d88dac5c0",
+    "research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/audit.py": "b92d80d9a0d36494e835bdb1197f5c042b5cdebbafdde21c6aaf3697cdfaf30c",
+    "research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/client.rs": "ab7813d231e7ad991173b06290b8cdff2189394bc398fa02c4ac12324d1209e6",
+    "research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/observe.c": "f14043bf1894adadcd34d2978d1c3a8be554fc608c48c760c3d39c928ece1168",
+    "research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/plan.json": "dd3a1b6cec963bec818e0f38bd995c5d7354579f705aa75aea7a09ded5bcf1e6",
+    "research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/run.py": "1e4cb54f437aacfc77462f2c2484206db7db146320a505ad843ab6aa94a78d96"
+  },
+  "pin": "4226e85ad1f7b96635de3615986389b533b169b4",
+  "rows": [
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/plain",
+        "4",
+        "6",
+        "cancel"
+      ],
+      "case": [
+        "plain",
+        "cancel"
+      ],
+      "elapsed_ns": 48859719,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(9) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(Some((true, false)), true, None)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(true)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "take|0|2|3|1|Ok(Ok([79, 75]))|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "replay|0|2|3|1|Err(AlreadyTaken)|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|2|0|1|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|2|0|1|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|5|0|2|Ok(Ok([66, 67, 68]))|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|5|0|2|Err(AlreadyTaken)|[]"
+        }
+      ],
+      "exit": 0,
+      "pid": 174,
+      "pipes": [
+        667261,
+        667262
+      ],
+      "prefill": 3,
+      "round": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observed",
+        "4",
+        "6",
+        "cancel"
+      ],
+      "case": [
+        "observed",
+        "cancel"
+      ],
+      "elapsed_ns": 9818993,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[1, 3, 190, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[1, 3, 190, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(Some((true, false)), true, None)|[1, 3, 190, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[1, 3, 190, 0, 0, 0, 0, 0, 0, 0]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(true)|[1, 3, 190, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[1, 3, 190, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[1, 3, 190, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "take|0|2|3|1|Ok(Ok([79, 75]))|[1, 3, 190, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "replay|0|2|3|1|Err(AlreadyTaken)|[1, 3, 190, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|2|0|1|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(9) })|[1, 3, 190, 1, 2, 1, 3, 191, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|2|0|1|Err(ForeignReceipt)|[1, 3, 190, 1, 2, 1, 3, 191, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|5|0|2|Ok(Ok([66, 67, 68]))|[1, 3, 190, 1, 2, 1, 3, 191, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|5|0|2|Err(AlreadyTaken)|[1, 3, 190, 1, 2, 1, 3, 191, 1, 3]"
+        }
+      ],
+      "exit": 0,
+      "pid": 183,
+      "pipes": [
+        667267,
+        667268
+      ],
+      "prefill": 3,
+      "round": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/plain",
+        "4",
+        "6",
+        "normal"
+      ],
+      "case": [
+        "plain",
+        "normal"
+      ],
+      "elapsed_ns": 27367842,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(None, true, None)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(false)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "take|0|2|3|1|Ok(Ok([79, 75]))|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "replay|0|2|3|1|Err(AlreadyTaken)|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|2|0|1|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(9) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|2|0|1|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|5|0|2|Ok(Ok([66, 67, 68]))|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|5|0|2|Err(AlreadyTaken)|[]"
+        }
+      ],
+      "exit": 0,
+      "pid": 192,
+      "pipes": [
+        667273,
+        667274
+      ],
+      "prefill": 3,
+      "round": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observed",
+        "4",
+        "6",
+        "normal"
+      ],
+      "case": [
+        "observed",
+        "normal"
+      ],
+      "elapsed_ns": 17081687,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[1, 3, 208, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[1, 3, 208, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(None, true, None)|[1, 3, 208, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[1, 3, 208, 0, 0, 0, 0, 0, 0, 0]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(false)|[1, 3, 208, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[1, 3, 208, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[1, 3, 208, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "take|0|2|3|1|Ok(Ok([79, 75]))|[1, 3, 208, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "replay|0|2|3|1|Err(AlreadyTaken)|[1, 3, 208, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|2|0|1|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(9) })|[1, 3, 208, 1, 2, 1, 3, 209, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|2|0|1|Err(ForeignReceipt)|[1, 3, 208, 1, 2, 1, 3, 209, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|5|0|2|Ok(Ok([66, 67, 68]))|[1, 3, 208, 1, 2, 1, 3, 209, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|5|0|2|Err(AlreadyTaken)|[1, 3, 208, 1, 2, 1, 3, 209, 1, 3]"
+        }
+      ],
+      "exit": 0,
+      "pid": 201,
+      "pipes": [
+        667279,
+        667280
+      ],
+      "prefill": 3,
+      "round": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/plain",
+        "4",
+        "6",
+        "discard"
+      ],
+      "case": [
+        "plain",
+        "discard"
+      ],
+      "elapsed_ns": 76167648,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(Some((true, false)), true, None)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(true)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "discard|0|0|5|0|()|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|0|2|0|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(9) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|0|2|0|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|3|2|1|Ok(Ok([66, 67, 68]))|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|3|2|1|Err(AlreadyTaken)|[]"
+        }
+      ],
+      "exit": 0,
+      "pid": 210,
+      "pipes": [
+        667286,
+        667287
+      ],
+      "prefill": 3,
+      "round": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observed",
+        "4",
+        "6",
+        "discard"
+      ],
+      "case": [
+        "observed",
+        "discard"
+      ],
+      "elapsed_ns": 8570338,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[1, 3, 226, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[1, 3, 226, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(Some((true, false)), true, None)|[1, 3, 226, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[1, 3, 226, 0, 0, 0, 0, 0, 0, 0]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(true)|[1, 3, 226, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[1, 3, 226, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[1, 3, 226, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "discard|0|0|5|0|()|[1, 3, 226, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|0|2|0|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(9) })|[1, 3, 226, 1, 2, 1, 3, 227, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|0|2|0|Err(ForeignReceipt)|[1, 3, 226, 1, 2, 1, 3, 227, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|3|2|1|Ok(Ok([66, 67, 68]))|[1, 3, 226, 1, 2, 1, 3, 227, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|3|2|1|Err(AlreadyTaken)|[1, 3, 226, 1, 2, 1, 3, 227, 1, 3]"
+        }
+      ],
+      "exit": 0,
+      "pid": 219,
+      "pipes": [
+        667292,
+        667293
+      ],
+      "prefill": 3,
+      "round": 0,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observed",
+        "4",
+        "6",
+        "discard"
+      ],
+      "case": [
+        "observed",
+        "discard"
+      ],
+      "elapsed_ns": 21334974,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[1, 3, 235, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[1, 3, 235, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(Some((true, false)), true, None)|[1, 3, 235, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[1, 3, 235, 0, 0, 0, 0, 0, 0, 0]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(true)|[1, 3, 235, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[1, 3, 235, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[1, 3, 235, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "discard|0|0|5|0|()|[1, 3, 235, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|0|2|0|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[1, 3, 235, 1, 2, 1, 3, 235, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|0|2|0|Err(ForeignReceipt)|[1, 3, 235, 1, 2, 1, 3, 235, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|3|2|1|Ok(Ok([66, 67, 68]))|[1, 3, 235, 1, 2, 1, 3, 235, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|3|2|1|Err(AlreadyTaken)|[1, 3, 235, 1, 2, 1, 3, 235, 1, 3]"
+        }
+      ],
+      "exit": 0,
+      "pid": 228,
+      "pipes": [
+        667298,
+        667299
+      ],
+      "prefill": 3,
+      "round": 1,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/plain",
+        "4",
+        "6",
+        "discard"
+      ],
+      "case": [
+        "plain",
+        "discard"
+      ],
+      "elapsed_ns": 26786020,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(9) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(Some((true, false)), true, None)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(true)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "discard|0|0|5|0|()|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|0|2|0|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|0|2|0|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|3|2|1|Ok(Ok([66, 67, 68]))|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|3|2|1|Err(AlreadyTaken)|[]"
+        }
+      ],
+      "exit": 0,
+      "pid": 237,
+      "pipes": [
+        667304,
+        667305
+      ],
+      "prefill": 3,
+      "round": 1,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observed",
+        "4",
+        "6",
+        "normal"
+      ],
+      "case": [
+        "observed",
+        "normal"
+      ],
+      "elapsed_ns": 9357906,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[1, 3, 253, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[1, 3, 253, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(None, true, None)|[1, 3, 253, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[1, 3, 253, 0, 0, 0, 0, 0, 0, 0]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(false)|[1, 3, 253, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[1, 3, 253, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[1, 3, 253, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "take|0|2|3|1|Ok(Ok([79, 75]))|[1, 3, 253, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "replay|0|2|3|1|Err(AlreadyTaken)|[1, 3, 253, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|2|0|1|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(9) })|[1, 3, 253, 1, 2, 1, 3, 254, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|2|0|1|Err(ForeignReceipt)|[1, 3, 253, 1, 2, 1, 3, 254, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|5|0|2|Ok(Ok([66, 67, 68]))|[1, 3, 253, 1, 2, 1, 3, 254, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|5|0|2|Err(AlreadyTaken)|[1, 3, 253, 1, 2, 1, 3, 254, 1, 3]"
+        }
+      ],
+      "exit": 0,
+      "pid": 246,
+      "pipes": [
+        669157,
+        669158
+      ],
+      "prefill": 3,
+      "round": 1,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/plain",
+        "4",
+        "6",
+        "normal"
+      ],
+      "case": [
+        "plain",
+        "normal"
+      ],
+      "elapsed_ns": 31451624,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(None, true, None)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(false)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "take|0|2|3|1|Ok(Ok([79, 75]))|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "replay|0|2|3|1|Err(AlreadyTaken)|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|2|0|1|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(9) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|2|0|1|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|5|0|2|Ok(Ok([66, 67, 68]))|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|5|0|2|Err(AlreadyTaken)|[]"
+        }
+      ],
+      "exit": 0,
+      "pid": 255,
+      "pipes": [
+        669165,
+        669166
+      ],
+      "prefill": 3,
+      "round": 1,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/observed",
+        "4",
+        "6",
+        "cancel"
+      ],
+      "case": [
+        "observed",
+        "cancel"
+      ],
+      "elapsed_ns": 28886555,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[0, 0, 0, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(9) })|[1, 3, 272, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[1, 3, 272, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(Some((true, false)), true, None)|[1, 3, 272, 0, 0, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[1, 3, 272, 0, 0, 0, 0, 0, 0, 0]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(true)|[1, 3, 272, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[1, 3, 272, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[1, 3, 272, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "take|0|2|3|1|Ok(Ok([79, 75]))|[1, 3, 272, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "replay|0|2|3|1|Err(AlreadyTaken)|[1, 3, 272, 1, 2, 0, 0, 0, 0, 0]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|2|0|1|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[1, 3, 272, 1, 2, 1, 3, 271, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|2|0|1|Err(ForeignReceipt)|[1, 3, 272, 1, 2, 1, 3, 271, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|5|0|2|Ok(Ok([66, 67, 68]))|[1, 3, 272, 1, 2, 1, 3, 271, 1, 3]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|5|0|2|Err(AlreadyTaken)|[1, 3, 272, 1, 2, 1, 3, 271, 1, 3]"
+        }
+      ],
+      "exit": 0,
+      "pid": 264,
+      "pipes": [
+        669173,
+        669174
+      ],
+      "prefill": 3,
+      "round": 1,
+      "stderr": ""
+    },
+    {
+      "argv": [
+        "/workspace/scratch/42dda6eb8825/native-budget-4226/out/plain",
+        "4",
+        "6",
+        "cancel"
+      ],
+      "case": [
+        "plain",
+        "cancel"
+      ],
+      "elapsed_ns": 46610666,
+      "events": [
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "begin|0|0|5|0|(0, 1)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "entered|3|0|2|0|((0, 1), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(8) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "early|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ack|3|0|2|0|(Some((true, false)), true, None)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "release|3|0|2|0|Err(Capacity)|[]",
+          "write": 2
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "terminal|3|0|2|0|Some(true)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "ready|3|0|2|0|Err(Capacity)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "foreign|3|0|2|0|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "take|0|2|3|1|Ok(Ok([79, 75]))|[]"
+        },
+        {
+          "queued": [
+            0,
+            3
+          ],
+          "raw": "replay|0|2|3|1|Err(AlreadyTaken)|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "peer|3|2|0|1|((1, 5), Some(false), Dispatch { source: ThreadId(6), destination: ThreadId(7), provider: ThreadId(9) })|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "mismatch|3|2|0|1|Err(ForeignReceipt)|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "final|0|5|0|2|Ok(Ok([66, 67, 68]))|[]"
+        },
+        {
+          "queued": [
+            0,
+            0
+          ],
+          "raw": "again|0|5|0|2|Err(AlreadyTaken)|[]"
+        }
+      ],
+      "exit": 0,
+      "pid": 273,
+      "pipes": [
+        669179,
+        669180
+      ],
+      "prefill": 3,
+      "round": 1,
+      "stderr": ""
+    }
+  ],
+  "setup_ns": 19741545224,
+  "start_ns": 5645805653602,
+  "tools": {
+    "cargo": {
+      "path": "/workspace/scratch/42dda6eb8825/vcg-deps/bin/cargo",
+      "sha256": "87e9ff02f95ea17d877e7c4eeb0f365f50fe3827f5afec132131ff3b8031a57e",
+      "version": "cargo 1.85.1 (d73d2caf9 2024-12-31)"
+    },
+    "cc": {
+      "path": "/usr/bin/cc",
+      "sha256": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "version": "cc (Debian 14.2.0-19) 14.2.0\nCopyright (C) 2024 Free Software Foundation, Inc.\nThis is free software; see the source for copying conditions.  There is NO\nwarranty; not even for MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE."
+    },
+    "ld": {
+      "path": "/usr/bin/ld",
+      "sha256": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+      "version": "GNU ld (GNU Binutils for Debian) 2.44\nCopyright (C) 2025 Free Software Foundation, Inc.\nThis program is free software; you may redistribute it under the terms of\nthe GNU General Public License version 3 or (at your option) a later version.\nThis program has absolutely no warranty."
+    },
+    "python3": {
+      "path": "/opt/codex/runtimes/codex-primary-runtime/dependencies/python/bin/python3",
+      "sha256": "ffa91f4fb142089dcfe1b2b874ce8641ef1a6f55c2505b8a81ca687ed7b8e796",
+      "version": "Python 3.12.16"
+    },
+    "rustc": {
+      "path": "/workspace/scratch/42dda6eb8825/vcg-deps/bin/rustc",
+      "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+      "version": "rustc 1.85.1 (4eb161250 2025-03-15)"
+    }
+  },
+  "tree": "bafcac0de5e35e0022b4528f85508d5c8141d8f4"
+}

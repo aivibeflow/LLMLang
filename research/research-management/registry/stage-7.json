@@ -369,7 +369,8 @@
         "r6": "research/language-design/RT-01/CONTRACT-ROLE-NATURAL-QWEN-02/REPORT.md",
         "r7": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/PROTOCOL.md",
         "r8": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/GATE.md",
-        "r9": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md"
+        "r9": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md",
+        "r10": "research/language-design/RT-01/CONTRACT-ROLE-ISOLATED-04/PROTOCOL.md"
       },
       "criteria": [
         {
@@ -392,7 +393,8 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]
@@ -482,7 +484,15 @@
         "r78": "research/language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md",
         "r79": "research/language-design/RT-01/RT-01-T14-SEALED-CUTOVER.md",
         "r80": "research/language-design/RT-01/RT-01-T15-SEALED-PROMOTION.md",
-        "r81": "research/language-design/RT-01/RT-01-PAIRED-SEALED.md"
+        "r81": "research/language-design/RT-01/RT-01-PAIRED-SEALED.md",
+        "r82": "research/language-design/RT-01/DEV-DISCRIMINATION-01/PROTOCOL.md",
+        "r83": "research/language-design/RT-01/DEV-DISCRIMINATION-01/REPORT.md",
+        "r84": "research/language-design/RT-01/STARTER-TRANSFER-01/PROTOCOL.md",
+        "r85": "research/language-design/RT-01/STARTER-TRANSFER-01/REPORT.md",
+        "r86": "research/language-design/RT-01/T06-DURABLE-HANDOFF-01/PROTOCOL.md",
+        "r87": "research/language-design/RT-01/T06-DURABLE-HANDOFF-01/REPORT.md",
+        "r88": "research/language-design/RT-01/T05-TRANSITION-01/PROTOCOL.md",
+        "r89": "research/language-design/RT-01/T05-TRANSITION-01/REPORT.md"
       },
       "criteria": [
         {
@@ -577,7 +587,11 @@
             "r78",
             "r79",
             "r80",
-            "r81"
+            "r81",
+            "r82",
+            "r83",
+            "r84",
+            "r85"
           ]
         },
         {
@@ -601,7 +615,15 @@
             "r78",
             "r79",
             "r80",
-            "r81"
+            "r81",
+            "r82",
+            "r83",
+            "r84",
+            "r85",
+            "r86",
+            "r87",
+            "r88",
+            "r89"
           ]
         }
       ]

@@ -16,6 +16,15 @@ records are kept separate so they can be excluded from research counts.
 
 ## From question to evidence
 
+Apply the [practical execution plan](PRACTICAL-EXECUTION.md) to each open
+criterion before choosing or resuming its next experiment. Preserve original
+criteria and historical evidence, but defer work when required artifacts,
+hardware, evaluator or proof prerequisites are missing. Record why each study
+will produce a reusable implementation, checked proof or materially different
+decision on a real pipeline. Do not extend stand-alone toy models or repeat
+qualified fixtures just to accumulate results. A deferred criterion remains
+open; a preparation protocol does not authorize its execution after a stop.
+
 Before measuring, give the study a stable ID, a goal, testable criteria and
 falsifiers. Record the scope and the planned independent check in the
 [report template](../../templates/REPORT-TEMPLATE.md). Use a new criterion
@@ -154,6 +163,40 @@ verify the report's full SHA with `git cat-file -e "$SHA^{commit}"` and
 at that exact revision. If the object is absent, record the missing input
 and retain the limitation. A newer file with the same name cannot prove
 historical ordering.
+
+### History-preserving linear replay
+
+When main has advanced and the repository requires linear history, retain the
+published original commit chain in a dedicated evidence branch and replay the
+changes on the new base without modifying the original branch. Do not replace
+protocol or selection SHAs in reports, and do not claim the new replay commit
+was published before a historical experiment. The [history replay manifest](../history-replays.json)
+for PR #1102 pins the original base/tip, replay base/tip and retained remote
+evidence ref. A documentation-policy-only base advance is supported: the
+transition checker independently verifies the complete linear histories in
+order, identical commit messages, and identical Git tree content outside the
+actual policy-document delta (AGENTS.md and CONTRIBUTING.md). No source,
+registry, report, proof, checker or observation file can be excepted. For a
+mapped verdict it checks the original publication and observation chronology,
+exact previously submitted verdict and artifact bytes in the retained history,
+and the equivalent chronology and artifact bytes on the linear replay.
+The ordinary ancestor check remains required for other receipts. Missing
+archive objects, altered tree content, missing replayed commits, changed
+observations or invalid chronology fail closed.
+
+Keep the evidence branch pinned; do not delete or move it as part of merging
+its replay. A full checkout must include the retained remote branch. If absent,
+fetch it before running the checker (no replacement Git objects):
+
+```sh
+git fetch --no-tags origin refs/heads/research/evidence-pr-1102-original:refs/remotes/origin/research/evidence-pr-1102-original
+git rev-parse refs/remotes/origin/research/evidence-pr-1102-original
+```
+
+The resulting SHA must match the original tip recorded in the manifest. The
+historical research remains scoped to the tested original source, not to any
+later production change. A replay is an integration operation, not a new
+measurement or an adoption of experimental implementation paths.
 
 ## Publish on a shared branch
 

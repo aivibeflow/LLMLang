@@ -1,0 +1,12 @@
+checked direct_reference
+rejected binary
+rejected revision
+rejected role
+rejected binding
+rejected subject
+rejected dependency
+rejected slot
+rejected verdict
+rejected commit
+checked direct_alternative
+checked direct_shifted

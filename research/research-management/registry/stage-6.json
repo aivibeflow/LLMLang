@@ -279,7 +279,8 @@
         "r8": "research/semantic-representation/RT-35/MAINTAINED-SELECTION-BOUNDARY-01/REPORT.md",
         "r9": "research/semantic-representation/RT-35/LOCAL-DISCOVERY-DEPENDENCY-01/findings.md",
         "r10": "research/semantic-representation/RT-35/PUBLISHED-RACES-01/REPORT.md",
-        "r11": "research/semantic-representation/RT-35/CONCURRENT-WRITES-01/REPORT.md"
+        "r11": "research/semantic-representation/RT-35/CONCURRENT-WRITES-01/REPORT.md",
+        "r12": "research/semantic-representation/RT-35/GUARDED-PUBLICATION-01/PROTOCOL.md"
       },
       "criteria": [
         {
@@ -304,7 +305,8 @@
             "r8",
             "r9",
             "r10",
-            "r11"
+            "r11",
+            "r12"
           ]
         }
       ]
@@ -794,6 +796,7 @@
       "goal": "Can independently replaceable LLMLang components confine authority and account for all delegated resources?",
       "status": "partial",
       "reports": {
+        "alloc1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-ALLOC-01/REPORT.md",
         "lease1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/REPORT.md",
         "leaseaudit1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-AUDIT-01/REPORT.md",
         "cqlease1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md"
@@ -804,6 +807,7 @@
           "test": "Run identical allocation and teardown traces under both policies. Independently reconcile untyped regions, kernel objects, slots, frames and outstanding leases after cancellation, quota exhaustion and partial construction.",
           "status": "open",
           "evidence": [
+            "alloc1",
             "lease1",
             "leaseaudit1",
             "cqlease1"
@@ -972,6 +976,7 @@
       "goal": "Which Linux binary interface can a user-space LLMLang service reproduce safely on the selected x86-64 profile?",
       "status": "partial",
       "reports": {
+        "entry1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ENTRY-01/REPORT.md",
         "elf1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REPORT.md",
         "elf-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REVIEW.md"
       },
@@ -980,7 +985,9 @@
           "id": "c1",
           "test": "Map syscall and register conventions, test number collisions and native entry exposure, and document the interception strategy and required changes. Reject an unsafe route even when ordinary programs succeed.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "entry1"
+          ]
         },
         {
           "id": "c2",

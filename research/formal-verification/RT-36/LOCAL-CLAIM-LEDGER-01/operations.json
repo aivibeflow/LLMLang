@@ -1,0 +1,267 @@
+{
+  "direct": [
+    {
+      "op": "set_version",
+      "version": "1.0.0",
+      "expected_version": null
+    },
+    {
+      "op": "put_contract",
+      "id": "contract",
+      "rules": [
+        {
+          "kind": "ensures",
+          "predicate": "result == 31"
+        }
+      ]
+    },
+    {
+      "op": "put_function",
+      "id": "add",
+      "signature": "() -> I64",
+      "canonical_body": [
+        [
+          "return",
+          [
+            "i64",
+            31
+          ]
+        ]
+      ],
+      "provided_contract": {
+        "local": "contract"
+      }
+    },
+    {
+      "op": "put_function",
+      "id": "main",
+      "signature": "() -> I64",
+      "canonical_body": [
+        [
+          "return",
+          {
+            "callee_impl_hash": {
+              "local": "add"
+            },
+            "required_contract_hash": {
+              "local": "contract"
+            },
+            "arguments": []
+          }
+        ]
+      ],
+      "provided_contract": {
+        "local": "contract"
+      }
+    },
+    {
+      "op": "put_interface",
+      "id": "public",
+      "name": "main",
+      "public_contract": {
+        "local": "contract"
+      }
+    },
+    {
+      "op": "bind",
+      "interface": {
+        "local": "public"
+      },
+      "implementation": {
+        "local": "main"
+      },
+      "expected_implementation": null
+    },
+    {
+      "op": "set_entry_point",
+      "implementation": {
+        "local": "main"
+      },
+      "expected_implementation": null
+    }
+  ],
+  "chain": [
+    {
+      "op": "set_version",
+      "version": "1.0.0",
+      "expected_version": null
+    },
+    {
+      "op": "put_contract",
+      "id": "contract",
+      "rules": [
+        {
+          "kind": "ensures",
+          "predicate": "result == 31"
+        }
+      ]
+    },
+    {
+      "op": "put_function",
+      "id": "add",
+      "signature": "() -> I64",
+      "canonical_body": [
+        [
+          "return",
+          [
+            "i64",
+            31
+          ]
+        ]
+      ],
+      "provided_contract": {
+        "local": "contract"
+      }
+    },
+    {
+      "op": "put_function",
+      "id": "middle",
+      "signature": "() -> I64",
+      "canonical_body": [
+        [
+          "return",
+          {
+            "callee_impl_hash": {
+              "local": "add"
+            },
+            "required_contract_hash": {
+              "local": "contract"
+            },
+            "arguments": []
+          }
+        ]
+      ],
+      "provided_contract": {
+        "local": "contract"
+      }
+    },
+    {
+      "op": "put_function",
+      "id": "main",
+      "signature": "() -> I64",
+      "canonical_body": [
+        [
+          "return",
+          {
+            "callee_impl_hash": {
+              "local": "middle"
+            },
+            "required_contract_hash": {
+              "local": "contract"
+            },
+            "arguments": []
+          }
+        ]
+      ],
+      "provided_contract": {
+        "local": "contract"
+      }
+    },
+    {
+      "op": "put_interface",
+      "id": "public",
+      "name": "main",
+      "public_contract": {
+        "local": "contract"
+      }
+    },
+    {
+      "op": "bind",
+      "interface": {
+        "local": "public"
+      },
+      "implementation": {
+        "local": "main"
+      },
+      "expected_implementation": null
+    },
+    {
+      "op": "set_entry_point",
+      "implementation": {
+        "local": "main"
+      },
+      "expected_implementation": null
+    }
+  ],
+  "other": [
+    {
+      "op": "set_version",
+      "version": "1.0.0",
+      "expected_version": null
+    },
+    {
+      "op": "put_contract",
+      "id": "contract",
+      "rules": [
+        {
+          "kind": "ensures",
+          "predicate": "result == 73"
+        }
+      ]
+    },
+    {
+      "op": "put_function",
+      "id": "add",
+      "signature": "() -> I64",
+      "canonical_body": [
+        [
+          "return",
+          [
+            "i64",
+            73
+          ]
+        ]
+      ],
+      "provided_contract": {
+        "local": "contract"
+      }
+    },
+    {
+      "op": "put_function",
+      "id": "main",
+      "signature": "() -> I64",
+      "canonical_body": [
+        [
+          "return",
+          {
+            "callee_impl_hash": {
+              "local": "add"
+            },
+            "required_contract_hash": {
+              "local": "contract"
+            },
+            "arguments": []
+          }
+        ]
+      ],
+      "provided_contract": {
+        "local": "contract"
+      }
+    },
+    {
+      "op": "put_interface",
+      "id": "public",
+      "name": "main",
+      "public_contract": {
+        "local": "contract"
+      }
+    },
+    {
+      "op": "bind",
+      "interface": {
+        "local": "public"
+      },
+      "implementation": {
+        "local": "main"
+      },
+      "expected_implementation": null
+    },
+    {
+      "op": "set_entry_point",
+      "implementation": {
+        "local": "main"
+      },
+      "expected_implementation": null
+    }
+  ]
+}

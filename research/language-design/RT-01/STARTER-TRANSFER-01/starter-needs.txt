@@ -1,0 +1,55 @@
+T01 Empty pricing package, version unset, no binding or export.
+T02 Import the accepted gross-only quote package, no rebate helper.
+T03 Import the same T01 snapshot independently, never the T02 outcome.
+T04 Publish private threshold helper and exactly pinned quote caller.
+T05 Start at T03 before the membership change, retain one pricing package.
+T06 Freeze checkout and receipt bodies and provide three opaque replacement providers separately.
+T07 Supply stock views and commands with initial counts and immutable catalog.
+T08 Join inventory and pricing packages with compatible quote binding.
+T09 Supply the order service with the specified success-only retry defect.
+T10 Preserve key journal and normalized legacy command path.
+T11 Preserve ordered basket payloads, stock aggregation and retry history.
+T12 Supply the logical clock service and atomic durable fault adapter.
+T13 Supply the durable service and bounded controlled overlap scheduler.
+T14 Supply the concurrent service plus a separate old-format frozen T12 image.
+T15 Preserve ordered baskets and expose promotion selection operation.
+T16 Supply immutable shipment quantity and payment records after promotions.
+T17 Supply the original single-line return journal and credit counters.
+T18 Supply frozen line allocations and a settlement currency and rate adapter.
+T19 Supply the expiring order service and a separately observable points ledger.
+T20 Supply three warehouse records, independent read-only stock and order views.
+T21 Supply committed balances and transfer journal with owner and external views.
+T22 Attach controlled delivery checkpoints, split transfer and cleanup to reviewed T21.
+T23 Supply two ordered event streams with append-only observation log.
+T24 Supply coordinator and two separate durable warehouse participants under a simulator.
+T25 Supply the frozen broker tree, limits and observed tickets.
+T26 Preserve both clients, add shared adapter and reconciliation plus the changed provider.
+T27 Supply the reviewed 36-consumer manifest, both suppliers and adapter.
+T28 Supply mixed-policy persisted catalog, replay replies and old migration input.
+T29 Preserve original storage schema with separate pricing, hold, expiry and receipt modules.
+T30 Supply accepted policy-3 service, history and store, carry accepted states between releases.
+T31 Supply shared mutex fixture with controlled clients and event reader.
+T32 Supply two-slot channel with controlled producers, consumers and interleavings.
+T33 Supply controlled queue, competing claimers and task phase monitor.
+T34 Supply controlled lock dispatcher and holder and admission observations.
+T35 Supply bank workers, request registry and settlement log.
+T36 Supply authority clock, durable storage, workers and delayed message delivery.
+T37 Attach interruptible voting, retry and cancellation controls to reviewed distributed reservations.
+T38 Supply fixed leader, followers, message harness and durability observations.
+T39 Supply reviewed replicated log after committed and applied slot one, with migration voters.
+T40 Bind lease, settlement, journal and membership adapters, including both interior tasks.
+T41 Supply read-only array view and Sum and Overflow result type.
+T42 Supply P01 byte-copy entry, borrowed ranges and caller-memory observer.
+T43 Supply P02 sorted view, I64 key and result cases.
+T44 Supply P03 exclusively borrowed array and read and write observations.
+T45 Supply P04 descriptor, arena and separately owned inaccessible records.
+T46 Construct empty ordered-set surface with owned binary nodes and cache fields.
+T47 Construct empty signed conversion and weighted allocation surface.
+T48 Construct two empty processors over one chunk stream and observable summaries.
+T49 Construct empty quotient routine plus typed IR capture interface.
+T50 Require actual T42 published source proof and linked image with ABI observation.
+T51 Supply controlled interleavings, client phases, revisions and receipt observations.
+T52 Supply two-slot delayed-publication queue with producer tokens and controls.
+T53 Supply capped groups, two jobs and six command slots with replayable receipts.
+T54 Supply separate persistent service and bank stores with escrow and delivery harness.
+T55 Supply split registration, epoch and cleanup executor surface and independent 0012 monitor.

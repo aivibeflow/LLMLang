@@ -1,0 +1,52 @@
+{
+  "revision": "development",
+  "count": 32,
+  "media": {
+    "image": "781a7ec04cfd51aa11eca1367e372b7a3e9d3f8131858a5d84c6f3f07a221d1b",
+    "kernel": "d9badd2f58a793595d24ec9fe14558ec97725a1d8c597f42bfc7ba932accd263",
+    "iso": "cef8a060b74696878ee265a203b49cb8ad2cb592b2ab27585748a8f13d2fd4ee",
+    "module": "29fcd5be534d91739f40433a2210a30c9b6c39f894b1067b9226529e49754d0c",
+    "grub_core": "fe50cf2fbbd40d1f66d4b56d2ffa2d80811d73a2ac0209f34db4e4dce681b81b"
+  },
+  "argv": [
+    "/workspace/scratch/42dda6eb8825/os02-tcg-tools/usr/bin/qemu-system-x86_64",
+    "-L",
+    "/workspace/scratch/42dda6eb8825/os02-tcg-tools/usr/share/qemu",
+    "-bios",
+    "/workspace/scratch/42dda6eb8825/os02-tcg-tools/usr/share/seabios/bios-256k.bin",
+    "-machine",
+    "pc,accel=tcg",
+    "-cpu",
+    "max",
+    "-m",
+    "256M",
+    "-smp",
+    "1",
+    "-display",
+    "none",
+    "-vga",
+    "none",
+    "-monitor",
+    "none",
+    "-nic",
+    "none",
+    "-no-reboot",
+    "-serial",
+    "file:serial.log",
+    "-boot",
+    "d",
+    "-cdrom",
+    "/workspace/scratch/42dda6eb8825/os02-tcg-cut/pc99.iso",
+    "-S",
+    "-gdb",
+    "stdio"
+  ],
+  "config": "0da4a9a59313d4a17bd4b2c6c5dbe3203cfaea0a073e0b0d74c7ac43b3bf27da",
+  "tools": {
+    "genisoimage": "48dd2cf116561683a4a4a32c51570590fc79bcc6bcce6fc806a3c3ee4f3b8118",
+    "isoinfo": "ce35bed9feab3bad259030bea92a2b08c321782452a0a324d795e9ad068e3f99",
+    "grub-mkimage": "ba597ec7096d34e46ca32b32d0d3d8e5658ea40dd7fd55f4711ff70d822b94db",
+    "qemu": "d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067",
+    "bios": "fc6d2ea888862e6b26d53fb877ab712324726eb8f44eb6baf076c64a31f1c3fb"
+  }
+}

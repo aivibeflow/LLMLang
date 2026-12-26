@@ -4,7 +4,7 @@
     {
       "id": "conditional-proof-authority",
       "goal": "Determine when a conditional theorem can support a claim about the selected implementation.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/formal-verification/RT-36/RT-36-TOOLCHAIN-VERDICT-REPLAY.md",
         "r2": "research/formal-verification/RT-32/RT-32-CALLER-EVIDENCE-STATES-2026-11-25.md",
@@ -14,7 +14,9 @@
         "r6": "research/formal-verification/RT-32/RT-32-TWO-EDGE-PREMISE-AUTHORITY.md",
         "r7": "research/formal-verification/RT-33/RT-33-VCG-REQUIRED-FFI-LEAVES.md",
         "r8": "research/formal-verification/RT-36/RT-36-PREMISE-IMPACT.md",
-        "r9": "research/formal-verification/RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md"
+        "r9": "research/formal-verification/RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md",
+        "r10": "research/formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/REPORT.md",
+        "r11": "research/formal-verification/RT-36/ISSUER-PUBLICATION-01/REPORT.md"
       },
       "criteria": [
         {
@@ -29,7 +31,7 @@
         {
           "id": "c2",
           "test": "Independently replay premise discharge and revocation against exact bindings under competing policies. Record local proof, transitive closure and publication outcomes separately for stale, missing and conflicting evidence.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r3",
             "r4",
@@ -37,7 +39,9 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10",
+            "r11"
           ]
         }
       ]
@@ -907,7 +911,9 @@
         "r16": "research/formal-verification/RT-33/RT-33-SMT-STATE-POLARITY.md",
         "r17": "research/formal-verification/RT-33/RT-33-BOOL-DECODER-CONFORMANCE.md",
         "r18": "research/formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPORT.md",
-        "r19": "research/formal-verification/RT-33/LRAT-PARSER-CORRESPONDENCE-01/REPORT.md"
+        "r19": "research/formal-verification/RT-33/LRAT-PARSER-CORRESPONDENCE-01/REPORT.md",
+        "r20": "research/formal-verification/RT-33/REQUIRED-BOOL-01/REPORT.md",
+        "r21": "research/formal-verification/RT-33/EVENT-INVENTORY-01/REPORT.md"
       },
       "criteria": [
         {
@@ -967,7 +973,9 @@
             "r15",
             "r16",
             "r18",
-            "r19"
+            "r19",
+            "r20",
+            "r21"
           ]
         }
       ]
@@ -1103,7 +1111,9 @@
         "r6": "research/formal-verification/RT-33/RT-33-SMT-TYPED-CANCEL-NOTICE.md",
         "r7": "research/formal-verification/RT-33/RT-33-SMT-STATE-CERTIFICATE-REVISION.md",
         "r8": "research/formal-verification/RT-33/RT-33-SMT-FLOAT-BOUNDARY.md",
-        "r9": "research/formal-verification/RT-33/TYPED-INTEGRATION-01/REPORT.md"
+        "r9": "research/formal-verification/RT-33/TYPED-INTEGRATION-01/REPORT.md",
+        "r10": "research/formal-verification/RT-33/CLIENT-BOOL-01/REPORT.md",
+        "r11": "research/formal-verification/RT-33/DAEMON-BOOL-01/REPORT.md"
       },
       "criteria": [
         {
@@ -1133,7 +1143,9 @@
             "r5",
             "r6",
             "r8",
-            "r9"
+            "r9",
+            "r10",
+            "r11"
           ]
         },
         {

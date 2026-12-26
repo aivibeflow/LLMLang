@@ -1,0 +1,13 @@
+{
+  "command": [
+    "timeout",
+    "180",
+    "python3",
+    "-B",
+    "research/formal-verification/RT-36/ISSUER-PUBLICATION-01/audit.py",
+    "a4480321f73a33f28c6e7c49bdee5002e99080df",
+    "/workspace/scratch/42dda6eb8825/issuer-a448-out/raw.json"
+  ],
+  "exit": 0,
+  "seconds": 0.9617360219999682
+}

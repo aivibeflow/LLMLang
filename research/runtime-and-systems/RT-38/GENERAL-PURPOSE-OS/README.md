@@ -78,7 +78,7 @@ After the basic allocator, compare demand paging, copy-on-write and swap with re
 
 The [Linux descriptor lease study](LEASE-FD-01/REPORT.md) recorded both quota policies through teardown. Its independent checker stopped on reordered evidence, leaving the comparison inconclusive. The [replacement ledger](LEASE-FD-AUDIT-01/REPORT.md) reconciled the eight archived traces and rejected ten original evidence changes plus one missing-field control.
 
-The [paired Linux trace](CQ-LEASE-01/REPORT.md) settled 20,002 loans per policy across 10,000 normal epochs and one exit each. Physical frame and capability accounting remain open.
+The [paired Linux trace](CQ-LEASE-01/REPORT.md) settled 20,002 loans per policy across 10,000 normal epochs and one exit each. Physical frame and capability accounting remain open. The [booted PC99 allocation attempt](OS-02-ALLOC-01/REPORT.md) captured BootInfo and timed out before the terminal receipt dump. Neither policy has a verified balance.
 
 ## OS-03 Asynchronous IPC
 
@@ -182,7 +182,7 @@ Compare against an external log of actual effects. Report detection and restorat
 
 ## OS-07 Compatibility environments
 
-The [fixed ELF comparison](OS-07-ELF-01/REPORT.md) matched all four Linux and emulated service pairs on the [registered inputs](OS-07-ELF-01/protocol.md). The [review](OS-07-ELF-01/REVIEW.md) closes c2 for this static ELF and Unicorn file service. Native seL4 entry remains open under c1.
+The [fixed ELF comparison](OS-07-ELF-01/REPORT.md) matched all four Linux and emulated service pairs on the [registered inputs](OS-07-ELF-01/protocol.md). The [review](OS-07-ELF-01/REVIEW.md) closes c2 for this static ELF and Unicorn file service. The [PC99 dispatch test](OS-07-ENTRY-01/REPORT.md) found that eight controls select ordinary dispatch before a fault-only service can mediate. Native seL4 entry remains open under c1.
 
 **`os-linux-abi` · KRN-03, 05, 08, 10.** Keep a native API and [source-level POSIX support](../../RT-10/POSIX-RUNTIME-ARCHITECTURE.md) independent of Linux binary support. The [LLMLang libc plan](../../../../plan-libc.md) concerns a library calling Linux. This study asks how an OS can service the calls made by an existing binary.
 

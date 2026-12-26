@@ -1114,6 +1114,12 @@ fn tools() -> Vec<Value> {
         workspace_schema(record(&fields,
             &["package_name", "base_snapshot", "snapshot_id", "structure_bindings", "function_features"], true))
     };
+    let provider_selection = || record(&[
+        ("policy", json!({"type":"string", "enum":["fresh", "candidate", "retained"]})),
+        ("target", string()), ("interface_name", string()), ("base_snapshot", string()),
+        ("base_impl_hash", string()), ("base_contract_hash", string()),
+        ("interface_hash", string()), ("contract_hash", string()),
+    ], &[], false);
     let mutation = || {
         record(
             &[
@@ -1126,12 +1132,31 @@ fn tools() -> Vec<Value> {
                     "run_process_cases",
                     json!({"type":"boolean","default":false}),
                 ),
+                ("event_inventory", json!({"type":"string","pattern":"^[0-9a-f]{64}$"})),
             ],
-            &["run_process_cases","native_candidate"],
+            &["run_process_cases", "native_candidate", "event_inventory"],
             false,
         )
     };
     vec![
+        tool(
+            "boolean_session",
+            "Inspect bounded Boolean commands. Start with capabilities. Resume or cancel a pending cursor. No workspace admission.",
+            record(
+                &[
+                    ("action", json!({"enum":["capabilities","start","resume","cancel"]})),
+                    ("profile", string()),
+                    ("evidence", string()),
+                    ("commands", json!({"type":"array","maxItems":64})),
+                    ("wire", string()),
+                    ("rows", json!({"type":"integer","minimum":0,"maximum":256})),
+                    ("cursor", string()),
+                ],
+                &["profile", "evidence", "commands", "wire", "rows", "cursor"],
+                false,
+            ),
+            object(),
+        ),
         tool(
             "create_package",
             "Open an empty in-memory scalar workspace. See llmlang://doc/server.md.",
@@ -1208,13 +1233,37 @@ fn tools() -> Vec<Value> {
         tool(
             "verify_workspace",
             "Verify the exact revision. Inspect report.ok and failures. Optional native_candidate checks exact Linux C build inputs without publishing an artifact. Commit rechecks the selection.",
-            mutation(),
+            {
+                let mut schema = mutation();
+                schema["properties"]["event_inventory"]["pattern"] = json!("^(inspect|[0-9a-f]{64})$");
+                let digest = || json!({"type":"string","pattern":"^[a-f0-9]{64}$"});
+                schema["properties"]["review_obligations"] = json!({"enum":["remaining","double_remaining","state"]});
+                schema["properties"]["required_boolean_replay"] = record(
+                    &[
+                        ("format", json!({"enum":["llmlang-bool-enumeration/v1"]})),
+                        ("implementation_hash", digest()),
+                        ("obligation_hash", digest()),
+                        ("run_id", digest()),
+                        ("query_digest", digest()),
+                    ],
+                    &[],
+                    false,
+                );
+                schema
+            },
             mcp_schema::verification(),
         ),
         tool(
             "commit_workspace",
             "Reverify and publish the exact revision. Unified publications return a package name, version_hash and import pins. The version label is optional.",
-            mutation(),
+            {
+                let mut schema = mutation();
+                schema["properties"]["provider_selection"] = provider_selection();
+                schema["properties"]["required_obligations"] = record(
+                    &[("profile", string()), ("subject", string()), ("ids", json!({"type":"array","items":string()}))], &[], false,
+                );
+                schema
+            },
             publication_schema(record(
                 &[
                     ("package_name", string()),
@@ -1227,8 +1276,15 @@ fn tools() -> Vec<Value> {
                     ("package_path", string()),
                     ("revision", revision()),
                     ("cache_stats", cache_stats_schema()),
+                    ("provider_selection", record(&[
+                        ("request", provider_selection()), ("workspace_id", string()),
+                        ("revision", revision()), ("version_hash", string()),
+                        ("arch", json!({"type":"string"})), ("os", json!({"type":"string"})),
+                        ("impl_hash", string()), ("function_signature_hash", string()),
+                        ("provided_contract_hash", string()),
+                    ], &[], false)),
                 ],
-                &["package_name", "version_hash", "imports", "snapshot_id", "changed_package_pins", "dependency_upgrade"],
+                &["package_name", "version_hash", "imports", "snapshot_id", "changed_package_pins", "dependency_upgrade", "provider_selection"],
                 true,
             )),
         ),

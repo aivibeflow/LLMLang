@@ -6,6 +6,34 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 # LLMLang Research Index
 
+The [guarded publication protocol](semantic-representation/RT-35/GUARDED-PUBLICATION-01/PROTOCOL.md) tests target resolution inside workspace commit against competing provider edits.
+
+The [RT-26 host executor trial](runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/REPORT.md) kept three bytes reserved through cancellation in all eight cancelled cases. Claiming the result spent two bytes once. Discard spent none.
+
+The [T03 to T05 transition protocol](language-design/RT-01/T05-TRANSITION-01/PROTOCOL.md) tests whether a published checkout can move to shared pricing and whether a local policy copy can be detected despite identical outputs. The [registered migration](language-design/RT-01/T05-TRANSITION-01/REPORT.md) distinguished both call targets across matching native output streams.
+
+The [RT-11 private action exchange](toolchain-and-collaboration/RT-11/PRIVATE-ACTION-EXCHANGE-01/REPORT.md) saved ten compiler launches on one trusted host. All 26 delivered pairs matched, but total RPC time increased in both series.
+
+The [T06 starter handoff protocol](language-design/RT-01/T06-DURABLE-HANDOFF-01/PROTOCOL.md) tests dependency selection with frozen consumer bodies across a daemon restart. [Both consumers refused the compatible offer](language-design/RT-01/T06-DURABLE-HANDOFF-01/REPORT.md) before modular checking.
+
+The [first-event inventory study](formal-verification/RT-33/EVENT-INVENTORY-01/REPORT.md) rejected stale evidence at publication after a source edit preserved every query key. Next test mixed supported routes with nonempty assumptions.
+
+The [required Boolean replay study](formal-verification/RT-33/REQUIRED-BOOL-01/REPORT.md) checks a caller-selected certificate in live workspace verification on nine isolated catalogs.
+
+The [RT-11 fixed-toolchain trial](toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/REPORT.md) observed rollback and redo hits after a consumed contract edit. All 14 successful warm and fresh pairs matched ELF and header bytes.
+
+The [live Boolean daemon study](formal-verification/RT-33/DAEMON-BOOL-01/REPORT.md) checks command sessions with a separate truth table and fresh Z3 processes.
+
+The [offline Boolean client study](formal-verification/RT-33/CLIENT-BOOL-01/REPORT.md) checks certificate identity, evidence selection and interruption through the typed client and command line.
+
+The [public pricing starter transfer](language-design/RT-01/STARTER-TRANSFER-01/REPORT.md) supplies T01–T03 packets and distinguishes equal prices from a missing helper call. One probe image digest is unavailable.
+
+The [starter transfer protocol](language-design/RT-01/STARTER-TRANSFER-01/PROTOCOL.md) maps 55 public starting points and proposes independent imports of one gross-only pricing package for T02 and T03.
+
+The [public assignment results](language-design/RT-01/DEV-DISCRIMINATION-01/REPORT.md) trace 69 unreviewed cards and show how equal converted totals can hide line allocation and refund errors.
+
+The [public assignment discrimination protocol](language-design/RT-01/DEV-DISCRIMINATION-01/PROTOCOL.md) separates 69 starter reviews and composed payment checks from private variant commissioning.
+
 The [RT-11 qualified withdrawal replay](toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/QUALIFIED-REPLAY.md) finds that a failed build leaves the prior warm ELF callable. Installing a changed library updates the same pathname.
 
 The [RT-11 static search-order study](toolchain-and-collaboration/RT-11/STATIC-SEARCH-ORDER-01/REPORT.md) checks how identical archive inventories can produce different code when lookup order changes.
@@ -27,6 +55,10 @@ The [runtime and systems audit](research-management/RT-00/RT-00-RUNTIME-RESIDUAL
 The [semantic representation audit](research-management/RT-00/RT-00-SEMANTIC-RESIDUAL.md) reviews 152 claim groups. Eight Dafny output digests remain unverified.
 
 The [compiler and remaining corpus audit](research-management/RT-00/RT-00-COMPILER-RESIDUAL.md) assigns the remaining 249 reports. Across nine partitions, all 2,074 residual reports, 163,132 outstanding lines and 8,266 supporting paths have assignments. That audit left 404 digest fields unverified. Corpus c3 and c4 remain open because coverage of distinct embedded claims still needs independent review.
+
+The [RT-13 table review](research-management/RT-00/RT13-TABLE-SEMANTICS-01/REPORT.md) checks all eight tables. All 92 median directions survived pairing, but 29 comparisons had individual exceptions.
+
+The [RT-11 archive replay](research-management/RT-00/ARCHIVE-SEMANTICS-01/REPORT.md) links two archived provider implementations across 30 deliveries and checks seven claims against native calls and recorded exports. Both corpus criteria remain open.
 
 The [paired CSV inventory](research-management/RT-00/CSV-CLAIMS-01/REPORT.md) finds 67,464 matching replies with differing state across 2,757,426 archived pairs. Whole-corpus claim review remains open.
 
@@ -72,7 +104,13 @@ The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-
 
 [ADR-076](../draft/adr/076-target-profile-capability-bitset.md) fixes the target feature and `only_features` model used by the translation, embedded and kernel research. Implementation and target-conformance evidence remain separate.
 
+The [ordinary signed-index diagnostic](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-NATIVE-INDEX-01/REPORT.md) detects three redirected requests and three wrong slots in the shifted body. That diagnostic route left all three bodies unsupported.
+
+The [checked signed-index replay](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-CHECKED-INDEX-01/REPORT.md) verifies and commits both correct bounded bodies and refuses the shifted load. Benchmark-wide comparison remains open.
+
 The [direct-source ByteSlice model](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md) distinguishes bounded computed indices, actual addresses and byte results for the open POB-025 obligations.
+
+The [isolated contract role protocol](language-design/RT-01/CONTRACT-ROLE-ISOLATED-04/PROTOCOL.md) freezes tool-free public packets and independent review before any new trials.
 
 The [Astra contract role trials](language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md) compare fourteen public first answers with independent project rules and separate scalar controls.
 
@@ -312,6 +350,8 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 ## Formal verification assumptions and trust boundaries
 
 - [RT-36 signed premise policies on a stored caller](formal-verification/RT-36/SIGNED-PREMISE-POLICIES-01/REPORT.md)
+- [RT-36 local claim publication after withdrawal](formal-verification/RT-36/LOCAL-CLAIM-LEDGER-01/REPORT.md)
+- [RT-36 signed premise review at package publication](formal-verification/RT-36/ISSUER-PUBLICATION-01/REPORT.md)
 - [RT-36 — Formal Verification Assumptions, Trust Boundaries and Conditional Proof Management](formal-verification/RT-36/RT-36-FORMAL-VERIFICATION-ASSUMPTIONS-AND-TRUST.md) — P0 research on typed assumptions, foreign bindings, proof closure and discharge, independent evidence/status dimensions, policy-controlled admission and adversarial benchmark. [Issue #436](https://github.com/aivibeflow/LLMLang/issues/436).
 
 ## Freestanding, embedded and OS-kernel research
@@ -327,6 +367,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [OS-05 retained descriptor protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md) — test old and new descriptor rights across permission changes and rebinding on Linux.
 - [OS-05 amended activation results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md) — the archived and fresh traces each passed 14 mutation checks.
 - [OS-05 live lookup costs](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REPORT.md) — caching saved 120 central or 148 delegated packets per history, with mixed elapsed costs.
+- [OS-07 PC99 dispatch](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ENTRY-01/REPORT.md) — all 23 archived client sites selected the unknown handler. Eight controls selected the ordinary dispatcher in emulation. Native entry remains open.
 - [OS-07 fixed ELF comparison](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REPORT.md) — native Linux and the Unicorn file service produced identical 176-byte records in all four pairs. The [review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REVIEW.md) closes c2 for this client. Native entry remains open.
 - [OS-06 journal and handoff results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/REPORT.md) — a lagging standby missed an acknowledged effect while planned migration transferred the settled prefix.
 - [OS-09 host matrix review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-09-READ-C1/C1-REVIEW.md) — c1 met for the broker API and interpreted ELF. The kernel comparison remains open.
@@ -358,6 +399,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [OS-03 single-slot completion model](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md) — six paired schedules and five injected faults.
 - [OS-03 repeated waits](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md) — delayed signals and cancellation across two generations.
 - [OS-03 Linux eventfd ring](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md) — one successful read covered 100 shared records after producer exit.
+- [OS-02 PC99 allocator attempt](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-ALLOC-01/REPORT.md) — the guest reached user entry, but the deadline left all 20,000 transaction rows unavailable.
 - [OS-02 and OS-03 Linux descriptor transfers](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md) — each policy settled 20,002 loans including two after peer exit.
 - [OS-03 completion review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REVIEW.md) — c1 met for the cooperative Linux operation ledger. Hardware comparison remains open.
 - [OS-03 interrupted completion delivery](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REPORT.md) — both Linux runs preserved the published prefix and settled each of 740 loans once per run.

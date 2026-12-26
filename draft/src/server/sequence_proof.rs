@@ -12,6 +12,7 @@ mod selected;
 use selected::Renderer;
 use generation::Generator;
 mod layout;
+mod index_certificate;
 
 use super::z3_solver::{Outcome, Solver};
 use super::{
@@ -461,6 +462,32 @@ fn first_observation_conditions(
     slice: &str,
     observation: Observation<'_>,
 ) -> Result<String> {
+    slice_conditions(source, slice, observation, None)
+}
+
+pub(super) type Partition = Vec<(&'static str, String)>;
+
+struct Review<'a> {
+    parts: &'a mut Partition,
+    doubled: bool,
+}
+
+
+pub(super) fn byte_partition(source: &str, predicate: &str, doubled: bool) -> Result<(String, Partition)> {
+    let (slice, needle) = predicate.strip_prefix("first_byte(")
+        .and_then(|p| p.strip_suffix(')')).and_then(|p| p.split_once(", "))
+        .ok_or_else(unsupported)?;
+    let mut parts = Vec::new();
+    let combined = slice_conditions(source, slice, Observation::ByteEquals(needle), Some(Review { parts: &mut parts, doubled }))?;
+    Ok((combined, parts))
+}
+
+fn slice_conditions(
+    source: &str,
+    slice: &str,
+    observation: Observation<'_>,
+    review: Option<Review<'_>>,
+) -> Result<String> {
     if source.len() > MAX_SOURCE_BYTES {
         return Err(unsupported());
     }
@@ -503,6 +530,7 @@ fn first_observation_conditions(
         |head, vcs| bindings.condition(&loop_expr.cond, head, vcs),
         &loop_expr.body,
         result,
+        review,
     )
 }
 
@@ -1401,6 +1429,7 @@ fn iterator_observation_conditions(source: &str, iterator: &str, callback: &str)
         |_, _| Ok("(select yielded cursor)".into()),
         &loop_expr.body,
         result,
+        None,
     )
 }
 
@@ -1410,6 +1439,7 @@ fn traversal_conditions(
     condition: impl FnOnce(&mut Path, &mut Conditions) -> Result<String>,
     body: &Block,
     result: &Expr,
+    review: Option<Review<'_>>,
 ) -> Result<String> {
     // Empty bindings make forward/self references in the initializer unsupported.
     let no_lengths = Input::Iterator { item: "" };
@@ -1427,6 +1457,7 @@ fn traversal_conditions(
     let mut vcs = Conditions::default();
     initial_path.cursor = initial.index(start, &initial_path, &mut vcs)?;
     vcs.require(&initial_path, &bindings.invariant(&initial_path));
+    let init_end = vcs.failed_claims.len();
     let mut head = Path {
         cursor: "cursor".into(),
         calls: "calls".into(),
@@ -1437,10 +1468,13 @@ fn traversal_conditions(
     let condition = condition(&mut head, &mut vcs)?;
     let mut entered = head.clone();
     entered.assumptions.push(condition.clone());
-    for tail in bindings.block(&body.stmts, entered, &mut vcs)? {
-        vcs.require(&tail, &bindings.invariant(&tail));
-        vcs.require(&tail, &format!("(> {} cursor)", tail.cursor));
+    let tails = bindings.block(&body.stmts, entered, &mut vcs)?;
+    let body_end = vcs.failed_claims.len();
+    for tail in &tails {
+        vcs.require(tail, &bindings.invariant(tail));
+        vcs.require(tail, &format!("(> {} cursor)", tail.cursor));
     }
+    let exit_start = vcs.failed_claims.len();
     head.assumptions.push(format!("(not {condition})"));
     bindings.outcome(
         result,
@@ -1454,7 +1488,7 @@ fn traversal_conditions(
             "(declare-const bytes (Array Int (_ BitVec 8))) (declare-const needle (_ BitVec 8))"
         }
     };
-    Ok(format!(
+    let prefix = format!(
         "(define-fun max_usize () Int 18446744073709551615)
         (declare-const len Int)
         (declare-const cursor Int)
@@ -1462,10 +1496,34 @@ fn traversal_conditions(
         {observations}
         (declare-const yielded (Array Int Bool))
         (declare-const indices (Array Int Int))
-        (assert (and (<= 0 len) (<= len max_usize)))
-        (assert (or {}))",
-        vcs.failed_claims.join("\n")
-    ))
+        (assert (and (<= 0 len) (<= len max_usize)))");
+    let query = |claims: &[String]| format!("{prefix}\n        (assert (or {}))", claims.join("\n"));
+    if let Some(Review { parts, doubled }) = review {
+        let measure = |index: &str| {
+            let remaining = format!("(- len {index})");
+            if doubled { format!("(* 2 {remaining})") } else { remaining }
+        };
+        // Preserve the original disjunction, including its progress check. Only
+        // finite slices have the bound needed for these additional rank VCs.
+        if tails.is_empty() || body_end == init_end || exit_start == vcs.failed_claims.len() {
+            return Err(unsupported());
+        }
+        parts.push(("initiation", query(&vcs.failed_claims[..init_end])));
+        parts.push(("body", query(&vcs.failed_claims[init_end..body_end])));
+        for (tail, pair) in tails.iter().zip(vcs.failed_claims[body_end..exit_start].chunks_exact(2)) {
+            parts.push(("preservation", query(&pair[..1])));
+            parts.push(("progress", query(&pair[1..])));
+            let mut rank = Conditions::default();
+            let before = measure("cursor");
+            let after = measure(&tail.cursor);
+            rank.require(tail, &format!("(and (<= 0 {before}) (<= 0 {after}))"));
+            rank.require(tail, &format!("(< {after} {before})"));
+            parts.push(("rank_domain", query(&rank.failed_claims[..1])));
+            parts.push(("rank_decrease", query(&rank.failed_claims[1..])));
+        }
+        parts.push(("exit", query(&vcs.failed_claims[exit_start..])));
+    }
+    Ok(query(&vcs.failed_claims))
 }
 
 fn zip_job(
@@ -2839,6 +2897,11 @@ pub(super) fn job(
             return Ok(Some(sequence_job(check, implementation, rule, query)));
         }
     }
+    if rules.len() == 3 && !boundaries.dependencies.contains_key(implementation) {
+        if let Some(job) = index_certificate::job(package, implementation, check, rules, catalog) {
+            return Ok(Some(job));
+        }
+    }
     if let ([rule], Some(source)) = (rules, row["canonical_body"].as_str()) {
         if signature.get("type_parameters").is_none() {
             if let Some(catalog) = catalog {
@@ -3192,6 +3255,19 @@ fn sequence_job(
     job["predicate"] = rule["predicate"].clone();
     job["conditions"] = json!(conditions);
     job
+}
+
+pub(super) fn replay_index(package: &Package, checks: &mut [Value]) -> Result<bool> {
+    if !checks.iter().any(|job| job.get("index_proof").is_some()) {
+        return Ok(false);
+    }
+    index_certificate::validate(package, checks).ok_or_else(unsupported)?;
+    for check in checks {
+        check["status"] = json!("VERIFIED");
+        check["solver_check"] = json!(false);
+        check["solver"] = json!({"checker":"native-signed-byte-index/1"});
+    }
+    Ok(true)
 }
 
 pub(super) fn solve(

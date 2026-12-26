@@ -16,6 +16,10 @@ import sys
 from check_research_registry import REGISTRY, ROOT, git, load_registry, prose, require, unique_fields
 
 CHECKER = "tools/check_research_transitions.py"
+HISTORY_REPLAYS = "research/research-management/history-replays.json"
+# Only a documentation-policy-only base advance is covered by this replay.
+# Source, registry, protocol, observation and checker blobs must all agree.
+POLICY_DOCS = frozenset({"AGENTS.md", "CONTRIBUTING.md"})
 BLOCK = re.compile(r"^```research-verdict[ \t]*\n(.*?)^```[ \t]*$", re.M | re.S)
 DSPY = "dspy-instruction-optimization"
 PAIRED = {
@@ -75,13 +79,112 @@ def ancestor(root, before, after):
             f"{before} must precede {after}")
 
 
-def published(root, pin):
+def changed_paths(root, before, after):
+    return set(filter(None, git(root, "diff", "--no-renames", "--name-only", "-z",
+                                before, after).split("\0")))
+
+
+def linear_history(root, base, tip):
+    ancestor(root, base, tip)
+    commits = git(root, "rev-list", "--reverse", "--first-parent", f"{base}..{tip}").splitlines()
+    parent = base
+    for rev in commits:
+        require(git(root, "rev-list", "--parents", "-n", "1", rev).split() == [rev, parent],
+                f"history replay is not a linear one-to-one sequence at {rev}")
+        parent = rev
+    return commits
+
+
+class HistoryReplays:
+    """Verify a retained publication history and a byte-equivalent linear replay.
+
+    The original receipt keeps its original protocol SHA and chronology. The
+    replay does not pretend its new commits were published before measurement.
+    A documentation-only base advance may change only the two policy docs at
+    every corresponding tree; all research and implementation blobs must agree.
+    Both histories must be available as real Git objects, with the original tip
+    retained by a pinned remote evidence branch. No replacement Git objects,
+    missing objects, unverified aliases, or case-specific verdict exemptions.
+    """
+
+    def __init__(self, root):
+        self.original_to_replay = {}
+        self.replay_to_original = {}
+        self.archive_for = {}
+        path = root / HISTORY_REPLAYS
+        if not path.exists():
+            return
+        require(not git(root, "replace", "-l").strip(), "history replay requires original Git objects")
+        require(path.is_file() and not path.is_symlink() and
+                git(root, "ls-files", "--", HISTORY_REPLAYS).strip() == HISTORY_REPLAYS,
+                "expected tracked history replay manifest")
+        document = json.loads(path.read_text(encoding="utf-8"), object_pairs_hook=unique_fields)
+        require(isinstance(document, dict) and set(document) == {"version", "replays"}
+                and document["version"] == 1 and isinstance(document["replays"], list)
+                and document["replays"], "invalid history replay manifest")
+        for entry in document["replays"]:
+            require(isinstance(entry, dict) and set(entry) == {
+                "source_base", "source_tip", "replay_base", "replay_tip", "archive_ref"
+            }, "invalid history replay record")
+            old_base, old_tip, new_base, new_tip = (commit_id(entry[name]) for name in
+                ("source_base", "source_tip", "replay_base", "replay_tip"))
+            ref = entry["archive_ref"]
+            require(isinstance(ref, str) and re.fullmatch(
+                r"refs/remotes/origin/research/evidence-pr-[1-9][0-9]*-original", ref),
+                "expected a retained remote evidence ref")
+            require(git(root, "rev-parse", "--verify", ref + "^{commit}").strip() == old_tip,
+                    "historical evidence ref must retain the exact original tip")
+            ancestor(root, old_base, new_base)
+            ancestor(root, new_tip, "HEAD")
+            policy_delta = changed_paths(root, old_base, new_base)
+            require(policy_delta and policy_delta <= POLICY_DOCS,
+                    "history replay base advance must change policy docs only")
+            original = linear_history(root, old_base, old_tip)
+            replay = linear_history(root, new_base, new_tip)
+            require(len(original) == len(replay) and original,
+                    "history replay requires every original commit in order")
+            for old, new in zip(original, replay):
+                require(old not in self.original_to_replay and new not in self.replay_to_original,
+                        "overlapping history replay records")
+                require(git(root, "show", "-s", "--format=%B", old).strip() ==
+                        git(root, "show", "-s", "--format=%B", new).strip(),
+                        f"history replay subject changed at {old}")
+                require(changed_paths(root, old, new) <= policy_delta,
+                        f"history replay changed non-policy tree content at {old}")
+                self.original_to_replay[old] = new
+                self.replay_to_original[new] = old
+                self.archive_for[old] = old_tip
+
+    def effective(self, root, rev):
+        if git(root, "merge-base", rev, "HEAD").strip() == rev:
+            return rev
+        require(rev in self.original_to_replay, f"unreachable commit {rev}")
+        return self.original_to_replay[rev]
+
+    def original_observations(self, root, original_pin, effective_pin, path, added):
+        if original_pin == effective_pin:
+            return
+        old_tip = self.archive_for[original_pin]
+        original_additions = git(root, "log", "--full-history", "--diff-filter=A", "--format=%H",
+                                 old_tip, "--", path).splitlines()
+        require(original_additions, f"missing original observation history for {path}")
+        for commit in original_additions:
+            ancestor(root, original_pin, commit)
+            require(self.original_to_replay.get(commit) in added,
+                    f"missing corresponding replayed observation for {path}")
+        require(git(root, "rev-parse", f"{old_tip}:{path}") == git(root, "hash-object", "--", path),
+                f"historical observation content changed: {path}")
+
+
+def published(root, pin, histories):
     require(isinstance(pin, dict) and set(pin) == {"commit", "path"}, "need commit and path")
     rev, path = commit_id(pin["commit"]), artifact(root, pin["path"])
-    require(git(root, "merge-base", rev, "HEAD").strip() == rev, f"unreachable commit {rev}")
+    effective = histories.effective(root, rev)
     require(git(root, "rev-parse", f"{rev}:{path}") == git(root, "hash-object", "--", path),
             f"changed after publication at {rev}: {path}")
-    return rev
+    require(git(root, "rev-parse", f"{effective}:{path}") == git(root, "rev-parse", f"{rev}:{path}"),
+            f"replayed protocol differs from original at {rev}: {path}")
+    return rev, effective
 
 
 def evidence_blocks(text):
@@ -91,7 +194,7 @@ def evidence_blocks(text):
         yield item
 
 
-def check_verdict(root, study, criterion, revisions, previous, inherited_base=None):
+def check_verdict(root, study, criterion, revisions, previous, histories, inherited_base=None):
     key, cid = study["id"], criterion["id"]
     where = f"{key}/{cid}"
     matches = []
@@ -114,18 +217,33 @@ def check_verdict(root, study, criterion, revisions, previous, inherited_base=No
         fields += ["controls", "paired_analysis", "cost"]
     for field in fields:
         require(prose(item.get(field)), f"{where}: missing {field}")
-    rev = published(root, item.get("protocol"))
-    initial = registry_at(root, rev).get(key, {})
+    original, rev = published(root, item.get("protocol"), histories)
+    initial = registry_at(root, original).get(key, {})
     require(initial.get("goal") == study["goal"] and any(
         c["id"] == cid and c["status"] == "open" and c["test"] == criterion["test"]
         for c in initial.get("criteria", [])), f"{where}: register this open test before measuring")
     separate = [report, item["protocol"]["path"], artifact(root, item.get("independent_check"))]
+    if original != rev:
+        old_tip = histories.archive_for[original]
+        old_study = registry_at(root, old_tip).get(key, {})
+        require(old_study.get("goal") == study["goal"] and any(
+            c["id"] == cid and c["status"] == "met" and c["test"] == criterion["test"]
+            and report in [old_study["reports"][rid] for rid in c["evidence"]]
+            for c in old_study.get("criteria", [])),
+            f"{where}: historical replay must preserve an exact previously submitted verdict")
+        require(item in evidence_blocks(git(root, "show", f"{old_tip}:{report}")),
+                f"{where}: archived verdict block differs from the current verdict")
+        checker = item["independent_check"]
+        require(git(root, "rev-parse", f"{old_tip}:{checker}") ==
+                git(root, "hash-object", "--", checker),
+                f"{where}: historical independent checker content changed")
     if (key, cid) == (DSPY, "c2") or "selection" in item:
-        freeze = published(root, item.get("selection"))
+        old_freeze, freeze = published(root, item.get("selection"), histories)
+        ancestor(root, original, old_freeze)
         ancestor(root, rev, freeze)
-        require(not git(root, "ls-tree", rev, "--", item["selection"]["path"]),
+        require(not git(root, "ls-tree", original, "--", item["selection"]["path"]),
                 f"{where}: selection must be produced after the protocol")
-        rev = freeze
+        original, rev = old_freeze, freeze
         separate.append(item["selection"]["path"])
     if previous in revisions:
         # A result published on the base after the PR diverged must be
@@ -134,7 +252,8 @@ def check_verdict(root, study, criterion, revisions, previous, inherited_base=No
         boundary = previous
         if inherited_base and not git(root, "diff", "--name-only", inherited_base, "--", report):
             boundary = inherited_base
-        require(git(root, "merge-base", rev, boundary).strip() == rev,
+        chronology = original if boundary in histories.original_to_replay else rev
+        require(git(root, "merge-base", chronology, boundary).strip() == chronology,
                 f"{where}: publish the protocol and selection before submitting results")
     observations = item.get("observations")
     require(isinstance(observations, list) and observations, f"{where}: missing observations")
@@ -145,6 +264,7 @@ def check_verdict(root, study, criterion, revisions, previous, inherited_base=No
         added = git(root, "log", "--full-history", "--diff-filter=A", "--format=%H", "HEAD", "--", path)
         for commit in added.splitlines():
             ancestor(root, rev, commit)
+        histories.original_observations(root, original, rev, path, added.splitlines())
     blobs = git(root, "hash-object", "--", *separate).splitlines()
     require(len(set(blobs)) == len(separate), f"{where}: expected distinct evidence files")
 
@@ -190,6 +310,7 @@ def check(root, base=None, previous=None):
                 or (path.is_dir() and not any(path.iterdir())),
                 f"{path.name}: remove plan archives and record evidence in the live study")
     records, _ = load_registry(root)
+    histories = HistoryReplays(root)
     newly_met = {}
     inherited = set()
     parents = git(root, "show", "-s", "--format=%P", "HEAD").split()
@@ -230,7 +351,7 @@ def check(root, base=None, previous=None):
         retain_evidence(root, revision, before, records)
     for (key, cid), revisions in newly_met.items():
         criterion = next(c for c in records[key]["criteria"] if c["id"] == cid)
-        check_verdict(root, records[key], criterion, revisions, previous,
+        check_verdict(root, records[key], criterion, revisions, previous, histories,
                       upstream if key in inherited else None)
     print(f"Research obligations retained, {len(newly_met)} new criterion verdicts verified")
 

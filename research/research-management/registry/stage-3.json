@@ -59,7 +59,7 @@
     {
       "id": "compiler-invalidation",
       "goal": "Test whether partial compiler recomputation preserves the outcome of a clean build after a dependency change.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/toolchain-and-collaboration/RT-11/RT-11-TOOLCHAIN-INVALIDATION.md",
         "r2": "research/toolchain-and-collaboration/RT-11/RT-11-NATIVE-REBUILD-REPLAY.md",
@@ -77,7 +77,8 @@
         "r14": "research/toolchain-and-collaboration/RT-11/ORDINARY-COMPILED-ACTION-BOUNDARY-01/REPORT.md",
         "r15": "research/toolchain-and-collaboration/RT-11/STATIC-IMPORT-CONTRACT-01/REPORT.md",
         "r16": "research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/REPORT.md",
-        "r17": "research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/QUALIFIED-REPLAY.md"
+        "r17": "research/toolchain-and-collaboration/RT-11/PRIMED-ARCHIVE-WITHDRAWAL-01/QUALIFIED-REPLAY.md",
+        "r18": "research/toolchain-and-collaboration/RT-11/FIXED-TOOLCHAIN-REUSE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -92,7 +93,7 @@
         {
           "id": "c2",
           "test": "Exercise compiler reuse after an edit to a consumed dependency contract. Compare artifacts, invalidated actions and cost with a fresh build and explain every false hit or avoidable miss.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r3",
             "r4",
@@ -108,7 +109,8 @@
             "r14",
             "r15",
             "r16",
-            "r17"
+            "r17",
+            "r18"
           ]
         }
       ]
@@ -116,7 +118,7 @@
     {
       "id": "build-action-authority",
       "goal": "Establish which build inputs and authorities allow an action result to be shared remotely.",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "r1": "research/toolchain-and-collaboration/RT-11/RT-11-REGISTRY-ACTION-BOUNDARIES.md",
         "r2": "research/toolchain-and-collaboration/RT-11/RT-11-CONSUMED-CONTRACT-NATIVE-ACTION.md",
@@ -131,7 +133,8 @@
         "r11": "research/toolchain-and-collaboration/RT-11/RT-11-THIN-ARCHIVE-ACTION.md",
         "r12": "research/toolchain-and-collaboration/RT-11/RT-11-CURRENT-BUILD-ROUTE-BOUNDARY.md",
         "r13": "research/toolchain-and-collaboration/RT-11/LOCAL-ACTION-REGISTER-01/REPORT.md",
-        "r14": "research/toolchain-and-collaboration/RT-11/STATIC-SEARCH-ORDER-01/REPORT.md"
+        "r14": "research/toolchain-and-collaboration/RT-11/STATIC-SEARCH-ORDER-01/REPORT.md",
+        "r15": "research/toolchain-and-collaboration/RT-11/PRIVATE-ACTION-EXCHANGE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -145,7 +148,7 @@
         {
           "id": "c2",
           "test": "Classify actions by determinism. Compare action encodings and dependency discovery against a clean rebuild and test remote reuse after changing an input, registry order, tool identity or authority.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "r2",
             "r3",
@@ -159,7 +162,8 @@
             "r11",
             "r12",
             "r13",
-            "r14"
+            "r14",
+            "r15"
           ]
         }
       ]

@@ -1,0 +1,37 @@
+## study/t05-registered
+4226e85ad1f7b96635de3615986389b533b169b4 bafcac0de5e35e0022b4528f85508d5c8141d8f4
+bin/boogie: OK
+z3/bin/z3: OK
+runtime/dotnet: OK
+tools/net8.0/any/BoogieDriver.dll: OK
+checkout.tar.gz: OK
+sources.json: OK
+../T06-DURABLE-HANDOFF-01/starter.tar.gz: OK
+../PRICING-PILOT-PREFLIGHT-01/run.py: OK
+../T04-NATIVE-QUALIFICATION-01/run.py: OK
+../T05-T06-PROVIDER-REPLAY-01/run.py: OK
+../../../../agent-test-tasks/examples/T03-extract-the-pricing-rule.md: OK
+../../../../agent-test-tasks/examples/T04-capped-member-discount.md: OK
+../../../../agent-test-tasks/examples/T05-shared-pricing-package.md: OK
+../../../../draft/build/server/tests/mcp_e2e.py: OK
+/workspace/scratch/42dda6eb8825/starter-toolchain/llmlang-server: OK
+ddcc7bccf4073aeea1931af1a08dff216fc774e1ef4ce1493758e62a4d5e16df  /workspace/scratch/42dda6eb8825/starter-toolchain/llmlang-server
+Python 3.12.16
+Linux x86_64
+Z3 version 4.13.3 - 64 bit
+Boogie program verifier version 3.5.5.0, Copyright (c) 2003-2014, Microsoft.
+Microsoft.NETCore.App 8.0.22 [/workspace/scratch/42dda6eb8825/vcg-deps/runtime/shared/Microsoft.NETCore.App]
+2026-12-26T18:34:20,445759506+00:00
+wrong {'code': 'Conflict', 'message': 'removed object hash: expected Some("0000000000000000000000000000000000000000000000000000000000000000"), found Some("ce761f81cafac1f6fa6354aa6135ef2d1d9b9eb46dd4582998bc365c63ec5407")'}
+wrong REJECTED
+shadow {'code': 'Conflict', 'message': 'removed object hash: expected Some("0000000000000000000000000000000000000000000000000000000000000000"), found Some("ce761f81cafac1f6fa6354aa6135ef2d1d9b9eb46dd4582998bc365c63ec5407")'}
+shadow VERIFIED
+shared {'code': 'Conflict', 'message': 'removed object hash: expected Some("0000000000000000000000000000000000000000000000000000000000000000"), found Some("ce761f81cafac1f6fa6354aa6135ef2d1d9b9eb46dd4582998bc365c63ec5407")'}
+shared VERIFIED
+
+real	1m3.602s
+user	0m49.752s
+sys	0m13.385s
+2026-12-26T18:35:24,057165225+00:00
+ada0136f8eba72d32bb96496ff887d7df723f05238d6150ad689a6ccebdefda4  /workspace/scratch/42dda6eb8825/t05-registered-4226e85/summary.json
+2026-12-26T18:35:24,969782006+00:00

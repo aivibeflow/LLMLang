@@ -1,0 +1,474 @@
+{
+  "ref": "97056d422c7b759425058a0907f09fff661ffca4\trefs/pull/1102/head",
+  "head": "6e804d904d3be33c64c147e3997d6138d87a9bec",
+  "tree": "309ce09b53e82bfd512c43042dedd9f84831b830",
+  "status": "",
+  "host": "Linux 6.18.64 x86_64",
+  "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7",
+  "python": "Python 3.12.16",
+  "linker": "GNU ld (GNU Binutils for Debian) 2.44",
+  "runs": [
+    {
+      "argv": [
+        "timeout",
+        "1792",
+        "python3",
+        "-B",
+        "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-NATIVE-INDEX-01/relink.py",
+        "../vcg-deps/build/debug",
+        "../pob025-integrated"
+      ],
+      "start_ns": 1798307776797862480,
+      "exit": 0,
+      "elapsed_ns": 135661993153,
+      "build.jsonl": "52975bbb81f0ede11ca599b71c415033cd1375b41d986d7e32f66f66a8cd34c2",
+      "relink.stderr": "046f2c7c5fb3e533d76feb0f692b8d5097583ac9cf5299d7a476bc5b552e0982"
+    },
+    {
+      "argv": [
+        "timeout",
+        "180",
+        "python3",
+        "-B",
+        "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-NATIVE-INDEX-01/probe.py",
+        "registered",
+        "../pob025-integrated/llmlang_server"
+      ],
+      "start_ns": 1798307916040018067,
+      "exit": 0,
+      "elapsed_ns": 4914700332,
+      "observations.jsonl": "77dc96f1a98eaa611241977296fb09583de33c2c4a74f97e82d627fbf0207b6b",
+      "probe.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "argv": [
+        "timeout",
+        "60",
+        "python3",
+        "-B",
+        "research/formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-NATIVE-INDEX-01/check.py",
+        "../pob025-final-raw/observations.jsonl",
+        "../pob025-integrated/llmlang_server"
+      ],
+      "start_ns": 1798307920960209806,
+      "exit": 0,
+      "elapsed_ns": 648343365,
+      "controls.txt": "0c577fbab3f9dc6969f9e0d76caea3612e8254050731cfd7580559243391fa52",
+      "check.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ],
+  "ref_at_checkout": "6e804d904d3be33c64c147e3997d6138d87a9bec",
+  "subsequent_ref": "97056d422c7b759425058a0907f09fff661ffca4",
+  "deps_checkout": "fb97a395b462bfdd9d4d3190f12c917c68503634",
+  "matching": {
+    "draft/build/server/Cargo.toml": "fdeb3e8d8c627aa561a6644c803b3217bbb1632a",
+    "draft/build/server/Cargo.lock": "afa57b127593dbc905698fa6986099fac0578f43",
+    "draft/build/library": "3ca936deb8b77f69aa6db7549489321465fbe4bc",
+    "draft/src/library": "fb14e0d746727e0e17610d629ff08eba5930e1c7"
+  },
+  "server": "22a43deb560cd3f514a0bc38eeeaf95c09a95425",
+  "lock": "ea9db76288df58b696d713508d2745c8d8a7d12e8b1469bfe78a54035547f6aa",
+  "fingerprints": {
+    "bin-llmlang-server.json": {
+      "rustc": 8750902384292223123,
+      "features": "[]",
+      "declared_features": "[]",
+      "target": 15280571441155036793,
+      "profile": 12077771321704829354,
+      "path": 100138034172253591,
+      "deps": [
+        [
+          192435385979317305,
+          "rusqlite",
+          false,
+          395649496490048513
+        ],
+        [
+          3036201595741916445,
+          "llmlang_spg",
+          false,
+          7091140585031587614
+        ],
+        [
+          3430646239657634944,
+          "rustix",
+          false,
+          16462758955035064280
+        ],
+        [
+          6557439603276904804,
+          "serde",
+          false,
+          8737608455471423372
+        ],
+        [
+          8128303468064674118,
+          "fs2",
+          false,
+          15920512328198434030
+        ],
+        [
+          8160210889872729633,
+          "serde_json",
+          false,
+          9045838568357486879
+        ],
+        [
+          8204160063254824554,
+          "llmlang_server",
+          false,
+          4542472266784812166
+        ],
+        [
+          8949245912927223590,
+          "quote",
+          false,
+          1171790979163212452
+        ],
+        [
+          9842033052731393846,
+          "axum",
+          false,
+          7504362220945419710
+        ],
+        [
+          9857275760291862238,
+          "sha2",
+          false,
+          7018964396743714317
+        ],
+        [
+          10190449710562616856,
+          "syn",
+          false,
+          18178183610357612105
+        ],
+        [
+          11023519408959114924,
+          "getrandom",
+          false,
+          17808764975687397836
+        ],
+        [
+          11509331996780215580,
+          "num_bigint",
+          false,
+          9754140479089063254
+        ],
+        [
+          12692297355624041014,
+          "regex",
+          false,
+          12887110407605369678
+        ],
+        [
+          16346726298725429545,
+          "proc_macro2",
+          false,
+          7092016762049077864
+        ],
+        [
+          17003143334332120809,
+          "subtle",
+          false,
+          5034012468382183761
+        ],
+        [
+          17866805608252134857,
+          "tokio",
+          false,
+          18315778725731924054
+        ],
+        [
+          17983282616787312066,
+          "tempfile",
+          false,
+          5436341838111472227
+        ]
+      ],
+      "local": [
+        {
+          "CheckDepInfo": {
+            "dep_info": "debug/.fingerprint/llmlang-server-dd0413cefa44a9e3/dep-bin-llmlang-server",
+            "checksum": false
+          }
+        }
+      ],
+      "rustflags": [],
+      "config": 2069994364910194474,
+      "compile_kind": 0
+    },
+    "lib-llmlang_server.json": {
+      "rustc": 8750902384292223123,
+      "features": "[]",
+      "declared_features": "[]",
+      "target": 3160034520986249962,
+      "profile": 12077771321704829354,
+      "path": 7959404394593935931,
+      "deps": [
+        [
+          192435385979317305,
+          "rusqlite",
+          false,
+          395649496490048513
+        ],
+        [
+          3036201595741916445,
+          "llmlang_spg",
+          false,
+          7091140585031587614
+        ],
+        [
+          3430646239657634944,
+          "rustix",
+          false,
+          16462758955035064280
+        ],
+        [
+          6557439603276904804,
+          "serde",
+          false,
+          8737608455471423372
+        ],
+        [
+          8128303468064674118,
+          "fs2",
+          false,
+          15920512328198434030
+        ],
+        [
+          8160210889872729633,
+          "serde_json",
+          false,
+          9045838568357486879
+        ],
+        [
+          8949245912927223590,
+          "quote",
+          false,
+          1171790979163212452
+        ],
+        [
+          9842033052731393846,
+          "axum",
+          false,
+          7504362220945419710
+        ],
+        [
+          9857275760291862238,
+          "sha2",
+          false,
+          7018964396743714317
+        ],
+        [
+          10190449710562616856,
+          "syn",
+          false,
+          18178183610357612105
+        ],
+        [
+          11023519408959114924,
+          "getrandom",
+          false,
+          17808764975687397836
+        ],
+        [
+          11509331996780215580,
+          "num_bigint",
+          false,
+          9754140479089063254
+        ],
+        [
+          12692297355624041014,
+          "regex",
+          false,
+          12887110407605369678
+        ],
+        [
+          16346726298725429545,
+          "proc_macro2",
+          false,
+          7092016762049077864
+        ],
+        [
+          17003143334332120809,
+          "subtle",
+          false,
+          5034012468382183761
+        ],
+        [
+          17866805608252134857,
+          "tokio",
+          false,
+          18315778725731924054
+        ],
+        [
+          17983282616787312066,
+          "tempfile",
+          false,
+          5436341838111472227
+        ]
+      ],
+      "local": [
+        {
+          "CheckDepInfo": {
+            "dep_info": "debug/.fingerprint/llmlang-server-ab61bcae1275d556/dep-lib-llmlang_server",
+            "checksum": false
+          }
+        }
+      ],
+      "rustflags": [],
+      "config": 2069994364910194474,
+      "compile_kind": 0
+    }
+  },
+  "rlibs_before": {
+    "libhyper_util-f529d08ba54bf42b.rlib": "d71dc4fe490c72ff4b903c52a2b354ae3a3b11fd7ba8b6b3da67dc717f2efacd",
+    "libfutures_core-c0ef029a63c70e6c.rlib": "ce6eb13e6e34eb093268baade149c3b9d4ca18f5d18d660c8d81c6b23073e6e2",
+    "librustix-323479d81fe9584a.rlib": "1d1beac73866ee6d7bf1cb296d3f1148cd4171aa319b719065eb1fd45151abb2",
+    "libsha2-4fda40f117ee3220.rlib": "b54bf75b53b7bfe6f795b6a0c9be57f28ea78f890bcd585e981e52f5947ec1b0",
+    "liberrno-1a0a7b9c584a7370.rlib": "dcae954b8d807e6f983c989bc0e05ca9ac5984c7f5dd041368b5d0593b1bf300",
+    "libprotoc_bin_vendored_linux_ppcle_64-f617f60286c64e6e.rlib": "104c61baf46bd8aa1a748b6ee613b972d53bc2c4be679db5cadb0f2b02983e3a",
+    "libahash-61f88a4446117d6c.rlib": "b2090ecee929c1295d4f2dfb24d0ee207760a443562d531c24e75ad7a3389f8c",
+    "libserde_core-2ac3a464a4c5258d.rlib": "b151a22379f5855120c4097a94b1cf95d7a9378eb72ed84f370adf223cd62d0c",
+    "libprotoc_bin_vendored_linux_s390_64-796ebb99018a4025.rlib": "7a25490b89bfa78de12f0ef315f13e113a1604b9a5a036679ecbbe95ac4518bd",
+    "libprotoc_bin_vendored_win32-ea964ec1fab3a17e.rlib": "bdcb8aa838e53cc3f217cb23fdbf8f9e718405f1262ba4d977ca9bf91de87df6",
+    "libindexmap-212376b0c3f463f4.rlib": "9ac36425f90b2cf3bcbf8e96628bd3d3895e516434e22015df629de72c0570be",
+    "libregex_syntax-b045045b077f96da.rlib": "89327b67d2f9c00dab7556264b22dee82390f491b004a9d3fd463f42f270638b",
+    "libtower_service-d15ff253b6c5b536.rlib": "8149ba52e50c1ca5670868f53f24cb7ddfe3bf25d2ca90142e1611ab617db51f",
+    "libsocket2-a889aff8ef202462.rlib": "d62e04ebca633f8ed39ed213f86caa9c4938ff1c71508c61bfe863beece54910",
+    "libgeneric_array-6087573a88d8a549.rlib": "e119236497d1487a5cf041370fe5e8a806fdc2c9009699e47914f5039e86a50e",
+    "libpkg_config-821a94fb013fdd09.rlib": "b68c98515191a32f2cc0d9e3a09baef6aa0df2cbfa1522eedc83ba596ed85ff0",
+    "libllmlang_spg-a387e1ac7fb7c5c2.rlib": "9fd398478b3046ec004c2f5d511bb8ceb7ee9232c2f806ce9320450ca22da8a9",
+    "libquote-85b0f0c408c4965e.rlib": "4ddc0ec2ad4fe2e23aeb44e1ee8fe9ef18f352ccaf924073a859b5eb5106920c",
+    "libgetrandom-c1da33e9812218e7.rlib": "96ac9e1d73d96bb8c93b54af7b71136917f6762e129ee90cfcf0a0b45f2ceca9",
+    "libaho_corasick-7dcbca48a1bf73c1.rlib": "62b8183d7c96468befbc9e710298e45cb2c3dc4c39beb73725f69aabd8876661",
+    "libserde_path_to_error-cb729ba97d8821f8.rlib": "a74e236c1443c6517ec9a97d4762d59a858df3028b08b1e203a10e7dc82e42e7",
+    "libfixedbitset-a59bd05e1ab05a17.rlib": "6a2b29f8c8ea743790a09daca3167b7377b77333b9ba13eea350944f34f795e3",
+    "libprost_types-97e3cc5c7859cc60.rlib": "02ae9a31cc3b47327e5fb5d5b40ffae6966b147739ea0588cb21ba0d214d1b82",
+    "libllmlang_server-ab61bcae1275d556.rlib": "b2b6355ad7d79fe5152a7665ab0b138eb3e11202704f1dcddb77c953e3f2b17a",
+    "libfind_msvc_tools-58e2f201e5fe806d.rlib": "5b49f9c4ca495c131fe057cdeb1f520da7021b384dec4758e74a929ef0931766",
+    "libregex_automata-672855baf4e0df8f.rlib": "178249835512cbd2cdb7d37196736e62fe48bb19c5d5fea9b85730e4a78803ea",
+    "libsyn-597092b70ddc9e96.rlib": "e5ee56e154ae7c84a549e3f489f6cace42ee952eb38d12feb37eedd95cc736bb",
+    "libcrypto_common-1b229c6bed6a2268.rlib": "6b09286969bbcff9387315838df1e4b94816df2ffcd798c56f8115044ace224b",
+    "libsmallvec-35eb19c697f7a458.rlib": "ab83952f2cce7176cb11cae1f29ad9148a91c70924e6c98a9d84cb55aa261387",
+    "libhex-4802d05d93758f39.rlib": "56823bc30e4fe27b2fb3bb80120934f52b3ef95298e1a80e0adbc8071153e819",
+    "libmatchit-b5f45d691c817d32.rlib": "4edb61c09b72149616b8669558ae9fd08f9838fadceff094756f6d93ab443f36",
+    "libhttpdate-c9dec4340af134c7.rlib": "49f1dca89847c51d9f0bb88d1f47dc6dd363fb93296bafa9b3064f340fa2e50c",
+    "libnum_bigint-3e1374e821629e87.rlib": "2b5097cca158cc82aaf9a595a569351bf0c67aebf95465368e4410aa6cff9008",
+    "libmime-fbd5609fe28821e3.rlib": "6c17ec4649d08f2468fed7a3acf9d311f1040e64d0b8ff3d8f4e437d0e7c7a32",
+    "libsyn-c8ee1912f3b434a0.rlib": "33945b4af1dca7b1cc20c6a03d119a9be97e285e2055cda4f39aff57e7309ac6",
+    "libautocfg-7b3fd09afa3166e1.rlib": "76b78c61a8c3126d0e377b37d7d6bcbacddb8992aaafcbcd84d399cbe0f53086",
+    "libbytes-56f91b026be54981.rlib": "5536d3fa28cde6b5d37f5d561b6a39a0871fc2b9945bbe2859abeace74ad3e67",
+    "libsignal_hook_registry-9a4d31338ba1a788.rlib": "2a4f7e64ab95277dc5df335be0065d1622ccf28302c470502a03bd32c3dea9c6",
+    "libmio-2c948caa1340ae38.rlib": "cd3244a4c7009d21159ae7dde82f85d2e7ee5e10fb0699dbc319028fdb9428a4",
+    "libprotoc_bin_vendored_macos_aarch_64-b18d58c40445d645.rlib": "9d255eca0f3cdfb84e8e0500c2bb7b8bd49e95ad3bcb9791c80deb7ad5e6b17e",
+    "libnum_traits-cd9437318b9a84ce.rlib": "509d86e3f2ba970a89da6099afbdbfc800e921c8e983fd61799509a785641333",
+    "libtower-6b3847675ecef244.rlib": "87209e1a4c0dca66330a5b46181bf3717e51b7718aeb2c6360da430a1db18df6",
+    "libprost-f826b38643c7b3d3.rlib": "b7ececa1e10f9a2b39de2f5dabd1957b36c15071670e7ed18479bc822ed327c1",
+    "liblog-b6bcf56a63ed6d6f.rlib": "1ce6276dbd19e8dd457d2409b6291ff9729d36ee9e1f03b55d3b1e9727395798",
+    "libprost_build-3c4512f3b326eb37.rlib": "7a0cc4e5df0ee39d705497b8d153f2d9a1858731ddf78b8882639bb63b323358",
+    "libfutures_util-a42dc922c4408361.rlib": "fe8ba98096f3b4d3ea1b1a2b60ce6e47a7259f0a200824364163e7b22d232333",
+    "liblibc-58532a6fcda34745.rlib": "77895c7f61424229c04c9b57841a7d139ad8134a448b953b0d7b83d2a05a3bed",
+    "libtokio-8e416ac1a0c1ec0e.rlib": "ca2567a4011745aa428f88ade6e49467c9c2375030f13f6c4988c3f7f62a2fce",
+    "libhashbrown-df237eea8c39574e.rlib": "c8f655f721fe7f579de22fc2238579d4354a45c034601cc0da3ca6a59a2a5bd3",
+    "libequivalent-bfc03919e1b8226b.rlib": "95e1d194ac5c0b8ebb3c2355708868989e818db9b4daeff5641f265e4981d72c",
+    "libtypenum-784169c64befbf26.rlib": "9e73b9fe12e7c53035d894d40236f80e3c53462714b8505696556013a4450d8c",
+    "libserde-f190222147a24a1d.rlib": "3931aa5640686ad7e51fa18282b834d167c363d08db86f8307dae1fbfd198338",
+    "libmemchr-e15de62603c79b7d.rlib": "0933176f2afbe61088cc975c793e6bdbb56f8938dc950d09cb3a7e403468b641",
+    "libpetgraph-8662a4744bdd4fac.rlib": "dc477855843c47121498d97d79600773484d12664b8459a85732094c4a634ac7",
+    "libslab-23ee8c8d12c8146f.rlib": "65ab8eb6997b0cbec756762f90db9d6dd934734c32c5d8b34d07a66dce5ef401",
+    "libhttparse-7d11f5483331121e.rlib": "7f6638ce21ace340528e7786a577b4128211c9559427bdb28b18fe3b08f1f48c",
+    "libprotoc_bin_vendored_macos_x86_64-69fb8b66907006f3.rlib": "bb72db01c09f79bb01f9ff6af5117ef6a262f04b65f27bb146feeaf67125a983",
+    "libdigest-024b997588d98ddf.rlib": "b04cadaba3a41151f6221c4662444c93fcc2edee25f89dd179c813fecf029555",
+    "libhttp-4df55bb088695100.rlib": "9063a9d3b68ac9b5b150b2e32029a7a200eedef92f4e0bc43307f7d959e63f1b",
+    "libprotoc_bin_vendored_linux_aarch_64-1ce461542f8a0c8f.rlib": "9918a1927f198ffb475676e647c0573a17b851a5a3f1a23b1642beffe1e14c39",
+    "libhyper-72bf0cb095f12b17.rlib": "a32aebb694bbde56c18caba97e9b53a7b29077e2208ed139093db25332e4dcb4",
+    "libregex_syntax-cf2637d9feea95ae.rlib": "144b33a13a81cefe6da527eb17f80abde56401b9c8af7c814e3de23a5d8d9c0e",
+    "libzerocopy-2e62754f1935a823.rlib": "cec32cee6f7e796f7db43617c0699b8e295307649511b638d7b6c67dcbf9af30",
+    "libvcpkg-510480900e399d4e.rlib": "51983fd1d0c30b584f22d9fab72ebf373a3206509f4c56401355a6393d401177",
+    "libunicode_ident-926b7f965b20fe29.rlib": "e164b35e7b478cc16e5c0d1a7818f7e0782f21952a8d32597d10efa564d430f3",
+    "libanyhow-7ab1afb83c438c05.rlib": "5c0ddc326e8d3890eaad59b2280a441ebe03f8d805e2a2d0c33c84021b21465b",
+    "libhttp_body_util-e846c8f912ad4596.rlib": "f5c5c91cbcdafe1bbc073b974e98c9fa5c27d81ce60352f1e9bac616506b015c",
+    "libcpufeatures-d8c586775c2da3e3.rlib": "2313675432d7626f137facf3108237c1eb674632dc5f3d091ab63770a5266b1a",
+    "libshlex-aba74e6c7077af90.rlib": "ced28efc8b678381f67ac81113ae108d85561db7c09914e862b46445a333be75",
+    "libbytes-8c8fd51a98d66291.rlib": "843380d6ac5b13c5b9cf7548d64d72cc46ec9e801ecd1641a324fae5f0716ec6",
+    "liblinux_raw_sys-d53cadc85d641a86.rlib": "93358e5b7dcfcdbdada77329bbf4ac7720062e4f2cbcaa65d6d7ae1103378648",
+    "liblibsqlite3_sys-5b0daa2e1ce06222.rlib": "96ea9445b743150e7ef85dad813e8aca0d8c621c164416ec74bccad7de0d55dc",
+    "libproc_macro2-59576396e4a5928d.rlib": "3d16ae6d46f5a028ba30492284bcc26940fce777a94834ec795c9accb4ca45e0",
+    "libprotoc_bin_vendored-676707d913b3914f.rlib": "aa642e7c198771cbe94e5c5056b96a13f5b4ebc1274ab91dfe4ed170adef635e",
+    "librustix-9e21519973e589c2.rlib": "7642a2e9c73e22c17c3ab1959f6c3ed3dfc871f264522077fe852e0e4a91756c",
+    "libpin_project_lite-53b6f1ff9b04599b.rlib": "78bd4c453b0ba5772455303361d39cc8ac38e0774af6ed60edab3f99ff7185b1",
+    "libthiserror-18ee7d5dbb0cb32e.rlib": "85421ca5fbd5852df5a03a1c1208c0814ee503ca98c9459d54decc35916f94a6",
+    "libpercent_encoding-90c80ab3cfa34846.rlib": "3acd4d6926b4a5dff6ad4322762faab5f2e8b108a5bda261336fef049f871c3d",
+    "libprotoc_bin_vendored_linux_x86_32-9f2ac3a7bcd25853.rlib": "8785ef14f99f95080f4e6ce3a321e5c9c732998bb0dfc92fe97c4bf0948197fb",
+    "libitertools-7b09b4f49f301493.rlib": "483cd9841cabbb604175c2d11732c555c6c678cbee868d95f653bc9010b2e0fd",
+    "libmultimap-4bb4486b3ab265f7.rlib": "9cbdc1b5c30900decb98a6ec84c393a1e0fe8d17f80eb00921ed4e3773c64d86",
+    "libfallible_iterator-8c671f6d8882481c.rlib": "3c4618b8c0f747ddcf35a05b46e9910bb8f08e8cafc434b4bc4e84909e8bdfb9",
+    "libatomic_waker-6636405ba0a07de9.rlib": "863771b34bea6e32f54c0d55359de189f2d22ad562771d0a836e2a630039f9fd",
+    "libblock_buffer-1aa1cadcf3fcc7ad.rlib": "00037229d97c921a82515c329e3bd8814e3f047c3b7a70ccebeb1a13521198be",
+    "libfutures_task-a931094074c177fa.rlib": "e7677eea61b12be03155290fd00997adb563cbb839a76cfd7ee5ef04e3c48852",
+    "libaxum-50f10dba0df9547b.rlib": "6e9c5ecc8038e531f98c1e7ddb614346226a825313e0430f2791ed8f0fbaf517",
+    "libsyn-a0a10f99651b51cc.rlib": "bb7d00594fd1c9743fb80dd934e9f9cb85289b5430fe999ca65bea397d90fa1c",
+    "libprost-9f8376786ae5945d.rlib": "8883360bbbc91e4355db26cd3e637bd6651a233d02f85dd1eb718e3885f61afb",
+    "liblz4_sys-e051337c4c7685b7.rlib": "51e59996119a3fb84eb8c18e48790cba0a32bb9891efa47881059ab610ca5958",
+    "libbitflags-6a820b2bccbfb959.rlib": "8f0464b3bd881b0c4707ffd53be65979bc59d1f4e6f6baab16b3daf4e6e92dd9",
+    "libquote-672870ecdeb67d30.rlib": "308af9a2855879c3fc27970f6f8db6d5f1864bb6438ad4413d884e1701c9f60b",
+    "libfallible_streaming_iterator-9099cb6e057f8a2c.rlib": "a9dc83215674c1fe61c7f2fc5ed7ffc7697a674417ccbb51faf66948130e7b3c",
+    "libregex-d17bfdffe008868f.rlib": "4821f07ad39abf2aeb95b0f1cee00470fa730c1645de6a4313431a4158b8515c",
+    "libtempfile-c7dc5a58ae38626b.rlib": "b00d812c5c4342fc92c4e0915372cd8dc830115a9bfe3215bb4385c9a4db457a",
+    "libhashbrown-e5b0a33ffbf2cd7e.rlib": "a905491d0807bb9516099970ae23f5d7d19771ccaa57df461d0202a4ff6121d8",
+    "liblinux_raw_sys-07a03636e89ad302.rlib": "568777426edb749c90a73d2bd3273c465b65944da5ef34cac86685bd4fa2e01a",
+    "libtower_layer-5428f3081910f54f.rlib": "c0f006c7c2e64dab2423efb757077ec14a9a627608d6622b0dcd41f7293592e5",
+    "libheck-ef81e0d7f94fc215.rlib": "6bb1849b9ef12e708e8b9a4378d1f20cda871b340ca88219f97a1456f29a8227",
+    "libonce_cell-50edd5b814b7f181.rlib": "4fa294cf0d654ecf107bf7e9da207bb0cfa27412649a2e415cf4e94820ab0ae1",
+    "librusqlite-1c552ea9b972d1a3.rlib": "ba379161d5e298ae295870eb6aa1994afdb37673092fd1678b5e1a92c43dd2a8",
+    "libversion_check-dfbedd8293f30109.rlib": "6de303fc5b37197665544c686d63be74252e7793c99d2db9ef058b0a258b79bd",
+    "libitoa-3eff1e14789c0377.rlib": "940591ccc0ae5f0e2fbdbf12348c5bb980075a466528c1c0e7ca2a2b6d3a0e6b",
+    "libonce_cell-e15cd99fe7930391.rlib": "e02bb37e5d968e29e3881db6fd2e0b287488a05a1c6cfdfa6092410716c7feda",
+    "libsubtle-ad87461bd6cac827.rlib": "60757772c8342ffca75ca160c535d8b7c43267c7c19d9eb7f60844dc997076de",
+    "libtempfile-e8d2dbf8e532871d.rlib": "555996fd352776080fb51044d23d78d7c6b7c667306c8cdb296ba8600bca2c50",
+    "libfs2-4f1d87dfaf97c479.rlib": "5acf99cc0ed6fe60741a31805e331cd04132497a3d7b76dc4303bf10ed61a6f1",
+    "libserde_json-4641863bea428d7e.rlib": "3d715a5a959deeaaf35379bbb65e2b01df8bbeaa4c3e3631e32710fc7c821006",
+    "liblibc-579f783f5db50fc0.rlib": "00669c4156e8bb00fbb8ea723ef02c75dd052a2f1c30735806e1dbd1e8057f9f",
+    "libhashlink-d6938b3723f2483c.rlib": "bcff6344b78bb93cfc839571ba919f1408def2a1c07d731bf6ab1e94a864fdea",
+    "libprettyplease-75cb16aa8fe73531.rlib": "6b846756c1d3b113f1757d7d258833e08c62f600075d092e0fedc87931e02ad1",
+    "libgetrandom-976fa6898d61ff9d.rlib": "effab4b91da3c773fe9133ee5deda03b04150b012631fc4321ec15d41620f9ab",
+    "libaxum_core-a3b2578bb2ced0e1.rlib": "ad59d54d4a22f5d9178d53b105e2bf589b7500ac1408cb8a9915764a1e3cb439",
+    "libhttp_body-8b26ab6c7aae6f41.rlib": "56624783ca9749e4b07100b06224799fe53f6cddf9d5879821745da8a32a8e78",
+    "libsync_wrapper-a43af92810c3bc03.rlib": "2e85aa8cf15dbf00fe846d1a2c5fc0d704cef27be2a06a36fc9c77f61c88d8f5",
+    "libeither-535ca4f9932178d6.rlib": "9f7f724c15cef434480b048473c85703bcb533563f2d5f3b294bac35c7c23397",
+    "libcfg_if-5258b401fa6621e0.rlib": "03041e506195f6d7ecbd626d7bd05a7748ce62638badf008cebf28d04d892d97",
+    "libfastrand-7c117d9cf37459b6.rlib": "6b2daeadeacaedc58cb8aa3e443f199c7ddf4b91e1dc0c27f54f86e826cc7d48",
+    "libbase64-9bc8736dc180e4ac.rlib": "40b5448e37fbbe1a1e6026192201540e834d38ba65df52b5a2021f973b92be76",
+    "libregex_automata-40b12f16f311c992.rlib": "169d4e263fd301c01acb9c7c8ba091ab47bd3890a0174fcf271715b9f332a51c",
+    "libcc-ff6d189ba87abbef.rlib": "f80ab06cd39693ed5b346815c41f3ecede8f6411ffceedfac86bd26c3051f02e",
+    "libprotoc_bin_vendored_linux_x86_64-1d099cb5e67ef829.rlib": "60d1b2c524a38b202306330a057057989693c1ccdd69a71cca8c4fd759e61fcf",
+    "libnum_integer-3cbae0af85c58120.rlib": "02b2735d74ee3962addd7b95ac2f359af84e93b0611db3bcfd6c8aa654c44ec5",
+    "liblz4-24c0cf266f710997.rlib": "83e72c2dd1ff5084c3d3def6c23b9029d33d3997d9d4684f39aa35a71c99c9ec",
+    "libzmij-fdc01c0ed2cdd9ac.rlib": "c529ed219229effa8ccb4b8f8fffefe1dbec16b367424eeeff69743eae03d729",
+    "libregex-cb135632dc67e626.rlib": "9c50f01572dc2834c798c28deda48073c00c68f0874c1d81a5a9a5ea3dac5595",
+    "libproc_macro2-63c27e8593825edf.rlib": "9ff9add0ebf1628cebf423f4c599c63d19343143391d4bd8b1f88805396455d0"
+  },
+  "resolved": {
+    "rusqlite": "rusqlite-0.32.1",
+    "rustix": "rustix-0.38.44",
+    "serde": "serde-1.0.229",
+    "fs2": "fs2-0.4.3",
+    "serde_json": "serde_json-1.0.154",
+    "quote": "quote-1.0.47",
+    "axum": "axum-0.8.9",
+    "sha2": "sha2-0.10.9",
+    "syn": "syn-2.0.119",
+    "getrandom": "getrandom-0.2.17",
+    "num_bigint": "num-bigint-0.4.8",
+    "regex": "regex-1.13.2",
+    "proc_macro2": "proc-macro2-1.0.107",
+    "subtle": "subtle-2.6.1",
+    "tokio": "tokio-1.54.1",
+    "tempfile": "tempfile-3.15.0"
+  },
+  "preparation_ns": 7135637117,
+  "server_sha256": "26386a1a34fa20943ead53cfdc385a60474161482768effb70f35cafa3886869",
+  "build_and_preparation_ns": 146130644384
+}

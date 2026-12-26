@@ -6,6 +6,7 @@ rust-version = "1.85"
 default-run = "llmlang-server"
 
 [features]
+issuer-admission = ["dep:ed25519-dalek"]
 # CI exercises the candidate profile in a dedicated, unpublished binary.
 unified-conformance = []
 verified-scalar-host = ["unified-conformance", "rustix/net"]
@@ -50,3 +51,10 @@ libc = "0.2"
 # Solver fingerprints hash the full executable and its loaded libraries.
 [profile.dev.package.sha2]
 opt-level = 3
+
+
+[dependencies.ed25519-dalek]
+version = "=2.2.0"
+optional = true
+default-features = false
+features = ["std"]

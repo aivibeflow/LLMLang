@@ -1,0 +1,63 @@
+{
+  "experiment": "FIXED-TOOLCHAIN-REUSE-01",
+  "study": "compiler-invalidation",
+  "criterion": "c2",
+  "baseline": "aa6074dbf2ea2333acca53531f2267a66abe8d3c",
+  "fixture": "../STATIC-IMPORT-CONTRACT-01/fixture.json",
+  "installed": "native-libraries/linux-x86_64/librtprobe.a",
+  "sources": {
+    "A": "int transform(int x){return x+1;}\n",
+    "B": "int transform(int x){return x+9;}\n"
+  },
+  "probe_argument": 7,
+  "pairs": [
+    {
+      "phase": "prime",
+      "version": "1",
+      "warm": "install",
+      "input": "A"
+    },
+    {
+      "phase": "edit",
+      "version": "2",
+      "warm": "retain",
+      "input": "A"
+    },
+    {
+      "phase": "rollback",
+      "version": "1",
+      "warm": "retain",
+      "input": "A"
+    },
+    {
+      "phase": "redo",
+      "version": "2",
+      "warm": "retain",
+      "input": "A"
+    },
+    {
+      "phase": "repeat",
+      "version": "2",
+      "warm": "retain",
+      "input": "A"
+    },
+    {
+      "phase": "withdraw",
+      "version": "2",
+      "warm": "unlink",
+      "input": null
+    },
+    {
+      "phase": "recover",
+      "version": "2",
+      "warm": "install",
+      "input": "B"
+    },
+    {
+      "phase": "repeatB",
+      "version": "2",
+      "warm": "retain",
+      "input": "B"
+    }
+  ]
+}
