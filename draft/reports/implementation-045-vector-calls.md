@@ -141,3 +141,29 @@ existing prefix. Allocation, runtime and termination premises are unchanged.
 PYTHONPATH=tools/bootstrap:draft/build/server/tests python3 -B tools/bootstrap/check_bound_push.py draft/build/server/target/debug/llmlang-server
 cargo test --locked --offline --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- bound_push_rechecks_each_specialization
 ```
+
+### Same helper with an independently selected stdlib
+
+Run the preceding Python command with `--repin` for a proof-only replay
+against linux-examples stdlib
+`7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314`.
+It publishes the same helper in a separate store, restores it from Git and
+checks both sites against independently constructed operands. The sign is
+U8 literal 45 and the digit is buffer 5 indexed by cursor 6. Both write
+owner 3. The previous check reused the observed operands as its expectation.
+
+The selected implementation, interface and public contract match linux-core.
+The verification contexts must remain distinct by site and disjoint from
+the two linux-core contexts. A stale core import must fail before native
+building. After recovery, three changes to only the second push test the
+wrong type, wrong provider and wrong receiver while retaining the valid
+sign call. The original workspace must still verify with the same contexts.
+
+File and SQLite reproduced the same focused helper package VersionHash
+`102b62a99242bbeec58d5a999263716e8f926174d3a34a4d58b0d5376dfb1fa3`
+as the core replay. The separately checked import pin changed both contexts.
+
+| Application site | Dependency verification context |
+| --- | --- |
+| Sign | `0fa30cff0978a54fe6c0acd9a06645f5093df7fbe1120d59fc5b60f0a4970f08` |
+| Digit | `aa517ae3cba1d1c55dc977c9436fe68f0f347cb714a4c3087b92d7f87818dc65` |
