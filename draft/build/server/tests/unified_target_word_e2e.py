@@ -46,11 +46,37 @@ def check_scopes(client, plain, work, emulator):
         print(arch, "scoped maximum ok", flush=True)
 
 
-def exercise(binary, work, emulator):
+def check_prototypes(client, plain):
+    # Interfaces need no implementation. Exercise the shared type boundary
+    # before any scalar body-specific checks can hide a bad signature.
+    ws = create(client, "prototypes")
+    api = dict(op="put_interface", id="api", name="prototypes.item", public_contract=local("plain"))
+    for index, signature in enumerate([
+        "() -> uword", "() -> Option<Iword>", "(v: Sequence<UWORD>) -> I64",
+        '(v: {"option":"iWord"}) -> I64', '(v: "[uWord; 2]") -> I64',
+        "<UWord>(v: UWord) -> UWord", "<IWord>(v: IWord) -> IWord",
+    ]):
+        error = apply(client, ws, f"alias-{index}", [plain, dict(api, signature=signature)], succeeds=False)
+        assert "IWord or UWord" in error["message"], error
+    assert client.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == 0
+    valid = [
+        "(UWord: USize, p: ReadBuffer<UWord>) -> I64", "(v: IWord) -> Option<UWord>",
+        "(iword: USize, p: WriteBuffer<iword>) -> I64",
+    ]
+    for index, signature in enumerate(valid):
+        declaration = dict(api, signature=signature, name=f"prototypes.item{index}")
+        ws = apply(client, ws, f"exact-{index}", [plain, declaration])
+    signatures = client.call("inspect_spg", {"workspace_id": ws["workspace_id"], "table": "function_signatures"})
+    texts = {r["functionSignatureContent"] for r in signatures["tables"]["function_signatures"].values()}
+    assert texts == set(valid)
+
+
+def exercise(binary, work, emulator, store):
     name = "word_values"
-    with session(binary, work / "state") as client:
+    with session(binary, work / "state", store) as client:
         workspace = create(client, name)
         plain = {"op": "put_contract", "id": "plain", "rules": []}
+        check_prototypes(client, plain)
         check_scopes(client, plain, work, emulator)
         for index, (signature, body) in enumerate([
             ("(value: U64) -> UWord", "{ return value; }"),
@@ -102,11 +128,24 @@ def exercise(binary, work, emulator):
             row = rows[staged["identities"][key]]
             assert row["canonicalTextVersion"] == 1
             assert row["bodyHash"] == digest("llmlang-semantic-ast/v1", row["semanticBody"])
+            assert row["implHash"] == digest("llmlang-implementation/v2", {
+                "function_signature_hash": row["functionSignatureHash"], "body_hash": row["bodyHash"],
+                "provided_contract_hash": row["providedContractHash"],
+            })
         checkout = clean_git_package(work / "git", publication)
-    with session(binary, work / "restored") as client:
+    with session(binary, work / "restored", store) as client:
         restored = client.call("import_package", {"path": str(checkout)})
         assert restored["version_hash"] == publication["version_hash"]
         assert rows == client.call("inspect_spg", {"package_name": name, "mode": "raw"})["tables"]["functions"]
+        for kind in ("UWord", "IWord", "USize", "U64", "uword", "Option<Iword>", "Usize", "ISize"):
+            valid = kind in ("UWord", "IWord", "USize", "U64")
+            response = client.call("find_functions_by_parameter_types", {
+                "scope": {"package_name": name}, "parameters": [{"type": {"descriptor": kind}}],
+            }, succeeds=valid)
+            if valid:
+                expected = {"UWord": "size", "IWord": "identity", "U64": "runtime"}.get(kind)
+                assert {r["impl_hash"] for r in response["matches"]} == (
+                    {staged["identities"][expected]} if expected else set())
         for refused in ("linux-unknown", "macos-aarch64"):
             client.call("build_package", {"package_name": name, "target": refused}, succeeds=False)
         print(publication["version_hash"], flush=True)
@@ -168,5 +207,6 @@ if __name__ == "__main__":
     parser.add_argument("server", type=Path)
     parser.add_argument("--qemu-i386")
     args = parser.parse_args()
-    with TemporaryDirectory() as work:
-        exercise(args.server.resolve(), Path(work), args.qemu_i386)
+    for store in ("file", "sqlite"):
+        with TemporaryDirectory() as work:
+            exercise(args.server.resolve(), Path(work), args.qemu_i386, store)

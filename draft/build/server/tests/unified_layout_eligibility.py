@@ -62,6 +62,11 @@ def words(c):
     draft = apply(c,create(c,"sizes"),"words",ops)
     checks = verify(c,draft)["report"]["report"]["word_checks"]
     assert len(checks)==2 and all(r["status"]=="VERIFIED" for r in checks)
+    for bits, batch in zip((32, 64), checks):
+        for key in ("signed", "unsigned", "checked", "wide"):
+            receipt = batch["inputs"][draft["identities"][key]]
+            for side in ("signed", "unsigned"):
+                assert receipt[side]["word_bits"] == (64 if key == "wide" else bits), receipt
     return publish(c,draft),checks[-1]["inputs"]
 
 
