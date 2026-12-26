@@ -9,6 +9,7 @@ use super::*;
 use crate::tests::private_state_directory;
 use serde_json::json;
 use std::os::unix::fs::PermissionsExt;
+mod floating;
 
 const EDITION: &str = llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION;
 const SIMD: &str = llmlang_spg::SIMD_LANGUAGE_VERSION;
@@ -1816,8 +1817,8 @@ fn an_unregistered_target_scope_refuses_the_state() {
     let (key, row) = program.tables["functions"].iter().next().unwrap();
     let view = program.package();
     let error = convert_local_source_body(
-        &program.manifest, &view, &RunCatalog::default(), &IdentityMap::new(),
-        &view, &mut program.tables.clone(), key, row, &[],
+        &program.manifest, &RunCatalog::default(), &IdentityMap::new(),
+        &view, &mut view.clone(), key, row, &[],
     ).unwrap_err();
     assert_eq!(error.message, "invalid implementation target scope");
     publish_crafted_fixture(&mut server, program);

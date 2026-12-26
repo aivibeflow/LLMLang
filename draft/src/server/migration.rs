@@ -1231,7 +1231,6 @@ fn convert_package(
     // converts through the production unified authoring projection (plan
     // item 112, BD-3) and a construct the projection does not admit refuses
     // the whole package (RF-32, D-2).
-    let projection_view = converted.clone();
     let FunctionConversions {
         impl_map,
         records: function_records,
@@ -1243,8 +1242,7 @@ fn convert_package(
             &migrated,
             evidence,
             run_catalog,
-            &projection_view,
-            &mut converted.tables,
+            &mut converted,
         )?
     } else {
         FunctionConversions::default()
@@ -1579,9 +1577,9 @@ fn convert_functions(
     migrated: &llmlang_spg::unified_imports::MigratedImports,
     evidence: &Evidence,
     run_catalog: &RunCatalog,
-    projection_view: &Package,
-    tables: &mut Tables,
+    candidate: &mut Package,
 ) -> Result<FunctionConversions> {
+    let tables = &candidate.tables;
     /// The stored shape of one legacy row after the IM-6 materialization.
     enum Shape {
         Local,
@@ -1661,11 +1659,10 @@ fn convert_functions(
             Shape::Local => {
                 let (new_impl, record, candidate_text) = convert_local_source_body(
                     manifest,
-                    projection_view,
                     run_catalog,
                     &output.impl_map,
                     &admission_view,
-                    tables,
+                    candidate,
                     &ready,
                     &row,
                     &pins,
@@ -1679,7 +1676,7 @@ fn convert_functions(
             }
             Shape::Foreign => {
                 let (new_impl, record) = convert_foreign_declaration(
-                    manifest, legacy_rows, migrated, evidence, tables, &ready, &row,
+                    manifest, legacy_rows, migrated, evidence, &mut candidate.tables, &ready, &row,
                 )?;
                 output.impl_map.insert(ready, new_impl);
                 output.records.push(record);
@@ -1793,23 +1790,23 @@ fn check_mapped_references(tables: &Tables, prior: &IdentityMap) -> Result<()> {
 /// package (OR-7) or of a converted provider (OR-2, OR-4), with the required
 /// contract unchanged and an unresolved pin refused (BD-4, RF-34); the body
 /// projects through the production unified authoring projection — the
-/// historical scalar lowering, the exact direct-call catalog over the
-/// converted rows and the scalar-IR projection — a pure function of the
+/// typed scalar or floating projection with exact direct calls resolved
+/// against the converted rows — a pure function of the
 /// body, the signature, the edition, the exact call catalog and the declared
 /// scope (BD-3); and the row is built and validated as a `SemanticFunction`
 /// under the ADR-074 identity with the target scope copied verbatim (BD-6,
 /// BD-8, RF-37). Returns the new ImplHash and the MP-1 mapping record.
 fn convert_local_source_body(
     manifest: &Manifest,
-    projection_view: &Package,
     run_catalog: &RunCatalog,
     local_impl_map: &BTreeMap<String, String>,
     admission_view: &Package,
-    tables: &mut Tables,
+    candidate: &mut Package,
     old_impl: &str,
     row: &Value,
     pins: &[(std::ops::Range<usize>, String)],
 ) -> Result<(String, Value, Option<String>)> {
+    let tables = &candidate.tables;
     let source = row["canonical_body"]
         .as_str()
         .ok_or_else(|| validation("missing legacy function body"))?
@@ -1857,13 +1854,13 @@ fn convert_local_source_body(
         let body = unified_source::project_primitive(&source, &active.typed, &provided)?
             .ok_or_else(|| validation("missing registered Linux syscall body"))?;
         let text = unified_source::named_primitive(&source, &provided)?;
-        return finish_local_conversion(tables, old_impl, &active_hash, provided, scope, body, Some(text));
+        return finish_local_conversion(&mut candidate.tables, old_impl, &active_hash, provided, scope, body, Some(text));
     }
     if let Some(ast) = unified_source::project_primitive(&source, &signature.typed, &provided)
         .map_err(|error| unadmitted(old_impl, error.message))? {
         let text = unified_source::named_primitive(&source, &provided)
             .map_err(|error| unadmitted(old_impl, error.message))?;
-        return finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast, Some(text));
+        return finish_local_conversion(&mut candidate.tables, old_impl, &signature_hash, provided, scope, ast, Some(text));
     }
     // The callable-form boundary of the production authoring projection: the
     // total and overflow-option forms are outside the unified increment, so
@@ -1887,6 +1884,25 @@ fn convert_local_source_body(
         if mapped.as_str() != callee.as_str() {
             rewritten.replace_range(range.clone(), &format!("\"{mapped}\""));
         }
+    }
+    // BD-3/4: use the same typed float projection and independent named
+    // replay as authoring. Resolve exact calls against the candidate as it
+    // stands after OR-7, never against the original historical rows. The
+    // authoring resolver requires a named, portable callee and its contract.
+    if llmlang_spg::named_function_text::floating::signature(&signature).is_some() {
+        signature.check_unified_computation_signature()
+            .map_err(|error| unadmitted(old_impl, error))?;
+        // A qualified provider needs a historical binding correspondence.
+        // The current authoring catalog alone cannot establish that edge.
+        if scalar_source::has_qualified_calls(&rewritten) {
+            return Err(unadmitted(old_impl, "a qualified floating package call"));
+        }
+        let (text, ast) = unified_float::author(
+            candidate, &signature, &rewritten, &provided, scope,
+        ).map_err(|error| unadmitted(old_impl, error.message))?;
+        return finish_local_conversion(
+            &mut candidate.tables, old_impl, &signature_hash, provided, scope, ast, Some(text),
+        );
     }
     // BD-3: the production projection that authors unified functions — the
     // scalar surface of the row's own signature, the historical lowering
@@ -1922,7 +1938,7 @@ fn convert_local_source_body(
         })
         .collect::<Result<Vec<_>>>()?;
     let requirement = if scalar_source::has_qualified_calls(&rewritten) {
-        Some(scalar_source::unified_requirement_context(projection_view, &rewritten)?.ok_or_else(|| {
+        Some(scalar_source::unified_requirement_context(candidate, &rewritten)?.ok_or_else(|| {
             unadmitted(old_impl, "a qualified package call")
         })?)
     } else {
@@ -2030,7 +2046,7 @@ fn convert_local_source_body(
     } else {
         None
     };
-    finish_local_conversion(tables, old_impl, &signature_hash, provided, scope, ast, named_text)
+    finish_local_conversion(&mut candidate.tables, old_impl, &signature_hash, provided, scope, ast, named_text)
 }
 
 /// BD-8: validate the canonical projection under the unified identity
