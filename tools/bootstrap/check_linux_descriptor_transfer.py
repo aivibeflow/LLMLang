@@ -75,7 +75,7 @@ def challenge(c, workspace, table):
     )
 
 
-def check_transfers(report):
+def check_transfers(report, *, syscalls=IO, stdlib=STDIO):
     proofs = report["descriptor_transfers"]
     assert len(proofs) == 3
     seen = set()
@@ -87,8 +87,8 @@ def check_transfers(report):
         fd, cmd, minimum = q["source"]["duplicate_operands"]
         seen.add(fd)
         assert (cmd, minimum) == (1030, 3)
-        assert q["fcntl"]["binding"]["interface"]["version_hash"] == IO
-        assert q["cleanup"]["selection"]["version_hash"] == STDIO
+        assert q["fcntl"]["binding"]["interface"]["version_hash"] == syscalls
+        assert q["cleanup"]["selection"]["version_hash"] == stdlib
         for key, field in [("owned_close_queries", "file_close"), ("seek_queries", "file_seek")]:
             assert q[key] == {i: p["query_hash"] for i, p in report[field].items()} and len(q[key]) == 1
         assert q["local_frame"] == dict(
@@ -144,7 +144,7 @@ def check_raw(report):
     return {n: PUBLICATIONS["libc"]["operations"][n]["query"] for n in ("dup", "dup3")}
 
 
-def observe(work, built, managed):
+def observe(work, built, managed, level="O0"):
     name = "transfer" if managed else "raw"
     names = ("stdin", "close", "seek") if managed else ("dup", "dup3", "errno_get", "errno_set")
     prefix = "stdlib.io." if managed else "libc."
@@ -152,7 +152,7 @@ def observe(work, built, managed):
     if managed:
         imports += f"use restored::Constant_{SEEK_FROM} as Origin;\n"
     witness = Path(__file__).with_name("linux_descriptor_" + name + "_witness.rs")
-    exe = io.compile_witness(work, built, "O0", name, imports + witness.read_text())
+    exe = io.compile_witness(work, built, level, name, imports + witness.read_text())
     if not managed:
         subprocess.run([exe], cwd=work, check=True, timeout=15)
         return

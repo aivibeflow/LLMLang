@@ -1,0 +1,697 @@
+{
+  "0001-hello-world": {
+    "O0": "baaad06fa9b0ff0a1a3f1e5c143303a9774ab0a818430d322e3d052811da8248",
+    "O3": "20561f2d20d0517eeda9f55ea02fc7a808dc85802574367f6c7191802d9206d2",
+    "bindings": [
+      {
+        "impl_hash": "a7e5f5acb699eef43609d42d92071982584b0173d42a6a36af91f93f1f6ec8c6",
+        "interface_hash": "49b0c7549ad72c9fa275f2969430af2c3cd9a339bac02df206e6e4db36c691ba",
+        "package_name": "0001-hello-world"
+      },
+      {
+        "impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+        "package_name": "builtin"
+      },
+      {
+        "impl_hash": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+        "interface_hash": "4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+        "interface_hash": "52eef3611e29807234f216901a5e9784c8155f0afc50dbf05caa14a1059ddc8b",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd",
+        "interface_hash": "ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "interface_hash": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+        "interface_hash": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd",
+        "interface_hash": "f07d74a2b8baa51677a4135b619ad5a0c50ee04c61c18aafb4cdc569f6a5f585",
+        "package_name": "syscalls"
+      }
+    ],
+    "imports": {
+      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+    },
+    "obligations": "653aefaeb58c522e3703b2b219d875226e6da8bae70605ea93643d38619b0593",
+    "proof": {
+      "a7e5f5acb699eef43609d42d92071982584b0173d42a6a36af91f93f1f6ec8c6": "7faf6b26c95b07e404df2ffba784bf31b482dbfcf83d4e6b7962f056f7416b41"
+    },
+    "semantic": "d36a678da5594e33b0c30431f9f9f0bf294ac76f25796dc64bf13fbb51243f80",
+    "version": "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc"
+  },
+  "0002-echo": {
+    "O0": "1e4009669e0dee55de662ceabf87bf6b567903cd91d68bec97c8b9bc28001ab8",
+    "O3": "284663aa62523749e552b79af01822242de5471c6376c0e9589128fe662d169e",
+    "bindings": [
+      {
+        "impl_hash": "9fa81e123f985371de779b22cbad6603a2e9487a3f063e1966f9b0ed1ef4ef26",
+        "interface_hash": "ea243b7813563391086fcc7de52a926dbb2af47fee76c98e22b517de86bb3aef",
+        "package_name": "0002-echo"
+      },
+      {
+        "impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+        "package_name": "builtin"
+      },
+      {
+        "impl_hash": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+        "interface_hash": "4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+        "interface_hash": "52eef3611e29807234f216901a5e9784c8155f0afc50dbf05caa14a1059ddc8b",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "e2af93e4b2559c61ff7f959174427179a8333d53bc9da6f03710cea4288d9b64",
+        "interface_hash": "70c28c7e8923192dfad94b4928fc9f47c9f1eac89d295c57e5866e50f1831908",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd",
+        "interface_hash": "ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "interface_hash": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+        "interface_hash": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd",
+        "interface_hash": "f07d74a2b8baa51677a4135b619ad5a0c50ee04c61c18aafb4cdc569f6a5f585",
+        "package_name": "syscalls"
+      }
+    ],
+    "imports": {
+      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+    },
+    "obligations": "620e72d3cf313bc6785fa31de0b49e2e6eb41b6d8a81d15ed21dc7e6e93236bf",
+    "proof": {
+      "9fa81e123f985371de779b22cbad6603a2e9487a3f063e1966f9b0ed1ef4ef26": "5f16ceb61195cb2af1c2886e7511bc86afb0cca5c8c0c15cb2a0ae7991598bbe"
+    },
+    "semantic": "b5b7bb6b178fb8cb7116370a084b5863c21ad876c73197f9d09d1f6ec13fd553",
+    "version": "1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0"
+  },
+  "0003-calculator": {
+    "O0": "0b14b8edc94d076ffdca2910c80b2fe3ed6ce0256bfe9ebf71dbb525f1dd4c37",
+    "O3": "c7729a5f7ab7b6b69df5fd96e6b8dcce1e0d5eedbff4f05318fe5c0b5715341e",
+    "bindings": [
+      {
+        "impl_hash": "54ea3d276b84d521d01b303e76dcb10bc447139c7a7c5a2ba352a662282e1591",
+        "interface_hash": "4ea0128bc2f95601c342a8522281c01c4e5aa9f9d32da5ba15a920b475e46814",
+        "package_name": "0003-calculator"
+      },
+      {
+        "impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+        "package_name": "builtin"
+      },
+      {
+        "impl_hash": "478c0a02c0402dda1f91accc316ebece85e8b4fce858779b4703e510ae88bb60",
+        "interface_hash": "87dbdabadb51c628b397d0e68548e778d8219e5a1a05f958a19b2be6954c6d76",
+        "package_name": "calculator_ops"
+      },
+      {
+        "impl_hash": "ef036fd0f83cdecc40d51c1f4265a6c0911b4a06066692e1c369644549749e93",
+        "interface_hash": "8d0f34b5fe751c3c198f0bd3cc04a94445e2725baf5459a4e5a778e58c629240",
+        "package_name": "calculator_ops"
+      },
+      {
+        "impl_hash": "e1d3ee9b4eacb4c7d7b5daa19286686c627560163be4cf7a8dc4b54956f19038",
+        "interface_hash": "bddb098dfa24dea1bb706450dbfaf2dcdead04f24974cc487e92d14398786c5d",
+        "package_name": "calculator_ops"
+      },
+      {
+        "impl_hash": "d1d7fb326d957522dbe2115c091a97f7a4a5e6325984fe17cd38067e63de134a",
+        "interface_hash": "c33211864f4b6d9c3c7dcadaba5456a20a03b53dfb7c3c568c1f78080e042f39",
+        "package_name": "calculator_ops"
+      },
+      {
+        "impl_hash": "2d9ba7bbb0dadb2442456445f754abce47fde3272fbba3a44e297916297ca2dc",
+        "interface_hash": "02b632ff85edf31416fbd024c302628cb2e32ef88f070a3fb31854a387d0d2c2",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a09c356c24cb7f23035d7b307b4c654c096fe21b052e35650d2231280eb66333",
+        "interface_hash": "25929690cc35553cc90fa7261247a51e05e3a9f4f08d2e42f85c0f6251ec8454",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "d06f1afad62b988c217bd955dfff8f5a9c9c5ea0e6a8ce1f59ac21ba60c05abc",
+        "interface_hash": "29ba1bf235bbab2a9ee887853df48343b7ce29f75f966c581487968021f74de5",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "64b31dbe4463940f24626f0867c06699743a7945b1ae5275f55cc05bfe496d01",
+        "interface_hash": "2a95528c314dcd1ef8b7721eb023d00a79cdd7f58e0c0610c24bf2335936622f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+        "interface_hash": "4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "2c44de07399afa3c9970e7befdcbed51069b8403ae1d7062407a2e49eeb11d90",
+        "interface_hash": "4f80fe6b94aa9495f6263751a4e425b05a0e3414ab0da687cb93715f9ae6f909",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+        "interface_hash": "52eef3611e29807234f216901a5e9784c8155f0afc50dbf05caa14a1059ddc8b",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "34f8dc74f48460e75a09a18d07ecc15231b1cfdff4f487ae95959d1fbb34d715",
+        "interface_hash": "642bf75bb5d515b136ba285e5657bc66148bd0b92b7da293320947eb7437c6e9",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "1eda5da52fce5accec677611290fdbdfe6ddb45040b5ed2d3ba64d56065949ac",
+        "interface_hash": "6af0c0b053c4c2869b89dd4b2d4e4e9f590019035e38ac1a4afb14452ccbdc30",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+        "interface_hash": "6b0c837ec4153365f82379cde86c322649c3dfe09f0961c212a25e64cdace5c8",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "5927db9561853c7c17f0ea6984716b7ad62d3dc9946c65b1aad84f28e541421d",
+        "interface_hash": "7a0c57808bed76dd0982c999eef1323ea50b2b1effe025110f629ed28988577f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "d1714d5481c1a0859dd247c467c28c925f8873f8d173a5e00982acb086f7fc13",
+        "interface_hash": "8584a607a470662fbedcb6abce1c5188560c3ce65df899e086fc943e0f8d6662",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "b5e37518b6721d88d14f71a0b5123437ecd00a7e9fa54be38d3adfdd395eab43",
+        "interface_hash": "abfc15d91d6a853a8f371f1ea62ebe4f9dbf2b11ed6f555bd26bf1469c1cc45c",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d",
+        "interface_hash": "e8bfb47b0494d2c58c54ae90de625193d03f17fd1f3d29c79f35ab186a17d6ee",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd",
+        "interface_hash": "ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "cd15f9cc9ed2f8b17890de9654d0fbc00ba4c86c3efe296ebc17abf8d659f992",
+        "interface_hash": "eeafd2294e5cb0afa1f95da94bf6549149d75e57da7c7b0c75091a036b8d7d44",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "39330e8a8a93210c7da6d20e7f3aecb619b44f92d197d0a2a0ad3eeef5d1ef3b",
+        "interface_hash": "f3c8e4931074b527356e1c4854affdba181d67813e2859f312b2eb8af137ba44",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "5e8596840885d783aabd722139fbbac0769392def749da160ba89a3e110ddb49",
+        "interface_hash": "f40b1681f8d2a71014786e032d642c1c9bced6f53a4c913a9c5aafca460e4383",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "e0e19cbed5707f9caec869ed3183e404d93a13f6b0b7667fedce23084b192e20",
+        "interface_hash": "f55653940c3ea01b6dbe9afb677ea1256ccbcd6ecfec3ad4d43b09147fcdb199",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "interface_hash": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+        "interface_hash": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+        "interface_hash": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd",
+        "interface_hash": "f07d74a2b8baa51677a4135b619ad5a0c50ee04c61c18aafb4cdc569f6a5f585",
+        "package_name": "syscalls"
+      }
+    ],
+    "imports": {
+      "calculator_ops:native_package": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737",
+      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+    },
+    "obligations": "d6c7b91af47712edb78b72a0117cb2cb302c921c911e892664ce3eec795128cf",
+    "proof": {
+      "54ea3d276b84d521d01b303e76dcb10bc447139c7a7c5a2ba352a662282e1591": "6def653c08ffcf1af1057d3cbbc49daff69f6226364e9c0e025df18d79084967"
+    },
+    "semantic": "dc479e80d7b6c10d9c92554ec007b57675c7d79a6327bd649b54a892e557d319",
+    "version": "2d625062059689ddae8281b73d0e1bd4c54c28c03a41ac4aa0e10a14078e8af8"
+  },
+  "0009-syscall-hello-world": {
+    "O0": "d30ad9857a389f6fbeb37e925d46f80b6527e3ffc66ac59a5888cf47788e0c10",
+    "O3": "1932017de20c4b652bfecb9087ceae263c92065a61b5f6a80e3da3df63332d5b",
+    "bindings": [
+      {
+        "impl_hash": "55b4db68b693408c7e0e584d4e166b13c0a6775279f5d64d68b584f30db2cfea",
+        "interface_hash": "b2b99b452be1b5013a09227a82252711cab34bf9d8e492c15cdb72c2cf56cfe3",
+        "package_name": "0009-syscall-hello-world"
+      },
+      {
+        "impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+        "package_name": "builtin"
+      },
+      {
+        "impl_hash": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "interface_hash": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "package_name": "syscalls"
+      }
+    ],
+    "imports": {
+      "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+    },
+    "obligations": "c636c719a19951ad13405f592d356c2b1f6ff4e202b1aa1fad6f2ec1a1870de7",
+    "proof": {
+      "55b4db68b693408c7e0e584d4e166b13c0a6775279f5d64d68b584f30db2cfea": "7b956a7debf01205fba509e648b911f9a234593876733c6981d1d4811fb6379f"
+    },
+    "semantic": "fcb347bf1d76edc5161ba208260d0417c1f9a0713c6f2cc497fbb09c34ef793e",
+    "version": "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc"
+  },
+  "0010-balance-transfer": {
+    "O0": "4317c29ea15933e5b48b818df715398b224df7dcf003778037e4a644e562f14e",
+    "O3": "5eab5e97a2cd61c8e2bcfa365727815f1f1ba4d9c480d583b7f293677509505b",
+    "bindings": [
+      {
+        "impl_hash": "c14e4400d7b64da083bd1f2b28bde8608a6694838892513c0029bf691135a2ca",
+        "interface_hash": "a64654e6d384d4dff380c9fc9ab4c1a89ed7522e4da5645a34552f292ba807ec",
+        "package_name": "0010-balance-transfer"
+      },
+      {
+        "impl_hash": "39b0dc8f627b8906fb4eab56779a17cc10d132dfef5e3ea19bb73ba6585c2ee9",
+        "interface_hash": "5ebfa887aae4988fa14b2ffc0ef2bedd3703740c2b778471ad690b66d84ff10d",
+        "package_name": "balance_ops"
+      },
+      {
+        "impl_hash": "fa2bf1701893ecd4a9cce19dd38acc96674f43abaaddc1a9f98e2f9686388cc3",
+        "interface_hash": "7204013d50e3d7837397b8a3833033062990dac7d6c153bfbab3160d23126e32",
+        "package_name": "balance_ops"
+      },
+      {
+        "impl_hash": "a274a9d9042453fb6249d60250b4bf15fe807a04c17fad5c04ee38189ed815be",
+        "interface_hash": "bd3fc171c3d39a3c93309353b0461fec7774b07ebb20c9f479567211f833deb3",
+        "package_name": "balance_ops"
+      },
+      {
+        "impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+        "package_name": "builtin"
+      },
+      {
+        "impl_hash": "a09c356c24cb7f23035d7b307b4c654c096fe21b052e35650d2231280eb66333",
+        "interface_hash": "25929690cc35553cc90fa7261247a51e05e3a9f4f08d2e42f85c0f6251ec8454",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "64b31dbe4463940f24626f0867c06699743a7945b1ae5275f55cc05bfe496d01",
+        "interface_hash": "2a95528c314dcd1ef8b7721eb023d00a79cdd7f58e0c0610c24bf2335936622f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+        "interface_hash": "4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "2c44de07399afa3c9970e7befdcbed51069b8403ae1d7062407a2e49eeb11d90",
+        "interface_hash": "4f80fe6b94aa9495f6263751a4e425b05a0e3414ab0da687cb93715f9ae6f909",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+        "interface_hash": "52eef3611e29807234f216901a5e9784c8155f0afc50dbf05caa14a1059ddc8b",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "d1714d5481c1a0859dd247c467c28c925f8873f8d173a5e00982acb086f7fc13",
+        "interface_hash": "8584a607a470662fbedcb6abce1c5188560c3ce65df899e086fc943e0f8d6662",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "5ecd24bdd0b10bca494c39e2a66fbd719fd63e87b55913e16c600b395e4d934f",
+        "interface_hash": "d356c5467de254d2cc46d2d2e5b94d251777463aa7c6a0c8b5f270b54360ecb8",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd",
+        "interface_hash": "ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "cd15f9cc9ed2f8b17890de9654d0fbc00ba4c86c3efe296ebc17abf8d659f992",
+        "interface_hash": "eeafd2294e5cb0afa1f95da94bf6549149d75e57da7c7b0c75091a036b8d7d44",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "39330e8a8a93210c7da6d20e7f3aecb619b44f92d197d0a2a0ad3eeef5d1ef3b",
+        "interface_hash": "f3c8e4931074b527356e1c4854affdba181d67813e2859f312b2eb8af137ba44",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "5e8596840885d783aabd722139fbbac0769392def749da160ba89a3e110ddb49",
+        "interface_hash": "f40b1681f8d2a71014786e032d642c1c9bced6f53a4c913a9c5aafca460e4383",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "e0e19cbed5707f9caec869ed3183e404d93a13f6b0b7667fedce23084b192e20",
+        "interface_hash": "f55653940c3ea01b6dbe9afb677ea1256ccbcd6ecfec3ad4d43b09147fcdb199",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "interface_hash": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+        "interface_hash": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd",
+        "interface_hash": "f07d74a2b8baa51677a4135b619ad5a0c50ee04c61c18aafb4cdc569f6a5f585",
+        "package_name": "syscalls"
+      }
+    ],
+    "imports": {
+      "balance_ops:native_package": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335",
+      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+    },
+    "obligations": "92eaca816d78be3c3db1e158dcdcd2800bf22818fe735ee52dd1aceaaa8935fb",
+    "proof": {
+      "c14e4400d7b64da083bd1f2b28bde8608a6694838892513c0029bf691135a2ca": "a3f80d56ea7aa92c51182219c930ef446fa7fa83c357e3c6af40fff75b55a9a0"
+    },
+    "semantic": "50f76e6dab892bfb3f2da32179609c98421df692ce4b4e12302d16efb62d9bd5",
+    "version": "b4f3e7a1f908b699440282ecc60d7d24d39888233302ac755bbf55b4fe71ed88"
+  },
+  "stdlib": {
+    "O0": "e2fdd2819e5df97b474bc9092fb7d8205c70308c3c3e8ec21ec4bca4d6ff368b",
+    "O3": "ada2b588f27da733faddd2cfcaab99c2c7636eff978060de32b7a4eae0bdb2dc",
+    "bindings": [
+      {
+        "impl_hash": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2",
+        "interface_hash": "bade2269c9d12db483a36295cf56f9864b34f66e8fbfe33777a5e12b08acaeb7",
+        "package_name": "builtin"
+      },
+      {
+        "impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+        "package_name": "builtin"
+      },
+      {
+        "impl_hash": "2d9ba7bbb0dadb2442456445f754abce47fde3272fbba3a44e297916297ca2dc",
+        "interface_hash": "02b632ff85edf31416fbd024c302628cb2e32ef88f070a3fb31854a387d0d2c2",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "2586a4057dfe353139650e34f95ac01cb28ed18d4efc279fd853a9e82444f628",
+        "interface_hash": "1260b76f1700370cfa3da65dbfb70ca0c530f0e9832ff35d10b07676c260d50b",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a09c356c24cb7f23035d7b307b4c654c096fe21b052e35650d2231280eb66333",
+        "interface_hash": "25929690cc35553cc90fa7261247a51e05e3a9f4f08d2e42f85c0f6251ec8454",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "afaf780cb2106715d9358958447d42490396e8ba30fa2f62e0d6a919f0e85ef8",
+        "interface_hash": "29607a5b67bf0f09f129f169fddd6385c4c07cc8b3635819b292b0fc3393eaff",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "d06f1afad62b988c217bd955dfff8f5a9c9c5ea0e6a8ce1f59ac21ba60c05abc",
+        "interface_hash": "29ba1bf235bbab2a9ee887853df48343b7ce29f75f966c581487968021f74de5",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "64b31dbe4463940f24626f0867c06699743a7945b1ae5275f55cc05bfe496d01",
+        "interface_hash": "2a95528c314dcd1ef8b7721eb023d00a79cdd7f58e0c0610c24bf2335936622f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "99e3f573bb183f80757195eaa38eb2b2124b478e11eddf346f2988926e51c57e",
+        "interface_hash": "324849d1dc817b68187642b0280f3dfbc169dba43be15d95c5e1599996804410",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
+        "interface_hash": "4a2b6245b65d3e47af6882ceadd52f9a1b540a1e4c3e5713ade058dbf5783ccd",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "2c44de07399afa3c9970e7befdcbed51069b8403ae1d7062407a2e49eeb11d90",
+        "interface_hash": "4f80fe6b94aa9495f6263751a4e425b05a0e3414ab0da687cb93715f9ae6f909",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+        "interface_hash": "52eef3611e29807234f216901a5e9784c8155f0afc50dbf05caa14a1059ddc8b",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc",
+        "interface_hash": "55aa115f24d8222fd03f9cd71c241518b30d6ae6c01b792f3b86b4a883bcad66",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b",
+        "interface_hash": "56564bb60e97617e8e4a08bddad27ef1cc253c815f0c6b26db61098e6b40104d",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "e32eed431d29857f2a603bb43421e1baabb931b4c11659e1b3b53b5214abbd52",
+        "interface_hash": "5bffdff52c037b60cf781d69b4cd978834c5dddb5345629930e6aabe74254788",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "34f8dc74f48460e75a09a18d07ecc15231b1cfdff4f487ae95959d1fbb34d715",
+        "interface_hash": "642bf75bb5d515b136ba285e5657bc66148bd0b92b7da293320947eb7437c6e9",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "78d504d04f7f8844352952b0102cc0770005308e75e493c752b3c1cf4cfcf781",
+        "interface_hash": "6568b1d56f1d608b7ddf7f9dfa0994b6da8029ae0db0ad006b0768f6f9db0ce7",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "1eda5da52fce5accec677611290fdbdfe6ddb45040b5ed2d3ba64d56065949ac",
+        "interface_hash": "6af0c0b053c4c2869b89dd4b2d4e4e9f590019035e38ac1a4afb14452ccbdc30",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+        "interface_hash": "6b0c837ec4153365f82379cde86c322649c3dfe09f0961c212a25e64cdace5c8",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "e2af93e4b2559c61ff7f959174427179a8333d53bc9da6f03710cea4288d9b64",
+        "interface_hash": "70c28c7e8923192dfad94b4928fc9f47c9f1eac89d295c57e5866e50f1831908",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc",
+        "interface_hash": "753a626d778bd2fdd30834e3cd0a5d3fb9764e8ca16c74b49198e0260aa8955e",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "dd703f9854398e1d1d42f7748bd77c3a79d091b1894165c34e7497944c63fd86",
+        "interface_hash": "78f47d734faa0c3fc4c695ecb9ad8a0d917d594b53bb65681b4d1a4e76f8e78e",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "5927db9561853c7c17f0ea6984716b7ad62d3dc9946c65b1aad84f28e541421d",
+        "interface_hash": "7a0c57808bed76dd0982c999eef1323ea50b2b1effe025110f629ed28988577f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+        "interface_hash": "856efef74fc6d92729efd8524186e7b9a6efee6bcc8bb657df434cf51008bbbc",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "d1714d5481c1a0859dd247c467c28c925f8873f8d173a5e00982acb086f7fc13",
+        "interface_hash": "8584a607a470662fbedcb6abce1c5188560c3ce65df899e086fc943e0f8d6662",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "6e9922db409a09f8bfaccd7f7f1932b0553e9e388f60bf96f31aa54695984353",
+        "interface_hash": "88f9cb5496f8745cd6c96876fdb7b77af21d3fdfc1b063858cb80ee1e329cbbf",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "e2c644de27956e84dfa038f9eea5f6589d1747e7db5f45377be93b61ee9f1fbd",
+        "interface_hash": "8bc7e47a632525da4abdf28c53587cada385a00b7e4d29bb793fb941905ba711",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "164e1cee20656cb18e2bb4ecde0544012071f8af313b13fb3a91c352dd7cd8e4",
+        "interface_hash": "97adcb1a0a31331324c493e99792aaa9aef5bd2990584bdf6423b82f6e867d0d",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "2b5ad4c52b078aa53662d1aa5efbf2b7776eb41c17d5c39de415549a59df4bcf",
+        "interface_hash": "a9d621f0d031acaf8c261f396e59389d8f75d6a827c53b4531a4aad251172c3c",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "b5e37518b6721d88d14f71a0b5123437ecd00a7e9fa54be38d3adfdd395eab43",
+        "interface_hash": "abfc15d91d6a853a8f371f1ea62ebe4f9dbf2b11ed6f555bd26bf1469c1cc45c",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a72c8a407ee2166662273d3612f2bf2e6ad010e1d6b1efa3cabba9855c7c5bb3",
+        "interface_hash": "b40c3865b6da196b6fcb208b400539f66c425cef35e20bd797ad7dfd1372c6b9",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "8866d0ad473e612966307d38e27559919f7ab36a45790fa8e8fcd83298b5f0ba",
+        "interface_hash": "d052a6b1bbd7995a0aeb4af0ee3958c139868b738472d46dc9a01f99335b458a",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "5ecd24bdd0b10bca494c39e2a66fbd719fd63e87b55913e16c600b395e4d934f",
+        "interface_hash": "d356c5467de254d2cc46d2d2e5b94d251777463aa7c6a0c8b5f270b54360ecb8",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "eb4f54d3cf9b690ded8d7dd3fb711368d07a0ef2411b1ab89174a8e15497d159",
+        "interface_hash": "da68e209401299be3c2f1389cc89141826eed7c3ac894a5bcbdcecf62a1cf95f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d",
+        "interface_hash": "e8bfb47b0494d2c58c54ae90de625193d03f17fd1f3d29c79f35ab186a17d6ee",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a008b64fa34da2986fa08cd7aa32faace544b0f4ac8dc8099f904e627c6f7b08",
+        "interface_hash": "e9f142a0243d14f2c24d62e83fa7dd00eceb3d4c779add3db7aa27dca251130c",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd",
+        "interface_hash": "ea116a2333f25d735a6ad66630855490f9d9b548c77e8f1df3b4f91c5093fb5f",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "1947213cf368f2656ee0d83f25f0f9561395c974f29fdde9be3d48e35bcdfca6",
+        "interface_hash": "ed4e0e6f9e160af198a59f7c174153ab250af6e6ed344861529dc22428f8a607",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "cd15f9cc9ed2f8b17890de9654d0fbc00ba4c86c3efe296ebc17abf8d659f992",
+        "interface_hash": "eeafd2294e5cb0afa1f95da94bf6549149d75e57da7c7b0c75091a036b8d7d44",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "39330e8a8a93210c7da6d20e7f3aecb619b44f92d197d0a2a0ad3eeef5d1ef3b",
+        "interface_hash": "f3c8e4931074b527356e1c4854affdba181d67813e2859f312b2eb8af137ba44",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "5805c14dfdb0cf5972e78f1057432cc9a4a05fdc20babd18d3c9e94f0d2b9b6e",
+        "interface_hash": "f40252d83e718df8bea1d425b669622d023042d97f164437ec25a69eb8c19c7a",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "5e8596840885d783aabd722139fbbac0769392def749da160ba89a3e110ddb49",
+        "interface_hash": "f40b1681f8d2a71014786e032d642c1c9bced6f53a4c913a9c5aafca460e4383",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "e0e19cbed5707f9caec869ed3183e404d93a13f6b0b7667fedce23084b192e20",
+        "interface_hash": "f55653940c3ea01b6dbe9afb677ea1256ccbcd6ecfec3ad4d43b09147fcdb199",
+        "package_name": "stdlib"
+      },
+      {
+        "impl_hash": "c34b83bd8c36d3c5d07e0a045714fb7510eff7fcfaa5fa97a0d8e31a37616c8c",
+        "interface_hash": "03211f99b4f12c6c18784176c47f10ef0fd521cea7fab5f31d39e7ef3b906b7f",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "a0515dde50c8f1bc9f4425141dadc35f776634d9ee41ef036a79560bfa07e2f5",
+        "interface_hash": "05d53f2dca7c0ad89bb33f3f5511758e77eb6c9edf943fc1bbc6d35edfb25787",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+        "interface_hash": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+        "interface_hash": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "29329a0a8524261b263cb27e7a73a677df4ca9737f88d02dc1a97ac951e9482f",
+        "interface_hash": "53da54e9690356d30fc6f8bed593cb996180adc06fc03c24a8395075bc4f8484",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "16ed5b5bd490177652aaecbef79ed4815a697e760cc999b8caf381ecff601d06",
+        "interface_hash": "634c478f094b8298102370008d37b11a27af69985f982e0eaf734879142db912",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+        "interface_hash": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+        "package_name": "syscalls"
+      },
+      {
+        "impl_hash": "1ef3fe38e94a88400ec07c62824f77f35182d66583ab7f0879c646cde5e58efd",
+        "interface_hash": "f07d74a2b8baa51677a4135b619ad5a0c50ee04c61c18aafb4cdc569f6a5f585",
+        "package_name": "syscalls"
+      }
+    ],
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+    },
+    "obligations": "78e61280bbd9df85c4a48b44f787b7fa0c4af9ebe8ee9ad240767367f7954da1",
+    "proof": {
+      "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d": "6cee42a05de161e70e703f3a1eb846f5c957f1ba15d2438e0a272eefcb2ba317",
+      "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd": "254647fa1792efa1139bf3a4a41ef66907e947a639cd681e9bfce1da366ab75c",
+      "e0e19cbed5707f9caec869ed3183e404d93a13f6b0b7667fedce23084b192e20": "d748a0e661f1a1e9d0bf60d757a118d422b6e82f416892c89e97ab12c15ed136"
+    },
+    "semantic": "977a2676e05cd651665dd4607287b701e0f77e35f511d9df7828c9beda6bd966",
+    "version": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+  }
+}

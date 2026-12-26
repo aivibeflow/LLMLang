@@ -45,15 +45,20 @@ pub(super) fn link(
         "calculator_ops" => "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737",
         _ => return Err(validation("unknown helper selection")),
     };
+    // Both exact publications select the same File providers. The selected
+    // binding and ownership evidence below still depend on the actual graph.
+    let file_graphs = [
+        "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d",
+        "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1",
+    ].map(|syscalls| json!({
+        "builtin:native_package":"6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package":syscalls,
+    }));
     if helper_inputs["version_hash"] != expected
         || helper_inputs["imports"] != json!({})
         || import.version.is_none()
         || evidence["stdlib"]["version_hash"] != STDLIB
-        || evidence["stdlib"]["imports"]
-            != json!({
-            "builtin:native_package":"6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
-            "syscalls:native_package":"e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
-            })
+        || !file_graphs.contains(&evidence["stdlib"]["imports"])
     {
         return Err(validation(
             "numeric consumer requires the checked arithmetic and File graphs",
