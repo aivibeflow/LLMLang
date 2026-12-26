@@ -4,6 +4,7 @@ use crate::{canonical_ast::{AuthoredExpression as Expr, AuthoredStatement as Stm
 use syn::{Block, Ident, Pat};
 
 pub(super) enum Context {
+    Cursor(super::owned_cursor::Context),
     Move(Ident),
     MoveAllocation(Ident),
     Utf8Transfer(Ident),
@@ -18,6 +19,9 @@ impl Context {
     pub(super) fn parse(signature: &str) -> Result<Option<Self>> {
         fn ident(text: &str) -> Result<Ident> {
             syn::parse_str(text).map_err(|error| invalid(format!("invalid named parameter: {error}")))
+        }
+        if let Some(kind) = super::owned_cursor::context(signature) {
+            return Ok(Some(Self::Cursor(kind)));
         }
         if let Some(input) = super::utf8_transfer::parameter(signature)? {
             return Ok(Some(Self::Utf8Transfer(input)));
@@ -72,6 +76,7 @@ impl Context {
 
     pub(super) fn body(&self, block: &Block) -> Result<ScalarBody> {
         match self {
+            Self::Cursor(kind) => super::owned_cursor::project(block, kind).map(|(body, _)| body),
             Self::Utf8Transfer(input) => super::utf8_transfer::project(block, input),
             Self::ByteReservation { capacity, failure } => super::byte_reservation::project(block, capacity, failure),
             Self::Move(input) => owned::moved(block, input),

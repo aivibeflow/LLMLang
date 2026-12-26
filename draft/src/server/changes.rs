@@ -1873,6 +1873,12 @@ pub(super) fn put_unified_function(
             return stage_unified_function(package, parsed, op.body(), provided, (arch, os), Some(text));
         }
     }
+    if llmlang_spg::named_function_text::owned_cursor::signature(parsed) {
+        super::byte_reservation::check_contract(package, provided, (arch, os))?;
+        let (text, body, _) = llmlang_spg::named_function_text::owned_cursor::author(source, parsed)
+            .map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::byte_reservation_signature(parsed) {
         super::byte_reservation::check_contract(package, provided, (arch, os))?;
         let (text, body) = llmlang_spg::named_function_text::NamedFunctionText::from_byte_reservation(source, parsed)
