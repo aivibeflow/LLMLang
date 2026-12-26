@@ -5,6 +5,7 @@ use super::*;
 use llmlang_spg::{checked_record_transform as transform, structure::MemberType};
 
 struct Model {
+    input: String,
     layouts: BTreeMap<String, llmlang_spg::structure_layout::ExactLayout>,
     // Logical paths, actual input paths after reconstruction, signed widths.
     fields: Vec<(String, String, u32)>,
@@ -16,11 +17,14 @@ impl Model {
     fn new(package: &Package, typed: &Value, ast: &Value) -> Result<Self> {
         let root = llmlang_spg::checked_callback::record_operand(typed)
             .ok_or_else(|| validation("missing callback record"))?;
-        if typed["parameters"][0]["name"] != "value"
-            || typed["parameters"].as_array().map(Vec::len) != Some(1)
-        {
-            return Err(validation("expected one record parameter named value"));
-        }
+        // Field references and counterexamples use the source role. Solver
+        // identifiers stay positional, and the output role is never an input.
+        let input = typed["parameters"]
+            .as_array()
+            .filter(|parameters| parameters.len() == 1)
+            .and_then(|parameters| parameters[0]["name"].as_str())
+            .filter(|name| *name != "result")
+            .ok_or_else(|| validation("expected one record parameter distinct from result"))?;
         let layouts = llmlang_spg::abi_contract::foreign_layouts(
             &package.tables,
             llmlang_spg::LINUX_X86_64_C_ABI,
@@ -85,6 +89,7 @@ impl Model {
             }
         }
         Ok(Self {
+            input: input.to_owned(),
             layouts: layouts.exact,
             fields,
             parameters: args.join(", "),
@@ -101,7 +106,7 @@ impl Model {
 
     fn term(&self, text: &str, post: bool) -> Result<(String, Option<u32>)> {
         for (i, (path, _, bits)) in self.fields.iter().enumerate() {
-            if text == format!("value{path}") {
+            if text == format!("{}{path}", self.input) {
                 return Ok((format!("x{i}"), Some(*bits)));
             }
             if post && text == format!("result{path}") {
@@ -320,7 +325,10 @@ pub(crate) fn job(
     let mut job = obligation.clone();
     job["implementation_hash"] = json!(id);
     job["struct_impl_hash"] = typed["result"]["struct_impl_hash"].clone();
-    job["signature"] = json!({"roles":[{"name":"value","shape":typed["result"]},{"name":"result","shape":typed["result"]}]});
+    job["signature"] = json!({"roles": [
+        {"name": model.input, "shape": typed["parameters"][0]["type"]},
+        {"name": "result", "shape": typed["result"]},
+    ]});
     job["record_result"] = query;
     Ok(Some(job))
 }
@@ -334,7 +342,7 @@ fn render(model: &Model, pre: &str, post: &str) -> Result<Option<crate::record_r
         script.push_str(&format!(
             "(declare-const x{i} Int)\n(assert (and (<= (- {bound}) x{i}) (< x{i} {bound})))\n"
         ));
-        inputs.insert(format!("value{path}"), format!("x{i}"));
+        inputs.insert(format!("{}{path}", model.input), format!("x{i}"));
     }
     for (i, (path, source, _)) in model.fields.iter().enumerate() {
         let j = model
