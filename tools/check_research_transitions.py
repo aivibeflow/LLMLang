@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 from pathlib import Path
 import re
 import subprocess
@@ -37,10 +38,12 @@ def registry_at(root, revision):
             for s in json.loads(git(root, "show", f"{revision}:{path}"))["studies"]}
 
 
-def comparisons(root, base, previous):
+def comparisons(root, base, previous, upstream=None):
     """During registry rollout the PR base has no studies. Anchor at first enforcement."""
     head = git(root, "rev-parse", "HEAD").strip()
     refs = {head}
+    if upstream:
+        refs.add(commit_id(upstream))
     if base:
         refs.add(commit_id(base))
     if previous:
@@ -88,7 +91,7 @@ def evidence_blocks(text):
         yield item
 
 
-def check_verdict(root, study, criterion, revisions, previous):
+def check_verdict(root, study, criterion, revisions, previous, inherited_base=None):
     key, cid = study["id"], criterion["id"]
     where = f"{key}/{cid}"
     matches = []
@@ -125,7 +128,13 @@ def check_verdict(root, study, criterion, revisions, previous):
         rev = freeze
         separate.append(item["selection"]["path"])
     if previous in revisions:
-        require(git(root, "merge-base", rev, previous).strip() == rev,
+        # A result published on the base after the PR diverged must be
+        # preregistered on that line of history. Keep all other checks,
+        # including retention against both parents and observation ancestry.
+        boundary = previous
+        if inherited_base and not git(root, "diff", "--name-only", inherited_base, "--", report):
+            boundary = inherited_base
+        require(git(root, "merge-base", rev, boundary).strip() == rev,
                 f"{where}: publish the protocol and selection before submitting results")
     observations = item.get("observations")
     require(isinstance(observations, list) and observations, f"{where}: missing observations")
@@ -182,10 +191,29 @@ def check(root, base=None, previous=None):
                 f"{path.name}: remove plan archives and record evidence in the live study")
     records, _ = load_registry(root)
     newly_met = {}
-    for revision, before in comparisons(root, base, previous):
+    inherited = set()
+    parents = git(root, "show", "-s", "--format=%P", "HEAD").split()
+    # The event base can lag main. Only GitHub's checked-out PR merge
+    # attests the first parent when it differs from the supplied base.
+    # Retain both original comparisons and add that parent, including its
+    # evidence retention checks, before classifying any inherited verdict.
+    upstream = None
+    if base and previous and len(parents) == 2:
+        candidate = parents[0]
+        github_merge = (os.getenv("GITHUB_EVENT_NAME") == "pull_request"
+                        and re.fullmatch(r"refs/pull/[0-9]+/merge", os.getenv("GITHUB_REF", ""))
+                        and os.getenv("GITHUB_SHA") == git(root, "rev-parse", "HEAD").strip())
+        if ((candidate == base or (github_merge and
+                                   git(root, "merge-base", commit_id(base), candidate).strip() == base))
+                and git(root, "ls-tree", candidate, CHECKER)
+                and git(root, "merge-base", commit_id(previous), parents[1]).strip() == previous):
+            upstream = candidate
+    for revision, before in comparisons(root, base, previous, upstream):
         require(before.keys() <= records.keys(), f"lost studies {sorted(before.keys() - records.keys())}")
         for key, study in records.items():
             old = before.get(key, {})
+            if revision == upstream and study == old:
+                inherited.add(key)
             require(not old or old["goal"] == study["goal"], f"{key}: retain the original goal")
             prior = {c["id"]: c for c in old.get("criteria", [])}
             current = {c["id"]: c for c in study["criteria"]}
@@ -202,7 +230,8 @@ def check(root, base=None, previous=None):
         retain_evidence(root, revision, before, records)
     for (key, cid), revisions in newly_met.items():
         criterion = next(c for c in records[key]["criteria"] if c["id"] == cid)
-        check_verdict(root, records[key], criterion, revisions, previous)
+        check_verdict(root, records[key], criterion, revisions, previous,
+                      upstream if key in inherited else None)
     print(f"Research obligations retained, {len(newly_met)} new criterion verdicts verified")
 
 

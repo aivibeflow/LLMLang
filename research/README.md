@@ -6,15 +6,15 @@ The [current-main inventory reconciliation](research-management/RT-00/RT-00-A-CU
 
 # LLMLang Research Index
 
-The [U135 proof-bearing SPG baseline](semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/README.md) records stage timings and heap observations at `50671aae`. The study remains partial and does not measure the combined integration candidate.
-
-The [reachable graph measurements](semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/reachable-1fdbc716/README.md) and [request-scoped probe comparison](semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/probes-fad805c6/README.md) use separate U135 checkpoints. Stage memory attribution remains open.
-
 Research documents are exploratory evidence and do not change the candidate or normative language specification unless a decision is explicitly accepted.
 
 The [study registry](research-management/registry/README.md) lists goals and individual tests. The [index of study reports](../RESEARCH.md#study-reports-by-id) links evidence for completed and open work.
 
 For autonomous studies, follow the [research completion checklist](../PLAN.md#autonomous-research) and [report template](templates/REPORT-TEMPLATE.md). Record the finding, its limits and any architecture recommendation separately from project decisions.
+
+The [U135 proof-bearing SPG baseline](semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/README.md) records stage timings and heap observations at `50671aae`. The study remains partial and does not measure the combined integration candidate.
+
+The [reachable graph measurements](semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/reachable-1fdbc716/README.md) and [request-scoped probe comparison](semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/probes-fad805c6/README.md) use separate U135 checkpoints. Stage memory attribution remains open.
 
 The [baseline pin audit](research-management/RT-00/RT-00-RESEARCH-BASELINE-PINS.md) checks exact research and upstream revisions and distinguishes the RT-11 and RT-24 bases from their later executable publications.
 
