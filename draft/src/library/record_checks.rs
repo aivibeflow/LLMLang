@@ -2,12 +2,13 @@
 //! hit cannot establish package selection, graph membership or a proof.
 use crate::{semantic_identity::SemanticFunction, Result};
 use proc_macro2::TokenStream;
-use std::{cell::RefCell, collections::{BTreeMap, BTreeSet}, time::Instant};
+use std::{cell::RefCell, collections::BTreeMap, time::Instant};
 
 #[derive(Default)]
 struct Scope {
     functions: BTreeMap<String, SemanticFunction>,
-    signatures: BTreeSet<Vec<u8>>,
+    signatures: BTreeMap<String, Vec<(serde_json::Value, serde_json::Value)>>,
+    signature_count: usize,
     signature_bytes: usize,
     forms: BTreeMap<String, ParsedForm>,
     prototypes: BTreeMap<Vec<u8>, crate::FunctionSignature>,
@@ -163,20 +164,36 @@ pub(super) fn named_signature(text: &serde_json::Value, signature: &crate::Funct
     if !CURRENT.with_borrow(Option::is_some) {
         return check();
     }
-    // Compare the entire pair, including nested references, with no digest
-    // collision assumption. A serialization failure is an ordinary miss.
-    let key = measure("encode named signature", || serde_json::to_vec(&(text, &signature.typed)).ok());
-    let Some(key) = key else { return measure("check named signature", check) };
-    if CURRENT.with_borrow(|scope| scope.as_ref().is_some_and(|s| s.signatures.contains(&key))) {
+    // The spelling is only a locator. Even on a hit compare both complete
+    // values, including every nested reference and the resolved prototype.
+    let Some(source) = text["text"].as_str() else {
+        return measure("check named signature", check);
+    };
+    let hit = measure("compare named signature", || CURRENT.with_borrow(|scope| {
+        scope.as_ref().and_then(|s| s.signatures.get(source)).is_some_and(|bucket| {
+            bucket.iter().any(|(row, typed)| row == text && typed == &signature.typed)
+        })
+    }));
+    if hit {
         return measure("reuse named signature", || Ok(()));
     }
     measure("check named signature", check)?;
     CURRENT.with_borrow_mut(|scope| {
         let Some(scope) = scope else { return };
         const LIMIT: usize = 2 * 1024 * 1024;
-        if scope.signatures.len() < 512 && key.len() <= LIMIT - scope.signature_bytes {
-            scope.signature_bytes += key.len();
-            scope.signatures.insert(key);
+        // Keep the cost of a deliberately overloaded spelling bounded.
+        let bucket = scope.signatures.get(source);
+        if scope.signature_count >= 512 || bucket.is_some_and(|rows| rows.len() >= 8) {
+            return;
+        }
+        let extra = if bucket.is_some() { 0 } else { source.len() };
+        let Ok(bytes) = serde_json::to_vec(&(text, &signature.typed)) else { return };
+        let size = bytes.len().saturating_add(extra);
+        if size <= LIMIT - scope.signature_bytes {
+            scope.signature_bytes += size;
+            scope.signature_count += 1;
+            scope.signatures.entry(source.to_owned()).or_default()
+                .push((text.clone(), signature.typed.clone()));
         }
     });
     Ok(())
@@ -312,6 +329,28 @@ mod tests {
             assert_eq!(stats["reuse named signature"], 2);
             assert!(CURRENT.with_borrow(Option::is_none));
         }
+    }
+
+    #[test]
+    fn same_source_different_sidecars_still_require_exact_inputs() {
+        let valid = crate::FunctionSignature {
+            typed: crate::signature::decode_signature("() -> I64").unwrap(),
+        };
+        let first = json!({"version":1,"text":"{ return 42; }","scalar_signature":"() -> I64"});
+        let mut second = first.clone();
+        second["scalar_references"] = json!([]);
+        let mut stats = BTreeMap::new();
+        with_record_checks(true, || {
+            for _ in 0..2 {
+                named_signature(&first, &valid).unwrap();
+                named_signature(&second, &valid).unwrap();
+                let mut bad = second.clone();
+                bad["scalar_references"] = json!([{"unexpected":true}]);
+                assert!(named_signature(&bad, &valid).is_err());
+            }
+        }, |step, count, _| { stats.insert(step.to_owned(), count); });
+        assert_eq!(stats["check named signature"], 4);
+        assert_eq!(stats["reuse named signature"], 2);
     }
 
     #[test]

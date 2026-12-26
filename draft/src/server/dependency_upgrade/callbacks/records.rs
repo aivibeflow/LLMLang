@@ -5,6 +5,7 @@ use super::*;
 use llmlang_spg::{checked_record_transform as transform, structure::MemberType};
 
 struct Model {
+    layouts: BTreeMap<String, llmlang_spg::structure_layout::ExactLayout>,
     // Logical paths, actual input paths after reconstruction, signed widths.
     fields: Vec<(String, String, u32)>,
     parameters: String,
@@ -84,6 +85,7 @@ impl Model {
             }
         }
         Ok(Self {
+            layouts: layouts.exact,
             fields,
             parameters: args.join(", "),
             bounds: bounds.join(" && "),
@@ -275,7 +277,12 @@ pub(crate) fn selection(
 
 /// Normal verifier job. Report a counterexample in source field names.
 /// Never infer a call refinement from one passing implementation.
-pub(crate) fn job(p: &Package, id: &str, obligation: &Value) -> Result<Option<Value>> {
+pub(crate) fn job(
+    cache: &crate::record_result::Cache,
+    p: &Package,
+    id: &str,
+    obligation: &Value,
+) -> Result<Option<Value>> {
     let row = &p.tables["functions"][id];
     if !transform::covers(&row["canonical_body"])
         || obligation["contract_hash"] != row["provided_contract_hash"]
@@ -288,6 +295,37 @@ pub(crate) fn job(p: &Package, id: &str, obligation: &Value) -> Result<Option<Va
         .as_str()
         .ok_or_else(|| validation("missing callback contract"))?;
     let (pre, post) = model.clauses(p, pin, true)?;
+    let rules = p.tables["contract_rules"]
+        .values()
+        .filter(|rule| rule["contract_hash"] == pin)
+        .collect::<Vec<_>>();
+    let query = crate::record_result::projected(
+        cache,
+        p,
+        (
+            "callback",
+            id,
+            row,
+            &typed,
+            &model.fields,
+            &model.layouts,
+            &p.tables["contracts"][pin],
+            rules,
+            &pre,
+            &post,
+        ),
+        || render(&model, &pre, &post),
+    )?
+    .ok_or_else(|| validation("missing callback projection"))?;
+    let mut job = obligation.clone();
+    job["implementation_hash"] = json!(id);
+    job["struct_impl_hash"] = typed["result"]["struct_impl_hash"].clone();
+    job["signature"] = json!({"roles":[{"name":"value","shape":typed["result"]},{"name":"result","shape":typed["result"]}]});
+    job["record_result"] = query;
+    Ok(Some(job))
+}
+
+fn render(model: &Model, pre: &str, post: &str) -> Result<Option<crate::record_result::Query>> {
     let mut script = String::new();
     let mut inputs = BTreeMap::new();
     let mut outputs = BTreeMap::new();
@@ -307,11 +345,11 @@ pub(crate) fn job(p: &Package, id: &str, obligation: &Value) -> Result<Option<Va
         script.push_str(&format!("(define-fun y{i} () Int x{j})\n"));
         outputs.insert(format!("result{path}"), format!("y{i}"));
     }
-    let mut job = obligation.clone();
-    job["implementation_hash"] = json!(id);
-    job["struct_impl_hash"] = typed["result"]["struct_impl_hash"].clone();
-    job["signature"] = json!({"roles":[{"name":"value","shape":typed["result"]},{"name":"result","shape":typed["result"]}]});
-    job["record_result"] = json!({"script":script,"guarantee":format!("(=> {pre} {post})"),
-        "inputs":inputs,"result":outputs,"expected":{}});
-    Ok(Some(job))
+    Ok(Some(crate::record_result::Query {
+        script,
+        guarantee: format!("(=> {pre} {post})"),
+        inputs,
+        result: outputs,
+        expected: BTreeMap::new(),
+    }))
 }

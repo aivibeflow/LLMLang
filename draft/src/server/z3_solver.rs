@@ -354,7 +354,7 @@ pub(super) fn configured_path(program: &OsStr) -> std::io::Result<PathBuf> {
 }
 
 #[derive(Clone, Debug, PartialEq, Eq)]
-struct FileIdentity {
+pub(super) struct FileIdentity {
     device: u64,
     inode: u64,
     length: u64,
@@ -410,7 +410,7 @@ impl FileDigestCache {
     fn digest_batch(
         &self, paths: BTreeSet<PathBuf>,
         hash: impl Fn(&mut fs::File) -> Result<String> + Sync,
-    ) -> Result<Vec<(PathBuf, String)>> {
+    ) -> Result<Vec<(PathBuf, String, FileIdentity)>> {
         // Keep the shared lock for the batch so concurrent callers cannot
         // start additional hash workers or fill the same cache misses.
         let mut entries = self.0.lock().map_err(|_| tool_error("solver digest cache unavailable"))?;
@@ -469,7 +469,7 @@ impl FileDigestCache {
             *result = Some(digest);
         }
         Ok(inputs.into_iter()
-            .map(|(path, _, digest)| (path, digest.expect("all inputs have a digest")))
+            .map(|(path, identity, digest)| (path, digest.expect("all inputs have a digest"), identity))
             .collect())
     }
 }
@@ -514,7 +514,7 @@ pub(super) fn tracked_file_digest(path: &Path) -> Result<String> {
     TOOL_FILE_DIGESTS.digest(path, &FileIdentity::read(path)?)
 }
 
-pub(super) fn tracked_file_digests(paths: BTreeSet<PathBuf>) -> Result<Vec<(PathBuf, String)>> {
+pub(super) fn tracked_file_digests(paths: BTreeSet<PathBuf>) -> Result<Vec<(PathBuf, String, FileIdentity)>> {
     TOOL_FILE_DIGESTS.digest_batch(paths, sha256_file)
 }
 
@@ -750,7 +750,7 @@ mod fingerprint_tests {
         assert!(!cache.0.lock().unwrap().contains_key(&cold));
 
         let current = cache.digest_batch(paths.clone(), sha256_file).unwrap();
-        assert!(current.iter().any(|(path, digest)| path == &warm && digest != &old));
+        assert!(current.iter().any(|(path, digest, _)| path == &warm && digest != &old));
         assert_eq!(cache.digest_batch(paths, |_| panic!("hashed an unchanged file")).unwrap(), current);
     }
 

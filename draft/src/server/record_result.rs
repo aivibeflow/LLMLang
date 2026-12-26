@@ -172,18 +172,77 @@ fn fields(predicate: &Value) -> Result<Option<BTreeMap<String, Expr>>> {
 }
 
 pub(super) fn is_record_result(rule: &Value) -> bool {
-    rule["kind"] == "ensures" && rule["predicate"].as_str()
-        .is_some_and(|source| source.trim_start().starts_with("record_result("))
+    rule["kind"] == "ensures"
+        && rule["predicate"]
+            .as_str()
+            .is_some_and(|source| source.trim_start().starts_with("record_result("))
+}
+
+// Store only renderer output. A caller must still supply its own obligation
+// and discharge it under the currently selected proof context.
+pub(super) type Cache = super::proof_derivations::Derivations<Material>;
+
+#[derive(serde::Serialize, serde::Deserialize)]
+pub(super) enum Material {
+    Result(Query),
+    Construction(super::state_solver::Construction),
+    Compatibility(super::state_solver::Compatibility),
+}
+
+#[derive(serde::Serialize, serde::Deserialize)]
+pub(super) struct Query {
+    pub script: String,
+    pub guarantee: String,
+    pub inputs: BTreeMap<String, String>,
+    pub result: BTreeMap<String, String>,
+    pub expected: BTreeMap<String, String>,
+}
+
+pub(super) fn projected(
+    cache: &Cache,
+    package: &Package,
+    input: impl serde::Serialize,
+    generate: impl FnOnce() -> Result<Option<Query>>,
+) -> Result<Option<Value>> {
+    super::run_timing::measure("generator", "request record result", || {
+        let key = super::hash(&(
+            "llmlang-record-result/v1",
+            &package.manifest.language_version,
+            &package.manifest.language_component_registry_digest,
+            input,
+        ))?;
+        let material = cache.get_or_restore(key, || {
+            super::run_timing::measure("generator", "derive record result", || {
+                generate().map_err(Some)?.map(Material::Result).ok_or(None)
+            })
+        });
+        match material {
+            Err(None) => Ok(None), // unsupported shapes never enter the cache
+            Err(Some(error)) => Err(error),
+            Ok(value) => match value.as_ref() {
+                Material::Result(query) => Ok(Some(json!(query))),
+                _ => Err(validation("wrong record query material")),
+            },
+        }
+    })
 }
 
 pub(super) fn job(
+    cache: &Cache,
     package: &Package,
     implementation: &str,
     obligation: &Value,
     rules: &[&Value],
 ) -> Result<Option<Value>> {
-    if llmlang_spg::checked_record_transform::covers(&package.tables["functions"][implementation]["canonical_body"]) {
-        return super::dependency_upgrade::callbacks::records::job(package,implementation,obligation);
+    if llmlang_spg::checked_record_transform::covers(
+        &package.tables["functions"][implementation]["canonical_body"],
+    ) {
+        return super::dependency_upgrade::callbacks::records::job(
+            cache,
+            package,
+            implementation,
+            obligation,
+        );
     }
     let [rule] = rules else { return Ok(None) };
     if rule["kind"] != "ensures"
@@ -222,23 +281,107 @@ pub(super) fn job(
     {
         return Ok(None);
     }
-    // For a named constructor, checked_row requires the exact state model.
-    // The planner schedules the invariant and result jobs independently.
-    if named && !forward {
-        super::structural_result::checked_row(package, function)?;
+    // Recheck nominal layout and ownership even on a hit. For a mutation
+    // project the actual final fields before lookup, retaining their order.
+    let layouts = if named && !forward {
+        super::structural_result::checked_row(package, function)?.map(|row| row.layouts)
+    } else {
+        None
+    };
+    let members = if mutation {
+        let body = serde_json::from_value(function["canonical_body"]["body"].clone())?;
+        Some(super::record_mutation::result_fields(
+            &body, &typed, package,
+        )?)
+    } else {
+        None
+    };
+    let projected_fields = members.as_ref().map(|fields| {
+        fields
+            .iter()
+            .map(|(name, expr)| {
+                (
+                    name.clone(),
+                    quote::ToTokens::to_token_stream(expr).to_string(),
+                )
+            })
+            .collect::<Vec<_>>()
+    });
+    let contract = obligation["contract_hash"]
+        .as_str()
+        .and_then(|hash| package.tables["contracts"].get(hash))
+        .ok_or_else(|| validation("missing record contract"))?;
+    // A forwarded result needs the current callee, slot mapping and
+    // selected layout. Revalidate and render it outside the local cache.
+    let mut public_call = None;
+    let generate = || render(package, function, &typed, &declaration, record, named,
+        members, claim, &mut public_call);
+    let query = if forward {
+        generate()?.map(|q| json!(q))
+    } else {
+        projected(
+        cache,
+        package,
+        (
+            "unsigned",
+            implementation,
+            function,
+            &typed,
+            &declaration,
+            layouts,
+            contract,
+            rule,
+            projected_fields,
+        ),
+        generate,
+    )?
+    };
+    let Some(query) = query
+    else {
+        return Ok(None);
+    };
+    let mut job = obligation.clone();
+    job["implementation_hash"] = json!(implementation);
+    job["struct_impl_hash"] = json!(record);
+    job["signature"] =
+        json!({"roles": [{"name": "result", "shape": {"struct_impl_hash": record}}]});
+    job["rule_hash"] = rule["rule_hash"].clone();
+    if let Some(call) = public_call {
+        job["public_result_call"] = call;
     }
+    job["record_result"] = query;
+    Ok(Some(job))
+}
+
+fn render(
+    package: &Package,
+    function: &Value,
+    typed: &Value,
+    declaration: &llmlang_spg::structure::Declaration,
+    record: &str,
+    named: bool,
+    members: Option<Vec<(String, Expr)>>,
+    claim: BTreeMap<String, Expr>,
+    public_call: &mut Option<Value>,
+) -> Result<Option<Query>> {
+    let mutation = members.is_some();
+    let forward = super::record_call::covers(function);
     let expression = if named && !mutation && !forward {
         let ast = super::unified_source::decode_row(package, function)?;
         super::record_values::extended(&ast.body).then_some(ast.body)
     } else { None };
     let members = if expression.is_some() || forward {
         Vec::new()
-    } else if mutation {
-        let body = serde_json::from_value(function["canonical_body"]["body"].clone())?;
-        super::record_mutation::result_fields(&body, &typed, package)?
+    } else if let Some(members) = members {
+        members
     } else {
-        let source = if named { &function["named_text"]["text"] } else { &function["canonical_body"] };
-        let Some(block) = source.as_str()
+        let source = if named {
+            &function["named_text"]["text"]
+        } else {
+            &function["canonical_body"]
+        };
+        let Some(block) = source
+            .as_str()
             .and_then(|text| syn::parse_str::<Block>(text).ok())
         else {
             return Ok(None);
@@ -263,8 +406,12 @@ pub(super) fn job(
         }
         let mut members = Vec::new();
         for member in &literal.fields {
-            let Member::Named(name) = &member.member else { return Ok(None) };
-            if !member.attrs.is_empty() { return Ok(None); }
+            let Member::Named(name) = &member.member else {
+                return Ok(None);
+            };
+            if !member.attrs.is_empty() {
+                return Ok(None);
+            }
             members.push((name.to_string(), member.expr.clone()));
         }
         members
@@ -296,7 +443,6 @@ pub(super) fn job(
         .unwrap();
         arguments.insert(name.to_owned(), (symbol, bits));
     }
-    let mut public_call = None;
     let (members, mut projected) = if forward {
         // The callee's postcondition is a complete mathematical mapping.
         // Instantiate its formal names by the actual typed argument slots.
@@ -333,7 +479,7 @@ pub(super) fn job(
             call_info["result_slot"] = slot.clone();
             call_info["parameters"] = call["signature"]["parameters"].clone();
         }
-        public_call = Some(call_info);
+        *public_call = Some(call_info);
         (values.keys().map(|name| (name.clone(), None)).collect::<Vec<_>>(), values)
     } else if let Some(body) = expression {
         let symbols = (0..body.parameters.len()).map(|i| format!("record_input_{i}")).collect();
@@ -391,20 +537,13 @@ pub(super) fn job(
         .into_iter()
         .map(|(name, (symbol, _))| (name, symbol))
         .collect();
-    let mut job = obligation.clone();
-    job["implementation_hash"] = json!(implementation);
-    job["struct_impl_hash"] = json!(record);
-    job["signature"] =
-        json!({"roles": [{"name": "result", "shape": {"struct_impl_hash": record}}]});
-    job["rule_hash"] = rule["rule_hash"].clone();
-    if let Some(call) = public_call {
-        job["public_result_call"] = call;
-    }
-    job["record_result"] = json!({
-        "script": script, "guarantee": format!("(and {})", proof.join(" ")),
-        "inputs": inputs, "result": results, "expected": expected,
-    });
-    Ok(Some(job))
+    Ok(Some(Query {
+        script,
+        guarantee: format!("(and {})", proof.join(" ")),
+        inputs,
+        result: results,
+        expected,
+    }))
 }
 
 // A receipt must match the entire obligation and its selected public
