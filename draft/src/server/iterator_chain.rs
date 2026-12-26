@@ -203,6 +203,7 @@ pub(super) fn job(p: &Package, id: &str, row: &Value) -> Result<Value> {
 pub(super) fn reconcile(checks: &mut [Value]) {
     for i in 0..checks.len() {
         let count = match checks[i]["kind"].as_str() {
+            Some(llmlang_spg::named_function_text::zip_consumer::KIND) => 2,
             Some(ast::KIND) => 2,
             Some(llmlang_spg::named_function_text::owned_event::KIND) => 1,
             _ if checks[i].get("observation_call").is_some() || checks[i].get("zip_call").is_some() => 1,

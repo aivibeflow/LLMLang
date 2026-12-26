@@ -2009,6 +2009,11 @@ pub(super) fn put_unified_function(
         super::observation_call::validate(package, &body, provided, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
+    if llmlang_spg::named_function_text::zip_consumer::recognize(&parsed.typed).is_some() {
+        let (text, body) = llmlang_spg::named_function_text::zip_consumer::project(&parsed.typed, source).map_err(crate::validation)?;
+        super::zip_consumer::validate(package, &body, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::owned_event::cursor(&parsed.typed).is_some() {
         let (text, body) = llmlang_spg::named_function_text::owned_event::project(&parsed.typed, source).map_err(crate::validation)?;
         super::owned_event::validate(package, &body, provided, (arch, os))?;
