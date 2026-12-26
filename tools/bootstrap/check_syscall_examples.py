@@ -195,6 +195,7 @@ def prefix_mutations(c, candidate, number, ops):
             check_frame(number, changed[0]["canonical_body"], {}, err["verification"]["linux_frame"])
         elif number in ("0006", "0007", "0008"):
             assert "linux_frame" not in err.get("verification", {})
+            assert "descriptor_ownership" not in err.get("verification", {})
 
 
 def check_frame(number, body, edges, frame):
@@ -274,7 +275,7 @@ def check_transfer(name, body, entry_row, report):
         )
 
 
-def blocked(c, tables, *, only=None, mutations=False, socket_probe=None):
+def blocked(c, tables, *, only=None, mutations=False, socket_probe=None, descriptor_probe=None):
     ws = c.call("open_workspace", dict(package_name="syscalls"))
     package = DRAFT / "packages/syscalls"
     funcs = {r["implHash"]: r for r in read(package, "functions")}
@@ -459,6 +460,8 @@ def blocked(c, tables, *, only=None, mutations=False, socket_probe=None):
         else:
             report = err["verification"]["linux_frame"]
             check_frame(path.name[:4], body, edges, report)
+            if descriptor_probe is not None:
+                descriptor_probe(c, candidate, ops, err["verification"])
             if path.name.startswith("0008") and socket_probe is not None:
                 matrix[path.name]["guarded"] = socket_probe(c, candidate, ops, report)
             matrix[path.name]["frame"] = report

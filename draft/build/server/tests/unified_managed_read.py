@@ -19,12 +19,7 @@ KEYS = [*PATHS, "owned", "snapshot"]
 
 
 def definitions():
-    for op in list(M["declarations"](exact=True))[:12]:
-        if op["op"] == "bind_structure_type":
-            key = op["chosen_type"]["local"].removesuffix("_type")
-            op = dict(op="bind_structure", name=op["name"], structure=local(key),
-                      expected_structure=None, **TARGET)
-        yield op
+    yield from list(M["declarations"]())[:12]
     name = NAME+".Snapshot"
     yield dict(op="put_structure", id="copy", name=name, parents=[], copy_policy="copyable",
                fields=[dict(name=k, type="I64" if k=="entries" else "U64") for k in PATHS])

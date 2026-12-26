@@ -18,6 +18,10 @@ pub(super) fn source(row: &Value) -> Option<&str> {
 // A signature selects a logical revision. Check every physical edge,
 // including nested occurrences, before sharing a visited subgraph.
 fn selected(package: &Package, roots: Vec<String>) -> Result<BTreeMap<String, ExactLayout>> {
+    selected_layouts(package, roots, None)
+}
+
+pub(super) fn selected_layouts(package: &Package, roots: Vec<String>, receipt: Option<&str>) -> Result<BTreeMap<String, ExactLayout>> {
     let all = crate::changes::exact_layouts(package, &[])?;
     let mut result = BTreeMap::new();
     let mut pending = roots
@@ -73,6 +77,7 @@ fn selected(package: &Package, roots: Vec<String>) -> Result<BTreeMap<String, Ex
                     pending.push((struct_impl_hash.clone(), Some(hash.to_owned())));
                 }
                 MemberType::Scalar(k) if matches!(k.as_str(), "I64" | "U64" | "Bool") => (),
+                MemberType::Scalar(k) if k == "I32" && receipt == Some(pin.as_str()) => (),
                 _ => return Err(validation("unsupported managed field type")),
             }
         }
@@ -103,7 +108,7 @@ pub(super) fn layouts(package: &Package, row: &Value) -> Result<BTreeMap<String,
                 {
                     pending.push(&init[1]["record"])
                 }
-                MemberType::Scalar(k) if k == "I64" && init[1]["literal"].is_i64() => (),
+                MemberType::Scalar(k) if k == "I64" && (init[1]["literal"].is_i64() || init[1]["parameter"].is_u64()) => (),
                 _ => return Err(validation("wrong guarded candidate field type")),
             }
         }

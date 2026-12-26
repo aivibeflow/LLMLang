@@ -20,8 +20,9 @@ fn has_scheduling_rule(kind: Option<&str>, predicate: Option<&Value>) -> bool {
         || predicate.is_some_and(|value| value.get(SCHEDULING_EFFECTS_RULE).is_some())
 }
 
-fn check_current_contract_rule(kind: Option<&str>, predicate: Option<&Value>) -> Result<()> {
-    if has_scheduling_rule(kind, predicate) {
+fn check_current_contract_rule(row: &Value, unified: bool) -> Result<()> {
+    if unified { return validate_staged_scheduling_rule(row); }
+    if has_scheduling_rule(row["kind"].as_str(), row.get("predicate")) {
         return Err(invalid(SCHEDULING_EFFECTS_PROFILE_REQUIRED));
     }
     Ok(())
@@ -223,7 +224,11 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
             },
         });
     }
-    let abstract_sum = matches!(result.as_str(), "T" | "U" | "Option<T>" | "Option<U>" | "Result<T, U>");
+    let abstract_sum = matches!(result.as_str(), "T" | "U" | "Option<T>" | "Option<U>" | "Result<T, U>" | "Result<T, T>" | "Result<U, U>")
+        || record.parameters.iter().any(|ty| matches!(ty.as_str(),
+            "Option<T>" | "Option<U>" | "Result<T, U>" | "Result<T, T>" | "Result<U, U>"
+            | "Result<Bool, T>" | "Result<Bool, U>" | "Result<T, Bool>" | "Result<U, Bool>"
+            | "Result<I32, T>" | "Result<I32, U>" | "Result<T, I32>" | "Result<U, I32>"));
     if abstract_sum || typed_text || result.starts_with("Record_") || result.starts_with("Result<Record_")
         || record.parameters.iter().any(|ty| ty.starts_with("Record_") || ty == "Sequence<U8>")
     {
@@ -500,6 +505,7 @@ pub(crate) fn validate_unified_static_variable(key: &str, row: &Value) -> Result
         ));
     }
     let (owner, _) = crate::semantic_identity::static_revision(key)?;
+    crate::structure_layout::static_call(&row.canonical_initializer)?;
     if crate::semantic_identity::static_revision_key(&owner, &row.name, &row.struct_impl_hash, &row.canonical_initializer)? != key {
         return Err(invalid("static_variables: revision does not match key and content"));
     }
@@ -1962,7 +1968,7 @@ mod unified_static_variable_wire_tests {
 
     fn static_row() -> (String, Value) {
         let structure = "cd".repeat(32);
-        let initializer = "Pair { first: 0, second: 0 }";
+        let initializer = r#"call("abababababababababababababababababababababababababababababababab", "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd")"#;
         let key = crate::semantic_identity::static_revision_key(
             "example.pkg", "counter", &structure, initializer,
         ).unwrap();
@@ -1980,7 +1986,7 @@ mod unified_static_variable_wire_tests {
         let (key, row) = static_row();
         let record = TableRecord::new_for(WireProfile::Unified, "static_variables", &key, &row)
             .unwrap();
-        let pinned = "1207636f756e7465721a4063646364636463646364636463646364636463646364636463646364636463646364636463646364636463646364636463646364636463646364636463646364221c50616972207b2066697273743a20302c207365636f6e643a2030207d2a0b6578616d706c652e706b67";
+        let pinned = "1207636f756e7465721a4063646364636463646364636463646364636463646364636463646364636463646364636463646364636463646364636463646364636463646364636463646364228c0163616c6c282261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162616261626162222c20226364636463646364636463646364636463646364636463646364636463646364636463646364636463646364636463646364636463646364636463646364636422292a0b6578616d706c652e706b67";
         assert_eq!(hex::encode(record.encode_to_vec()), pinned);
         let (parsed, parsed_key, parsed_row) = TableRecord::parse_for(
             WireProfile::Unified, "static_variables", &record.encode_to_vec(),
@@ -1994,7 +2000,7 @@ mod unified_static_variable_wire_tests {
             "package": "example.pkg",
             "name": "counter",
             "structImplHash": "cd".repeat(32),
-            "canonicalInitializer": "Pair { first: 0, second: 0 }",
+            "canonicalInitializer": r#"call("abababababababababababababababababababababababababababababababab", "cdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcdcd")"#,
         }));
 
         // The physical key must match the revision (T-2).
@@ -2641,7 +2647,7 @@ macro_rules! table_records {
                         }
                         if table == "contract_rules" {
                             super::capabilities::check_rule(row, profile == WireProfile::Unified)?;
-                            check_current_contract_rule(row["kind"].as_str(), fields.get("predicate"))?;
+                            check_current_contract_rule(row, profile == WireProfile::Unified)?;
                         }
                         if table != "static_variables" && key != Self::key(profile, table, row)? {
                             return Err(invalid(format!("{table}: row key does not match primary key columns")));
@@ -2940,7 +2946,7 @@ mod tests {
     }
 
     #[test]
-    fn current_profiles_reject_scheduling_rules_and_keep_legacy_rule_bytes() {
+    fn scheduling_rules_are_unified_only_and_keep_legacy_rule_bytes() {
         use wire::rule_predicate::Kind;
 
         let contract_hash = "a".repeat(64);
@@ -2967,6 +2973,29 @@ mod tests {
             }),
             ..Default::default()
         }.encode_to_vec();
+        let record = TableRecord::new_for(WireProfile::Unified, "contract_rules", &key, &candidate).unwrap();
+        assert_eq!(record.encode_to_vec(), wire_candidate);
+        let (_, _, restored) = TableRecord::parse_for(WireProfile::Unified, "contract_rules", &wire_candidate).unwrap();
+        assert_eq!(restored, candidate);
+        for mask in 0..=32 {
+            let mut row = candidate.clone();
+            row["predicate"]["scheduling_effects"]["allowed_mask"] = json!(mask);
+            let mut encoded = wire_candidate.clone();
+            *encoded.last_mut().unwrap() = mask as u8;
+            let decoded = TableRecord::parse_for(WireProfile::Unified, "contract_rules", &encoded);
+            if mask == 32 || (mask & 4 != 0 && mask & 2 == 0) {
+                assert!(decoded.is_err());
+                assert!(TableRecord::new_for(WireProfile::Unified, "contract_rules", &key, &row).is_err());
+            } else {
+                assert_eq!(decoded.unwrap().2, row);
+            }
+        }
+        // Field 7 present with an empty message must not default to zero.
+        let mut missing = wire_candidate.clone();
+        assert!(missing.ends_with(&[0x32, 4, 0x3a, 2, 8, 0]));
+        missing.truncate(missing.len() - 6);
+        missing.extend([0x32, 2, 0x3a, 0]);
+        assert!(TableRecord::parse_for(WireProfile::Unified, "contract_rules", &missing).is_err());
         for profile in [WireProfile::V15, WireProfile::V16, WireProfile::V17] {
             let record = TableRecord::new_for(profile, "contract_rules", &key, &legacy).unwrap();
             assert_eq!(record.encode_to_vec(), legacy_bytes);

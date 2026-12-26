@@ -298,6 +298,7 @@ mod write_loop;
 mod record_result;
 mod record_values;
 mod memory_read;
+mod read_exact_return_layout;
 mod structural_result;
 mod record_call;
 mod sum_call;
@@ -1008,6 +1009,7 @@ impl Server {
                 },
             )
         }).map_err(|error| {
+            let error = memory_read::file_frame::with_selection(self, current, error);
             let error = application_frames::with_layout(self, current, error);
             let error = bounded_transfer::with_providers(self, current, error);
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
@@ -2248,7 +2250,8 @@ impl Server {
             .collect::<BTreeSet<_>>();
         let mut managed_requirements = BTreeSet::new();
         for &hash in &emitted {
-            if native_region::static_admission(package, &package.tables["functions"][hash])?.is_some() {
+            if native_region::transaction::matches(&package.tables["functions"][hash])
+                || native_region::static_admission(package, &package.tables["functions"][hash])?.is_some() {
                 managed_requirements.insert(hash);
             }
         }
@@ -3200,6 +3203,17 @@ impl Server {
                 )
                 .collect()
         };
+        if program.unified {
+            for slot in program.tables["static_variables"].values() {
+                let (initializer, _) = llmlang_spg::structure_layout::static_call(
+                    slot["canonical_initializer"].as_str().ok_or_else(|| validation("missing static initializer"))?,
+                ).map_err(validation)?;
+                if !program.tables["functions"].contains_key(initializer) {
+                    return Err(validation("missing local static initializer"));
+                }
+                pending.push(initializer);
+            }
+        }
         let mut checked = BTreeSet::new();
         while let Some(hash) = pending.pop() {
             if checked.insert(hash) {
@@ -3207,9 +3221,17 @@ impl Server {
             }
         }
         let reachable = checked.clone();
+        let mut managed_region_jobs = Vec::new();
         let mut managed_observations = Vec::new();
         for hash in &checked {
             let row = &package.tables["functions"][*hash];
+            if native_region::transaction::matches(row) {
+                let context = native_region::transaction::check(package, row)?.1;
+                if action == "verify" {
+                    managed_region_jobs.push(native_region::protocol::job(package, row, &context)?);
+                }
+                managed_observations.push(context);
+            }
             if native_region::observes(row) {
                 managed_observations.push(native_region::observation(package, row)?.1);
             }
@@ -3225,7 +3247,6 @@ impl Server {
         let mut state_construction_jobs = Vec::new();
         let mut record_result_jobs = Vec::new();
         let mut state_mutation_jobs = Vec::new();
-        let mut managed_region_jobs = Vec::new();
         let mut concurrency_jobs = Vec::new();
         let mut sequence_checks = Vec::new();
         let mut pointer_origin_checks = Vec::new();
@@ -3366,24 +3387,6 @@ impl Server {
             let mut state_checks = BTreeSet::new();
             let state_declarations = llmlang_spg::state_contract::supports_declarations(&program.manifest.language_version);
             if roots.is_none() && state_declarations {
-                if program.unified && !program.tables["static_variables"].is_empty() {
-                    let graph = inspection::resolved_graph(&program.name, &mut package.clone())?;
-                    for check in graph.static_constructions().map_err(validation)? {
-                        let (owner, slot) = llmlang_spg::semantic_identity::static_revision(&check.key)
-                            .map_err(validation)?;
-                        let rules = rules_by_contract.get(check.contract.as_str())
-                            .ok_or_else(|| validation("missing static construction rules"))?;
-                        state_construction_jobs.push(json!({
-                            "static_revision": {"owner":owner, "name":slot.name,
-                                "content_hash":slot.content_hash, "component_ordinal":check.ordinal},
-                            "struct_impl_hash":check.structure, "contract_hash":check.contract,
-                            "signature":package.tables["contracts"][&check.contract]["state_signature"],
-                            "rules":rules, "construction":{"fields":check.fields,
-                                "component_path":check.path, "root_struct_impl_hash":check.root_structure,
-                                "field_arguments":{}, "parameters":{}}
-                        }));
-                    }
-                }
                 for (hash, row) in &program.tables["contracts"] {
                     if let Some(signature) = row.get("state_signature") {
                         let rules = rules_by_contract.get(hash.as_str()).into_iter()
@@ -3842,7 +3845,8 @@ impl Server {
                         catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
                     )? {
                         sequence_checks.push(job);
-                    } else if let Some(job) = (dependencies.is_none() || record_call::covers(row))
+                    } else if let Some(job) = (dependencies.is_none() || record_call::covers(row)
+                        || row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND)
                         .then(|| record_result::job(&self.record_queries, package, hash, &check, rules)).transpose()?.flatten()
                     {
                         record_result_jobs.push(job);
@@ -3898,7 +3902,8 @@ impl Server {
                     scalar_source::body(package, row)?.into_owned()
                 };
                 if forwarded.contains(hash) { continue; }
-                let kind = if (structural_result::calls::present(row) || structural_result::nominal::external(row)?.is_some())
+                let kind = if (structural_result::calls::present(row) || structural_result::nominal::external(row)?.is_some()
+                    || sum_call::covers(row) && llmlang_spg::named_function_text::sum_call::observer_call(&row["canonical_body"]))
                     && structural_result::proof::signature(package, row)?.is_some() {
                     "sum_call"
                 } else if scalar_source::is_total_source(package, row)
@@ -4040,7 +4045,13 @@ impl Server {
             if let Some(signature) = structural_result::proof::signature(package, row)? {
                 let view = tables.get_mut("functions").unwrap().get_mut(hash).unwrap();
                 let (typed, body) = structural_result::proof::project(package, row, &signature)?;
-                if let Some(reference) = structural_result::nominal::external(row)? {
+                if sum_call::covers(row) && structural_result::observer::covers(row, &signature) {
+                    if let Some(reference) = record_call::external(row)? {
+                        dependency_upgrade::declare_observer(package, &reference, &mut package_declarations)?;
+                    } else {
+                        view["checked_observer_call"] = row["canonical_body"]["body"]["call"]["reference"].clone();
+                    }
+                } else if let Some(reference) = structural_result::nominal::external(row)? {
                     dependency_upgrade::declare_nominal(package, &reference, &mut package_declarations)?;
                 } else {
                     dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
@@ -4400,6 +4411,10 @@ impl Server {
             }
             if reply["ok"] == true && request["managed_region_jobs"].as_array().into_iter().flatten().any(|job| {
                 !reply["report"]["managed_region_checks"].as_array().is_some_and(|checks| {
+                    if job.get("protocol").is_some() {
+                        let selected: Vec<_> = checks.iter().filter(|c| c["implementation_hash"] == job["implementation_hash"]).cloned().collect();
+                        return state_solver::verified_protocol(job, &selected);
+                    }
                     checks.iter().filter(|check| check["implementation_hash"] == job["implementation_hash"]
                         && check["status"] == "VERIFIED").count()
                     == managed_boundary_count(job)
@@ -4952,8 +4967,8 @@ impl Server {
             }
         }
         if let Some(previous) = workspace.reports.get(&args.expected_revision) {
-            if previous["report"]["ok"] == true && previous.get("scheduling_projection").is_some()
-                && previous["scheduling_projection"] != verification.response["scheduling_projection"]
+            if previous["report"]["ok"] == true
+                && previous.get("scheduling_projection") != verification.response.get("scheduling_projection")
             {
                 return Err(ServerError::new("VerificationFailed",
                     "scheduling inputs changed after verification; verify the workspace again"));
@@ -5486,6 +5501,10 @@ impl Server {
             }
             let mut inputs = args.build_inputs(program, &receipt, selected_bindings, &native_receipt,
                 &output.source, pinned_heavy_loop)?;
+            let protocols = native_region::protocol::attachment(&package, &output)?;
+            if !protocols.is_empty() {
+                inputs["managed_protocols"] = json!(protocols);
+            }
             if !output.words.is_empty() {
                 inputs["word_receipts"] = json!(output.words);
             }

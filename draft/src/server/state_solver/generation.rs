@@ -109,8 +109,9 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
     let fields = &construction["fields"];
     let field_arguments = obj(&construction["field_arguments"])?;
     let joined = construction.get("component_inputs").is_some();
+    let mut arithmetic = Vec::new();
     let mut values = if joined {
-        components::values(&mut script, job, &arguments)?
+        components::values(&mut script, job, &mut arithmetic, &arguments)?
     } else {
         obj(fields)?.iter().map(|(field, value)| Ok((field.clone(), constant(value)?)))
             .collect::<Result<BTreeMap<_, _>>>()?
@@ -119,7 +120,6 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
         values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
     }
     let mut sites = Vec::new();
-    let mut arithmetic = Vec::new();
     let mut boolean_fields = BTreeSet::new();
     if let Some(body) = construction.get("record_expression") {
         let inputs = list(&construction["ordered_inputs"])?.iter()
@@ -129,24 +129,25 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
         boolean_fields = model.boolean_fields();
         values = model.result;
         sites = model.sites;
-        arithmetic = model.arithmetic;
+        arithmetic.extend(model.arithmetic);
     }
     // Bind the premise in the checked formula itself. Even when two
     // revisions have identical projected fields, their assumptions differ.
     let premise = if let Some(enums) = job.get("record_enums") {
-        Some(json!(["enum-record-construction/v1", enums, job["record_words"], job["static_revision"],
+        Some(json!(["enum-record-construction/v1", enums, job["record_words"], Value::Null,
             job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
             job["root_layout_hash"], construction["component_path"]]))
     } else if let Some(words) = job.get("record_words") {
         // A checked certificate keys the formula itself, independently of
         // whole-job caching. Keep the selected word inputs in that key.
-        Some(json!(["word-record-construction/v1", words, job["static_revision"],
+        Some(json!(["word-record-construction/v1", words, Value::Null,
             job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
             job["root_layout_hash"], construction["component_path"]]))
     } else {
-        job.get("static_revision").map(|slot| json!(["static-construction/v2", slot,
-            job["struct_impl_hash"], job["contract_hash"], construction["component_path"],
-            construction["root_struct_impl_hash"]]))
+        (job.get("type_hash").is_some() && construction["parameters"] == json!({})
+            && field_arguments.is_empty() && can_certify_construction(job))
+            .then(|| json!(["closed-record-construction/v1", job["implementation_hash"],
+                job["struct_impl_hash"], job["contract_hash"], job["type_hash"], job["layout_hash"]]))
     };
     if let Some(premise) = premise {
         let subject = digest(premise)?;

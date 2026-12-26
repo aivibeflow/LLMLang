@@ -1,6 +1,9 @@
 //! Lower checked state obligations to SMT-LIB and record exact successful receipts.
 
+mod region_protocol;
+pub(crate) use region_protocol::{bind_protocol,verified_protocol};
 mod components;
+pub(super) use components::values as component_values;
 use super::{
     z3_solver::{Outcome, Solver},
     Result, ServerError,
@@ -59,7 +62,7 @@ pub(super) fn constant(value: &Value) -> Result<String> {
         .ok_or_else(|| invalid("state rule has an invalid literal"))
 }
 
-fn integer_bounds(kind: &str) -> Result<(String,u128)> {
+pub(super) fn integer_bounds(kind: &str) -> Result<(String,u128)> {
     let signed = kind.starts_with('I');
     let width = match kind {
         "I8" | "U8" => 8,
@@ -87,7 +90,7 @@ fn variable(script: &mut String, name: String, kind: &str) -> Result<String> {
     Ok(name)
 }
 
-fn arguments(script: &mut String, parameters: &Value) -> Result<BTreeMap<String, String>> {
+pub(super) fn arguments(script: &mut String, parameters: &Value) -> Result<BTreeMap<String, String>> {
     obj(parameters)?
         .iter()
         .enumerate()
@@ -100,7 +103,7 @@ fn arguments(script: &mut String, parameters: &Value) -> Result<BTreeMap<String,
         .collect()
 }
 
-fn term(
+pub(super) fn term(
     predicate: &Value,
     read_field: &mut impl FnMut(&Value) -> Result<String>,
 ) -> Result<String> {
@@ -745,10 +748,6 @@ fn evaluate_construction(
     {
         let kind = if mutation.is_some() { "structure_mutation" } else { "structure_construction" };
         let mut result = base_result(job, rule, kind);
-        if let Some(slot) = job.get("static_revision") {
-            result.as_object_mut().unwrap().remove("implementation_hash");
-            result["static_revision"] = slot.clone();
-        }
         if let Some(write) = staged_write {
             for key in ["before", "writes", "callee_impl_hash", "required_contract_hash"] {
                 result[key] = write[key].clone();
@@ -822,7 +821,7 @@ fn evaluate_construction(
         }
         let certificate_route = certificates.filter(|_| can_certify_construction(job));
         prove_with_certificate(solver, &query, predicate, &models, &mut result, deadline,
-            certificate_route, history.filter(|_| job.get("static_revision").is_none()), false)?;
+            certificate_route, history, false)?;
         reports.push(result);
     }
     if predicates.next().is_some() { return Err(invalid("extra construction condition")); }
@@ -1621,6 +1620,7 @@ fn verified_rows(rows: &[Value]) -> bool {
 // The receipt key binds the complete query. Also check that the returned
 // rows cover the same destination and every expected invariant exactly once.
 fn projected_rows(job: &Value, rows: &[Value]) -> bool {
+    if job.get("protocol").is_some() { return verified_protocol(job, rows); }
     let Some(source) = job.get("projected_input") else { return true };
     let Ok(pin) = digest(source.clone()) else { return false };
     let Some(rules) = job["rules"].as_array() else { return false };
@@ -1700,17 +1700,14 @@ impl Cache {
         let Value::Array(rows) = super::proof_receipts::read_receipt(&self.directory, key, "rows")? else {
             return None;
         };
-        if let Some(slot) = job.get("static_revision") {
-            // A valid receipt for a different revision or a subset of the
-            // required rules cannot discharge this construction.
-            let rules = job["rules"].as_array()?;
+        if job.get("type_hash").is_some() && job.get("construction").is_some()
+            && job["construction"]["parameters"] == json!({}) && can_certify_construction(job)
+        {
+            let rules = job["rules"].as_array()?.iter().filter(|r| r["kind"] == "invariant").collect::<Vec<_>>();
             if rows.len() != rules.len() || !rows.iter().zip(rules).all(|(row, rule)| {
-                row["kind"] == "structure_construction" && row.get("implementation_hash").is_none()
-                    && row["static_revision"] == *slot && row["state"] == job["construction"]["fields"]
-                    && row["component_path"] == job["construction"]["component_path"]
-                    && row["root_struct_impl_hash"] == job["construction"]["root_struct_impl_hash"]
-                    && row["struct_impl_hash"] == job["struct_impl_hash"]
-                    && row["contract_hash"] == job["contract_hash"]
+                row["kind"] == "structure_construction" && row["state"] == job["construction"]["fields"]
+                    && ["implementation_hash", "struct_impl_hash", "contract_hash", "type_hash", "layout_hash"]
+                        .iter().all(|k| row[*k] == job[*k])
                     && row["rule_hash"] == rule["rule_hash"]
                     && row["check_boundary"] == rule["check_boundary"]
             }) {
@@ -1820,6 +1817,7 @@ pub(super) fn evaluate(
                 "state_construction_jobs" => evaluate_construction(&inputs, job, solver, deadline, certificates.as_ref(), history)?,
                 "record_result_jobs" => evaluate_record_result(job, solver, deadline, decimal.as_ref().zip(history))?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
+                "managed_region_jobs" if job.get("protocol").is_some() => region_protocol::evaluate(job,solver,deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,
                 _ if job.get("composed_mutation").is_some() => {
                     evaluate_composed_mutation(job, structures, solver, deadline)?

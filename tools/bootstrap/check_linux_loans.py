@@ -290,7 +290,7 @@ def file_control(server, catalog, work, backend):
         assert publication["imports"] == {k + ":native_package": v for k, v in BASE.items()}
         refuse_read_exact(
             c, c.call("open_workspace", dict(package_name="stdlib")),
-            expected_site="531ac1443dc6ab19d2d3f74ae67c19ad93711d0e4a30280adbc0fb9321c344cb",
+            expected_site="5fa403c8306b46c76e09e58121774c72e6a79480e0b7b1c0000dafd3136bd059",
         )
 
 

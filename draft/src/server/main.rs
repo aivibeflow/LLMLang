@@ -641,7 +641,11 @@ fn operation_schema() -> Value {
         &[],
         false,
     );
-    let rule = json!({"oneOf":[rule,limit]});
+    let scheduling = record(&[
+        ("kind", json!({"const":"scheduling_effects"})),
+        ("predicate", json!({"type":"string","description":"ADR-070 effects clause, e.g. effects { allows() }"})),
+    ], &[], false);
+    let rule = json!({"oneOf":[rule,limit,scheduling]});
     let put = |name: &str, columns: &[(&str, Value)], optional: &[&str]| {
         let mut fields = vec![
             ("id", string()),
@@ -786,11 +790,28 @@ fn operation_schema() -> Value {
                 ("name", string()), ("payload", json!({"type": "array", "items": string()})),
             ], &[], false)})),
         ], &[]),
+        // The current static constructor names a local layout and type.
+        // Binding a public structure type remains a separate capability.
+        operation("put_structure_layout", &[
+            ("id", string()), ("structure", object_ref()),
+            ("target_abi_profile", record(&[
+                ("abi", json!({"type":"string", "pattern":"^[^:]+$"})),
+                ("version", json!({"type":"integer", "minimum":1, "maximum":u64::MAX})),
+            ], &[], false)),
+            ("fields", json!({"type":"array", "items":record(&[
+                ("name", string()),
+                ("options", json!({"type":"array", "items":{"oneOf":[
+                    record(&[("byte_order", json!({"enum":["le","be","net","host"]}))], &[], false),
+                    record(&[("layout_hash", object_ref())], &[], false),
+                ]}})),
+            ], &[], false)})),
+        ], &["fields"]),
+        operation("put_structure_type", &[("id", string()), ("layout", object_ref())], &[]),
         put("put_static_variable", &[
             ("name", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
             ("structure", object_ref()),
             ("canonical_initializer", json!({"type": "string", "minLength": 1,
-                "description": "Unified packages only. Supply a closed literal in declaration order, such as Pair { first: 0, second: 1 }. To replace a declaration supply previous and expected_hash."})),
+                "description": "Unified packages only. Supply call(\"implementation_hash\", \"required_contract_hash\") with full pins for a pure nullary exact structure constructor. To replace a declaration supply previous and expected_hash."})),
         ], &[]),
         operation("put_structure", &[
             ("id", string()), ("name", string()),
@@ -1375,6 +1396,9 @@ mod tests {
             .find(|op| op["properties"]["op"]["const"] == "put_contract").unwrap();
         let choices = &contract["properties"]["rules"]["items"]["oneOf"];
         assert_eq!(choices[0]["required"], json!(["kind"]));
+        assert_eq!(choices[2]["required"], json!(["kind","predicate"]));
+        assert_eq!(choices[2]["properties"]["kind"]["const"], "scheduling_effects");
+        assert_eq!(choices[2]["properties"]["predicate"]["type"], "string");
         assert_eq!(choices[1]["required"], json!(["kind","allowed_features"]));
         assert_eq!(choices[1]["properties"]["allowed_features"]["items"]["enum"],
             json!(llmlang_spg::capabilities::NAMES));

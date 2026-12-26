@@ -13,6 +13,9 @@ use syn::visit_mut::{self, VisitMut};
 use syn::{parse_quote, BinOp, Block, Expr, ExprCall, ExprClosure, Ident, Lit, Member, Pat, Stmt, Type, UnOp};
 
 mod unified;
+pub(super) mod transaction;
+pub(super) mod protocol;
+mod protocol_inverse;
 pub(super) use unified::{checked, observation, observes, unified};
 mod runtime_checked;
 #[cfg(test)]

@@ -2716,7 +2716,7 @@ def check_callable_effects(client, executable, root):
     for label, rejected_ops, message in [
         ("inactive-scheduling-rule", [{"op": "put_contract", "id": "blocked", "rules": [
             {"kind": "scheduling_effects", "predicate": {"scheduling_effects": {"allowed_mask": 0}}},
-        ]}], "unknown variant `scheduling_effects`"),
+        ]}], "scheduling_effects requires a unified contract"),
         ("combined", [function("bad", f"async {suspending}", contract=ids["plain"])],
          "cannot declare the stackful"),
         ("await-sync", [function("bad", suspending, "{ effects::leaf(input).await }", ids["plain"])],

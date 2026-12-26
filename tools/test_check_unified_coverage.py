@@ -82,10 +82,10 @@ class CatalogTests(unittest.TestCase):
 
         result = catalog_inventory(ROOT / "draft")
         self.assertEqual((result["roots"], result["bound"], result["private"], result["unified"]),
-                         (56, 580, 19, 625))
+                         (57, 580, 19, 628))
         self.assertEqual((result["labeled"], result["unified_selections"], result["retired"]),
-                         (602, 39, 92))
-        self.assertEqual((result["bodies"], result["distinct_bodies"]), (615, 348))
+                         (602, 40, 92))
+        self.assertEqual((result["bodies"], result["distinct_bodies"]), (618, 351))
         self.assertEqual((result["declarations"], result["distinct_declarations"]), (10, 10))
         self.assertEqual(result["darwin"], dict(declarations=10, portable=21, refused=11))
         self.assertEqual(result["libm"], dict(stored=121, hardware=13))

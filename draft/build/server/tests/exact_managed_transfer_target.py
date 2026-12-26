@@ -229,7 +229,7 @@ def check_exact_managed_transfer(executable, root):
 
     root = root / "exact-managed-transfer"
     root.mkdir()
-    example = Path(__file__).resolve().parents[3] / "examples" / "0010-balance-transfer" / "managed.py"
+    example = Path(__file__).with_name("historical") / "managed.py"
     managed = runpy.run_path(str(example))
     with server(executable, root / "exact-transfer-author") as client:
         workspace, ids = managed["author"](client.call, exact=True)
@@ -460,7 +460,7 @@ def check_exact_account_invariant(executable, root):
 
     root = root / "exact-account-invariant"
     root.mkdir()
-    example = Path(__file__).resolve().parents[3] / "examples" / "0010-balance-transfer" / "managed.py"
+    example = Path(__file__).with_name("historical") / "managed.py"
     managed = runpy.run_path(str(example))
     records = [op for op in managed["declarations"](exact=True)
                if (op.get("id") or op.get("name", "").rsplit(".", 1)[-1]).startswith(("guarded_", "Guarded"))]

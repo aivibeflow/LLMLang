@@ -17,18 +17,26 @@ pub(super) fn covers(row: &Value) -> bool {
     row["canonical_body"]["body"]["kind"] == ast::KIND
 }
 
-fn contract(package: &Package, provided: &str, target: native::Target<'_>) -> Result<()> {
+fn contract(
+    package: &Package,
+    provided: &str,
+    target: native::Target<'_>,
+    sig: &Value,
+) -> Result<bool> {
     changes::check_exact_function_contract(package, provided)?;
+    let rules = package.tables["contract_rules"]
+        .values()
+        .filter(|r| r["contract_hash"] == provided)
+        .collect::<Vec<_>>();
     if target != native::LINUX_X86_64
-        || package.tables["contract_rules"]
-            .values()
-            .any(|r| r["contract_hash"] == provided)
+        || !rules.is_empty() && !llmlang_spg::named_function_text::parametric_sum::observer(sig)
     {
         return Err(validation(
-            "generic sum calls require Linux x86-64 and an empty contract",
+            "generic sum calls require Linux x86-64 and an empty contract outside scalar observers",
         ));
     }
-    Ok(())
+    structural_result::proof::check_clauses(sig, &rules)?;
+    Ok(!rules.is_empty())
 }
 
 fn local(package: &Package, name: &str, provided: &str) -> Result<String> {
@@ -108,6 +116,10 @@ fn provider(
         }
         // Never recursively replay from a merged table. The declaration
         // owner validates its own outgoing edge and its own exact pins.
+    } else if row["canonical_body"]["body"]["kind"]
+        == llmlang_spg::named_function_text::parametric_move::KIND
+    {
+        super::parent_record::checked_move(package, row)?;
     } else {
         structural_result::checked_generic_sum(package, row, &signature)?;
     }
@@ -173,7 +185,7 @@ pub(super) fn author(
     source: &str,
     target: native::Target<'_>,
 ) -> Result<(NamedFunctionText, Value)> {
-    contract(package, provided, target)?;
+    let guarded = contract(package, provided, target, &sig.typed)?;
     let site = ast::parse_in(&sig.typed, source).map_err(validation)?;
     let (reference, signature) = if let Some(name) = site.name {
         let slot = name.split_once('.').unwrap().0;
@@ -208,6 +220,11 @@ pub(super) fn author(
         native::check_direct_target(&package.tables["functions"][&r.impl_hash])?;
         (Reference::Direct(r), signature)
     };
+    if guarded && !llmlang_spg::named_function_text::parametric_sum::observer(&signature.typed) {
+        return Err(validation(
+            "nonempty sum contracts require a parametric observer declaration",
+        ));
+    }
     ast::project(
         &sig.typed,
         source,
@@ -257,10 +274,11 @@ pub(super) fn replay(
     let provided = row["provided_contract_hash"]
         .as_str()
         .ok_or_else(|| validation("missing sum contract"))?;
-    contract(
+    let guarded = contract(
         package,
         provided,
         llmlang_spg::target_scope(row).map_err(validation)?,
+        &caller.typed,
     )?;
     let source = row["named_text"]["text"]
         .as_str()
@@ -288,6 +306,11 @@ pub(super) fn replay(
         (Reference::Direct(r), pin)
     };
     let sig = provider(package, &pin, provided, &caller, &site.types)?;
+    if guarded && !llmlang_spg::named_function_text::parametric_sum::observer(&sig.typed) {
+        return Err(validation(
+            "nonempty sum contracts require a parametric observer declaration",
+        ));
+    }
     let (named, body) = ast::project(
         &caller.typed,
         source,

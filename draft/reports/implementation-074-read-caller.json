@@ -1,0 +1,352 @@
+{
+  "caller": {
+    "admitted": false,
+    "buffer": {
+      "discharged_at_concrete_entry": false,
+      "geometry": {
+        "fingerprint": "4b63abfe45cf3c8c531cf1a39d018b643e8c2d7ce535420d54c0b1640a315846",
+        "queries": {
+          "aliased": {
+            "query": "003a095da3f97a815fa3db7daadbdb139f33c65f64f869ea1603ffd4f593b3e8",
+            "result": "sat"
+          },
+          "different_allocation": {
+            "query": "f27e723ea9115e82c2018b80b97be94d76100946f97b6ada6b7504bee5ff8bb9",
+            "result": "sat"
+          },
+          "exit": {
+            "query": "7d62c435ac52871120c3b9448c101122dfaf996a22c42c98bc9a215d6c551a99",
+            "result": "unsat"
+          },
+          "expired": {
+            "query": "e87259365a0e6c2a37c250f94291435dfc63ed4dbb6465cb5645dac0c670a129",
+            "result": "sat"
+          },
+          "extent": {
+            "query": "abe753830fb28c9906b378613dfb31522639dd98dd2fb3e1cb6ffc0053fb903f",
+            "result": "unsat"
+          },
+          "off_by_one": {
+            "query": "002051f938a43692105f4c2b3ff11f06ef4c7aa6707bf83de1c289163fa63bba",
+            "result": "sat"
+          },
+          "reborrow": {
+            "query": "7f4ca0ca7b11929ad664ede314e34e425be8bd896cfcd81a011cf5f563715000",
+            "result": "unsat"
+          },
+          "retained": {
+            "query": "a9b707d42cff6bfa08f6dbdf4e2c0cf3add73720d25263e15e07df951b3fd8f6",
+            "result": "sat"
+          },
+          "retry": {
+            "query": "089efa7b262023ec63f8392ddbaa99c7d0a52461a4affbbb65bf34a4dbbd7e75",
+            "result": "unsat"
+          },
+          "uninitialized": {
+            "query": "b7bbce60c3169fa219685dcdf6b442c92b7e413f85c3769624744ce7c9f4fb14",
+            "result": "sat"
+          }
+        },
+        "solver": "4.13.3"
+      },
+      "loan": {
+        "catalog_digest": "0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652",
+        "correspondence_query_hash": "92b04b84813f362504225536f674195b9e68a7ebce7f49cef2ae55a40a08eee6",
+        "entry_loan": {
+          "buffer_parameter": 1,
+          "extent_parameter": 2,
+          "requires": "exclusive_writable_range"
+        },
+        "transfer": {
+          "buffer_parameter": 1,
+          "count_parameter": 2,
+          "requires_writable_buffer": true,
+          "result": {
+            "errno_range": [
+              -4095,
+              -1
+            ],
+            "success_cap": 2147479552
+          },
+          "successful_read_frame": {
+            "buffer_parameter": 1,
+            "count_parameter": 2,
+            "kind": "preserve_read_suffix"
+          }
+        }
+      },
+      "origin": "exclusive dst parameter 1, same allocation by slice projection",
+      "preconditions": [
+        "valid initialized live exclusive parent",
+        "stable disjoint storage through observation"
+      ],
+      "site": "5fa403c8306b46c76e09e58121774c72e6a79480e0b7b1c0000dafd3136bd059",
+      "source": [
+        {
+          "descriptor_parameter": 0
+        },
+        {
+          "exclusive_parameter": 1
+        },
+        {
+          "length_parameter": 1
+        }
+      ]
+    },
+    "cleanup": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+    "close": "78d504d04f7f8844352952b0102cc0770005308e75e493c752b3c1cf4cfcf781",
+    "close_body": "8c5b9726ebbcdae6a4824af0b8424f319cea5aa207540bd5a2236b74316467e2",
+    "close_edge": {
+      "binding": {
+        "binding_arch": "x86_64",
+        "binding_os": "linux",
+        "interface": {
+          "interface_hash": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+          "name": "syscalls.close",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+        },
+        "provider_inputs_hash": "3f60fc90b89834fe45eff63a2d2dec429b3d556349c72b94355ee9122c4494da",
+        "target_arch": "x86_64",
+        "target_os": "linux"
+      },
+      "callee_impl_hash": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+      "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    "close_obligation": "4a805afb28f651ef153fbb6b46e3e1b43dae9f59757f40192e57bfcdaf31626c",
+    "descriptor_catalog": "1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7",
+    "file_layout": "eddc0710704ed412845c6a1caa25b91299fd543434cafce146d32fbb7d685b3b",
+    "frame_query": "331b39c6ee7df3b7a02ef944b8ce5d207fc718d12337ede628984960c682cf7b",
+    "open": "99e3f573bb183f80757195eaa38eb2b2124b478e11eddf346f2988926e51c57e",
+    "open_query": "1ae298392a07b77d2cc31b2f990075e53cf230376951ea99adfd3657b795d4f0",
+    "options_layout": "cf5a3e8a7c0d73d9e93d73c0f9ec55e34593fe9b621282d18be3f3049770cb80",
+    "ownership": {
+      "backedges": [
+        "bytes",
+        "interrupted"
+      ],
+      "child": "exclusive reborrow, parent suspended",
+      "metadata_failure": "dispose",
+      "open_error": "no owner",
+      "return_owner": [
+        "empty",
+        "complete",
+        "eof",
+        "invalid_access",
+        "other_error"
+      ],
+      "scope_exit": "dispose or consume once, including close error"
+    },
+    "provider_inputs": {
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "version_hash": "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314"
+    },
+    "providers": [
+      [
+        {
+          "function_signature_hash": "5272ae70d97e2248c85aff1c348b326762e371f878d158d596a25bed12dde3c7",
+          "package_slot": "syscalls",
+          "qualified_interface": "syscalls.openat",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "required_interface_hash": "634c478f094b8298102370008d37b11a27af69985f982e0eaf734879142db912"
+        },
+        {
+          "binding": {
+            "binding_arch": "x86_64",
+            "binding_os": "linux",
+            "interface": {
+              "interface_hash": "634c478f094b8298102370008d37b11a27af69985f982e0eaf734879142db912",
+              "name": "syscalls.openat",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+            },
+            "provider_inputs_hash": "3f60fc90b89834fe45eff63a2d2dec429b3d556349c72b94355ee9122c4494da",
+            "target_arch": "x86_64",
+            "target_os": "linux"
+          },
+          "callee_impl_hash": "16ed5b5bd490177652aaecbef79ed4815a697e760cc999b8caf381ecff601d06",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      ],
+      [
+        {
+          "function_signature_hash": "50a5c57845310bc5884846fe8b75b55b41500865b0ff04c1e86b67edfa7b5117",
+          "package_slot": "syscalls",
+          "qualified_interface": "syscalls.stat",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "required_interface_hash": "03211f99b4f12c6c18784176c47f10ef0fd521cea7fab5f31d39e7ef3b906b7f"
+        },
+        {
+          "binding": {
+            "binding_arch": "x86_64",
+            "binding_os": "linux",
+            "interface": {
+              "interface_hash": "03211f99b4f12c6c18784176c47f10ef0fd521cea7fab5f31d39e7ef3b906b7f",
+              "name": "syscalls.stat",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+            },
+            "provider_inputs_hash": "3f60fc90b89834fe45eff63a2d2dec429b3d556349c72b94355ee9122c4494da",
+            "target_arch": "x86_64",
+            "target_os": "linux"
+          },
+          "callee_impl_hash": "c34b83bd8c36d3c5d07e0a045714fb7510eff7fcfaa5fa97a0d8e31a37616c8c",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      ],
+      [
+        {
+          "function_signature_hash": "bbbf4a70bd4bef71332bf49abaf87a2a397a45d8b9b202f4dc4847187070f9db",
+          "package_slot": "syscalls",
+          "qualified_interface": "syscalls.fstat",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "required_interface_hash": "05d53f2dca7c0ad89bb33f3f5511758e77eb6c9edf943fc1bbc6d35edfb25787"
+        },
+        {
+          "binding": {
+            "binding_arch": "x86_64",
+            "binding_os": "linux",
+            "interface": {
+              "interface_hash": "05d53f2dca7c0ad89bb33f3f5511758e77eb6c9edf943fc1bbc6d35edfb25787",
+              "name": "syscalls.fstat",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+            },
+            "provider_inputs_hash": "3f60fc90b89834fe45eff63a2d2dec429b3d556349c72b94355ee9122c4494da",
+            "target_arch": "x86_64",
+            "target_os": "linux"
+          },
+          "callee_impl_hash": "a0515dde50c8f1bc9f4425141dadc35f776634d9ee41ef036a79560bfa07e2f5",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      ]
+    ],
+    "query_hash": "b1ca95a846f6406a49594fbb3ffebb291e3887dd13b3da543fcfd6e66512bfe7",
+    "reader": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+    "result_layout": {
+      "abi_profile": {
+        "abi": "linux-x86_64-sysv",
+        "version": 1
+      },
+      "caller_result": {
+        "result": [
+          "Unit",
+          {
+            "struct_impl_hash": "352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd"
+          }
+        ]
+      },
+      "io_error": {
+        "constant_hash": "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7",
+        "geometry": {
+          "alignment": 4,
+          "array_stride": 4,
+          "field_offsets": [
+            0
+          ],
+          "internal_padding": [],
+          "size": 4,
+          "trailing_padding": 0
+        }
+      },
+      "query_hash": "adbcefc3c741ac33b3722476ab135fc9d970162c0ec9a32429681f447bff63f4",
+      "read_outcome": {
+        "constant_hash": "6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47",
+        "geometry": {
+          "alignment": 8,
+          "array_stride": 16,
+          "field_offsets": [
+            0,
+            8
+          ],
+          "internal_padding": [
+            {
+              "offset": 4,
+              "size": 4
+            }
+          ],
+          "size": 16,
+          "trailing_padding": 0
+        }
+      },
+      "reader_signature": "eec74cdfed96840264c98700426a5ec5862d09074308f59e438b5c76abd0ac7d",
+      "scope": [
+        "x86_64",
+        "linux"
+      ],
+      "transfer_error": {
+        "layout": {
+          "layout_descriptor": {
+            "alignment": 8,
+            "array_stride": 16,
+            "field_offsets": [
+              0,
+              8
+            ],
+            "internal_padding": [
+              {
+                "offset": 4,
+                "size": 4
+              }
+            ],
+            "size": 16,
+            "trailing_padding": 0
+          },
+          "layout_hash": "91e3e790af290e96c4b534457a32546902581f2277c953cd16aabcb42facca50",
+          "struct_impl_hash": "352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd",
+          "target_abi_profile": {
+            "abi": "linux-x86_64-sysv",
+            "version": 1
+          }
+        },
+        "type_hash": "ca4245abfffea4302f6662b5f128f2a00bc919e41f678732a5cb77ff37917fd6"
+      }
+    },
+    "scope": "successful selected open with ReadOnly/OpenExisting, no append or truncate",
+    "status": "CONDITIONAL_COMPOSITION",
+    "unattached": [
+      "actual successful acquisition with these options",
+      "stable applicable descriptor through each read",
+      "live isolated initialized storage through observation"
+    ]
+  },
+  "regular": {
+    "cases": {
+      "complete": [
+        "complete 6 0",
+        1,
+        "close"
+      ],
+      "empty": [
+        "complete 0 0",
+        0,
+        "drop"
+      ],
+      "eof": [
+        "eof 0 0",
+        1,
+        "drop"
+      ],
+      "retry": [
+        "eof 2 1",
+        3,
+        "drop"
+      ],
+      "short": [
+        "eof 2 0",
+        2,
+        "close"
+      ],
+      "terminal": [
+        "error 2 0",
+        2,
+        "close"
+      ]
+    },
+    "source": "d4346532177c8ca2338a1f2d8c2ef1f639788bfb254240d8815adb19445e0df3",
+    "status": "unchecked"
+  }
+}

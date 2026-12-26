@@ -3,6 +3,7 @@
 use super::*;
 use llmlang_spg::{SchedulingEffectEvidence as Evidence, SchedulingExclusionCheck as Check};
 use serde_json::json;
+use llmlang_spg::scheduling::{SchedulingClause, EFFECTS};
 
 const KERNEL: u32 = 1;
 const SWITCH: u32 = 2;
@@ -237,24 +238,73 @@ pub(in crate) fn projection(server: &crate::Server, program: &crate::Program, pa
     report(program, package, graph, "hosted_source_calls", "linux-x86_64")
 }
 
+// For each policy, link a failure to its nearest inline origin. A node
+// reporting a known conflict must never point at an unresolved origin.
+// Keep one hop per node instead of copying every prefix of a deep chain.
+// Following a link strictly decreases distance, even inside a recursive SCC.
+fn witnesses<'a>(
+    graph: &'a BTreeMap<String, Node>,
+    summaries: &BTreeMap<&str, Evidence>,
+) -> Result<BTreeMap<&'a str, BTreeMap<&'static str, Value>>> {
+    use std::collections::VecDeque;
+    let mut callers = BTreeMap::<&str, Vec<(&str, &str)>>::new();
+    for (id, node) in graph {
+        for (operation, child) in &node.inline {
+            callers.entry(child).or_default().push((id, operation));
+        }
+    }
+    let mut links = BTreeMap::<&str, BTreeMap<_, _>>::new();
+    for (name, bit) in EFFECTS {
+        let policy = SchedulingClause::forbidding(bit).map_err(validation)?;
+        let mut pending = VecDeque::new();
+        let mut seen = BTreeSet::new();
+        for (id, node) in graph {
+            let finding = policy.check(node.local);
+            if finding != Check::Satisfied
+                && std::mem::discriminant(&finding) == std::mem::discriminant(&policy.check(summaries[id.as_str()]))
+            {
+                seen.insert(id.as_str());
+                pending.push_back((id.as_str(), finding, 0usize));
+            }
+        }
+        while let Some((child, finding, distance)) = pending.pop_front() {
+            for &(parent, operation) in callers.get(child).into_iter().flatten() {
+                if std::mem::discriminant(&policy.check(summaries[parent])) != std::mem::discriminant(&finding)
+                    || !seen.insert(parent)
+                {
+                    continue;
+                }
+                links.entry(parent).or_default().insert(name, json!({
+                    "operation":operation,"callee_impl_hash":child,"distance":distance + 1,
+                    "origin":result(finding),
+                }));
+                pending.push_back((parent, finding, distance + 1));
+            }
+        }
+    }
+    Ok(links)
+}
+
 fn report(program: &crate::Program, package: &Package, graph: BTreeMap<String, Node>,
     scope: &str, target: &str) -> Result<Option<Value>> {
     if graph.is_empty() {
         return Ok(None);
     }
     let summaries = summaries(&graph)?;
+    let links = witnesses(&graph, &summaries)?;
+    let unrestricted = SchedulingClause::from_mask(ALL).map_err(validation)?;
     let mut rows = BTreeMap::new();
     for (id, n) in &graph {
         let summary = summaries[id.as_str()];
         let (known, unknown) = summary.masks();
-        let allowed = if n.coroutine { ALL & !BLOCK } else { ALL };
-        let compatibility = summary.check_allowed_mask(allowed).map_err(validation)?;
+        let limit = if n.coroutine { unrestricted.in_coroutine() } else { unrestricted };
+        let allowed = limit.allowed_mask();
+        let compatibility = limit.check(summary);
         if let Check::Disallowed(_) = compatibility {
             return Err(validation(format!("inline coroutine {id} can block the OS thread (thread_block)")));
         }
         let mut forbids = BTreeMap::new();
-        for (name, bit) in [("kernel_entry", KERNEL), ("coroutine_switch", SWITCH),
-            ("coroutine_wait", WAIT), ("thread_switch", YIELD_THREAD), ("thread_block", BLOCK)] {
+        for (name, bit) in EFFECTS {
             forbids.insert(name, result(summary.check_exclusions(bit).map_err(validation)?));
         }
         rows.insert(id, json!({
@@ -263,6 +313,9 @@ fn report(program: &crate::Program, package: &Package, graph: BTreeMap<String, N
             "local_masks":n.local.masks(), "known_may_mask":known, "unknown_mask":unknown,
             "intrinsic_allowed_mask":allowed, "compatibility":result(compatibility), "forbids":forbids,
         }));
+        if let Some(witnesses) = links.get(id.as_str()) {
+            rows.get_mut(id).unwrap()["inline_witnesses"] = json!(witnesses);
+        }
         if !n.syscall_receipts.is_empty() {
             rows.get_mut(id).unwrap()["syscall_receipts"] = json!(n.syscall_receipts);
         }
@@ -281,6 +334,28 @@ fn report(program: &crate::Program, package: &Package, graph: BTreeMap<String, N
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn scheduling_clause_identity_uses_only_normalized_rule_material() {
+        let manifest = llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: BTreeMap::new(),
+        };
+        let identity = |source: Option<&str>| {
+            let rule = source.map(|text| {
+                let bound = text.parse::<SchedulingClause>().unwrap();
+                crate::changes::rule_identity(&bound.canonical_rule()).unwrap()
+            });
+            let contract = crate::changes::contract_identity(&manifest, "function", &Value::Null, rule.iter()).unwrap();
+            (rule, contract)
+        };
+        let wait = identity(Some("effects { allows_up_to(coroutine_wait) forbids(kernel_entry) }"));
+        assert_eq!(wait, identity(Some("effects { allows(coroutine_wait) }")));
+        assert_eq!(wait, identity(Some("effects { allows(coroutine_wait, coroutine_switch) }")));
+        assert_ne!(wait.1, identity(Some("effects { allows(coroutine_switch) }")).1);
+        assert_ne!(identity(None).1, identity(Some("effects { allows() }")).1);
+    }
 
     #[test]
     fn recursive_cleanup_with_delegation_and_unknowns() {
@@ -306,6 +381,15 @@ mod tests {
         }
         graph.get_mut("cleanup").unwrap().inline.push(edge("worker"));
         assert_eq!(summaries(&graph).unwrap()["a"].masks(), (ALL, 0));
+        let links = witnesses(&graph, &summaries(&graph).unwrap()).unwrap();
+        // Prefer the concrete conflict through cleanup over a local unknown.
+        for (id, target, distance) in [("a", "b", 3), ("b", "cleanup", 2), ("cleanup", "worker", 1)] {
+            assert_eq!(links[id]["kernel_entry"], json!({
+                "operation":"call","callee_impl_hash":target,"distance":distance,
+                "origin":{"status":"disallowed","mask":1}
+            }));
+        }
+        assert!(!links.contains_key("worker"));
         graph.remove("worker");
         assert!(summaries(&graph).is_err());
     }
@@ -335,9 +419,14 @@ mod tests {
         assert_eq!(verified["report"]["ok"], true);
         let pin = staged["identities"]["work"].as_str().unwrap();
         assert_eq!(verified["scheduling_projection"]["functions"][pin]["intrinsic_allowed_mask"], 15);
-        for field in ["target", "context", "functions"] {
+        for field in ["target", "context", "functions", "absent"] {
             let reports = &mut server.state.workspaces.get_mut(id).unwrap().reports;
-            reports.get_mut(&revision).unwrap()["scheduling_projection"][field] = json!("stale");
+            let saved = reports.get_mut(&revision).unwrap();
+            if field == "absent" {
+                saved.as_object_mut().unwrap().remove("scheduling_projection");
+            } else {
+                saved["scheduling_projection"][field] = json!("stale");
+            }
             let error = server.call("commit_workspace", scope.clone()).unwrap_err();
             assert_eq!(error.code, "VerificationFailed");
             assert!(error.message.contains("scheduling inputs changed"));

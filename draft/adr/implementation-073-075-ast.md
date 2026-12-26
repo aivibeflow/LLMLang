@@ -64,10 +64,40 @@ variable. Never assume that a newly constructed record satisfies its
 invariant. Check all applicable write and operation-exit invariants on
 the complete literal with static compatibility. Retain the structure,
 contract, rule, type and layout pins in the proof evidence. A function
-contract may be empty or use the existing unsigned `record_result`
+contract may be empty or use the typed integer `record_result`
 fragment where both models apply. Require the result proof and the state
 proof independently. Other state expressions and deferred boundaries
 remain outside this implementation.
+
+### Initializers for package statics
+
+ADR-062 selects the ordinary pure nullary constructor by its exact direct
+call. For a flat record, require a single return of the typed literal in
+declaration order. The same closed constructor is available for a record
+without a structure contract under the empty function contract. Check
+every field type and literal independently. For a nested literal use the
+existing `parent_record` tree and the selected layout chain, including a
+record with structure fields and no parents. Require an explicit record
+at each occurrence. No call, partial completion, move, enum conversion,
+word cast, cleanup or resource can enter the static value. The profile
+currently requires Linux x86-64 and copyable declarations. The function
+contract may be empty. A flat unsigned direct return also supports identical
+provided and required pins for one unconditional `ensures` rule, exactly
+`record_result(n = 42, other = 5)` for these two fields and values.
+Construct the complete mapping in declaration order from the checked
+values and compare it to the stored predicate during graph admission.
+The ordinary result verifier checks the original body separately.
+
+For flat unsigned fields, retain the original expression AST. Evaluate
+literal leaves, same-width checked addition, subtraction, multiplication,
+division by a nonzero value and proof-mode unsigned conversions by
+structural recursion. Check each node against its own declared width.
+The two operands are smaller closed trees. Neither a binding nor a call,
+loop, state observation, effect or allocation is a leaf. This establishes
+termination independently of the postcondition. A failed intermediate
+rejects the expression before a parent can discard its value.
+All applicable construction obligations belong to
+the exact function. This adds no `record_result` inference.
 
 ### Flat record mutation with static contracts (005, 008, 009, 011, 012, 014, 018)
 
@@ -92,7 +122,35 @@ and transitions against its immediately preceding and following states.
 At operation exit check each written argument against its original and
 final states. An unchanged shared input supplies entry facts. Record the
 slot, declaration, type, layout, contract and rule in the proof evidence.
-The existing unsigned `record_result` proof can separately check a moved
+
+For [typed record paths](054-structure-operations-and-object-behavior.md),
+projected construction preserves ordered member names and the full path
+of each physical read. A checked arithmetic initializer retains its operator
+and both operands. In the typed component projection permit direct integer
+addition, subtraction and multiplication on exact operands. Require each
+intermediate to fit its own type. Derived obligations carry schema
+`llmlang-record-result-paths/v1`, ordered signature identity, typed leaf
+maps, component premises and exact selected call context where applicable.
+Hash the schema and the complete obligation including generated proof inputs
+before stripping solver material from the receipt. Keep the earlier flat
+unsigned proof route for its existing inputs.
+
+The derived `typed_paths` object is keyed by `schema` (the version string
+above), `signature_hash` (the exact function signature hash), `target`
+(the ordered string pair `["x86_64","linux"]`), `inputs` and `result`
+(maps from unique dotted names to fixed-width integer type strings),
+and `premises`. For a projection, `premises.input` and `premises.result`
+are arrays of the ordinary static rule objects extended with the physical
+component path and exact declaration, type, layout and contract hashes.
+Input rules also carry `argument_name`. A scalar-only constructor instead
+records its result type, layout and optional state contract hashes.
+For forwarding and call refinement, `selected_call` is the unique existing
+call compatibility obligation for the caller, provider and required
+contract. The enclosing job's `context_hash` is SHA-256 of the compact
+sorted JSON array of the schema string and job before adding this hash.
+It identifies a derived solver job. It does not enter source identity.
+
+The typed integer `record_result` proof can separately check a moved
 result when each field's final write copies a scalar parameter directly.
 The implementation rejects records requiring resource cleanup, parents,
 nested aggregates or runtime checks. It does not model calls through

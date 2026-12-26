@@ -75,15 +75,15 @@
       }
     ],
     "descriptors": {
-      "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d": "6832b1ddb76aee9ccb061674939a9c719c68a6a958d68441c591838e456d4ee6",
-      "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd": "472a660f1806822707b5c73aa1d1b01321f558f02c395e1743e62636ae48c571",
-      "e0e19cbed5707f9caec869ed3183e404d93a13f6b0b7667fedce23084b192e20": "7cba9ed874e2c660985125ca62c6b1af02ebccf7e9b5ad17e1c86109d797e46c"
+      "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d": "525c4bc07dbd7588131fa73bd10fb305a438d84988d7adca8f5fdb8d2e91b46e",
+      "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd": "410b8a99e276b9064a3c1185a6415f560d0844a7a71a8931264290db9241e9b7",
+      "e0e19cbed5707f9caec869ed3183e404d93a13f6b0b7667fedce23084b192e20": "573c693cb29e5fbc9d4582b7e4f7450327af034f5356f0e4644780fcb8067790"
     },
     "evidence": {
       "read": "1ef18b7c86a8c9228a149a06d8a763cdaae8514fa166a4d122912175cffba480",
-      "stdin": "d34222fa280930c715c7df2ac9361ce109f8dfca297fc244d4748559348102c1",
-      "stdout": "8604fbf43d71bb3d8841a0df756e41c044a124587761e4c6231a4cb348326a81",
-      "write_all": "67fdbb6624e52de743197072b0f3372a882428e735678969564c2fa504e906d4"
+      "stdin": "b5f32d044cedcd8e2d69d3ff235e4bd45cb30c58bf9b26ecb127329cf1d8071b",
+      "stdout": "7f50359b4343959309582f479d7820ef1d21925a06c11393d2e8a3c3e2f4bfa2",
+      "write_all": "1ba5a9b6c06cceacbf75f4a5099c5a380f1dbb98dce51a1a8a5d2c21cffc4ab3"
     },
     "forwards": {
       "read": {
@@ -95,27 +95,27 @@
         "reader_edge": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627"
       },
       "stdin": {
-        "assembly_query_hash": "049263e17f24afa3534a6accd62af8c3e8a0c9fedfbf2afb816a12bc8c660ac5",
+        "assembly_query_hash": "8e294cdb7a1fc4fd91829a73d2bb6240515995ef0be5aa0107980744c24dcba0",
         "cleanup": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
         "implementation": "8b54b85a93923bde13e3e412a9be4c7e3bf5149198ccb45d07c90250bda581a5",
-        "ownership_query_hash": "388cb6b4ce9e447854605061d887b3a462d79bf3db656076ef14c4ca54133ab6",
+        "ownership_query_hash": "a18103b760b94ea154a0ab22719c2a34baa75d8d02bb4f62e8eb697367a42c97",
         "provider": "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d"
       },
       "stdout": {
-        "assembly_query_hash": "8e454e6172f5c46c03234afc385326beba24200308835009b1df4164d3be8edd",
+        "assembly_query_hash": "99c62cd867217c4702fe770dc7e7ed3096c324bedfc657757799c73d34ece907",
         "cleanup": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
         "implementation": "b598e3b11ee8e537986fa41b08e6cb320f3618ee7a3b76075c3400ea2e7e2204",
-        "ownership_query_hash": "41042842c5bc0cdad882debf8b6be752bfdd5309dcecadd4c7f38870346db5fc",
+        "ownership_query_hash": "5989d52a7f53c958380b91afd127f3ae0cb4894d1909f2c234c3de875c00316a",
         "provider": "a881d7c90ac56acbd979847e274c85f0117c24af343a99e550ebe758b17ac4fd"
       },
       "write_all": {
-        "assembly_query_hash": "8588b7768adda16f25c6565167d587f21bc0a4b7c2b91ad2beda49d8b6c570e5",
+        "assembly_query_hash": "0aa8ad4a6653d64e0be3668723351df47334baca35c1a58956f4da1d4b310004",
         "cleanup": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
         "implementation": "ee366eca4a3f213d5d96c3b9f70fa59a3f0a2335045ada0793fc56a5f4fadf1e",
         "loop_edge": "e32eed431d29857f2a603bb43421e1baabb931b4c11659e1b3b53b5214abbd52",
         "primitive_edge": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
         "provider": "2c724c22bc2c1b0e48ad24d7bbf36fb94833b1d5138b0e61159c918540cf0e97",
-        "write_query_hash": "0a41892d958bb4abc93f5a138f5c9e72f0c3dcbc552cfeb06c0a9476fa150153",
+        "write_query_hash": "a26cf676b7b62ba4ec65a86a7004bbe953fe8caf4ac419faeb1fa013d4e10da5",
         "writer_edge": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c"
       }
     },
@@ -127,9 +127,9 @@
         "imports": {
           "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
         },
-        "obligations": "bb159e585d634e18fcf7a8d5533a6fc4d31640f5b836a431957aa3d4ca95d2a7",
-        "runs": "33751234c81d000ac4d20d2b1bdd9d0c526ea2c497a965ef65e900965f04c252",
-        "semantic_files": "f2f9d9a243a0be8df79fef87a62d12235ac7fed1cccd44943e1bf942a3d666c1",
+        "obligations": "84f6a8015c49e0c4b554c8b19c7d26f5167b74e6ce9caa347b105992a93a6766",
+        "runs": "c3774cd1a436ec04a16ec4d7ea68f1dbcbd9f635b632d6d2b86929db545ef785",
+        "semantic_files": "b057a396deb1511741a6bd2d44afcc5faf8124a25138ad31581ddd2c2e03629a",
         "version": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7"
       },
       "builtin": {
@@ -150,9 +150,9 @@
           "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
           "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
         },
-        "obligations": "916f7f5e00032d31c0c679e6b22aa2a61df9dacd3748113976bb9f4ae33c3023",
-        "runs": "d2f115729c95784078f5ccca60368b0db4252acc5f10206b39822c7745822f2a",
-        "semantic_files": "b5b97cbab9b033e89c3d6b2136ff9d173bf328a71d6213df5f22607c1f405f36",
+        "obligations": "3067f011cbbea17d44324361e25ebb11db0b144cf486689717c72fe2fa682310",
+        "runs": "133378028c6696e1868e940e0c7a7f1efc80fac9a1f3a2a2def3a79c1167d0c8",
+        "semantic_files": "b2117d0e806e6ca0e432f8918fd8dc5896417bed687a5faae663af997a38060a",
         "version": "9b3af87aa29504033e921cf66cb08c9b63a2e7a3d8481d86dd3ac92852692f47"
       },
       "stdlib": {
@@ -163,9 +163,9 @@
           "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
           "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
         },
-        "obligations": "d9108add225c1925d8ed3fabed290b1d4229533b9a45c76f97e859a97c7e2ab6",
-        "runs": "28e2e01695b5eb738e738cbdb2e943bb1eec162c7cfb694aa22fd343b93f32cc",
-        "semantic_files": "38b69683a3c69970ff6e76659c3290823006e17798395d4a9d354fc4c8705d36",
+        "obligations": "58ae09c3eb3381d743d5dd8a72166668dce8f02aa269f05fa8d6b976499c8722",
+        "runs": "ca2bfebcd1d5cade5612c53723dc61d60c3d2d724fe17411391fe970a7dfff9b",
+        "semantic_files": "10309634ec15e5f7c57e015bd256d440a64cfa57ceb1d1e4d8e36ff56c379616",
         "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
       },
       "syscalls": {
@@ -181,11 +181,11 @@
         "version": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
       }
     },
-    "upgrade": "c3e6cc00f40bb4f2300e0c304aa8301a9e4cbcf1d84a507dfcaf07d233ea303a"
+    "upgrade": "dfb67d0d91177beeb5e4cf9d2974a90590fd0fab691196a5b66d0159b5c60a7f"
   },
   "original": {
-    "compiler": "b9218e5d9336e4f9c88df7ee294517fb878271935c47531de81e9387e774c8b7",
+    "compiler": "97da9ed821c97e2de6dc0427c71abd46bfebdfb88c0f94f545c20a7ba769b65e",
     "framing": "ff991dc11ec75621e3f7f183b1170fc69a5ffb82c9f0a38db1fd8d3692bd9205",
-    "launcher": "94c5d1c26fa6ef70885e92d2097f5312734fa4fd19a03bf7bdfbcc90bc54bf3a"
+    "launcher": "8d50d30b303a16d51ba3546b6855a7b81948b3b037ace6059cf3bffd43f69058"
   }
 }

@@ -1,9 +1,18 @@
 # Review proposal for twelve Linux application calls under ADR-059
 
-**Unadopted.** Base `56619a18cd6f11a6baa47b4ade6094f9f69d0abb` of #1069.
-This is a set of proposed restrictions for 0006–0008 only. All twelve
-calls remain unsupported as current providers. No registry entry, interface,
-implementation, assumption, verifier rule or deployment is approved here.
+**D accepted** on 2026-12-26 at 19:43:49 MSK, as reviewed at
+`fd0f47ac90991fc339db5b570c57fe9698af79f7`. See
+[ADR-065](../adr/065-affine-resource-contracts.md) and
+[ADR-059](../adr/059-linux-syscall-result-domains.md). On 2026-12-26 at 20:11:22
+MSK the owner separately accepted the [narrow pipe2 and poll memory
+axioms](../adr/052-ownership-and-memory-model.md). Other memory proposals
+here, process semantics and individual correspondences remain pending.
+
+Base `56619a18cd6f11a6baa47b4ade6094f9f69d0abb` of #1069.
+These restrictions concern 0006–0008 only. All twelve calls remain
+unsupported as current providers. D adds no registry entry, syscall
+interface, implementation, kernel assumption, correspondence rule or
+deployment approval.
 
 ## Boundary already established
 
@@ -121,8 +130,8 @@ Cleanup statements cover all returning branches, assuming ordinary
 execution without fatal signals, cancellation, competing signal handlers
 or nonlocal exits. A fatal path needs its own treatment.
 
-**D — descriptors.** Apply [ADR-065](../adr/065-affine-resource-contracts.md)
-fresh identities, moves, constrained borrows and branch joins. Proposed
+**D — descriptors (accepted).** Apply [ADR-065](../adr/065-affine-resource-contracts.md)
+fresh identities, moves, constrained borrows and branch joins. Additional conditional
 issuers here are pipe2, socket and accept only, on success only. Bind to
 the exact descriptor table and slot instance, with no concurrent close,
 duplication, replacement, flag change, competing I/O or exec. Integers,
@@ -133,7 +142,7 @@ On invalid protocol state after error retain only cleanup rights.
 Consume each acquired owner once through the selected Linux close even
 on close error, never retry, attempt remaining cleanup and record failure.
 Unknown disposition requires quarantine without reuse or inferred release.
-These issuers and rights still need contracts and checking. The checked
+Actual issuers still need checked contracts and protected storage. The checked
 protected-storage acquisition profile covers openat and
 fcntl(F_DUPFD_CLOEXEC) from slots 0–2 with minimum 3. Raw locals in
 the examples cannot substitute for protected storage or establish
@@ -206,9 +215,9 @@ No guarantee of a following read, elapsed bound or exclusive readiness.
 E may still write revents. Retain both owners. Reject count 2, wrong
 fd, success 2, treating POLLERR alone as input, or unlocking the frame
 on an internal restart. [Linux poll](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/select.c#L973-L1099) stores
-ufds in the restart block. Proof that no subsequent restart can access
-a released allocation remains unresolved, including explicit
-restart_syscall paths. [Readiness semantics](https://github.com/mkerrisk/man-pages/blob/0b390e80034f9e134560309840fc4053196523f9/man/man2/poll.2#L29-L463)
+ufds in the restart block. Keep the loan across internal restarts until final
+return under ADR-052. Exclude every explicit restart_syscall path that
+could later reuse the released allocation. [Readiness semantics](https://github.com/mkerrisk/man-pages/blob/0b390e80034f9e134560309840fc4053196523f9/man/man2/poll.2#L29-L463)
 
 Prove short-circuit order 0 events, write exactly one byte 0x78, one
 event with POLLIN, read one matching byte. Any short count, EOF, errno
@@ -428,12 +437,12 @@ obstacles to a total application proof.
    wherever applicable. A stored VERIFIED label, injected result or
    native O0/O3 comparison cannot replace that evidence.
 
-## Independent decisions requested
+## Independent decisions
 
 | Decision | Narrow choice for review | Consequence of deferral |
 | --- | --- | --- |
-| D | Permit the three named issuance paths and role-specific borrows with exactly-once consuming Linux close on returning branches? | Keep 0006 and 0008 descriptor use blocked. |
-| M | Permit fully preinitialized scoped foreign ranges with the listed success prefixes and invalidated failure outputs? Decide poll restart release separately pending a no-later-access argument. | Defer affected pointer roles, including execve for nested reads. |
+| D | Accepted for the three named success paths, role-specific borrows and consuming Linux close. | Actual issuing providers and protected storage still required. |
+| M | Only the ADR-052 pipe2 and poll ranges and final-return rules accepted here. Other proposals need separate decisions. | Defer affected pointer roles, including execve for nested reads. |
 | P | Permit the restricted single-thread split, child-only image replacement and thread exit, and parent-only pending-child consumption? Require an inheritance manifest and resolve uncertain wait disposition separately. | Keep 0007 blocked even if scalar statuses match. |
 | Individual correspondence | Mark each numbered row independently for preparation or deferral under the stated ABI, outcomes, effects and dependencies. Reserve adoption for exact wrapper and primitive evidence. | Unselected rows remain unsupported, including scalar listen. |
 

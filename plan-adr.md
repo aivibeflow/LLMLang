@@ -11146,7 +11146,7 @@ Verbatim user requests remain part of the selected contract records.
 
 | Role | Required membership | Current boundary |
 | --- | --- | --- |
-| Startup | Select the entry and every declared static. Trace its exact structure and all nested fields needed for initialization. | The [initializer checker](draft/src/library/structure_layout.rs) admits closed literals and rejects unsupported contract and cleanup obligations. No initializer function is implied by a literal. |
+| Startup | Select the entry and every declared static. Trace its exact structure and all nested fields needed for initialization. | The [initializer checker](draft/src/library/structure_layout.rs) admits closed literals and rejects unsupported contract and cleanup obligations. Under the December 26 ADR-062 clarification require a verified pure nullary function call, its exact pins and ordinary function-owned evidence. Earlier literal-only results below cover the former profile. |
 | Callback or indirect target | Preserve the callable's signature, required contract, captures and referenced objects. Follow statically resolved local targets and their contracts. Keep external targets behind their caller-owned requirements and import slots. A parameter position alone cannot select an implementation. Reject publication when the required local dependencies cannot be determined. | [Graph admission](draft/build/library/tests/graph.rs) retains calls nested in inline closures and rejects unresolved `callback_call` parameters. The [ADR-077](draft/adr/077-checked-callback-contract-syntax.md) two-pin operand is supported for the closed unary subset below. Equality of a projected body in U018 does not admit it for publication. |
 | Cleanup, destructor or shutdown | Follow dependencies from each reached owner, including nested resources, through the selected operation, target binding, implementing function and required contract. Include cleanup paths even when ordinary execution never calls them. A local operation name alone cannot identify the implementation. | The [native emitter](draft/src/server/native_record.rs) uses resolved cleanup providers. The [unified graph](draft/src/server/publication/semantic.rs) follows associated operations through exact owner bindings. Independent shutdown hooks remain open under U045 and U057. |
 | Independent lifecycle operation | A role outside any selected definition requires an explicit typed root recording the role and exact subject. | The five current tags do not encode a separate shutdown or registration hook. A new role requires a schema extension and admission checks before use. |
@@ -11244,7 +11244,7 @@ remains conditional on the registered syscall premise.
 The unified edition restricts exact structure binding authoring to
 stdlib.File and linux_net.SockaddrIn. General record bindings, arbitrary
 indirect targets, cross-backend proof reuse and native Darwin remain
-outside this evidence. Static initializer calls are outside the closed
+outside this evidence. At that checkpoint static initializer calls were outside the closed
 literal profile. The provisional static identity formula is unchanged.
 
 #### Lifecycle checks on dependency replacement
@@ -11498,9 +11498,9 @@ profiles open.
 The [static emitter](draft/src/server/native_static.rs) takes the selected
 owner order and reuses the admission reader to recover typed literal values.
 Ordinary startup writes each private slot once before the runtime hook or
-hosted main. An empty selection leaves startup unchanged. The closed
-ADR-062 profile has no initializer calls, run-time initialization errors
-or automatic shutdown of static resources. Callable initializers,
+hosted main. An empty selection leaves startup unchanged. The earlier closed
+ADR-062 profile had no initializer calls, run-time initialization errors
+or automatic shutdown of static resources. Effectful runtime initializers,
 independent shutdown registration and static resource cleanup would
 require separate language decisions. `native_static_host_entry_image`
 builds and calls an MCP-authored Linux C export. A separate test-only
@@ -12264,8 +12264,7 @@ classify 341 unmatched bound syscall adapters and nine libc wrappers
 (four address, three loan and two thread protocol cases). Three detached
 tails remain inventory only. Thirteen libm hardware implementations
 require separate authority. Eleven [Darwin File cases](draft/build/server/tests/fixtures/darwin_publication.json)
-lack provider and lifecycle evidence. Linux `read_exact` still needs the
-[outside-loan frame](draft/reports/implementation-073-075-linux-transfer-review.md#open-read_exact-prefix-frame-on-returning-errors).
+lack provider and lifecycle evidence. Linux `read_exact` has an [assumed kernel frame](draft/adr/059-linux-syscall-result-domains.md) and still needs caller evidence.
 The five [complete entries 0004 through 0008](draft/reports/implementation-080-entry-matrix.json)
 remain separate from their selected helpers. The ten foreign objects map
 to the exact declaration fixture without executable trials.
@@ -12658,13 +12657,44 @@ python3 -Bu tools/bootstrap/check_connect_guard.py draft/build/server/target/deb
 cmp /tmp/wave10-guard/guard.json draft/reports/implementation-074-connect-guard.json
 ```
 
-### U123–127 Linux application contracts under review
+### U123–127 Linux application descriptor ownership (D)
 
 The [twelve-role proposal](draft/reports/proposal-059-linux-application-roles.md)
 maps the missing 0006–0008 calls at `56619a18cd6f11a6baa47b4ade6094f9f69d0abb`
 to Linux v6.12 sources and separates descriptor, memory, continuation
-and individual correspondence decisions. All twelve remain unsupported.
-No adopted contract, selection or verification status changes.
+and individual correspondence decisions. On 2026-12-26 at 19:43:49 MSK
+the owner accepted D alone at `fd0f47ac90991fc339db5b570c57fe9698af79f7`
+(selection `Sentinel_f4cdb63b48648191866e6d64d7abcd66` for
+`Sentinel_703e255c2cd081918a7f09bdfa040579`). [ADR-065](draft/adr/065-affine-resource-contracts.md)
+now covers fresh affine owners on independently established successful
+pipe2, socket and accept, named loans, moves, cleanup and quarantine.
+[ADR-059](draft/adr/059-linux-syscall-result-domains.md) keeps each
+provider correspondence separate.
+
+The [conditional replay](draft/reports/implementation-074-application-ownership.md)
+checks 0006 and 0008 inside their refusal diagnostics. All twelve
+providers remain unsupported. No package selection or verification status changes.
+
+### U123–127 Linux application ABI and pipe memory
+
+On 2026-12-26 at 20:11:22 MSK the owner accepted narrow M for pipe2
+and poll (option 0, `Sentinel_6156c3486df08191bd11e05612c51955`
+for `Sentinel_9a79f3faaa608191bf4d2db2a5c95a4e`). [ADR-052](draft/adr/052-ownership-and-memory-model.md)
+defines the two assumed frames and final-return rule. The
+[paired replay](draft/reports/implementation-074-application-abi.md)
+checks proposed register plans against the selected primitive, whole-pair
+caller shape and failure paths. The archived one-element loan remains
+insufficient. No process-wide restart exclusion, raw provider contract,
+additional M here, P, dup/dup3 replacement or application admission follows.
+
+### U123–127 Private typed pipe comparison
+
+Base `45ff9813ba7be9f33e2f2629e03c65199066619c`. The
+[whole-loan comparison](draft/reports/implementation-074-pipe-lowering.md)
+checks proposed pipe2 and poll operands with selected read, write, close
+and raw primitive emission inside a refused caller. No package selects
+these two proposed providers. The [dispatch decision](draft/reports/implementation-074-pipe-dispatch-proposal.md)
+remains pending. A closed comparison cannot certify a deployed process.
 
 ### U123–127 File transfer progress and pre-transfer interruption
 
@@ -12725,15 +12755,32 @@ the blocked reads and raw syscall tracing for writes. It checks explicit
 close and that the owned slot is no longer open. Partial writes stay
 visible. No atomicity or durability claim follows.
 
-**Still refused.** A successful read preserves the unused suffix.
-On errno the selected premise supplies no success frame. File read_exact
-still requires confinement on every return, no retained or deferred
-access, stable live owner and allocation, disjoint receiver and result
-storage, and isolation through observation. Its unrestricted signature
-does not imply the review's 16 KiB bound or regular ramfs environment.
-Neither a private native observation nor a diagnostic licenses an SPG
-edge. The in-memory provider, pathname ownership, ByteVec, process and
-descriptor proposals remain separate.
+**Updated returning-call boundary.** The December 26 19:49:46 MSK
+decision supersedes the earlier outside-loan question for the admitted
+synchronous Linux read only. The [tested boundary](draft/reports/implementation-074-synchronous-read.md)
+and [typed candidate replay](draft/src/server/memory_read/file_frame.rs)
+bind the assumption to the selected provider and check prefix induction
+on each returning path. The ramfs and 16 KiB pilot does not restrict this
+axiom. The generic File signature still lacks the caller's descriptor
+applicability, stable disjoint storage and observation isolation evidence.
+There is no admitted File loop body or unconditional termination result.
+The archive comparisons above describe their earlier evidence. Raw C
+loans, write, openat and descriptor authority remain separate.
+
+The [caller composition replay](draft/reports/implementation-074-read-caller.md)
+checks selected open/read/close and cleanup, typed WriteBuffer geometry
+and conditional affine reborrows. The [closed caller pilot](draft/reports/implementation-074-lexical-read.md)
+now checks the successful open branch, typed initialized local destination
+and inline loop on an ordinary failed edit. The pilot needs no new syntax
+or policy. Its lexical ownership cannot establish descriptor table and
+mode stability through cleanup. The pilot and generic candidate remain
+refused without the required entry evidence.
+
+The December 26 20:29:10 MSK [closed process decision and replay](draft/reports/implementation-074-read-interval.md)
+adds the narrow ASSUMED external non-interference premise. Exact provider
+walks check 13 reachable implementations. The process condition remains
+undischarged for the attempted library edit. A different selected entry
+sharing the same disposal implementation cannot supply it.
 
 Reproduce in a fresh directory with Linux procfs, ptrace access to the
 test child, strace, Z3 and the normal proof tools. The filtered Rust run
@@ -12743,8 +12790,8 @@ the separate historical cold-reader test.
 ```sh
 cargo build --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --bin llmlang-server
 cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- memory_read:: write_all:: --skip ordinary_read_exact_loop_replays_cold_selected_linux_reader
-python3 -Bu tools/bootstrap/check_transfer_retry.py draft/build/server/target/debug/llmlang-server /tmp/transfer-retry
-cmp /tmp/transfer-retry/retry.json draft/reports/implementation-074-transfer-retry.json
+PYTHONPATH=draft/build/server/tests:tools/bootstrap python3 -Bu tools/bootstrap/check_transfer_retry.py draft/build/server/target/debug/llmlang-server /tmp/transfer-retry
+python3 tools/bootstrap/read_frame_summary.py /tmp/transfer-retry/retry.json | diff -u draft/reports/implementation-074-conditional-read-frame.json -
 ```
 
 U147 [public record field mappings](draft/reports/implementation-074-record-relations.md)
@@ -12825,3 +12872,28 @@ replay five logical 0010 reads, a consuming scalar projection and a shared
 snapshot on selected Linux layouts. The checks are structural. Static
 guarded publication retains its I64 limits. The complete fallible local
 transaction and its business guarantees remain separate gates.
+
+U147 [typed integer record results](draft/reports/implementation-074-typed-result-paths.md)
+extends the earlier flat unsigned mapping under the 2026-12-26 decision.
+Signed leaves and complete explicit physical paths now participate in
+separate mapping, checked arithmetic, state and public refinement checks.
+The fixture covers repeated parents, embedded values and exact replacement
+of a selected provider. The language signature remains logical. This
+work grants no transaction or ownership authority.
+
+### 1069 logical managed transfer
+
+The December 26 decision resolves the earlier edition question. Use one logical struct_impl_hash signature model and check selected layouts and Function ABI Contracts separately. Rebuild the managed 0010 graph with current pins and verify status, discard and observations under local exclusion.
+
+The [current 0010 selection](draft/reports/implementation-074-logical-transfer.md)
+now covers all three managed exports under one logical signature model.
+C05/C08 evidence includes both Account paths and rollback under local
+exclusion. Runtime compatibility remains deferred. Guarded public receipt
+relations and an integrated managed LLMLang executable remain outside
+this checkpoint.
+
+The [0010 writer check](draft/reports/implementation-074-managed-protocol.md)
+adds ten conditional state obligations to ordinary verification, with
+inverse lowering and exact emitted source checks. Public guarded receipt
+cases remain a proposal. Machine exclusion and Rust runtime semantics
+remain assumptions and compatibility stays deferred.

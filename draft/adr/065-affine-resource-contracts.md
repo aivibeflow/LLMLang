@@ -35,6 +35,42 @@ stateDiagram-v2
 
 The diagram tracks one acquisition identity. The retaining and unknown branches apply only to profiles that declare those outcomes. Linux file descriptor close consumes authority on either returned outcome, so that profile follows the transition to `Empty`.
 
+## Linux application descriptor ownership (D)
+
+On 2026-12-26 at 19:43:49 MSK the owner accepted the ownership model
+(D only) in the [review proposal](../reports/proposal-059-linux-application-roles.md)
+at `fd0f47ac90991fc339db5b570c57fe9698af79f7`. This amendment covers
+the Linux x86-64 pipe and loopback examples. It adds only three possible
+issuers, conditional on independently established successful acquisition.
+A failed call issues nothing, even if output bytes changed. An uncertain
+or malformed result cannot establish a usable owner.
+
+Each owner denotes one fresh acquisition in one exact descriptor table
+and slot instance. A successful pipe2 issues two distinct owners ordered
+reader then writer. Socket issues one fresh owner. Accept issues one
+new connected owner distinct from the borrowed listener and live client.
+It consumes neither. Zero is a possible descriptor. Copying a number,
+including a recycled one, grants no authority. Moving the protected
+owner carries its identity, restrictions and outstanding cleanup.
+
+Exclude competing close, duplication, replacement, flag changes, I/O and
+exec for the protected slot. A loan authorizes one named operation and
+must end before conflicting use. Lend the reader to poll or read and the
+writer to write. Lend a socket for bind then listen or for connect,
+the listener for getsockname or accept, and connected endpoints for
+the appropriate transfer. These calls do not consume the owners.
+An error invalidating protocol state leaves only cleanup rights. Check
+each reachable disposition at joins. No path may recover lost rights.
+
+The selected Linux close consumes exactly once on either ordinary
+result. Never retry even on error. Record failure and attempt remaining
+cleanup. Unknown disposition quarantines the acquisition without reuse
+or inferred release. This profile gives no reconciliation procedure.
+D grants no corresponding kernel fact, output or loan over foreign
+storage, process transition, dup or dup3 replacement, durability or
+progress guarantee. The independent correspondence, memory and process
+decisions remain open.
+
 ## Implementation boundary and validation
 
 The current `linux_file_descriptor` profile uses protected, move-only structure storage and compiler-checked acquisition and release forms tied to recorded Linux syscalls. On Linux x86-64, the checked acquisition forms cover `openat` and `fcntl(F_DUPFD_CLOEXEC)` on descriptor 0, 1, or 2 with a minimum descriptor of 3. The compiler checks release on the automatic cleanup path, prevents external fabrication and field replacement, and permits reading the numeric handle through a borrow. [Implemented profile](063-structure-cleanup.md) · [Ownership integration tests](../build/server/tests/resource_ownership_target.py)

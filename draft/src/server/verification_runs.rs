@@ -202,7 +202,7 @@ pub(super) fn state_context(check: &Value) -> Value {
     if check["kind"] == "managed_region_update" {
         context["phase"] = check["phase"].clone();
         context["role_mapping"] = check["role_mapping"].clone();
-        for key in ["input_range", "input_ranges"] {
+        for key in ["input_range", "input_ranges", "property", "protocol_context", "protocol_query"] {
             if let Some(value) = check.get(key) {
                 context[key] = value.clone();
             }
@@ -1178,7 +1178,7 @@ mod tests {
             if check.get("c_string_providers").is_some() {
                 assert_eq!(key, CSTRING);
                 assert_eq!(history.trace_identity(check, Some(&key)).unwrap().0,
-                    "b153dcac3dc1a6c78524474f0c4bc6d48f6d47a90e445898685a1708957cfae6",
+                    "f44c0373e79080a9f2571baeca6f4b7daab7b826d2b4fc0c1b0985370830fa44",
                     "selected trap assumption and both providers must match the current run");
             }
             if history.sequence(check, &key).next().is_none() { continue; }

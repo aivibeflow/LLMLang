@@ -41,7 +41,7 @@ In direct-entry mode for that profile, the target image supplies the checked val
 - **Source dialects.** A build declares dialect and frontend versions. Conforming dialects lower their supported constructs into the same typed SPG with the same observable semantics, exact call bindings and applicable semantic identities. Source locations and formatting can be retained for tooling. A renderer can emit a dialect for the subset it supports, with a reparse and equivalence check.
 - **Immutable objects and calls.** Changes produce new semantic objects or component versions. `ImplHash` identifies a canonical implementation with its provided contract and hash-relevant dependencies. A caller retains its required contract reference. A direct call pins an exact, platform-independent callee. A qualified public name resolves through the caller's selected import; the caller retains its exact required interface revision, signature and contract, independently of the resolved provider revision. The build selects its implementation through a binding for the target. The build rejects missing pins and incompatible calls. Build-time callable compatibility is scoped to one coherent Toolchain version.
 - **Behavioral verification.** A public interface revision specifies the contract callers can rely on. Provider admission checks the callable signature and two distinct obligations. The body must satisfy the provided contract, and that contract must refine the public contract under the owning language definition and applicable assumptions. Evidence binds to the exact revisions.
-- **Structures and managed state.** Structures have named typed fields and a canonical member sequence. Identity Hash describes shape. In the exact-layout model, Layout Hash binds a declaration to its resolved target representation, and Type Hash pins that layout. Function ABI Hash describes the call boundary. Structure and domain contracts add state invariants and permitted transitions. Function contracts govern operation behavior. Verify both the function obligations and the applicable state obligations for every affected instance. Use conservative dependency analysis to find those instances, including updates through aliases and rules spanning several structures. All due obligations must hold together. Inconclusive static compatibility is rejected by default, with explicit profile-dependent options for compatibility analysis that preserve individual invariant obligations. A contract can defer a check to a defined boundary while intermediate state stays private. Applicable invariants must hold whenever a callback or concurrent reader can observe that state. Managed-state commit publishes the whole verified change or retains the previous state. In the default profile, stage irreversible external effects until verification succeeds. In the hosted profile, a scoped worker can read a copy of one published version through a shared region borrow. An explicitly shared update reserves the writer for the region, stages the candidate privately, and refuses overlapping writers. Both shared and exclusive update invocations publish at the same synchronization boundary after the edit and due contracts succeed. A synchronous projection can take one shared managed-region parameter with an exact domain, record revision and role mapping. It returns a mapped scalar field from one published version. A single read can also return mapped scalars from that version in an exact copyable record without parent subobjects, cleanup or an attached contract. The signature and admission identities constrain the caller to the same mapping. A synchronous scalar projection can also take one `managed_region` parameter with `mode` equal to `owned` and the same exact pins. The caller moves the handle into the projection, which borrows it for one bounded mapped scalar read and drops it on return. A subsequent use of the moved handle fails native compilation. A safe synchronous function can also directly return its single owned handle by value for a runtime domain contract. The result type has the same exact record, domain and complete role mapping. The caller uses the returned owner. The owned forwarding signature has no C ABI representation. A safe synchronous function with no parameters can return an optional owned handle by directly admitting a complete record literal with explicit `I64` leaves. Its `option` result wraps the exact owned `managed_region` type with the same runtime domain, record revision and role mapping. A failed initial invariant returns `None`. The factory signature has no C ABI representation. The first static managed update profile proves a single exclusive assignment-only update of a known literal `I64` record. Admission invariants and publication rules must be verified before commit or native compilation. The runtime still checks those contracts at the corresponding boundaries. A guarded variant accepts one `I64` input. It can assign the input directly or add or subtract it from the current value of the field being assigned. The profile covers up to two successive arithmetic assignments to that field. Verification covers every value in the leading runtime guard's nonempty interval, proves each result is representable when its step is reached, and reports a concrete input and operands when a check fails. Closed composed constructors with literal `I64` leaves verify the enclosing and component invariants at their exact paths before returning the value. A native operation with a single exclusive receiver can assign one literal `I64` to a scalar field of a direct embedded record or a named parent of a copyable structure. Verification assumes the combined entry invariants and proves the due write and exit invariants with the updated field at its exact path. For a named parent field, the body can instead bind a local mutable borrow and make one or two successive literal assignments through it. Verification uses the borrowed field's exact path for each write. Two direct literal writes can target fields of the same named parent subobject. Two simultaneously held exclusive scalar loans may each write one literal `I64` when their paths start at distinct named parents, and every component of either path is an explicit parent. At each write, check the write rules of the enclosing record and of the parent subobjects on the written path. Write rules cover each consecutive pair of states. Operation-exit rules span entry to the final state. A named parent write also checks each before-and-after transition at its declared boundary for contracts on the enclosing structure or a parent on the written path. Each rule receives a separate proof outcome. Applicable contract guarantees survive supported inheritance, composition, and template specialization.
+- **Structures and managed state.** Structures have named typed fields and a canonical member sequence. Identity Hash describes shape. Layout Hash binds a declaration to its resolved target representation, and Type Hash pins that layout. Function ABI Hash describes the call boundary. Structure and domain contracts add state invariants and permitted transitions. Function contracts govern operation behavior. Verify both the function obligations and the applicable state obligations for every affected instance. Use conservative dependency analysis to find those instances, including updates through aliases and rules spanning several structures. All due obligations must hold together. Inconclusive static compatibility is rejected by default, with explicit profile-dependent options for compatibility analysis that preserve individual invariant obligations. A contract can defer a check to a defined boundary while intermediate state stays private. Applicable invariants must hold whenever a callback or concurrent reader can observe that state. Managed-state commit publishes the whole verified change or retains the previous state. In the default profile, stage irreversible external effects until verification succeeds. In the hosted profile, a scoped worker can read a copy of one published version through a shared region borrow. An explicitly shared update reserves the writer for the region, stages the candidate privately, and refuses overlapping writers. Both shared and exclusive update invocations publish at the same synchronization boundary after the edit and due contracts succeed. A synchronous projection can take one shared managed-region parameter with an exact domain, record revision and role mapping. It returns a mapped scalar field from one published version. A single read can also return mapped scalars from that version in an exact copyable record without parent subobjects, cleanup or an attached contract. The signature and admission identities constrain the caller to the same mapping. A synchronous scalar projection can also take one `managed_region` parameter with `mode` equal to `owned` and the same exact pins. The caller moves the handle into the projection, which borrows it for one bounded mapped scalar read and drops it on return. A subsequent use of the moved handle fails native compilation. A safe synchronous function can also directly return its single owned handle by value for a runtime domain contract. The result type has the same exact record, domain and complete role mapping. The caller uses the returned owner. The owned forwarding signature has no C ABI representation. A safe synchronous function with no parameters can return an optional owned handle by directly admitting a complete record literal with explicit `I64` leaves. Its `option` result wraps the exact owned `managed_region` type with the same runtime domain, record revision and role mapping. A failed initial invariant returns `None`. The factory signature has no C ABI representation. The first static managed update profile proves a single exclusive assignment-only update of a known literal `I64` record. Admission invariants and publication rules must be verified before commit or native compilation. The runtime still checks those contracts at the corresponding boundaries. A guarded variant accepts one `I64` input. It can assign the input directly or add or subtract it from the current value of the field being assigned. The profile covers up to two successive arithmetic assignments to that field. Verification covers every value in the leading runtime guard's nonempty interval, proves each result is representable when its step is reached, and reports a concrete input and operands when a check fails. Closed composed constructors with literal `I64` leaves verify the enclosing and component invariants at their exact paths before returning the value. A native operation with a single exclusive receiver can assign one literal `I64` to a scalar field of a direct embedded record or a named parent of a copyable structure. Verification assumes the combined entry invariants and proves the due write and exit invariants with the updated field at its exact path. For a named parent field, the body can instead bind a local mutable borrow and make one or two successive literal assignments through it. Verification uses the borrowed field's exact path for each write. Two direct literal writes can target fields of the same named parent subobject. Two simultaneously held exclusive scalar loans may each write one literal `I64` when their paths start at distinct named parents, and every component of either path is an explicit parent. At each write, check the write rules of the enclosing record and of the parent subobjects on the written path. Write rules cover each consecutive pair of states. Operation-exit rules span entry to the final state. A named parent write also checks each before-and-after transition at its declared boundary for contracts on the enclosing structure or a parent on the written path. Each rule receives a separate proof outcome. Applicable contract guarantees survive supported inheritance, composition, and template specialization.
 
 ### Textual feature registry
 
@@ -208,6 +208,29 @@ dependency replacement and server state recovery retain their own rules.
 - Interior-mutability primitives expose a cell whose contents can change behind a shared reference. An unsynchronized cell is confined unless the caller obtains exclusive access, for example by moving its owner. Shared mutation across threads uses a synchronized abstraction or atomics. Reference counting keeps an allocation alive and grants no independent right to mutate its contents. Volatile access is an external-observation operation and supplies no synchronization.
 
 The first safe checking contract is defined by LLMLang. Use conservative alias and provenance assumptions for optimizer lowering when a stronger rule has no source justification. Compatibility with Rust implementation-specific unsafe pointer and reference rules is outside this model.
+
+For the synchronous Linux read of ADR-059, reborrow only the live
+initialized exclusive suffix. Prove provenance, stable allocation and
+extent, disjoint receiver, result and error storage, descriptor
+applicability and exclusion of conflicting access through observation.
+The parent access stays suspended during the call. The assumed kernel
+release on normal return ends foreign access before matching the owned
+outcome. End the call borrow on every returning branch before retry,
+propagation or completion. This grants no access through arbitrary C
+pointers, ownership transfer, descriptor acquisition or asynchronous loan.
+
+For a **closed verified process** only, the absence of unverified
+external agents sharing or mutating its file descriptor table or changing
+relevant mode flags is an explicit **ASSUMED environment premise**.
+The verifier must independently check the selected process entry and all
+reachable code, including startup, cleanup, callbacks, other tasks and
+foreign boundaries. Establish owned acquisition provenance, applicability,
+exclusive stable storage and absence of conflicting internal operations
+or escaping aliases from acquisition through disposal, including metadata,
+failure paths and retry gaps. Record the premise with the exact selected
+graph and execution context. Reject an unresolved context, an unchecked
+shared table or a changed dependency without fresh checks. A library
+binding or lexical borrow alone cannot establish this process scope.
 
 #### Transfer, sharing, pinning, and suspension
 
@@ -475,7 +498,7 @@ invocation path is not exempt merely because it was not written in source.
 
 #### Contract spelling and canonical form
 
-An adopting edition admits one optional scheduling clause on a callable
+The current language admits one optional scheduling clause on a callable
 contract. All five names are reserved only in the clause. Its grammar is:
 
 ```text
@@ -532,11 +555,32 @@ function contract, no error label or dynamic check boundary, and
 the absence of a rule. The rule uses the existing rule primary key,
 contract reference, and graph relationships; the normal rule and
 contract hashing consumes the normalized rule, never the source
-spelling. The adopting language/repository profiles gate the new arm.
+spelling. The current unified repository admits this arm.
 Existing contracts, signatures, packages and hashes are not rewritten.
 The accepted callable signature `effects(suspends)` stays a separate
 type-level restriction for stackful suspension; it does not assert an
 OS-thread or kernel effect bound.
+
+**Current MCP transport and implementation.** Supply a clause string as
+one element of `put_contract.rules`, for example
+`{"kind":"scheduling_effects","predicate":"effects { allows() }"}`.
+The ChangeSet parser accepts the grammar above, normalizes before hashing
+and stores `{"scheduling_effects":{"allowed_mask":0}}` as the logical
+predicate for this example. The canonical clause printer uses an explicit
+`allows` list in level order. Raw protobuf JSON uses
+`schedulingEffects.allowedMask`. A stored predicate object is invalid as
+MCP clause input. Omit the entire rule to leave a bound undeclared.
+
+The implemented publication route is limited to closed synchronous scalar
+control, comparisons, value transfer and exact local or selected package
+calls on a supported native target. Each provider must discharge its
+declaration and the binding must meet its public contract. A caller sees
+the retained public premise. The selected closure, checker revision,
+canonical rule and native profile enter the existing effect evidence.
+The compiler refuses a declared bound where it cannot check all helpers
+and exits, including startup, cleanup, recursion, callbacks, foreign
+operations and coroutine bodies. Intrinsic coroutine restrictions continue
+to apply independently. No syscall annotation is admitted by this transport.
 
 #### Classification in the LLMLang execution model
 
@@ -641,6 +685,22 @@ strings for integer literals. Variables carry `name`. Operators carry
 ordered `args`. Lowering expands comparison chains and flattens nested
 conjunctions or disjunctions of the same kind. The verifier checks the
 interface bounds separately.
+
+The sole `ensures` predicate `record_result` maps each integer result
+leaf exactly once. Its assignment targets are relative to the result.
+For example, `record_result(position.x = input.position.x + 1)` specifies
+`result.position.x == input.position.x + 1` for a result with just that
+leaf. The path includes every component name, including repeated parent
+occurrences. Signed and unsigned fixed-width integer leaves retain their
+types. New typed paths resolve operands at the target width and signedness.
+The mathematical equation does not discharge checked program arithmetic
+or any structure invariant. Calls use only their exact public mapping.
+A complete immutable constructor resolves each named field through the
+selected layout and component revision. Its arithmetic obligations include
+each intermediate range. Require exact equality of public, required and
+provided mappings and independent proof of the selected implementation.
+Unspecified sibling preservation cannot be inferred. The
+[executable fragment](docs/lang.md) describes supported operations.
 
 A fixed-width integer initializer generates a range proof obligation
 whenever the binding's target type cannot represent the full source range. The verifier uses path conditions and the
@@ -1015,6 +1075,40 @@ outcome prohibits use or release until a profile-defined
 reconciliation of that acquisition. A copy of the handle is not
 evidence of identity or ownership. This model does not add a
 persistent schema or establish general checker conformance.
+
+For Linux x86-64 application descriptors, independently established
+pipe2 success issues distinct ordered read and write owners. Socket
+success issues a fresh owner and accept success issues a fresh connected
+owner while preserving the listener and client. Failures issue nothing.
+An integer or partial output cannot issue an owner. Each capability
+binds a specific descriptor table, slot and fresh acquisition, even if
+the number is recycled. Moves carry the cleanup debt and restrictions.
+Exclude competing close, duplication, replacement, flag changes, I/O
+and exec. A loan covers only its named operation and ends before a
+conflict. Permit poll or read on the reader, write on the writer, bind
+then listen or connect on an appropriate fresh socket, getsockname or
+accept on a listener, and transfers on connected endpoints. None consumes
+the owner. Invalid protocol state after error permits cleanup only.
+Preserve these dispositions through joins. A returned Linux close
+consumes once even on error. Record any failure, never retry and still
+attempt remaining cleanup. Quarantine unknown disposition without use,
+release or inferred recovery. This ownership rule does not establish
+kernel correspondence, foreign output or loan safety, process semantics,
+duplication or replacement rights, durability or progress.
+
+For the Linux x86-64 pipe example the caller proves allocation provenance,
+extent, alignment, initialization, stability, exclusive access and descriptor
+applicability. Assume pipe2 may write only the passed aligned pair of I32
+values and on success supplies ordered reader and writer outputs under
+the ownership rule. Assume poll reads the initialized eight-byte pollfd
+and writes only revents at bytes [6,8). Both frames require alignment
+four. On errno discard output meaning even for a partial copy and never
+close numbers from a failed acquisition. Hold the exclusive loan across
+internal restarts until final synchronous return. Exclude subsequent
+explicit restart_syscall access to the released buffer. These kernel
+premises are `ASSUMED`. They imply no other foreign permission, offset
+isolation, preservation on error, future readiness, read success,
+progress or termination. Wrapper correspondence remains independent.
 
 A synchronous destructor is not necessarily non-blocking. In every
 coroutine, check the selected destructor and recursive member
@@ -1578,6 +1672,17 @@ including the branches translating the result to `Bytes`, `Eof`, or
 `EmptyRequest`. The proof uses the pinned Linux `read` boundary's
 successful byte-count and destination effects as assumptions. The
 condition compares destination bytes before and after the call.
+
+For the exact synchronous Linux provider, ADR-059 supplies an assumed
+all-return boundary in addition to the success-only public rule. With
+the ADR-052 caller obligations, a prefix of length `p` survives even
+on errno. Retry `Interrupted` at exactly the same address and extent
+after release. Only positive reported counts extend the prefix. A failed
+attempt can change any byte in the unreported suffix. The ordered
+concatenation of reported bytes need not cover consecutive stream positions.
+That stronger claim needs separate open-file-description position and
+content isolation, since different descriptor numbers can share an offset.
+No eventual return, finite interruption sequence or retry bound follows.
 
 #### Portable errors
 
@@ -3157,14 +3262,12 @@ erDiagram
 
 #### Structure layout selection and per-field byte order
 
-In the edition and repository profile adopting this model, a package
-declares a structure, declares
-one or more layouts for it, then publishes a name bound to an exact
-type. The structured argument or result in a canonical signature
-holds `{"type_hash": "…"}`. Borrowed structures wrap that same type
-reference. A declaration contains logical fields and contracts.
-Its layout supplies physical representation for a target, and its
-type selects one exact layout.
+LLMLang has one current language. Structure arguments and results use
+`{"struct_impl_hash":"…"}`, including through borrow wrappers. A managed
+role identifies a path under that logical declaration. Resolve each target
+binding through its type and exact layout back to the same declaration,
+including every nested occurrence. Check the selected Function ABI Contract
+independently. Historical table versions describe evidence only.
 
 | Table | Required fields and relationships |
 | --- | --- |
@@ -3181,12 +3284,12 @@ flowchart LR
     L["Target layout<br/>field options by name"]
     S["Logical structure declaration"]
     B -->|type_hash| T
-    F -->|type_hash| T
+    F -->|struct_impl_hash| S
     T -->|layout_hash| L
     L -->|struct_impl_hash| S
 ```
 
-Arrows show stored references in the adopting profile.
+Arrows show stored references in the current profile.
 
 The logical shape hash derives from ordered logical member types.
 The declaration hash derives from the canonical declaration. The
@@ -3194,8 +3297,8 @@ layout hash derives from the declaration hash, target ABI profile,
 and canonical layout descriptor. The type hash derives from its exact
 layout hash. Use distinct versioned hash domains. Changing a selected
 layout changes the layout and type hashes. Name resolution uses the binding version and target
-profile. Canonical signatures with these type references are
-target-specific. Layout-sensitive code generation, ABI evidence, and
+profile. Canonical signatures pin the logical declaration. The Function ABI Contract
+pins the target representation. Layout-sensitive code generation, ABI evidence, and
 proofs depend on the exact selected layout. An attached structure
 contract describes `self` through its logical shape. A proof about
 physical representation depends on the selected type and layout.
@@ -3494,14 +3597,55 @@ function revisions share that table. Native exports expose functions
 under their contracts and keep static symbols internal. An eligible
 variable type resolves to a concrete structure declaration.
 
-The initial profile accepts closed structure literals with explicit
-values for every field and supported parent subobject. Nested structures
-follow the same rule, with Boolean and fixed-width integer literals at
-the leaves. At build time, check the exact type, literal ranges and
-applicable construction invariants, including domain invariants due
-before publication. Initializers cannot refer to statics, read the
-environment, call functions, allocate or defer checks to runtime.
-An explicit zero value is subject to the same checks.
+The owner clarified AG1 on 2026-12-26 at 19:52:29 MSK. Every static
+initializer is an explicit exact call to a pure function taking no
+arguments and returning exactly the declared structure type. In the
+resolved declaration use the ordinary direct-call spelling
+`call("implementation_hash", "required_contract_hash")` with both
+placeholders replaced by full lowercase 64-digit hexadecimal digests.
+The two pins are metadata. There are zero value arguments. A bare
+literal, abbreviated hash, name or implicit default cannot initialize a
+slot. For example, the function selected for a counter can return
+`State { n: 0, other: 0 }` in its body.
+
+Resolve the exact implementation, signature, target, provided contract
+and required guarantees in the selected closure. Check refinement,
+applicable preconditions, purity, termination, infallibility and valid
+construction before publication. Purity alone proves neither termination
+nor successful construction. Reject unresolved or cyclic dependencies,
+mutable or environmental observations, effects, allocation and deferred
+checks. The initial supported body returns a closed typed structure
+literal directly. Check explicit fields, supported parent and nested
+subobjects, Boolean and fixed-width integer leaves, ranges and all due
+invariants including domain obligations. Reject unsupported bodies.
+Evaluate at build time. The separate generated startup routine installs
+the checked values, with no new execution order or runtime failure path.
+
+Use the real initializer function as caller for ordinary construction
+obligations. Multiple declarations can select one verified function
+when all consumed premises match. Keep certificates in verification_runs.
+Neither evidence nor runtime state enters declaration ContentHash.
+The selected call and exact structure enter the declaration row.
+Changing the call invalidates consumers of that revision. Unchanged
+type-only facts and unrelated function proofs keep their existing reuse
+rules. Preserve historical archives. Migrate a current literal by
+authoring and verifying the actual function and repinning the declaration
+and affected selection through ordinary publication.
+
+The current toolchain admits the empty function contract for these
+closed constructors, including records without structure contracts.
+For a flat unsigned record the provided and required pins may also select
+the same single unconditional `record_result` guarantee. Spell every field
+in declaration order with its exact decimal result, as in
+`record_result(n = 42, other = 5)`. A direct record literal can use
+closed checked unsigned field expressions. Check the range at each
+operation, the divisor at each division and the destination width of
+each proof-mode conversion. Reject all other initializer calls.
+The supported Linux x86-64 profile checks one direct typed record
+return or a closed nested record tail expression. Require exact layout
+pins and copyable records without resources or cleanup. Verify the
+constructor body and all applicable invariants even when the only
+references to the function are static declarations.
 
 Each loaded package has one storage instance per program instance.
 Ordinary structure functions update that state under applicable
@@ -3517,7 +3661,7 @@ define how a static selects its exact type and layout.
 | --- | --- | --- |
 | `name` | ASCII string | One unqualified identifier under the selected language grammar. Unique in the owning package. Reject non-ASCII input. |
 | `struct_impl_hash` | SHA-256 digest | Foreign key to an exact `STRUCTURES.struct_impl_hash` in the selected, validated package and dependency closure. Apply ordinary type visibility rules. |
-| `canonical_initializer` | ASCII string | One canonical structure literal expression in the selected initializer grammar. Reject non-ASCII input. The owning language definition fixes parsing and canonical spelling. The resolved type must equal `struct_impl_hash`, and the admission rules above apply to every occurrence. |
+| `canonical_initializer` | ASCII string | One canonical exact nullary function call in the selected initializer grammar. Reject non-ASCII input. The owning language definition fixes parsing and canonical spelling. The resolved type must equal `struct_impl_hash`, and the admission rules above apply to every occurrence. |
 
 The owner approved this rule on 2026-12-25 at 22:58 MSK. Logical identity is the owning package and local name. Encode the T-5 key as the UTF-8 string of CanonicalJSON([package,name]). The logical Protobuf row contains exactly `name`, `struct_impl_hash` and `canonical_initializer`. Its immutable revision is the generic record ContentHash, SHA-256 of ASCII `llmlang-spg-content/v1`, a zero byte and CanonicalJSON({"key":key,"content":row}). The key in that object is a string. The physical dump and index use the canonical JSON string [package,name,ContentHash] to retain revisions. Check the key, row and frame/index digest on read and compare canonical content on reuse. Neither the physical suffix nor any hash of this row enters its own preimage.
 
@@ -3525,7 +3669,7 @@ Each selected package version chooses one revision per declared local name. Sele
 
 An initializer change from 0 to 1 changes ContentHash and VersionHash and rebuilds startup initialization while preserving unchanged function ImplHash. Recheck proofs that consume the initial value against the selected ContentHash. Unrelated proofs and proofs using only type or invariant facts may replay when all exact consumed premises and other proof inputs still match. A VersionHash change alone does not invalidate them.
 
-A reference to a static uses its local name. Resolve that name in the owning package and obtain the exact structure type from the current row. Check each use under the ordinary typing rules. At a call, the resolved callee's parameter supplies the expected argument type. The static reference itself carries no additional type hash. Reject a missing declaration or an ill-typed use. Record the resolved type and contract dependencies in the build and verification inputs that consume them. Changing only the initializer changes declaration ContentHash and, in the unified profile, the selected VersionHash, while preserving the function's `ImplHash`. Build inputs that consume the initializer include the current declaration ContentHash. Verification inputs include the exact information consumed by each proof, including the current declaration ContentHash for a proof that relies on the initial value and the applicable type and contract dependencies. Resolve the runtime slot within the loaded package instance. The canonical package dump records initial values. The loaded instance holds the current runtime state.
+A reference to a static uses its local name. Resolve that name in the owning package and obtain the exact structure type from the current row. Check each use under the ordinary typing rules. At a call, the resolved callee's parameter supplies the expected argument type. The static reference itself carries no additional type hash. Reject a missing declaration or an ill-typed use. Record the resolved type and contract dependencies in the build and verification inputs that consume them. Changing only the initializer changes declaration ContentHash and, in the unified profile, the selected VersionHash, while preserving the function's `ImplHash`. Build inputs that consume the initializer include the current declaration ContentHash. Verification inputs include the exact information consumed by each proof, including the current declaration ContentHash for a proof that relies on the initial value and the applicable type and contract dependencies. Resolve the runtime slot within the loaded package instance. The canonical package dump records initializer calls. The loaded instance holds the current runtime state.
 
 #### Platform-specific bindings
 
@@ -4480,6 +4624,22 @@ The catalog grants no general registry admission, ownership, foreign
 memory access, loan, durability or liveness guarantee. Other scalars
 and File `read_exact` require separate premises.
 
+On December 26 at 19:49:46 MSK the owner approved these **ASSUMED**
+kernel premises for the admitted synchronous Linux x86-64 LP64 read only.
+The exact `syscalls.read` implementation
+`ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627`
+uses builtin `7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037`
+under the approved native transfer correspondence without interposition.
+Given the ADR-052 caller obligations, on every normal return including
+errno, writes to caller storage stay inside the passed exclusive suffix
+and no access is retained or deferred. Contents there are unspecified
+on errno. The existing raw domain remains errno in `[-4095,-1]` or
+success in `[0,min(extent,0x7ffff000)]`. The ramfs and 16 KiB pilot
+imposes no filesystem or request bound. Exclude direct I/O, async I/O,
+unidentified implementations and other syscalls. This assumes kernel
+behavior without verifying kernel source. No position or content isolation,
+progress, durability, descriptor rights or general foreign authority follows.
+
 The corresponding ordinary Linux libc adapters must independently
 check the selected bindings, error interval, active errno slot and
 success conversion. On error they store the negated raw word as I32
@@ -5038,12 +5198,10 @@ boundary. Admission requires target-specific evidence for submission,
 completion, cancellation, and scope settlement. Linux x86-64 is the
 first proposed integration target.
 
-The exact-layout structure model requires implementation in an adopting
-language edition and repository profile, including versioned table and
-signature encodings. Integration must define exact type selection for
-layout-sensitive declaration pins in package statics, cleanup
-receivers, and managed-region records before those features use the
-new profile.
+Recompute dependent proof and ABI contexts after changing a selected
+layout. Preserve logical identity when the declaration is unchanged.
+A private managed edit publishes only on actual success and validation.
+Separate scoped reads need independent exclusion evidence for a common state.
 
 Implementation work for package statics includes the repository profile
 encoding, proof of initial invariants, and native target validation.

@@ -170,7 +170,10 @@ pub(super) fn direct(
 ) -> Result<Option<Subject>> {
     let record = row["canonical_body"]["body"]["kind"] == syntax::KIND;
     let sum = structural_result::proof::signature(package, row)?;
-    let constructor = row["named_text"]["record_constructor_type_hash"].is_string();
+    let projected = row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND
+        && row["canonical_body"]["body"]["initializer"]["projected"].is_object()
+        && package.tables["contract_rules"].values().any(|r| r["contract_hash"] == row["provided_contract_hash"] && record_result::is_record_result(r));
+    let constructor = projected || row["named_text"]["record_constructor_type_hash"].is_string();
     let forward = record_call::covers(row);
     let word = uses_words(&row["canonical_body"]);
     let checked_integer = checked_integer::covers(package, row)?;
@@ -257,6 +260,10 @@ pub(super) fn direct(
             return Ok(Some(Subject::Forward(body.call.reference)));
         }
         structural_result::checked_row(package, row)?.ok_or_else(unsupported)?;
+        if projected {
+            parent_record::checked(package,row)?;
+            return Ok(Some(Subject::Constructor));
+        }
         let ast = unified_source::decode_row(package, row)?;
         state_verification::unified_construction(&ast.body, params).ok_or_else(unsupported)?;
         for stmt in ast.body.statements {
@@ -521,7 +528,10 @@ pub(super) fn prove(
             &id,
             public,
             &BTreeMap::new(),
-            &Subject::Record,
+            if provider.tables["functions"][&id]["canonical_body"]["body"]["kind"]
+                == llmlang_spg::named_function_text::parent_record::KIND {
+                &Subject::Constructor
+            } else { &Subject::Record },
         )?;
         callee = Some(id);
     }
@@ -573,6 +583,12 @@ pub(super) fn prove(
         || checks.iter().any(|c| c["status"] != "VERIFIED")
         || selected.iter().any(|c| {
             if construction {
+                if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND {
+                    return c["root_type_hash"] != row["canonical_body"]["body"]["type_hash"]
+                        || c["projected_input_digest"].as_str().is_none()
+                        || c["type_hash"].as_str().and_then(|t| package.tables["structure_types"].get(t))
+                            .is_none_or(|t| t["layout_hash"] != c["layout_hash"]);
+                }
                 let pin = &row["named_text"]["record_constructor_type_hash"];
                 c["type_hash"] != *pin
                     || c["layout_hash"]

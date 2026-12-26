@@ -44,29 +44,13 @@ def check_managed(c):
     """Exercise the separate publication gate without invoking a legacy driver."""
     m = MANAGED
     package = m["PACKAGE"]
-    refused = c.call("create_package", dict(name=package, language_version=m["EXACT_EDITION"], unified=True),
-                     succeeds=False)
-    assert refused["code"] == "UnsupportedProfile" and "adoption" in refused["message"]
-    ws = io.create(c, package)
-    declarations = [dict(op="put_contract", id="plain", rules=[])]
-    for op in m["declarations"](exact=True):
-        if op["op"] == "bind_structure_type":
-            key = op["chosen_type"]["local"].removesuffix("_type")
-            op = dict(op="bind_structure", name=op["name"], structure=io.local(key),
-                      expected_structure=None, **io.TARGET)
-        declarations.append(op)
-    ws = io.apply(c, ws, "defs", [*declarations, m["transfer_contract"]()])
+    ws = io.apply(c, io.create(c, package), "defs", list(m["definitions"]()))
     ids = ws["identities"]
-    body = m["transfer_body"](ids["domain"], ids["ledger"])
-    signature = f"(source: U64, destination: U64, amount: U64, inject_failure: Bool) -> Structure<{package}.TransferResult>"
-    fn = dict(op="put_function", id="transfer", signature=signature, canonical_body=body,
-              provided_contract=ids["plain"], **io.TARGET)
-    err = io.apply(c, ws, "transaction", [fn], succeeds=False)
-    assert "unsupported record initializer" in err["message"], err
-    # Diagnostic reduction only. Do not stage a version missing the guards.
-    tail = "{ match region_admit" + body.split("match region_admit", 1)[1]
+    fn = m["operations"](ids, "transfer")[0]
+    ws = io.apply(c, ws, "transaction", [fn])
+    tail = "{ match region_admit" + fn["canonical_body"].split("match region_admit", 1)[1]
     err = io.apply(c, ws, "managedtail", [dict(fn, canonical_body=tail)], succeeds=False)
-    assert "expected a returned record literal" in err["message"], err
+    assert "expected typed local managed transaction" in err["message"], err
     alias = dict(mode="shared", domain_contract_hash=ids["domain"], record=dict(struct_impl_hash=ids["ledger"]),
                  role_mapping=dict(source="source", destination="source", journal="journal"))
     ty = json.dumps(dict(managed_region=alias), separators=(",", ":"))
@@ -74,7 +58,7 @@ def check_managed(c):
     err = io.apply(c, ws, "alias", [bad], succeeds=False)
     assert "distinct record members" in err["message"], err
     assert c.call("inspect_workspace", dict(workspace_id=ws["workspace_id"]))["revision"] == ws["revision"]
-    print("Managed edition, body and role-alias gates retained", ids["domain"], flush=True)
+    print("Managed transaction projected, truncated body and role alias refused", ids["domain"], flush=True)
 
 
 def run(server, work, backend, stale):

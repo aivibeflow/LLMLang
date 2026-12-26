@@ -1,5 +1,6 @@
 //! Verify named value projections and prepare their native lowering.
 mod propagation;
+pub(super) mod observer;
 pub(super) mod calls;
 pub(super) mod proof;
 pub(super) mod nominal;
@@ -158,8 +159,13 @@ pub(super) fn project_generic_sum(
     package: &Package, signature: &FunctionSignature, provided: &str, source: &str,
 ) -> Result<(NamedFunctionText, AstEnvelope)> {
     changes::check_exact_function_contract(package, provided)?;
-    if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == provided) {
-        return Err(validation("generic sum requires an empty provided contract"));
+    let rules = package.tables["contract_rules"].values().filter(|rule| rule["contract_hash"] == provided).collect::<Vec<_>>();
+    if !rules.is_empty() {
+        if !named_function_text::parametric_sum::observer(&signature.typed) {
+            return Err(validation("generic sum requires an empty provided contract"));
+        }
+        named_function_text::sum_call::prototype(&signature.typed).map_err(validation)?;
+        proof::check_clauses(&signature.typed, &rules)?;
     }
     let (text, envelope) = llmlang_spg::named_function_text::parametric_sum::project(&signature.typed, source)
         .map_err(validation)?;
@@ -247,9 +253,17 @@ pub(super) fn project_constructor(
         super::state_verification::unified_construction(&envelope.body, parameters)
             .ok_or_else(|| validation("unsupported invariant constructor initializer"))?;
     } else if !has_result {
-        return Err(validation(
-            "record construction requires its exact record_result contract",
-        ));
+        // An ADR-062 constructor can be authored before its first slot.
+        // Only the closed, total return has no behavioral obligation here.
+        // All record_result contracts still follow their existing checker.
+        if !rules.is_empty() || signature.typed["parameters"] != serde_json::json!([]) {
+            return Err(validation("record construction requires its exact record_result contract"));
+        }
+        llmlang_spg::structure_layout::closed_record_return(
+            &declaration, pin, text.record_constructor_type_hash.as_deref()
+                .ok_or_else(|| validation("missing exact constructor type"))?,
+            &serde_json::json!(envelope),
+        ).map_err(validation)?;
     }
     if super::record_values::extended(&envelope.body) {
         let model = super::record_values::Model::build(&envelope.body,
@@ -258,11 +272,12 @@ pub(super) fn project_constructor(
         if !model.arithmetic.is_empty() && (state.is_none() || has_result) {
             return Err(validation("guarded U64 constructor arithmetic requires a static invariant and empty function contract"));
         }
-        // The record_result adapter has unsigned integer domains only.
-        if has_result && (!model.unsigned_fields() || envelope.body.parameters.iter().any(|ty|
+        // Boolean and word expressions remain outside integer result mappings.
+        if has_result && (!model.boolean_fields().is_empty() || envelope.body.parameters.iter().any(|ty|
             !matches!(ty, BodyType::Scalar(canonical_ast::ScalarType::U8 | canonical_ast::ScalarType::U16
-                | canonical_ast::ScalarType::U32 | canonical_ast::ScalarType::U64)))) {
-            return Err(validation("record_result requires unsigned parameters and fields"));
+                | canonical_ast::ScalarType::U32 | canonical_ast::ScalarType::U64 | canonical_ast::ScalarType::I8
+                | canonical_ast::ScalarType::I16 | canonical_ast::ScalarType::I32 | canonical_ast::ScalarType::I64)))) {
+            return Err(validation("record_result requires fixed integer parameters and fields"));
         }
         let body = syn::parse_str(&text.text).map_err(validation)?;
         return Ok((text, envelope, CheckedRow {
@@ -295,12 +310,14 @@ pub(super) fn project_constructor(
                                 | canonical_ast::ScalarType::U16
                                 | canonical_ast::ScalarType::U32
                                 | canonical_ast::ScalarType::U64
+                                | canonical_ast::ScalarType::I8 | canonical_ast::ScalarType::I16
+                                | canonical_ast::ScalarType::I32 | canonical_ast::ScalarType::I64
                         )
                     )
                 }))
     {
         return Err(validation(
-            "record_result requires the unsigned literal projection",
+            "record_result requires the integer literal projection",
         ));
     }
     if fields.len() != declaration.fields.len() {
@@ -538,6 +555,9 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
     }
     if row["canonical_body"]["body"]["kind"] == named_function_text::parent_record::KIND {
         return Ok(Some(super::parent_record::checked(package, row)?.0));
+    }
+    if super::native_region::transaction::matches(row) {
+        return Ok(Some(super::native_region::transaction::check(package,row)?.0));
     }
     if super::native_region::observes(row) {
         return Ok(Some(super::native_region::observation(package,row)?.0));

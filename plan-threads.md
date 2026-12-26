@@ -23,7 +23,7 @@ ADR-052 and ADR-053 are Accepted as the source memory and execution models. This
 | T06 | partial | T03, T05 | 052, 053 | hosted and independent | Publish thread completion after TLS cleanup | Reject self-join and escaping borrows | Hosted threads and independent worker probe | Complete independent creation and join |
 | T06-ABI | partial | T06, L04 | 019, 053 | POSIX C ABI | Confirm shared thread substrate and cleanup | Preserve errno on failed POSIX join | Hosted pthread adapter tests | Verify independent linked adapters |
 | T07 | partial | T01, T03 | 053 | callable effects | Preserve stackful effects through bindings | Reject suspension through synchronous C frames | C callback fixture | Check recursive and indirect effect propagation |
-| T07b | planned | T07 | 053, 070 | adopting scheduling profile | Check both coroutine kinds and offload | Reject unknown or blocking inline effects | - | Validate masks, callbacks, cleanup and syscalls |
+| T07b | partial | T07 | 053, 070 | current unified callable contracts | Check both coroutine kinds and offload | Reject unknown or blocking inline effects | [Scalar MCP coverage](draft/reports/implementation-070-current-contracts.md) | Extend declaration checks to callbacks, cleanup and syscalls |
 | T08 | partial | T05, T07 | 053 | common scheduler | Transfer one execution right per dispatch | Discard stale wakes | Hosted local executor and handoff tests | Replay all wake and cancellation races |
 | T09 | partial | T07, T08 | 053 | stackless | Preserve live values through nested await | Prevent cold body execution | Hosted stackless pair | Check destruction at each suspension |
 | T10 | partial | T08, T09 | 053 | shared protocol and stackless | Publish outcomes after cleanup and settlement | Reject duplicate result claims | Hosted cancellation and completion tests | Complete general scope and wait APIs |
@@ -142,7 +142,7 @@ and an exact call pin.
 **Implement.** Apply [ADR-070](draft/adr/070-scheduling-effect-contracts.md)
 after T07. Keep the type-level `effects(suspends)` and the contract rule
 `scheduling_effects` distinct. Round-trip canonical masks through the
-adopting edition and repository profile. Equivalent spellings must hash
+current unified repository. Equivalent spellings must hash
 identically. Preserve the difference between an absent bound and an
 explicit empty set. Retain the original identities of earlier packages.
 

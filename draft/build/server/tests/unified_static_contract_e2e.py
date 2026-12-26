@@ -1,12 +1,11 @@
 """Check ADR-062 construction and selective proof reuse over ordinary HTTP MCP."""
 
 import argparse
-import base64
-import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from mcp_e2e import local, scope
+from static_initializer import constructor, layouts, slot, initialize
 from state_mutation_target import binary, field
 from unified_cycle_e2e import apply, publish, verify
 from unified_duplicates_e2e import create, session
@@ -26,120 +25,105 @@ def declaration(required):
     ]
 
 
-def slot(value, previous=None, structure=local("state")):
-    operation = {"op": "put_static_variable", "name": "counter", "id": "slot", "structure": structure,
-                 "canonical_initializer": f"State {{ n: {min(0, value)}, other: {value} }}"}
-    if previous:
-        operation.update(previous=previous, expected_hash=json.loads(previous)[2])
-    return operation
+def prepare(client):
+    from unified_cycle_e2e import entry
+    w = apply(client, create(client, OWNER), "types", *declaration(0), *layouts())
+    ids = w["identities"]
+    # An unrelated export keeps ordinary publication requirements explicit.
+    w = apply(client, w, "export", *entry(OWNER, "answer", "() -> I32", "{ return 9i32; }", ids["empty"])[:-1])
+    return w, {**ids, **w["identities"]}
 
 
-def check(client, workspace, value, contract, key):
-    response = verify(client, workspace)
-    evidence = response["report"]["report"]
-    proof, = evidence["state_construction_checks"]
-    assert proof["static_revision"] == {"owner": OWNER, "name": "counter",
-                                        "content_hash": json.loads(key)[2], "component_ordinal": 2}
-    assert proof["state"] == {"n": 0, "other": value} and proof["contract_hash"] == contract
-    assert proof["status"] == "VERIFIED" and "implementation_hash" not in proof
-    assert any(row["contract_hash"] == contract and row["status"] == "VERIFIED"
-               for row in evidence["state_compatibility_checks"])
-    print(value, contract[:8], evidence["reused_state_checks"], response["cache_stats"], flush=True)
-    return proof, evidence["reused_state_checks"], response["cache_stats"]
-
-
-def refusals(client, draft):
-    def refuse(key, ops, reason):
-        failure = client.call("apply_change_set", {**scope(draft), "idempotency_key": key,
+def refusals(client, w, ids):
+    def refuse(work, key, *ops):
+        failure = client.call("apply_change_set", {**scope(work), "idempotency_key": key,
                               "operations": ops}, succeeds=False)
-        assert reason in failure["message"], failure
+        assert failure["code"] in ("ValidationFailed", "InvalidArgument"), failure
+        print(key, failure["message"][:100])
 
-    for mode in ("runtime", "disabled"):
-        contract, record = declaration(0)
-        contract["state_signature"]["compatibility"] = mode
-        refuse(mode, [contract, record, slot(0)], "unsupported static construction contract")
-    contract, record = declaration(0)
-    contract["rules"][0]["check_boundary"] = "transaction_commit"
-    refuse("transaction", [contract, record, slot(0)], "unsupported static invariant boundary")
-    for index, expr in enumerate(("counter.n", "statics::counter.n")):
-        refuse(f"read{index}", [*declaration(0), slot(0),
-               {"op": "put_contract", "id": "c", "rules": []},
-               {"op": "put_function", "id": "read", "signature": "() -> I8",
-                "canonical_body": "{ return " + expr + "; }", "provided_contract": local("c")}],
-               "unsupported scalar expression")
+    for i, text in enumerate(("State { n: 0, other: 0 }", "counter()", "counter.n",
+                              'call("abcd", "1234")', slot(ids, "0"*64)["canonical_initializer"])):
+        refuse(w, f"invalid-{i}", dict(slot(ids, ids["answer"]), canonical_initializer=text))
+    refuse(w, "wrong-result", slot(ids, ids["answer"]))
+    fields = "n: 0i8, other: 0i8"
+    for key, source in (("cycle", "counter.n"), ("effect", "unsafe { vendor::touch() }")):
+        refuse(w, key, constructor(ids, fields, canonical_body="{ return " + source + "; }"))
+    for key, op in [
+        ("invariant", constructor(ids, "n: 1i8, other: 0i8")),
+        ("argument", constructor(ids, "n: 0i8, other: x", signature=constructor(ids, fields)["signature"].replace("()", "(x: I8)"))),
+    ]:
+        attempt = apply(client, w, "author-" + key, op)
+        refuse(attempt, key, slot(ids, attempt["identities"]["init"]))
+        w = attempt
+    # This workspace contains a deliberately invalid function and is never published.
 
 
 def exercise(binary, state, store, certificates):
     with session(binary, state, store) as client:
-        draft = create(client, OWNER)
-        refusals(client, draft)
-        work = apply(client, draft, "initial", *declaration(0), slot(0),
-                     {"op": "put_contract", "id": "plain", "rules": [{"kind": "ensures", "predicate": "result == 9"}]},
-                     {"op": "put_function", "id": "body", "signature": "() -> I32",
-                      "canonical_body": "{ return 9i32; }", "provided_contract": local("plain")},
-                     {"op": "put_interface", "id": "api", "signature": "() -> I32", "name": OWNER + ".value",
-                      "public_contract": local("plain")},
-                     {"op": "bind", "interface": local("api"), "implementation": local("body"),
-                      "expected_implementation": None})
-        ids = work["identities"]
-        first, reused, _ = check(client, work, 0, ids["bound"], ids["slot"])
-        assert reused == 0
-        repeat, reused, _ = check(client, work, 0, ids["bound"], ids["slot"])
-        assert reused == (1 if certificates else 2)
+        refusals(client, *prepare(client))
+    with session(binary, state.parent / (store + "-valid"), store) as client:
+        w, ids = prepare(client)
+        w, init = initialize(client, w, ids, "n: 0i8, other: 0i8")
+        call = slot(ids, init, "shared")
+        for index, text in enumerate([call["canonical_initializer"][:-1] + ", 0i8)",
+                                      call["canonical_initializer"].replace(ids["empty"], ids["bound"])]):
+            client.call("apply_change_set", {**scope(w), "idempotency_key": f"bad-call-{index}",
+                        "operations": [dict(call, canonical_initializer=text)]}, succeeds=False)
+        # A different declaration with identical fields still has a different pin.
+        twin = dict(declaration(0)[1], id="twin", name=OWNER + ".Twin", contract_hash=ids["bound"])
+        client.call("apply_change_set", {**scope(w), "idempotency_key": "wrong-declaration",
+                    "operations": [twin, dict(call, structure=local("twin"))]}, succeeds=False)
+        w = apply(client, w, "shared", call)
+        proof, = verify(client, w)["report"]["report"]["state_construction_checks"]
+        assert proof["status"] == "VERIFIED" and proof["implementation_hash"] == init
         if certificates:
-            assert first["certificate_evidence"]["source"] == "generated", first
-            assert repeat["certificate_evidence"]["source"] == "replayed" and not repeat["solver_check"]
-            folder = state / "proof-cache" / "certificates"
-            path = folder / first["certificate_query_digest"]
-            path.write_bytes(b"invalid")
-            repaired, _, _ = check(client, work, 0, ids["bound"], ids["slot"])
-            assert repaired["solver_check"] and repaired["certificate_evidence"]["source"] == "generated"
-        initial = publish(client, work)
-        if certificates:
-            # Static revisions have no caller implementation. Never attach
-            # their checked Alethe proof to the unrelated value() function.
-            proof = first["checked_certificate"]
-            assert proof == repeat["checked_certificate"] == repaired["checked_certificate"]
-            size = len(base64.b64decode(proof["payload"], validate=True))
-            assert 0 < size < 10_000
-            tables = client.call("inspect_spg", {"package_name": OWNER, "mode": "raw"})["tables"]
-            assert all(r.get("certificate") != proof for r in tables["verification_runs"].values())
-            print("static local only", store, first["static_revision"], first["certificate_query_digest"], size)
-        work = client.call("open_workspace", {"package_name": OWNER})
-        bad = client.call("apply_change_set", {**scope(work), "idempotency_key": "invalid",
-                          "operations": [slot(-1, ids["slot"], ids["state"])]}, succeeds=False)
-        assert "violates invariant" in str(bad), bad
-        work = apply(client, work, "change", slot(1, ids["slot"], ids["state"]))
-        new = work["identities"]["slot"]
-        second, reused, stats = check(client, work, 1, ids["bound"], new)
-        assert reused == 1 and stats["verdicts"] == {"hits": 2, "misses": 0 if certificates else 1}
-        assert stats["direct_z3_checks_started"] == 1
-        if certificates:
-            assert second["certificate_query_digest"] != first["certificate_query_digest"]
-            assert second["solver_check"] and second["certificate_evidence"]["source"] == "generated"
-            (folder / second["certificate_query_digest"]).write_bytes(path.read_bytes())
-            repaired, _, _ = check(client, work, 1, ids["bound"], new)
-            assert repaired["solver_check"] and repaired["certificate_evidence"]["source"] == "generated"
-        changed = publish(client, work)
-        assert initial["version_hash"] != changed["version_hash"]
-        work = client.call("open_workspace", {"package_name": OWNER})
-        bad = client.call("apply_change_set", {**scope(work), "idempotency_key": "changed_invalid",
-                          "operations": [*declaration(2), slot(1, new)]}, succeeds=False)
-        assert "violates invariant" in bad["message"], bad
-        work = apply(client, work,
-                     "change_rule", *declaration(1), slot(1, new))
-        final = work["identities"]
-        assert final["bound"] != ids["bound"]
-        third, reused, stats = check(client, work, 1, final["bound"], final["slot"])
-        if certificates:
-            assert third["solver_check"] and third["certificate_query_digest"] != second["certificate_query_digest"]
-        assert reused == 1 and stats["direct_z3_checks_started"] == 2
-        assert publish(client, work)["version_hash"] != changed["version_hash"]
-    with session(binary, state, store) as client:
-        cold = client.call("open_workspace", {"package_name": OWNER})
-        last, _, _ = check(client, cold, 1, final["bound"], final["slot"])
-        if certificates:
-            assert last["certificate_evidence"]["source"] == "replayed"
+            assert proof["certificate_evidence"]["source"] == "generated"
+        publish(client, w)
+
+
+def nested(binary, state, store):
+    """Reuse the nested AST with one contracted child and a host-order flag."""
+    def bind(name, ident):
+        return {"op": "bind_structure", "name": OWNER + "." + name, "structure": ident,
+                "arch": "x86_64", "os": "linux", "expected_structure": None}
+
+    with session(binary, state / "source", store) as client:
+        w, ids = prepare(client)
+        outer = apply(client, w, "wrapper", bind("State", ids["state"]),
+                      {"op": "put_structure", "id": "outer", "name": OWNER + ".Wrapper", "parents": [],
+                       "copy_policy": "copyable", "fields": [{"name": "ready", "type": "Bool"},
+                          {"name": "count", "type": {"struct_impl_hash": ids["state"]}}]},
+                      {"op": "put_structure_layout", "id": "outer_layout", "structure": local("outer"),
+                       "target_abi_profile": {"abi": "linux-x86_64-sysv", "version": 1},
+                       "fields": [{"name": "count", "options": [{"layout_hash": ids["layout"]}]}]},
+                      {"op": "put_structure_type", "id": "outer_type", "layout": local("outer_layout")},
+                      bind("Wrapper", local("outer")))
+        outer_pin = outer["identities"]["outer"]
+        shape = dict(ids, state=outer_pin)
+        text = ("{ Record_" + outer_pin + " { ready: true, count: Record_" + ids["state"]
+                + " { n: 0i8, other: -128i8 } } }")
+        for i, wrong in enumerate((text.replace("0i8", "0u8"), text.replace("true", "counter.ready"),
+                                   text.replace(ids["state"], outer_pin))):
+            client.call("apply_change_set", {**scope(outer), "idempotency_key": f"bad-nested-{i}",
+                         "operations": [constructor(shape, "", canonical_body=wrong)]}, succeeds=False)
+        made = apply(client, outer, "make", constructor(shape, "", canonical_body=text))
+        init = made["identities"]["init"]
+        selected = apply(client, made, "nested", slot(shape, init))
+        def inspect(c, w):
+            check, = verify(c, w)["report"]["report"]["state_construction_checks"]
+            assert check["implementation_hash"] == init and check["component_path"] == ["count"], check
+            assert check["struct_impl_hash"] == ids["state"] and check["root_struct_impl_hash"] == outer_pin
+            assert check["state"] == {"n": 0, "other": -128} and check["status"] == "VERIFIED"
+            return check
+        proof = inspect(client, selected)
+        committed = publish(client, selected)
+    with session(binary, state / "cold", store) as client:
+        loaded = client.call("import_package", {"path": committed["package_path"]})
+        assert loaded["version_hash"] == committed["version_hash"]
+        hit = inspect(client, client.call("open_workspace", {"package_name": OWNER}))
+        if "checked_certificate" in proof:
+            assert hit["verification_run_reuse"]["source"] == "package"
+            assert hit["checked_certificate"] == proof["checked_certificate"]
 
 
 if __name__ == "__main__":
@@ -150,3 +134,4 @@ if __name__ == "__main__":
     with TemporaryDirectory() as tmp:
         for store in ("file", "sqlite"):
             exercise(args.binary.resolve(strict=True), Path(tmp) / store, store, args.certificates)
+            nested(args.binary.resolve(strict=True), Path(tmp) / (store + "-nested"), store)

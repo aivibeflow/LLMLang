@@ -356,14 +356,11 @@ pub(super) fn project(
     target: native::Target<'_>,
 ) -> Result<(NamedFunctionText, Value, CheckedRow, Vec<Value>)> {
     changes::check_exact_function_contract(package, provided)?;
-    if target != native::LINUX_X86_64
-        || package.tables["contract_rules"]
-            .values()
-            .any(|r| r["contract_hash"] == provided)
-    {
-        return Err(validation(
-            "parent record requires Linux x86-64 and an empty function contract",
-        ));
+    let rules = package.tables["contract_rules"].values()
+        .filter(|r| r["contract_hash"] == provided).collect::<Vec<_>>();
+    let relation = matches!(rules.as_slice(), [r] if super::record_result::is_record_result(r));
+    if target != native::LINUX_X86_64 || (!rules.is_empty() && !relation) {
+        return Err(validation("parent record requires Linux x86-64 and an empty or record_result contract"));
     }
     let mut plan = Plan {
         package,
@@ -377,12 +374,14 @@ pub(super) fn project(
         .or_else(|| sig.typed["result"]["result"][0]["struct_impl_hash"].as_str())
         .ok_or_else(|| validation("missing parent record result"))?;
     let declaration = native_record::declaration(package, root)?;
-    if declaration.parents.is_empty()
+    let nested_literal = declaration.parents.is_empty()
         && !parent_record::projection_candidate(&sig.typed, source)
-        && !(declaration.fields.iter().any(|f| matches!(f.kind, MemberType::Structure { .. }))
-            && parent_record::conditional_candidate(source))
+        && !parent_record::conditional_candidate(source);
+    if nested_literal && (!sig.typed["result"]["struct_impl_hash"].is_string()
+        || sig.typed["parameters"] != json!([])
+        || !declaration.fields.iter().any(|field| matches!(field.kind, MemberType::Structure { .. })))
     {
-        return Err(validation("missing parent declaration"));
+        return Err(validation("expected a closed nested structure constructor"));
     }
     let layout = plan.selected(&declaration.name)?;
     let ty = plan
@@ -493,6 +492,13 @@ pub(super) fn project(
     let (named, mut node) =
         parent_record::project_with_factory(&sig.typed, source, &ty, &refs).map_err(validation)?;
     let ast = node.ast(&ty).map_err(validation)?;
+    if nested_literal {
+        // The additional ADR-062 shape has no parent, factory, moves,
+        // fallible completion or cleanup. Validate before specialization.
+        llmlang_spg::structure_layout::closed_nested_return(&node, root, &layout, &|pin, hash| {
+            Some((native_record::declaration(package, pin).ok()?, plan.available.get(hash)?))
+        }).map_err(validation)?;
+    }
     let mut syntax: syn::Block = syn::parse_str(&named.text).map_err(validation)?;
     let mut evidence = None;
     let mut nested_failure = None;
@@ -582,8 +588,14 @@ pub(super) fn project(
     } else {
         &node
     };
+    if relation && !matches!(&node, Initializer::Projected {guard:false,..}) {
+        return Err(validation("typed record_result needs a direct projected constructor"));
+    }
+    if relation {
+        super::record_result::validate_projection(package,&sig.typed,rules[0])?;
+    }
     if let Initializer::Projected { struct_impl_hash, guard, value } = complete {
-        plan.projected(sig, root, &layout, struct_impl_hash, *guard, value, &mut syntax)?;
+        plan.projected(sig, root, &layout, struct_impl_hash, *guard, value, &mut syntax, relation)?;
     } else if let Initializer::Conditional { parameters, value } = complete {
         let args = sig.typed["parameters"].as_array().ok_or_else(|| validation("missing constructor parameters"))?;
         let names = args.iter().map(|a| a["name"].as_str().ok_or_else(|| validation("missing constructor name")))

@@ -964,7 +964,7 @@ impl Graph {
                 return Err(invalid(format!("multiple scheduling effect rules for {}", rule.contract_hash)));
             }
         }
-        if !contracts.is_empty() {
+        if !self.unified && !contracts.is_empty() {
             return Err(invalid(SCHEDULING_EFFECTS_PROFILE_REQUIRED));
         }
         Ok(())
@@ -1602,9 +1602,9 @@ impl Row {
                 // (U-VER-5..7).
             }
             Self::StaticVariable(r) => {
-                // The static variable resolves its exact structure revision
-                // (section 4.8); the package-bound identity binding ran at
-                // admission (U-SV-2, U-SV-5).
+                let (callee, contract) = super::structure_layout::static_call(&r.canonical_initializer)?;
+                add(&mut pins, Implementation, "functions", callee);
+                add(&mut pins, RequiredContract, "contracts", contract);
                 add(&mut pins, Structure, "structures", &r.struct_impl_hash);
             }
             Self::UnifiedFunction(r) => {
@@ -1985,7 +1985,7 @@ fn ast_pins<'a>(
                     crate::named_function_text::managed_read::KIND => {
                         pins.insert((Relation::ManagedDomain, "contracts", Cow::Borrowed(pin_str(&object["handle"]["managed_region"]["domain_contract_hash"])?)));
                     }
-                    crate::named_function_text::managed::KIND => {
+                    crate::named_function_text::transaction::KIND | crate::named_function_text::managed::KIND => {
                         pins.insert((Relation::ManagedDomain, "contracts", Cow::Borrowed(pin_str(&object["domain"])?)));
                     }
                     "record_literal" | crate::named_function_text::parent_record::KIND => {

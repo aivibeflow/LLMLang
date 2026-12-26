@@ -12,6 +12,11 @@ use serde_json::{json, Value};
 use std::alloc::Layout;
 use syn::{parse_quote, Block, Expr, ExprLit, Lit, Stmt};
 
+#[path = "pipe_memory.rs"]
+mod pipe_memory;
+#[path = "pipe_lowering.rs"]
+mod pipe_lowering;
+
 const CONSTRUCTOR: &str = "linux_net.sockaddr_in_loopback";
 const SIZE: &str = "linux_net.sockaddr_in_size";
 
@@ -42,7 +47,7 @@ fn pipe_storage() -> Result<Value> {
     let (prefix, events) = fd.extend(event).map_err(validation)?;
     let (poll, revents) = prefix.extend(event).map_err(validation)?;
     let poll = poll.pad_to_align();
-    if (writer, pair.size(), events, revents, poll.size(), poll.align()) != (4,8,4,6,8,4)
+    if pair.align() != 4 || (writer, pair.size(), events, revents, poll.size(), poll.align()) != (4,8,4,6,8,4)
         || revents + event.size() != poll.size()
     {
         return Err(validation("unexpected C pair or poll geometry"));
@@ -73,14 +78,15 @@ fn pipe(body: &Block) -> Result<Value> {
         if passed && output_closed == 0 && input_closed == 0 { return 0; }
         return 1;
     });
-    exact(body, expected, "pipe requires two I32 slots, one pollfd, matching byte operands and writer then reader cleanup")?;
+    let whole = pipe_memory::matches(body);
+    if !whole { exact(body, expected, "pipe requires two I32 slots, one pollfd, matching byte operands and writer then reader cleanup")?; }
     let mut frame = pipe_storage()?;
     frame["kind"] = json!("pipe");
     frame["close_slots"] = json!([1,0]);
     frame["poll_count"] = json!(1);
     frame["timeouts"] = json!([10,1000]);
     frame["missing"] = json!(["pipe2","poll"]);
-    frame["exclusive_pair_loan"] = json!(false);
+    frame["exclusive_pair_loan"] = json!(whole);
     Ok(frame)
 }
 
@@ -282,7 +288,20 @@ pub(super) fn preflight(package: &Package, source: &str) -> Result<()> {
     };
     frame["source_hash"] = json!(hash(&("llmlang-linux-frame-source/v1",source))?);
     frame["application_admitted"] = json!(false);
-    Err(validation(message).with_verification(json!({"linux_frame":frame})))
+    let mut diagnostic = json!({"linux_frame":frame});
+    if role == "pipe2" && frame["exclusive_pair_loan"] == true {
+        diagnostic["pipe_memory"] = pipe_memory::review(&frame)?;
+        diagnostic["pipe_requirements"] = pipe_lowering::requirements(package)
+            .unwrap_or_else(|e|json!({"status":"REJECTED","message":e.message}));
+    }
+    if matches!(role, "pipe2" | "getsockname") {
+        let mut evidence = super::native_resource::affine::application_descriptor::conditional(
+            role == "getsockname",
+        )?;
+        evidence["source_hash"] = frame["source_hash"].clone();
+        diagnostic["descriptor_ownership"] = evidence;
+    }
+    Err(validation(message).with_verification(diagnostic))
 }
 
 fn layout(server: &Server, owner: &Program, frame: &Value) -> Result<Value> {
@@ -334,6 +353,10 @@ fn layout(server: &Server, owner: &Program, frame: &Value) -> Result<Value> {
 }
 
 pub(super) fn with_layout(server: &Server, owner: &Program, mut error: ServerError) -> ServerError {
+    if let Some(report) = error.verification.as_deref_mut().filter(|v| v.get("pipe_memory").is_some()) {
+        report["pipe_lowering"] = pipe_lowering::review(server, owner, report)
+            .unwrap_or_else(|e|json!({"status":"REJECTED","message":e.message}));
+    }
     if let Some(frame) = error.verification.as_deref_mut().and_then(|v|v.get_mut("linux_frame")) {
         if frame["kind"] == "socket" {
             let selected = layout(server, owner, frame)

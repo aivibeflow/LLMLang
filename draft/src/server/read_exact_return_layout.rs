@@ -1,6 +1,10 @@
 //! Check the selected nominal return values for the Linux read_exact caller.
 
-use super::{IO_ERROR, OUTCOME, READ_SIGNATURE, TRANSFER_ERROR};
+use llmlang_spg::canonical_ast::{
+    memory_read::TRANSFER as TRANSFER_ERROR,
+    ordinary_run_frame::{IO_ERROR, READ_OUTCOME as OUTCOME},
+};
+const READ_SIGNATURE: &str = "eec74cdfed96840264c98700426a5ec5862d09074308f59e438b5c76abd0ac7d";
 use crate::{changes, hash, native, native_record, validation, Package, Result};
 use llmlang_spg::{
     constant::{self, Declaration},
@@ -140,6 +144,7 @@ fn check_geometry(layout: &RecordLayout, size: u64, align: u64, offsets: &[u64])
 }
 
 /// Exercise the declaration gate using the exact cold package and same reader.
+#[cfg(test)]
 pub(super) fn check_controls(
     package: &Package,
     caller: &Value,

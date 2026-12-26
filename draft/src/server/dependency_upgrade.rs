@@ -61,7 +61,7 @@ fn scalar_contract(tables: &Tables, pin: &str, signature: &Value) -> Result<Valu
         || rules.iter().any(|rule| {
             !matches!(
                 rule["kind"].as_str(),
-                Some("requires" | "ensures" | "error_declaration" | "error_guard" | "only_features")
+                Some("requires" | "ensures" | "error_declaration" | "error_guard" | "only_features" | "scheduling_effects")
             )
         })
     {
@@ -116,15 +116,28 @@ pub(super) fn declare_calls(
     Ok(())
 }
 
-pub(super) fn declare_nominal(
+pub(super) fn declare_observer(package: &Package, call: &PackageCall, declarations: &mut Rows) -> Result<()> {
+    declare_visible(package, call, declarations, true)
+}
+
+pub(super) fn declare_nominal(package: &Package, call: &PackageCall, declarations: &mut Rows) -> Result<()> {
+    declare_visible(package, call, declarations, false)
+}
+
+fn declare_visible(
     package: &Package,
     call: &PackageCall,
     declarations: &mut Rows,
+    observer: bool,
 ) -> Result<()> {
     changes::exact_package_requirement_admission(package)(call).map_err(validation)?;
     let required = package
         .function_signature(&package.tables["interfaces"][&call.required_interface_hash])
         .map_err(validation)?;
+    if observer && (!llmlang_spg::named_function_text::parametric_sum::observer(&required.typed)
+        || llmlang_spg::named_function_text::sum_call::prototype(&required.typed).is_err()) {
+        return Err(validation("invalid generic observer requirement"));
+    }
     let signature = structural_result::nominal::visible_signature(
         package,
         &required.typed,
@@ -140,7 +153,7 @@ pub(super) fn declare_nominal(
     )?;
     // The declaration identity already commits to this exact interface.
     // Preserve the kind for diagnostic replay of the visible scalar arguments.
-    declaration["nominal_interface"] = json!(call.required_interface_hash);
+    declaration[if observer { "observer_interface" } else { "nominal_interface" }] = json!(call.required_interface_hash);
     declarations.insert(call.required_interface_hash.clone(), declaration);
     Ok(())
 }
@@ -278,7 +291,7 @@ fn implication(signature: &Value, required: &Value, candidate: &Value) -> Result
 
 pub(super) mod callbacks;
 pub(super) mod effects;
-mod loans;
+pub(crate) mod loans;
 
 pub(super) fn prove(
     server: &Server,
@@ -914,6 +927,8 @@ impl Gate<'_> {
                 // application condition using a skipped caller proof.
                 let missing_caller_proof = guarded.contains(call.required_contract_hash.as_str())
                     && !scalar_source::supported_signature(&owner_package, row)
+                    && !(super::sum_call::covers(row)
+                        && super::structural_result::observer::covers(row, &owner_package.function_signature(row).map_err(validation)?.typed))
                     && !(super::structural_result::calls::present(row)
                         && super::structural_result::proof::signature(&owner_package, row)?.is_some());
                 let binding = catalogs[slot].get(&call.qualified_interface);
@@ -977,7 +992,8 @@ impl Gate<'_> {
                         check["callable_boundary_hash"] = json!(loans::boundary(&required,
                             &package.function_signature(interface).map_err(validation)?,
                             &package.function_signature(function).map_err(validation)?)?);
-                        if effects::limit(owner, &call.required_contract_hash).is_some() {
+                        if effects::restricted(owner, &call.required_contract_hash) {
+                            effects::scheduling::check_public(owner, &call, provider, &binding.pin.required_contract_hash)?;
                             check["obligation"] = json!("selected_source_effects");
                             let facts = effects::resolve(self.server, provider, implementation, target)?;
                             if let Some(context) = facts.enforce(self.server,provider,implementation,target,owner,&call.required_contract_hash)? {
@@ -1117,7 +1133,18 @@ impl Gate<'_> {
                                 check["implementation_proof"] = json!({"backend":"parametric_sum",
                                     "provider":implementation, "type_arguments":args,
                                     "obligation_hash":id});
-                                if super::sum_call::covers(function) {
+                                if llmlang_spg::named_function_text::sum_call::observer_call(&row["canonical_body"]) {
+                                    let proof = prove_provider(
+                                        self.server, provider, implementation, &call.required_contract_hash,
+                                    )?;
+                                    let path = if super::sum_call::covers(function) {
+                                        let deps = self.server.resolve_unified_dependencies(provider)?;
+                                        Some(selected::forwarded_sum(self.server, &deps, provider, implementation, args)?)
+                                    } else { None };
+                                    check["implementation_proof"]["provider_proof"] = proof.clone();
+                                    check["refinement_proof"] = json!("identical_exact_contract");
+                                    json!(hash(&("llmlang-sum-observer-context/v1", &context, &expected, args, path, proof))?)
+                                } else if super::sum_call::covers(function) {
                                     let dependencies = self.server.resolve_unified_dependencies(provider)?;
                                     let inner = selected::forwarded_sum(self.server, &dependencies, provider, implementation, args)?;
                                     json!(hash(&("llmlang-forwarded-sum-context/v1", &context, &expected, args, inner))?)
@@ -2327,12 +2354,18 @@ mod tests {
             let directory = private_state_directory();
             let mut server = Server::open(directory.path())?;
             let workspace = create(&mut server, "hosted");
+            use crate::changes::initializer_fixture as init;
+            let mut ops = init::declarations();
+            ops.push(json!({"op":"put_structure","id":"state","name":"hosted.State","parents":[],"copy_policy":"copyable","fields":[{"name":"n","type":"U64"}]}));
+            let fields = edit(&mut server,&workspace,json!(ops));
+            let pin = fields["identities"]["state"].as_str().unwrap();
+            let empty = fields["identities"]["empty"].as_str().unwrap();
+            let made = edit(&mut server,&fields,json!([init::constructor(pin,"n: 12u64",empty)]));
             let staged = edit(
                 &mut server,
-                &workspace,
+                &made,
                 json!([
-                {"op":"put_structure","id":"state","name":"hosted.State","parents":[],"copy_policy":"copyable","fields":[{"name":"n","type":"U64"}]},
-                {"op":"put_static_variable","id":"slot","name":"counter","structure":{"local":"state"},"canonical_initializer":"State { n: 12 }"},
+                init::slot(pin,made["identities"]["init"].as_str().unwrap(),empty),
                 {"op":"put_contract","id":"limited","rules":[{"kind":"only_features","allowed_features":allowed}]},
                 {"op":"put_function","id":"main","arch":"x86_64","os":"linux","signature":"() -> ExitStatus","canonical_body":"{ let n = 7i64; if n == 7i64 { return 7i32; } else { return 0i32; } }","provided_contract":{"local":"limited"}},
                 {"op":"put_interface","id":"api","name":"hosted.main","signature":"() -> ExitStatus","public_contract":{"local":"limited"}},

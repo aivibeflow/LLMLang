@@ -1,61 +1,58 @@
-"""Compare an ADR-062 initializer with an eligible function-owned Alethe run."""
+"""Independent checks of ADR-062 function-owned proofs and published Git recovery."""
 import argparse
 import base64
-from hashlib import sha256
 import json
 import os
-from pathlib import Path
+import shutil
 import subprocess
+from hashlib import sha256
+from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from bootstrap_spg_framing_e2e import canonical_row_digest
-from mcp_e2e import local, scope
-from unified_static_contract_e2e import OWNER, apply, create, declaration, publish, session, slot, verify
-from verification_certificate_target import author, check
+from unified_static_contract_e2e import OWNER, apply, prepare, publish, session, verify
+from static_initializer import slot, initialize
 
 
 def digest(value):
     return sha256(json.dumps(value, separators=(",", ":"), sort_keys=True).encode()).hexdigest()
 
 
-def initial(client, owner, name="counter"):
-    contract, structure = declaration(0)
-    structure["name"] = owner + ".State"
-    return apply(client, create(client, owner), "initial", contract, structure,
-                 dict(slot(0), name=name),
-                 {"op": "put_contract", "id": "plain", "rules": []},
-                 {"op": "put_function", "id": "body", "signature": "() -> I32",
-                  "canonical_body": "{ return 9i32; }", "provided_contract": local("plain")},
-                 {"op": "put_interface", "id": "api", "signature": "() -> I32",
-                  "name": owner + ".value", "public_contract": local("plain")},
-                 {"op": "bind", "interface": local("api"), "implementation": local("body"),
-                  "expected_implementation": None})
-
-
-def validate(client, work, ids, manifest, other, generated, direct, owner=OWNER, name="counter"):
+def validate(client, work, ids, manifest, other, generated, package=False, cold=False):
     response = verify(client, work)
     stats = response["cache_stats"]
-    assert stats["direct_z3_checks_started"] == direct, stats
     report = response["report"]["report"]
-    row, = report["state_construction_checks"]
-    assert row["kind"] == "structure_construction" and row["check_boundary"] == "operation_exit"
-    assert row["status"] == "VERIFIED" and row["solver_check"] is generated
-    assert "implementation_hash" not in row and "verification_run_reuse" not in row
-    assert row["struct_impl_hash"] == ids["state"] and row["contract_hash"] == ids["bound"]
+    row, = [r for r in report["state_construction_checks"] if r["implementation_hash"] == ids["init"]]
+    assert stats["boogie_batches_started"] == 0
+    if package:
+        assert stats["direct_z3_checks_started"] == int(cold)
+        assert stats["certificates"] == {"generated": 0, "replayed": 2}
+    else:
+        assert stats["direct_z3_checks_started"] == (2 - other if generated else 0)
+        assert report["reused_state_checks"] == (0 if generated and not other else 1)
+    assert (row.get("verification_run_reuse", {}).get("source") == "package") == package
+    assert "static_revision" not in row and row["status"] == "VERIFIED"
+    assert row["solver_check"] is generated
+    return check_construction(ids, manifest, row, generated, 0, other)
+
+
+def check_construction(ids, manifest, row, generated, n, other):
+    owner, name = OWNER, "counter"
     key = json.dumps([owner, name], separators=(",", ":"))
     content = dict(name=name, struct_impl_hash=ids["state"],
-                   canonical_initializer=f"State {{ n: 0, other: {other} }}")
+                   canonical_initializer=slot(ids, ids["init"])["canonical_initializer"])
     revision = canonical_row_digest(key, content).hex()
-    assert json.loads(ids["slot"]) == [owner, name, revision]
-    subject = dict(owner=owner, name=name, content_hash=revision, component_ordinal=2)
-    assert row["static_revision"] == subject and row["state"] == dict(n=0, other=other)
-    premise = digest(["static-construction/v1", subject, ids["state"], ids["bound"]])
+    assert json.loads(ids[name]) == [owner, name, revision]
+    subject = ids["init"]
+    assert row["state"] == dict(n=n, other=other)
+    premise = digest(["closed-record-construction/v1", subject, ids["state"], ids["bound"],
+                      ids["type"], ids["layout"]])
     # Independently spell the entire typed query, including the unconstrained-by-rule
     # second field. A stale proof of the first projection must still miss.
     wire = "(set-logic QF_LIA)\n"
-    for i, value in enumerate((0, other)):
+    for i, value in enumerate((n, other)):
         wire += f"(declare-const slot_{premise}_{i} Int)\n(assert (= slot_{premise}_{i} {value}))\n"
-    wire += f"(assert (not (= slot_{premise}_0 0)))\n(check-sat)\n(exit)\n"
+    wire += f"(assert (not (= slot_{premise}_0 {n})))\n(check-sat)\n(exit)\n"
     fmt = "alethe/carcara-qf-lia-v1"
     semantics = [manifest["language_version"], manifest["language_component_registry_digest"]]
     query = digest(["llmlang-certificate-query/v1", fmt, semantics, wire])
@@ -76,86 +73,107 @@ def validate(client, work, ids, manifest, other, generated, direct, owner=OWNER,
         verdict = subprocess.check_output([os.environ["LLMLANG_CERTIFICATE_CARCARA"], "check",
                                            proof_file, query_file], text=True, timeout=5)
         assert verdict.strip() == "valid"
-    return dict(subject=subject, structure=ids["state"], contract=ids["bound"], rule=row["rule_hash"],
+    return dict(implementation=subject, structure=ids["state"], contract=ids["bound"], rule=row["rule_hash"],
                 query=query, wire_bytes=len(wire), wire_sha256=sha256(wire.encode()).hexdigest(),
                 payload_bytes=len(payload), payload_sha256=sha256(payload).hexdigest(),
                 tools=evidence["tools"], semantics=semantics), wire, payload
 
 
-def exercise(binary, root, store):
+def tables(client):
+    return client.call("inspect_spg", {"package_name": OWNER, "mode": "raw"})["tables"]
+
+
+def git_recovery(root, updated):
+    repo = root / "git"
+    shutil.copytree(updated["package_path"], repo / OWNER)
+    def git(*args):
+        subprocess.run(["git", "-C", repo, *args], check=True)
+    git("init", "-q")
+    git("add", OWNER)
+    git("-c", "user.name=MCP", "-c", "user.email=test@example.invalid", "commit", "-qm", "Export")
+    clean = root / "clean"
+    git("clone", "-q", "--no-local", ".", str(clean))
+    return clean
+
+
+def exercise(binary, root, store, damage):
     source, target = root / "source", root / "target"
     with session(binary, source, store) as client:
-        work = initial(client, OWNER)
-        ids, manifest = work["identities"], work["manifest"]
-        original = validate(client, work, ids, manifest, 0, True, 2)
-        assert validate(client, work, ids, manifest, 0, False, 0) == original
-        first = publish(client, work)
-        previous = client.call("inspect_spg", {"package_name": OWNER, "mode": "raw"})["tables"]
-        assert all("certificate" not in r for r in previous["verification_runs"].values())
-        other = initial(client, "neighbor")
-        neighbor = validate(client, other, other["identities"], manifest, 0, True, 1, "neighbor")
-        assert neighbor[0]["query"] != original[0]["query"]
-        foreign = neighbor[2]
-        positive = author(client, "eligible", "U64")
-        ok, proof = check(client, positive, 2)
-        assert ok and proof["certificate_evidence"]["source"] == "generated"
-        ok, hit = check(client, positive, 0)
-        assert ok and hit["checked_certificate"] == proof["checked_certificate"]
-        run = hit["verification_run_reuse"]["run_id"]
-        eligible = client.call("commit_workspace", scope(positive))
-    with session(binary, root / "renamed", store) as client:
-        renamed = initial(client, OWNER, "second")
-        same = validate(client, renamed, renamed["identities"], manifest, 0, True, 2, OWNER, "second")
-        assert same[0]["structure"] == original[0]["structure"]
-        assert same[0]["query"] != original[0]["query"]
-    with session(binary, source, store) as client:
-        work = client.call("open_workspace", {"package_name": OWNER})
-        assert validate(client, work, ids, manifest, 0, False, 0) == original
-        original_path = source / "proof-cache" / "certificates" / original[0]["query"]
-        for wrong_subject in (foreign, same[2]):
-            original_path.write_bytes(wrong_subject)
-            assert validate(client, work, ids, manifest, 0, True, 1) == original
-        work = apply(client, work, "next", slot(1, ids["slot"], ids["state"]))
-        changed = dict(ids, slot=work["identities"]["slot"])
-        second = validate(client, work, changed, manifest, 1, True, 1)
-        assert second[0]["query"] != original[0]["query"]
-        later = publish(client, work)
-        assert first["version_hash"] != later["version_hash"]
-        current = client.call("inspect_spg", {"package_name": OWNER, "mode": "raw"})["tables"]
-        assert previous["functions"] == current["functions"]
-        assert all("certificate" not in r for r in current["verification_runs"].values())
-    with session(binary, target, store) as client:
-        imported = client.call("import_package", {"path": later["package_path"]})
-        assert imported["version_hash"] == later["version_hash"]
-        assert client.call("inspect_spg", {"package_name": OWNER, "mode": "raw"})["tables"] == current
-        work = client.call("open_workspace", {"package_name": OWNER})
-        assert validate(client, work, changed, manifest, 1, True, 2) == second
-        assert validate(client, work, changed, manifest, 1, False, 0) == second
-        path = target / "proof-cache" / "certificates" / second[0]["query"]
-        for invalid in (original[2], foreign, base64.b64decode(proof["checked_certificate"]["payload"]),
-                        second[2][:-40]):
-            path.write_bytes(invalid)
-            assert validate(client, work, changed, manifest, 1, True, 1) == second
-            assert path.read_bytes() == second[2]
-        loaded = client.call("import_package", {"path": eligible["package_path"]})
-        task = client.call("open_workspace", {"snapshot_id": loaded["snapshot_id"]})
-        ok, replay = check(client, task, 1)
-        assert ok and replay["checked_certificate"] == proof["checked_certificate"]
-        reuse = replay["verification_run_reuse"]
-        assert reuse["source"] == "package" and reuse["run_id"] == run and reuse["certificate_rechecked"]
-    with session(binary, target, store) as client:
-        assert validate(client, work, changed, manifest, 1, False, 0) == second
-        ok, replay = check(client, task, 0)
-        assert ok and replay["verification_run_reuse"]["run_id"] == run
-    return [dict(item[0], version=version["version_hash"], function=ids["body"])
-            for item, version in ((original, first), (second, later))]
+        w, ids = prepare(client)
+        w, first = initialize(client, w, ids, "n: 0i8, other: 0i8")
+        ids.update(w["identities"], init=first)
+        manifest = w["manifest"]
+        w = apply(client, w, "shared", slot(ids, first, "shared"))
+        original = validate(client, w, ids, manifest, 0, True)
+        assert validate(client, w, ids, manifest, 0, False) == original
+        old = publish(client, w)
+        before = tables(client)
+        w = client.call("open_workspace", {"package_name": OWNER})
+        w = apply(client, w, "reassert", slot(ids, first, previous=ids["counter"]))
+        assert w["identities"]["counter"] == ids["counter"]
+        unchanged = verify(client, w)
+        replay, = unchanged["report"]["report"]["state_construction_checks"]
+        assert replay["verification_run_reuse"]["run_id"] in before["verification_runs"]
+        assert unchanged["cache_stats"]["direct_z3_checks_started"] == 0
+        w, second = initialize(client, w, ids, "n: 0i8, other: 1i8", previous=ids["counter"])
+        changed = {**ids, **w["identities"], "init": second}
+        assert first != second and ids["counter"] != changed["counter"]
+        current = validate(client, w, changed, manifest, 1, True)
+        assert current[0]["query"] != original[0]["query"]
+        updated = publish(client, w)
+        assert updated["version_hash"] != old["version_hash"]
+        after = tables(client)
+        assert before["functions"].items() <= after["functions"].items()
+        # A real selection edit restamps the current obligations. The
+        # unchanged construction can still recheck its exact local proof.
+        assert before["verification_obligations"].keys().isdisjoint(after["verification_obligations"])
+        assert len(before["verification_runs"]) == 1 and len(after["verification_runs"]) == 2
+        assert len({r["obligationHash"] for r in after["verification_runs"].values()}) == 2
+        assert all("certificate" in r for r in after["verification_runs"].values())
+        assert len(after["versions"]) == 1 and len(after["static_variables"]) == 2
+        assert ids["counter"] not in after["static_variables"]
+        clean = git_recovery(root, updated)
+    for restart in (False, True):
+        with session(binary, target, store) as client:
+            if not restart:
+                loaded = client.call("import_package", {"path": str(clean / OWNER)})
+                assert loaded["version_hash"] == updated["version_hash"]
+            assert tables(client) == after
+            w = client.call("open_workspace", {"package_name": OWNER})
+            assert validate(client, w, changed, manifest, 1, False, True, cold=not restart) == current
+            assert validate(client, w, ids, manifest, 0, False, True) == original
+            rows = verify(client, w)["report"]["report"]["state_construction_checks"]
+            assert len(rows) == 2
+            for row in rows:
+                hit = row["verification_run_reuse"]
+                assert hit["source"] == "package" and hit["certificate_rechecked"]
+                run = after["verification_runs"][hit["run_id"]]
+                assert run["certificate"] == row["checked_certificate"]
+                obligation = after["verification_obligations"][run["obligationHash"]]
+                assert obligation["callerImplHash"] == row["implementation_hash"]
+    if damage:
+        bad = root / "bad"
+        subprocess.run([damage, clean / OWNER, bad], check=True)
+        with session(binary, root / "repair", store) as client:
+            loaded = client.call("import_package", {"path": str(bad)})
+            assert loaded["version_hash"] == updated["version_hash"]
+            w = client.call("open_workspace", {"package_name": OWNER})
+            result = verify(client, w)
+            rows = result["report"]["report"]["state_construction_checks"]
+            assert len(rows) == 2
+            assert all(r["solver_check"] and "verification_run_reuse" not in r for r in rows), rows
+            assert result["cache_stats"]["direct_z3_checks_started"] == 3
+            assert result["cache_stats"]["certificates"]["generated"] == 2
+            assert {r["certificate_query_digest"] for r in rows} == {original[0]["query"], current[0]["query"]}
+    return [dict(item[0], version=version["version_hash"]) for item, version in ((original, old), (current, updated))]
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("binary", type=Path)
+    parser.add_argument("--damage", type=Path)
     args = parser.parse_args()
     with TemporaryDirectory() as tmp:
-        a, b = [exercise(args.binary.resolve(), Path(tmp) / store, store) for store in ("file", "sqlite")]
+        a, b = [exercise(args.binary.resolve(), Path(tmp) / store, store, args.damage) for store in ("file", "sqlite")]
         assert a == b
         print(json.dumps(a, sort_keys=True, indent=2))

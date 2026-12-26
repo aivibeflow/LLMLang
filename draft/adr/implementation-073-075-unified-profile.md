@@ -2,6 +2,8 @@
 
 Status: implementation specification candidate for item 023 of the [implementation plan](../../plan-adr.md) (joint integration), not a new accepted ADR. Baseline: 85fc2742 (branch `implement/adr-073-075-wire-spec`). Normative decisions: [073](073-unified-imports-and-foreign-calling-conventions.md), [074](074-bodyhash-and-duplicate-discovery.md), [075](075-content-addressed-binding-versions.md), [062](062-package-private-static-variables.md), [061](061-exact-package-dependency-versions.md), [050](050-function-target-scopes.md), [020](020-immutable-objects-and-implhash-calls.md), [036](036-canonical-platform-identifiers.md). Historical profiles are unchanged. By owner decision of 2026-12-10 no unified profile exists until item 023 is accepted: the new Protobuf messages and every framing marked *proposed* below take effect only through owner acceptance. By owner decisions of 2026-12-12 the profile is identified by the manifest's `language_version` without a separate mark (section 2), the manifest `dependencies` member is prohibited, including empty (sections 5.2 and 8.2). By owner decision of 2026-12-15 the profile admits the primitive-call family of the canonical AST with typed outcomes: the raw system-call, trap and errno-slot wrappers of `builtin` are representable as registered `primitive_call` nodes (section 5.11). The later owner decision of 2026-12-15 requires Protobuf storage for all unified objects, removes whole-package identity, and left static identity open until the 2026-12-25 decision in section 4.6. The owner decision of 2026-12-16 supersedes experimental AST storage: unified function rows carry versioned canonical LLMLang text, and restore reconstructs the existing AST for semantic identity (section 5.5). Section 3 distinguishes build inputs from proof premises. Historical observations below refer to their stated baselines.
 
+The current model uses logical struct_impl_hash in every structure signature. Resolve type_hash only for physical layout selection and check the Function ABI Contract independently. V15, V16 and alternate registry examples below are historical evidence. Only one language is current.
+
 ## 1. Problem, objective and scope
 
 ADR-073 (flat `IMPORTS`, calling convention on the foreign declaration), ADR-074 (`BodyHash` over a canonical semantic AST) and ADR-075 (content-addressed `VersionHash`) each require a new SPG profile. Item 023 requires one profile that implements the three together.
@@ -246,7 +248,7 @@ The table restates plan item 021 and the validation lists of ADR-074 and ADR-075
 | Change `IMPORTS.version` to a compatible selection | unchanged | unchanged | unchanged | Recheck the selected provider. Reached pins change replay inputs |
 | Add, remove or change an export | unchanged | unchanged | changes | Recompute the exported surface |
 | Change selected contract request text | unchanged | unchanged | changes | Preserve the behavioral contract |
-| Change a selected static initializer | unchanged | unchanged | changes | Recheck evidence consuming its initial value |
+| Re-pin a static to a different existing initializer | unchanged | unchanged | changes | Recheck evidence consuming its initial value |
 | Add a review record or verification run | unchanged | unchanged | unchanged | Preserve build input selection |
 | Change the edition | unchanged | unchanged | changes | Recheck admission for this edition |
 | Change only the registry digest | unchanged | unchanged | unchanged | Validate registry support before use |
@@ -546,14 +548,14 @@ The table is specified by ADR-062 and has no production table at the baseline. T
 |---|---|---|---|
 | `name` | String | `optional string name = 2` | ASCII identifier, unique in the owning package |
 | `struct_impl_hash` | Hash | `optional string struct_impl_hash = 3` | Foreign key to an exact `STRUCTURES` row |
-| `canonical_initializer` | String | `optional string canonical_initializer = 4` | One canonical structure literal in ASCII, typed as `struct_impl_hash` |
+| `canonical_initializer` | String | `optional string canonical_initializer = 4` | One ASCII exact pure nullary call under ADR-062, returning `struct_impl_hash` |
 
 | Rule | Statement | Basis |
 |---|---|---|
 | U-SV-1 | All three columns are required. Non-ASCII names and initializers are rejected. | A062 |
 | U-SV-2 | Use the generic T-5 ContentHash of the declaration under its logical key. | A062 |
 | U-SV-3 | The table carries no version stamp. A static variable enters `VersionHash` through the `static_variables` list of the selected manifest. | A062, A075 |
-| U-SV-4 | A change of the initializer changes declaration ContentHash and `VersionHash` and leaves every `ImplHash` unchanged. | A062 |
+| U-SV-4 | A change of the initializer changes declaration ContentHash and `VersionHash` and preserves unchanged function identities. Selecting a different initializer pins its own ImplHash. | A062 |
 | U-SV-5 | The owning package name is an explicit input of admission. It is not a `manifest.pb` member and it is never inferred from a directory name. | proposed, A062 |
 | U-SV-6 | Recompute T-5 and resolve the exact local selection on graph admission. | A062, T-5 |
 
@@ -746,7 +748,7 @@ The profile reuses the per-table frame format of [spg.rs](../src/library/spg.rs)
 
 Limits are unchanged: a record is at most 1 MiB before compression; metadata is at most 16 MiB. The index is a deterministic function of the dump, and `rebuild_index` reproduces it.
 
-A readable projection of a unified-profile manifest in edition `2.5.9.1.1` under the current registry:
+Historical manifest illustration for the superseded exact-type proposal:
 
 ```json
 {"profile":"2.5.9.1.1","language_version":"2.5.9.1.1","language_component_registry_digest":"455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"}

@@ -139,17 +139,6 @@ impl Model {
             .collect()
     }
 
-    pub fn unsigned_fields(&self) -> bool {
-        self.types.values().all(|ty| {
-            matches!(
-                ty,
-                BodyType::Scalar(
-                    ScalarType::U8 | ScalarType::U16 | ScalarType::U32 | ScalarType::U64
-                )
-            )
-        })
-    }
-
     fn check(&self, name: &str, ty: &BodyType) -> Result<()> {
         if !matches!(
             ty,

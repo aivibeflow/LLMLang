@@ -51,12 +51,13 @@ fn main() {
         .map(|(id, _)| id.clone())
         .collect();
     // Retain the historical trap context as a negative control.
-    let ids = if cstring && ids.len() == 3 {
+    let ids = if cstring && ids.len() == 4 {
         let old = "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2";
         let previous = "73269a7aed6c84b6213c937137c136178afd0c3824504baa64908efcfc0868b7";
         assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == old));
         assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == previous));
-        let current = "b153dcac3dc1a6c78524474f0c4bc6d48f6d47a90e445898685a1708957cfae6";
+        assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == "b153dcac3dc1a6c78524474f0c4bc6d48f6d47a90e445898685a1708957cfae6"));
+        let current = "f44c0373e79080a9f2571baeca6f4b7daab7b826d2b4fc0c1b0985370830fa44";
         let now: Vec<_> = ids.into_iter().filter(|k| runs[k]["obligation_hash"] == current).collect();
         assert_eq!(now.len(), 1);
         now

@@ -280,9 +280,13 @@ fn project_body_with_syntax(
         } else {
             let spelling = parameter["type"].as_str()
                 .ok_or_else(|| validation(format!("unsupported parameter type for {name}")))?;
-            // The native signature spells a pair of declared variables
-            // Result<T,E>. Keep the exact Result<T, E> body codec unchanged.
+            // Compact pairs in the checked abstract signature need the
+            // body codec's exact separator, including repeated binders
+            // and a declaration-fixed scalar on either side.
             let expanded = match type_parameters.as_slice() {
+                _ if active && spelling.starts_with("Result<")
+                    && llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed) =>
+                    Some(spelling.replace(',', ", ")),
                 [ok, err] if spelling == format!("Result<{ok},{err}>") =>
                     Some(format!("Result<{ok}, {err}>")),
                 _ => None,
@@ -298,8 +302,8 @@ fn project_body_with_syntax(
     let parametric_sum = active && (llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed)
         || super::structural_result::covers_sum_try(&signature.typed));
     let expanded = match type_parameters.as_slice() {
-        [ok, err] if parametric_sum && spelling == format!("Result<{ok},{err}>") =>
-            Some(format!("Result<{ok}, {err}>")),
+        _ if parametric_sum && !type_parameters.is_empty() && spelling.starts_with("Result<") =>
+            Some(spelling.replace(',', ", ")),
         _ => None,
     };
     let result = parse_type(expanded.as_deref().unwrap_or(spelling), &type_parameters).map_err(validation)?;
@@ -1031,7 +1035,7 @@ impl Lower<'_> {
             "expected a tail match with Some(item)/None or Ok(item)/Err(_) arms");
         let (guarded, hit, miss) = match branch.arms.as_slice() {
             [hit, miss] => (None, hit, miss),
-            [first, hit, miss] if self.parametric_sum && self.type_parameters.is_empty()
+            [first, hit, miss] if self.parametric_sum
                 && first.guard.is_some() && !self.sum_guard_seen => {
                 // v1 duplicates the suffix for fallthrough. Bound it before normalization.
                 self.sum_guard_seen = true;
