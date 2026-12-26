@@ -121,6 +121,7 @@ fn exact_record_lowering_exchanges_encoded_fields_with_independent_c() {
         }
     };
     let output = Output {
+        record_cleanups: Default::default(),
         scalar_runtime_free: false,
         source: definitions + &wrappers.to_string(),
         executable: false,
@@ -139,6 +140,7 @@ fn exact_record_lowering_exchanges_encoded_fields_with_independent_c() {
         ordinary_launchers: Default::default(),
         bootstrap_package_entry: None,
         imports: BTreeMap::new(),
+        native_slots: BTreeMap::new(),
         native_resolutions: BTreeMap::new(),
         local_tasks: false,
         stackful: false,

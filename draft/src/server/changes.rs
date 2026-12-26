@@ -4,6 +4,7 @@ pub(super) mod foreign_loan;
 #[path = "fixed_output_diagnostic.rs"]
 mod fixed_output_diagnostic;
 mod checked_callback;
+mod darwin_file;
 
 use crate::{native, native_record, scalar_source, ServerError};
 use llmlang_spg::{
@@ -11,7 +12,7 @@ use llmlang_spg::{
     parse_authored_function_signature_with_constants, Package,
 };
 use llmlang_spg::structure_layout::{
-    admit_exact_structure_rows, admit_unified_structure_rows, exact_declaration_row, unit_enum_geometry,
+    admit_exact_structure_rows, admit_unified_structure_rows, exact_declaration_row, record_enum_geometry,
     ByteOrder, ExactLayout, TargetAbiProfile,
 };
 use proc_macro2::{TokenStream, TokenTree};
@@ -724,6 +725,15 @@ fn exports(package: &Package) -> Result<Exports> {
     Ok(exports)
 }
 
+// The structure catalog carries target scopes, never a host default.
+fn exact_structure_target(abi: &Value) -> Result<native::Target<'static>> {
+    match (abi["abi"].as_str(), abi["version"].as_u64()) {
+        (Some(llmlang_spg::LINUX_X86_64_C_ABI), Some(1)) => Ok(native::LINUX_X86_64),
+        (Some(llmlang_spg::MACOS_AARCH64_C_ABI), Some(1)) => Ok(native::MACOS_AARCH64),
+        _ => Err(invalid("unsupported exact structure binding target")),
+    }
+}
+
 pub(super) fn structure_selections(package: &Package) -> Result<StructureSelections> {
     let mut selections = StructureSelections::new();
     if package.is_unified_profile() {
@@ -731,13 +741,11 @@ pub(super) fn structure_selections(package: &Package) -> Result<StructureSelecti
         // compare-and-swap and named discovery need its logical revision.
         for binding in package.tables["structure_bindings"].values() {
             let abi = &binding["target_abi_profile"];
-            if abi["abi"] != llmlang_spg::LINUX_X86_64_C_ABI || abi["version"] != 1 {
-                continue;
-            }
+            let (arch, os) = exact_structure_target(abi)?;
             let selected = row(package, Table::StructureTypes, string(binding, "type_hash")?)?;
             let layout = row(package, Table::StructureLayouts, string(selected, "layout_hash")?)?;
             let name = string(binding, "structure_name")?;
-            let key = (name.into(), "x86_64".into(), "linux".into());
+            let key = (name.into(), arch.into(), os.into());
             if layout["target_abi_profile"] != *abi
                 || selections.insert(key, string(layout, "struct_impl_hash")?.into()).is_some()
             {
@@ -799,7 +807,10 @@ fn authoring_catalog(
                 let layout = tables["structure_layouts"].get(string(selected, "layout_hash")?)
                     .ok_or_else(|| missing("missing imported exact structure layout"))?;
                 let declaration = string(layout, "struct_impl_hash")?;
-                (string(binding, "structure_name")?, declaration, native::LINUX_X86_64)
+                if layout["target_abi_profile"] != binding["target_abi_profile"] {
+                    return Err(invalid("imported exact structure target differs from layout"));
+                }
+                (string(binding, "structure_name")?, declaration, exact_structure_target(&binding["target_abi_profile"])?)
             } else {
                 (string(binding, "name")?, string(binding, "struct_impl_hash")?,
                  llmlang_spg::structure::binding_scope(binding).map_err(crate::validation)?)
@@ -1547,6 +1558,18 @@ pub(super) fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
+    if ["builtin__atomic_", "builtin__task_", "builtin__thread_"]
+        .iter().any(|prefix| source.contains(prefix)) {
+        if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
+            let text = super::unified_source::named_primitive(source, provided)?;
+            return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+        }
+    }
+    if (arch, os) == native::LINUX_X86_64 && super::hosted::uses_operations(source) {
+        let signature = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+        let (text, ast) = super::hosted::author(package, &signature, source, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     parsed.check_unified_computation_signature().map_err(crate::validation)?;
     if parsed.callable_kind() == llmlang_spg::CallableKind::Async {
         check_exact_function_contract(package, provided)?;
@@ -1558,6 +1581,9 @@ pub(super) fn put_unified_function(
             return Err(invalid("stackful suspension requires an admitted fiber boundary"));
         }
         return put_scalar_function(owner, package, parsed, source, provided, (arch, os));
+    }
+    if owner == "stdlib" && (arch, os) == ("aarch64", "macos") {
+        darwin_file::check(package, parsed, source, provided)?;
     }
     if let Some(body) = checked_callback::project(package, &parsed.typed, source)? {
         let named = llmlang_spg::named_function_text::NamedFunctionText::from_checked_forward(source, parsed, &body)
@@ -1664,28 +1690,38 @@ pub(super) fn put_unified_function(
         let (named, canonical) = super::stream_dispatch::author(package, &sig, source, provided)?;
         return stage_unified_function(package, parsed, canonical, provided, (arch, os), Some(named));
     }
-    if llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed).is_some() {
+    if let Some(parameter) = llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed) {
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));
         }
-        super::launch_arguments::check_contract(package, provided)?;
         if owner == llmlang_spg::canonical_ast::ordinary_run_frame::OWNER {
+            super::launch_arguments::check_contract(package, provided)?;
             let body = syn::parse_str::<syn::Block>(source).map_err(crate::validation)?;
             if llmlang_spg::canonical_ast::bootstrap_launcher::check_ordinary_launch_source(&body).is_ok() {
                 let (named, canonical) = super::startup_frame::ordinary_launcher::author(
                     package, parsed, &body, provided,
                 )?;
+                // syn drops comments. Do not let an explicitly supplied receipt
+                // silently disagree with the selected local frame.
+                if source.trim_start().starts_with("// stdlib")
+                    && (!llmlang_spg::canonical_ast::ordinary_run_frame::Catalog::descriptor_source(source)
+                        || !named.text.starts_with("// stdlib"))
+                {
+                    return Err(invalid("incorrect ordinary launcher input receipt"));
+                }
                 return stage_unified_function(package, parsed, canonical, provided, (arch, os), Some(named));
             }
         }
         super::startup_frame::launcher_receive::preflight(owner, package, &parsed.typed, source, provided)?;
         let source = super::launch_arguments::resolve_source(package, source)?;
+        super::launch_arguments::check_path_prefix(package, parameter, &source)?;
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_launch_arguments(&source, parsed)
             .map_err(crate::validation)?;
         let body = text.launch_arguments_body().map_err(crate::validation)?
             .ok_or_else(|| invalid("missing named LaunchArgs dispatch"))?;
         let dispatch = llmlang_spg::canonical_ast::launch_arguments::EntryDispatch::from_body(&body.body)
             .map_err(crate::validation)?;
+        super::launch_arguments::check_dispatch_contract(package, provided, &dispatch)?;
         super::launch_arguments::frame_ref(&dispatch, package)?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
@@ -1882,6 +1918,16 @@ pub(super) fn put_unified_function(
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text));
     }
+    if super::fallible_copy::covers(&parsed.typed) {
+        let text = llmlang_spg::named_function_text::fallible_copy::author(source)
+            .map_err(crate::validation)?;
+        let body = text.fallible_copy(&parsed).map_err(crate::validation)?;
+        super::fallible_copy::resolve(package, provided, (arch, os), &body)?;
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::byte_reservation_signature(parsed) {
         super::byte_reservation::check_contract(package, provided, (arch, os))?;
         let (text, body) = llmlang_spg::named_function_text::NamedFunctionText::from_byte_reservation(source, parsed)
@@ -1907,13 +1953,29 @@ pub(super) fn put_unified_function(
         let (text, body) = super::owned_text::project(package, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
+    if parsed.typed["parameters"][0]["type"].get("managed_region").is_some() {
+        let (text, ast) = llmlang_spg::named_function_text::managed_read::project(&parsed.typed, source).map_err(crate::validation)?;
+        let hash = stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text))?;
+        super::native_region::observation(package, &package.tables["functions"][&hash])?;
+        return Ok(hash);
+    }
     if llmlang_spg::named_function_text::sum_call::candidate(&parsed.typed, source) {
         let (text, body) = super::sum_call::author(package, owner, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
+    if llmlang_spg::named_function_text::nominal::covers(&parsed.typed) {
+        let (text, body, _) = super::structural_result::nominal::project(package, Some(owner), parsed, provided, source, (arch, os))?;
+        return stage_unified_function(package, parsed, body.ast().map_err(crate::validation)?, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::record_call::candidate(&parsed.typed, source) {
         let (text, body) = super::record_call::author(package, owner, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
+    if parsed.typed["result"] == "Bool" && llmlang_spg::named_function_text::managed::candidate(source) {
+        let (text, ast) = llmlang_spg::named_function_text::managed::project(&parsed.typed, source).map_err(crate::validation)?;
+        let hash = stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text))?;
+        super::native_region::checked(package, &package.tables["functions"][&hash])?;
+        return Ok(hash);
     }
     if llmlang_spg::named_function_text::record_mutation::candidate(&parsed.typed, source) {
         let (text, ast, _, _) = super::record_mutation::project(package, parsed, provided, source, (arch, os))?;
@@ -1938,8 +2000,17 @@ pub(super) fn put_unified_function(
         .filter(|pin| package.tables["structures"].contains_key(*pin));
     if let Some(pin) = parsed.typed["result"]["struct_impl_hash"].as_str().or(success_record) {
         let declaration = super::native_record::declaration(package, pin)?;
-        if !declaration.parents.is_empty() || declaration.fields.iter().any(|field|
-            matches!(field.kind, llmlang_spg::structure::MemberType::Structure { .. })) {
+        if !declaration.parents.is_empty()
+            || llmlang_spg::named_function_text::parent_record::projection_candidate(&parsed.typed, source)
+            || (parsed.typed["parameters"] == json!([]) && declaration.fields.iter().any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. })))
+            || (declaration.fields.iter().any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }))
+                && llmlang_spg::named_function_text::parent_record::conditional_candidate(source))
+        {
+            let pinned;
+            let source = if llmlang_spg::named_function_text::parent_record::projection_candidate(&parsed.typed, source) {
+                pinned = super::structural_result::calls::pin_local(package, owner, source)?;
+                &pinned
+            } else { source };
             let (text, body, _, _) = super::parent_record::project(package, parsed, provided, source, (arch, os))?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
         }
@@ -2081,10 +2152,31 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
     }
+    if super::owned_byte_update::covers(&parsed.typed) {
+        if (arch, os) != ("", "") {
+            return Err(invalid("the owned byte update requires a portable caller"));
+        }
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        let body = text.owned_update(&parsed).map_err(crate::validation)?;
+        super::owned_byte_update::resolve(package, provided, &body)?;
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     let byte_search = super::byte_search::covers(&parsed.typed);
     if byte_search || super::byte_update::covers(&parsed.typed) {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
-        let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        let body = match text.borrowed_update(&parsed).map_err(crate::validation)? {
+            Some(body) => body,
+            None => super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?,
+        };
         if byte_search {
             super::byte_search::check(package, &parsed.typed, &body, provided)?;
         } else {
@@ -2093,9 +2185,6 @@ pub(super) fn put_unified_function(
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
-            named.to_token_stream(),
-        ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     // Only Linux-targeted byte record programs can select local
@@ -2468,28 +2557,17 @@ fn put_scalar_function(
     // Provider versions stay outside the identity (ADR-073).
     // Unknown spellings, ambiguous slots and ambiguous
     // requirement revisions fail closed here.
-    let requirement = if super::scalar_source::has_qualified_calls(source) {
-        Some(
-            super::scalar_source::unified_requirement_context(package)?.ok_or_else(|| {
-                invalid(
-                    "the qualified package calls do not resolve against the candidate's retained package requirements",
-                )
-            })?,
-        )
-    } else {
-        None
-    };
     // Parameter types determine the width of writes to local copies and
     // check package-call arguments without collapsing the callable kind.
     let tags: Vec<(String, String)> = parameters.iter().map(|(name, kind)| {
         (name.clone(), serde_json::to_value(kind).unwrap().as_str().expect("scalar tag").to_owned())
     }).collect();
-    let ir = match &requirement {
-        Some(context) => super::scalar_source::lower_with_requirements(
-            source, &package.manifest.language_version, &tags, context, true,
-        )?,
-        None => super::scalar_source::lower_typed(source, &package.manifest.language_version, &tags)?,
-    };
+    let (ir, requirement) = super::scalar_source::lower_unified_scalar(package, source, &tags)?;
+    if parsed.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        && super::scalar_source::requires_array_proof(&ir)
+    {
+        return Err(invalid("fixed array locals require a synchronous scalar body"));
+    }
     if let Some(record) = returned_layout_size(&ir) {
         if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending {
             return Err(invalid("layout query cannot introduce a suspension boundary"));
@@ -2523,6 +2601,21 @@ fn put_scalar_function(
         &parameters, body_result, &ir, &catalog, requirements, &BTreeMap::new(),
     ).map_err(|error| invalid(error.to_string()))?;
     let envelope = llmlang_spg::canonical_ast::AstEnvelope { encoding_version: 1, body };
+    if parsed.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        && super::unified_source::choices::contains(&envelope.body.statements)
+    {
+        return Err(invalid("ordinary value choices require a synchronous scalar body"));
+    }
+    if super::unified_source::counted::contains(&envelope.body.statements) {
+        if parsed.callable_kind() != llmlang_spg::CallableKind::Synchronous {
+            return Err(invalid("ordinary counted loops require a synchronous scalar body"));
+        }
+        envelope.validate().map_err(crate::validation)?;
+        let names = parameters.iter().map(|(name, _)| name.clone()).collect::<Vec<_>>();
+        let mut projected = envelope.body.statements.clone();
+        super::unified_source::choices::lower(&mut projected)?;
+        super::unified_source::counted::expand(&projected, &names, envelope.body.callable_kind)?;
+    }
     if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending && !envelope.scalar_package_tail() {
         return Err(invalid("stackful suspension requires an admitted fiber boundary"));
     }
@@ -2589,15 +2682,15 @@ fn stage_unified_function(
     Ok(identity)
 }
 
-/// The authored unified foreign declaration (plan item 102): the canonical
-/// body is exactly one `foreign` object carrying the ADR-073 declaration
-/// fields — the native-library policy, the symbol and the calling
-/// convention. The historical import-reference shape never matches here, so
-/// a unified candidate authoring it fails closed with the strict
-/// missing-field diagnostic instead of reaching the V17 staging path.
+/// Both the named declaration and the single ADR-073 object feed the same
+/// exact import resolver. A historical import reference is neither form.
 fn unified_foreign_body(
     body: &Value,
 ) -> Result<Option<llmlang_spg::unified_imports::ForeignDeclaration>> {
+    if let Some(source) = body.as_str() {
+        return llmlang_spg::named_function_text::NamedFunctionText::authored_foreign(source)
+            .map_err(crate::validation);
+    }
     let Some(foreign) = body.get("foreign") else { return Ok(None) };
     if body.as_object().is_none_or(|fields| fields.len() != 1) {
         return Err(invalid("canonical body must select one implementation"));
@@ -2798,7 +2891,8 @@ fn put(
                 // the record reader computes the immutable semantic body.
                 let resolved;
                 let canonical_body = if let Some(source) = canonical_body.as_str().filter(|source| {
-                    source.contains("constant") && (parsed.typed["result"]["struct_impl_hash"].is_string()
+                    source.contains("constant") && (llmlang_spg::named_function_text::nominal::covers(&parsed.typed)
+                        || parsed.typed["result"]["struct_impl_hash"].is_string()
                         || parsed.typed["result"]["result"][0]["struct_impl_hash"].is_string()
                         || llmlang_spg::named_function_text::record_mutation::candidate(&parsed.typed,source))
                 }) {
@@ -3057,7 +3151,7 @@ fn put(
                     }
                     std::iter::once(&package.tables).chain(dependencies.iter().copied())
                         .find_map(|tables| tables["constants"].get(hash))
-                        .map(|row| unit_enum_geometry(hash, row)).transpose()
+                        .map(|row| record_enum_geometry(hash, row)).transpose()
                 },
             ).map_err(crate::validation)?;
             let key = layout.layout_hash().to_owned();
@@ -3669,12 +3763,10 @@ fn select_declaration(
     owner: &str, package: &mut Package, key: &(String, String, String), revision: Option<&str>,
 ) -> Result<()> {
     let (name, arch, os) = key;
-    if (arch.as_str(), os.as_str()) != native::LINUX_X86_64
-        || name.rsplit_once('.').map(|(module, _)| module) != Some(owner)
-    {
-        return Err(invalid("unified declaration selection requires a local Linux x86-64 target"));
+    if name.rsplit_once('.').map(|(module, _)| module) != Some(owner) {
+        return Err(invalid("unified declaration selection requires a local record"));
     }
-    let profile = TargetAbiProfile { abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1 };
+    let profile = TargetAbiProfile::for_native_target((arch, os)).map_err(crate::validation)?;
     let abi = serde_json::to_value(&profile)?;
     let current = package.tables["structure_bindings"].iter().find(|(_, row)| {
         row["structure_name"] == *name && row["target_abi_profile"] == abi
@@ -3720,6 +3812,13 @@ fn stage_unified_structure_type(
             checked_sockaddr_layout(record, declaration, layout, pin, profile)?;
             "SockaddrIn type selection"
         }
+        // Only local, data-only Apple arm64 representation metadata.
+        // This does not authorize a mutation, cleanup or foreign call.
+        _ if profile.abi == llmlang_spg::MACOS_AARCH64_C_ABI && profile.version == 1
+            && layout["target_abi_profile"] == target && declaration["name"] == name
+            && name.rsplit_once('.').map(|(module, _)| module) == Some(owner)
+            && declaration["cleanup"].is_null() && declaration["resource"].is_null()
+            && declaration["variants"].is_null() => "local record type selection",
         _ if linux_sysv && name.rsplit_once('.').map(|(module, _)| module) == Some(owner)
             && declaration["resource"].is_null()
             && declaration["variants"].is_null() => "local record type selection",
@@ -5638,4 +5737,121 @@ mod tests {
             "review records and verification runs do not enter the VersionHash",
         );
     }
+}
+
+/// A successful duplicate put can legitimately reuse a stored presentation.
+/// Remove the subject first so this also checks freshly printed local names,
+/// reference sidecars and ASTs against every selected named record.
+#[cfg(test)]
+fn reauthor_named_rows(path: &str) -> usize {
+    // Match the MCP worker stack for deeply nested numerical expressions.
+    let path = path.to_owned();
+    std::thread::Builder::new()
+        .stack_size(16 * 1024 * 1024)
+        .spawn(move || reauthor_on_worker(&path))
+        .unwrap()
+        .join()
+        .unwrap()
+}
+
+#[cfg(test)]
+fn reauthor_on_worker(path: &str) -> usize {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+    let mut checked = 0;
+    let (program, _) = crate::Server::load_snapshot(&root.join(path)).unwrap();
+    let mut package = program.package();
+    for (pin, row) in &program.tables["functions"] {
+        let sig = package.function_signature(row).unwrap();
+        let source = row["named_text"]["text"].as_str().unwrap();
+        package
+            .tables
+            .get_mut("functions")
+            .unwrap()
+            .remove(pin)
+            .unwrap();
+        let trial = if let Some(source) = source.strip_prefix('{') {
+            json!(format!("{{ /* replay */ {source}"))
+        } else {
+            json!(format!("/* replay */ {source}"))
+        };
+        if row["canonical_body"]["body"]["kind"] == "file_write_all" {
+            // Explicit hash literals never supply a missing local selection.
+            let mut unbound = package.clone();
+            let writer = &row["canonical_body"]["body"]["writer"]["reference"]["impl_hash"];
+            unbound
+                .tables
+                .get_mut("bindings")
+                .unwrap()
+                .retain(|_, binding| &binding["impl_hash"] != writer);
+            let rejection = put_unified_function(
+                &program.name,
+                &mut unbound,
+                &sig,
+                &trial,
+                false,
+                row["provided_contract_hash"].as_str().unwrap(),
+                ("x86_64", "linux"),
+            )
+            .unwrap_err();
+            assert!(rejection.message.contains("stdlib.io.write binding"));
+            assert!(!unbound.tables["functions"].contains_key(pin));
+        }
+        let provided = row["provided_contract_hash"].as_str().unwrap();
+        let scope = (row["arch"].as_str().unwrap(), row["os"].as_str().unwrap());
+        let rebuilt = if let Some(declaration) = unified_foreign_body(&trial).unwrap() {
+            put_unified_foreign_declaration(&mut package, &sig, declaration, provided, scope)
+        } else {
+            put_unified_function(
+                &program.name,
+                &mut package,
+                &sig,
+                &trial,
+                false,
+                provided,
+                scope,
+            )
+        }
+        .unwrap_or_else(|e| panic!("{path} {pin}: {}", e.message));
+        assert_eq!(&rebuilt, pin, "{path}");
+        assert_eq!(&package.tables["functions"][pin], row, "{path} {pin}");
+        checked += 1;
+    }
+    checked
+}
+
+#[test]
+#[ignore = "full wave 6 named publication replay"]
+fn active_named_reauthor() {
+    let paths = [
+        "packages/profiles/linux-framing/builtin",
+        "packages/profiles/linux-framing/syscalls",
+        "packages/profiles/linux-framing/stdlib",
+        "packages/bootstrap_scalar_stdio",
+        "packages/bootstrap_spg_framing",
+        "packages/bootstrap_rust_compiller",
+    ];
+    assert_eq!(
+        paths.into_iter().map(reauthor_named_rows).sum::<usize>(),
+        132
+    );
+}
+
+#[test]
+#[ignore = "wave 7 named profile replay"]
+fn profile_named_reauthor() {
+    let index: Value = serde_json::from_str(include_str!(
+        "../../build/server/tests/fixtures/active_named_profiles.json"
+    ))
+    .unwrap();
+    let mut count = 0;
+    for (path, selection) in index.as_object().unwrap() {
+        let checked = reauthor_named_rows(path);
+        assert_eq!(
+            checked as u64,
+            selection["rows"].as_u64().unwrap(),
+            "{path}"
+        );
+        count += checked;
+    }
+    assert_eq!(count, 308);
 }

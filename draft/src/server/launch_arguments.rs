@@ -29,6 +29,26 @@ pub(super) fn check_contract(package: &Package, contract: &str) -> Result<()> {
     Ok(())
 }
 
+// Only the pure exit dispatch may carry process observations. The
+// process checker binds these to the selected main and runs them at
+// verification and commit. Frame providers retain the empty contract.
+pub(super) fn check_dispatch_contract(
+    package: &Package,
+    contract: &str,
+    dispatch: &EntryDispatch,
+) -> Result<()> {
+    if !matches!(dispatch, EntryDispatch::Exit(_)) {
+        return check_contract(package, contract);
+    }
+    changes::check_exact_function_contract(package, contract)?;
+    if package.tables["contract_rules"].values().any(|rule| {
+        rule["contract_hash"] == contract && rule["kind"] != super::process_contract::KIND
+    }) {
+        return Err(validation("argument exit dispatch supports only process cases"));
+    }
+    Ok(())
+}
+
 fn frame_provider(package: &Package, reference: &DirectCall) -> Result<()> {
     let row = package.tables["functions"]
         .get(&reference.impl_hash)
@@ -198,9 +218,9 @@ pub(super) fn checked_row(
     let contract = row["provided_contract_hash"]
         .as_str()
         .ok_or_else(|| validation("missing LaunchArgs contract"))?;
-    check_contract(package, contract)?;
     let body = unified_source::decode_row(package, row)?.body;
     let dispatch = EntryDispatch::from_body(&body).map_err(validation)?;
+    check_dispatch_contract(package, contract, &dispatch)?;
     frame_ref(&dispatch, package)?;
     Ok(Some((
         syn::parse_str(parameter).map_err(validation)?,
@@ -314,4 +334,121 @@ fn lower_exit(parameter: &Ident, dispatch: &Dispatch) -> Block {
         #(#branches)*
         #fallback
     })
+}
+
+/// A successful arm moves one conversion result into an outer local.
+/// The payload binder is arm-local, so consecutive matches can reuse it.
+/// This is a source check only. There is no general CStringResult node
+/// in the scalar body encoding and no ownership transfer to a syscall.
+#[derive(Debug, PartialEq)]
+struct PathRead {
+    destination: String,
+    payload: String,
+    index: u64,
+    failure: i32,
+}
+
+fn path_read(statement: &Stmt, parameter: &Ident, count: u64) -> Result<PathRead> {
+    use syn::{Expr, Pat};
+    let bad = || validation("expected a checked argument conversion with one success move and one error exit");
+    let Stmt::Local(local) = statement else { return Err(bad()) };
+    let Pat::Ident(destination) = &local.pat else { return Err(bad()) };
+    let name = &destination.ident;
+    let Expr::Match(branch) = local.init.as_ref().ok_or_else(bad)?.expr.as_ref() else { return Err(bad()) };
+    let [success, failure] = branch.arms.as_slice() else { return Err(bad()) };
+    let Pat::TupleStruct(pattern) = &success.pat else { return Err(bad()) };
+    let Some(Pat::Ident(payload)) = pattern.elems.first() else { return Err(bad()) };
+    let payload = &payload.ident;
+    let Expr::Return(exit) = failure.body.as_ref() else { return Err(bad()) };
+    let Some(Expr::Lit(status)) = exit.expr.as_deref() else { return Err(bad()) };
+    let syn::Lit::Int(status) = &status.lit else { return Err(bad()) };
+    let Expr::Call(call) = branch.expr.as_ref() else { return Err(bad()) };
+    let Some(Expr::Reference(view)) = call.args.first() else { return Err(bad()) };
+    let Expr::Index(read) = view.expr.as_ref() else { return Err(bad()) };
+    let Expr::Lit(index) = read.index.as_ref() else { return Err(bad()) };
+    let syn::Lit::Int(index) = &index.lit else { return Err(bad()) };
+    // Check the complete statement, including the actual arm use and
+    // lack of extra effects, guard, mutable view, attributes or paths.
+    let expected: Stmt = parse_quote! {
+        let #name = match stdlib::cstring_from_bytes(&#parameter[#index]) {
+            Ok(#payload) => #payload,
+            Err(_) => return #status,
+        };
+    };
+    if statement.to_token_stream().to_string() != expected.to_token_stream().to_string()
+        || !index.suffix().is_empty() || !matches!(status.suffix(), "" | "i32")
+        || name == parameter
+    {
+        return Err(bad());
+    }
+    let index = index.base10_parse().map_err(validation)?;
+    if index >= count {
+        return Err(validation("pathname argument index exceeds guarded count"));
+    }
+    Ok(PathRead {
+        destination: name.to_string(), payload: payload.to_string(), index,
+        failure: status.base10_parse().map_err(validation)?,
+    })
+}
+
+/// Recognize only the existing two-path preflight. An exact conversion
+/// prototype is necessary but insufficient to admit the continuation.
+pub(super) fn check_path_prefix(package: &Package, parameter: &str, source: &str) -> Result<()> {
+    let body = syn::parse_str::<Block>(source).map_err(validation)?;
+    let [guard, first @ Stmt::Local(local), second, ..] = body.stmts.as_slice() else { return Ok(()) };
+    let Some(syn::Expr::Match(branch)) = local.init.as_ref().map(|init| init.expr.as_ref()) else {
+        return Ok(());
+    };
+    let syn::Expr::Call(call) = branch.expr.as_ref() else { return Ok(()) };
+    if call.func.to_token_stream().to_string() != quote::quote!(stdlib::cstring_from_bytes).to_string() {
+        return Ok(());
+    }
+    let args = syn::parse_str::<Ident>(parameter).map_err(validation)?;
+    let expected: Stmt = parse_quote! { if slice::len(#args) != 2 { return 2; } };
+    if guard.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+        return Err(validation("pathname conversion requires the two-argument rejection guard"));
+    }
+    let conversion = changes::pinned_package_requirement(package, "stdlib", "stdlib.cstring_from_bytes")?;
+    llmlang_spg::resolve_function_signature(
+        &package.manifest, &conversion.function_signature_hash, "(input: ByteSlice) -> CStringResult",
+    ).map_err(validation)?;
+    if conversion.required_contract_hash != super::owned_c_string::CONTRACT {
+        return Err(validation("pathname conversion requires the exact owns_c_string contract"));
+    }
+    let left = path_read(first, &args, 2)?;
+    let right = path_read(second, &args, 2)?;
+    if left.destination == right.destination {
+        return Err(validation("pathname conversion would shadow a live owned result"));
+    }
+    Err(validation(format!(
+        "checked pathname inputs {args}[{}] -> {}, {args}[{}] -> {} require owned result cleanup and a checked continuation",
+        left.index, left.destination, right.index, right.destination
+    )))
+}
+
+#[test]
+fn checked_path_read_keeps_scope_order_and_error_exit() {
+    let original = include_str!("../../examples/0005-syscall-copy/functions.json");
+    let rows: Value = serde_json::from_str(original).unwrap();
+    let body: Block = syn::parse_str(rows[0]["canonicalBody"].as_str().unwrap()).unwrap();
+    let args = parse_quote!(args);
+    for (offset, name) in ["source", "destination"].into_iter().enumerate() {
+        assert_eq!(path_read(&body.stmts[offset + 1], &args, 2).unwrap(), PathRead {
+            destination: name.into(), payload: "path".into(), index: offset as u64, failure: 2,
+        });
+    }
+    let read = |stmt: &str| path_read(&syn::parse_str(stmt).unwrap(), &args, 2);
+    let source = "let file = match stdlib::cstring_from_bytes(&args[1]) {
+        Ok(bytes) => bytes, Err(_) => return 5, };";
+    assert_eq!(read(source).unwrap(), PathRead {
+        destination: "file".into(), payload: "bytes".into(), index: 1, failure: 5,
+    });
+    for (from, to) in [
+        ("args[1]", "args[2]"), ("args[1]", "other[1]"), ("&args", "&mut args"),
+        ("=> bytes", "=> file"), ("return 5", "return 2147483648"),
+        ("let file", "let args"), ("return 5", "continue"), ("stdlib", "other"),
+        ("Ok(bytes)", "Ok(bytes) if true"),
+    ] {
+        assert!(read(&source.replace(from, to)).is_err(), "{to}");
+    }
 }

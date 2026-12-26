@@ -25,6 +25,7 @@ pub struct Body {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Step {
     Bind(Read),
+    WriteAt { slot: usize, path: Vec<String>, value: Read },
     WritePath { path: Vec<String>, value: Read },
     ReturnIf { condition: usize, value: Read },
     ParentWrite {
@@ -45,22 +46,43 @@ pub enum Read {
     Error(i32),
     // Always rooted at the sole concrete record in slot zero.
     Path(Vec<String>),
+    // Nonzero argument slots retain the entire physical path.
+    At { slot: usize, path: Vec<String> },
     Field { slot: usize, field: String },
     Bool(bool),
     I64(i64),
     Pod(super::parent_record::Pod),
     Variant { constant_hash: String, name: String },
+    Payload { constant_hash: String, name: String, values: Vec<Read> },
+    Select { path: Vec<String>, arms: Vec<EnumArm> },
+    FixedCast { value: Box<Read>, target: String, annotated: bool },
     Binary { op: Arithmetic, left: Box<Read>, right: Box<Read> },
     WordCast { value: Box<Read>, target: String },
     Unit,
 }
 #[derive(Clone, Copy, Debug, Serialize, Deserialize)]
 #[serde(rename_all="snake_case")]
-pub enum Arithmetic { Add, Sub, Mul }
+pub enum Arithmetic { Add, Sub, Mul, Div, Rem }
+
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+pub struct EnumArm {
+    pub constant_hash: String,
+    pub name: String,
+    pub arity: usize,
+    // Slot indices here are local to this payload pattern.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub guard: Option<usize>,
+    pub result: Read,
+}
+
+fn fixed_literal(v: &Read) -> bool {
+    matches!(v,Read::I64(_) | Read::Bool(_)) || matches!(v,Read::Pod(n) if !n.is_word())
+}
 
 impl Read {
     fn expression(&self) -> bool {
-        matches!(self, Self::Binary {..} | Self::WordCast {..} | Self::Variant {..})
+        matches!(self, Self::FixedCast{..} | Self::Select{..} | Self::Payload{..} | Self::Binary {..} | Self::WordCast {..} | Self::Variant {..})
     }
 }
 pub fn scalar(t: &Value) -> bool {
@@ -71,14 +93,126 @@ pub fn scalar(t: &Value) -> bool {
 }
 
 impl Body {
+    /// Whole-value slot shape. No field assignments or inferred conversions.
+    pub fn whole(ty: &Value) -> Result<Self> {
+        let body = Self {
+            kind: KIND.into(),
+            parameters: vec![ty.clone()],
+            steps: Vec::new(),
+            result: ty.clone(),
+            returned: Read::Slot(0),
+        };
+        body.validate()?;
+        Ok(body)
+    }
+
     pub fn qualified(&self) -> bool {
-        matches!(self.result.as_str(), Some("IWord" | "UWord"))
+        self.multi_update()
+            || matches!(self.result.as_str(), Some("IWord" | "UWord"))
             || self.returned.expression()
             || self.steps.iter().any(|step| matches!(step, Step::Write {value,..} | Step::Bind(value) if value.expression()))
             || self.steps.iter().any(|step| matches!(step, Step::Write {value:Read::Pod(n),..} if n.is_word()))
             || matches!(self.returned, Read::Path(_)) || self.steps.iter().any(|s| matches!(s,
             Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. }
             | Step::Bind(Read::Path(_)) | Step::Write { value: Read::Path(_), .. }))
+    }
+
+    /// Multiple concrete roots and a nested place or explicit exit.
+    /// Preserve the existing flat and single-owner encodings.
+    pub fn multi_update(&self) -> bool {
+        let nested = |v: &Read| matches!(v, Read::At { .. } | Read::Path(_));
+        self.parameters.iter().filter_map(receiver_type).count() > 1
+            && self
+                .steps
+                .iter()
+                .any(|s| !matches!(s, Step::Bind(_) | Step::ReturnIf { .. }))
+            && (nested(&self.returned)
+                || self.steps.iter().any(|s| match s {
+                    Step::Bind(v) | Step::Write { value: v, .. } => nested(v),
+                    _ => true,
+                }))
+    }
+
+    fn validate_update(&self) -> Result<()> {
+        let bad = || invalid("expected disjoint record loans and a complete owner on every exit");
+        let mut owner = None;
+        let mut guard = None;
+        for (i, ty) in self.parameters.iter().enumerate() {
+            if ty == "Bool" && i + 1 == self.parameters.len() {
+                guard = Some(i);
+                continue;
+            }
+            let (pin, mode) = receiver_type(ty).ok_or_else(bad)?;
+            crate::check_hash(pin)?;
+            if mode == ReceiverMode::Owned && owner.replace(i).is_some() {
+                return Err(bad());
+            }
+        }
+        let root = |i| self.parameters.get(i).and_then(receiver_type);
+        let valid = |path: &[String]| {
+            path.len() >= 2 && path.iter().all(|s| crate::structure::identifier(s))
+        };
+        let read = |v: &Read, n| match v {
+            Read::Field { slot, field } => {
+                root(*slot).is_some() && crate::structure::identifier(field)
+            }
+            Read::Path(path) => valid(path),
+            Read::At { slot, path } => *slot > 0 && root(*slot).is_some() && valid(path),
+            Read::Slot(i) => (self.parameters.len()..n).contains(i),
+            _ => fixed_literal(v),
+        };
+        let exit = |v: &Read, n| match owner {
+            Some(i) => matches!(v,Read::Slot(j) if *j==i) && self.parameters[i] == self.result,
+            None => {
+                (scalar(&self.result) && read(v, n))
+                    || (self.result == "Unit" && matches!(v, Read::Unit))
+            }
+        };
+        let mut n = self.parameters.len();
+        let mut early = false;
+        let mut wrote = false;
+        for step in &self.steps {
+            let slot = match step {
+                Step::Bind(v) if read(v, n) => {
+                    n += 1;
+                    continue;
+                }
+                Step::ReturnIf { condition, value }
+                    if guard == Some(*condition) && !early && wrote && exit(value, n) =>
+                {
+                    early = true;
+                    continue;
+                }
+                Step::WriteAt { slot, path, value }
+                    if *slot > 0 && valid(path) && read(value, n) =>
+                {
+                    *slot
+                }
+                Step::ParentWrite { path, .. } if valid(path) => 0,
+                Step::WritePath { path, value }
+                    if valid(path) && !matches!(value, Read::I64(_)) && read(value, n) =>
+                {
+                    0
+                }
+                Step::Write { slot, field, value }
+                    if crate::structure::identifier(field) && read(value, n) =>
+                {
+                    *slot
+                }
+                _ => return Err(bad()),
+            };
+            if !matches!(
+                root(slot),
+                Some((_, ReceiverMode::Exclusive | ReceiverMode::Owned))
+            ) {
+                return Err(bad());
+            }
+            wrote = true;
+        }
+        if self.kind != KIND || !wrote || early != guard.is_some() || !exit(&self.returned, n) {
+            return Err(bad());
+        }
+        Ok(())
     }
 
     fn validate_qualified(&self, valid: impl Fn(&str) -> bool) -> Result<()> {
@@ -97,6 +231,15 @@ impl Body {
                     Read::Slot(i) if (self.parameters.len()..n).contains(i) => (),
                     Read::I64(_) | Read::Pod(_) | Read::Bool(_) => (),
                     Read::Variant {constant_hash, name} if crate::check_hash(constant_hash).is_ok() && valid(name) => (),
+                    Read::FixedCast {value,target,..} if crate::scalar_integer_kind(target).is_some() => pending.push(value),
+                    Read::Payload {constant_hash,name,values} if crate::check_hash(constant_hash).is_ok()
+                        && valid(name) && !values.is_empty() && values.iter().all(fixed_literal) => (),
+                    Read::Select {path,arms} if !path.is_empty() && path.iter().all(|s|valid(s))
+                        && !arms.is_empty() && arms.iter().all(|arm| {
+                            crate::check_hash(&arm.constant_hash).is_ok() && valid(&arm.name)
+                                && arm.guard.is_none_or(|i| i < arm.arity)
+                                && (fixed_literal(&arm.result) || matches!(arm.result,Read::Slot(i) if i < arm.arity))
+                        }) => (),
                     Read::Binary {left, right,..} => { pending.push(left); pending.push(right); }
                     Read::WordCast {value, target} if matches!(target.as_str(),"IWord"|"UWord"|"I64"|"U64") => pending.push(value),
                     _ => return false,
@@ -137,17 +280,93 @@ impl Body {
         Ok(())
     }
 
+    /// A closed, read-only body with either one live owner transferred
+    /// on every exit, or borrowed scalar observations. A moved local
+    /// replaces its source slot immediately, including on fallthrough.
+    pub fn immutable_exits(&self) -> bool {
+        if self.kind != KIND || self.parameters.is_empty() {
+            return false;
+        }
+        let mut owner = None;
+        let mut flag = None;
+        for (i, ty) in self.parameters.iter().enumerate() {
+            match receiver_type(ty) {
+                Some((pin, mode)) if crate::check_hash(pin).is_ok() => {
+                    if mode == ReceiverMode::Owned && owner.replace(i).is_some() {
+                        return false;
+                    }
+                }
+                None if ty == "Bool" && i + 1 == self.parameters.len() => flag = Some(i),
+                _ => return false,
+            }
+        }
+        if owner.is_some_and(|i| self.parameters[i] != self.result)
+            || (owner.is_none() && !scalar(&self.result))
+        {
+            return false;
+        }
+        let exit = |read: &Read, live: Option<usize>| {
+            if let Some(i) = live {
+                return matches!(read,Read::Slot(j) if *j==i);
+            }
+            let (slot, path) = match read {
+                Read::Path(p) if p.len() >= 2 => (0, p.as_slice()),
+                Read::At { slot, path } if *slot > 0 && path.len() >= 2 => (*slot, path.as_slice()),
+                Read::Field { slot, field } => (*slot, std::slice::from_ref(field)),
+                _ => return false,
+            };
+            self.parameters.get(slot).and_then(receiver_type).is_some()
+                && path.iter().all(|s| crate::structure::identifier(s))
+        };
+        let mut live = owner;
+        let mut next = self.parameters.len();
+        let mut early = false;
+        for step in &self.steps {
+            match step {
+                Step::Bind(Read::Slot(i)) if live == Some(*i) => {
+                    live = Some(next);
+                    next += 1;
+                }
+                Step::ReturnIf { condition, value }
+                    if !early && flag == Some(*condition) && exit(value, live) =>
+                {
+                    early = true
+                }
+                _ => return false,
+            }
+        }
+        early == flag.is_some() && exit(&self.returned, live)
+    }
+
     fn validate(&self) -> Result<()> {
+        if self.multi_update() { return self.validate_update(); }
+        if self.immutable_exits() { return Ok(()); }
         let mut owned = None;
+        let mut multiple = false;
         for (i, t) in self.parameters.iter().enumerate() {
             if let Some((pin, mode)) = receiver_type(t) {
                 crate::check_hash(pin)?;
                 if mode == ReceiverMode::Owned && owned.replace(i).is_some() {
-                    return Err(invalid("one owned record must transfer to the result"));
+                    multiple = true;
                 }
             } else if !scalar(t) {
                 return Err(invalid("expected scalar or exact record argument"));
             }
+        }
+        if multiple {
+            // Syntax identifies the returned slot. Package admission must
+            // prove every declaration copyable before taking this route.
+            let Read::Slot(slot) = self.returned else {
+                return Err(invalid("multiple record inputs require a whole value result"));
+            };
+            if self.parameters.get(slot) != Some(&self.result)
+                || !self.result["struct_impl_hash"].is_string()
+                || self.parameters.iter().any(|p| !p["struct_impl_hash"].is_string() && !scalar(p))
+                || self.steps.iter().any(|s| matches!(s, Step::Write {slot:i,..} if *i != slot))
+            {
+                return Err(invalid("expected a returned copy with disjoint whole inputs"));
+            }
+            owned = Some(slot);
         }
         let mut count = self.parameters.len();
         let mut wrote = false;
@@ -160,7 +379,7 @@ impl Body {
                 valid(field) && self.parameters.get(*slot).and_then(receiver_type).is_some()
             }
             Read::Slot(i) => *i < n && self.parameters.get(*i).is_none_or(scalar),
-            Read::Unit | Read::Path(_) | Read::OkOwner(_) | Read::Error(_) => false,
+            Read::Unit | Read::At{..} | Read::Path(_) | Read::OkOwner(_) | Read::Error(_) => false,
             _ => true,
         };
         if self.qualified() {
@@ -186,7 +405,8 @@ impl Body {
                 }
             }
         }
-        if !wrote || self.kind != KIND {
+        let whole = (multiple || (owned == Some(0) && self.parameters.len() == 1)) && self.steps.is_empty();
+        if (!wrote && !whole) || self.kind != KIND {
             return Err(invalid("missing record update"));
         }
         match owned {
@@ -221,15 +441,73 @@ fn read(e: &Expr, names: &[String]) -> Result<Read> {
                 syn::BinOp::Add(_) => Arithmetic::Add,
                 syn::BinOp::Sub(_) => Arithmetic::Sub,
                 syn::BinOp::Mul(_) => Arithmetic::Mul,
+                syn::BinOp::Div(_) => Arithmetic::Div,
+                syn::BinOp::Rem(_) => Arithmetic::Rem,
                 _ => return Err(bad()),
             };
             Ok(Read::Binary {op, left:Box::new(read(&b.left,names)?), right:Box::new(read(&b.right,names)?)})
         }
-        Expr::Cast(c) if c.attrs.is_empty() && !matches!(*c.expr, Expr::Lit(_) | Expr::Unary(_)) => {
+        Expr::Match(m) if m.attrs.is_empty() => {
+            let path = match read(&m.expr,names)? {
+                Read::Path(p) => p,
+                Read::Field {slot:0,field} => vec![field],
+                _ => return Err(bad()),
+            };
+            let mut arms = Vec::new();
+            for arm in &m.arms {
+                if !arm.attrs.is_empty() { return Err(bad()); }
+                let mut binders = Vec::new();
+                let path = match &arm.pat {
+                    syn::Pat::Path(p) if p.attrs.is_empty() && p.qself.is_none() => &p.path,
+                    syn::Pat::TupleStruct(p) if p.attrs.is_empty() && p.qself.is_none() && !p.elems.is_empty() => {
+                        for pat in &p.elems {
+                            let syn::Pat::Ident(id) = pat else { return Err(bad()) };
+                            let name = id.ident.to_string();
+                            if id.by_ref.is_some() || id.mutability.is_some() || id.subpat.is_some()
+                                || !id.attrs.is_empty() || name.starts_with("r#") || binders.contains(&name) {
+                                return Err(bad());
+                            }
+                            binders.push(name);
+                        }
+                        &p.path
+                    }
+                    _ => return Err(bad()),
+                };
+                let Read::Variant {constant_hash,name} = read(&syn::Expr::Path(syn::ExprPath {
+                    attrs:vec![],qself:None,path:path.clone()
+                }),&[])? else { return Err(bad()) };
+                let guard = if let Some((_,test)) = &arm.guard {
+                    let Read::Slot(slot) = read(test,&binders)? else { return Err(bad()) };
+                    Some(slot)
+                } else { None };
+                let result = read(&arm.body,&binders)?;
+                if !fixed_literal(&result) && !matches!(result,Read::Slot(_)) { return Err(bad()); }
+                arms.push(EnumArm {constant_hash,name,arity:binders.len(),guard,result});
+            }
+            Ok(Read::Select {path,arms})
+        }
+        Expr::Call(call) if call.attrs.is_empty() && !call.args.is_empty()
+            && matches!(call.func.as_ref(), Expr::Path(p) if p.path.segments.len()==2) => {
+            let Read::Variant {constant_hash,name} = read(&call.func,names)? else { return Err(bad()) };
+            let values = call.args.iter().map(|arg|read(arg,names)).collect::<Result<Vec<_>>>()?;
+            if !values.iter().all(fixed_literal) { return Err(bad()); }
+            Ok(Read::Payload {constant_hash,name,values})
+        }
+        Expr::Cast(c) if c.attrs.is_empty() => {
             let syn::Type::Path(ty) = c.ty.as_ref() else { return Err(bad()) };
             if ty.qself.is_some() { return Err(bad()); }
             let target = ty.path.get_ident().ok_or_else(bad)?.to_string();
-            Ok(Read::WordCast {value:Box::new(read(&c.expr,names)?),target})
+            if matches!(target.as_str(),"IWord"|"UWord") && matches!(*c.expr,Expr::Lit(_) | Expr::Unary(_)) {
+                if let Ok(super::parent_record::Initializer::Pod(n)) = super::parent_record::Initializer::parse(e) {
+                    return Ok(Read::Pod(n));
+                }
+            }
+            let value = Box::new(read(&c.expr,names)?);
+            if matches!(target.as_str(),"IWord"|"UWord"|"I64"|"U64") {
+                Ok(Read::WordCast {value,target})
+            } else {
+                Ok(Read::FixedCast {value,target,annotated:false})
+            }
         }
         Expr::Path(p) if p.path.segments.len() == 2 => {
             let super::parent_record::Initializer::Variant {constant_hash,name} =
@@ -249,6 +527,8 @@ fn read(e: &Expr, names: &[String]) -> Result<Read> {
             match read(&f.base, names)? {
                 Read::Slot(slot) => Ok(Read::Field {slot, field:id.to_string()}),
                 Read::Field {slot:0, field} => Ok(Read::Path(vec![field,id.to_string()])),
+                Read::Field {slot,field} => Ok(Read::At {slot,path:vec![field,id.to_string()]}),
+                Read::At {slot,mut path}=>{path.push(id.to_string());Ok(Read::At{slot,path})}
                 Read::Path(mut path) => { path.push(id.to_string()); Ok(Read::Path(path)) }
                 _ => Err(bad()),
             }
@@ -282,10 +562,29 @@ fn read(e: &Expr, names: &[String]) -> Result<Read> {
 }
 
 pub fn candidate(sig: &Value, source: &str) -> bool {
-    sig["parameters"]
-        .as_array()
-        .is_some_and(|args| args.iter().any(|a| receiver_type(&a["type"]).is_some()))
+    let Some(args) = sig["parameters"].as_array() else { return false };
+    args.iter().any(|a| receiver_type(&a["type"]).is_some())
         && compound::parse(source).is_ok_and(|b| {
+            // Assignment-only moves and terminal observations share the
+            // ordinary reader. Do not capture provider-call initializers.
+            let plain = b.stmts.iter().all(|s| match s {
+                Stmt::Local(l) => l.init.as_ref().is_some_and(|i| matches!(*i.expr, Expr::Path(_))),
+                Stmt::Expr(Expr::If(_) | Expr::Path(_) | Expr::Field(_) | Expr::Return(_), _) => true,
+                _ => false,
+            });
+            if plain {
+                let tail = match b.stmts.last() {
+                    Some(Stmt::Expr(Expr::Return(r), _)) => r.expr.as_deref(),
+                    Some(Stmt::Expr(e, None)) => Some(e),
+                    _ => None,
+                };
+                let transfer = matches!(tail, Some(Expr::Path(_))) && args.iter().any(|a|
+                    a["type"]["struct_impl_hash"].is_string() && a["type"] == sig["result"]);
+                let observation = matches!(tail, Some(Expr::Field(_))) && scalar(&sig["result"])
+                    && args.iter().all(|a| a["type"] == "Bool" || a["type"]["borrow"].is_string())
+                    && (args.len() > 1 || b.stmts.len() == 1);
+                if transfer || observation { return true; }
+            }
             let word = matches!(sig["result"].as_str(), Some("IWord" | "UWord"));
             // Arithmetic and word casts belong to the qualified receiver
             // profile only. A slice length cast in File.write_all or flags
@@ -296,9 +595,9 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
                 _ => false,
             });
             let nested = |expr: &Expr| matches!(expr, Expr::Field(f) if word || matches!(*f.base, Expr::Field(_)))
-                || (qualified && matches!(expr, Expr::Binary(_) | Expr::Cast(_) | Expr::Paren(_)));
+                || (qualified && matches!(expr, Expr::Binary(_) | Expr::Cast(_) | Expr::Paren(_) | Expr::Match(_)));
             b.stmts.iter().any(|stmt| match stmt {
-                Stmt::Local(l) => l.init.as_ref().is_some_and(|init| nested(&init.expr)),
+                Stmt::Local(l) => (qualified && matches!(l.pat,syn::Pat::Type(_))) || l.init.as_ref().is_some_and(|init| nested(&init.expr)),
                 Stmt::Expr(Expr::Return(ret),_) => ret.expr.as_deref().is_some_and(nested),
                 Stmt::Expr(e,None) => nested(e),
                 _ => false,
@@ -344,7 +643,17 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
     for stmt in prefix {
         steps.push(match stmt {
             Stmt::Local(l) if l.attrs.is_empty() => {
-                let syn::Pat::Ident(id) = &l.pat else {
+                let (pat,annotation) = match &l.pat {
+                    syn::Pat::Type(t) if t.attrs.is_empty() => {
+                        let syn::Type::Path(ty) = t.ty.as_ref() else { return Err(bad()) };
+                        if ty.qself.is_some() { return Err(bad()); }
+                        let target = ty.path.get_ident().ok_or_else(bad)?.to_string();
+                        if crate::scalar_integer_kind(&target).is_none() { return Err(bad()); }
+                        (t.pat.as_ref(),Some(target))
+                    }
+                    pat => (pat,None),
+                };
+                let syn::Pat::Ident(id) = pat else {
                     return Err(bad());
                 };
                 let init = l.init.as_ref().ok_or_else(bad)?;
@@ -358,7 +667,9 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
                 }
                 let value = read(&init.expr, &names)?;
                 push(&mut names, id.ident.to_string())?;
-                Step::Bind(value)
+                Step::Bind(if let Some(target) = annotation {
+                    Read::FixedCast {value:Box::new(value),target,annotated:true}
+                } else { value })
             }
             Stmt::Expr(Expr::If(branch), None) if branch.attrs.is_empty() && branch.else_branch.is_none() => {
                 let Read::Slot(condition) = read(&branch.cond, &names)? else { return Err(bad()) };
@@ -377,6 +688,7 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
                             Step::WritePath {path,value:read(&a.right, &names)?}
                         }
                     }
+                    Read::At {slot,path} => Step::WriteAt {slot,path,value:read(&a.right,&names)?},
                     Read::Field {slot,field} => Step::Write {slot,field,value:read(&a.right,&names)?},
                     _ => return Err(bad()),
                 }
@@ -428,7 +740,7 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
     let Some(text) = named
         .scalar_signature
         .as_deref()
-        .filter(|t| t.contains("struct_impl_hash") && (named.text.contains('=') || named.text.contains('.')))
+        .filter(|t| t.contains("struct_impl_hash"))
     else {
         return Ok(None);
     };
@@ -458,6 +770,83 @@ mod tests {
     }
 
     #[test]
+    fn updates_bind_the_physical_loan_and_guard() -> Result<()> {
+        let ty = json!({"struct_impl_hash":"a".repeat(64)});
+        let sig = json!({"parameters":[{"name":"a","type":{"borrow":"shared","type":ty}},
+            {"name":"b","type":{"borrow":"exclusive","type":ty}},{"name":"flag","type":"Bool"}],"result":"I64"});
+        let source = "{ let old = b.left.id; b.left.id = a.right.id; if flag { return old; } return b.left.id; }";
+        let (text, body) = project(&sig, source)?;
+        let ast = body.ast()?;
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        assert_eq!(text.project(&"b".repeat(64))?, ast);
+        for slot in [0, 2, 3] {
+            let mut forged = ast.clone();
+            forged["body"]["steps"][1]["write_at"]["slot"] = json!(slot);
+            assert!(encode_body(&forged).is_err());
+        }
+        for mutation in [
+            source.replace("b.left.id =", "a.left.id ="),
+            source.replace("if flag", "if old"),
+            source.replace("return old;", "return b;"),
+            source.replace("let old = b.left.id;", "let old = b;"),
+        ] {
+            assert!(project(&sig, &mutation).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
+    fn immutable_exits_track_live_slots_and_borrow_origins() -> Result<()> {
+        let ty = json!({"struct_impl_hash":"a".repeat(64)});
+        let mut sig = json!({"parameters":[{"name":"a","type":{"borrow":"shared","type":ty}},
+            {"name":"b","type":ty},{"name":"flag","type":"Bool"}],"result":ty});
+        let (text, node) = project(
+            &sig,
+            "{ let next = b; if flag { return next; } let last = next; return last; }",
+        )?;
+        let ast = node.ast()?;
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        assert_eq!(text.project(&"b".repeat(64))?, ast);
+        for bad in [
+            "{ let next = b; if flag { return b; } return next; }",
+            "{ if flag { return b; } return a; }",
+            "{ let next = b; let again = b; if flag { return next; } return again; }",
+        ] {
+            assert!(project(&sig, bad).is_err());
+        }
+        sig["parameters"][1]["type"] = sig["parameters"][0]["type"].clone();
+        sig["result"] = json!("I64");
+        let (text, node) = project(
+            &sig,
+            "{ if flag { return b.left.base.id; } return a.right.base.id; }",
+        )?;
+        assert_eq!(text.project(&"b".repeat(64))?, node.ast()?);
+        let mut forged = node.ast()?;
+        forged["body"]["steps"][0]["return_if"]["value"]["at"]["slot"] = json!(2);
+        assert!(encode_body(&forged).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn immutable_whole_slot_is_exact() -> Result<()> {
+        let ty = json!({"struct_impl_hash":"c".repeat(64)});
+        let sig = json!({"parameters":[{"name":"value","type":ty}],"result":ty});
+        let (named, body) = project(&sig, "{ return value; }")?;
+        let ast = body.ast()?;
+        assert_eq!(ast, Body::whole(&ty)?.ast()?);
+        assert_eq!(named.project(&"d".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        for (key, value) in [("returned", json!({"slot":1})),
+            ("result", json!({"struct_impl_hash":"a".repeat(64)})),
+            ("parameters", json!([{"borrow":"shared","type":ty}]))] {
+            let mut wrong = ast.clone();
+            wrong["body"][key] = value;
+            assert!(canonical(&wrong).is_err());
+        }
+        Ok(())
+    }
+
+    #[test]
     fn arithmetic_dispatch_respects_the_qualified_receiver_profile() {
         let receiver = signature()["parameters"][1].clone();
         let slice = json!({"name":"src","type":{"slice":"U8"}});
@@ -469,6 +858,44 @@ mod tests {
         assert!(candidate(&one, "{ return b.x + 1i64; }"));
         let guarded = json!({"parameters":[receiver,{"name":"stop","type":"Bool"}],"result":"I64"});
         assert!(candidate(&guarded, "{ return b.x as I64; }"));
+    }
+
+    #[test]
+    fn guarded_payload_binders_are_local_and_pinned() -> Result<()> {
+        let sig = json!({"parameters":[signature()["parameters"][1]],"result":"Bool"});
+        let item = format!("Constant_{}::Item","c".repeat(64));
+        let source = format!("{{ let next = {item}(true,false); b.value = next; return match b.value {{ {item}(a,b) if a => b, {item}(x,y) => x }}; }}");
+        assert!(!super::super::record_call::candidate(&sig,&source));
+        let (named,body) = project(&sig,&source)?;
+        let ast = body.ast()?;
+        assert_eq!(named.project(&"d".repeat(64))?,ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?,ast);
+        assert_eq!(project(&sig,&source.replace("a,b","flag,b").replace("if a","if flag"))?.1.ast()?,ast);
+        assert_ne!(project(&sig,&source.replace("if a","if b"))?.1.ast()?,ast);
+        assert!(project(&sig,&source.replace("if a","if x")).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn payload_slots_and_checked_operators_survive_replay() -> Result<()> {
+        let sig = json!({"parameters":[signature()["parameters"][1]],"result":"I16"});
+        let pin = "c".repeat(64);
+        let source = format!("{{ let value: I16 = match b.base.sample {{ Constant_{pin}::Pair(a, m) => a, Constant_{pin}::Empty => 0i16 }}; return value / -3i16; }}");
+        let (named,body) = project(&sig,&source)?;
+        let ast = body.ast()?;
+        assert_eq!(named.project(&"d".repeat(64))?,ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?,ast);
+        let rename = source.replace("Pair(a,", "Pair(other,").replace("=> a,", "=> other,");
+        assert_eq!(project(&sig,&rename)?.1.ast()?,ast);
+        for changed in [source.replace("=> a,", "=> m,"), source.replace(" / ", " % "),
+            source.replace(&pin,&"b".repeat(64)),source.replace(": I16",": I32")] {
+            assert_ne!(body_hash(&project(&sig,&changed)?.1.ast()?)?,body_hash(&ast)?);
+        }
+        for invalid in [source.replace("Pair(a, m)", "Pair(a, a)"),source.replace("=> a,","=> m2,"),
+            source.replace("Pair(a, m)", "Pair(ref a, m)")] {
+            assert!(project(&sig,&invalid).is_err());
+        }
+        Ok(())
     }
 
     #[test]

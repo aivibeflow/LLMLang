@@ -15,6 +15,10 @@ pub(crate) mod stdio_rust;
 pub(crate) mod frame_io;
 #[cfg(test)]
 mod worker_tid;
+#[cfg(test)]
+pub(crate) mod pipe_pair;
+#[cfg(test)]
+pub(crate) mod stream_cleanup;
 
 use llmlang_spg::structure::ReceiverMode;
 use std::{

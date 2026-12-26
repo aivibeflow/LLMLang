@@ -2,6 +2,7 @@
 mod propagation;
 pub(super) mod calls;
 pub(super) mod proof;
+pub(super) mod nominal;
 use super::{changes, native, native_constant, native_record, validation, Package, Result};
 use llmlang_spg::{
     canonical_ast::{self, AstEnvelope, BodyType},
@@ -302,6 +303,25 @@ pub(super) fn project_constructor(
             &serde_json::json!(envelope),
         ).map_err(validation)?;
     }
+    if super::record_values::extended(&envelope.body) {
+        let model = super::record_values::Model::build(&envelope.body,
+            (0..envelope.body.parameters.len()).map(|i| format!("record_input_{i}")).collect(),
+            Some(&declaration))?;
+        if !model.arithmetic.is_empty() && (state.is_none() || has_result) {
+            return Err(validation("guarded U64 constructor arithmetic requires a static invariant and empty function contract"));
+        }
+        // Boolean and word expressions remain outside integer result mappings.
+        if has_result && (!model.boolean_fields().is_empty() || envelope.body.parameters.iter().any(|ty|
+            !matches!(ty, BodyType::Scalar(canonical_ast::ScalarType::U8 | canonical_ast::ScalarType::U16
+                | canonical_ast::ScalarType::U32 | canonical_ast::ScalarType::U64 | canonical_ast::ScalarType::I8
+                | canonical_ast::ScalarType::I16 | canonical_ast::ScalarType::I32 | canonical_ast::ScalarType::I64)))) {
+            return Err(validation("record_result requires fixed integer parameters and fields"));
+        }
+        let body = syn::parse_str(&text.text).map_err(validation)?;
+        return Ok((text, envelope, CheckedRow {
+            body, layouts: BTreeMap::from([(pin.to_owned(), layout)]),
+        }));
+    }
     let fields = match envelope.body.statements.as_slice() {
         [.., Statement::Return {
             value: Expression::RecordLiteral { fields, .. },
@@ -328,12 +348,14 @@ pub(super) fn project_constructor(
                                 | canonical_ast::ScalarType::U16
                                 | canonical_ast::ScalarType::U32
                                 | canonical_ast::ScalarType::U64
+                                | canonical_ast::ScalarType::I8 | canonical_ast::ScalarType::I16
+                                | canonical_ast::ScalarType::I32 | canonical_ast::ScalarType::I64
                         )
                     )
                 }))
     {
         return Err(validation(
-            "record_result requires the unsigned literal projection",
+            "record_result requires the integer literal projection",
         ));
     }
     if fields.len() != declaration.fields.len() {
@@ -540,6 +562,12 @@ pub(super) fn checked_generic_sum(
 
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<CheckedRow>> {
     let signature = package.function_signature(row).map_err(validation)?;
+    if row["canonical_body"]["body"]["kind"] == named_function_text::nominal::KIND {
+        return Ok(Some(CheckedRow {
+            body: nominal::lower(package, row)?,
+            layouts: BTreeMap::new(),
+        }));
+    }
     if let Some(looping) = super::memory_read::kind(row) {
         return super::memory_read::native_stream::lower(package, row, looping).map(Some);
     }
@@ -548,6 +576,12 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
     }
     if row["canonical_body"]["body"]["kind"] == named_function_text::parent_record::KIND {
         return Ok(Some(super::parent_record::checked(package, row)?.0));
+    }
+    if super::native_region::observes(row) {
+        return Ok(Some(super::native_region::observation(package,row)?.0));
+    }
+    if super::native_region::unified(row) {
+        return super::native_region::checked(package, row).map(Some);
     }
     if row["canonical_body"]["body"]["kind"] == named_function_text::record_mutation::KIND {
         return Ok(Some(super::record_mutation::checked(package, row)?.0));
@@ -652,6 +686,22 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
 pub(super) fn selected_calls(
     package: &Package, row: &Value, bindings: &native::CallBindings, target: native::Target<'_>,
 ) -> Result<std::collections::BTreeSet<super::obligations::ResolvedCall>> {
+    if nominal::external(row)?.is_some() {
+        if target != native::LINUX_X86_64 { return Err(validation("wrong nominal package target")); }
+        let calls = nominal::select(package, row, bindings)?;
+        for (id, expected) in crate::obligations::rows(package, &BTreeMap::from([(
+            row["impl_hash"].as_str().unwrap_or_default().to_string(), calls.iter().cloned().collect()
+        )]))? {
+            if package.tables["verification_obligations"].get(&id) != Some(&expected) {
+                return Err(validation("nominal provider differs from selected call obligation"));
+            }
+        }
+        return Ok(calls.into_iter().collect());
+    }
+    if nominal::forwarding(row) {
+        if target != native::LINUX_X86_64 { return Err(validation("wrong nominal call target")); }
+        return Ok(nominal::select(package, row, bindings)?.into_iter().collect());
+    }
     if let Some(looping) = super::memory_read::kind(row) {
         return super::memory_read::native_stream::calls(package, row, bindings, target, looping);
     }

@@ -101,29 +101,34 @@ def export_catalog(work, packages):
     })
 
 
+def author_linux_providers(client, linux_open):
+    transfer = json.loads(io.REVIEW.read_text())
+    seek = json.loads(io.LSEEK_REVIEW.read_text())
+    seed = io.author_builtin(client, transfer["descriptor_catalog"])
+    metadata = json.loads(io.METADATA_REVIEW.read_text()) if linux_open else None
+    syscalls, implementations = io.author_syscalls(client, seed, transfer, seek, metadata=metadata)
+    io.check_named_syscalls(client, implementations)
+    io.author_stdio(client, syscalls, transfer)
+    print("Published the reviewed Linux I/O closure", flush=True)
+    builtin, _, vectors, _ = first.author_providers(
+        client, builtin=seed, stdlib_workspace=first.open_workspace(client, first.STDLIB),
+    )
+    stdlib = first.author_stdlib(client)
+    if linux_open:
+        from active_linux_metadata_e2e import author_open
+        stdlib, seek_pin, _ = io.author_file_seek(client, seek)
+        stdlib = author_open(client, builtin, transfer, metadata, providers_ready=True)
+        assert stdlib["version_hash"] == OPEN_STDLIB and syscalls["version_hash"] == OPEN_SYSCALLS
+        io.check_file_seek_binding(io.build(client, stdlib, False), stdlib, seek_pin, implementations["lseek"])
+    else:
+        assert stdlib["version_hash"] == leaves.STDLIB, stdlib["version_hash"]
+    return builtin, syscalls, stdlib, vectors
+
+
 def regenerate_base(server, work, store="file", *, linux_open=False):
     with session(server, work / "author", store) as client:
         assert client.call("inspect_spg", {})["packages"] == []
-        transfer = json.loads(io.REVIEW.read_text())
-        seek = json.loads(io.LSEEK_REVIEW.read_text())
-        seed = io.author_builtin(client, transfer["descriptor_catalog"])
-        metadata = json.loads(io.METADATA_REVIEW.read_text()) if linux_open else None
-        syscalls, implementations = io.author_syscalls(client, seed, transfer, seek, metadata=metadata)
-        io.check_named_syscalls(client, implementations)
-        io.author_stdio(client, syscalls, transfer)
-        print("Published the reviewed Linux I/O closure", flush=True)
-        builtin, _, vectors, _ = first.author_providers(
-            client, builtin=seed, stdlib_workspace=first.open_workspace(client, first.STDLIB),
-        )
-        stdlib = first.author_stdlib(client)
-        if linux_open:
-            from active_linux_metadata_e2e import author_open
-            stdlib, seek_pin, _ = io.author_file_seek(client, seek)
-            stdlib = author_open(client, builtin, transfer, metadata, providers_ready=True)
-            assert stdlib["version_hash"] == OPEN_STDLIB and syscalls["version_hash"] == OPEN_SYSCALLS
-            io.check_file_seek_binding(io.build(client, stdlib, False), stdlib, seek_pin, implementations["lseek"])
-        else:
-            assert stdlib["version_hash"] == leaves.STDLIB, stdlib["version_hash"]
+        builtin, syscalls, stdlib, vectors = author_linux_providers(client, linux_open)
         publish_base(client, work, builtin, syscalls, stdlib, vectors)
 
 

@@ -54,9 +54,19 @@ impl Stream {
         }
         let actual: Block = syn::parse_str(source)
             .map_err(|_| invalid("invalid archived Darwin stdio acquisition source"))?;
+        let expected = self.source_block(FILE);
+        if actual.to_token_stream().to_string() != expected.to_token_stream().to_string() {
+            return Err(invalid(
+                "archived named Darwin stdio acquisition body differs",
+            ));
+        }
+        Ok(self.body())
+    }
+
+    pub(super) fn source_block(self, record: &str) -> Block {
         let (descriptor, access, mode) = self.settings();
         let access_variant = format_ident!("{access}");
-        let owner = format_ident!("Record_{FILE}");
+        let owner = format_ident!("Record_{record}");
         let access = format_ident!("Constant_{ACCESS}");
         let error = format_ident!("Constant_{ERROR}");
         let arms = quote! {
@@ -85,12 +95,7 @@ impl Stream {
                 Ok(stream)
             }
         };
-        if actual.to_token_stream().to_string() != expected.to_token_stream().to_string() {
-            return Err(invalid(
-                "archived named Darwin stdio acquisition body differs",
-            ));
-        }
-        Ok(self.body())
+        expected
     }
 
     /// Encode the exact nominal owner, operation operands and ownership exits.

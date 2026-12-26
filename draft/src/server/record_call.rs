@@ -1,5 +1,6 @@
-//! Re-index a checked mutation in the caller's place space. Only a single
-//! tail call is admitted, so the two operation-exit boundaries coincide.
+//! Model whole copyable tail calls from their public state boundaries.
+//! Existing mutation calls re-index the checked writes in the caller's
+//! place space where the two operation-exit boundaries coincide.
 use super::{
     changes, decimal_write, native, obligations::ResolvedCall, record_mutation,
     structural_result::CheckedRow, validation, Package, Result,
@@ -54,7 +55,14 @@ fn exact_type(package: &Package, pin: &str) -> Result<String> {
     let layouts = changes::exact_layouts(package, &[])?;
     let mut matches = layouts
         .values()
-        .filter(|layout| layout.declaration_hash() == pin);
+        .filter(|layout| {
+            // Mutation lowering is Linux-only. Other ABI roots of the
+            // same nominal declaration cannot witness this loan.
+            let profile = layout.target_abi_profile();
+            layout.declaration_hash() == pin
+                && profile.abi == llmlang_spg::LINUX_X86_64_C_ABI
+                && profile.version == 1
+        });
     let layout = matches
         .next()
         .filter(|_| matches.next().is_none())
@@ -115,6 +123,13 @@ fn requirements(local: &Package, slot: &str, pin: &str) -> Result<Vec<PackageCal
             .flatten()
             .filter_map(|p| receiver_type(&p["type"]).map(|(h, _)| h.to_owned()))
             .collect::<Vec<_>>();
+        if pending.len() == 1 && local.tables["contract_rules"].values()
+            .any(|r| r["contract_hash"] == interface["public_contract_hash"] && super::record_result::is_record_result(r))
+        {
+            if let Some(result) = signature.typed["result"]["struct_impl_hash"].as_str() {
+                pending.push(result.into());
+            }
+        }
         let mut visited = std::collections::BTreeSet::new();
         while let Some(h) = pending.pop() {
             if !visited.insert(h.clone()) {
@@ -186,7 +201,63 @@ pub(super) fn retain(
             "expected exact selected provider structure type",
         ));
     }
+    // A constructor result is not a mutation receiver. Retain only this
+    // by-value result prototype, without extending retained_layout's
+    // receiver traversal or conferring a socket pointer capability.
+    const LOOPBACK: &str = "linux_net.sockaddr_in_loopback";
+    if name == "linux_net.SockaddrIn"
+        && local.tables["interfaces"]
+            .values()
+            .any(|r| r["name"] == LOOPBACK)
+    {
+        let reference = changes::pinned_package_requirement(&local, slot, LOOPBACK)?;
+        let binding = super::publication::select_package_binding(
+            provider,
+            &reference,
+            LOOPBACK,
+            native::LINUX_X86_64,
+        )?;
+        let package = provider.package();
+        let callee = &package.tables["functions"][binding.implementation_hash];
+        let signature = package.function_signature(callee).map_err(validation)?;
+        let expected = format!(r#"(port: U16) -> {{"struct_impl_hash":"{pin}"}}"#);
+        if binding.interface_hash != reference.required_interface_hash
+            || callee["provided_contract_hash"] != reference.required_contract_hash
+            || callee["function_signature_hash"] != reference.function_signature_hash
+            || callee["named_text"]["record_constructor_type_hash"] != ty
+            || llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?
+                != expected
+            || llmlang_spg::target_scope(callee).map_err(validation)? != native::LINUX_X86_64
+        {
+            return Err(validation("expected exact Linux SockaddrIn constructor"));
+        }
+        let row = package.tables["structure_types"][&ty]["layout_hash"]
+            .as_str()
+            .and_then(|layout| package.tables["structure_layouts"].get(layout))
+            .ok_or_else(|| validation("missing selected SockaddrIn layout"))?;
+        let abi = serde_json::from_value(row["target_abi_profile"].clone())?;
+        changes::checked_sockaddr_layout(
+            pin,
+            &declaration["canonical_declaration"],
+            row,
+            &ty,
+            &abi,
+        )?;
+        return Ok(super::structural_result::checked_row(&package, callee)?.is_some());
+    }
+    let mut retained = false;
     for reference in requirements(&local, slot, pin)? {
+        // A valid sibling prototype must not mask a changed multi-value
+        // binding that imports the same declaration.
+        let signature = local.function_signature(&json!({
+            "function_signature_hash":reference.function_signature_hash
+        })).map_err(validation)?;
+        let copies = multiple_values(&signature);
+        let relation = local.tables["contract_rules"].values().any(|r|
+            r["contract_hash"] == reference.required_contract_hash && super::record_result::is_record_result(r));
+        if retained && !copies && !relation {
+            continue;
+        }
         let qualified = &reference.qualified_interface;
         let binding = super::publication::select_package_binding(
             provider,
@@ -202,10 +273,21 @@ pub(super) fn retain(
                 == llmlang_spg::named_function_text::record_mutation::KIND
         {
             record_mutation::checked(&provider.package(), callee)?;
-            return Ok(true);
+            retained = true;
+        } else if binding.interface_hash == reference.required_interface_hash
+            && callee["provided_contract_hash"] == reference.required_contract_hash
+            && callee["function_signature_hash"] == reference.function_signature_hash
+            && callee["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND
+            && provider.tables["contract_rules"].values().any(|r|
+                r["contract_hash"] == reference.required_contract_hash && super::record_result::is_record_result(r))
+        {
+            super::parent_record::checked(&provider.package(),callee)?;
+            retained = true;
+        } else if copies || relation {
+            return Err(validation("changed selected multi-value record contract or provider"));
         }
     }
-    Ok(false)
+    Ok(retained)
 }
 
 pub(super) fn external(row: &Value) -> Result<Option<PackageCall>> {
@@ -257,6 +339,63 @@ fn join(sig: &FunctionSignature, source: &str, ast: &Value) -> Result<(NamedFunc
         .map_err(validation)
 }
 
+pub(super) fn multiple_values(sig: &FunctionSignature) -> bool {
+    sig.typed["parameters"].as_array().is_some_and(|args|
+        args.iter().filter(|a| a["type"]["struct_impl_hash"].is_string()).count() > 1)
+}
+
+// Multiple explicit copies can carry just their public state invariants.
+// Additional scalar inputs require the complete integer field mapping.
+pub(super) fn value_call(package: &Package, sig: &FunctionSignature, provided: &str) -> Result<bool> {
+    let rules = package.tables["contract_rules"].values()
+        .filter(|r| r["contract_hash"] == provided).collect::<Vec<_>>();
+    let args = sig.typed["parameters"].as_array().ok_or_else(|| validation("missing parameters"))?;
+    let fixed_integer = |v: &Value| matches!(v.as_str(), Some("U8" | "U16" | "U32" | "U64" | "I8" | "I16" | "I32" | "I64"));
+    let records = args.iter().map(|a| &a["type"])
+        .filter(|ty| ty["struct_impl_hash"].is_string()).collect::<Vec<_>>();
+    if rules.is_empty() && records.len() <= 1 && !args.iter().any(|a| fixed_integer(&a["type"])) {
+        return Ok(false);
+    }
+    let result = &sig.typed["result"];
+    let mapping = matches!(rules.as_slice(), [r] if super::record_result::is_record_result(r));
+    if mapping && records.len() == 1 && args.len() == 1 && result["struct_impl_hash"].is_string() {
+        for ty in [records[0], result] {
+            let shape = Body::whole(ty).map_err(validation)?;
+            super::parent_record::mutation(package, &shape, syn::parse_quote!({}), &[], false)?;
+        }
+        return Ok(true);
+    }
+    if !records.contains(&result)
+        || (mapping && !args.iter().any(|a| fixed_integer(&a["type"])))
+        || (!mapping && (!rules.is_empty() || records.len() != args.len()))
+        || args.iter().any(|a| !a["type"]["struct_impl_hash"].is_string() && !fixed_integer(&a["type"]))
+    {
+        return Err(validation("expected whole record values or an exact record_result with integer inputs"));
+    }
+    for ty in records {
+        let pin = ty["struct_impl_hash"].as_str().ok_or_else(|| validation("missing record input"))?;
+        let d = super::native_record::declaration(package, pin)?;
+        let composed = !d.parents.is_empty() || d.fields.iter().any(|f|
+            matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }));
+        if composed && !mapping {
+            // Imported requirements must pass the physical walk at authoring,
+            // before the selected provider is available for verification.
+            let shape = Body::whole(ty).map_err(validation)?;
+            super::parent_record::mutation(package, &shape, syn::parse_quote!({}), &[], false)?;
+        } else {
+            super::structural_result::record_layout(package, pin, "result call", true)?;
+        }
+        if d.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable
+            || d.contract_hash.is_none()
+            || (mapping && d.fields.iter().any(|f| !matches!(&f.kind,
+                llmlang_spg::structure::MemberType::Scalar(k) if fixed_integer(&json!(k)))))
+        {
+            return Err(validation("expected copyable static records with integer fields for record_result"));
+        }
+    }
+    Ok(true)
+}
+
 pub(super) fn author(
     package: &Package,
     owner: &str,
@@ -266,6 +405,13 @@ pub(super) fn author(
     target: native::Target<'_>,
 ) -> Result<(NamedFunctionText, Value)> {
     if let Some(arms) = record_call::arms(&sig.typed, source).map_err(validation)? {
+        // Invariant-only whole copies may permute their inputs independently
+        // on each arm. A scalar result mapping still needs one substitution.
+        if value_call(package, &arms.signature, provided)?
+            && package.tables["contract_rules"].values().any(|r| r["contract_hash"] == provided)
+        {
+            return Err(validation("record_result requires one unconditional call"));
+        }
         let (_, yes) = author(package, owner, &arms.signature, provided, &arms.yes, target)?;
         let (_, no) = author(package, owner, &arms.signature, provided, &arms.no, target)?;
         if yes["body"]["call"]["reference"] != no["body"]["call"]["reference"]
@@ -284,6 +430,7 @@ pub(super) fn author(
         let (text, ast, _) = project(package, sig, provided, source, target, None)?;
         return Ok((text, ast));
     }
+    value_call(package, sig, provided)?;
     let reference = changes::pinned_package_requirement(package, slot, &name)?;
     let required = package
         .function_signature(&json!({"function_signature_hash":reference.function_signature_hash}))
@@ -302,6 +449,9 @@ pub(super) fn author(
         ));
     }
     let record = |v: &Value| -> Result<BodyType> {
+        if let Some(t) = v.as_str() {
+            return parse_body_type_annotation(t).map_err(validation);
+        }
         let (pin, _) = receiver_type(v).ok_or_else(|| validation("expected record argument"))?;
         Ok(BodyType::Record(exact_type(package, pin)?))
     };
@@ -335,6 +485,13 @@ fn project(
     linked: Option<(PackageCall, &str)>,
 ) -> Result<(NamedFunctionText, Value, Checked)> {
     if let Some(arms) = record_call::arms(&sig.typed, source).map_err(validation)? {
+        // Invariant-only whole copies may permute their inputs independently
+        // on each arm. A scalar result mapping still needs one substitution.
+        if value_call(package, &arms.signature, provided)?
+            && package.tables["contract_rules"].values().any(|r| r["contract_hash"] == provided)
+        {
+            return Err(validation("record_result requires one unconditional call"));
+        }
         let (_, _, mut yes) = project(
             package,
             &arms.signature,
@@ -363,15 +520,10 @@ fn project(
         return Ok((text, body, no));
     }
     changes::check_exact_function_contract(package, provided)?;
-    if target != native::LINUX_X86_64
-        || package.tables["contract_rules"]
-            .values()
-            .any(|r| r["contract_hash"] == provided)
-    {
-        return Err(validation(
-            "record forward requires Linux x86-64 and an empty function contract",
-        ));
+    if target != native::LINUX_X86_64 {
+        return Err(validation("record forward requires Linux x86-64"));
     }
+    let public_values = value_call(package, sig, provided)?;
     let (name, slots, paths, types) = arguments(package, sig, source)?;
     let provider = if let Some((r, id)) = &linked {
         let p = package.tables["functions"]
@@ -392,28 +544,64 @@ fn project(
     };
     if provider["canonical_body"]["body"]["kind"]
         != llmlang_spg::named_function_text::record_mutation::KIND
+        && !(public_values && provider["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND)
     {
         return Err(validation(
             "record call requires a checked mutation provider",
         ));
     }
-    let (callee, _) = record_mutation::checked(package, provider)?;
-    let mut body: Body = serde_json::from_value(provider["canonical_body"]["body"].clone())?;
-    if body.qualified() && (!paths.is_empty() || body.steps.iter().any(|s| !matches!(s,Step::ParentWrite {..}))) {
+    // For invariant-only whole values the declaration gives both public
+    // state boundaries. Never import a provider's assignments as caller facts.
+    let required = package.function_signature(provider).map_err(validation)?;
+    let ty = &required.typed["result"];
+    let whole = if let Some(pin) = ty["struct_impl_hash"].as_str() {
+        let d = super::native_record::declaration(package, pin)?;
+        paths.is_empty() && slots == [0] && types == [ty.clone()]
+            && required.typed["parameters"].as_array().is_some_and(|p| matches!(p.as_slice(), [a] if a["type"] == *ty))
+            && d.copy_policy == llmlang_spg::structure::CopyPolicy::Copyable
+            && d.contract_hash.is_some_and(|h| !package.tables["contract_rules"].values()
+                .any(|r| r["contract_hash"] == h && r["kind"] != "invariant"))
+    } else { false };
+    if public_values && (!paths.is_empty() || !value_call(package, &required, provided)?) {
+        return Err(validation("expected an exact whole record provider"));
+    }
+    let (callee, mut body) = if public_values || whole {
+        let shape = Body::whole(ty).map_err(validation)?;
+        let (layout, _) = if public_values {
+            record_mutation::result_call_plan(package, &types, ty, syn::parse_quote!({}))?
+        } else {
+            record_mutation::plan(package, &shape, syn::parse_quote!({}), false)?
+        };
+        (layout, shape)
+    } else {
+        let (callee, _) = record_mutation::checked(package, provider)?;
+        (callee, serde_json::from_value(provider["canonical_body"]["body"].clone())?)
+    };
+    if body.qualified() && (!paths.is_empty() || (!body.immutable_exits() && !body.multi_update()
+        && body.steps.iter().any(|s| !matches!(s, Step::ParentWrite { .. })))) {
         return Err(validation("qualified record bodies require their own direct verification"));
     }
     let parameters = sig.typed["parameters"]
         .as_array()
         .ok_or_else(|| validation("missing record arguments"))?;
+    let formal_types = if public_values {
+        required.typed["parameters"].as_array().ok_or_else(|| validation("missing required inputs"))?
+            .iter().map(|p| p["type"].clone()).collect()
+    } else {
+        body.parameters.clone()
+    };
     if body.result != sig.typed["result"]
-        || slots.len() != body.parameters.len()
-        || types != body.parameters
+        || slots.len() != formal_types.len()
+        || types != formal_types
     {
         return Err(validation(
             "wrong record declaration, result or loan mode at call",
         ));
     }
     let record = |ty: &Value| -> Result<BodyType> {
+        if let Some(t) = ty.as_str() {
+            return parse_body_type_annotation(t).map_err(validation);
+        }
         let (pin, _) =
             receiver_type(ty).ok_or_else(|| validation("expected exact record parameter"))?;
         let layout = callee
@@ -430,7 +618,7 @@ fn project(
         record(&body.result)?
     };
     let signature = RecordCallSignature {
-        parameters: body.parameters.iter().map(record).collect::<Result<_>>()?,
+        parameters: formal_types.iter().map(record).collect::<Result<_>>()?,
         result,
     };
     let pin = provider["impl_hash"]
@@ -450,16 +638,56 @@ fn project(
     let remap = |read: &mut Read| match read {
         Read::Slot(i) if *i < slots.len() => *i = slots[*i],
         Read::Field { slot, .. } => *slot = slots[*slot],
+        Read::Path(path) if slots[0] != 0 => {
+            *read = Read::At { slot: slots[0], path: std::mem::take(path) };
+        }
+        Read::At { slot, path } if slots[*slot] == 0 => *read = Read::Path(std::mem::take(path)),
+        Read::At { slot, .. } => *slot = slots[*slot],
         _ => {}
     };
-    body.parameters = parameters.iter().map(|p| p["type"].clone()).collect();
+    let caller_types = parameters.iter().map(|p| p["type"].clone()).collect::<Vec<_>>();
     // A projected call retains callee slots until each field has been
     // qualified by its caller path. Whole arguments use a slot permutation.
-    if paths.is_empty() {
+    if !public_values {
+        body.parameters.clone_from(&caller_types);
+    }
+    if paths.is_empty() && !public_values {
         for step in &mut body.steps {
             match step {
-                Step::ParentWrite { .. } => {}
-                Step::WritePath { .. } | Step::ReturnIf { .. } => return Err(validation("unsupported projected body")),
+                Step::WriteAt { slot, path, value } => {
+                    remap(value);
+                    *slot = slots[*slot];
+                    if *slot == 0 {
+                        let path = std::mem::take(path);
+                        *step = match value {
+                            Read::I64(n) => Step::ParentWrite { path, value: *n },
+                            _ => Step::WritePath {
+                                path,
+                                value: value.clone(),
+                            },
+                        };
+                    }
+                }
+                Step::ParentWrite { path, value } => {
+                    if slots[0] != 0 {
+                        *step = Step::WriteAt {
+                            slot: slots[0],
+                            path: std::mem::take(path),
+                            value: Read::I64(*value),
+                        };
+                    }
+                }
+                Step::WritePath { path, value } => {
+                    remap(value);
+                    if slots[0] != 0 {
+                        *step = Step::WriteAt {
+                            slot: slots[0],
+                            path: std::mem::take(path),
+                            value: value.clone(),
+                        };
+                    }
+                }
+                Step::ReturnIf { .. } => return Err(validation("unsupported projected body")),
                 Step::Bind(value) => remap(value),
                 Step::Write { slot, value, .. } => {
                     *slot = slots[*slot];
@@ -481,7 +709,9 @@ fn project(
     };
     let function = native::source_symbol(pin);
     call.func = Box::new(syn::parse_quote!(#function));
-    let (outcome, mut job) = if paths.is_empty() {
+    let (outcome, mut job) = if public_values {
+        record_mutation::result_call_plan(package, &caller_types, ty, syntax)?
+    } else if paths.is_empty() {
         record_mutation::plan(package, &body, syntax, false)?
     } else {
         super::parent_record::mutation(package, &body, syntax, &paths, false)?

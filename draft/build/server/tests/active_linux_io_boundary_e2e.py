@@ -109,11 +109,22 @@ def stage_launcher_io(client, historical):
         "fields": [{"name": "outcome", "type": {"constant_hash": read_outcome}}],
         "parents": [], "copy_policy": "copyable",
     }])
-    refused = apply(client, workspace, "payload-enum-geometry", [{
-        "op": "put_structure_layout", "id": "layout", "structure": workspace["identities"]["record"],
+    # ADR-066 ReadOutcome carries a U64 after the aligned U32 discriminant.
+    # Exact ordinary record layout gives no authority to change byte order.
+    payload_pin = workspace["identities"]["record"]
+    workspace = apply(client, workspace, "payload-enum-geometry", [{
+        "op": "put_structure_layout", "id": "layout", "structure": payload_pin,
         "target_abi_profile": abi, "fields": [],
-    }], succeeds=False)
-    assert "unit-only enum" in refused["message"], refused
+    }])
+    expected = layout_identity("llmlang-structure-layout/v2", [payload_pin, abi, {
+        "field_offsets": [0], "size": 16, "alignment": 8, "internal_padding": [],
+        "trailing_padding": 0, "array_stride": 16}])
+    assert workspace["identities"]["layout"] == expected
+    refused = apply(client,workspace,"payload-enum-byte-order",[{
+        "op": "put_structure_layout", "id": "layout", "structure": payload_pin,
+        "target_abi_profile": abi, "fields": [{"name":"outcome","options":[{"byte_order":"be"}]}],
+    }],succeeds=False)
+    assert "does not support a byte order" in refused["message"], refused
     print(f"Exact Linux File / TransferError types from independent ADR-066 geometry: {layouts}")
 
     protos = {}

@@ -17,7 +17,8 @@ use syn::{
     Expr, ItemFn,
 };
 
-const STDLIB: &str = "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438";
+const PRIOR_STDLIB: &str = "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438";
+const STDLIB: &str = "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314";
 
 pub(super) fn link(
     server: &Server,
@@ -45,15 +46,23 @@ pub(super) fn link(
         "calculator_ops" => "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737",
         _ => return Err(validation("unknown helper selection")),
     };
+    // Both exact publications select the same File providers. The selected
+    // binding and ownership evidence below still depend on the actual graph.
+    let file_graphs = [
+        "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d",
+        "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1",
+    ].map(|syscalls| json!({
+        "builtin:native_package":"6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package":syscalls,
+    }));
     if helper_inputs["version_hash"] != expected
         || helper_inputs["imports"] != json!({})
         || import.version.is_none()
-        || evidence["stdlib"]["version_hash"] != STDLIB
-        || evidence["stdlib"]["imports"]
-            != json!({
-            "builtin:native_package":"6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
-            "syscalls:native_package":"e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
-            })
+        || match evidence["stdlib"]["version_hash"].as_str() {
+            Some(PRIOR_STDLIB) => !file_graphs.contains(&evidence["stdlib"]["imports"]),
+            Some(STDLIB) => evidence["stdlib"]["imports"] != file_graphs[0],
+            _ => true,
+        }
     {
         return Err(validation(
             "numeric consumer requires the checked arithmetic and File graphs",

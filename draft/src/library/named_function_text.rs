@@ -14,6 +14,24 @@ use std::collections::{BTreeMap, BTreeSet};
 
 pub(crate) mod ordinary_syscall;
 mod ordinary_scalar;
+
+/// Expression-only branches for ordinary scalar admission and named replay.
+/// Statement-bearing blocks require their own scope and exit analysis.
+pub fn scalar_choice(branch: &syn::ExprIf) -> Option<(&syn::Expr, &syn::Expr)> {
+    fn tail(block: &syn::Block) -> Option<&syn::Expr> {
+        match block.stmts.as_slice() {
+            [syn::Stmt::Expr(value, None)] => Some(value),
+            _ => None,
+        }
+    }
+    if !branch.attrs.is_empty() { return None; }
+    let other = match branch.else_branch.as_ref()?.1.as_ref() {
+        syn::Expr::Block(block) if block.attrs.is_empty() && block.label.is_none() => tail(&block.block)?,
+        nested @ syn::Expr::If(_) => nested,
+        _ => return None,
+    };
+    Some((tail(&branch.then_branch)?, other))
+}
 mod computation;
 pub mod floating;
 pub mod ordinary_validator;
@@ -38,9 +56,20 @@ mod call_projector;
 mod shared_order;
 mod byte_control;
 mod compound;
+
+/// Decode the source operand only. A C literal does not by itself select
+/// a parameter ABI, an owned conversion or a call duration.
+pub fn c_literal_bytes(value: &syn::LitCStr) -> Result<std::ffi::CString> {
+    let spelling = value.token().to_string();
+    if !value.suffix().is_empty() || !spelling.bytes().all(|b| (32..=126).contains(&b)) {
+        return Err(invalid("expected unsuffixed printable ASCII C-string source"));
+    }
+    Ok(value.value())
+}
 pub mod byte_program;
 mod byte_copy;
 mod byte_reservation;
+pub mod fallible_copy;
 pub mod owned_cursor;
 pub use byte_reservation::signature as byte_reservation_signature;
 mod file_acquisition;
@@ -98,6 +127,9 @@ pub use result_option::parameter as result_option_parameter;
 use result_option::ResultOption;
 mod record_constructor;
 pub mod record_mutation;
+pub mod managed;
+pub mod managed_read;
+pub mod nominal;
 pub mod parent_record;
 pub mod parametric_move;
 pub mod parametric_sum;
@@ -118,7 +150,20 @@ use byte_control::ByteControl;
 pub(crate) const TEXT_VERSION: u32 = 1;
 const SYSCALL_TAIL: &str = "{ builtin__syscall(number, arg0, arg1, arg2, arg3, arg4, arg5) }";
 const SYSCALL: &str = "builtin__syscall";
-const PRIMITIVE_TAILS: [(&str, &str, &str); 4] = [
+pub(crate) const PRIMITIVE_TAILS: [(&str, &str, &str); 17] = [
+    ("builtin__task_yield", "{ builtin__task_yield() }", "async () -> Unit"),
+    ("builtin__task_cancel_new", "{ builtin__task_cancel_new() }", "() -> TaskCancel"),
+    ("builtin__task_cancel", "{ builtin__task_cancel(control) }", "(control: TaskCancelRef) -> Bool"),
+    ("builtin__task_completion", "{ builtin__task_completion(control) }", "(control: TaskCancelRef) -> Option<TaskCompletion>"),
+    ("builtin__task_completion_is_ready", "{ builtin__task_completion_is_ready(completion) }", "(completion: TaskCompletionRef) -> Bool"),
+    ("builtin__task_completion_wait", "{ builtin__task_completion_wait(completion) }", "async (completion: TaskCompletionRef) -> Unit"),
+    ("builtin__task_completion_wait_for", "{ builtin__task_completion_wait_for(completion, timeout_ms) }", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool"),
+    ("builtin__task_completion_wait_yield_for", "{ builtin__task_completion_wait_yield_for(completion, timeout_ms) }", "async (completion: TaskCompletionRef, timeout_ms: U32) -> Bool"),
+    ("builtin__task_run_cancellable_pair_i64", "{ builtin__task_run_cancellable_pair_i64(first_control, first, second_control, second) }", "(first_control: TaskCancelRef, first: ComputationI64, second_control: TaskCancelRef, second: ComputationI64) -> Option<TaskPairOutcomeI64>"),
+    ("builtin__thread_run_scoped_i64", "{ builtin__thread_run_scoped_i64(entry, parent) }", "(entry: ScopedThreadEntryI64, parent: ScopedThreadParent) -> Result<I64,ScopedThreadError>"),
+    ("builtin__atomic_new_i64", "{ builtin__atomic_new_i64(value) }", "(value: I64) -> Atomic<I64>"),
+    ("builtin__atomic_load_i64", "{ builtin__atomic_load_i64(cell, order) }", "(cell: AtomicRef<I64>, order: AtomicOrder) -> I64"),
+    ("builtin__atomic_store_i64", "{ builtin__atomic_store_i64(cell, value, order) }", "(cell: AtomicRef<I64>, value: I64, order: AtomicOrder) -> Unit"),
     (SYSCALL, SYSCALL_TAIL, crate::primitive::SYSCALL_I64_SIGNATURE),
     ("builtin__trap", "{ builtin__trap() }", "() -> Never"),
     ("builtin__libc_task_errno_slot", "{ builtin__libc_task_errno_slot() }", "() -> CMutPtr<I32>"),
@@ -152,6 +197,10 @@ pub struct NamedFunctionText {
 enum Form {
     Search,
     Update,
+    BorrowedUpdate,
+    OwnedUpdate,
+    FallibleCopy,
+    FalliblePair,
     SignedRead,
     FrameCapacity,
     FrameOffset,
@@ -311,12 +360,24 @@ impl Form {
 }"#,
             Self::BoundedLiteral => r#"{ if __start > __end || __end > slice::len(__input) || &__input[__start..__end] != b"__bounded_literal" { return false; } true }"#,
             Self::SignedRead => "{ if __offset < 0_i32 { return -1_i32; } let __index = __offset as USize; if __index >= slice::len(__bytes) { return -1_i32; } return __bytes[__index] as I32; }",
+            Self::FallibleCopy => fallible_copy::SOURCE,
+            Self::FalliblePair => fallible_copy::PAIR,
+            Self::OwnedUpdate => r#"{
+                let mut __storage = __owner;
+                let __written = call("__writer", "__writer_contract", &mut __storage[..], __index, __value);
+                return __storage;
+            }"#,
+            Self::BorrowedUpdate => r#"{
+                let __next = call("__writer", "__writer_contract", &mut __bytes[..], __index, 0u8);
+                if __next != __index { __bytes[__index] += __value; }
+                __next
+            }"#,
             Self::Update => "{ let __length = slice::len(__bytes); if __index < __length { __bytes[__index] = __value; __index + 1 } else { __index } }",
         }
     }
 
     fn render(self, names: &BTreeMap<String, String>) -> Result<String> {
-        if matches!(self, Self::Search | Self::Update) {
+        if matches!(self, Self::Search | Self::Update | Self::BorrowedUpdate | Self::FallibleCopy | Self::FalliblePair | Self::OwnedUpdate) {
             let tokens = render_bindings(crate::record_checks::grammar(self.source()), names);
             let syntax = syn::parse2(tokens).map_err(|error| invalid(error.to_string()))?;
             return compound::render(&syntax);
@@ -388,7 +449,7 @@ impl Form {
         match self {
             Self::LiteralChoice => unreachable!("rendered above"),
             Self::FrameCapacity | Self::FrameOffset | Self::FrameLayout | Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::FieldEnd | Self::FramingHeader | Self::FramingUtf8Scan | Self::FramingHexScan | Self::FramingIdentifierScan | Self::BoundedLiteral | Self::TokenScan | Self::TokenGuard | Self::CallOperands | Self::TokenDecimal | Self::QuotedPin | Self::BinaryOperator | Self::BinaryBody | Self::SharedOrder | Self::SharedWindowSearch | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector => unreachable!("rendered above"),
-            Self::Search | Self::Update => unreachable!("compound renderer"),
+            Self::Search | Self::Update | Self::BorrowedUpdate | Self::FallibleCopy | Self::FalliblePair | Self::OwnedUpdate => unreachable!("compound renderer"),
             Self::SignedRead => {
                 let offset = &names["__offset"];
                 format!(
@@ -465,7 +526,16 @@ impl Form {
                 ("__contract", "ByteSlice"), ("__result", "&mut [U8]")], "Bool"),
             Self::TokenScan => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__token", "ByteSlice")], "USize"),
             Self::BoundedLiteral => (&[("__input", "ByteSlice"), ("__start", "USize"), ("__end", "USize")], "Bool"),
-            Self::Update => (
+            Self::FalliblePair => (
+                &[("__input", "ByteSlice"), ("__suffix", "ByteSlice"), ("__failure", "U8")], "Result<ByteVec, U8>",
+            ),
+            Self::FallibleCopy => (
+                &[("__input", "ByteSlice"), ("__spare", "USize"), ("__failure", "U8")], "Result<ByteVec, U8>",
+            ),
+            Self::OwnedUpdate => (
+                &[("__owner", "ByteVec"), ("__index", "USize"), ("__value", "U8")], "ByteVec",
+            ),
+            Self::Update | Self::BorrowedUpdate => (
                 &[
                     ("__bytes", "&mut [U8]"),
                     ("__index", "USize"),
@@ -482,6 +552,18 @@ impl Form {
             Self::VectorExtend | Self::VectorPush | Self::VectorClone | Self::PrefixRewrite | Self::OffsetEmitter | Self::ReadEmitter | Self::RewriteValidator | Self::RewriteRenderer | Self::AuthenticatedRewrite | Self::LinkJoin | Self::LinkValidator | Self::RowProjector | Self::CallProjector | Self::GuardRewrite | Self::GuardDispatch | Self::FramingDecimal | Self::FramingJson | Self::CommandMulti | Self::CommandLeaf | Self::CommandFull | Self::CommandCombined | Self::CommandScopedProjector => unreachable!("package reference projection checked separately"),
             Self::Search => byte_search_body(),
             Self::Update => byte_update_body(),
+            Self::FallibleCopy | Self::FalliblePair => fallible_copy::body(crate::canonical_ast::DirectCall {
+                impl_hash: names["__writer"].clone(),
+                required_contract_hash: names["__writer_contract"].clone(),
+            }, matches!(self, Self::FalliblePair)),
+            Self::OwnedUpdate => owned_update_body(crate::canonical_ast::DirectCall {
+                impl_hash: names["__writer"].clone(),
+                required_contract_hash: names["__writer_contract"].clone(),
+            }),
+            Self::BorrowedUpdate => borrowed_update_body(crate::canonical_ast::DirectCall {
+                impl_hash: names["__writer"].clone(),
+                required_contract_hash: names["__writer_contract"].clone(),
+            }),
             Self::SignedRead => signed_read_body(),
             Self::FrameLayout => unreachable!("checked call outcome validates exact pins separately"),
             Self::FrameCapacity | Self::FrameOffset => frame_scalar_body(matches!(self, Self::FrameOffset)),
@@ -552,6 +634,8 @@ fn render_bindings(tokens: TokenStream, names: &BTreeMap<String, String>) -> Tok
 
 fn pin_placeholder(literal: &proc_macro2::Literal) -> Option<&'static str> {
     match literal.to_string().as_str() {
+        "\"__writer\"" => Some("__writer"),
+        "\"__writer_contract\"" => Some("__writer_contract"),
         "\"__scanner\"" => Some("__scanner"),
         "\"__binary_operator\"" => Some("__binary_operator"),
         "\"__byte_order\"" => Some("__byte_order"),
@@ -1270,8 +1354,35 @@ impl NamedFunctionText {
         })
     }
 
+    pub fn fallible_copy(&self, signature: &FunctionSignature) -> Result<ScalarBody> {
+        let (form, names) = self.parse()?;
+        if !matches!(form, Form::FallibleCopy | Form::FalliblePair) || names.values().any(|name|
+            name.starts_with("r#") || matches!(name.as_str(), "Some" | "None" | "Ok" | "Err" | "call" | "slice" | "allocation"))
+        {
+            return Err(invalid("expected guarded reservation and bounded copy into fresh storage"));
+        }
+        self.check_signature(signature)?;
+        Ok(form.body(&names))
+    }
+
+    pub fn owned_update(&self, signature: &FunctionSignature) -> Result<ScalarBody> {
+        let (form, names) = self.parse()?;
+        if !matches!(form, Form::OwnedUpdate) {
+            return Err(invalid("expected a complete exclusive ByteVec view and one consuming return"));
+        }
+        self.check_signature(signature)?;
+        Ok(form.body(&names))
+    }
+
+    pub fn borrowed_update(&self, signature: &FunctionSignature) -> Result<Option<ScalarBody>> {
+        let (form, names) = self.parse()?;
+        if !matches!(form, Form::BorrowedUpdate) { return Ok(None); }
+        self.check_signature(signature)?;
+        Ok(Some(form.body(&names)))
+    }
+
     pub(crate) fn has_checked_borrowed_shape(&self) -> bool {
-        self.parse().is_ok_and(|(form, _)| matches!(form, Form::TokenGuard | Form::CallOperands | Form::TokenDecimal | Form::QuotedPin | Form::BinaryOperator | Form::BinaryBody | Form::SharedWindowSearch))
+        self.parse().is_ok_and(|(form, _)| matches!(form, Form::FallibleCopy | Form::FalliblePair | Form::OwnedUpdate | Form::BorrowedUpdate | Form::TokenGuard | Form::CallOperands | Form::TokenDecimal | Form::QuotedPin | Form::BinaryOperator | Form::BinaryBody | Form::SharedWindowSearch))
     }
 
     pub fn is_quoted_pin(&self) -> bool {
@@ -1889,7 +2000,7 @@ impl NamedFunctionText {
         if self.text.len() > limit {
             return Err(invalid("unsupported named function text size"));
         }
-        if matches!(form, Form::Search | Form::Update) {
+        if matches!(form, Form::Search | Form::Update | Form::BorrowedUpdate | Form::FallibleCopy | Form::FalliblePair | Form::OwnedUpdate) {
             let syntax = compound::parse(&self.text)?;
             compound::check_canonical(&syntax, &self.text)?;
         } else if form.render(&names)? != self.text {
@@ -1906,7 +2017,17 @@ impl NamedFunctionText {
         if match_tokens(crate::record_checks::grammar(form.source()), tokens.clone(), &mut names) {
             return Ok((form, names));
         }
-        for form in [Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::CommandScopedProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
+        let form = Form::BorrowedUpdate;
+        let expanded = form.source().replace("+= __value", "= __bytes[__index] + __value");
+        for template in [form.source(), expanded.as_str()] {
+            let mut names = BTreeMap::new();
+            if match_tokens(template.parse().expect("checked byte call syntax"), tokens.clone(), &mut names)
+                && names.values().collect::<BTreeSet<_>>().len() == names.len()
+            {
+                return Ok((form, names));
+            }
+        }
+        for form in [Form::FallibleCopy, Form::FalliblePair, Form::OwnedUpdate, Form::FrameLayout, Form::FrameCapacity, Form::FrameOffset, Form::Search, Form::Update, Form::SignedRead, Form::FieldEnd, Form::FramingHeader, Form::TokenScan, Form::TokenGuard, Form::CallOperands, Form::TokenDecimal, Form::QuotedPin, Form::BinaryOperator, Form::BinaryBody, Form::SharedOrder, Form::SharedWindowSearch, Form::PrefixRewrite, Form::OffsetEmitter, Form::ReadEmitter, Form::RewriteValidator, Form::RewriteRenderer, Form::AuthenticatedRewrite, Form::LinkJoin, Form::LinkValidator, Form::RowProjector, Form::CallProjector, Form::GuardRewrite, Form::GuardDispatch, Form::FramingDecimal, Form::FramingUtf8Scan, Form::FramingHexScan, Form::FramingIdentifierScan, Form::FramingJson, Form::CommandMulti, Form::CommandLeaf, Form::CommandFull, Form::CommandCombined, Form::CommandScopedProjector, Form::BoundedLiteral, Form::VectorExtend, Form::VectorPush, Form::VectorClone] {
             let bounded = matches!(form, Form::CommandScopedProjector)
                 .then(scoped_command_projector::bounded_source);
             for template in std::iter::once(form.source()).chain(bounded) {
@@ -1998,17 +2119,22 @@ impl NamedFunctionText {
         })
     }
 
-    fn foreign(&self) -> Result<crate::unified_imports::ForeignDeclaration> {
+    /// Read the existing declaration syntax during authoring. Only source
+    /// accepts trivia. The stored reader below requires exact printer output.
+    pub fn authored_foreign(source: &str) -> Result<Option<crate::unified_imports::ForeignDeclaration>> {
         use crate::unified_imports::{ForeignDeclaration, ImportType};
-        if self.version != TEXT_VERSION || self.text.len() > crate::MAX_RECORD {
-            return Err(invalid(
-                "unsupported foreign function text encoding or size",
-            ));
+        let start = source.trim_start();
+        if !start.starts_with("extern") && !start.starts_with('/') {
+            return Ok(None);
         }
-        let tokens: TokenStream = self
-            .text
-            .parse()
+        if source.len() > crate::MAX_RECORD {
+            return Err(invalid("foreign function text exceeds the record limit"));
+        }
+        let tokens: TokenStream = source.parse()
             .map_err(|_| invalid("invalid foreign function text"))?;
+        if !matches!(tokens.clone().into_iter().next(), Some(TokenTree::Ident(name)) if name == "extern") {
+            return Ok(None);
+        }
         let items: Vec<_> = tokens.into_iter().collect();
         let [external, convention, from, library, using, policy, symbol_key, symbol, end] =
             items.as_slice()
@@ -2025,9 +2151,12 @@ impl NamedFunctionText {
             return Err(invalid("invalid foreign function text syntax"));
         }
         let literal = |token: &TokenTree| -> Result<String> {
-            syn::parse_str::<syn::LitStr>(&token.to_string())
-                .map(|value| value.value())
-                .map_err(|_| invalid("invalid foreign function text literal"))
+            let value = syn::parse2::<syn::LitStr>(TokenStream::from(token.clone()))
+                .map_err(|_| invalid("invalid foreign function text literal"))?;
+            if !value.suffix().is_empty() {
+                return Err(invalid("unexpected foreign string suffix"));
+            }
+            Ok(value.value())
         };
         let declaration = ForeignDeclaration {
             library: literal(library)?,
@@ -2035,6 +2164,13 @@ impl NamedFunctionText {
             symbol: literal(symbol)?,
             calling_convention: literal(convention)?,
         };
+        declaration.validate()?;
+        Ok(Some(declaration))
+    }
+
+    fn foreign(&self) -> Result<crate::unified_imports::ForeignDeclaration> {
+        let declaration = Self::authored_foreign(&self.text)?
+            .ok_or_else(|| invalid("expected foreign declaration"))?;
         if &Self::from_foreign(&declaration)? != self {
             return Err(invalid("noncanonical foreign function text"));
         }
@@ -2161,6 +2297,14 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        // A declaration has no code references or alternate signature.
+        // Reject stray metadata before dispatching on any of those fields.
+        if self.text.starts_with("extern ") {
+            return self.foreign()?.canonical_body();
+        }
+        if crate::canonical_ast::hosted::recognizes(self) {
+            return crate::canonical_ast::hosted::replay(self);
+        }
         if self.package_references.iter().any(|r| r.qualified_interface == crate::canonical_ast::errno_adapter::TASK) {
             let op = self.scalar_signature.as_deref().and_then(|sig| crate::canonical_ast::errno_adapter::Op::recognize(sig, &self.text))
                 .ok_or_else(|| invalid("invalid errno prototype"))?;
@@ -2186,11 +2330,14 @@ impl NamedFunctionText {
             return Ok(body);
         }
         if self.checked_forward() { return self.checked_forward_body(contract); }
+        if let Some(body) = nominal::replay(self)? { return Ok(body); }
         if let Some(body) = record_call::replay(self)? { return Ok(body); }
         if let Some(body) = sum_call::replay(self)? { return Ok(body); }
         if let Some(body) = parametric_sum::replay(self)? { return Ok(body); }
         if let Some(body) = parametric_move::replay(self)? { return Ok(body); }
         if let Some(body) = parent_record::replay(self)? { return Ok(body); }
+        if let Some(body) = managed_read::replay(self)? { return Ok(body); }
+        if let Some(body) = managed::replay(self)? { return Ok(body); }
         if let Some(body) = record_mutation::replay(self)? { return Ok(body); }
         if let Some(body) = self.file_buffer_body(contract)? {
             return Ok(body);
@@ -2325,9 +2472,6 @@ impl NamedFunctionText {
         if self.adapter_reference.is_some() {
             return self.syscall_adapter_body();
         }
-        if self.text.starts_with("extern ") {
-            return self.foreign()?.canonical_body();
-        }
         if let Some((envelope, _)) = self.frame_layout_body()? {
             return Ok(serde_json::to_value(envelope)?);
         }
@@ -2366,13 +2510,19 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
+        if crate::canonical_ast::hosted::recognizes(self) {
+            if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
+                return Err(invalid("hosted prototype mismatch"));
+            }
+            return Ok(());
+        }
         if sum_call::replay(self)?.is_some() || parametric_sum::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("generic sum named signature mismatch"));
             }
             return Ok(());
         }
-        if parametric_move::replay(self)?.is_some() || record_mutation::replay(self)?.is_some() || parent_record::replay(self)?.is_some() || record_call::replay(self)?.is_some() {
+        if nominal::replay(self)?.is_some() || parametric_move::replay(self)?.is_some() || managed_read::replay(self)?.is_some() || managed::replay(self)?.is_some() || record_mutation::replay(self)?.is_some() || parent_record::replay(self)?.is_some() || record_call::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("named record mutation signature mismatch"));
             }
@@ -2497,6 +2647,9 @@ impl NamedFunctionText {
         }
         let (parameters, result) = form.prototype();
         let typed = &signature.typed;
+        let result = if matches!(form, Form::FallibleCopy | Form::FalliblePair) {
+            serde_json::json!({"result":["ByteVec","U8"]})
+        } else { Value::from(result) };
         if typed["result"] != result
             || typed.get("safety").is_some()
             || typed.get("callable_kind").is_some()
@@ -2834,6 +2987,73 @@ pub fn byte_search_body() -> ScalarBody {
         result: BodyType::Option(Box::new(word)),
         statements,
     }
+}
+
+/// One move, one complete synchronous loan, one consuming return.
+/// The exclusive role is carried by the call, never by a saved view.
+fn owned_update_body(reference: crate::canonical_ast::DirectCall) -> ScalarBody {
+    use crate::canonical_ast::{DirectCallSignature, OwnerBorrow, OwnerKind};
+    let mut body = byte_update_body();
+    let signature = DirectCallSignature::borrowed(body.parameters.clone(), body.result.clone())
+        .expect("exclusive byte signature");
+    let owner = BodyType::Owner {
+        element: Box::new(BodyType::Scalar(ScalarType::U8)),
+        kind: OwnerKind::Vector, borrow: OwnerBorrow::Owned,
+    };
+    body.parameters[0] = owner.clone();
+    body.result = owner.clone();
+    let bind = |id| Expression::Binding { id };
+    body.statements = vec![
+        Statement::Let { id: 3, ty: owner, initializer: bind(0) },
+        Statement::Let {
+            id: 4, ty: BodyType::Scalar(ScalarType::Usize),
+            initializer: Expression::DirectCall {
+                reference, signature, arguments: vec![bind(3), bind(1), bind(2)],
+            },
+        },
+        Statement::Return { value: bind(3) },
+    ];
+    body
+}
+
+pub fn owned_update_reference(body: &ScalarBody) -> Option<&crate::canonical_ast::DirectCall> {
+    let Statement::Let { initializer: Expression::DirectCall { reference, .. }, .. } =
+        body.statements.get(1)? else { return None; };
+    (body == &owned_update_body(reference.clone())).then_some(reference)
+}
+
+pub fn borrowed_update_body(reference: crate::canonical_ast::DirectCall) -> ScalarBody {
+    use ScalarType::{Usize, U8};
+    let mut body = byte_update_body();
+    let signature = crate::canonical_ast::DirectCallSignature::borrowed(
+        body.parameters.clone(), body.result.clone(),
+    ).expect("exclusive append signature");
+    let bind = |id| Box::new(Expression::Binding { id });
+    body.statements = vec![
+        Statement::Let {
+            id: 3, ty: BodyType::Scalar(Usize),
+            initializer: Expression::DirectCall {
+                signature, reference,
+                arguments: vec![*bind(0), *bind(1), Expression::Integer { ty: U8, value: "0".into() }],
+            },
+        },
+        Statement::If {
+            condition: Expression::Compare {
+                operator: Comparison::NotEqual, left: bind(3), right: bind(1),
+            },
+            then_branch: vec![Statement::Assign {
+                place: Place::Element { base: bind(0), index: bind(1) },
+                value: Expression::CheckedArithmetic {
+                    operator: CheckedArithmetic::Add,
+                    left: Box::new(Expression::Index { base: bind(0), index: bind(1) }),
+                    right: bind(2),
+                },
+            }],
+            else_branch: vec![],
+        },
+        Statement::Return { value: *bind(3) },
+    ];
+    body
 }
 
 pub fn byte_update_body() -> ScalarBody {

@@ -21,6 +21,11 @@ The [Linux framing publication](bootstrap_spg_framing/README.md),
 with exact content-addressed pins. Import that closure into its own
 catalog. The table above describes the historical labeled selections.
 
+The [Linux examples](../examples/profiles/linux-x86_64/README.md)
+reuse those unified builtin and syscall roots. They select their own
+[extended stdlib and arithmetic packages](profiles/linux-examples)
+in a separate catalog.
+
 Import dependencies before their consumers. Follow the
 [MCP bootstrap guide](../docs/bootstrap.md) for the import steps.
 Superseded historical snapshots remain recoverable from Git history.
@@ -29,8 +34,9 @@ Superseded historical snapshots remain recoverable from Git history.
 
 [Check the roster](../../tools/check_unified_coverage.py) from the
 repository root with `python3 -B tools/check_unified_coverage.py`.
-Count stored rows per selection. The 23 product directories contain
-734 function rows, up from 732 at `fb2a64b4`.
+Count stored rows per selection. The 56 product directories contain
+1227 function rows, including 57 in the Linux application selection and
+36 [local syscall example rows](profiles/linux-syscall-examples/README.md).
 Each has a single version. The historical comparison still covers 694
 rows including 55 framing, 33 compiler and four stdio inputs now held in test fixtures.
 
@@ -41,6 +47,20 @@ rows including 55 framing, 33 compiler and four stdio inputs now held in test fi
 | Unified Linux compiler | 35 | Replaces 33 functions and binds two additional helpers |
 | Ten labeled examples | 18 | Default native build and process contracts, including eight private helpers |
 | Unified Linux providers | 38 | Independent builtin, syscall and stdlib selections of 4, 9 and 25 rows |
+| Unified example providers | 52 | 44 stdlib rows plus four each for calculator and balance |
+| Unified example programs | 5 | One Linux entry per program |
+| Unified syscall example dependencies | 11 | Eight pure decisions, a bounded diagnostic and two address functions |
+| Unified syscall example control flow | 8 | Seven local decision functions and the copy argument preflight |
+| Unified pipe frame | 5 | Conditional pair, poll and settlement decisions for 0006 |
+| [Linux core providers](profiles/linux-core/README.md) | 53 | Nine libc and 44 stdlib rows share the existing builtin and syscall directories. The 44 include the 25 compiler stdlib implementations. |
+| [Unified Linux libm](profiles/linux-core/README.md#independent-libm) | 121 | 110 portable and 11 lane bodies. The labeled selection retains its hardware alternatives. |
+| [Darwin declarations and portable stdlib](profiles/darwin/README.md) | 31 | Ten macOS System declarations and 21 portable implementations shared with the Linux core profile. No Darwin File binding is selected. |
+| Unified child frame | 5 | Local PID, error, retry, status validity and decoding for 0007 |
+| Unified stream frame | 7 | Current transfer extents, TCP address metadata and conditional cleanup |
+| [Linux descriptors](../reports/implementation-080-linux-descriptors.md) | 28 | Independent syscall and libc selections |
+| [Descriptor consumers](../reports/implementation-080-descriptor-consumers.md) | 48 | Separate 43-row stdlib and five entry packages with the combined syscall selection |
+| Descriptor bootstrap | 29 | Separate 25-row stdlib and four stdio forwards with the combined syscall selection |
+| Descriptor executables | 90 | Separate 55 framing and 35 compiler implementations bound to descriptor providers |
 | Unified framing and stdio | 59 | 55 current framing implementations and four replacement forwards |
 
 Across the 602 labeled rows, 580 distinct implementations have selected

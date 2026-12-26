@@ -47,11 +47,11 @@ def restore(c, catalog, graph, pkg):
         assert imported["version_hash"] == version
 
 
-def author(c, pkg):
+def author(c, pkg, *, stdlib=STD, source_controls=()):
     name, count, signature = ENTRIES[pkg]
     template = TEMPLATES[pkg]
     tables = {k: package_tables(c, k) for k in ("stdlib", pkg)}
-    imports = {"stdlib": STD, pkg: GROUPS[pkg][2]}
+    imports = {"stdlib": stdlib, pkg: GROUPS[pkg][2]}
     ws = io.apply(
         c,
         io.create(c, name),
@@ -106,6 +106,7 @@ def author(c, pkg):
         ops[i].update(io.TARGET)
     for i, (old, new) in enumerate(
         [
+            *source_controls,
             ("checked_mul", "checked_add"),
             ("iter_mut", "iter"),
             ("and_then", "map"),
@@ -127,7 +128,7 @@ def author(c, pkg):
         print(str(checked)[:1900], flush=True)
     check_process_rules(checked, {r["ruleHash"]: process_rule(r)["predicate"] for r in process})
     subject = checked["report"]["stdio_entry"][staged["identities"]["main"]]
-    assert subject["status"] == "CHECKED_CONDITIONAL" and subject["stdlib"]["version_hash"] == STD
+    assert subject["status"] == "CHECKED_CONDITIONAL" and subject["stdlib"]["version_hash"] == stdlib
     assert set(subject["numeric"]["providers"]) == set(template["calls"][2:])
     for role, proof in subject["numeric"]["providers"].items():
         table = tables[role.split(".")[0]]

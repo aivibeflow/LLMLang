@@ -1078,3 +1078,130 @@ all-return obligations. The native directory and socket runs supply no
 such approval. The other eleven unadmitted libc roles, read_exact, 0004
 and 0005 remain gated as above. No shared branch, historical identity,
 broader matrix or U128 replay is part of this checkpoint.
+
+## Mixed nominal and scalar dependency update (U074–U082, U130)
+
+The [HTTP MCP test](../build/server/tests/unified_record_target_repin.py)
+publishes one nominal `points.Range` declaration with distinct Linux x86-64
+and Apple arm64 layout and type hashes. The provider exports a Linux
+record mutation and two target bindings for a scalar function. The
+importer retains both interfaces. Scalar authoring resolves only the
+names used by the body and keeps every matching revision and slot.
+Linux mutation authoring still requires the exact Linux layout. Withdrawing
+just that binding blocks the import update even when the Apple binding
+and the nominal declaration remain available.
+
+A single `put_import` updates three concrete checks. The caller ImplHashes
+and importing VersionHash
+`7c061450b872c23b62d5038115d724b801fdbfcd5f62f5d7589ca0ce0a9097f5`
+stay fixed. The replacement provider has VersionHash
+`fbe8de27b6a4a39c67d5ced24b0e8708512fa4911d134011a904fd85c7992982`.
+The Linux build selects two provider implementations and excludes the
+Apple scalar body with the additional I64 feature. The selected build
+reconstructs the record obligation from the caller's own table and
+binds the projected writes to the selected provider and target. Both
+Linux refinement contexts change. Substituting a stale context fails.
+The Linux witness observes the old destination value 42 before the
+update and the new value 99 afterwards. Both versions copy the source
+fields and preserve its invariant. The scalar result changes from 7 to 11.
+Cold imports reproduce the exact build inputs and dependency checks.
+
+A second importer requires a result of at least 1 and excludes additional
+features. Replacing the guarantee with a lower bound of 0 fails even
+though the chosen body returns 7. A separate replacement introducing
+I64 fails the feature check. Restoring the provider recovers the original
+import and feature contexts after each refusal. Raising the lower bound
+to 2 preserves the caller's modular queries and reuses the checked
+procedures while the selected implementation proof query changes.
+
+Run both cases on File and SQLite with the conformance daemon.
+
+```sh
+python3 -B draft/build/server/tests/unified_record_target_repin.py draft/build/server/target/debug/llmlang-server
+```
+
+Apple arm64 coverage comprises local data layout metadata and scalar
+verification. Native Darwin execution, record mutation on Darwin, resource
+cleanup, foreign loans and general stateful contract variance remain
+outside this evidence. The release gate remains unchanged.
+
+## Caller-specific mutation coverage through a stable relay (U074–U082, U130)
+
+The [three-package MCP test](../build/server/tests/unified_record_closure_repin.py)
+uses two callers of the same Linux mutation. They pass a shared source and
+exclusive destination in opposite parameter orders. Each caller has two
+write checks and one exit check. The replacement reads the low field twice
+where the original reads low then high. Their equality is an entry
+invariant. The old implementation returns the previous destination value
+42 and its replacement returns the copied value 99. The test checks the
+read and write paths in each caller's own parameter space.
+
+[Flat record evidence validation](../src/server/record_mutation/evidence.rs)
+reconstructs the required write and exit checks from the selected typed
+jobs. It compares the full collection, including multiplicity, with solver
+output before accepting aggregate success. Each expected check includes
+its implementation, rule, nominal type and layout, read and write paths,
+and the package call's selected callee, contract, branch and argument order
+where applicable. Shared inputs provide entry facts. Only writes trigger
+the corresponding destination obligations. Missing, duplicated or
+substituted evidence fails. The existing solver still determines the
+verdict for each check and rejection or uncertainty blocks publication.
+
+Both stores select provider VersionHash
+`1014aa03b14bd569274d3bbebc9322e8dc0fe98db60f3e7c4225fea199e80277`.
+The relay's import pin changes. Its VersionHash stays
+`f1f4e56a86f434a43b31b2e9bee29a62b2b12c58d691eef0a08fa13cdb61e5e4`.
+The observer keeps its direct relay pin, VersionHash
+`47f2cc84e7e3429dc326b52d6ac7dde70f40c11d69e388e41d9cbdecaceae744`
+and modular scalar queries. Its concrete Linux receipt follows the new
+transitive provider. The observer also constructs an owned pair with
+ordered local cleanup. Updating the second cleanup to write zero violates
+its positive-field invariant and fails commit. The original cleanup
+selection survives. A pending observer verification from before the
+relay update cannot commit against the new selection.
+
+The two record calls are direct relay exports. The observer selects the
+transitive scalar path and its own cleanup. The test checks Linux O0 and
+O3 before and after replacement and on cold import in both stores.
+Only ABI metadata and the scalar binding are checked for Apple arm64.
+Changing field order, weakening the invariant or attaching a cleanup
+does not satisfy the retained nominal signature. There is no general
+stateful contract variance, cross-package resource disposal or foreign
+loan authorization here.
+
+```sh
+python3 -B draft/build/server/tests/unified_record_closure_repin.py draft/build/server/target/debug/llmlang-server
+```
+
+## Disjoint callback provider dependencies (U043, U044, U057, U079, U080)
+
+The selected callback proof used to reopen every import of the provider
+when its public contract differed from the caller's requirement. With
+disjoint transitives, an unavailable Apple leaf then stopped an otherwise
+unchanged Linux build. Scalar conformance now uses the dependencies resolved
+for that exact typed target, checking their publication inputs against the
+same staged replacement as the binding walk. Contract implication and
+implementation conformance remain separate checks.
+
+The HTTP MCP test publishes two applications and their two typed consumers.
+Four client bindings select a scalar relay and an unsafe pointer identity
+on Linux x86-64 and Apple arm64. The scalar caller retains a result bound
+of at least one. Both relay bindings guarantee at least two. Each build
+closure contains four client bodies, two vendor bodies and exactly one
+target-specific leaf. The vendor's independent Linux record layout, invariant
+and cleanup remain in its Linux selection and outside both client closures.
+
+An unavailable pinned Apple version blocks full verification while Linux
+still executes with the original build inputs. A stale Linux pin blocks
+that build. Repinning Apple and then Linux preserves the relay version and
+caller query while changing concrete verification contexts. A stale build
+receipt and an unbounded callback entry are rejected. Cold File and SQLite
+imports reconstruct the projection and Linux inputs, including the new
+result of nine in place of seven. The companion repin test covers a missing
+Apple binding and an incompatible pointer signature. Apple coverage is
+metadata only. Neither test grants dynamic target or foreign authority.
+
+```sh
+python3 -B draft/build/server/tests/unified_callback_manifest.py draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/unified_callback_repin_e2e.py draft/build/server/target/debug/llmlang-server
+```

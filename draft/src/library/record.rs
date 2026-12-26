@@ -158,6 +158,8 @@ fn wire_scalar_reference(reference: crate::named_function_text::ScalarReference)
         Ok((parameters.iter().map(tag).collect::<Result<Vec<_>>>()?, tag(&result)?))
     };
     let (reference, (parameters, result)) = match reference {
+        ScalarReference::NominalDirect { reference, parameters, result } =>
+            (direct(reference), (parameters, result)),
         ScalarReference::Direct { reference, signature } =>
             (direct(reference), tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
         ScalarReference::LayoutSize { declaration_hash, reference } => {
@@ -199,6 +201,15 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
         });
     }
     let result = record.result.ok_or_else(|| invalid("functions: missing named reference result"))?;
+    if record.parameters.iter().any(|ty| ty.starts_with("Constant_")) {
+        let Some(Reference::Direct(reference)) = record.reference else {
+            return Err(invalid("nominal calls require an exact local reference"));
+        };
+        return Ok(ScalarReference::NominalDirect {
+            reference: DirectCall { impl_hash: reference.impl_hash, required_contract_hash: reference.required_contract_hash },
+            parameters: record.parameters, result,
+        });
+    }
     if record.parameters.iter().chain([&result]).any(|ty| matches!(ty.as_str(), "f16" | "f32" | "f64" | "f80" | "f8e4m3fn" | "f8e5m2")) {
         let Some(Reference::Direct(reference)) = record.reference else {
             return Err(invalid("floating calls require a direct reference"));
@@ -541,6 +552,143 @@ mod unified_function_wire_tests {
     use super::*;
     use crate::semantic_identity::SemanticFunction;
     use crate::unified_imports::{ForeignDeclaration, ImportType};
+
+    #[test]
+    fn active_named_stdlib_wire_binds_versions_identities_and_references() {
+        let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/profiles/linux-framing/stdlib");
+        let package = crate::load(
+            &path,
+            crate::SUPPORTED_LANGUAGE_VERSIONS,
+            crate::LoadOptions::default(),
+        )
+        .unwrap();
+        let mut missing = [0; 5];
+        for (key, row) in &package.tables["functions"] {
+            let bytes = encode_unified_function_row(key, row).unwrap();
+            let (pin, decoded) = decode_unified_function_row(&bytes).unwrap();
+            assert_eq!(&decoded, row);
+            assert_eq!(encode_unified_function_row(&pin, &decoded).unwrap(), bytes);
+            let original = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+            assert!(original.canonical_body.is_none());
+            let reject = |mutate: &dyn Fn(&mut wire::SemanticFunctionRecord)| {
+                let mut changed = original.clone();
+                mutate(&mut changed);
+                assert!(
+                    decode_unified_function_row(&changed.encode_to_vec()).is_err(),
+                    "{key}"
+                );
+            };
+            for version in [None, Some(2)] {
+                reject(&|r| r.canonical_text.as_mut().unwrap().version = version);
+            }
+            reject(&|r| r.body_hash = Some("fa".repeat(32)));
+            reject(&|r| r.impl_hash = Some("fa".repeat(32)));
+            reject(&|r| r.function_signature_hash = Some("fa".repeat(32)));
+            reject(&|r| r.provided_contract_hash = Some("fa".repeat(32)));
+            // Trivia is normalized on input. Durable text must already be canonical.
+            reject(&|r| {
+                r.canonical_text
+                    .as_mut()
+                    .unwrap()
+                    .text
+                    .as_mut()
+                    .unwrap()
+                    .push(' ')
+            });
+            for (index, count) in missing.iter_mut().enumerate() {
+                let mut changed = original.clone();
+                let text = changed.canonical_text.as_mut().unwrap();
+                match index {
+                    0 => text.package_references.clear(),
+                    1 => text.scalar_references.clear(),
+                    2 => text.record_constructor_type_hash = None,
+                    3 => text.record_field_type = None,
+                    _ => text.vector_clone_trap = None,
+                }
+                if changed != original {
+                    assert!(
+                        decode_unified_function_row(&changed.encode_to_vec()).is_err(),
+                        "{key} {index}"
+                    );
+                    *count += 1;
+                }
+            }
+        }
+        assert_eq!(missing, [13, 6, 1, 1, 1]);
+    }
+
+    /// Mutate the actual selected FUNCTIONS envelopes before admission. Rebuilding
+    /// a corrupt dump without repairing its index would only test archive seals.
+    #[test]
+    #[ignore = "wave 7 profile wire replay"]
+    fn profile_named_wire_rejects_stale_identity_and_missing_references() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../..");
+        let index: Value = serde_json::from_str(include_str!(
+            "../../build/server/tests/fixtures/active_named_profiles.json"
+        ))
+        .unwrap();
+        let (mut total, mut package_refs, mut scalar_refs, mut callbacks) = (0, 0, 0, 0);
+        for (path, selected) in index.as_object().unwrap() {
+            let package = crate::load(
+                &root.join(path),
+                crate::SUPPORTED_LANGUAGE_VERSIONS,
+                crate::LoadOptions::default(),
+            )
+            .unwrap();
+            let rows = &package.tables["functions"];
+            assert_eq!(rows.len() as u64, selected["rows"].as_u64().unwrap());
+            for (key, row) in rows {
+                let bytes = encode_unified_function_row(key, row).unwrap();
+                let wire = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+                assert!(wire.canonical_body.is_none());
+                let text = wire.canonical_text.as_ref().unwrap();
+                let reject = |field: &str, mutate: &dyn Fn(&mut wire::SemanticFunctionRecord)| {
+                    let mut bad = wire.clone();
+                    mutate(&mut bad);
+                    assert!(
+                        decode_unified_function_row(&bad.encode_to_vec()).is_err(),
+                        "{path} {key} {field}"
+                    );
+                };
+                reject("version", &|r| {
+                    r.canonical_text.as_mut().unwrap().version = Some(99)
+                });
+                reject("identity", &|r| r.impl_hash = Some("ab".repeat(32)));
+                if !text.package_references.is_empty() {
+                    package_refs += 1;
+                    reject("package", &|r| {
+                        r.canonical_text.as_mut().unwrap().package_references.pop();
+                    });
+                    reject("contract", &|r| {
+                        r.canonical_text.as_mut().unwrap().package_references[0]
+                            .required_contract_hash = "ab".repeat(32)
+                    });
+                }
+                if !text.scalar_references.is_empty() {
+                    scalar_refs += 1;
+                    reject("scalar", &|r| {
+                        r.canonical_text.as_mut().unwrap().scalar_references.pop();
+                    });
+                }
+                if text
+                    .scalar_signature
+                    .as_deref()
+                    .is_some_and(|s| s.contains("Callable"))
+                {
+                    callbacks += 1;
+                    reject("callback", &|r| {
+                        r.canonical_text.as_mut().unwrap().scalar_signature = None
+                    });
+                }
+                total += 1;
+            }
+        }
+        assert_eq!(
+            (total, package_refs, scalar_refs, callbacks),
+            (309, 42, 76, 15)
+        );
+    }
 
     fn scalar_envelope(value: i64) -> Value {
         json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
@@ -1202,6 +1350,53 @@ mod unified_function_wire_tests {
         let text = wire.canonical_text.as_mut().unwrap().text.as_mut().unwrap();
         *text = text.replace("shared_library_only", "static_library_only");
         assert!(decode_unified_function_row(&wire.encode_to_vec()).is_err());
+    }
+
+    #[test]
+    fn foreign_text_accepts_trivia_only_before_wire_encoding() {
+        use crate::named_function_text::NamedFunctionText;
+        let source = r#"/* service */ extern "C" from "a\\b\"z" using
+                shared_library_first symbol "dispatch" ;"#;
+        let declaration = NamedFunctionText::authored_foreign(source).unwrap().unwrap();
+        assert_eq!(declaration.library, "a\\b\"z");
+        let named = NamedFunctionText::from_foreign(&declaration).unwrap();
+        let mut function = new_function(&"ab".repeat(32), &declaration.canonical_body().unwrap(),
+            &"cd".repeat(32), "x86_64", "linux");
+        function.named_text = Some(named.clone());
+        let bytes = encode_unified_function_row(&function.impl_hash, &function.to_row().unwrap()).unwrap();
+        let wire = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+        let (key, row) = decode_unified_function_row(&bytes).unwrap();
+        assert_eq!(encode_unified_function_row(&key, &row).unwrap(), bytes);
+        for wrong in [
+            named.text.replace("\"C\"", ""),
+            named.text.replace("\"C\"", "\"system\""),
+            named.text.replace("\"C\"", "\"C\"suffix"),
+            named.text.replace("shared_library_first", "native_package"),
+            named.text.replace("dispatch", "unbound.name"),
+            named.text.replace(";", " version \"1\";"),
+            format!("{} {}", named.text, named.text),
+        ] {
+            assert!(NamedFunctionText::authored_foreign(&wrong).is_err(), "{wrong}");
+            let mut forged = wire.clone();
+            forged.canonical_text.as_mut().unwrap().text = Some(wrong);
+            assert!(decode_unified_function_row(&forged.encode_to_vec()).is_err());
+        }
+        for index in 0..9 {
+            let mut forged = wire.clone();
+            let text = forged.canonical_text.as_mut().unwrap();
+            match index {
+                0 => text.version = None,
+                1 => text.version = Some(2),
+                2 => text.text = Some(source.into()),
+                3 => text.scalar_signature = Some("unsafe () -> I32".into()),
+                4 => forged.body_hash = Some("ef".repeat(32)),
+                5 => forged.impl_hash = Some("ef".repeat(32)),
+                6 => forged.function_signature_hash = Some("ef".repeat(32)),
+                7 => forged.canonical_body = Some(wire_ast(&function.canonical_body).unwrap()),
+                _ => forged.arch = Some("aarch64".into()),
+            }
+            assert!(decode_unified_function_row(&forged.encode_to_vec()).is_err(), "{index}");
+        }
     }
 
     fn new_function(signature: &str, ast: &Value, contract: &str, arch: &str, os: &str) -> SemanticFunction {

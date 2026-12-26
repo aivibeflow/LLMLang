@@ -160,7 +160,40 @@ fn read_registry() -> Result<Vec<Registration>> {
         let evidence = errno_evidence(primitive).expect("known errno operation");
         entries.push(Registration::new(ERRNO, primitive, &contract, &evidence)?);
     }
+    let hosted: std::collections::BTreeMap<String, Value> =
+        serde_json::from_str(include_str!("hosted_contracts.json"))?;
+    for (name, model) in hosted {
+        let signature = hosted_signature(&name).ok_or_else(|| invalid("unknown hosted primitive"))?;
+        entries.push(Registration::new(hosted_schema(&name), &name, &contract,
+            &json!({"signature": signature, "model": model}))?);
+    }
     Ok(entries)
+}
+
+pub fn hosted_schema(name: &str) -> &'static str {
+    if name.starts_with("builtin__atomic_") {
+        "llmlang-atomic-primitive/v1"
+    } else {
+        "llmlang-host-thread-primitive/v1"
+    }
+}
+
+pub fn hosted_signature(name: &str) -> Option<&'static str> {
+    crate::named_function_text::PRIMITIVE_TAILS.into_iter()
+        .find(|(n, _, _)| *n == name && ["builtin__atomic_", "builtin__task_", "builtin__thread_"]
+            .iter().any(|prefix| n.starts_with(prefix)))
+        .map(|(_, _, signature)| signature)
+}
+
+pub const HOSTED: &str = "hosted_primitive";
+
+pub fn check_hosted_body(body: &Value) -> Result<()> {
+    let reference = body["body"]["statements"][0]["value"]["reference"].as_str()
+        .ok_or_else(|| invalid("missing hosted registration"))?;
+    let row = registrations()?.iter().find(|r| r.reference == reference && hosted_signature(&r.primitive).is_some())
+        .ok_or_else(|| invalid("unknown hosted registration"))?;
+    wrapper_name(body, &row.contract)?;
+    Ok(())
 }
 
 fn named(primitive: &str, contract: &str) -> Result<&'static Registration> {
@@ -208,6 +241,17 @@ pub fn resolve(reference: &str, provided_contract_hash: &str) -> Result<&'static
 /// Build the canonical tail wrapper of a registered builtin operation.
 pub fn wrapper_body(primitive: &str, provided_contract_hash: &str) -> Result<Value> {
     let row = named(primitive, provided_contract_hash)?;
+    if let Some(signature) = hosted_signature(primitive) {
+        let typed = crate::signature::decode_signature(signature)?;
+        let parameters: Vec<_> = typed["parameters"].as_array().unwrap().iter().map(|p| &p["type"]).collect();
+        let arguments: Vec<_> = (0..parameters.len()).map(|id| json!({"kind":"binding", "id":id})).collect();
+        return Ok(json!({
+            "encoding_version": crate::canonical_ast::AST_ENCODING_VERSION,
+            "body": {"kind": HOSTED, "parameters": parameters, "result": typed["result"],
+                "statements": [{"kind": "return", "value": {"kind": "primitive_call",
+                    "reference": row.reference, "arguments": arguments, "result": typed["result"]}}]},
+        }));
+    }
     let parameters = row.parameters()?;
     let result = match primitive {
         "builtin__syscall"
@@ -244,7 +288,7 @@ pub fn wrapper_body(primitive: &str, provided_contract_hash: &str) -> Result<Val
 pub fn wrapper_name(body: &Value, provided_contract_hash: &str) -> Result<Option<&'static str>> {
     let wrapper = &body["body"];
     let tail = &wrapper["statements"][0]["value"];
-    if !matches!(wrapper["result"].as_str(), Some("AbiResult" | "Never" | "CMutPtr<I32>"))
+    if wrapper["kind"] != HOSTED && !matches!(wrapper["result"].as_str(), Some("AbiResult" | "Never" | "CMutPtr<I32>"))
         && !(wrapper["result"] == "i64" && tail["kind"] == "primitive_call")
     {
         return Ok(None);
@@ -303,7 +347,12 @@ pub(crate) fn check_function(manifest: &Manifest, function: &SemanticFunction) -
             .map(|name| format!("{name}: Usize"))
             .collect::<Vec<_>>()
             .join(", ");
-        if name == "builtin__syscall" {
+        if let Some(signature) = hosted_signature(name) {
+            if function.arch != "x86_64" || function.os != "linux" || function.named_text.is_none() {
+                return Err(invalid("hosted primitive requires named Linux x86-64 scope"));
+            }
+            signature.to_owned()
+        } else if name == "builtin__syscall" {
             if function.arch != "x86_64" || function.os != "linux" {
                 return Err(invalid("the I64 syscall primitive wrapper requires Linux x86-64 scope"));
             }

@@ -24,6 +24,7 @@
 //! caller's membership and excludes obligations and runs from VersionHash.
 
 mod semantic;
+mod static_image;
 #[cfg(test)]
 mod cleanup_tests;
 #[cfg(test)]
@@ -248,6 +249,37 @@ pub(super) fn publication_selection(program: &Program) -> Result<PublicationSele
     Ok(selection)
 }
 
+/// Replay the owner's graph without consulting live providers. Unpinned
+/// imports remain legal in a draft. Reproject from the actual local roots
+/// so that omitting a static or a constants-only root also fails closed.
+pub(super) fn check_draft_selection(server: &Server, program: &Program) -> Result<()> {
+    // Check both sides so deleting the sole selected declaration still
+    // triggers replay. Empty workspaces need no version stamp.
+    let declarations = ["structures", "structure_layouts", "structure_types",
+        "structure_bindings", "exports", "static_variables", "constants"];
+    let present = declarations.iter().any(|table| {
+        !program.tables[*table].is_empty() || program.tables["versions"].values().any(|row| {
+            row["selected_manifest"][*table].as_array().is_some_and(|rows| !rows.is_empty())
+        })
+    });
+    if !present {
+        for (key, row) in &program.tables["functions"] {
+            llmlang_spg::semantic_identity::SemanticFunction::from_row(key, row).map_err(validation)?;
+        }
+        return Ok(());
+    }
+    llmlang_spg::constant::validate_names(program.tables["constants"].values()).map_err(validation)?;
+    let version = Server::unified_version_hash(program)?;
+    let actual = projection(server, program)?;
+    if actual["version_hash"] != version
+        || program.tables["versions"].get(version).map(|row| &row["selected_manifest"])
+            != Some(&actual["projection"])
+    {
+        return Err(validation("stored draft differs from its selected manifest"));
+    }
+    Ok(())
+}
+
 /// Compute the projection report for the candidate's own publication view.
 fn projection(server: &Server, program: &Program) -> Result<Value> {
     let graph = publication_view(server, program)?;
@@ -415,6 +447,12 @@ impl ClosureMembers {
         if self.initialization != self.semantic.finish()? {
             return Err(validation("static initialization order differs from selected closure"));
         }
+        for (owner, (_, roots)) in &self.semantic.static_roots {
+            let selected = self.semantic.rows.get(owner).and_then(|rows| rows.get("static_variables"));
+            if !roots.iter().eq(selected.into_iter().flatten()) {
+                return Err(validation("selected owner has omitted static declarations or stale revisions"));
+            }
+        }
         if self.initialization.is_empty() { return Ok(Default::default()); }
         let mut images = BTreeMap::new();
         for (owner, _) in &self.initialization {
@@ -428,7 +466,10 @@ impl ClosureMembers {
                 .ok_or_else(|| validation(format!("missing or repeated static {owner}/{hash}")))?;
             slots.push((llmlang_spg::semantic_identity::static_revision(hash).map_err(validation)?.1.content_hash, parts));
         }
-        Ok(super::native_static::Plan(slots))
+        if images.values().any(|image| !image.is_empty()) {
+            return Err(validation("selected owner has omitted static declarations"));
+        }
+        Ok(super::native_static::Plan(slots, Default::default()))
     }
 
     pub(super) fn selects_function(&self, owner: &str, id: &str) -> bool {
@@ -549,7 +590,8 @@ impl ClosureMembers {
             .copied()
             .map(str::to_owned)
             .collect::<BTreeSet<_>>();
-        for (_, parts) in &self.static_plan()?.0 {
+        let static_plan = self.static_plan_for(target)?;
+        for (_, parts) in &static_plan.0 {
             known.extend(super::dependency_upgrade::effects::static_features(parts)?.into_iter().map(str::to_owned));
         }
         for (key, owner) in owners {
@@ -583,12 +625,15 @@ impl ClosureMembers {
                 json!({"inputs":owner.publication_inputs()?, "functions":summaries}),
             );
         }
-        let graph = json!({
+        let mut graph = json!({
             "registry_digest":hash(&("adr-076/v1", llmlang_spg::capabilities::NAMES))?,
             "target":target, "owners":selected, "declarations":self.semantic.rows,
             "bindings":self.bindings, "requirements":self.requirements, "links":self.links.iter().collect::<Vec<_>>(),
             "initialization":self.initialization, "known_features":known
         });
+        if !static_plan.1.is_empty() {
+            graph["static_startup"] = self.static_evidence(&static_plan, &graph["owners"])?;
+        }
         Ok(json!({"digest":hash(&("adr-076/selected-graph/v1",&graph))?, "inventory":graph}))
     }
 
@@ -823,8 +868,8 @@ fn visit_implementation<'a>(
             let body = &owner.tables["functions"][hash]["canonical_body"];
             if let Some(app) = llmlang_spg::checked_callback::Application::from_body(body).map_err(validation)? {
                 if let llmlang_spg::checked_callback::Target::DirectCall(reference) = app.target {
-                    members.semantic.lifecycle_features.extend(super::dependency_upgrade::callbacks::provider_closure(
-                        server, owner, &reference.impl_hash, target)?);
+                    members.semantic.lifecycle_features.extend(super::dependency_upgrade::callbacks::provider_closure_in(
+                        server, owner, &reference.impl_hash, target, view.replacement, None)?);
                 }
             }
         }
@@ -1058,13 +1103,12 @@ fn visit_requirements(
                         record_proof = Some(super::dependency_upgrade::callbacks::records::selection(&owner.package(),&provider.package(),
                             reference,&provider.tables["functions"][selected.implementation_hash],
                             &selected.pin.required_contract_hash)?);
-                    } else if selected.interface_hash != reference.required_interface_hash {
-                        super::dependency_upgrade::prove(server, owner, reference, provider,
-                            selected.implementation_hash, &selected.pin.required_contract_hash, &mut json!({}))?;
                     }
+                    let refinement = (record_proof.is_none() && selected.interface_hash != reference.required_interface_hash)
+                        .then_some((owner, reference, selected.pin.required_contract_hash.as_str()));
                     let hash = selected.implementation_hash;
-                    members.semantic.lifecycle_features.extend(super::dependency_upgrade::callbacks::provider_closure(
-                        server,provider,hash,target)?);
+                    members.semantic.lifecycle_features.extend(super::dependency_upgrade::callbacks::provider_closure_in(
+                        server,provider,hash,target,view.replacement,refinement)?);
                     let row = &provider.tables["functions"][hash];
                     let function = llmlang_spg::semantic_identity::SemanticFunction::from_row(hash, row).map_err(validation)?;
                     let signature = provider.package().function_signature(row).map_err(validation)?;
@@ -1094,6 +1138,7 @@ fn visit_requirements(
                 || super::startup_frame::project_helper::covers(function)
                 || super::startup_frame::ordinary_launcher::covers(function)
                 || super::record_call::tail(function)
+                || super::structural_result::nominal::external(function)?.is_some()
                 || super::foreign_tail::covers(function)
                 || function["canonical_body"]["body"]["kind"] == "checked_apply"
                 || super::native::dependent_tail::is_body(&function["canonical_body"])
@@ -1889,6 +1934,26 @@ mod tests {
         members.initialization.clear();
         assert!(members.static_plan().err().unwrap().message.contains("initialization order"));
         let key = members.semantic.rows.keys().next().unwrap().clone();
+        let omitted = members.semantic.rows.get_mut(&key).unwrap()
+            .get_mut("static_variables").unwrap().pop_first().unwrap();
+        members.initialization = members.semantic.finish()?;
+        assert!(members.static_plan().err().unwrap().message.contains("omitted static"));
+        members.semantic.rows.get_mut(&key).unwrap()
+            .get_mut("static_variables").unwrap().insert(omitted);
+        members.initialization = members.semantic.finish()?;
+        let roots = members.semantic.rows.get_mut(&key).unwrap().remove("static_variables").unwrap();
+        members.initialization.clear();
+        assert!(members.static_plan().err().unwrap().message.contains("omitted static"));
+        members.semantic.rows.get_mut(&key).unwrap().insert("static_variables", roots);
+        members.initialization = members.semantic.finish()?;
+        let other = "other[unified:other]".to_owned();
+        members.semantic.rows.insert(other.clone(), Default::default());
+        members.semantic.dependencies.entry(key.clone()).or_default().insert(other.clone());
+        members.semantic.dependencies.entry(other.clone()).or_default().insert(key.clone());
+        let cycle = members.static_plan().err().unwrap();
+        assert!(cycle.message.contains("initialization dependency cycle")
+            && cycle.message.contains(&key) && cycle.message.contains(&other), "{cycle}");
+        members.semantic.dependencies.clear();
         members.semantic.dependencies.entry(key.clone()).or_default().insert(key.clone());
         let error = members.static_plan().err().unwrap();
         assert!(error.message.contains("initialization dependency cycle") && error.message.contains(&key), "{error}");

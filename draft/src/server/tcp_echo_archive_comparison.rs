@@ -460,6 +460,10 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     let candidate = tcp_echo_archive::project(source, &providers).map_err(validation)?;
     for (before, after) in [
         ("sockaddr_in_loopback(0)", "sockaddr_in_loopback(1)"),
+        ("&mut address_size", "&mut client"),
+        ("accept(listener, null, null)", "accept(listener, null, &mut address_size)"),
+        ("let mut received = [0_u8; 19]", "let mut received = [0_u8; 18]"),
+        ("if client >= 0", "if client > 0"),
         ("accept(listener, null, null)", "accept(client, null, null)"),
         (
             "(server, client, &mut response)",
@@ -528,6 +532,8 @@ fn archived_localhost_echo_observes_progress_and_cleanup() -> Result<()> {
     let (output, mut providers) = lower(&package)?;
     let file = syn::parse_file(&output.source).map_err(validation)?;
     let item = checked_item(&file)?;
+    let projection = historical(item, &providers)?;
+    crate::native_resource::affine::stream_cleanup::tcp(&projection["body"]);
     let mut wrong = item.clone();
     let original = wrong.block.to_token_stream().to_string();
     let edit = original.replacen("bytes [count ..]", "bytes [..]", 1);
@@ -668,6 +674,9 @@ fn archived_localhost_echo_observes_progress_and_cleanup() -> Result<()> {
             run(1, setup().into_iter().chain([Write(11, 19, 19), Read(12, 19, 19, true)]).chain(cleanup()));
             run(1, setup().into_iter().chain(exchange()).chain([Write(1, 19, -28)]).chain(cleanup()));
             run(1, setup().into_iter().chain(exchange()).chain([Write(1, 19, 19), Close(12, -4), Close(11, 0), Close(10, 0)]));
+            run(1, setup().into_iter().chain(exchange()).chain([Write(1, 19, 19), Close(12, -4), Close(11, -4), Close(10, -4)]));
+            run(1, setup().into_iter().chain([Write(11, 19, 19), Read(12, 19, 19, false),
+                Write(12, 19, 19), Read(11, 19, 19, true)]).chain(cleanup()));
             run(0, setup().into_iter().chain([
                 Write(11, 19, -4), Write(11, 19, 5), Write(11, 14, 14),
                 Read(12, 19, 6, false), Read(12, 13, -4, false), Read(12, 13, 13, false),

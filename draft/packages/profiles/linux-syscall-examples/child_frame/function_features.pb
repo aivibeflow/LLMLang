@@ -1,0 +1,35 @@
+HR
+package_name:child_frameRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfRà
+rowsHR˝
+Å00677d2568c1fd4a265bbed43bcf76604e41391192af83bad2f540628810c080:bf1c227e539470c255080a513244b3beba0eb5c1b35034123743ba29df136e61HR[
+analysis_context_digest:@bf1c227e539470c255080a513244b3beba0eb5c1b35034123743ba29df136e61R
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@00677d2568c1fd4a265bbed43bcf76604e41391192af83bad2f540628810c080R
+status:completeR˝
+Å15df0a3a6813bb5acac929b1f30af494b920e79584da268c5ab1ae3f438d22ca:309d3ff2acbabb4a2a5cd4684d309f7019cfa9c203798ed8ab66790d5b4e0c34HR[
+analysis_context_digest:@309d3ff2acbabb4a2a5cd4684d309f7019cfa9c203798ed8ab66790d5b4e0c34R
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@15df0a3a6813bb5acac929b1f30af494b920e79584da268c5ab1ae3f438d22caR
+status:completeR˝
+Å1b3dfd436cad3fb51e366d378d80a60455acaac0d27e39f45840b9f747341a4c:bc706c472d50fae36477a56e508dc4b874b52c90c3050c6abf79fd5830ffc860HR[
+analysis_context_digest:@bc706c472d50fae36477a56e508dc4b874b52c90c3050c6abf79fd5830ffc860R
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@1b3dfd436cad3fb51e366d378d80a60455acaac0d27e39f45840b9f747341a4cR
+status:completeR˝
+Å99976d16fe05cc04823f04d609adf2691ef433ab44a7cbdf46c148e662f4b832:5e249659edc4f9625e985c71b8dbae6a7ed1e12ab9287304b4cdba05709c3935HR[
+analysis_context_digest:@5e249659edc4f9625e985c71b8dbae6a7ed1e12ab9287304b4cdba05709c3935R
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@99976d16fe05cc04823f04d609adf2691ef433ab44a7cbdf46c148e662f4b832R
+status:completeR˝
+Åda419db0c0d00bd4afdd61a2a653746b7727e90d19e550910cadc11f76b8bc9c:d5bb32cef848f39605c1b30855a76b478d827579d8cd7306e7fa68c181f8d511HR[
+analysis_context_digest:@d5bb32cef848f39605c1b30855a76b478d827579d8cd7306e7fa68c181f8d511R
+diagnostics@R$
+direct_features@R:lang.type.i64RM
+	impl_hash:@da419db0c0d00bd4afdd61a2a653746b7727e90d19e550910cadc11f76b8bc9cR
+status:completeRP
+version_hash:@38690e424cef1d3e7610e7d861b53e94b1074dd0e2d882d81516afce866643e8

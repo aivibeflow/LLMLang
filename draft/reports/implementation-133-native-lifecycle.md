@@ -75,3 +75,179 @@ two contexts and retains the archive's two. Portable metadata tests exercise
 target-specific argument and return classification and layout mismatch.
 No native Darwin execution, arbitrary callback shapes, external library
 version discovery or complete transitive dynamic loader inventory is covered.
+
+## Mixed callback slots across cold imports (U057, U133)
+
+The [mixed callback witness](../build/server/tests/unified_native_callback_slots.py)
+publishes three bindings through HTTP MCP. Linux x86-64 selects two
+versioned providers for the same library and symbol, one static-only and
+one shared-only. The Apple arm64 binding selects a separate shared-only
+declaration in the publication metadata. Its absent provider is outside
+the Linux build. The C caller supplies a known doubling function.
+
+Lowering keeps each reachable unified declaration's exact import policy
+independent of its resolution. Receipt generation and staging require the
+same implementation keys and check the policy, linkage, provenance,
+symbol, target and C contract. This prevents a missing unified archive
+receipt from reaching the historical archive lookup. Legacy C imports
+keep their existing behavior. Staging rechecks state-directory metadata,
+including an observed absence. A newly appearing file or substitution of
+a symlink cannot satisfy that observation. The checks add no wire fields.
+
+The [staging test](../src/server/native_dependency_tests.rs) removes each
+resolution with both artifacts still installed and changes the policy,
+target, enclosing convention and nested callback convention independently.
+The HTTP test checks missing providers and version reports, stale and
+partial receipts, changed metadata bytes and optimization mismatch.
+Rejected builds preserve the prior output. Updating the shared provider
+under the same version assertion changes its artifact identity and keeps
+the static receipt. The Linux witness observes 23 and 27 before replacement,
+then 23 and 31 at O0 and O3. File and SQLite each restore the package in
+a fresh state directory, refuse a build without providers, then replay
+both optimization levels with the exact provider files and assertions.
+The package VersionHash is
+`782f63f9e3b747c4d853c4fd49f7204936db7f594785261f036c945d4c9019f4`.
+Foreign behavior remains assumed. Apple coverage is metadata only.
+
+```sh
+python3 -B draft/build/server/tests/unified_native_callback_slots.py draft/build/server/target/debug/llmlang-server
+```
+
+## Matching merged aggregate callback receipts (U052, U133)
+
+A selected declaration can serve several callers. Checking each proof
+against a projection of the merged receipt detects missing and changed
+entries, but filtering by the expected caller can hide an additional
+caller. The selected build now also checks every record copy, record
+callback and pointer callback plan against the set of replayed
+(declaration implementation, caller implementation) pairs. A plan without
+a matching proof fails with `MissingDependency`. The existing per-edge
+comparison still requires all slots, layouts, owners and contract fields
+of that projection to match.
+
+The [HTTP test](../build/server/tests/unified_aggregate_receipt.py)
+uses the existing `vendor.compute` guarantee `result.x == value.y`.
+Three Linux exports call the same foreign `adapt` declaration with one
+known record callback. The by-value caller has no read plan. The shared
+and exclusive callers copy before the native call and preserve the input
+record. The shared read permits other shared reads. The exclusive read
+requires disjoint storage. Only the three callers, application and typed
+consumer are selected from the client. A private signature carrier is
+checked in the workspace and excluded from the build.
+
+The test checks the retained function signature and public requirement,
+the registry and selected capability digest, and the callback's exact
+structure and layout spelling. This two-I32 record occupies eight bytes
+with alignment four and field offsets zero and four. The System V callback
+uses RDI and RAX. A compatible callback replacement keeps the caller and
+implication proof and changes the implementation proof and provider pin.
+The test also changes the native artifact separately. Missing receipts,
+wrong caller keys, a changed convention, offsets or parameter placement,
+a stale graph or refinement context and the missing selected artifact
+must leave the last successful output intact.
+
+Both static-only and shared-only runs install a competing provider.
+For input (17, 30) all three calls return (30, 17), then (30, 30) after
+repinning, then (30, 34) with the replacement native artifact. Fresh
+File and SQLite imports replay the repinned O0 and replacement O3 inputs
+for each policy. This is a conditional Linux witness. Foreign code
+remains assumed. The existing Linux-only authoring gate rejects this
+foreign tail at other target scopes. No native Darwin behavior, reference
+retention or ownership transfer is established.
+
+```sh
+python3 -B draft/build/server/tests/unified_aggregate_receipt.py draft/build/server/target/debug/llmlang-server
+```
+
+## Retaining a native selection across a rejected commit (U090, U133, U134)
+
+A workspace verification can select foreign implementations during
+dependency admission even when the client omits `native_candidate`.
+Previously a failed commit could replace that revision's successful report
+with a rejection. A retry after restart then had no earlier artifact
+identity to compare against. The [recording step](../src/server/lib.rs)
+now applies the same preservation check to verification and commit before
+writing either verification history or workspace state. The failed result
+is returned with its diagnostics. A successful explicit verification can
+still replace the selection.
+
+The [transaction test](../build/server/tests/unified_native_transaction.py)
+publishes a three-caller aggregate callback and reopens the client. It
+runs File with a static-only archive and SQLite with a shared-only object.
+Both environments include the competing linkage form. The test removes
+the selected provider before commit and restarts with a different valid
+provider. Both commits fail. The successful recheck keeps the public
+callback requirement, implication and implementation proof identities.
+Foreign edge obligation hashes stay fixed while their concrete query
+hashes change. This comparison concerns proof identity and makes no claim
+about solver cache hits.
+
+Adding a version report after candidate verification changes the selected
+inputs even when artifact bytes are unchanged. Commit refuses until the
+metadata is reverified. An unsupported Apple target request cannot clear
+the earlier selection. The test compares the raw draft and publication
+tables, including obligations, across failed retries and restarts.
+
+After re-verification the Linux O0 witness executes all three exports.
+An edited candidate can change the VersionHash before publication. Its
+feature index is derived from the edited graph. The stored index is checked
+against the active publication, which is still authenticated independently
+along with every selected provider. Corrupting the live base index blocks
+verification. Restoring it allows the edited candidate to be checked.
+
+Removing the shared-reference C export invalidates the old workspace
+revision. The O3 selection drops precisely that caller's copy and callback
+plans. Replaying either obsolete plan fails. The O3 consumer executes the
+remaining by-value and exclusive-copy exports and checks that the original
+record stays unchanged. These controls retain the existing conditional
+foreign assumptions and do not execute Darwin code.
+
+```sh
+python3 -B draft/build/server/tests/unified_native_transaction.py draft/build/server/target/debug/llmlang-server
+```
+
+## Independent workspaces and switched publications (U031, U090)
+
+A commit can exit after switching the package directory and before
+saving the winning workspace into the catalog. In that interval the
+predecessor and journal both carry reports for the committing revision.
+Recovery used to check the journal's status and proof-run references
+without comparing its native candidate against that earlier verification.
+A changed artifact identity could therefore survive journal replay.
+[Recovery](../src/server/live_publication.rs) and commit now share
+the [same selection comparison](../src/server/lib.rs) for a previously
+verified revision. It checks native candidate inputs, foreign resolutions
+and selected package providers. Recovery compares the durable observations
+from the transaction. Subsequent builds still discover and check their own
+provider environment.
+
+The [process-exit regression](../src/server/native_dependency_tests.rs)
+interrupts a commit after the directory switch with a second verified
+workspace open. On each store it independently changes the candidate
+artifact digest, the foreign proof's resolution and the selected provider
+map. Recovery must refuse each changed journal and retain the predecessor.
+The original journal recovers, closes the competing workspace to commit,
+and supplies the exact inputs for an ordinary build.
+
+The [MCP interleaving](../build/server/tests/unified_native_workspaces.py)
+opens two workspaces on one publication. The writer removes the C export
+taking a shared reference. The other workspace retains the original
+selection. Both verify before the provider artifact and metadata change.
+Neither can commit against those stale inputs. The test compares the live
+tables, obligations, package files and uncommitted workspace before and
+after the refusals. After re-verification the writer publishes a two-caller
+selection. The other workspace remains superseded across restart and
+after a fresh workspace restores the original export and VersionHash.
+
+The Linux archive case starts on File and imports into SQLite. The shared
+case starts on SQLite and imports into File. The O0 consumer observes
+(30, 17) and the O3 consumer observes (30, 21) after replacement. Both
+use the original copy and callback plans and preserve the input. The
+test compares every package file digest across the clean import, including
+the feature index, then replays the selected build inputs. This exercises
+interleaved workspaces under the existing single-writer rules. No native
+Apple execution or new foreign assumptions are involved.
+
+```sh
+python3 -B draft/build/server/tests/unified_native_workspaces.py draft/build/server/target/debug/llmlang-server
+```

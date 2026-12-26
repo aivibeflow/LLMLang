@@ -385,3 +385,211 @@ fn native_candidate_filters_unreachable_policy() -> Result<()> {
     }
     Ok(())
 }
+
+#[test]
+fn mixed_native_staging_requires_the_lowered_slots() -> Result<()> {
+    use llmlang_spg::unified_imports::ImportType;
+    let state = private_state_directory();
+    let mut server = Server::open(state.path())?;
+    let dir = state.path().join("native-libraries/linux-x86_64");
+    install(&dir, false, 3, "dispatch");
+    install(&dir, true, 7, "dispatch");
+    let vendor = stage(&mut server, "vendor", None)?;
+    server.call("commit_workspace", vendor)?;
+    let program = server.active_unified("vendor")?.unwrap().1;
+    let target = native::LINUX_X86_64;
+    let members = publication::target_members(&server, program, target, true)?;
+    let dependencies = server.selected_providers(&members)?;
+    let graph = members.capability_graph(&server, program, target, true)?;
+    let proofs = dependency_upgrade::build_refinements(
+        &server, program, &dependencies, target, &members, &graph["digest"],
+    )?;
+    let mut package = server.combine_selected(program, &dependencies)?;
+    let (mut output, _) = server.native_output_selected(
+        program,
+        &mut package,
+        target,
+        true,
+        RuntimeProfile::Auto,
+        None,
+        Some((&dependencies, members)),
+        None,
+        None,
+    )?;
+    assert_eq!(output.native_slots.len(), 2);
+    proofs.check_native(&output)?;
+    // These are direct native exports. Even a valid lowered declaration
+    // gives no authority to add an unproved copy or callback application.
+    let key = output.native_slots.keys().next().unwrap().clone();
+    let caller = "ab".repeat(32);
+    let original = output.native_resolutions[&key].clone();
+    let mut read = original.clone();
+    read.record_reads.insert(caller.clone(), vec![]);
+    let mut record = original.clone();
+    record.record_callbacks.insert(caller.clone(), BTreeMap::new());
+    let mut pointer = original.clone();
+    pointer.pointer_callbacks.insert(caller, BTreeMap::new());
+    for bad in [read, record, pointer] {
+        output.native_resolutions.insert(key.clone(), bad);
+        let error = proofs.check_native(&output).unwrap_err();
+        assert_eq!(error.code, "MissingDependency");
+        assert!(error.message.contains("unproved native caller plan"));
+    }
+    output.native_resolutions.insert(key, original);
+    let scratch = tempfile::tempdir_in(state.path())?;
+    let stage = |o: &native::Output| {
+        c_abi::stage_archives(o, Some(state.path()), scratch.path(), target).map(drop)
+    };
+    assert!(c_abi::stage_archives(
+        &output,
+        Some(state.path()),
+        scratch.path(),
+        native::MACOS_AARCH64
+    )
+    .is_err());
+    for (key, kind) in output.native_slots.clone() {
+        // Both providers still exist. Neither can supply an absent receipt.
+        let original = output.native_resolutions.remove(&key).unwrap();
+        assert!(unified_native::receipt(&output).is_err());
+        assert!(stage(&output)
+            .unwrap_err()
+            .message
+            .contains("missing or unexpected"));
+        let mut policy = original.clone();
+        policy.kind = match kind {
+            ImportType::StaticLibraryOnly => ImportType::StaticLibraryFirst,
+            _ => ImportType::SharedLibraryFirst,
+        };
+        let mut convention = original.clone();
+        convention.contract.calling_convention = "stdcall";
+        let mut callback = original.clone();
+        callback.contract.callbacks[0].contract.calling_convention = "stdcall";
+        for bad in [policy, convention, callback] {
+            output.native_resolutions.insert(key.clone(), bad);
+            assert!(stage(&output)
+                .unwrap_err()
+                .message
+                .contains("inconsistent native"));
+        }
+        let sidecar = original
+            .path
+            .with_extension(if original.linkage == "static" {
+                "a.native.json"
+            } else {
+                "so.native.json"
+            });
+        fs::write(&sidecar, b"{}")?;
+        assert!(unified_native::inventory::recheck_metadata(&original).is_err());
+        fs::remove_file(&sidecar)?;
+        unified_native::inventory::recheck_metadata(&original)?;
+        output.native_resolutions.insert(key, original);
+    }
+    stage(&output)?;
+    Ok(())
+}
+
+#[test]
+fn switched_native_commit_preserves_verified_selection() -> Result<()> {
+    for store in [StateStore::File, StateStore::Sqlite] {
+        let dir = private_state_directory();
+        let root = dir.path();
+        let libs = root.join("native-libraries/linux-x86_64");
+        install(&libs, false, 3, "dispatch");
+        install(&libs, true, 7, "dispatch");
+        let mut server = Server::open_with_store(root, store)?;
+        let source = stage(&mut server, "vendor", None)?;
+        let vendor = server.call("commit_workspace", source)?;
+        let client = stage(
+            &mut server,
+            "client",
+            Some(("vendor", vendor["version_hash"].as_str().unwrap())),
+        )?;
+        server.call("commit_workspace", client)?;
+        let open = |s: &mut Server| s.call("open_workspace", json!({"package_name":"client"}));
+        let rival = open(&mut server)?;
+        let rival_scope = json!({"workspace_id":rival["workspace_id"],"expected_revision":0});
+        verify(&mut server, candidate(&rival_scope))?;
+        let edit = open(&mut server)?;
+        let key = edit["workspace_id"].as_str().unwrap();
+        let api = edit["exports"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .find(|b| b["name"] == "client.loaded")
+            .unwrap()["interface_hash"]
+            .clone();
+        let staged = server.call(
+            "apply_change_set",
+            json!({
+                "workspace_id": key, "expected_revision":0, "idempotency_key":"remove",
+                "operations":[{"op":"remove_export","interface":api}]
+            }),
+        )?;
+        let args = json!({"workspace_id":key,"expected_revision":staged["revision"]});
+        let report = verify(&mut server, candidate(&args))?;
+        assert_eq!(
+            report["native_candidate"]["build_inputs"]["native_resolutions"]
+                .as_array()
+                .unwrap()
+                .len(),
+            1
+        );
+        assert_eq!(foreign_tail::selections(&report).len(), 2);
+        let predecessor = server.state.clone();
+        drop(server);
+        transaction_tests::interrupt(
+            root,
+            "publication-switched",
+            json!({
+                "sqlite":store == StateStore::Sqlite,"tool":"commit_workspace","args":args
+            }),
+        );
+        let mut server = Server::open_state(root, store)?;
+        let valid = server.storage.pending()?.unwrap();
+        for field in ["candidate", "resolution", "providers"] {
+            let mut broken = valid.clone();
+            let winner = broken.state.workspaces.get_mut(key).unwrap();
+            let report = winner.reports.get_mut(&winner.revision).unwrap();
+            match field {
+                "candidate" => {
+                    report["native_candidate"]["build_inputs"]["native_resolutions"][0]
+                        ["identity"] = json!("ab".repeat(32));
+                }
+                "resolution" => {
+                    report["dependency_upgrade"]["checks"][0]["implementation_proof"]
+                        ["native_resolution"]["identity"] = json!("cd".repeat(32));
+                }
+                _ => report["dependency_upgrade"]["providers"] = json!({}),
+            }
+            server.storage.save_pending(broken)?;
+            drop(server);
+            let error = Server::open_with_store(root, store).err().expect(field);
+            assert!(error.message.contains("journal"), "{field}: {error}");
+            server = Server::open_state(root, store)?;
+            assert!(server.state == predecessor && server.storage.has_pending()?);
+        }
+        server.storage.save_pending(valid)?;
+        drop(server);
+        let mut server = Server::open_with_store(root, store)?;
+        assert!(!server.storage.has_pending()?);
+        assert_eq!(
+            server
+                .call("commit_workspace", rival_scope)
+                .unwrap_err()
+                .code,
+            "Conflict"
+        );
+        let built = server.call(
+            "build_package",
+            json!({
+                "package_name":"client", "target":"linux-x86_64","artifact_kind":"c_shared",
+                "expected_build_inputs":report["native_candidate"]["build_inputs"],
+            }),
+        )?;
+        assert_eq!(
+            built["build_inputs"],
+            report["native_candidate"]["build_inputs"]
+        );
+    }
+    Ok(())
+}

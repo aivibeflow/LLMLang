@@ -13,17 +13,7 @@ from unified_duplicates_e2e import create, session
 from unified_lifecycle_repin_e2e import opened, pin
 
 
-def record_case(c, state, policy="shared_library_only", before_commit=None):
-    directory = state / "native-libraries/linux-x86_64"
-    directory.mkdir(parents=True, exist_ok=True)
-    if before_commit is None:
-        source = directory / "adapter.c"
-        source.write_text(
-            "typedef struct { int x,y; } Pair; Pair adapt(Pair (*cb)(Pair), Pair p) { return cb(p); }"
-        )
-        subprocess.run(
-            ["cc", "-shared", "-fPIC", source, "-o", directory / "libpair.so"], check=True, timeout=20
-        )
+def setup_record(c, policy):
     rule = dict(op="put_contract", id="copy", rules=[dict(kind="ensures", predicate="result.x == value.y")])
     pair = dict(
         op="put_structure",
@@ -112,6 +102,21 @@ def record_case(c, state, policy="shared_library_only", before_commit=None):
     source = f'{{ unsafe {{ call("{callback}", "{plain}", x, |v| vendor::compute(v)) }} }}'
     app = apply(c, staged, "application", fn("apply", wrapper, source, plain))
     thunk = f'CFunction(|v| call("{app["identities"]["apply"]}", "{plain}", v))'
+    return app, record, operand, thunk, plain, first, body, original
+
+
+def record_case(c, state, policy="shared_library_only", before_commit=None):
+    directory = state / "native-libraries/linux-x86_64"
+    directory.mkdir(parents=True, exist_ok=True)
+    if before_commit is None:
+        source = directory / "adapter.c"
+        source.write_text(
+            "typedef struct { int x,y; } Pair; Pair adapt(Pair (*cb)(Pair), Pair p) { return cb(p); }"
+        )
+        subprocess.run(
+            ["cc", "-shared", "-fPIC", source, "-o", directory / "libpair.so"], check=True, timeout=20
+        )
+    app, record, operand, thunk, plain, first, body, _ = setup_record(c, policy)
     outer = f"unsafe (n: {operand}) -> {operand}"
     w = apply(
         c,

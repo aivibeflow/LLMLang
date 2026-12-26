@@ -5534,7 +5534,9 @@ mod published_rows_tests {
             .expect("the example directories")
             .filter_map(|entry| entry.ok())
             .map(|entry| entry.path())
-            .filter(|path| path.is_dir())
+            // The profiles directory contains alternate unified selections,
+            // outside the historical ten-example equivalence snapshot.
+            .filter(|path| path.is_dir() && !path.ends_with("profiles"))
             .collect::<Vec<_>>();
         examples.sort();
         for path in &examples {

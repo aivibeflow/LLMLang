@@ -1,6 +1,9 @@
 //! Check one logical parent occurrence against both its declared revision and
 //! its physical slot. Repeated declarations in a diamond have distinct paths.
 mod expressions;
+mod joins;
+mod scalars;
+pub(super) use scalars::calls as scalar_calls;
 use super::{
     changes, native, native_record, structural_result::CheckedRow, validation, Package, Result,
 };
@@ -102,7 +105,11 @@ impl Plan<'_> {
         pin: &str,
         layout: &str,
         path: &mut Vec<String>,
+        inputs: Option<&[String]>,
     ) -> Result<BTreeMap<String, Value>> {
+        if let (Some(parameters), Initializer::Choice { test, yes, no }) = (inputs, node) {
+            return self.choice(test, yes, no, pin, layout, path, parameters);
+        }
         let Initializer::Record {
             struct_impl_hash,
             members,
@@ -123,6 +130,10 @@ impl Plan<'_> {
             return Err(validation(format!(
                 "stale parent declaration or layout at {path:?}"
             )));
+        }
+        if inputs.is_some() && (d.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable
+            || d.cleanup.is_some() || (path.is_empty() && d.contract_hash.is_none())) {
+            return Err(validation("conditional components require copyable records and a contracted root"));
         }
         self.operation(&d, pin, layout, &exact, path)?;
         if d.resource.is_some()
@@ -145,7 +156,7 @@ impl Plan<'_> {
                 .nested_layout_hash(name)
                 .ok_or_else(|| validation("missing parent layout pin"))?;
             path.push(name.clone());
-            let values = self.construct(child, &parent.struct_impl_hash, nested, path)?;
+            let values = self.construct(child, &parent.struct_impl_hash, nested, path, inputs)?;
             path.pop();
             for (field, value) in values {
                 fields.insert(format!("{name}.{field}"), value);
@@ -161,7 +172,7 @@ impl Plan<'_> {
                     .nested_layout_hash(name)
                     .ok_or_else(|| validation("missing nested field layout pin"))?;
                 path.push(name.clone());
-                let values = self.construct(value, struct_impl_hash, nested, path)?;
+                let values = self.construct(value, struct_impl_hash, nested, path, inputs)?;
                 path.pop();
                 for (key, v) in values {
                     fields.insert(format!("{name}.{key}"), v);
@@ -169,27 +180,37 @@ impl Plan<'_> {
                 continue;
             }
             if let MemberType::Constant {constant_hash} = &field.kind {
-                let Initializer::Variant {constant_hash: selected, name:variant} = value else {
-                    return Err(validation("expected named unit enum variant"));
+                let (selected,variant,args) = match value {
+                    Initializer::Variant {constant_hash,name} => (constant_hash,name,&[][..]),
+                    Initializer::Payload {constant_hash,name,values} => (constant_hash,name,values.as_slice()),
+                    _ => return Err(validation("expected exact enum constructor")),
                 };
                 if *name != field.name || selected != constant_hash {
                     return Err(validation("wrong nominal record enum or field"));
                 }
-                fields.insert(name.clone(),json!(expressions::ordinal(self.package,selected,variant)?));
+                let tag = expressions::ordinal(self.package,selected,variant)?;
+                let variants = expressions::variants(self.package,selected)?;
+                let expected = variants[tag]["payload"].as_array().expect("validated payload");
+                if args.len() != expected.len() { return Err(validation("wrong constructor arity")); }
+                for (arg,ty) in args.iter().zip(expected) {
+                    let kind = match arg {
+                        Initializer::I64(_) => "I64",
+                        Initializer::Bool(_) => "Bool",
+                        Initializer::Pod(n) => n.typed(exact.target_abi_profile()).map_err(validation)?.0,
+                        _ => return Err(validation("expected scalar payload")),
+                    };
+                    if kind != ty { return Err(validation("wrong constructor payload type")); }
+                }
+                // State views can compare unit-only enums. A payload tuple
+                // cannot be represented by the discriminant alone.
+                if !expressions::has_payload(variants) { fields.insert(name.clone(),json!(tag)); }
                 continue;
             }
-            let (kind, literal) = match value {
-                Initializer::I64(n) => ("I64",json!(n)),
-                Initializer::Bool(v) => ("Bool",json!(v)),
-                Initializer::Pod(n) => n.typed(exact.target_abi_profile()).map_err(validation)?,
-                _ => return Err(validation("expected a scalar initializer")),
-            };
-            if &field.name != name || field.kind != MemberType::Scalar(kind.into())
-                || exact.field_byte_order(name) != ByteOrder::Host
-            {
-                return Err(validation("initialize host-order fields with exact types in declaration order"));
+            if &field.name != name || exact.field_byte_order(name) != ByteOrder::Host {
+                return Err(validation("initialize host-order fields in declaration order"));
             }
-            fields.insert(name.clone(), literal);
+            let MemberType::Scalar(kind)=&field.kind else {return Err(validation("expected a scalar field"))};
+            fields.insert(name.clone(), joins::scalar(value,inputs,kind,exact.target_abi_profile())?);
         }
         if let Some(contract) = d.contract_hash {
             let state = self.package.tables["contracts"]
@@ -335,14 +356,11 @@ pub(super) fn project(
     target: native::Target<'_>,
 ) -> Result<(NamedFunctionText, Value, CheckedRow, Vec<Value>)> {
     changes::check_exact_function_contract(package, provided)?;
-    if target != native::LINUX_X86_64
-        || package.tables["contract_rules"]
-            .values()
-            .any(|r| r["contract_hash"] == provided)
-    {
-        return Err(validation(
-            "parent record requires Linux x86-64 and an empty function contract",
-        ));
+    let rules = package.tables["contract_rules"].values()
+        .filter(|r| r["contract_hash"] == provided).collect::<Vec<_>>();
+    let relation = matches!(rules.as_slice(), [r] if super::record_result::is_record_result(r));
+    if target != native::LINUX_X86_64 || (!rules.is_empty() && !relation) {
+        return Err(validation("parent record requires Linux x86-64 and an empty or record_result contract"));
     }
     let mut plan = Plan {
         package,
@@ -356,7 +374,7 @@ pub(super) fn project(
         .or_else(|| sig.typed["result"]["result"][0]["struct_impl_hash"].as_str())
         .ok_or_else(|| validation("missing parent record result"))?;
     let declaration = native_record::declaration(package, root)?;
-    let nested_literal = declaration.parents.is_empty();
+    let nested_literal = declaration.parents.is_empty() && !parent_record::projection_candidate(&sig.typed, source) && !parent_record::conditional_candidate(source);
     if nested_literal && (!sig.typed["result"]["struct_impl_hash"].is_string()
         || sig.typed["parameters"] != json!([])
         || !declaration.fields.iter().any(|field| matches!(field.kind, MemberType::Structure { .. })))
@@ -466,6 +484,9 @@ pub(super) fn project(
             });
         }
     }
+    if parent_record::projection_candidate(&sig.typed, source) {
+        refs = scalars::references(package,source)?;
+    }
     let (named, mut node) =
         parent_record::project_with_factory(&sig.typed, source, &ty, &refs).map_err(validation)?;
     let ast = node.ast(&ty).map_err(validation)?;
@@ -555,7 +576,7 @@ pub(super) fn project(
         let owned = declaration
             .fields
             .iter()
-            .take_while(|f| matches!(f.kind, MemberType::Structure { .. }))
+            .take_while(|f| matches!(f.kind, MemberType::Structure { .. } | MemberType::Constant { .. }))
             .count();
         if *initialized > declaration.parents.len() + owned || declaration.contract_hash.is_none() {
             return Err(validation("invalid partial constructor prefix"));
@@ -565,7 +586,30 @@ pub(super) fn project(
     } else {
         &node
     };
-    plan.construct(complete, root, &layout, &mut Vec::new())?;
+    if relation && !matches!(&node, Initializer::Projected {guard:false,..}) {
+        return Err(validation("typed record_result needs a direct projected constructor"));
+    }
+    if relation {
+        super::record_result::validate_projection(package,&sig.typed,rules[0])?;
+    }
+    if let Initializer::Projected { struct_impl_hash, guard, value } = complete {
+        plan.projected(sig, root, &layout, struct_impl_hash, *guard, value, &mut syntax, relation)?;
+    } else if let Initializer::Conditional { parameters, value } = complete {
+        let args = sig.typed["parameters"].as_array().ok_or_else(|| validation("missing constructor parameters"))?;
+        let names = args.iter().map(|a| a["name"].as_str().ok_or_else(|| validation("missing constructor name")))
+            .collect::<Result<Vec<_>>>()?;
+        let types = names.iter().copied().zip(parameters).collect::<BTreeMap<_, _>>();
+        if types.len() != parameters.len() || names.len() != parameters.len() {
+            return Err(validation("ambiguous constructor parameters"));
+        }
+        plan.construct(value, root, &layout, &mut Vec::new(), Some(parameters))?;
+        for job in &mut plan.jobs {
+            job["construction"]["parameters"] = json!(types);
+            job["construction"]["component_inputs"] = json!(names);
+        }
+    } else {
+        plan.construct(complete, root, &layout, &mut Vec::new(), None)?;
+    }
     lower_word_literals(&mut syntax, plan.used[root].target_abi_profile())?;
     for job in &mut plan.jobs {
         if let Some(call) = &evidence {
@@ -660,6 +704,26 @@ pub(super) fn mutation(
     projections: &[Vec<String>],
     cleanup: bool,
 ) -> Result<(CheckedRow, Value)> {
+    mutation_inner(package, body, syntax, projections, cleanup, false)
+}
+
+// Only the immutable transfer/loan checker uses this view. The ordinary
+// projected constructor and whole-copy routes still require recursive Copy.
+pub(super) fn immutable_input(package: &Package, pin: &str) -> Result<(CheckedRow, Value)> {
+    let body = llmlang_spg::named_function_text::record_mutation::Body::whole(
+        &json!({"struct_impl_hash":pin}),
+    ).map_err(validation)?;
+    mutation_inner(package, &body, syn::parse_quote!({}), &[], false, true)
+}
+
+fn mutation_inner(
+    package: &Package,
+    body: &llmlang_spg::named_function_text::record_mutation::Body,
+    syntax: syn::Block,
+    projections: &[Vec<String>],
+    cleanup: bool,
+    immutable: bool,
+) -> Result<(CheckedRow, Value)> {
     use llmlang_spg::{
         named_function_text::record_mutation::Step,
         structure::{receiver_type, ReceiverMode},
@@ -674,6 +738,7 @@ pub(super) fn mutation(
         cleanups: Vec::new(),
     };
     let root_layout = plan.selected(&native_record::declaration(package, root)?.name)?;
+    let whole = body.steps.is_empty() && projections.is_empty() && !cleanup && !body.qualified();
     let direct = projections.is_empty() && (body.qualified() || cleanup);
     let abi = plan.available.get(&root_layout).ok_or_else(|| validation("missing root layout"))?
         .target_abi_profile().clone();
@@ -698,6 +763,13 @@ pub(super) fn mutation(
             return Err(validation(
                 "parent mutation requires compatible selected parent layouts",
             ));
+        }
+        if whole && ((!immutable && decl.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable)
+            || decl.contract_hash.is_none()
+            || decl.fields.iter().any(|f| !matches!(&f.kind,
+                MemberType::Structure { .. } | MemberType::Scalar(_))))
+        {
+            return Err(validation("whole record requires copyable static components"));
         }
         if direct && !cleanup {
             plan.operation(&decl, &pin, &layout, &exact, &path)?;
@@ -765,6 +837,41 @@ pub(super) fn mutation(
         }
         plan.used.insert(pin, exact.clone());
     }
+    if whole {
+        // Retain physical occurrence paths. Siblings can share a declaration
+        // and rule hash but must never share a solver variable or receipt.
+        let mut rules = Vec::new();
+        let root_type = plan.used[root].type_hash().map_err(validation)?;
+        for scope in scopes {
+            for rule in scope["rules"].as_array().ok_or_else(|| validation("missing component rules"))? {
+                if rule["kind"] != "invariant" {
+                    return Err(validation("whole value requires invariant-only components"));
+                }
+                let mut rule = rule.clone();
+                for key in ["component_path", "struct_impl_hash", "type_hash", "layout_hash", "contract_hash"] {
+                    rule[key] = scope[key].clone();
+                }
+                rule["root_struct_impl_hash"] = json!(root);
+                rule["root_type_hash"] = json!(root_type);
+                rule["root_layout_hash"] = json!(root_layout);
+                rule["parameter_index"] = json!(0);
+                rules.push(rule);
+            }
+        }
+        let mut leaves = BTreeMap::new();
+        for (path, kind) in fields {
+            if !llmlang_spg::named_function_text::record_mutation::scalar(&json!(kind))
+                || leaves.insert(format!("p0_{}", path.join(".")), kind).is_some()
+            {
+                return Err(validation("expected unique fixed scalar leaves"));
+            }
+        }
+        let record_fields = leaves.into_iter().map(|(name, ty)| json!({"name":name,"type":ty})).collect::<Vec<_>>();
+        let job = json!({"signature":{"roles":[{"name":"p0","shape":{"struct_impl_hash":root}}],
+            "compatibility":"static"},"rules":rules,
+            "mutation":{"whole_value":true,"record_fields":record_fields,"parameters":{},"steps":[]}});
+        return Ok((CheckedRow {body:syntax, layouts:plan.used}, job));
+    }
     let mut writes = Vec::new();
     let place = |slot: usize, field: &str| -> Result<Vec<String>> {
         let mut path = if cleanup && slot == 0 {
@@ -799,7 +906,7 @@ pub(super) fn mutation(
         for step in &body.steps {
             let (path, mut input) = match step {
                 Step::Bind(v) => {
-                    let frozen = inputs.read(v, &locals, writes.len())?;
+                    let frozen = inputs.transfer(v, &mut locals, writes.len())?;
                     locals.push(frozen);
                     continue;
                 }
@@ -814,8 +921,8 @@ pub(super) fn mutation(
                     continue;
                 }
                 Step::ParentWrite {path,value} => (path.clone(),json!({"value":value,"kind":"I64"})),
-                Step::WritePath {path,value} => (path.clone(),inputs.read(value,&locals,writes.len())?),
-                Step::Write {slot:0,field,value} => (vec![field.clone()],inputs.read(value,&locals,writes.len())?),
+                Step::WritePath {path,value} => (path.clone(),inputs.transfer(value,&mut locals,writes.len())?),
+                Step::Write {slot:0,field,value} => (vec![field.clone()],inputs.transfer(value,&mut locals,writes.len())?),
                 _ => return Err(validation("unexpected second record root")),
             };
             if input["kind"] != *check_path(&path)? {
@@ -842,6 +949,9 @@ pub(super) fn mutation(
                         Read::I64(v) if fields[&path] == "I64" => json!({"path":path,"value":v}),
                         Read::Field { slot, field } if !cleanup => {
                             let source = place(*slot,field)?;
+                            if fields[&source].len() == 64 && expressions::has_payload(expressions::variants(package,&fields[&source])?) {
+                                return Err(validation("payload fields require exhaustive projection"));
+                            }
                             if fields[&source] != fields[&path] { return Err(validation("projected field types differ")); }
                             json!({"path":path,"source":source})
                         }
@@ -889,19 +999,30 @@ pub(super) fn mutation(
     ))
 }
 
-// The named readers only admit checked word casts. Preserve them in
+// The named readers only admit proof-checked integer conversions. Preserve them in
 // identity and change their type names solely in the native syntax copy.
 fn lower_word_literals(block: &mut syn::Block, abi: &llmlang_spg::structure_layout::TargetAbiProfile) -> Result<()> {
     struct Lower<'a>(&'a llmlang_spg::structure_layout::TargetAbiProfile, bool);
     impl syn::visit_mut::VisitMut for Lower<'_> {
+        fn visit_local_mut(&mut self, local: &mut syn::Local) {
+            syn::visit_mut::visit_local_mut(self,local);
+            if let (syn::Pat::Type(t),Some(init)) = (&local.pat,&mut local.init) {
+                let syn::Type::Path(ty) = t.ty.as_ref() else { self.1 = true; return };
+                let Some(kind) = ty.path.get_ident().and_then(|id| llmlang_spg::scalar_integer_kind(&id.to_string()))
+                    else { self.1 = true; return };
+                let rust = syn::Ident::new(kind,proc_macro2::Span::call_site());
+                let expr = &init.expr;
+                init.expr = Box::new(syn::parse_quote!((#expr) as #rust));
+                local.pat = (*t.pat).clone();
+            }
+        }
         fn visit_expr_cast_mut(&mut self, cast: &mut syn::ExprCast) {
             let syn::Type::Path(path) = cast.ty.as_ref() else { self.1 = true; return; };
             let Some(name) = path.path.get_ident() else { self.1 = true; return; };
             let target = name.to_string();
             self.visit_expr_mut(&mut cast.expr);
             let kind = match target.as_str() {
-                "I64" => Ok("I64"),
-                "U64" => Ok("U64"),
+                fixed if llmlang_spg::scalar_integer_kind(fixed).is_some() => Ok(fixed),
                 _ => llmlang_spg::target_word::record_scalar(self.0, &target),
             };
             let Ok(kind) = kind else {

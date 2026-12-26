@@ -28,6 +28,13 @@ pub fn provider(name: &str) -> Option<&'static str> {
     }
 }
 pub fn project(signature: &str, calls: &[PackageCall]) -> Result<Value> {
+    project_selected(signature, calls, frame::Catalog::FileOpen)
+}
+
+pub fn project_selected(signature: &str, calls: &[PackageCall], catalog: frame::Catalog) -> Result<Value> {
+    if !matches!(catalog, frame::Catalog::FileOpen | frame::Catalog::Descriptor) {
+        return Err(invalid("incorrect File buffer catalog"));
+    }
     let names = interfaces(signature).ok_or_else(|| invalid("invalid File buffer prototype"))?;
     let [acquire, transfer] = calls else {
         return Err(invalid("expected acquisition and transfer"));
@@ -72,7 +79,7 @@ pub fn project(signature: &str, calls: &[PackageCall]) -> Result<Value> {
     Ok(
         json!({"encoding_version":AST_ENCODING_VERSION,"body":{"kind":KIND,
        "file":frame::FILE,"error":frame::IO_ERROR,"release":"all_acquired_exits",
-       "provider_version":frame::OPEN_STDLIB,"provider_inputs":frame::OPEN_INPUTS,
+       "provider_version":frame::OPEN_STDLIB,"provider_inputs":catalog.provider().1,
        "acquire":edge(acquire),"transfer":edge(transfer),"action":action}}),
     )
 }
@@ -87,7 +94,11 @@ pub fn decode(ast: &Value) -> Result<(&'static str, [PackageCall; 2])> {
         serde_json::from_value(body["acquire"]["reference"].clone())?,
         serde_json::from_value(body["transfer"]["reference"].clone())?,
     ];
-    if *ast != project(sig, &calls)? {
+    let catalog = frame::Catalog::for_inputs(
+        body["provider_version"].as_str().unwrap_or_default(),
+        body["provider_inputs"].as_str().unwrap_or_default(),
+    )?;
+    if *ast != project_selected(sig, &calls, catalog)? {
         return Err(invalid("noncanonical File buffer operation"));
     }
     Ok((sig, calls))

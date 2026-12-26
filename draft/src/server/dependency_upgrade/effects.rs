@@ -1,6 +1,7 @@
-//! Reconstruct typed source effects for a selected scalar implementation.
+//! Reconstruct typed source effects for selected scalar and concrete implementations.
 //! Resolve source facts independently of allowlists. The separate static
 //! gate also replays lowering and compiles each restricted scalar closure.
+mod concrete;
 use super::*;
 use llmlang_spg::scheduling::{
     check_scheduling_exclusions, SchedulingBoundary, SchedulingCall, SchedulingNode,
@@ -31,10 +32,9 @@ fn identity(program: &Program, id: &str) -> String {
     format!("{}@{id}", program.name)
 }
 
-// The admitted IR contains scalar values, arithmetic, conditionals, local
-// bindings, outcomes and linked calls. It contains no task, foreign, loan,
-// cleanup, pointer or primitive operation. Check every call boundary before
-// claiming absence, including an implementation with no contract clauses.
+// Check every call boundary before claiming scheduling exclusions. The
+// concrete walk also supplies generated local release edges. The closed
+// leaf projections admit no task, foreign, pointer or primitive operations.
 fn check_inline(root: &str, edges: &BTreeMap<String, BTreeSet<String>>) -> Result<()> {
     let boundaries: BTreeMap<_, Vec<_>> = edges
         .iter()
@@ -95,6 +95,17 @@ pub(super) fn resolve_in<'a>(
     target: native::Target<'_>,
     replacement: Option<&'a Program>,
 ) -> Result<SourceEffects> {
+    resolve_subject(server, owner, root, target, replacement, None)
+}
+
+fn resolve_subject<'a>(
+    server: &'a Server,
+    owner: &'a Program,
+    root: &str,
+    target: native::Target<'_>,
+    replacement: Option<&'a Program>,
+    concrete: Option<(&concrete::Subject, &BTreeSet<&'static str>)>,
+) -> Result<SourceEffects> {
     let mut analysis_contexts = BTreeMap::new();
     let mut inline_calls = BTreeMap::<String, BTreeSet<String>>::new();
     let mut publication_inputs = BTreeMap::new();
@@ -137,15 +148,88 @@ pub(super) fn resolve_in<'a>(
             )));
         }
         let package = program.package();
-        let signature = direct_types(&package, row, &id, features)?;
-        let provided = row["provided_contract_hash"]
-            .as_str()
-            .ok_or_else(|| validation("missing callback helper contract"))?;
-        scalar_contract(&program.tables, provided, &signature)?;
-        // The checked application projection proves exact forwarding. Retain
-        // a separate consumer occurrence per wrapper: sharing one consumer
-        // must not create a Cartesian product of unrelated target choices.
-        let body = unified_source::proof_ir(&package, row)?;
+        let body = if let Some((subject, direct)) =
+            concrete.filter(|_| program.name == owner.name && id == root)
+        {
+            features.extend(direct);
+            match subject {
+                concrete::Subject::ByteSearch
+                | concrete::Subject::CheckedInteger
+                | concrete::Subject::Record
+                | concrete::Subject::Constructor
+                | concrete::Subject::Word(_) => continue,
+                concrete::Subject::Release => {
+                    return Err(ServerError::new(
+                        "UnsupportedProfile",
+                        "implicit cleanup is not a callable discovery root",
+                    ))
+                }
+                concrete::Subject::Owned { sequence, .. } => {
+                    for op in sequence
+                        .as_array()
+                        .ok_or_else(|| validation("missing owned cleanup sequence"))?
+                    {
+                        let pin = op["callee_impl_hash"]
+                            .as_str()
+                            .ok_or_else(|| validation("missing cleanup implementation"))?;
+                        children.insert(identity(owner, pin));
+                        pending.push((owner, pin.to_owned(), false));
+                    }
+                    continue;
+                }
+                concrete::Subject::Forward(reference) | concrete::Subject::NominalPackage(reference) => {
+                    let (provider, pin) = concrete::forward_target(
+                        server, owner, root, reference, target, &mut links,
+                    )?;
+                    children.insert(identity(provider, &pin));
+                    pending.push((provider, pin, false));
+                    continue;
+                }
+                concrete::Subject::NominalForward(pin) => {
+                    children.insert(identity(owner, pin));
+                    pending.push((owner, pin.clone(), false));
+                    continue;
+                }
+                concrete::Subject::Sum(ir) => ir.clone(),
+            }
+        } else if matches!(concrete, Some((concrete::Subject::NominalForward(_) | concrete::Subject::NominalPackage(_), _))) {
+            let Some(concrete::Subject::Sum(ir)) = concrete::direct(&package, row, features)? else {
+                return Err(validation("missing closed nominal match provider"));
+            };
+            ir
+        } else if matches!(concrete, Some((concrete::Subject::Owned { .. }, _))) {
+            if !matches!(
+                concrete::direct(&package, row, features)?,
+                Some(concrete::Subject::Release)
+            ) {
+                return Err(ServerError::new(
+                    "UnsupportedProfile",
+                    "missing checked local cleanup",
+                ));
+            }
+            continue;
+        } else if matches!(concrete, Some((concrete::Subject::Forward(_), _))) {
+            if !matches!(
+                concrete::direct(&package, row, features)?,
+                Some(concrete::Subject::Record)
+            ) {
+                return Err(ServerError::new(
+                    "UnsupportedProfile",
+                    "record forwarding requires a closed mutation",
+                ));
+            }
+            continue;
+        } else {
+            let signature = direct_types(&package, row, &id, features)?;
+            let provided = row["provided_contract_hash"]
+                .as_str()
+                .ok_or_else(|| validation("missing callback helper contract"))?;
+            scalar_contract(&program.tables, provided, &signature)?;
+            // The checked application projection proves exact forwarding. Retain
+            // a separate consumer occurrence per wrapper: sharing one consumer
+            // must not create a Cartesian product of unrelated target choices.
+            unified_source::proof_ir(&package, row)?
+        };
         intermediates(&body, features)?;
         let children = if let Some(app) =
             llmlang_spg::checked_callback::Application::from_body(&row["canonical_body"])
@@ -285,7 +369,7 @@ pub(super) fn resolve_in<'a>(
             ));
         }
         let members = publication::target_members_in(server, owner, target, false, replacement)?;
-        let plan = members.static_plan()?;
+        let plan = members.static_plan_for(target)?;
         let graph = members.capability_graph_in(server, owner, target, false, replacement)?;
         startup_graph = Some(
             graph["digest"]
@@ -312,7 +396,11 @@ pub(super) fn resolve_in<'a>(
         feature_paths,
         inline_calls,
         publication_inputs,
-        scheduling_scope: "typed_scalar_source",
+        scheduling_scope: if concrete.is_some() {
+            "typed_concrete_source"
+        } else {
+            "typed_scalar_source"
+        },
         excluded_source_effects: [
             "kernel_entry",
             "coroutine_switch",
@@ -394,11 +482,15 @@ pub(super) fn limit<'a>(owner: &'a Program, pin: &str) -> Option<&'a Value> {
 // Check the emitted artifact as well as the subject compiled in isolation.
 // Additional exports can introduce runtime dependencies into a shared unit.
 pub(crate) fn check_runtime(output: &native::Output, executable: bool) -> Result<()> {
+    closed_runtime(output, executable, false)
+}
+
+fn closed_runtime(output: &native::Output, executable: bool, verified_record: bool) -> Result<()> {
     if !output.scalar_runtime_free
         || output.executable != executable
         || !output.imports.is_empty()
         || !output.native_resolutions.is_empty()
-        || output.requires_state_verification
+        || (output.requires_state_verification && !verified_record)
     {
         return Err(validation("only_features requires a closed scalar runtime"));
     }
@@ -442,28 +534,16 @@ impl SourceEffects {
                 )));
             }
         }
-        self.compile_context(server, program, root, target, owner, pin, replacement)
+        self.compile_context(server, program, root, target, owner, pin, replacement, None)
             .map(Some)
     }
 
-    fn compile_context(
+    pub(super) fn selected_dependencies<'a>(
         &self,
-        server: &Server,
+        server: &'a Server,
         program: &Program,
-        root: &str,
-        target: native::Target<'_>,
-        owner: &Program,
-        pin: &str,
-        replacement: Option<&Program>,
-    ) -> Result<String> {
-        let executable = self.startup.is_some();
-        if !executable && program.selection.entry_point.as_deref() == Some(root) {
-            return Err(ServerError::new(
-                "UnsupportedProfile",
-                "only_features entry requires the checked hosted startup model",
-            ));
-        }
-        let profile = native_profile(target, &self.features, executable)?;
+        replacement: Option<&'a Program>,
+    ) -> Result<BTreeMap<String, &'a Program>> {
         let mut deps = BTreeMap::new();
         for (name, inputs) in &self.publication_inputs {
             if name == &program.name {
@@ -478,13 +558,41 @@ impl SourceEffects {
             }
             deps.insert(snapshot.to_owned(), p);
         }
+        Ok(deps)
+    }
+
+    fn compile_context(
+        &self,
+        server: &Server,
+        program: &Program,
+        root: &str,
+        target: native::Target<'_>,
+        owner: &Program,
+        pin: &str,
+        replacement: Option<&Program>,
+        selected: Option<(&concrete::Subject, &publication::ClosureMembers)>,
+    ) -> Result<String> {
+        let executable = self.startup.is_some();
+        if !executable && program.selection.entry_point.as_deref() == Some(root) {
+            return Err(ServerError::new(
+                "UnsupportedProfile",
+                "only_features entry requires the checked hosted startup model",
+            ));
+        }
+        let owned = matches!(selected, Some((concrete::Subject::Owned { .. }, _)));
+        let integral = matches!(selected, Some((concrete::Subject::CheckedInteger, _)));
+        let profile = native_profile(target, &self.features, executable, owned, integral)?;
+        let deps = self.selected_dependencies(server, program, replacement)?;
         let package = server.combine_selected(program, &deps)?;
         let mut bindings = server.selected_catalogs(program, &deps)?;
         bindings.package_links = self.links.clone();
+        if let Some((concrete::Subject::Forward(_) | concrete::Subject::NominalPackage(_), members)) = selected {
+            bindings.dependent_bindings = members.dependent_bindings.clone();
+        }
         bindings.foreign = Some(BTreeMap::new());
         let owners = Server::selected_owners(program, &package, &deps)?;
         let export = if let Some(plan) = &self.startup {
-            bindings.statics = native_static::Plan(plan.0.clone());
+            bindings.statics = plan.clone();
             format!("{}.main", program.name)
         } else {
             format!("{}.feature_subject", program.name)
@@ -502,7 +610,44 @@ impl SourceEffects {
             #[cfg(test)]
             None,
         )?;
-        check_runtime(&output, executable)?;
+        let state = matches!(
+            selected,
+            Some((
+                concrete::Subject::Record
+                    | concrete::Subject::Owned { .. }
+                    | concrete::Subject::Constructor
+                    | concrete::Subject::Forward(_),
+                _
+            ))
+        );
+        closed_runtime(&output, executable, state)?;
+        if state {
+            concrete::verify_layouts(&package, &output, target)?;
+        }
+        if let Some((concrete::Subject::Word(receipt), _)) = selected {
+            if output.words.len() != 1 || output.words.get(root) != Some(receipt) {
+                return Err(validation("emitted word evidence differs from proof"));
+            }
+        }
+        if let Some((concrete::Subject::NominalForward(_) | concrete::Subject::NominalPackage(_), _)) = selected {
+            let row = &package.tables["functions"][root];
+            let expected = crate::structural_result::nominal::select(&package, row, &bindings)?;
+            if output.calls.get(root) != Some(&expected.into_iter().collect()) {
+                return Err(validation("emitted nominal call differs from proof"));
+            }
+        }
+        if let Some((concrete::Subject::Forward(_), _)) = selected {
+            let row = &package.tables["functions"][root];
+            let expected = if record_call::external(row)?.is_some() {
+                vec![record_call::lower(&package, row, &bindings, target)?.call]
+            } else {
+                record_call::checked(&package, row)?
+                    .select(&package, &Server::native_catalog(program)?)?
+            };
+            if output.calls.get(root) != Some(&expected.into_iter().collect()) {
+                return Err(validation("emitted record call differs from proof"));
+            }
+        }
         let mut expected = BTreeMap::new();
         for (parent, children) in &self.inline_calls {
             let id = parent.rsplit_once('@').unwrap().1;
@@ -514,6 +659,40 @@ impl SourceEffects {
                 return Err(validation("ambiguous feature subject ownership"));
             }
         }
+        if let Some((concrete::Subject::Owned { sequence, .. }, _)) = selected {
+            // Drop calls are generated from the selected layout. They are
+            // accounted for in scheduling but absent from explicit call IR.
+            let mut emitted = BTreeMap::new();
+            for op in sequence
+                .as_array()
+                .ok_or_else(|| validation("missing cleanup plan"))?
+            {
+                let record = op["struct_impl_hash"]
+                    .as_str()
+                    .ok_or_else(|| validation("missing cleanup record"))?;
+                let pin = op["callee_impl_hash"]
+                    .as_str()
+                    .ok_or_else(|| validation("missing cleanup pin"))?;
+                if emitted
+                    .insert(record.to_owned(), pin.to_owned())
+                    .is_some_and(|prev| prev != pin)
+                {
+                    return Err(validation("ambiguous cleanup implementation"));
+                }
+            }
+            if output.record_cleanups != emitted
+                || output.calls.len() != expected.len()
+                || emitted.values().any(|pin| !output.calls.contains_key(pin))
+            {
+                return Err(validation(
+                    "emitted cleanup providers differ from selected proof",
+                ));
+            }
+            expected
+                .get_mut(root)
+                .ok_or_else(|| validation("missing owned root"))?
+                .clear();
+        }
         for (id, edges) in &output.calls {
             let actual = edges
                 .iter()
@@ -523,7 +702,7 @@ impl SourceEffects {
                 return Err(validation("only_features lowering changed selected calls"));
             }
         }
-        if expected.values().any(|calls| !calls.is_empty()) {
+        if (state && !expected.is_empty()) || expected.values().any(|calls| !calls.is_empty()) {
             return Err(validation("only_features lowering omitted selected calls"));
         }
         // Use the same compiler and target flags as build_package. Neither a
@@ -547,7 +726,11 @@ impl SourceEffects {
             return Err(validation("missing only_features compiler identity"));
         }
         hash(&(
-            "adr-076/native-scalar/v3",
+            if self.scheduling_scope == "typed_concrete_source" {
+                "adr-076/native-concrete/v1"
+            } else {
+                "adr-076/native-scalar/v3"
+            },
             profile,
             &owner.name,
             owner.publication_inputs()?,
@@ -645,8 +828,15 @@ pub(super) fn check_limits_in(
     for (root, target, pin) in jobs {
         if limit(owner, pin).is_some() {
             contexts.extend(
-                resolve_in(server, owner, root, target, replacement)?
-                    .enforce_in(server, owner, root, target, owner, pin, replacement)?,
+                resolve_in(server, owner, root, target, replacement)?.enforce_in(
+                    server,
+                    owner,
+                    root,
+                    target,
+                    owner,
+                    pin,
+                    replacement,
+                )?,
             );
         }
     }
@@ -658,7 +848,9 @@ pub(super) fn check_limits_in(
             let (_, provider) = server
                 .active_unified(&call.package_slot)?
                 .ok_or_else(|| validation("missing only_features build provider"))?;
-            let provider = replacement.filter(|p| p.name == provider.name).unwrap_or(provider);
+            let provider = replacement
+                .filter(|p| p.name == provider.name)
+                .unwrap_or(provider);
             let selected = publication::select_package_binding(
                 provider,
                 call,
@@ -668,15 +860,17 @@ pub(super) fn check_limits_in(
             if selected.implementation_hash != id {
                 return Err(validation("only_features build binding changed"));
             }
-            contexts.extend(resolve_in(server, provider, id, target, replacement)?.enforce_in(
-                server,
-                provider,
-                id,
-                target,
-                owner,
-                &call.required_contract_hash,
-                replacement,
-            )?);
+            contexts.extend(
+                resolve_in(server, provider, id, target, replacement)?.enforce_in(
+                    server,
+                    provider,
+                    id,
+                    target,
+                    owner,
+                    &call.required_contract_hash,
+                    replacement,
+                )?,
+            );
         }
     }
     Ok(contexts)
@@ -765,6 +959,9 @@ pub(crate) fn projection(
                 }
                 return Ok(());
             }
+            if concrete::direct(&package, row, &mut features)?.is_some() {
+                return Ok(());
+            }
             direct_types(&package, row, id, &mut features)?;
             let ir = unified_source::proof_ir(&package, row)?;
             intermediates(&ir, &mut features)?;
@@ -793,20 +990,22 @@ pub(crate) fn projection(
     Ok(rows)
 }
 
-// Only the existing native scalar lowering can supply this evidence. No
+// Only the existing native lowering can supply this evidence. No
 // registered userspace profile has approved raw hardware grants. Never infer
 // one from a machine family, a contract allowlist or a caller's receipt.
 pub(crate) fn scalar_profile(
     target: native::Target<'_>,
     features: &BTreeSet<&str>,
 ) -> Result<Value> {
-    native_profile(target, features, false)
+    native_profile(target, features, false, false, false)
 }
 
 fn native_profile(
     target: native::Target<'_>,
     features: &BTreeSet<&str>,
     hosted: bool,
+    owned: bool,
+    integral: bool,
 ) -> Result<Value> {
     let names = features.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     llmlang_spg::capabilities::validate(&names).map_err(validation)?;
@@ -838,6 +1037,18 @@ fn native_profile(
         _ => return Err(unavailable()),
     };
     let mut available = vec!["lang.type.i64", "lang.type.u64"];
+    if integral {
+        if target != native::LINUX_X86_64 || hosted || owned {
+            return Err(unavailable());
+        }
+        available.insert(0, "lang.type.f80");
+    }
+    if owned {
+        if target != native::LINUX_X86_64 || hosted {
+            return Err(unavailable());
+        }
+        available.insert(0, "lang.cleanup");
+    }
     if hosted {
         if target != native::LINUX_X86_64 {
             return Err(unavailable());
@@ -885,7 +1096,29 @@ fn function_features_availability_is_separate_from_grants() {
 
 fn analysis_context(owner: &Program, id: &str, row: &Value) -> Result<String> {
     hash(&(
-        "adr-076/direct-scalar/v3",
+        if let Some(context) = concrete::leaf_context(row) {
+            context
+        } else if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND {
+            "adr-076/direct-nominal/v1"
+        } else if record_call::covers(row)
+            || row["named_text"]["record_constructor_type_hash"].is_string()
+            || llmlang_spg::target_word::uses_words(&row["canonical_body"])
+        {
+            "adr-076/direct-layout/v1"
+        } else if row["canonical_body"]["body"]["kind"]
+            == llmlang_spg::named_function_text::record_mutation::KIND
+            || row["canonical_body"]["body"]["parameters"]
+                .as_array()
+                .is_some_and(|params| {
+                    params
+                        .iter()
+                        .any(|p| matches!(p.as_str(), Some("Option<Bool>" | "Result<Bool, I32>")))
+                })
+        {
+            "adr-076/direct-concrete/v1"
+        } else {
+            "adr-076/direct-scalar/v3"
+        },
         env!("CARGO_PKG_VERSION"),
         &owner.manifest.language_version,
         &owner.manifest.language_component_registry_digest,
@@ -983,7 +1216,46 @@ pub(crate) fn eligible(
         .as_str()
         .ok_or_else(|| validation("missing selected graph digest"))?
         .to_owned();
-    let facts = resolve(server, owner, root, target)?;
+    let mut direct = BTreeSet::new();
+    let subject = concrete::direct(&owner.package(), row, &mut direct)?;
+    if subject.is_some() {
+        if published {
+            server.check_live_snapshot(owner)?;
+        }
+        for provider in dependencies.values() {
+            server.check_live_snapshot(provider)?;
+        }
+    }
+    let owned = matches!(subject, Some(concrete::Subject::Owned { .. }));
+    if owned
+        && (!dependencies.is_empty()
+            || !members.static_plan()?.0.is_empty()
+            || !members.has_lifecycle())
+    {
+        return Ok(None);
+    }
+    if subject.is_some()
+        && (target != native::LINUX_X86_64
+            || (members.has_lifecycle() && !owned)
+            || !members.foreign.is_empty()
+            || dependencies.values().any(|p| !p.unified))
+    {
+        return Ok(None);
+    }
+    let facts = resolve_subject(
+        server,
+        owner,
+        root,
+        target,
+        None,
+        subject.as_ref().map(|s| (s, &direct)),
+    )?;
+    if subject.is_some()
+        && (facts.links != members.links
+            || !concrete::complete(owner, &dependencies, &graph, &facts)?)
+    {
+        return Ok(None);
+    }
     // A selected package can add entry-independent storage, cleanup or
     // suspension obligations outside the scalar expression traversal.
     let inventory: BTreeSet<String> =
@@ -1009,17 +1281,36 @@ pub(crate) fn eligible(
             return Ok(None);
         }
     }
-    if let Err(error) = scalar_profile(target, &facts.features) {
+    let integral = matches!(subject, Some(concrete::Subject::CheckedInteger));
+    if let Err(error) = native_profile(target, &facts.features, false, owned, integral) {
         if error.code == "UnsupportedProfile" {
             return Ok(None);
         }
         return Err(error);
     }
+    if matches!(subject, Some(concrete::Subject::Forward(_) | concrete::Subject::NominalPackage(_)))
+        && (members.requirements.len() != facts.links.len()
+            || members
+                .requirements
+                .iter()
+                .any(|(caller, id, call, implementation)| {
+                    caller != &owner.name
+                        || id != root
+                        || facts.links.get(&(id.clone(), call.clone())) != Some(implementation)
+                }))
+    {
+        return Ok(None);
+    }
     let mut checks = BTreeSet::new();
     let mut proofs = Vec::new();
     for candidate in std::iter::once(owner).chain(dependencies.values().copied()) {
         checks.extend(check_limits(server, candidate, Some((target, &members)))?);
-        for (caller, _, call, implementation) in &members.requirements {
+        // The forward proof below checks its exact empty-contract edge
+        // and replays both state plans. Scalar implication cannot model loans.
+        if matches!(subject, Some(concrete::Subject::Forward(_))) {
+            continue;
+        }
+        for (caller, caller_id, call, implementation) in &members.requirements {
             if caller != &candidate.name {
                 continue;
             }
@@ -1036,6 +1327,11 @@ pub(crate) fn eligible(
                 return Err(validation("changed eligible provider"));
             }
             let mut proof = json!({});
+            if matches!(subject, Some(concrete::Subject::NominalPackage(_))) {
+                super::prove_nominal(server, candidate, caller_id, call, provider, implementation, target, &mut proof)?;
+                proofs.push(proof);
+                continue;
+            }
             super::prove(
                 server,
                 candidate,
@@ -1048,6 +1344,20 @@ pub(crate) fn eligible(
             proofs.push(proof);
         }
     }
+    let proof = match &subject {
+        Some(s @ (concrete::Subject::CheckedInteger | concrete::Subject::ByteSearch)) =>
+            concrete::prove_leaf(server, owner, root, &pin.required_contract_hash,
+                &pin.interface_hash, &dependencies, s)?,
+        Some(s) => concrete::prove(
+            server,
+            owner,
+            root,
+            &pin.required_contract_hash,
+            &dependencies,
+            s,
+        )?,
+        None => super::prove_provider(server, owner, root, &pin.required_contract_hash)?,
+    };
     let native = facts.compile_context(
         server,
         owner,
@@ -1056,8 +1366,8 @@ pub(crate) fn eligible(
         owner,
         &pin.required_contract_hash,
         None,
+        subject.as_ref().map(|s| (s, &members)),
     )?;
-    let proof = super::prove_provider(server, owner, root, &pin.required_contract_hash)?;
     let verification_context_hash = hash(&(
         "adr-076/eligible/v1",
         target,

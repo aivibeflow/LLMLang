@@ -1,0 +1,28 @@
+{
+  "artifacts": {
+    "file": {
+      "init": "17af43ac533f8020b9adfb6158e450d0077df1457dcb980a354a6f09e9410c1a",
+      "initrd": "5b007792dc967f650b89fcbb38d95998687e3517c744e6f69299b677b6dac216",
+      "spec": "c787f99b58bf0acb2cc24eac5934a41c48eee8c17c830524536a336a70b5f381",
+      "tcp0": "41c98607a714ef5b9f715bb3361b4d7c214b6a28040b848046e2ca5ca79fe349",
+      "tcp3": "360d9f4662a6fb653c5663148932febc5a6fdc0ea2ef0ac2838609c2542ee35c"
+    },
+    "sqlite": {
+      "init": "17af43ac533f8020b9adfb6158e450d0077df1457dcb980a354a6f09e9410c1a",
+      "initrd": "fa12f5c534aef306198f9d1d1d19799cfed1faedb1efd8873edafe4a26c501a9",
+      "spec": "c787f99b58bf0acb2cc24eac5934a41c48eee8c17c830524536a336a70b5f381",
+      "tcp0": "c264c740f53cff8a7561e99693ed975ddb2c338b6a19012a1c8f5527523452a0",
+      "tcp3": "8e1bfd7e5c4c43040c9c258913ebd30f2e1cc7221ba1882ba41caadcf0c0e59a"
+    }
+  },
+  "packages": {
+    "examples/0008-syscall-tcp-echo": "e721e62b0fdea4772b6703d6b5ffa3883dddd5199883aab859037a73e5ae50c8",
+    "packages/builtin": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+    "packages/linux_net": "37654dceab560e876a953535504724b86b1088989388a3893c2811d2f17ae38b",
+    "packages/syscalls": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+  },
+  "profile": "37c413023ab99aceb56e6d0b8e6f82edbb6ca495fea44e4b5e51eb80bf5b9d23",
+  "server": "bad301b9f0ed69bf885f6ba8c15411c011df1d0cb1838acc3a9047180e892b9b",
+  "target": "linux-x86_64",
+  "verification_status": "unchecked"
+}

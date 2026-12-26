@@ -1,4 +1,6 @@
-//! Model closed unsigned-integer expressions in functional postconditions for C records.
+//! Functional integer postconditions for C records.
+mod typed;
+pub(crate) use typed::validate as validate_projection;
 
 use super::{native_record, validation, Package, Result};
 use llmlang_spg::structure::MemberType;
@@ -142,7 +144,9 @@ fn fields(predicate: &Value) -> Result<Option<BTreeMap<String, Expr>>> {
         return Ok(None);
     };
     let rule = syn::parse_str::<syn::ExprCall>(source).map_err(validation)?;
-    if !rule.attrs.is_empty() || rule.args.is_empty() {
+    if !rule.attrs.is_empty() || rule.args.is_empty()
+        || !matches!(rule.func.as_ref(), Expr::Path(p) if p.path.is_ident("record_result")
+            && p.attrs.is_empty() && p.qself.is_none()) {
         return Err(validation(
             "record_result requires a nonempty field mapping",
         ));
@@ -154,14 +158,8 @@ fn fields(predicate: &Value) -> Result<Option<BTreeMap<String, Expr>>> {
                 "record_result requires field = value expressions",
             ));
         };
-        let Expr::Path(path) = field.left.as_ref() else {
-            return Err(validation("record_result requires a field name"));
-        };
-        let name = path
-            .path
-            .get_ident()
-            .filter(|_| path.qself.is_none() && path.attrs.is_empty() && field.attrs.is_empty())
-            .ok_or_else(|| validation("record_result requires a field name"))?;
+        let name = typed::path(&field.left).filter(|_| field.attrs.is_empty())
+            .ok_or_else(|| validation("record_result requires a named result path"))?;
         if fields.insert(name.to_string(), *field.right).is_some() {
             return Err(validation("record_result repeats a field name"));
         }
@@ -245,8 +243,15 @@ pub(super) fn job(
         return Ok(None);
     }
     let mutation = function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND;
-    let named = mutation || function["named_text"]["record_constructor_type_hash"].is_string();
+    let forward = super::record_call::covers(function);
+    let named = forward || mutation || function["named_text"]["record_constructor_type_hash"].is_string();
     let declaration = native_record::declaration(package, record)?;
+    let projected = function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND;
+    let signed = declaration.fields.iter().any(|f| matches!(&f.kind,MemberType::Scalar(k) if matches!(k.as_str(),"I8"|"I16"|"I32"|"I64")));
+    if projected || (forward && typed["parameters"].as_array().is_some_and(|p| p.len()==1))
+        || (named && signed) {
+        return typed::job(package,implementation,obligation,rule,&typed,&claim).map(Some);
+    }
     if !declaration.parents.is_empty()
         || declaration.variants.is_some()
         || declaration.cleanup.is_some()
@@ -257,10 +262,16 @@ pub(super) fn job(
     }
     // For a named constructor, checked_row requires the exact state model.
     // The planner schedules the invariant and result jobs independently.
-    if named {
+    if named && !forward {
         super::structural_result::checked_row(package, function)?;
     }
-    let members = if mutation {
+    let expression = if named && !mutation && !forward {
+        let ast = super::unified_source::decode_row(package, function)?;
+        super::record_values::extended(&ast.body).then_some(ast.body)
+    } else { None };
+    let members = if expression.is_some() || forward {
+        Vec::new()
+    } else if mutation {
         let body = serde_json::from_value(function["canonical_body"]["body"].clone())?;
         super::record_mutation::result_fields(&body, &typed, package)?
     } else {
@@ -310,7 +321,7 @@ pub(super) fn job(
         .iter()
         .enumerate()
     {
-        if mutation && llmlang_spg::structure::receiver_type(&parameter["type"]).is_some() {
+        if (mutation || forward) && llmlang_spg::structure::receiver_type(&parameter["type"]).is_some() {
             continue;
         }
         let Some(bits) = parameter["type"].as_str().and_then(width) else {
@@ -326,6 +337,56 @@ pub(super) fn job(
         .unwrap();
         arguments.insert(name.to_owned(), (symbol, bits));
     }
+    let mut public_call = None;
+    let (members, mut projected) = if forward {
+        // The callee's postcondition is a complete mathematical mapping.
+        // Instantiate its formal names by the actual typed argument slots.
+        // No implementation expression or hidden assignment is substituted.
+        let checked = super::record_call::checked(package, function)?;
+        let callee = &checked.call.callee_impl_hash;
+        let signature = package.function_signature(&package.tables["functions"][callee])
+            .map_err(validation)?;
+        let call = &function["canonical_body"]["body"]["call"];
+        let slots = call["arguments"].as_array().ok_or_else(|| validation("missing result arguments"))?;
+        let mut actuals = BTreeMap::new();
+        for (formal, slot) in signature.typed["parameters"].as_array().unwrap().iter().zip(slots) {
+            let i = slot.as_u64().ok_or_else(|| validation("invalid result argument"))? as usize;
+            if formal["type"]["struct_impl_hash"].is_string() { continue; }
+            let arg = typed["parameters"][i]["name"].as_str().ok_or_else(|| validation("missing scalar argument"))?;
+            actuals.insert(formal["name"].as_str().unwrap().to_owned(),
+                arguments.get(arg).ok_or_else(|| validation("missing scalar substitution"))?.clone());
+        }
+        let mut values = BTreeMap::new();
+        for field in &declaration.fields {
+            let MemberType::Scalar(kind) = &field.kind else { return Ok(None) };
+            let Some(bits) = width(kind) else { return Ok(None) };
+            let term = Formula { arguments: &actuals, bits, safe_arithmetic: None }
+                .term(claim.get(&field.name).ok_or_else(|| validation("missing public record field"))?)
+                .ok_or_else(|| validation("unsupported public record_result expression"))?;
+            values.insert(field.name.clone(), term);
+        }
+        let result_type = checked.outcome.layouts[record].type_hash().map_err(validation)?;
+        let mut call_info = json!({"callee_impl_hash":callee,
+            "required_contract_hash":checked.call.required_contract_hash,
+            "argument_slots":slots,"reference":call["reference"],
+            "type_hash":result_type,"layout_hash":package.tables["structure_types"][&result_type]["layout_hash"]});
+        if let Some(slot) = checked.jobs[0]["mutation"].get("result_slot") {
+            call_info["result_slot"] = slot.clone();
+            call_info["parameters"] = call["signature"]["parameters"].clone();
+        }
+        public_call = Some(call_info);
+        (values.keys().map(|name| (name.clone(), None)).collect::<Vec<_>>(), values)
+    } else if let Some(body) = expression {
+        let symbols = (0..body.parameters.len()).map(|i| format!("record_input_{i}")).collect();
+        let model = super::record_values::Model::build(&body, symbols, Some(&declaration))?;
+        if !model.arithmetic.is_empty() {
+            return Err(validation("record_result does not model guarded constructor arithmetic"));
+        }
+        script.push_str(&model.script);
+        (model.result.keys().map(|name| (name.clone(), None)).collect::<Vec<_>>(), model.result)
+    } else {
+        (members.into_iter().map(|(name, expr)| (name, Some(expr))).collect(), BTreeMap::new())
+    };
     let mut proof = Vec::new();
     let mut results = BTreeMap::new();
     let mut expected = BTreeMap::new();
@@ -339,13 +400,17 @@ pub(super) fn job(
         let Some(bits) = width(kind) else {
             return Ok(None);
         };
-        let Some(actual) = (Formula {
-            arguments: &arguments,
-            bits,
-            safe_arithmetic: Some(&mut proof),
-        })
-        .term(&expr) else {
-            return Ok(None);
+        let actual = if let Some(expr) = expr {
+            let Some(actual) = (Formula {
+                arguments: &arguments,
+                bits,
+                safe_arithmetic: Some(&mut proof),
+            }).term(&expr) else { return Ok(None); };
+            actual
+        } else {
+            let value = projected.remove(&name).ok_or_else(|| validation("missing projected result field"))?;
+            proof.push(format!("(and (<= 0 {value}) (<= {value} {}))", maximum(bits)));
+            value
         };
         let expected_expr = claim.get(&name).ok_or_else(|| {
             validation(format!(
@@ -376,9 +441,51 @@ pub(super) fn job(
     job["signature"] =
         json!({"roles": [{"name": "result", "shape": {"struct_impl_hash": record}}]});
     job["rule_hash"] = rule["rule_hash"].clone();
+    if let Some(call) = public_call {
+        job["public_result_call"] = call;
+    }
     job["record_result"] = json!({
         "script": script, "guarantee": format!("(and {})", proof.join(" ")),
         "inputs": inputs, "result": results, "expected": expected,
     });
     Ok(Some(job))
+}
+
+// A receipt must match the entire obligation and its selected public
+// substitution. A provider verdict cannot stand in for a caller verdict.
+pub(super) fn verified(job: &Value, row: &Value) -> bool {
+    let mut expected = job.clone();
+    let Some(fields) = expected.as_object_mut() else { return false };
+    if fields.remove("record_result").is_none() { return false; }
+    expected["status"] = json!("VERIFIED");
+    expected == *row
+}
+
+#[test]
+fn result_receipts_bind_selection_and_permutation() {
+    let call = json!({"callee_impl_hash":"provider","argument_slots":[1,0],
+                      "type_hash":"type","layout_hash":"layout","required_contract_hash":"rule"});
+    let job = json!({"implementation_hash":"caller","public_result_call":call,"record_result":{}});
+    let row = json!({"implementation_hash":"caller","public_result_call":call,"status":"VERIFIED"});
+    assert!(verified(&job,&row));
+    for key in ["callee_impl_hash","argument_slots","required_contract_hash","type_hash","layout_hash"] {
+        let mut stale = row.clone();
+        stale["public_result_call"][key] = json!("wrong");
+        assert!(!verified(&job, &stale));
+    }
+    let mut typed = job.clone();
+    typed["typed_paths"] = json!({"result":{"left.x":"I32"},"selected_call":{"obligation_hash":"current"}});
+    typed["context_hash"] = json!("context");
+    let mut receipt = row.clone();
+    receipt["typed_paths"] = typed["typed_paths"].clone();
+    receipt["context_hash"] = typed["context_hash"].clone();
+    assert!(verified(&typed,&receipt));
+    for path in ["/typed_paths/result/left.x","/typed_paths/selected_call/obligation_hash","/context_hash"] {
+        let mut stale = receipt.clone();
+        *stale.pointer_mut(path).unwrap() = json!("stale");
+        assert!(!verified(&typed, &stale));
+    }
+    assert!(fields(&json!("record_result(a = x)(a = y)")).is_err());
+    assert!(fields(&json!("record_result(a.b = x)")).unwrap().unwrap().contains_key("a.b"));
+    assert!(fields(&json!("record_result(a.b = x, a.b = y)")).is_err());
 }

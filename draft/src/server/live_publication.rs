@@ -177,6 +177,8 @@ impl Server {
             {
                 return Err(validation("journal missing successful commit verification"));
             }
+            before.check_verified_selection(report).map_err(|error|
+                validation(format!("journal selection differs from verified revision: {}", error.message)))?;
             let mut recorded = BTreeSet::new();
             if let Some(ids) = report.get("run_ids") {
                 let ids = ids.as_array().ok_or_else(|| validation("invalid journal run IDs"))?;
@@ -221,6 +223,7 @@ impl Server {
     ) -> Result<()> {
         let phase = |name: &str| format!("{operation}/{name}");
         let program = &next.snapshots[id];
+        verification_runs::check_identities(program)?;
         let replacing = path.try_exists()?;
         if !replacing && program.unified && self.active_unified(&program.name)?.is_some() {
             return Err(conflict(

@@ -4,10 +4,13 @@ use crate::{validation, Result};
 use llmlang_spg::structure_layout::StaticPart;
 use proc_macro2::TokenStream;
 use quote::{format_ident, quote, ToTokens};
-use std::collections::BTreeSet;
+use std::collections::{BTreeMap, BTreeSet};
 
-#[derive(Default)]
-pub(super) struct Plan(pub Vec<(String, Vec<StaticPart>)>);
+#[derive(Clone, Default)]
+pub(super) struct Plan(
+    pub Vec<(String, Vec<StaticPart>)>,
+    pub BTreeMap<String, llmlang_spg::structure_layout::ExactLayout>,
+);
 
 impl Plan {
     pub(super) fn definitions(&self, executable: bool) -> Result<String> {
@@ -43,6 +46,29 @@ impl Plan {
                         let (types, values): (Vec<_>, Vec<_>) = stack.drain(base..).unzip();
                         if records.insert(declaration) {
                             definitions.extend(quote!(#[repr(C)] struct #ty(#(#types),*);));
+                            if !self.1.is_empty() {
+                                let layout = self
+                                    .1
+                                    .get(declaration)
+                                    .ok_or_else(|| validation("missing checked static layout"))?;
+                                let geometry = layout.geometry();
+                                if layout.declaration_hash() != declaration
+                                    || geometry.field_offsets.len() != types.len()
+                                {
+                                    return Err(validation(
+                                        "static declaration and selected layout disagree",
+                                    ));
+                                }
+                                let size = geometry.size;
+                                let alignment = geometry.alignment;
+                                let offsets = &geometry.field_offsets;
+                                let indices = (0..types.len()).map(syn::Index::from);
+                                definitions.extend(quote!(const _: () = {
+                                    assert!(core::mem::size_of::<#ty>() as u64 == #size);
+                                    assert!(core::mem::align_of::<#ty>() as u64 == #alignment);
+                                    #(assert!(core::mem::offset_of!(#ty, #indices) as u64 == #offsets);)*
+                                };));
+                            }
                         }
                         stack.push((quote!(#ty), quote!(#ty(#(#values),*))));
                     }
@@ -317,7 +343,13 @@ mod tests {
         )?;
         let program = server.active_unified("application")?.unwrap().1;
         let target = native::LINUX_X86_64;
-        let plan = publication::target_members(&server, program, target, false)?.static_plan()?;
+        let plan = publication::target_members(&server, program, target, false)?
+            .static_plan_for(target)?;
+        assert_eq!(plan.1.len(), 8);
+        let mut stale = plan.clone();
+        let first = stale.1.keys().next().unwrap().clone();
+        stale.1.remove(&first);
+        assert!(stale.definitions(true).is_err());
         assert_eq!(
             plan.0.iter().map(|(hash, _)| hash).collect::<Vec<_>>(),
             [&a, &b, &c, &d]
@@ -358,7 +390,7 @@ mod tests {
         // a separate executable at the first instruction of the runtime hook.
         let mut checks = String::new();
         for (hash, value) in [(&a, 1), (&b, 2), (&c, 3), (&d, -128)] {
-            checks.push_str(&format!("unsafe {{let s=(&*core::ptr::addr_of!(llmlang_slot_{hash})).assume_init_ref(); assert!(s.0); assert_eq!(s.1.0,{value});}}"));
+            checks.push_str(&format!("unsafe {{let s=(&*core::ptr::addr_of!(llmlang_slot_{hash})).assume_init_ref(); assert!(s.0); assert_eq!(s.1.0,{value}); assert_eq!(s.1.1,i64::MIN); assert_eq!(s.1.2,u64::MAX);}}"));
         }
         let src = plan.definitions(true)?
             + &plan.startup("fn main(){ hook(); }", "main")?
@@ -366,18 +398,20 @@ mod tests {
         let path = dir.path().join("probe.rs");
         fs::write(&path, src)?;
         let exe = dir.path().join("probe");
-        let build = Command::new("rustc")
-            .args(["--edition=2021", "-O"])
-            .arg(&path)
-            .arg("-o")
-            .arg(&exe)
-            .output()?;
-        assert!(
-            build.status.success(),
-            "{}",
-            String::from_utf8_lossy(&build.stderr)
-        );
-        assert!(Command::new(exe).status()?.success());
+        for level in ["opt-level=0", "opt-level=3"] {
+            let build = Command::new("rustc")
+                .args(["--edition=2021", "-C", level])
+                .arg(&path)
+                .arg("-o")
+                .arg(&exe)
+                .output()?;
+            assert!(
+                build.status.success(),
+                "{}",
+                String::from_utf8_lossy(&build.stderr)
+            );
+            assert!(Command::new(&exe).status()?.success());
+        }
         assert!(plan.startup("fn other(){}", "main").is_err());
         assert_eq!(
             Plan::default().startup("fn main(){}", "main")?,
@@ -409,7 +443,7 @@ mod tests {
         let program = server.active_unified("embedded")?.unwrap().1;
         let target = native::LINUX_X86_64;
         let storage = publication::target_members(&server, program, target, true)?
-            .static_plan()?
+            .static_plan_for(target)?
             .definitions(false)?;
         let (output, _) = server.native_output_for(
             program,

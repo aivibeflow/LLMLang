@@ -270,7 +270,7 @@ fn counted_renderer_matches_reference_for_frames_accepted_by_archived_validator(
     use crate::{
         bootstrap_tokens::OWNER,
         framing_projection, native,
-        native_projection::PACKAGES,
+        native_projection::archive_path,
         scalar_source::canonical_ast_tests::{run_with_calls, InterfaceCalls},
         Server,
     };
@@ -301,7 +301,7 @@ fn counted_renderer_matches_reference_for_frames_accepted_by_archived_validator(
         }
     }
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&archive_path(OWNER))?
         .0
         .package();
     let row = &package.tables["functions"][RENDERER];

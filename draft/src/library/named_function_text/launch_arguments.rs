@@ -177,6 +177,61 @@ impl Parse for LaunchArguments {
     fn parse(input: ParseStream<'_>) -> syn::Result<Self> {
         let body;
         braced!(body in input);
+        // After the arity rejection each read is dominated by the same
+        // immutable count. Preserve the order of whole-argument tests in
+        // the existing match encoding, including overlapping byte guards.
+        if body.peek(Token![if]) {
+            body.parse::<Token![if]>()?;
+            let namespace: Ident = body.parse()?;
+            body.parse::<Token![::]>()?;
+            let operation: Ident = body.parse()?;
+            let args;
+            parenthesized!(args in body);
+            let parameter = args.parse()?;
+            if namespace != "slice" || operation != "len" || !args.is_empty() {
+                return Err(body.error("startup guard requires intrinsic slice::len"));
+            }
+            body.parse::<Token![!=]>()?;
+            let count = unsigned(&body)?;
+            let rejected;
+            braced!(rejected in body);
+            let fallback = status(&rejected)?;
+            rejected.parse::<Token![;]>()?;
+            if !rejected.is_empty() {
+                return Err(rejected.error("unexpected continuation of startup rejection"));
+            }
+            let mut arms = Vec::new();
+            while body.peek(Token![if]) {
+                body.parse::<Token![if]>()?;
+                let guard = argument_test(&body, &parameter, true)?;
+                if guard.index >= count {
+                    return Err(body.error("startup argument index exceeds guarded count"));
+                }
+                let branch;
+                braced!(branch in body);
+                let result = status(&branch)?;
+                branch.parse::<Token![;]>()?;
+                if !branch.is_empty() {
+                    return Err(branch.error("unexpected continuation of startup byte test"));
+                }
+                arms.push(Arm { count, guard: Some(guard), status: result });
+            }
+            if !body.peek(Token![return]) {
+                return Err(body.error("after the arity guard only ordered argument byte tests and a final status are supported"));
+            }
+            let accepted = status(&body)?;
+            body.parse::<Token![;]>()?;
+            if !body.is_empty() {
+                return Err(body.error("unexpected continuation of startup guard"));
+            }
+            arms.push(Arm { count, guard: None, status: accepted });
+            return Ok(Self {
+                parameter,
+                dispatch: EntryDispatch::Exit(Dispatch { arms, fallback }),
+                mode_name: None,
+                preflight_name: None,
+            });
+        }
         let mode_name = if body.peek(Token![let]) {
             body.parse::<Token![let]>()?;
             let name = body.parse::<Ident>()?;
@@ -381,4 +436,27 @@ pub fn launch_args_parameter(typed: &Value) -> Option<&str> {
         return None;
     }
     parameter["name"].as_str()
+}
+
+#[test]
+fn ordered_guard_round_trip_keeps_names_and_first_match() {
+    let source = r#"{
+        if slice::len(paths) != 2 { return 2; }
+        if &paths[1][..] == b"\xff" { return 7; }
+        if &paths[0][..] == b"" { return -1; }
+        return 0;
+    }"#;
+    let parse = syn::parse_str::<LaunchArguments>;
+    let original = parse(source).unwrap();
+    let text = original.render();
+    assert!(text.contains("match slice::len(paths)"));
+    assert!(text.find("paths[1]").unwrap() < text.find("paths[0]").unwrap());
+    let canonical = parse(&text).unwrap();
+    assert_eq!(canonical.render(), text);
+    let body = original.dispatch.project().unwrap();
+    assert_eq!(body, canonical.dispatch.project().unwrap());
+    assert_eq!(EntryDispatch::from_body(&body).unwrap().project().unwrap(), body);
+    for bad in ["paths[2]", "paths[1u8]", "paths[1, 0]", "other[1]"] {
+        assert!(parse(&source.replace("paths[1]", bad)).is_err());
+    }
 }

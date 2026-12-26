@@ -206,6 +206,15 @@ def source_checks(source):
     for route in ROUTES:
         start = source.index("\n    " + ("pub " if route == "call" else "") + "fn " + route + "(") + 1
         body = re.split(r"\n    (?:pub )?fn ", source[start:], 1)[0]
+        if route == "call":
+            wrapper = """pub fn call(&mut self, tool: &str, args: Value) -> Result<Value> {
+                run_timing::record_checks(|| self.call_inner(tool, args))
+            }"""
+            plan.require(body.split() == wrapper.split(), "review call delegation")
+            start = source.index("\n    fn call_inner(") + 1
+            body = re.split(r"\n    (?:pub )?fn ", source[start:], 1)[0]
+            plan.require("require_profile(args.unified, &args.language_version)?;" in body,
+                         "missing profile check in call_inner")
         if route == "build":
             # Committed and candidate builds share the guarded lowering path.
             wrapper = """fn build(&self, args: Build) -> Result<Value> {
@@ -278,6 +287,15 @@ def report(args):
         live_named += [TESTS + "current_framing_catalog_e2e.py", TESTS + "framing_contract_pins.py"]
         live_named += sorted(path for path in files if path.startswith((
             "draft/packages/bootstrap_spg_framing/", "draft/packages/profiles/linux-framing/")))
+    if TESTS + "fixtures/darwin_publication.json" in files:
+        live_named += ["tools/bootstrap/current_darwin_providers.py", TESTS + "fixtures/darwin_publication.json",
+                       "tools/bootstrap/darwin_io_0_3_0_evidence.json", "tools/bootstrap/darwin_file_local.py"]
+        live_named += sorted(path for path in files if path.startswith("draft/packages/profiles/darwin/"))
+    if TESTS + "fixtures/libm_publication.json" in files:
+        live_named += ["tools/bootstrap/current_libm_provider.py", TESTS + "fixtures/libm_publication.json"]
+    if TESTS + "fixtures/core_publication.json" in files:
+        live_named += ["tools/bootstrap/current_core_providers.py", TESTS + "fixtures/core_publication.json"]
+        live_named += sorted(path for path in files if path.startswith("draft/packages/profiles/linux-core/"))
     if TESTS + "fixtures/bootstrap_rust_compiller/package.json" in files:
         live_named += [TESTS + "current_compiler_catalog_e2e.py", TESTS + "fixtures/compiler_publication.json"]
         live_named += sorted(path for path in files if path.startswith("draft/packages/bootstrap_rust_compiller/"))

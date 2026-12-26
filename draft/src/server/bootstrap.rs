@@ -114,7 +114,7 @@ fn check_library(program: &Program) -> Result<()> {
             )));
         }
         let (body, premises) = scalar_source::proof_body(&package, row)?;
-        if !premises.is_empty() || scalar_source::requires_narrowing_proof(&body) {
+        if !premises.is_empty() || scalar_source::requires_narrowing_proof(&body) || scalar_source::requires_array_proof(&body) {
             return Err(unsupported(format!(
                 "Stage 0 does not support proof-dependent lowering: {implementation}"
             )));
@@ -179,7 +179,7 @@ fn check_unified_library_body(package: &Package, implementation: &str, row: &Val
             "Stage 0 requires locally resolved calls: {implementation}"
         )));
     }
-    if scalar_source::requires_narrowing_proof(&body) {
+    if scalar_source::requires_narrowing_proof(&body) || scalar_source::requires_array_proof(&body) {
         return Err(unsupported(format!(
             "Stage 0 does not support proof-dependent lowering: {implementation}"
         )));

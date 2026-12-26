@@ -23,7 +23,7 @@ traces the changed renderer, validator, receipt and ABI boundaries at
 A successful conformance test does not enable production adoption.
 Recheck U140 and U145 on every intended final candidate.
 
-Task totals by recorded status — 85 DONE, 64 PARTIAL, 1 NOT VERIFIED.
+Task totals by recorded status — 86 DONE, 63 PARTIAL, 1 NOT VERIFIED.
 
 ### Current publication model
 
@@ -1726,7 +1726,7 @@ do not block regeneration of current development packages.
 | 024 | Register the new SPG wire profile among the Toolchain's supported profiles and give it an explicit identity. Do not infer the profile solely from the presence of the IMPORTS table. | The Toolchain distinguishes the new and historical profiles without interpreting the data heuristically. | DONE | Manifest registration selects the reader before row decoding and rejects unknown or inconsistent profiles even when both layouts contain IMPORTS. [record.rs](draft/src/library/record.rs) `WireProfile` [unified_profile.rs](draft/build/library/tests/unified_profile.rs) `manifest_members_identify_the_registered_profiles` | 023 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
 | 025 | Update the Protobuf IMPORTS schema for the new profile. Use `library`, `type`, optional `version` and the composite key `(library, type)`. Exclude importHash, ABI and callingConvention from the import record. | All five import types serialize and deserialize. Historical records retain their original encoding. | DONE | All five policies round-trip with the composite library and type key and optional version while historical import and symbol records retain their encoding. [spg.proto](draft/build/library/proto/spg.proto) [unified_profile.rs](draft/build/library/tests/unified_profile.rs) `all_five_import_types_round_trip_through_the_unified_read_path` [persistence.rs](draft/build/library/tests/persistence.rs) `preserves_legacy_imports_and_round_trips_v17_symbol_references` | 024 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
 | 026 | Implement the Protobuf FUNCTIONS schema for the new profile with canonical LLMLang text from the name-preserving AST, BodyHash, ImplHash, FunctionSignatureHash, ProvidedContractHash, arch and os. | New function records have a strict deterministic representation and verifiable identities. | PARTIAL | The named Protobuf record carries canonical text, the exact scalar prototype and typed references for direct and qualified scalar calls. The codec proves byte-identical re-encoding and rejects changed text, altered types and missing metadata. The pure entry replay retains `() -> ExitStatus` while checking the I32 body projection. The decimal record constructor carries the exact result TypeHash in its named context and validates LayoutHash against the selected declaration. The owned Text projections retain exact references in the same Protobuf metadata. The standalone affine transfer reconstructs the typed allocation conversion and both result variants without additional wire fields. The experimental AST records remain readable. [record.rs](draft/src/library/record.rs) `named_ordinary_scalar_wire_replays_the_carried_prototype` [unified_profile.rs](draft/build/library/tests/unified_profile.rs) `unified_function_identity_substitution_fails_closed` | 025 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
-| 027 | Implement the Protobuf representation of the new foreign declarations and callingConvention. Reject missing or unsupported calling conventions. | Foreign declarations round-trip without changing semantics. | PARTIAL | The experimental AST envelope carries the foreign declaration and C convention once, preserving the exact pair and rejecting missing or unsupported conventions. The reversible canonical foreign declaration text remains pending under U150. [record.rs](draft/src/library/record.rs) `foreign_records_carry_the_envelope_as_their_single_encoding` [unified_profile.rs](draft/build/library/tests/unified_profile.rs) `unified_foreign_declaration_resolves_the_exact_pair_through_graph_admission` | 026 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
+| 027 | Implement the Protobuf representation of the new foreign declarations and callingConvention. Reject missing or unsupported calling conventions. | Foreign declarations round-trip without changing semantics. | DONE | The [selected declaration replay](#u027-and-u150-reversible-foreign-declarations) checks the single named Protobuf body for all ten selected foreign declarations and restores both Linux callback routes. Both authoring forms preserve the exact native import pair, symbol and C convention. Missing or unsupported conventions fail. The earlier AST envelope has separate compatibility vectors. [record.rs](draft/src/library/record.rs) `foreign_records_carry_the_envelope_as_their_single_encoding` [unified_profile.rs](draft/build/library/tests/unified_profile.rs) `unified_foreign_declaration_resolves_the_exact_pair_through_graph_admission` | 026 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
 | 028 | Implement the VERSIONS Protobuf schema for the new profile with VersionHash and without the historical version and bindingHash fields. Store either SelectedManifest or fully reconstructible membership. | The selected content uniquely determines the publication version. | DONE | Version records retain VersionHash and the typed Protobuf selection, with inconsistent digests and divergent stored membership rejected. [record.rs](draft/src/library/record.rs) `canonical_version_records_round_trip_byte_exact` [graph.rs](draft/build/library/tests/graph.rs) `unified_readers_reject_inconsistent_publication_membership` | 027 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
 | 029 | Update the schemas of related tables, including BINDINGS, STRUCTURE_BINDINGS, EXPORTS, STATIC_VARIABLES and any other objects the new profile requires. Preserve all existing semantic guarantees for these objects. | All new records and foreign keys conform to the shared profile specification. | DONE | Graph admission checks stamped bindings, structure bindings and exports against the selection and tests the provisional static identity against its owner and exact structure revision. The formula remains unapproved. [graph_membership.rs](draft/src/library/graph_membership.rs) `check_version_stamped_tuples` [graph.rs](draft/build/library/tests/graph.rs) `unified_static_variable_identity_binds_the_supplied_package` | 028 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
 | 030 | Strictly validate new-profile records on read and write. Check required fields, permitted types, primary keys, encoding versions, canonical form, hashes and prohibited fields. | Corrupted, tampered and noncanonical records are rejected. | PARTIAL | Storage and graph tests reject malformed keys, stale identities and inconsistent publication records, but validation lacks a complete family-by-edition matrix. [spg.rs](draft/src/library/spg.rs) `check_semantic_record` [graph.rs](draft/src/library/graph.rs) `from_unified_package` | 029 | library/record.rs, spg.rs, language_version.rs, spg.proto; wire codec and indexes |
@@ -2711,23 +2711,224 @@ coroutine kinds. Both 0011 bounded checks returned the domain
 and prevented publication. The two native builds per store exercised
 the worker probe and injected thread startup failure.
 
-The test also tries all four original `waits` bodies and the 0011
-probe through unified authoring. The observer and cancellation bodies
-lack typed completion and control references. The producer and driver
-lack a retained unified provider for yield and the cancellable pair.
-The scoped atomic probe lacks its atomic and thread providers.
-Independent authoring of the thirteen actual Linux wrappers confirms
-the gap in task and atomic types, async Unit operations, scoped thread
-results and the hosted computation operand. No historical source
-fallback, new future factory or implicit capture is enabled. The
-runtime's scheduling and foreign assumptions remain in force.
+That earlier checkpoint also attempted all four original `waits`
+bodies and the 0011 probe without unified requirements. Those attempts
+remain negative controls. The thirteen Linux operations now have the
+separate typed selection below. The v15 runtime and original atomic
+publication are unchanged.
 
-Run the two focused checks from `draft/build/server` with the locked
+### Typed hosted selection for completion and atomic publication
+
+[Stored packages](draft/build/server/tests/fixtures/hosted_typed) use
+the unified profile and exact Linux x86-64 bindings. Each consumer
+retains only the builtin interfaces it needs. Both select the same
+builtin VersionHash.
+
+| Package | VersionHash | Source evidence |
+| --- | --- | --- |
+| builtin | `5867f173c6ee16a305f895a46d3814f26fc0a9299e9e3f3a75d7510f1cba206c` | 13 registered tails with empty contracts, ASSUMPTIONS_RECORDED |
+| waits | `7463df30bdebe269abfa19d0c869d1683db747f70876f0d2b011610c79522d16` | observe, producer, cancel_waiter and main, nine ASSUMED task operations |
+| 0011-atomic-publication | `7c378792bc92ecdf3d701d062fe29e7fd11abb2edf852e1da05fd279a5f51c0b` | probe, PARTIALLY_VERIFIED with four ASSUMED operations |
+
+The [typed body reader](draft/src/library/canonical_ast/hosted.rs)
+checks binding IDs, shared control and completion borrows, async Unit
+and timed Bool polling, control cancellation, cold I64 moves into
+the cancellable pair and the nested result matches. Early return and
+pair settlement require every previously bound computation to have
+transferred. Scope entry and parent callbacks may borrow the local
+atomic cells for their respective load and store operations. The
+thread-start error arm remains observable. Only the existing provider
+operations and operand profiles are covered. Arbitrary captures,
+escaping computations, extra schedules and foreign thread authority
+remain outside this selection.
+
+Named replay reconstructs the typed body. The compiler and atomic
+model use syntax generated from checked nodes. Registration commits
+the signature and the operation model. The server compares that model
+against the existing provider, checks the exact binding, target and
+contract, and records the runtime digest separately. The task driver
+has known mask 16 and three submitted workers. Worker masks are 6,
+2 and 6 in the order above, with kernel entry and thread switch
+unclassified. The task checks do not prove eventual progress or a
+specific interleaving. Linux hosted authority is still pending.
+
+[Ordinary MCP checks](draft/build/server/tests/unified_hosted_e2e.py)
+compare all eighteen body hashes and stored definitions, restore
+independent Git checkouts in File and SQLite, and recheck selected
+boundaries on reopen. This checkpoint recorded primitive runtime
+`sha256:eed6cea956f188813e521867d5dd5ef90db380af5c9152f258544b909e9eecab`.
+Rebinding the local producer changes the submitted implementation
+and scheduling context even with an unchanged driver. The tests
+reject substituting the other registered timed wait under an
+identical signature, a changed stored producer literal, and stale
+build versions. Independent runs have distinct run IDs.
+The bounded ADR-052 body and public refinement
+checks admit exactly `[-1, 0, 1, 3]`. Relaxed flag accesses expose 2
+and fail commit. Native execution is **unchecked**. Each store runs
+the completion executable, 64 ordinary probe calls and one injected
+thread-start failure per optimization level at O0 and O3.
+
+Run the three focused checks from `draft/build/server` with the locked
 unified-conformance server.
 
 ```sh
 PYTHONPATH=.:tests python tests/unified_completion_work_e2e.py target/debug/llmlang-server --evidence /tmp/work.json
 PYTHONPATH=.:tests python tests/completion_wait_e2e.py target/debug/llmlang-server --evidence /tmp/waits.json
+PYTHONPATH=.:tests python tests/unified_hosted_e2e.py target/debug/llmlang-server --evidence /tmp/hosted.json
+```
+
+### Completion contracts on the selected hosted task operations
+
+The [MCP source examples](draft/build/server/tests/unified_completion_contracts_e2e.py)
+author two fresh packages against the unchanged builtin selection above.
+They store and restore the published SPG through independent Git checkouts.
+The original 18 bodies and their roots remain available. The following
+VersionHashes identify the examples with result-only postconditions.
+
+| Package | VersionHash | Body, public and call checks per store |
+| --- | --- | --- |
+| waits | `33d62baf972a44918639eb2c661ec1b2b98d3fb43da03ae713aab33bd516c32a` | 17 |
+| wait_results | `a1504fe4c60233daf6cafc30e7096f63d15ec58df905247ce5e3e835674da9df` | 26 |
+
+Both report PARTIALLY_VERIFIED. The [completion checker](draft/src/server/completion.rs)
+uses the existing scalar contract language over all normal returns of
+the typed task and pair bodies. It admits arbitrary monotone peer progress
+between observations. A failed observation can time out without settling
+the peer. Terminal publication persists and wins over an expired deadline.
+The runtime checks the waiter for cancellation before and after a wait.
+Cancellation of that waiter has no normal return value. A request to
+cancel another task does not establish terminal publication.
+
+| Ordinary example | Admitted result bound | Interpretation |
+| --- | --- | --- |
+| require_ready | −1, 0, 1 | No view, observed pending, or observed terminal. A second zero-time wait after terminal cannot time out. |
+| require_completed | −1, 1 | No view or a normal continuation after acquisition, including a cancelled peer. |
+| require_ok | −1, 0, 1 | Runner unavailable, settled mismatch, or matched both successful values. |
+| cancelled | −1, 0 | To match both values each worker would have to observe the other terminal before its own return. |
+| unavailable | −1 | Identical controls cannot admit a pair. |
+| impossible | −1, 0 | The selected producer can return 19, never the required 18. |
+
+These are source functions. The checker recognizes operations and binding
+IDs independently of example names. To rule out cyclic terminal
+dependencies it computes a second return bound with terminal observations
+excluded and follows each borrowed control through moves into the runner.
+The pair runner owns settlement and the two outcomes. Outer None denotes
+non-admission. Inner None denotes cancellation. A completion view gives
+no right to take a result. No separate task error union, result-taking
+WaitFor, group wait or escaping Future is introduced. The selected providers
+have no such result or ownership surface. Thread start errors remain on
+the separate scoped thread path tested above.
+
+The job binds the worker implementation and interface, provider assumptions,
+runtime digest, Linux target and exact call obligations. Reopening both
+stores reuses 43 checked receipts per store. Rebinding the producer to
+return 18 violates its retained contract. The unchanged impossible driver
+then loses its proof. A possible match without a confirmed schedule is
+UNSUPPORTED. Concrete discrepancies on fixed source paths are REJECTED.
+The negative tests include a valid body whose public contract promises
+success on non-admission. Verification and commit both refuse it.
+
+The nine primitive boundaries remain ASSUMED, including cancellation
+checkpoints and publication after cleanup. The submitted workers retain
+known scheduling masks 2 or 6 and forbid thread blocking. The synchronous
+pair driver has mask 16. Kernel entry and thread switch remain unclassified.
+There is no progress guarantee or new Linux hosted authority. Native Linux
+x86-64 observations are **unchecked**. O0 and O3 run the executable and
+four library witnesses in each store. The native cancellation, deadline,
+waker, result retention and drop checks exercise the runtime separately.
+
+The focused run used rustc 1.85.1 (4eb161250) and the locked
+unified-conformance debug server with local executable SHA-256
+`9177a467670fa68cc7d66b927f958a213e08c87ae137564e73edf9dbb46cc0f7`.
+This is run evidence only. The cache uses the digest of the executing
+server. The proof tests also change the worker and server identities
+and replace a well-encoded receipt with an incorrect result bound.
+
+From `draft/build/server` with the same locked build, run
+
+```sh
+PYTHONPATH=.:tests python tests/unified_completion_contracts_e2e.py target/debug/llmlang-server --evidence /tmp/completion-contracts.json
+```
+
+### Implementation evidence for the nine hosted completion boundaries
+
+The two contracted roots above and their selected builtin remain unchanged.
+All nine selected registrations are **ASSUMED**. The package reports remain
+PARTIALLY_VERIFIED. No new progress, result-taking or hosted authority is
+implied. The [checker](draft/src/server/completion_protocol.rs) examines the
+same [embedded module](draft/src/server/native_local_tasks.rs) that
+[native lowering](draft/src/server/native.rs) places in the translation unit.
+It checks the [provider lowering](draft/src/server/builtin.rs) with distinct
+operands in declaration order. It compares the selected Linux target,
+implementation, signature, provided contract and registered model, recomputes
+the primitive contract identity against the current runtime and language
+components, and binds the result to the protocol.
+
+| Selected operation | Source path and remaining assumption |
+| --- | --- |
+| task_cancel_new | A fresh false request cell and empty OnceCell. Control identity and single attachment depend on Rust storage and local execution. |
+| task_cancel | request_admitted_task_cancel → State.request_cancel under the queue mutex. A first request may make a waiter runnable. A request during cleanup can leave the original return intact. |
+| task_completion | Clones the attached view. Sharing the view keeps the queue alive without moving an outcome. |
+| task_completion_is_ready | Locks queue state and reads Execution::Terminal. The release and acquire argument relies on synchronization by that same mutex. |
+| task_completion_wait | wait_for_completion checks waiter cancellation before polling and after dropping the registration. A cancelled continuation depends on the dispatcher honoring pending cancellation. |
+| task_completion_wait_for | CompletionWait.poll checks terminal under lock before comparing the monotonic deadline, then registers a waker. Timer delivery and cancellation of registrations remain runtime obligations. |
+| task_completion_wait_yield_for | After a ready observation, yields, rechecks readiness and checks cancellation before delivery. No outcome moves to the waiter. |
+| task_yield | Marks voluntary yield and self-wakes on the first poll. Dispatch and wake delivery are outside the finite model. |
+| task_run_cancellable_pair_i64 | ExecutionGuard and cancellable_pair_on precede drive_pair and drive_pinned_on. Equal or attached controls fail before attachment. The successful runner returns the two stored slots together. |
+
+**Checked source correspondence.** The projection pins 33 function and method
+token streams from the immediate runtime module. It reads the Poll::Ready arm,
+the two guards in CompletionWait.poll, and the checkpoints around the poll and
+detach from the parsed Rust AST. A changed selected body requires review.
+The observed order is frame drop, task-local clear, leave active task, context
+drop, result store, then Queue.settle. State.cleanup_when_settled can defer
+the exit. Queue.settle locks the state and State.commit_dispatch requires
+Cleaning for terminal publication, drains the registered waiters and decrements
+the outstanding count. Waiters are notified after the locked update. These
+helpers are source-pinned. The extraction does not establish semantic
+equivalence for Rust evaluation, cleanup, memory ordering or scheduling.
+
+**Finite theorem.** The model begins after admission. Each live slot may
+receive a request. A normal return can win before cancellation is observed.
+Once cleanup begins, separate value and cancellation tracks advance through
+the six ordered operations. Wakeups, observations and requests that cannot
+change the outcome leave this projection unchanged. Exhaustive closure
+covers 260 pair states and 516 non-stuttering transitions including one
+transfer from each of four settled pairs. The [independent Z3 checks](draft/build/server/tests/completion_protocol_checks.py)
+read the emitted transitions and guards. Nine negated obligations are UNSAT,
+including initialization, step preservation, publication order, outcome
+preservation, one-time transfer and checkpoint/readiness/deadline precedence.
+Six deliberately changed relations are SAT. The model excludes elapsed-time
+guarantees, exceptional exits and foreign operations. Its proof cannot
+discharge the runtime assumptions.
+
+**Replay and native observations.** The [MCP test](draft/build/server/tests/unified_completion_contracts_e2e.py)
+replaces six receipts in each disposable store after clean Git restoration.
+It updates envelope integrity for changed runtime, source, model, binding,
+worker body and target values. Verification regenerates the six proofs,
+then reuses all 43 on restart. The [native probe](draft/build/server/tests/fixtures/completion_protocol.rs)
+cancels a waiter during the forced yield after readiness. The original
+results survive and the cancelled frame drops once before publication.
+Twelve protocol cases pass per optimization level. Two [injected faults](draft/build/server/tests/completion_protocol_faults.py)
+in temporary copies publish before cleanup and check expiry before readiness.
+Both are detected at O0 and O3. Linux x86-64 native execution is **unchecked**.
+
+| Local evidence | Identity |
+| --- | --- |
+| Completion receipt | `llmlang.hosted-completion.v2` |
+| Protocol | `llmlang.local-pair-protocol/v1` |
+| Selected syntax | `af5481977ee0d272fdcc1ec36fcb1cdd04e611bb6ede4584b94204bc485d0da4` |
+| Finite model | `efb55acf30a4e9f717ad9f196429c5ea4c9ae226bf4fc21e0a42bc9053036c47` |
+| Runtime bundle | `sha256:eed6cea956f188813e521867d5dd5ef90db380af5c9152f258544b909e9eecab` |
+| Locked debug server, rustc 1.85.1 | `sha256:d1f5f684f7725f4d7067701e40ce9b1cd30aef41973162ce0cc475f018951ec1` |
+| Independent model checker | Z3 4.13.3 |
+
+Run from `draft/build/server` with the unified-conformance binary and Z3 Python bindings.
+
+```sh
+cargo test --locked --features unified-conformance --lib -- completion_protocol completion:: concurrency_checks proof_receipts
+PYTHONPATH=.:tests python tests/unified_completion_contracts_e2e.py target/debug/llmlang-server --evidence /tmp/completion-protocol.json
+python tests/completion_protocol_faults.py
 ```
 
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
@@ -11404,3 +11605,481 @@ Each selected package version chooses one revision per declared local name. Sele
 An initializer change from 0 to 1 changes ContentHash and VersionHash and rebuilds startup initialization while preserving unchanged function ImplHash. Recheck proofs that consume the initial value against the selected ContentHash. Unrelated proofs and proofs using only type or invariant facts may replay when all exact consumed premises and other proof inputs still match. A VersionHash change alone does not invalidate them.
 
 Conformance and adoption review remain open.
+
+### AG-1 / AG-2 focused evidence for ADR-062 private startup
+
+The unified conformance path checks closed record literals, including explicit
+parents and repeated nested fields. Each contracted copyable occurrence has
+its own root declaration, component path, postorder ordinal, selected revision,
+contract, rule and concrete state. Cold admission evaluates the invariant.
+Verification checks the corresponding scalar construction obligations. Changing
+the leaf initializer from 0 to 1 invalidates all three consuming checks and
+preserves the function ImplHash. A locally rechecksummed receipt with the wrong
+parent path misses independently and is repaired on verification.
+
+For Linux x86-64, the selected closure derives private natural layouts from
+exact pins. The target-specific startup inventory commits to owner publication
+inputs, dependency edges, ordered revisions, literals, invariant projections
+and layouts. A shared leaf is emitted once. The generated Rust checks each
+record's size, alignment and offsets at compile time. Changing the serial
+field from U32 to U64 moves its offset from 4 to 8 and the record size from
+8 to 16. Repinning the left provider changes startup evidence and generated
+source even when the importing VersionHash remains unchanged. The declaration
+hash excludes these target facts and mutable runtime contents.
+
+Run from `draft/build/server` with `cargo build --locked --features unified-conformance --bin llmlang-server`
+and `PYTHONPATH=.:tests python tests/unified_static_selection_e2e.py target/debug/llmlang-server --evidence /tmp/static-evidence.json`.
+The HTTP MCP test compares File and SQLite publication, clean Git import,
+daemon restart and exact build replay. It rejects stale edits and build
+inputs, mismatched geometry, an absent provider, invalid inner and outer
+invariants, malformed literals, duplicate names and missing or damaged
+storage, index and selection data. The server tests also exercise omitted
+and reordered roots, a self-edge and a two-owner initialization cycle.
+
+| Startup order | Selected VersionHash | Selected counter ContentHash |
+| --- | --- | --- |
+| static_leaf | `ec608fe2473031dbc7ce68ee32aece96fdacc9caf0a315e60a15c6e0ae710de4` | `6de45c79cb0e58756486d64ee692b787f8af5e615ef94ec1b800f607fd489d68` |
+| static_left | `e40a2030c3566db9fb79877ead40e8b6fc63373605bfb415506b4d308b0c18a2` | `b53142b2b2c08b648f418e74f92875719ec32bfc0b582fd660580a669f849d0f` |
+| static_right | `e2ee7a52a10fcd750c7c178963332b54805a51b6133e1a0cfaf4e381885f4baf` | `398ca59f3a7d266da5e62a97801b1c6c5af39b0274411f5164bac7e511f85239` |
+| static_root | `7b0103d00299f471572134d9c9ab3691d796ad78e77247d78269e5e1455461e1` | `c32002fc0958af4b2d9b8cfa19476f19ccd300e886ced86dade8b39f257de91c` |
+
+Startup digest `5498798069c8bd2b44071f3514fe2d642094bdd47652d457def9803a7de40b1b`.
+Generated O0 source SHA-256 `35f915c0c3a4c19a567ff69f12b2510456467ae18022987acf49e9b53847ae01`.
+The focused run used rustc 1.85.1 and Z3 4.13.3. Native Linux O0 and O3
+executables exit 17. A separate controlled first-hook test checks the actual
+emitted private slots at both levels. Native observations remain unchecked.
+No source-level static access, mutation, borrowing, synchronization, call or
+failure in an initializer, resource shutdown, foreign ABI authority or new
+public binding is established. Broader adoption review remains open.
+
+### AG-1 / AG-2 follow-up on relay selection and interrupted startup publication
+
+A package can forward a call without declaring storage. The selected startup
+inventory now includes these owners and checks each resolved dependency
+receipt against the import pin and the selected provider's complete publication
+inputs. Re-derive the edges from these receipts and require exact equality with
+the graph used to order startup. Compare each reached owner's complete static
+table keys with the traversal result before accepting even an empty schedule.
+The schedule tests remove one slot, remove all slots, reorder them and inject
+both self and two-package cycles.
+
+The HTTP MCP case in `draft/build/server/tests/unified_static_recovery_e2e.py`
+constructs a three-owner chain. The leaf publishes two identical explicit
+`Pair` values under separate names. Each pair contains two nested records with
+their own parent and field invariants. Its outer rule compares the nested
+values and checks the ordering of signed and unsigned 64-bit fields. On both
+stores the tests compare independently computed logical ContentHashes with
+the selected manifest and check all 14 occurrence-specific construction
+results. The warm state count is 19. Editing one initializer drops reuse to
+12. Changing only the provider function restores reuse to 19 while changing
+the relay's import selection. The relay and root VersionHashes stay fixed.
+The test also damages the live provider dump and index separately, checks
+verification, commit and build refusal, then restores the files.
+
+For reproduction, build the same locked unified-conformance server as above.
+Use the test executable printed by
+`cargo test --locked --features unified-conformance --lib --no-run` as
+`$UNIT`. Run `PYTHONPATH=.:tests python tests/unified_static_recovery_e2e.py target/debug/llmlang-server "$UNIT" --evidence /tmp/static-recovery.json`
+from `draft/build/server`. Only the injected journal and switch exits use the
+test executable. Reopen through the ordinary conformance daemon and check
+the selected revision, exact two live keys, proof results and journal removal.
+Clean Git restore and Linux O0/O3 execution are independent of these injected
+exits. Native exit 17 and controlled first-hook reads of I64 minimum and U64
+maximum remain unchecked observations.
+
+The supported literal vocabulary stays within ADR-062. Its leaf restriction
+excludes even unit enum variants. ADR-068 explicitly excludes fixed scalar
+arrays from static initialization despite their staged declaration geometry.
+Both refusal paths have MCP controls. No new array notation, enum encoding,
+storage access, synchronization, initializer execution or shutdown policy is
+assumed.
+
+| HTTP MCP selection | Leaf VersionHash | Startup digest |
+| --- | --- | --- |
+| Original | `c1e5214968e99919f20ff5be124414b3632e7aed3a0bd9c5a97b3277a9b4c17a` | `ba01162e21704822c041c5700e8a077995274ca6b32901145a6c4004e613d216` |
+| Initializer edit | `b0cd51eaa772177025fcb295b454c0431b6e1b73eaef609631b512901241757b` | `ecc3765231a62f07e7eace5734df6a303e4a21bdd26ab0b48e042af99e37e0ef` |
+| Provider function edit | `c6928c1ae46724863748efde201b4bd254d2ca97816a0bd77f3c49587430475a` | `9a2a18faa9fb2562a8fddd5128e51f8d1d231ba26d450e08fef351dd25676ca4` |
+
+The counter ContentHash moved from `6dbeb0bf7d9a59b4f383502a15c7d6a70cd8121e0d1239b1f2e92a80d6d20f76`
+to `e0def0f4cfb9ac6c1e5a1ddd770a1c5c955e077d7fc9cf2a459bed8f6d1c88dd`.
+The spare stayed at `095da8a76e9aeb2b5b9f6949225a6cbd15bd8f3724027f6562b20e249b4de51d`.
+The relay stayed at `c53e0aa410d445ce73e87eb50fec32cdfdb20f8868495c7ac672944c2b861c62`
+and the root at `acf5f064f77b44789ac2c432b6120ea129ce542d3b79c22c5b0be17e80e251df`.
+All eight interruption cases restored the original selection after the journal
+write and the edited selection after the switch, according to the exit point.
+
+### U027 and U150 reversible foreign declarations
+
+In the unified conformance profile, `put_function.canonical_body` accepts
+the printed declaration as well as the structured ADR-073 object. For
+example, `extern "C" from "System" using shared_library_only symbol "write";`
+selects exactly the shared-only System import. Both forms resolve the
+same package-local pair. Source accepts trivia. Stored text must match
+the printer exactly. Only C is supported. The wire schema is unchanged.
+
+The [HTTP MCP test](draft/build/server/tests/unified_foreign_text_e2e.py)
+scans the product roots, checks the ten selected V17 `darwin_io` bindings
+and authors an independent unified publication using the approved shared
+System selection. It retains the ten named signatures, all nine contract
+rules, the exact contracts and the aarch64 macOS scopes. It reconstructs
+each uncompressed Protobuf record independently. Tag 8 contains version 1
+and the UTF-8 text. No second AST is present. The signature pin resolves
+to the original named prototype. Semantic projection restores the encoding
+version, library, type, symbol and explicit `callingConvention`. The two
+`fcntl` rows share a BodyHash and require separate signatures and ImplHashes.
+Swapping their bindings fails.
+
+Structured File authoring and named SQLite authoring both produced
+VersionHash `a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c`
+and FUNCTIONS dump SHA-256
+`569855527d760f2e28caf4602b00b2cdcc03e88dfe45f26949b319cd1ff56a32`.
+Both independent Git restores checked exact dumps and indexes, reconstructed
+ASTs, hashes and bindings after restart. Removing signatures, imports or
+bindings blocks import. Wire controls reject absent or unknown conventions,
+noncanonical text, extra metadata, dual body encodings and forged hash
+columns. Historical function record byte vectors remain unchanged.
+
+From `draft/build/server` build the locked `llmlang-server` binary with
+`--features unified-conformance`. Run
+`PYTHONPATH=.:tests python tests/unified_foreign_text_e2e.py target/debug/llmlang-server --evidence /tmp/foreign-evidence.json`
+for the per-row pins and
+`PYTHONPATH=.:tests python tests/unified_named_pointer_e2e.py target/debug/llmlang-server`
+for the Linux x86-64 archive and shared-library callback signatures.
+The latter compares both authoring forms and rejects missing callback pins
+before running both clean restores at O0 and O3. Foreign assumptions remain
+ASSUMED and native observations unchecked. The Darwin checks are declaration
+and storage evidence only. No shipped selection, ABI, ownership policy or
+cross-catalog presentation rule changed. Broader U150 remains open.
+
+### U150 selected executable text replay
+
+At `4149f852b97d361f3652579381ea5547b3459604` the six wave 6 unified
+publications contain 132 named executable rows. The other 602 labeled rows
+retain their separate selections. The active inventory is independent of
+the historical equivalence classifications in `tools/check_unified_coverage.py`.
+
+| Publication | Rows | Top-level bodies |
+| --- | ---: | --- |
+| linux-framing/builtin | 4 | 4 statement bodies |
+| linux-framing/syscalls | 9 | 9 statement bodies |
+| linux-framing/stdlib | 25 | 7 statement bodies, 18 File, text, C string, decimal and vector bodies |
+| bootstrap_scalar_stdio | 4 | 4 stdio forwards |
+| bootstrap_spg_framing | 55 | 10 statement bodies, 41 checked byte programs, 2 scoped File buffers, 2 stream dispatches |
+| bootstrap_rust_compiller | 35 | 32 statement bodies, run frame, compiler launcher and project helper |
+
+Across these 27 top-level forms, counting each nested node kind once per
+body gives overlapping counts of 45 with `if`, 27 with `while`, 18 with
+`match`, 9 with `break`, 6 with `continue`, 7 with `integer_conversion`,
+2 with `sign_extend_i32`, one with `record_literal` and one with
+`field_access`. There is no selected callback body in these six roots.
+The separate callback checks above still apply.
+
+The original reauthoring failure was the loop at ImplHash prefix
+`2c724c22`. The printer emits the exact writer and required contract in
+a direct call. The authoring path previously required the qualified
+`stdlib::io::write` spelling. Both spellings now require the existing
+same-package Linux writer selection and preserve the exact loop. Storage
+still accepts only canonical pinned text. Missing or changed writer and
+contract literals fail at the same workspace revision. A missing writer
+binding fails even with both correct literals.
+
+The server test removes each subject from FUNCTIONS before replaying its
+text with extra trivia. It compares the full freshly staged row, including
+semantic AST, signature pin, names, references and identities. The stdlib
+wire test exercises all 25 named records, rejects unknown or absent text
+versions, forged hash columns and noncanonical trivia, and rejects 22
+reference removals across five metadata fields. No shipped rows changed.
+
+From `draft/build/server` use the unified-conformance binary and run
+
+```sh
+cargo test --locked --features unified-conformance --lib active_named_reauthor -- --ignored
+cargo test --locked --manifest-path ../library/Cargo.toml --lib -- file_write_all named_function_text:: record::unified_function_wire_tests historical_function_records_keep_their_exact_bytes
+PYTHONPATH=.:tests python3 -B tests/unified_active_named_e2e.py target/debug/llmlang-server
+```
+
+The MCP test checks the VersionHash and each import pin separately,
+independently decodes the LZ4 and named Protobuf records, and computes
+canonical sorted UTF-8 JSON identity bytes and signature, BodyHash and
+ImplHash digests from the restored tables. It compares those identities
+against the wire columns and the results of ordinary `put_function`
+operations with added comments and whitespace. The two stores also
+compare digests of the complete inspected function tables.
+
+The Linux x86-64 framing builds at O0 (File) and O3 (SQLite) both produced
+generated-source SHA-256
+`8278b226b966530446cec224dc4939a9ae2312e229fe69c21c727cbc9fe7bcdc`.
+Each passed 8 valid streams, 20 malformed streams and a failed directory
+read. These native observations remain unchecked. This evidence covers
+only the selected wave 6 forms. Independent same-identity presentation
+conflicts and U150 coverage beyond these forms remain open.
+
+All 132 reauthoring operations matched per store. Both clean restores
+produced the following SHA-256 digests of the sorted compact JSON
+FUNCTIONS inspector tables. These diagnostic digests are separate from
+the language identities.
+
+| Root | Table digest |
+| --- | --- |
+| builtin | `5b98464aa2801b10804385c9f2281ddde1297ad068d9a4946ab7c984c98886d9` |
+| syscalls | `a8914ead5fa5cf68e86b9ca2dc293aa5d675b802fb9c970b2d092cb9b3527139` |
+| stdlib | `5203d3452a3ad2ce4a095fcece680c329af82dcafe8c50d99d2533a71bf23497` |
+| bootstrap_scalar_stdio | `7b1fdadb19f6d06b0be04253da5be69b595e18d26ff258d0db7cc0fdadb2ef8f` |
+| bootstrap_spg_framing | `aa993450c68ff777b915e5d7637091b5983d938322cfa81e237dab511ae1ef86` |
+| bootstrap_rust_compiller | `482598e9974222db4beae5dddb15c16e29fc3aac4aaa1002b8e355232208ad55` |
+
+### U150 companion selections from wave 7
+
+The isolated replay combines `1f4e8e6a63d514c577a2bc2a08ff4d2d73b18db9`
+and [wave 7](draft/reports/implementation-073-075-integration-wave7.md)
+at `8c6308eaa9851a40cb1585e4009c3d8e47af155a`. The two readers coexist.
+Named foreign declarations still reject alternate metadata before hosted
+operation dispatch. The [inventory](draft/build/server/tests/fixtures/active_named_profiles.json)
+pins the 22 additional selections by path, exact VersionHash, dependency
+map, stored and bound row counts and SHA-256 of each FUNCTIONS dump.
+
+| Separate catalog | Roots | Named rows | With bindings | Coverage |
+| --- | ---: | ---: | ---: | --- |
+| Linux core | 2 | 53 | 50 | libc 9, stdlib 44 |
+| Numerical | 1 | 121 | 113 | libm including the 8 internal rows |
+| Linux examples | 8 | 56 | 55 | stdlib 43, balance and calculator providers 4 each, entries 0001, 0002, 0003, 0009 and 0010 |
+| Linux syscall example dependencies | 6 | 24 | 24 | operations 8, entry flow 7, pipe 5, layout 2, arity and bounded libc 1 each |
+| Darwin | 2 | 31 | 31 | 21 portable bodies, 10 C declarations |
+| Hosted test fixtures | 3 | 18 | 18 | builtin 13, waits 4, atomic publication 1 |
+
+Bound counts are distinct ImplHashes in each publication's binding table,
+before target precedence. Private rows, alternatives and repeated hashes
+are retained. The two Linux catalogs that depend on framing's builtin
+and syscalls import those exact pins without counting them twice.
+The 285 added product rows bring the 25 unified product selections to
+417 rows. The 18 hosted fixture rows are separate. The 303 additional
+records contain 293 executable bodies and 10 declarations, all stored as
+named text with no AST arm. There are 239 distinct ImplHashes here,
+25 shared with the earlier 132. Across both batches the 435 occurrences
+have 346 distinct ImplHashes. The 17 independently labeled selections
+retain 602 rows. Historical comparison fixtures, the five unsupported
+full syscall example entries and the 13 conditional libm hardware rows
+are outside this named replay. No Darwin executable was run.
+
+The three stdlib selections include 14 callable sequence-provider rows
+across five distinct implementations. The hosted fixtures exercise
+explicit bindings and the existing completion, cancellation and atomic
+protocol. The primitive boundaries remain assumed. The waits archive
+has no stored runs. Atomic publication retains conditional evidence.
+The Darwin declarations have no obligations. Core and example evidence
+includes conditional records. All 388 libm obligations have a latest
+stored VERIFIED result among 1,144 VERIFIED and 375 UNKNOWN records.
+The test checks the recorded publication bytes and outcomes without
+retrying numerical verification. Restoration and reauthoring give no
+new solver, runtime or hardware authority.
+
+Run from `draft/build/server` with the locked unified-conformance binary.
+
+```sh
+cargo test --locked --features unified-conformance --lib named_reauthor -- --ignored
+cargo test --locked --manifest-path ../library/Cargo.toml --lib profile_named_wire -- --ignored
+PYTHONPATH=.:tests python3 -B tests/unified_profile_named_e2e.py target/debug/llmlang-server
+```
+
+The two clean Git restores each reproduced all 303 signature, BodyHash
+and ImplHash projections from the named Protobuf records. Reauthoring
+through MCP with extra trivia returned the expected identities. Both
+stores produced the same SHA-256 of the compact, sorted JSON object
+mapping package names to inspected FUNCTIONS tables within each group.
+These are test digests only.
+
+| Group | SHA-256 |
+| --- | --- |
+| darwin | `c373c8656eeb662bf221b1971386d412350e25eff15da5dddfd5610d64a50d88` |
+| hosted_typed | `872efc5b05fa420c591ea53d95bdad44fc751374c41ac8adb0d5cc54370c84c6` |
+| linux-core | `f5aa9223efbfa84b9eb4c6eb635f0f381b1ce17aa3f7fe9b372a08a4089b5999` |
+| linux-examples | `8a62eb89fe062d2a5fb1e7f7d42c5c8efec13d5c94677e193fc37b041b0485d2` |
+| linux-syscall-examples | `abbab50a9df417e0ee6cdd11aaf7a6dea5551d5579d7db81de28a45010aac84a` |
+| numerical | `4180d9ee958c4a83097c7eb9b77bbd2f4b15ccd5ae2ed547eb070ff4cb6092e7` |
+
+The mutation test rejected 303 unsupported versions, 303 forged ImplHashes,
+42 dropped package references, 42 changed required contracts, 75 dropped
+scalar references and 14 missing callback signatures. The native Linux
+checks ran waits and Hello at O0 on File and O3 on SQLite. All four
+observations remain unchecked. This does not decide independent
+same-identity text presentation or add new executable forms.
+
+The fresh-row test removed each subject before staging its source with
+extra trivia. All 435 rows matched in full, including names and reference
+metadata. The initial profile test overflowed the default test thread
+stack. The final test uses the MCP worker size of 16 MiB and passes both
+batches without an environment override. No further production codec gap
+was observed. The same-identity presentation decision remains open.
+
+### U150 reconciliation of all wave 7 selections
+
+The [catalog audit and plan assessment](draft/reports/implementation-074-named-catalog.md)
+and [per-selection identities](draft/reports/implementation-074-named-catalog.json)
+separate 602 labeled occurrences from 417 unified product occurrences.
+The 1,019 rows represent 930 distinct ImplHashes. The 44 shared IDs have
+byte-identical named records across their selections. No AST-only
+FUNCTIONS record occurs among the 25 unified product selections.
+
+The additional completion_work fixture takes the separate named fixture
+count from 18 to 23. All 440 named occurrences across products and
+fixtures now have fresh staging and ordinary clean-store replay evidence.
+The five labeled syscall entry proposals still fail on both stores.
+U005, U008, U009, U011, U012, U014, U026 and U150 remain partial at
+language scope. Independent presentation choice remains open.
+
+### U005, U008, U009 and U012 local syscall projection
+
+The [five-proposal replay](draft/reports/implementation-074-syscall-projection.md)
+isolates ordered startup guards, signed literal repeats and eight exact
+scalar calls with a retained non-scalar requirement. All five complete
+application changes still fail before typed body admission on both stores.
+The temporary local probes leave the selected products, foreign authority
+and independent presentation decision unchanged.
+
+### U005, U008, U009 and U012 syscall source boundaries
+
+The [follow-up replay](draft/reports/implementation-074-syscall-shapes.md)
+checks the 8192-byte type before bounded expansion, both ordered pathname
+conversions, C-string bytes and the first unqualified unsafe operations.
+The existing scalar proof limit and foreign authority gates remain in
+force. No complete application acquired a unified typed body.
+
+### U147 ordinary finite scalar control flow
+
+[Counted scalar evidence](draft/reports/implementation-074-counted-scalars.md)
+covers the ordinary synchronous literal-bound unit-step while, including
+nested counts, guarded loop exits, early returns and checked direct calls.
+Preserve the original measured AST and derive the complete finite expansion
+only for proof and native lowering. General iteration and dynamic loop
+invariants remain outside this result.
+
+### U147 fixed scalar traversal and bounded control
+
+[Static iteration evidence](draft/reports/implementation-074-static-iteration.md)
+covers named fixed-array For, wildcard and binding scopes, mixed nested
+branches and exits, checked direct and imported calls, inclusive and
+zero-trip While and fixed extent guards. Proof and native paths expand
+the validated finite iteration count while the stored AST retains one
+source call site. Dynamic invariant and general iterator authority remain
+separate. The report supersedes the earlier expansion budgets.
+
+U147 [ordinary fixed value choices](draft/reports/implementation-074-fixed-values.md)
+covers scalar and equal-shape array expression joins, checked local
+updates and snapshots, and pinned calls through named replay, verification
+and Linux observations. General aggregate aliases, statement-bearing
+arms and suspension remain outside this projection.
+
+U147 [copyable record values](draft/reports/implementation-074-record-values.md)
+adds immutable unsigned record construction, projection and guarded choices
+on the exact Linux constructor path. The state proof covers intermediate
+literals as well as the return. Whole-result obligations remain separate.
+Nested layouts, cleanup owners and arbitrary record inputs are outside this
+extension.
+
+U147 [signed and mixed fixed record values](draft/reports/implementation-074-signed-record-values.md)
+extends immutable exact-layout choices to fixed signed integers and Bool
+under static structure invariants. The unsigned result contract remains
+restricted. Existing parent constructors check exact component paths.
+Conditional nested record joins remain refused.
+
+U147 [conditional component joins](draft/reports/implementation-074-component-joins.md)
+extends complete immutable record returns to guarded parent and embedded
+components. Each physical occurrence retains its own exact static invariant
+checks. This supersedes the earlier refusal for these parameter-guarded
+complete literals only. Calls, ownership transfer and statement arms remain
+outside this path.
+
+U147 [whole-value record calls](draft/reports/implementation-074-record-boundary.md)
+covers exact direct and selected imported synchronous tails with one
+copyable fixed-layout argument and the same result. Flat and composed
+state invariants are checked at both boundaries, with provider proof
+required separately. The function contract is empty. Signed and nested
+field relations, implicit parent conversion and ownership extensions
+remain outside this subset.
+
+U147 [public record field mappings](draft/reports/implementation-074-record-relations.md)
+adds a nonempty contract case for direct and imported whole-record
+tails. The adopted flat unsigned `record_result` fragment requires one
+complete mapping, exact contract identity and independent provider
+proof. Signed and nested state invariants continue to work separately.
+Signed or nested function mappings and additional requires clauses
+are outside the specified contract fragment.
+
+U147 [multiple copyable record values](draft/reports/implementation-074-record-multiplicity.md)
+covers repeated and different flat record declarations with per-slot
+invariants, a distinct public result role and exact direct or imported
+bindings. Mixed arguments use the existing unsigned scalar mapping.
+Copy-forbidden arguments cannot enter this path. A public relation
+between record argument fields and results remains unsupported.
+
+U147 [ordered copies of composed children](draft/reports/implementation-074-multiple-parents.md)
+extends invariant-only direct and imported calls to multiple selected
+copyable children and guarded argument permutations. The diamond check
+keeps each base occurrence and declared boundary distinct. Owned parent
+conversion and additional result relations remain outside this route.
+
+U147 [explicit parent construction](draft/reports/implementation-074-explicit-parent.md)
+supports independent copyable ancestor literals built from qualified
+child scalar paths. Whole and nested guarded choices preserve exact
+input premises and destination checks. Bare parent extraction and
+arbitrary nested calls within projected leaves remain refused.
+
+U147 [pure scalar calls in qualified parent construction](draft/reports/implementation-074-projected-scalar-calls.md)
+adds ordered, guarded I64 result places to explicit copyable ancestor
+literals. Caller preconditions and destination invariants use the exact
+public comparisons. Provider bodies must independently prove those
+guarantees. Fallible, effectful and owning calls remain outside this path.
+
+U147 [checked I64 arithmetic providers](draft/reports/implementation-074-projected-arithmetic.md)
+extends qualified ancestor construction to finite addition and subtraction
+expressions. Public comparisons use the scalar contract frontend. Each
+provider must independently exclude intermediate overflow on its entire
+declared domain, including inputs the constructor never supplies.
+
+U147 [fixed-width and Boolean constructor calls](draft/reports/implementation-074-projected-group.md)
+resolves exact typed direct providers, including checked multiplication,
+division and Boolean guards. The selected arm alone incurs its call
+preconditions. Remainder by two is expressible through existing arithmetic.
+The ordinary scalar reader continues to reject the percent operator.
+
+C08 [immutable record transfers and loan origins](draft/reports/implementation-074-parent-linear.md)
+tracks one live whole owner through local moves and early returns. Qualified
+scalar reads retain argument slots and physical parent paths through guarded
+calls. The exact move sequence and exit origins participate in proof replay.
+
+C08 [qualified updates across record loans](draft/reports/implementation-074-parent-loans.md)
+checks writes against the exact physical component and every affected
+enclosing invariant. Early and normal returns retain separate evidence
+for each changed root, including the unique owner passed back by value.
+
+C05/C08 [current 0010 Linux selection](draft/reports/implementation-074-balance-current.md)
+restores the unchanged executable with regenerated call obligations and
+checks the full settlement relation against exact helper contracts. A
+separate loan fixture covers receipt materialization. Unified managed
+transaction admission and rollback remain open.
+
+C05/C08 [guarded publication and status verification](draft/reports/implementation-074-managed-status.md)
+covers the ADR-054 guarded I64 admission and exclusive update, with
+transaction-commit proofs and an independent scalar preflight. The U64
+runtime transfer and mixed receipt remain outside this static profile.
+Rollback model checks and native observations carry no publication authority.
+
+C05/C08 [mixed transfer receipts and edition decision](draft/reports/implementation-074-managed-receipt.md)
+checks guarded U64 intermediates in immutable receipt construction. The
+separate original exact-layout transfer test exercises its local edit
+and five reads. Unified runtime admission, public mixed-result relations
+and proof of managed atomicity remain open.
+
+C05/C08 [scoped runtime observations](draft/reports/implementation-074-managed-read.md)
+replay five logical 0010 reads, a consuming scalar projection and a shared
+snapshot on selected Linux layouts. The checks are structural. Static
+guarded publication retains its I64 limits. The complete fallible local
+transaction and its business guarantees remain separate gates.
+
+U147 [typed integer record results](draft/reports/implementation-074-typed-result-paths.md)
+extends the earlier flat unsigned mapping under the 2026-12-26 decision.
+Signed leaves and complete explicit physical paths now participate in
+separate mapping, checked arithmetic, state and public refinement checks.
+The fixture covers repeated parents, embedded values and exact replacement
+of a selected provider. The language signature remains logical. This
+work grants no transaction or ownership authority.

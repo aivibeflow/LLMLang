@@ -642,6 +642,22 @@ ordered `args`. Lowering expands comparison chains and flattens nested
 conjunctions or disjunctions of the same kind. The verifier checks the
 interface bounds separately.
 
+The sole `ensures` predicate `record_result` maps each integer result
+leaf exactly once. Its assignment targets are relative to the result.
+For example, `record_result(position.x = input.position.x + 1)` specifies
+`result.position.x == input.position.x + 1` for a result with just that
+leaf. The path includes every component name, including repeated parent
+occurrences. Signed and unsigned fixed-width integer leaves retain their
+types. New typed paths resolve operands at the target width and signedness.
+The mathematical equation does not discharge checked program arithmetic
+or any structure invariant. Calls use only their exact public mapping.
+A complete immutable constructor resolves each named field through the
+selected layout and component revision. Its arithmetic obligations include
+each intermediate range. Require exact equality of public, required and
+provided mappings and independent proof of the selected implementation.
+Unspecified sibling preservation cannot be inferred. The
+[executable fragment](docs/lang.md) describes supported operations.
+
 A fixed-width integer initializer generates a range proof obligation
 whenever the binding's target type cannot represent the full source range. The verifier uses path conditions and the
 postconditions of the required contracts pinned by calls. A sufficient

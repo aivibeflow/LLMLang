@@ -13,6 +13,7 @@ impl BuildRefinements {
     // trampoline plans. Compare each independently replayed edge against
     // its exact projection, retaining all declaration and ABI fields.
     pub(crate) fn check_native(&self, output: &native::Output) -> Result<()> {
+        let mut checked = BTreeSet::new();
         for (caller, expected) in &self.foreign {
             let implementation = expected["impl_hash"]
                 .as_str()
@@ -34,9 +35,76 @@ impl BuildRefinements {
                     "lowered native selection differs from the selected foreign proof",
                 ));
             }
+            checked.insert((implementation, caller.as_str()));
+        }
+        // Projection proves each expected edge. Check the reverse direction
+        // too, since filtering above hides unexpected callers of a shared
+        // declaration. A plan for another provider is not interchangeable.
+        for (implementation, receipt) in &output.native_resolutions {
+            for caller in receipt.record_reads.keys()
+                .chain(receipt.record_callbacks.keys())
+                .chain(receipt.pointer_callbacks.keys())
+            {
+                if !checked.contains(&(implementation.as_str(), caller.as_str())) {
+                    return Err(ServerError::new(
+                        "MissingDependency",
+                        format!("unproved native caller plan for {caller} -> {implementation}"),
+                    ));
+                }
+            }
         }
         Ok(())
     }
+}
+
+// Inspect the original caller table. A merged package can contain an
+// obligation for the same ImplHash from a different import environment.
+pub(super) fn record_obligation(
+    owner: &Program,
+    caller: &str,
+    row: &Value,
+    call: &PackageCall,
+    selected: &publication::SelectedPackageBinding<'_>,
+    target: native::Target<'_>,
+    inputs: &Value,
+) -> Result<(String, Value)> {
+    let edge = obligations::ResolvedCall {
+        callee_impl_hash: selected.implementation_hash.into(),
+        required_contract_hash: call.required_contract_hash.clone(),
+        binding: Some(selected.resolved_dependent_binding(target, inputs)?),
+    };
+    let contract = &call.required_contract_hash;
+    let (id, expected) = if sum_call::covers(row) {
+        obligations::sum_instance(&owner.manifest, row, caller, contract, contract, &edge)?
+    } else {
+        obligations::compatibility_row(&owner.manifest, caller, contract, contract, &edge)?
+    };
+    if owner.tables["verification_obligations"].get(&id) != Some(&expected) {
+        return Err(validation("record call obligation differs from exact provider selection"));
+    }
+    Ok((id, expected))
+}
+
+// The single mutation tail is closed over the caller and its exact
+// provider. In particular, during incoming-edge verification the candidate
+// is not yet installed. Resolving the owner's live imports would replay
+// against the displaced version or fail to restore a withdrawn layout.
+pub(super) fn record_plan(
+    server: &Server,
+    owner: &Program,
+    provider: &Program,
+    row: &Value,
+    implementation: &str,
+) -> Result<record_call::Checked> {
+    let linked = server.combine_selected(
+        owner,
+        &BTreeMap::from([(provider.name.clone(), provider)]),
+    )?;
+    let plan = record_call::checked(&linked, row)?;
+    if plan.call.callee_impl_hash != implementation {
+        return Err(validation("record mutation differs from selected provider"));
+    }
+    Ok(plan)
 }
 
 pub(crate) fn build_refinements(
@@ -68,6 +136,35 @@ pub(crate) fn build_refinements(
             publication::select_package_binding(provider, call, &call.qualified_interface, target)?;
         if selected.implementation_hash != implementation {
             return Err(validation("selected refinement implementation changed"));
+        }
+        if let Some(row) = owner.tables["functions"]
+            .get(body)
+            .filter(|row| record_call::covers(row))
+        {
+            let function = &provider.tables["functions"][implementation];
+            if record_call::external(row)?.as_ref() != Some(call)
+                || selected.interface_hash != call.required_interface_hash
+                || selected.pin.required_contract_hash != call.required_contract_hash
+                || function["provided_contract_hash"] != call.required_contract_hash
+                || row["provided_contract_hash"] != call.required_contract_hash
+            {
+                return Err(validation("changed record provider or application contract"));
+            }
+            let inputs = provider.publication_inputs()?;
+            let obligation = record_obligation(owner, body, row, call, &selected, target, &inputs)?;
+            let plan = record_plan(server, owner, provider, row, implementation)?;
+            contexts.insert(hash(&(
+                "llmlang-selected-record-mutation/v1",
+                target,
+                graph_digest,
+                caller,
+                Server::unified_version_hash(owner)?,
+                body,
+                call,
+                obligation,
+                plan.jobs,
+            ))?);
+            continue;
         }
         // Equal empty contracts do not discharge a typed native edge.
         // Replay in the original owner tables before combining packages.

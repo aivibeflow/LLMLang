@@ -189,7 +189,7 @@ pub(super) fn matches_syscall(
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
     if owner == BUILTIN {
         if let Some(name) = super::unified_source::primitive_name(row)? {
-            return Ok(name == builtin::SYSCALL || name.starts_with(errno::PREFIX));
+            return Ok(name == builtin::SYSCALL || name.starts_with(errno::PREFIX) || llmlang_spg::primitive::hosted_signature(name).is_some());
         }
     }
     Ok(llmlang_spg::is_c_import(row) || is_syscall_wrapper(owner, row)
@@ -2250,6 +2250,11 @@ fn resolve_source_body(
     bindings: &CallBindings,
     target: Target<'_>,
 ) -> Result<SourceResolution> {
+    let hosted;
+    let row = if super::hosted::covers(row) {
+        hosted = super::hosted::projected(row)?;
+        &hosted
+    } else { row };
     if target != LINUX_X86_64 && row["canonical_body"].as_str().is_some_and(uses_register_asm) {
         return Err(ServerError::new("MissingImplementation", "register assembly requires Linux x86-64"));
     }
@@ -3459,6 +3464,7 @@ impl VisitMut for Lower<'_> {
 
 pub(super) struct Output {
     pub words: BTreeMap<String, llmlang_spg::target_word::WordReceipt>,
+    pub record_cleanups: BTreeMap<String, String>,
     pub scalar_runtime_free: bool,
     pub source: String,
     pub executable: bool,
@@ -3476,6 +3482,9 @@ pub(super) struct Output {
     pub ordinary_launchers: super::frame_validator::ordinary_output::CheckedOutput,
     pub bootstrap_package_entry: Option<super::bootstrap_package_entry::Attachment>,
     pub imports: BTreeMap<String, llmlang_spg::CImport>,
+    // Keep the declared slots independently of resolved artifacts. Only
+    // historical C imports may use archive lookup without a receipt.
+    pub native_slots: BTreeMap<String, llmlang_spg::unified_imports::ImportType>,
     /// The resolved unified native imports of the reachable foreign
     /// declarations (plan item 054): the production resolution records the
     /// build receipt takes, keyed by implementation identity.
@@ -3623,7 +3632,10 @@ fn lower_body_inner(
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
     let mut projected;
-    let row = if let Some(source) = super::unified_simd::source(row) {
+    let row = if super::hosted::covers(row) {
+        projected = super::hosted::projected(row)?;
+        &projected
+    } else if let Some(source) = super::unified_simd::source(row) {
         super::unified_simd::selected("", package, row, bindings)?;
         projected = row.clone();
         projected["canonical_body"] = json!(super::unified_simd::runtime_source(source));
@@ -3960,6 +3972,16 @@ fn lower_body_inner(
             requirements.requires_std = true;
             return Ok((body, BTreeSet::new()));
         }
+        if let Some(call) = super::fallible_copy::checked_row(package, row)? {
+            let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte copy implementation"))?;
+            let catalog = bindings.interfaces.get(implementation)
+                .ok_or_else(|| validation("missing byte copy binding catalog"))?;
+            super::fallible_copy::check_intrinsics(package, catalog)?;
+            pending.insert(call.callee_impl_hash.clone());
+            requirements.requires_std = true;
+            let body = super::fallible_copy::lower(&declaration.typed, &call)?;
+            return Ok((body, BTreeSet::from([call])));
+        }
         if llmlang_spg::named_function_text::byte_reservation_signature(&declaration) {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte reservation implementation"))?;
             let catalog = bindings.interfaces.get(implementation)
@@ -4032,6 +4054,11 @@ fn lower_body_inner(
             pending.extend(resolved.iter().map(|call| call.callee_impl_hash.clone()));
             requirements.requires_std = true;
             return Ok((body, resolved.into_iter().collect()));
+        }
+        let projected = super::parent_record::scalar_calls(row)?;
+        if !projected.is_empty() {
+            pending.extend(projected.iter().map(|c| c.callee_impl_hash.clone()));
+            return Ok((super::parent_record::checked(package, row)?.0.body, projected.into_iter().collect()));
         }
         if let Some(factory) = super::parent_record::factory(row)? {
             let catalog = bindings.interfaces.get(row["impl_hash"].as_str().unwrap_or_default())
@@ -4130,6 +4157,13 @@ fn lower_body_inner(
             };
             return Ok((body, direct.into_iter().chain(vectors).collect()));
         }
+        if let Some(call) = super::owned_byte_update::checked_row(package, row)? {
+            let signature = package.function_signature(row).map_err(validation)?;
+            pending.insert(call.callee_impl_hash.clone());
+            requirements.requires_std = true;
+            let body = super::owned_byte_update::lower(&signature.typed, &call)?;
+            return Ok((body, BTreeSet::from([call])));
+        }
         if let Some(body) = super::unified_source::checked_owned_byte_vec(package, row)? {
             let signature = package.function_signature(row).map_err(validation)?;
             if signature.typed["parameters"][0]["type"] == "Allocation<U8>" {
@@ -4170,8 +4204,10 @@ fn lower_body_inner(
                 super::byte_search::check_row(package, row, &signature)?;
                 super::byte_search::lower(&signature)?
             } else {
-                super::byte_update::check_row(package, row, &signature)?;
-                super::byte_update::lower(&signature)?
+                let provider = super::byte_update::check_row(package, row, &signature)?;
+                pending.extend(provider.iter().map(|call| call.callee_impl_hash.clone()));
+                let body = super::byte_update::lower(&signature, provider.as_ref())?;
+                return Ok((body, provider.into_iter().collect()));
             };
             return Ok((body, BTreeSet::new()));
         }
@@ -4571,6 +4607,21 @@ fn generic_variables(signature: &Value) -> Result<Vec<syn::Ident>> {
         .collect()
 }
 
+// The result of the two named searches is a fixed-width language index.
+// Validate and emit it through the same projection. This is deliberately
+// narrower than admitting USize at arbitrary generic argument positions.
+fn generic_result_type(version: &str, signature: &Value, variables: &[syn::Ident]) -> Result<Type> {
+    if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && signature["result"] == "Option<USize>"
+        && llmlang_spg::function_signature_text(signature).ok()
+            .and_then(|sig| super::unified_source::SequenceProfile::recognize(&sig))
+            .is_some_and(|profile| matches!(profile.name, "stdlib.position" | "stdlib.position_iter"))
+    {
+        return Ok(parse_quote!(Option<u64>));
+    }
+    signature_rust_type(version, &signature["result"], false, variables)
+}
+
 pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Result<()> {
     if signature["parameters"].as_array().into_iter().flatten().any(|parameter| {
         parameter["type"].as_str().is_some_and(|kind| kind.starts_with("FixedInteger<"))
@@ -4581,13 +4632,7 @@ pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Re
     for parameter in signature["parameters"].as_array().into_iter().flatten() {
         signature_rust_type(version, &parameter["type"], true, &variables)?;
     }
-    if !(version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        && llmlang_spg::function_signature_text(signature).ok()
-            .and_then(|sig| super::unified_source::SequenceProfile::recognize(&sig))
-            .is_some_and(|profile| matches!(profile.name, "stdlib.position" | "stdlib.position_iter")))
-    {
-        signature_rust_type(version, &signature["result"], false, &variables)?;
-    }
+    generic_result_type(version, signature, &variables)?;
     if let Some((element, exclusive)) = borrowed_iterator_item(&signature["result"]) {
         let parameters = signature["parameters"].as_array().expect("typed generic signature");
         let sequence = if exclusive { "MutSequence" } else { "Sequence" };
@@ -4982,6 +5027,7 @@ pub(super) fn lower(
     let main = exports.get(&main_name);
     let mut source = String::new();
     let mut imports = BTreeMap::new();
+    let mut native_slots = BTreeMap::new();
     let mut import_signatures = BTreeMap::new();
     let mut resolutions = BTreeMap::<String, super::unified_native::ResolvedNativeImport>::new();
     let mut main_wrapper = TokenStream::new();
@@ -5050,7 +5096,7 @@ pub(super) fn lower(
             continue;
         }
         if export == &main_name {
-            let unified = super::unified_source::is_unified_row(package, row);
+            let unified = super::unified_source::is_unified_row(package, row) && !super::hosted::covers(row);
             let launch = if unified { super::launch_arguments::checked_row(package, row)? } else { None };
             if unified && super::startup_frame::ordinary_launcher::covers(row) {
                 requirements.checked_bootstrap_prefix =
@@ -5123,7 +5169,7 @@ pub(super) fn lower(
             let source = if unified {
                 None
             } else {
-                Some(row["canonical_body"].as_str().expect("native main source"))
+                Some(row["canonical_body"].as_str().or_else(||super::hosted::source(row)).expect("native main source"))
             };
             if !exact_layouts && unified {
                 // The unified hosted main unwraps the checked-error closure
@@ -5526,6 +5572,9 @@ pub(super) fn lower(
             }
             source.push_str(&c_abi::emit_import(package, row, &import, public_sources.contains(&implementation))?.to_string());
             imports.insert(implementation.clone(), import);
+            let slot = llmlang_spg::unified_imports::ForeignDeclaration::from_body(
+                &row["canonical_body"]).map_err(validation)?;
+            native_slots.insert(implementation.clone(), slot.kind);
             resolutions.insert(implementation.clone(), resolution);
             resolved_calls.insert(implementation, BTreeSet::new());
             requirements.requires_std = true;
@@ -5579,12 +5628,16 @@ pub(super) fn lower(
         // Named floating bodies reuse the native floating lowerer after
         // cross-checking the source against the stored AST and call pins.
         let source = if super::unified_source::is_unified_row(package, row) {
-            super::unified_float::source(row).or_else(|| super::unified_simd::source(row))
+            super::unified_float::source(row).or_else(|| super::unified_simd::source(row)).or_else(||super::hosted::source(row))
         } else {
             Some(row["canonical_body"].as_str().expect("native function source"))
         };
         if let Some(plan) = bindings.layout_sizes.get(&implementation) {
             records.add_layout_size(&plan.layout)?;
+        }
+        if super::native_region::unified(row) {
+            requirements.managed_regions = true;
+            records.add_source(row["named_text"]["text"].as_str().ok_or_else(|| validation("missing region text"))?)?;
         }
         let outcome = super::structural_result::checked_row(package, row)?;
         if let Some(outcome) = &outcome {
@@ -5671,7 +5724,7 @@ pub(super) fn lower(
         requirements.requires_std |= requirements.managed_regions;
         let primitive = super::unified_source::primitive_name(row)?;
         let wrapper = primitive.is_some();
-        let unified = !wrapper && super::unified_source::is_unified_row(package, row) && super::unified_float::source(row).is_none() && super::unified_simd::source(row).is_none();
+        let unified = !wrapper && !super::hosted::covers(row) && super::unified_source::is_unified_row(package, row) && super::unified_float::source(row).is_none() && super::unified_simd::source(row).is_none();
         #[cfg(test)]
         let transfer_comparison = bindings.byte_transfer_comparisons.contains_key(&implementation);
         #[cfg(not(test))]
@@ -5721,6 +5774,9 @@ pub(super) fn lower(
                 return Ok(parse_quote!(u64));
             }
             if unified && !parameter && kind == "Option<USize>" {
+                if !variables.is_empty() {
+                    return generic_result_type(version, &signature, &variables);
+                }
                 return Ok(parse_quote!(Option<u64>));
             }
             signature_rust_type(version, kind, parameter, &variables)
@@ -5740,7 +5796,7 @@ pub(super) fn lower(
                     (Some(item), 1) => parse_quote!(impl FnMut(&#item) -> bool + 'slice),
                     _ if unified && super::bounded_byte_append::covers(&signature)
                         && parameter["type"] == "Sequence<U8>" => parse_quote!(&[u8]),
-                    _ if unified && super::owned_byte_vec::covers(&signature)
+                    _ if unified && (super::owned_byte_vec::covers(&signature) || super::owned_byte_update::covers(&signature))
                         && parameter["type"] == "ByteVec" => parse_quote!(Vec<u8>),
                     _ if primitive == Some(builtin::SYSCALL) && parameter["type"] == "USize" => {
                         // The fixed 64-bit source type maps to the native
@@ -6169,6 +6225,7 @@ pub(super) fn lower(
         package, &translation_unit, &resolved_calls, exports, &symbols, bindings, target,
     )?;
     Ok(Output {
+        record_cleanups: cleanups,
         scalar_runtime_free: requirements.builtins.is_empty()
             && !requirements.requires_std && !requirements.host_threads && !requirements.host_pthreads
             && !requirements.local_tasks && !requirements.stackful && !requirements.managed_regions
@@ -6189,6 +6246,7 @@ pub(super) fn lower(
         ordinary_launchers: Default::default(),
         bootstrap_package_entry: None,
         words: requirements.words,
+        native_slots,
         native_resolutions: resolutions,
         imports,
         local_tasks: requirements.local_tasks,

@@ -10,6 +10,8 @@ pub(super) struct Selection {
     // One signature resolver per unified owner for this target walk. No
     // cross-edition links or mutable catalog state enter a unified view.
     signatures: BTreeMap<String, llmlang_spg::Package>,
+    // Recheck the complete seed independently of the rows reached by traversal.
+    pub(super) static_roots: BTreeMap<String, (String, BTreeSet<String>)>,
     pub(super) rows: BTreeMap<String, BTreeMap<&'static str, BTreeSet<String>>>,
     pub(super) dependencies: BTreeMap<String, BTreeSet<String>>,
 }
@@ -52,6 +54,8 @@ impl Selection {
             self.signatures.insert(key.into(), llmlang_spg::Package::with_tables(
                 owner.manifest.clone(), tables,
             ).as_unified_profile().map_err(validation)?);
+            self.static_roots.insert(key.into(), (owner.name.clone(),
+                owner.tables["static_variables"].keys().cloned().collect()));
         }
         let graph = &self.graphs[key];
         let rows = self.rows.entry(key.into()).or_default();
@@ -119,6 +123,21 @@ impl Selection {
                         CallableKind::Async => { self.lifecycle_features.insert("lang.task_stackless"); }
                         CallableKind::Suspending => { self.lifecycle_features.insert("lang.task_stackful"); }
                         CallableKind::Synchronous => {}
+                    }
+                    if function.canonical_body["body"]["kind"] == llmlang_spg::canonical_ast::hosted::KIND {
+                        let catalog = Server::native_catalog(owner)?;
+                        for name in crate::hosted::workers(&function.canonical_body)?.keys() {
+                            let binding = catalog.get(name).ok_or_else(|| validation("missing local hosted callback"))?;
+                            let (scope, id) = binding.select(target, &owner.tables["functions"])?;
+                            if scope != crate::native::LINUX_X86_64 || target != scope {
+                                return Err(validation("wrong hosted callback target"));
+                            }
+                            let interface = &binding.pin.interface_hash;
+                            pending.push(graph.get("interfaces", &[interface])
+                                .ok_or_else(|| validation("missing hosted callback interface"))?);
+                            edges.functions.insert(id.to_owned());
+                            edges.bindings.insert((interface.clone(), id.to_owned()));
+                        }
                     }
                     if llmlang_spg::checked_callback::invokes_callback(&function.canonical_body) {
                         if target != ("", "") && profile.is_none() {

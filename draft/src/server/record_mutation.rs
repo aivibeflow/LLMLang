@@ -1,5 +1,8 @@
 //! Resolve every place against the selected package. The solver uses distinct
 //! symbols per parameter even when several arguments share a declaration.
+mod evidence;
+mod immutable;
+pub(super) use evidence::check as check_evidence;
 use super::{
     changes, native,
     structural_result::{record_layout, CheckedRow},
@@ -18,6 +21,56 @@ use std::collections::BTreeMap;
 
 fn place(slot: usize, field: &str) -> String {
     format!("p{slot}_{field}")
+}
+
+/// A component and its ancestors can both constrain the same leaf.
+/// Resolve field operands against the exact physical occurrence. Shared
+/// operands are entry facts and never count as writes.
+pub(super) fn affected(rule: &Value, writes: &[Value]) -> Result<bool> {
+    let slot = rule["parameter_index"]
+        .as_u64()
+        .ok_or_else(|| validation("missing loan origin"))?;
+    let path = |v: &Value| -> Result<Vec<String>> {
+        v.as_array()
+            .ok_or_else(|| validation("missing component path"))?
+            .iter()
+            .map(|s| {
+                s.as_str()
+                    .map(str::to_owned)
+                    .ok_or_else(|| validation("invalid component member"))
+            })
+            .collect()
+    };
+    let prefix = path(&rule["component_path"])?;
+    let mut pending = vec![&rule["predicate"]];
+    while let Some(v) = pending.pop() {
+        match v["op"].as_str() {
+            Some("bool" | "int") => (),
+            Some("binary") => pending.extend([&v["left"], &v["right"]]),
+            Some("not") => pending.push(&v["operand"]),
+            Some("field") => {
+                let mut leaf = prefix.clone();
+                leaf.extend(path(&v["path"])?);
+                let key = format!("p{slot}_{}", leaf.join("."));
+                if writes.iter().any(|w| w[0] == key) {
+                    return Ok(true);
+                }
+            }
+            _ => return Err(validation("unsupported loan invariant")),
+        }
+    }
+    Ok(false)
+}
+
+/// Field keys are generated as p{slot}_{member} by place().
+pub(super) fn phase_reads(mutation: &Value, fields: &[Value], output: bool) -> Result<Vec<Value>> {
+    let Some(slot) = mutation["result_slot"].as_u64() else { return Ok(fields.to_vec()) };
+    let count = mutation["input_count"].as_u64().ok_or_else(|| validation("missing input count"))?;
+    let prefix = format!("p{slot}_");
+    Ok(fields.iter().filter(|f| {
+        let matches = f[0].as_str().is_some_and(|key| key.starts_with(&prefix));
+        if output { matches } else { slot < count || !matches }
+    }).cloned().collect())
 }
 
 pub(super) fn project(
@@ -44,11 +97,14 @@ pub(super) fn project(
         ));
     }
     let (text, body) = record_mutation::project(&sig.typed, source).map_err(validation)?;
-    if body.qualified() && !claims.is_empty() {
+    if (body.qualified() || immutable::applies(package,&body)?) && !claims.is_empty() {
         return Err(validation("qualified record paths require an empty function contract"));
     }
     if !claims.is_empty() {
         result_fields(&body, &sig.typed, package)?;
+    }
+    if super::record_call::multiple_values(sig) {
+        super::record_call::value_call(package, sig, provided)?;
     }
     let cleanup = sig.typed["parameters"][0]["name"] == "self";
     if cleanup
@@ -71,33 +127,137 @@ pub(super) fn project(
     Ok((text, body.ast().map_err(validation)?, checked, job))
 }
 
+// Reuse the single-root physical walk for every occurrence. The solver
+// namespace includes the ABI argument index even for identical child types.
+fn composed_values(
+    package: &Package,
+    inputs: &[Value],
+    result: &Value,
+    returned: Option<usize>,
+    syntax: syn::Block,
+) -> Result<Option<(CheckedRow, Value)>> {
+    let mut composed = false;
+    for ty in inputs {
+        let Some(pin) = ty["struct_impl_hash"].as_str() else { return Ok(None) };
+        let d = super::native_record::declaration(package, pin)?;
+        composed |= !d.parents.is_empty() || d.fields.iter().any(|f|
+            matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }));
+    }
+    if !composed && inputs.len() != 1 { return Ok(None); }
+    if (returned.is_some() && !inputs.contains(result)) || returned.is_some_and(|i| inputs.get(i) != Some(result)) {
+        return Err(validation("expected an exact whole composed result"));
+    }
+    let mut layouts = BTreeMap::new();
+    let mut roles = Vec::new();
+    let mut rules = Vec::new();
+    let mut fields = Vec::new();
+    let output = returned.is_none().then_some(result);
+    for (i, ty) in inputs.iter().chain(output).enumerate() {
+        let shape = record_mutation::Body::whole(ty).map_err(validation)?;
+        let (row, job) = super::parent_record::mutation(package, &shape, syn::parse_quote!({}), &[], false)?;
+        for (pin, layout) in row.layouts {
+            if layouts.insert(pin, layout.clone()).is_some_and(|old| old != layout) {
+                return Err(validation("inconsistent component layouts across value arguments"));
+            }
+        }
+        roles.push(json!({"name":format!("p{i}"),"shape":ty}));
+        for mut rule in job["rules"].as_array().ok_or_else(|| validation("missing component rules"))?.clone() {
+            rule["parameter_index"] = json!(i);
+            rules.push(rule);
+        }
+        for field in job["mutation"]["record_fields"].as_array().ok_or_else(|| validation("missing component fields"))? {
+            let suffix = field["name"].as_str().and_then(|s| s.strip_prefix("p0_"))
+                .ok_or_else(|| validation("missing physical field path"))?;
+            fields.push(json!({"name":place(i,suffix),"type":field["type"]}));
+        }
+    }
+    fields.sort_by(|a,b| a["name"].as_str().cmp(&b["name"].as_str()));
+    let job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
+        "mutation":{"whole_value":true,"record_fields":fields,"parameters":{},"steps":[],
+        "input_count":inputs.len(),"result_slot":returned.unwrap_or(inputs.len())}});
+    Ok(Some((CheckedRow { body:syntax, layouts }, job)))
+}
+
 pub(super) fn plan(
     package: &Package,
     body: &record_mutation::Body,
     syntax: syn::Block,
     cleanup: bool,
 ) -> Result<(CheckedRow, Value)> {
-    let composed_cleanup = if cleanup {
+    if !cleanup && body.multi_update() { return immutable::update(package,body,syntax); }
+    if !cleanup && immutable::applies(package,body)? {
+        return immutable::plan(package,body,syntax);
+    }
+    let copies = body.parameters.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1;
+    if copies && body.steps.is_empty() {
+        let Read::Slot(slot) = body.returned else { return Err(validation("missing composed result slot")) };
+        if let Some(plan) = composed_values(package, &body.parameters, &body.result, Some(slot), syntax.clone())? {
+            return Ok(plan);
+        }
+    }
+    let composed_layout = if cleanup || (body.steps.is_empty() && !copies) {
         let (pin, _) = receiver_type(&body.parameters[0])
-            .ok_or_else(|| validation("missing cleanup record"))?;
+            .ok_or_else(|| validation("missing exact record input"))?;
         let d = super::native_record::declaration(package, pin)?;
         !d.parents.is_empty() || d.fields.iter().any(|f| matches!(&f.kind, llmlang_spg::structure::MemberType::Scalar(t) if matches!(t.as_str(),"IWord"|"UWord")))
             || d.fields
                 .iter()
-                .any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }))
+                .any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. } | llmlang_spg::structure::MemberType::Constant { .. }))
     } else {
         false
     };
-    if composed_cleanup || body.qualified() {
+    if composed_layout || body.qualified() {
         return super::parent_record::mutation(package, body, syntax, &[], cleanup);
     }
+    flat_plan(package, &body.parameters, &body.steps, &body.returned, &body.result, syntax, cleanup)
+}
+
+/// Project immutable public record arguments at their original positions.
+/// For multiple copies, append a fresh result role behind the input slots.
+pub(super) fn result_call_plan(
+    package: &Package,
+    inputs: &[Value],
+    result: &Value,
+    syntax: syn::Block,
+) -> Result<(CheckedRow, Value)> {
+    if inputs.len() == 1 && inputs[0]["struct_impl_hash"].is_string() {
+        return composed_values(package, inputs, result, None, syntax)?
+            .ok_or_else(|| validation("missing typed result components"));
+    }
+    if inputs.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1 {
+        if let Some(plan) = composed_values(package, inputs, result, None, syntax.clone())? {
+            return Ok(plan);
+        }
+        // The public result has no alias to any input. Give it its own
+        // role even if all input records share a declaration.
+        let mut roles = inputs.to_vec();
+        roles.push(result.clone());
+        let (row, mut job) = flat_plan(package, &roles, &[], &Read::Slot(inputs.len()), result, syntax, false)?;
+        job["mutation"]["input_count"] = json!(inputs.len());
+        return Ok((row, job));
+    }
+    let slot = inputs.iter().position(|ty| ty == result)
+        .ok_or_else(|| validation("missing whole record result slot"))?;
+    flat_plan(package, inputs, &[], &Read::Slot(slot), result, syntax, false)
+}
+
+fn flat_plan(
+    package: &Package,
+    inputs: &[Value],
+    updates: &[Step],
+    returned: &Read,
+    result: &Value,
+    syntax: syn::Block,
+    cleanup: bool,
+) -> Result<(CheckedRow, Value)> {
+    let copies = inputs.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1;
     let contracts = &package.tables["contract_rules"];
     let mut layouts = BTreeMap::new();
     let mut fields = BTreeMap::new();
     let mut rules = Vec::new();
     let mut roles = Vec::new();
     let mut parameters = json!({});
-    for (i, ty) in body.parameters.iter().enumerate() {
+    for (i, ty) in inputs.iter().enumerate() {
         let Some((pin, _)) = receiver_type(ty) else {
             parameters[format!("a{i}")] = ty.clone();
             continue;
@@ -107,6 +267,9 @@ pub(super) fn plan(
         } else {
             record_layout(package, pin, "mutation", true)?
         };
+        if (copies || updates.is_empty()) && decl.copy_policy != llmlang_spg::structure::CopyPolicy::Copyable {
+            return Err(validation("whole value requires a copyable record"));
+        }
         layouts.insert(pin.into(), layout);
         for f in decl.fields {
             let kind = serde_json::to_value(f.kind)?;
@@ -140,6 +303,9 @@ pub(super) fn plan(
                 "expected static write or operation_exit invariants and transitions",
             ));
         }
+        if (copies || updates.is_empty()) && selected.iter().any(|r| r["kind"] != "invariant") {
+            return Err(validation("whole value requires invariant-only state"));
+        }
         roles.push(json!({"name":format!("p{i}"),"shape":{"struct_impl_hash":pin},"signature":row["state_signature"]}));
         for rule in selected {
             let mut r = rule.clone();
@@ -156,17 +322,17 @@ pub(super) fn plan(
             .cloned()
             .ok_or_else(|| validation(format!("unknown record field {field}")))
     };
-    let mut types = body.parameters.clone();
+    let mut types = inputs.to_vec();
     let input = |read: &Read, types: &[Value]| -> Result<(Value, Value, Value)> {
         let (kind, value) = match read {
-            Read::Path(_) | Read::OkOwner(_) | Read::Error(_) | Read::Binary {..} | Read::WordCast {..} | Read::Variant {..} => return Err(validation("unexpected nested scalar read")),
+            Read::At {..} | Read::Path(_) | Read::OkOwner(_) | Read::Error(_) | Read::Binary {..} | Read::Select {..} | Read::Payload {..} | Read::FixedCast {..} | Read::WordCast {..} | Read::Variant {..} => return Err(validation("unexpected nested scalar read")),
             Read::Field { slot, field } => {
                 let name = place(*slot, field);
                 return Ok((field_type(&name)?, json!({"field":name}), json!([[name]])));
             }
             Read::Slot(i) => (
                 types[*i].clone(),
-                if *i < body.parameters.len() {
+                if *i < inputs.len() {
                     json!({"parameter":format!("a{i}")})
                 } else {
                     json!({"local":format!("v{i}")})
@@ -185,9 +351,9 @@ pub(super) fn plan(
         Ok((kind, value, json!([])))
     };
     let mut steps = Vec::new();
-    for step in &body.steps {
+    for step in updates {
         steps.push(match step {
-            Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. } => return Err(validation("mixed parent and flat mutation")),
+            Step::WriteAt { .. } | Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. } => return Err(validation("mixed parent and flat mutation")),
             Step::Bind(read) => {
                 let (ty, value, reads) = input(read, &types)?;
                 let name = format!("v{}", types.len());
@@ -204,7 +370,7 @@ pub(super) fn plan(
             }
         });
     }
-    if input(&body.returned, &types)?.0 != body.result {
+    if input(returned, &types)?.0 != *result {
         return Err(validation("incorrect record mutation result type"));
     }
     let checked = CheckedRow {
@@ -215,8 +381,16 @@ pub(super) fn plan(
         .into_iter()
         .map(|(name, ty)| json!({"name":name,"type":ty}))
         .collect::<Vec<_>>();
-    let job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
+    let mut job = json!({"signature":{"roles":roles,"compatibility":"static"},"rules":rules,
         "mutation":{"record_fields":record_fields,"parameters":parameters,"steps":steps}});
+    if copies {
+        let Read::Slot(slot) = returned else { return Err(validation("missing record result slot")); };
+        job["mutation"]["result_slot"] = json!(slot);
+        job["mutation"]["input_count"] = json!(inputs.len());
+    }
+    if updates.is_empty() {
+        job["mutation"]["whole_value"] = json!(true);
+    }
     Ok((checked, job))
 }
 
@@ -254,7 +428,7 @@ pub(super) fn checked(package: &Package, row: &Value) -> Result<(CheckedRow, Val
     Ok((checked, job))
 }
 
-// An unsigned result mapping is closed when the last assignment of each
+// An integer result mapping is closed when the last assignment of each
 // returned field reads a direct scalar argument. Never use an entry value
 // or an earlier overwritten assignment to discharge this postcondition.
 pub(super) fn result_fields(
@@ -286,8 +460,8 @@ pub(super) fn result_fields(
                 ));
             };
             let arg = &sig["parameters"][*i];
-            if !matches!(arg["type"].as_str(), Some("U8" | "U16" | "U32" | "U64")) {
-                return Err(validation("record_result requires unsigned scalar inputs"));
+            if !matches!(arg["type"].as_str(), Some("U8" | "U16" | "U32" | "U64" | "I8" | "I16" | "I32" | "I64")) {
+                return Err(validation("record_result requires integer scalar inputs"));
             }
             let name: syn::Ident = syn::parse_str(
                 arg["name"]

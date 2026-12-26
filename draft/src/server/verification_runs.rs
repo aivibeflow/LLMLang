@@ -39,6 +39,39 @@ pub(super) fn check_layout(program: &Program) -> Result<()> {
     Ok(())
 }
 
+// Current MCP publications use the server's versioned evidence identities.
+// Generic SPG fixtures may have opaque run ids. This checks identity only,
+// never whether an imported attempt proves the current verification query.
+pub(super) fn check_identities(program: &Program) -> Result<()> {
+    if !program.unified {
+        return Ok(());
+    }
+    let obligations = &program.tables["verification_obligations"];
+    for (key, row) in obligations {
+        let mut inputs = row.clone();
+        if inputs.as_object_mut().and_then(|fields| fields.remove("obligation_hash"))
+            != Some(json!(key))
+            || hash(&("llmlang-verification-obligation/v1", inputs))? != *key
+        {
+            return Err(super::validation("verification obligation identity mismatch"));
+        }
+    }
+    for (key, row) in &program.tables["verification_runs"] {
+        let field = |name: &str| row[name].as_str()
+            .ok_or_else(|| super::validation(format!("invalid verification run {name}")));
+        let obligation = field("obligation_hash")?;
+        if !obligations.contains_key(obligation) {
+            return Err(super::validation("verification run references a missing obligation"));
+        }
+        if field("run_id")? != key || run_identity(
+            obligation, field("status")?, field("toolchain_digest")?, field("checked_at")?,
+        )? != *key {
+            return Err(super::validation("verification run identity mismatch"));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn migrate_rows(program: &mut Program) -> Result<()> {
     for row in program.tables.get_mut("verification_runs").unwrap().values_mut() {
         if let Some(fields) = row.as_object_mut() {
@@ -155,7 +188,7 @@ fn sequence_context(check: &Value, query_digest: &str) -> Value {
     context
 }
 
-fn state_context(check: &Value) -> Value {
+pub(super) fn state_context(check: &Value) -> Value {
     let mut context = json!({
         "contract_hash": check["contract_hash"], "rule_hash": check["rule_hash"],
         "check_boundary": check["check_boundary"], "check_kind": check["kind"],
@@ -175,7 +208,7 @@ fn state_context(check: &Value) -> Value {
             }
         }
     }
-    for key in ["initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
+    for key in ["loan_update", "immutable_exits", "projected_input_digest", "initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
                 "parent_projection", "component_projection", "callee_step", "certificate_query_digest",
                 "observation_call_chain"] {
         if let Some(value) = check.get(key) {
@@ -510,7 +543,7 @@ fn project<'a>(
                     bodies.insert(implementation, check);
                 }
                 Some(
-                    kind @ ("primitive_conformance" | "syscall_conformance" | "narrowing_range"),
+                    kind @ ("primitive_conformance" | "syscall_conformance" | "narrowing_range" | "array_bounds"),
                 ) => {
                     let primitive = entry["primitive"].as_str().unwrap_or_default();
                     boundaries.insert((implementation, contract, kind, primitive), check);
@@ -539,6 +572,18 @@ fn project<'a>(
         }
     }
 
+    // The root query proves the conjunction of the destination invariant
+    // and all guarded call preconditions. A failed conjunction alone does
+    // not establish which precondition failed. Keep refinement independent.
+    for row in rows(report, "state_construction_checks") {
+        if row["component_path"] != json!([]) || row["status"] != "VERIFIED" { continue; }
+        let Some(caller) = row["implementation_hash"].as_str() else { continue };
+        for site in row["projected_calls"].as_array().into_iter().flatten() {
+            if let (Some(callee),Some(contract)) = (site["callee_impl_hash"].as_str(),site["required_contract_hash"].as_str()) {
+                call_checks.insert((caller,callee,contract,"precondition"), Check{status:"VERIFIED",evidence:row});
+            }
+        }
+    }
     let input = projection_input(program, &dependencies)?;
     let mut obligations = BTreeMap::new();
     let mut outcomes = BTreeMap::new();
@@ -868,6 +913,12 @@ fn clear_proof_keys(verification: &mut Value) {
     }
 }
 
+fn run_identity(
+    obligation: &str, status: &str, toolchain: &str, checked_at: &str,
+) -> Result<String> {
+    hash(&("llmlang-verification-run/v2", obligation, status, toolchain, checked_at))
+}
+
 fn run_row(
     obligation_hash: &str,
     status: &str,
@@ -875,9 +926,7 @@ fn run_row(
     checked_at: &str,
     certificate: Option<VerificationCertificate>,
 ) -> Result<(String, Value)> {
-    let run_id = hash(&(
-        "llmlang-verification-run/v2", obligation_hash, status, toolchain_digest, checked_at,
-    ))?;
+    let run_id = run_identity(obligation_hash, status, toolchain_digest, checked_at)?;
     let mut row = json!({
         "run_id": run_id, "obligation_hash": obligation_hash, "status": status,
         "toolchain_digest": toolchain_digest, "checked_at": checked_at,
@@ -928,8 +977,20 @@ fn toolchain(server: &Server, report: &Value) -> Result<Value> {
     if !certificate_tools.is_empty() {
         result["certificate_tools"] = json!(certificate_tools);
     }
+    if let Some(protocol) = report.get("completion_protocol") {
+        if protocol != super::completion_protocol::evidence()? {
+            return Err(super::validation("completion report does not match the current protocol"));
+        }
+        result["completion_protocol"] = json!({
+            "profile":protocol["profile"], "model_hash":protocol["model_hash"],
+            "source_hash":protocol["syntax"]["source_hash"],
+            "primitive_runtime_digest":super::primitive_contracts::runtime_digest()?,
+        });
+    }
     if report.get("concurrency_checks").is_some() {
-        result["concurrency_model"] = json!(super::concurrency_execution::MODEL_PROFILE);
+        let models = report["concurrency_checks"].as_array().into_iter().flatten()
+            .filter_map(|r| r["model"].as_str()).collect::<std::collections::BTreeSet<_>>();
+        result["concurrency_model"] = if models.len() == 1 { json!(models.first()) } else { json!(models) };
     }
     if report.get("state_solver").is_some() || report.get("floating_solver").is_some() {
         let state = server.state_solver.lock()

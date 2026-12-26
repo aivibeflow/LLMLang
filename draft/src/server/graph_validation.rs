@@ -2131,7 +2131,9 @@ mod tests {
             {"op":"put_function","id":"two","signature":"(a: Bool) -> Bool",
                 "canonical_body":"{ return a; }","provided_contract":{"local":"plain"}},
         ]), |_| Ok(vec![])).unwrap();
-        let context = crate::scalar_source::unified_requirement_context(&package).unwrap().unwrap();
+        let context = crate::scalar_source::unified_requirement_context(
+            &package, "{ org::pkg::io::write(org::pkg::io::read(1i64) == 0i64); }",
+        ).unwrap().unwrap();
         let catalog = context.packages();
         assert_eq!(catalog.len(), 2);
         let pin = |id: &str| catalog.keys().find(|call| {
@@ -2246,7 +2248,7 @@ mod tests {
         let caller = changed["identities"]["caller"].as_str().unwrap();
         assert_eq!(program.tables["functions"][caller]["canonical_body"], source);
         let package = program.package();
-        assert!(scalar_source::unified_requirement_context(&package).unwrap().is_none());
+        assert!(scalar_source::unified_requirement_context(&package, source).unwrap().is_none());
         assert!(obligations::from_ir(&package).unwrap().1.is_empty());
         for target in [changed["identities"]["local"].as_str().unwrap(), &external] {
             assert!(program.tables["verification_obligations"].values().any(|row|

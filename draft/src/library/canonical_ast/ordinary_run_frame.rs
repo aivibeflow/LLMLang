@@ -24,6 +24,8 @@ pub const STDLIB_INPUTS: &str = "f96fa2af4b7fdcbda29cafb36d94abf20dcf075e66a90c8
 pub const OPEN_STDLIB: &str = "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918";
 pub const OPEN_INPUTS: &str = "fd789f91b7e8f37ce589cd3778f971edbdef96ae3c48d2f1ab46bb10ab125889";
 
+pub const DESCRIPTOR_INPUTS: &str = "4f059fa0b74ea4fc10211b95da9c1c2dd1026bfc79e1f9d1e96f7bb703224477";
+
 pub const NUMERIC_STDLIB: &str = "5d7ae928a4221368b15f96b8042eef5c481bbb2bc42ae2d4cc6bf6b7fac8a9aa";
 pub const NUMERIC_INPUTS: &str = "0dcd17f8c4f784753c1cd41fd2d8b5e97f344eaa06b48e47af4ee01b34fd0f4d";
 
@@ -33,20 +35,36 @@ pub const RESERVED_INPUTS: &str = "4e6d231b2840d0f03ead27ecb4a2dba02ce3d09f206d4
 /// Earlier publications remain exact selections. A new stdlib
 /// version must have its own reviewed import closure and local guard pins.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
-pub enum Catalog { Original, FileOpen, Numeric, Reserved }
+pub enum Catalog { Original, FileOpen, Numeric, Reserved, Descriptor }
 
 impl Catalog {
-    pub const ALL: [Self; 4] = [Self::Original, Self::FileOpen, Self::Numeric, Self::Reserved];
+    pub const ALL: [Self; 5] = [Self::Original, Self::FileOpen, Self::Numeric, Self::Reserved, Self::Descriptor];
 
     pub fn for_version(version: &str) -> Result<Self> {
-        Self::ALL.into_iter().find(|c| c.provider().0 == version)
+        // Unannotated source remains the original publication for each version.
+        Self::ALL.into_iter().find(|c| *c != Self::Descriptor && c.provider().0 == version)
             .ok_or_else(|| invalid("unknown ordinary frame stdlib version"))
+    }
+
+    pub fn for_inputs(version: &str, inputs: &str) -> Result<Self> {
+        Self::ALL.into_iter().find(|c| c.provider() == (version, inputs))
+            .ok_or_else(|| invalid("unknown ordinary frame provider inputs"))
+    }
+
+    pub fn header(self) -> String {
+        let (version, inputs) = self.provider();
+        format!("// stdlib {version} inputs {inputs}\n")
+    }
+
+    pub fn descriptor_source(source: &str) -> bool {
+        source.starts_with(&Self::Descriptor.header())
     }
 
     pub fn provider(self) -> (&'static str, &'static str) {
         match self {
             Self::Original => (STDLIB, STDLIB_INPUTS),
             Self::FileOpen => (OPEN_STDLIB, OPEN_INPUTS),
+            Self::Descriptor => (OPEN_STDLIB, DESCRIPTOR_INPUTS),
             Self::Numeric => (NUMERIC_STDLIB, NUMERIC_INPUTS),
             Self::Reserved => (RESERVED_STDLIB, RESERVED_INPUTS),
         }
@@ -130,7 +148,10 @@ impl Frame {
     pub fn from_body(ast: &Value) -> Result<Self> {
         let body = &ast["body"];
         let frame = Self {
-            catalog: Catalog::for_version(body["stdlib"]["version_hash"].as_str().unwrap_or_default())?,
+            catalog: Catalog::for_inputs(
+                body["stdlib"]["version_hash"].as_str().unwrap_or_default(),
+                body["stdlib"]["provider_inputs_hash"].as_str().unwrap_or_default(),
+            )?,
             io: [
                 serde_json::from_value(body["receive"]["acquire"]["reference"].clone())?,
                 serde_json::from_value(body["receive"]["read"]["reference"].clone())?,

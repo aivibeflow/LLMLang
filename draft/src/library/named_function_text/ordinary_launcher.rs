@@ -31,6 +31,10 @@ fn projectors(catalog: Catalog) -> Result<Vec<ScalarReference>> {
         .collect())
 }
 
+fn receipt(catalog: Catalog) -> String {
+    if catalog == Catalog::Descriptor { catalog.header() } else { String::new() }
+}
+
 impl NamedFunctionText {
     pub fn from_ordinary_launcher(
         source: &str,
@@ -41,7 +45,7 @@ impl NamedFunctionText {
         let (text, body) = launcher::project(source, &io, catalog)?;
         let named = Self {
             version: TEXT_VERSION,
-            text,
+            text: receipt(catalog) + &text,
             primitive_reference: None,
             adapter_reference: None,
             vector_clone_trap: None,
@@ -80,7 +84,7 @@ impl NamedFunctionText {
         let catalog = if self.scalar_references.is_empty() {
             Catalog::Original
         } else if self.scalar_references == projectors(Catalog::FileOpen)? {
-            Catalog::FileOpen
+            if Catalog::descriptor_source(&self.text) { Catalog::Descriptor } else { Catalog::FileOpen }
         } else if self.scalar_references == projectors(Catalog::Numeric)? {
             Catalog::Numeric
         } else if self.scalar_references == projectors(Catalog::Reserved)? {
@@ -89,7 +93,7 @@ impl NamedFunctionText {
             return Err(invalid("unknown ordinary launcher projectors"));
         };
         let (named, body) = launcher::project(&self.text, io, catalog)?;
-        if named != self.text {
+        if receipt(catalog) + &named != self.text {
             return Err(invalid("noncanonical ordinary launcher source"));
         }
         Ok(Some(body))

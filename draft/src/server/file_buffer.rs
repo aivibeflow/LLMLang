@@ -37,6 +37,33 @@ pub(super) fn selected_calls(
     select_io(package, row, bindings, target, calls)
 }
 
+/// Dispatch carries exact direct calls. Recover its I/O selection from
+/// those scoped helpers, independently of the proposed dependency.
+pub(super) fn catalog(package: &Package, row: &Value) -> Result<frame::Catalog> {
+    fn scoped(row: &Value) -> Result<frame::Catalog> {
+        let body = &row["canonical_body"]["body"];
+        io::decode(&row["canonical_body"]).map_err(validation)?;
+        frame::Catalog::for_inputs(
+            body["provider_version"].as_str().unwrap_or_default(),
+            body["provider_inputs"].as_str().unwrap_or_default(),
+        ).map_err(validation)
+    }
+    if covers(row) {
+        return scoped(row);
+    }
+    let mut selection = None;
+    for call in super::stream_dispatch::direct(package, row)? {
+        let callee = &package.tables["functions"][&call.callee_impl_hash];
+        if covers(callee) {
+            let candidate = scoped(callee)?;
+            if selection.replace(candidate).is_some_and(|old| old != candidate) {
+                return Err(validation("mixed scoped File selections"));
+            }
+        }
+    }
+    Ok(selection.unwrap_or(frame::Catalog::FileOpen))
+}
+
 pub(super) fn select_io(
     package: &Package,
     row: &Value,
@@ -52,6 +79,7 @@ pub(super) fn select_io(
     {
         return Err(validation("incorrect scoped File target"));
     }
+    let (version, inputs) = catalog(package, row)?.provider();
     calls
         .into_iter()
         .map(|call| {
@@ -68,8 +96,8 @@ pub(super) fn select_io(
                 .get(pin)
                 .ok_or_else(|| validation("missing File buffer callee"))?;
             if Some(pin.as_str()) != io::provider(&call.qualified_interface)
-                || b.interface.version_hash != frame::OPEN_STDLIB
-                || b.provider_inputs_hash.as_deref() != Some(frame::OPEN_INPUTS)
+                || b.interface.version_hash != version
+                || b.provider_inputs_hash.as_deref() != Some(inputs)
                 || b.interface.name != call.qualified_interface
                 || b.interface.interface_hash != call.required_interface_hash
                 || b.interface.required_contract_hash != call.required_contract_hash
