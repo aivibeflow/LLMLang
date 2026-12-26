@@ -217,6 +217,8 @@ mod owned_text;
 mod owned_c_string;
 mod utf8_transfer;
 mod errno_adapter;
+mod scoped_emission;
+mod scalar_emission;
 mod hosted;
 mod byte_output;
 mod numeric_entry;
@@ -1014,7 +1016,7 @@ impl Server {
             )
         }).map_err(|error| {
             let error = memory_read::file_frame::with_selection(self, current, error);
-            let error = application_frames::with_layout(self, current, error);
+            let error = application_frames::with_layout(self, current, &args.operations, error);
             let error = bounded_transfer::with_providers(self, current, error);
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
             let error = native_resource::stdio_shape::with_acquisition_selection(self, current, error);
@@ -2220,6 +2222,8 @@ impl Server {
             #[cfg(test)]
             pinned_probe,
         )?;
+        scalar_emission::check_output(package, &bindings, proof_dependencies, target, &output)?;
+        scoped_emission::check_output(package, &bindings, &output)?;
         bootstrap_scoped_command_projector::check_output(package, &output)?;
         output.ordinary_frames = startup_frame::ordinary_output::check_program(
             self, program, package, &bindings, &output, target,

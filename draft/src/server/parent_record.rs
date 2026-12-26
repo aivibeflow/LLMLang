@@ -776,7 +776,29 @@ fn mutation_inner(
         jobs: Vec::new(),
         cleanups: Vec::new(),
     };
-    let root_layout = plan.selected(&native_record::declaration(package, root)?.name)?;
+    let declaration = native_record::declaration(package, root)?;
+    // A direct scalar read on a flat borrowed receiver uses the same exact
+    // host layout as a field write. Such declarations do not have a separate
+    // local structure binding. Never bypass a binding or retained import.
+    let local_leaf = package.is_unified_profile() && !cleanup && projections.is_empty()
+        && body.steps.is_empty() && body.parameters.len() == 1
+        && matches!(mode, ReceiverMode::Shared | ReceiverMode::Exclusive)
+        && matches!(body.returned, llmlang_spg::named_function_text::record_mutation::Read::Field {slot:0,..})
+        && declaration.parents.is_empty()
+        && declaration.fields.iter().all(|field| matches!(field.kind, MemberType::Scalar(_)))
+        && !package.tables["structure_bindings"].values().any(|row| row["structure_name"] == declaration.name)
+        && !package.tables["imports"].values().any(|row|
+            declaration.name.rsplit_once('.').is_some_and(|(owner,_)| row["library"] == owner));
+    let root_layout = if local_leaf {
+        let (_, _, ty) = super::structural_result::record_layout(package, root, "read", true)?;
+        if ty != super::record_call::exact_type(package, root)? {
+            return Err(validation("borrowed field has a different selected layout"));
+        }
+        package.tables["structure_types"][&ty]["layout_hash"].as_str()
+            .ok_or_else(|| validation("missing borrowed field layout"))?.to_owned()
+    } else {
+        plan.selected(&declaration.name)?
+    };
     let whole = body.steps.is_empty() && projections.is_empty() && !cleanup && !body.qualified();
     let direct = projections.is_empty() && (body.qualified() || cleanup);
     let abi = plan.available.get(&root_layout).ok_or_else(|| validation("missing root layout"))?
@@ -791,7 +813,7 @@ fn mutation_inner(
             .get(&layout)
             .ok_or_else(|| validation("missing parent mutation layout"))?.clone();
         if exact.declaration_hash() != pin
-            || plan.selected(&decl.name)? != layout
+            || (!path.is_empty() && plan.selected(&decl.name)? != layout)
             // Projected arguments are checked reborrows. Only the scalar
             // leaves are copied, even when their containing owner is linear.
             || (!cleanup && !direct && decl.cleanup.is_some())

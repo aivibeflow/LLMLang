@@ -17,6 +17,8 @@ use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 use syn::{parse_quote, Block};
 
+mod scalar_emission;
+
 const BUILTIN: &str = "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc";
 const SYSCALLS: &str = "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d";
 const SCALARS: &str = "dcecb5001e22b5c8fb927ef3f2d7534e9821c000b38639c1a5ad29eb9a0ad008";
@@ -402,26 +404,9 @@ impl Plan {
         })
     }
     pub(super) fn check_assembled(&self, id: &str, file: &syn::File) -> Result<()> {
-        let symbol = native::source_symbol(id);
-        let mut found = None;
-        for item in &file.items {
-            let items = match item {
-                syn::Item::Mod(m) => m
-                    .content
-                    .as_ref()
-                    .map_or(&[][..], |(_, items)| items.as_slice()),
-                _ => std::slice::from_ref(item),
-            };
-            for item in items {
-                if let syn::Item::Fn(f) = item {
-                    if f.sig.ident == symbol && found.replace(f).is_some() {
-                        return Err(validation("duplicate errno emission"));
-                    }
-                }
-            }
-        }
-        let f = found.ok_or_else(|| validation("missing errno emission"))?;
-        check_signature(self.op, &symbol, f)?;
+        let f = crate::scoped_emission::unique(file, id)?;
+        check_signature(self.op, &native::source_symbol(id), f)?;
+        scalar_emission::check(self, f, file)?;
         let pins = self
             .calls
             .iter()

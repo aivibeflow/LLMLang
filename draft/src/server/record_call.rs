@@ -51,7 +51,7 @@ impl Checked {
     }
 }
 
-fn exact_type(package: &Package, pin: &str) -> Result<String> {
+pub(super) fn exact_type(package: &Package, pin: &str) -> Result<String> {
     let layouts = changes::exact_layouts(package, &[])?;
     let mut matches = layouts
         .values()
