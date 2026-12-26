@@ -818,14 +818,17 @@
       "goal": "Can applications customize resource lookup without changing the authority or identity of existing open objects?",
       "status": "partial",
       "reports": {
-        "protocol1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md"
+        "protocol1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md",
+        "model1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md"
       },
       "criteria": [
         {
           "id": "c1",
           "test": "Compare central and delegated lookup using two roots, active and passive translators, per-client remaps and cold and warm opens. Check routing, activation counts and lookup costs from an independent graph.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "model1"
+          ]
         },
         {
           "id": "c2",
