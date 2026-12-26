@@ -264,13 +264,24 @@ fn stage(server: &Server, owner: &Program, ops: &Value) -> Result<Value> {
     let indirect: Vec<_> = graph
         .requirements
         .iter()
-        .filter(|(_, from, call, to)| graph.links.get(&(from.clone(), call.clone())) != Some(to))
+        .filter(|(_, from, call, to)| from.as_ref().is_none_or(|id| {
+            graph.links.get(&(id.clone(), call.clone())) != Some(to)
+        }))
         .collect();
     let [(package, from, call, to)] = indirect.as_slice() else {
         return Err(validation("missing or ambiguous scoped cleanup"));
     };
+    // Semantic requirements have no executable caller. Independently
+    // establish that the helper reaches this exact cleanup requirement.
+    let helper_walk = publication::verification_members(
+        server,
+        owner,
+        native::LINUX_X86_64,
+        &BTreeSet::from([helper.as_str()]),
+    )?;
     if package != &owner.name
-        || from != &helper
+        || from.is_some()
+        || !helper_walk.requirements.contains(indirect[0])
         || call.package_slot != "stdlib"
         || call.qualified_interface != "stdlib.File.dispose"
         || call.required_interface_hash != cleanup["interface"]
@@ -356,8 +367,11 @@ fn stage(server: &Server, owner: &Program, ops: &Value) -> Result<Value> {
         to,
         &wrapper,
     )?;
+    // The staged report names the independently checked lexical root.
+    // This witness does not add an executable edge to the selected graph.
+    let cleanup_witness = (package, &helper, call, to);
     let mut result = json!({"status":"STAGED_ENTRY_REFUSED","direct_call":[site,helper],"graph":capability["digest"],"root":root,"site":site,"participants":selected,
-   "unchecked_obligations":unchecked,"resolved_calls":calls,"cleanup":indirect[0],"links":links,"bindings":graph.selected_bindings(),"dependencies":graph.receipt(),
+   "unchecked_obligations":unchecked,"resolved_calls":calls,"cleanup":cleanup_witness,"links":links,"bindings":graph.selected_bindings(),"dependencies":graph.receipt(),
    "environment":interval["environment_hash"],"environment_applied":false,
    "startup":{"static_initializers":0,"hosted_wrapper":wrapper,
       "wrapper_source_digest":hash(&include_str!("../native/hosted_main.rs"))?,"runtime_digest":crate::primitive_contracts::runtime_digest()?,
