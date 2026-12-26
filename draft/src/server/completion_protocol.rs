@@ -7,6 +7,7 @@ use serde_json::{json, Value};
 use std::{collections::BTreeMap, sync::OnceLock};
 use syn::{Block, Expr, ImplItem, Item, Stmt, Type};
 
+mod handoff;
 mod settlement;
 
 const RUNTIME: &str = include_str!("native_local_tasks.rs");
@@ -64,8 +65,14 @@ fn extract(source: &str) -> Result<Value> {
     let file = syn::parse_file(source).map_err(|_| invalid())?;
     let mut blocks = BTreeMap::new();
     let mut digests = BTreeMap::new();
+    let mut support = BTreeMap::new();
     let mut add = |name: String, block: Block, syntax: String| -> Result<()> {
-        if OPERATIONS.contains(&name.as_str()) || HELPERS.contains(&name.as_str()) {
+        if handoff::SUPPORT.contains(&name.as_str()) {
+            if support.insert(name.clone(), hash(&syntax)?).is_some() {
+                return Err(invalid());
+            }
+            blocks.insert(name, block);
+        } else if OPERATIONS.contains(&name.as_str()) || HELPERS.contains(&name.as_str()) {
             if blocks.insert(name.clone(), block).is_some() {
                 return Err(invalid());
             }
@@ -91,19 +98,17 @@ fn extract(source: &str) -> Result<Value> {
                     let owner = &path.path.segments.last().ok_or_else(invalid)?.ident;
                     for method in i.items {
                         if let ImplItem::Fn(f) = method {
-                            // A method named drop in an inherent impl is not a
-                            // destructor. The method digest alone omits this role.
-                            if owner == "State"
-                                && matches!(
-                                    f.sig.ident.to_string().as_str(),
-                                    "dispatch_slot" | "commit_dispatch" | "settle"
-                                )
+                            let name = format!("{owner}.{}", f.sig.ident);
+                            if (handoff::SUPPORT.contains(&name.as_str())
+                                || (owner == "State" && HELPERS.contains(&name.as_str())))
                                 && (i.trait_.is_some()
-                                    || !path.path.is_ident("State")
+                                    || !path.path.is_ident(owner)
                                     || path.qself.is_some())
                             {
                                 return Err(invalid());
                             }
+                            // A method named drop in an inherent impl is not a
+                            // destructor. The method digest alone omits this role.
                             if f.sig.ident == "drop"
                                 && (owner == "CompletionWait" || owner == "TaskDeadline")
                                 && !matches!(&i.trait_, Some((None, path, _)) if path.is_ident("Drop"))
@@ -111,7 +116,7 @@ fn extract(source: &str) -> Result<Value> {
                                 return Err(invalid());
                             }
                             let syntax = tokens(&f);
-                            add(format!("{owner}.{}", f.sig.ident), f.block, syntax)?;
+                            add(name, f.block, syntax)?;
                         }
                     }
                 }
@@ -119,7 +124,7 @@ fn extract(source: &str) -> Result<Value> {
             }
         }
     }
-    for name in OPERATIONS.iter().chain(HELPERS) {
+    for name in OPERATIONS.iter().chain(HELPERS).chain(handoff::SUPPORT) {
         if !blocks.contains_key(*name) {
             return Err(invalid());
         }
@@ -206,7 +211,7 @@ fn extract(source: &str) -> Result<Value> {
         }
     }
     Ok(
-        json!({"source_hash":hash(&digests)?, "settlement":settlement::derive(&blocks)?, "functions":digests,
+        json!({"source_hash":hash(&digests)?, "settlement":settlement::derive(&blocks)?, "handoff":handoff::derive(&blocks, support)?, "functions":digests,
         "cleanup":cleanup,"priority":priority,"wait":checks}),
     )
 }
@@ -216,6 +221,7 @@ fn extract(source: &str) -> Result<Value> {
 // onwards parity distinguishes the normal and cancelled outcomes.
 fn model(source: &Value) -> Result<Value> {
     settlement::check(&source["settlement"])?;
+    handoff::check(&source["handoff"])?;
     let mut edges = vec![
         (0u8, "request", 1u8),
         (0, "return", 2),
@@ -316,7 +322,7 @@ fn model(source: &Value) -> Result<Value> {
         return Err(invalid());
     }
     Ok(
-        json!({"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
+        json!({"handoff":source["handoff"],"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
         "reachable_pairs":seen.len(),"pair_edges":transitions,"pair_take_from":pair_take}),
     )
 }
@@ -462,6 +468,68 @@ mod tests {
                 ".remove(&(self.expires, 0));",
             ),
             edit("control.target.get().cloned()", "None"),
+        ] {
+            assert!(extract(&changed).is_err());
+        }
+    }
+
+    #[test]
+    fn permit_and_cancel_counterexamples_before_digest_check() {
+        let original = extract(RUNTIME).unwrap();
+        let handoff = &original["handoff"];
+        handoff::check(handoff).unwrap();
+        let altered = extract(&edit(
+            "fn blocking_pending(&self)",
+            "#[cfg(test)] fn blocking_pending(&self)",
+        ))
+        .unwrap();
+        assert_eq!(altered["source_hash"], REVIEWED);
+        assert!(handoff::check(&altered["handoff"]).is_err());
+        for changed in [
+            edit("lane.live -= 1;", "lane.live -= 2;"),
+            edit("finish >= permit.last_cpu", "finish > permit.last_cpu"),
+            edit("(finish, finish - start)", "(finish, finish)"),
+            edit(
+                "lane.charged_cpu_ns += u128::from(ns);",
+                "lane.charged_cpu_ns += u128::from(ns); lane.charged_cpu_ns += u128::from(ns);",
+            ),
+            edit(
+                "self.last_heavy_cpu_finish.insert(interval.worker, finish);",
+                "",
+            ),
+            edit(
+                "slot.cancel_requested || slot.execution == Execution::Terminal",
+                "slot.cancel_requested",
+            ),
+            edit(
+                "slot.execution == Execution::Waiting && !slot.blocking_pending()",
+                "slot.execution == Execution::Waiting",
+            ),
+            edit(
+                "if slot.blocking_pending() {",
+                "if !slot.blocking_pending() {",
+            ),
+            edit("slot.blocking = None;", "self.begin_cleanup(interval);"),
+        ] {
+            let projection = extract(&changed).unwrap();
+            assert_ne!(&projection["handoff"], handoff);
+            assert!(handoff::check(&projection["handoff"]).is_err());
+        }
+        for changed in [
+            edit("call.receipt.is_none()", "call.receipt.is_some()"),
+            edit("slot.permit.take() {", "slot.permit.as_ref() {"),
+            edit(
+                "self.finish_pending(interval, DispatchEnd::DeferredExit, None, None);",
+                "",
+            ),
+            edit(
+                "self.running_slot(interval).execution = Execution::Cleaning;",
+                "self.running_slot(interval).execution = Execution::Terminal;",
+            ),
+            edit(
+                "self.last_heavy_cpu_finish.insert(interval.worker, finish);",
+                "self.last_heavy_cpu_finish.insert(Worker::Source, finish);",
+            ),
         ] {
             assert!(extract(&changed).is_err());
         }

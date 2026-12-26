@@ -43,6 +43,7 @@ def violation(rows):
 
 
 def check_settlement(protocol, boundaries):
+    check_handoff(protocol)
     table = protocol["model"]["settlement"]
     assert table["profile"] == "llmlang.terminal-dispatch/v1"
     assert table == protocol["syntax"]["settlement"]
@@ -64,6 +65,77 @@ def check_settlement(protocol, boundaries):
         trace, = [t for s, m, t in mutant if (s, m) == (state, mask)]
         change(trace)
         solve(violation(mutant), z3.sat)
+
+
+
+def handoff_violation(model):
+    """Compare measured effects to an independent full-width accounting spec."""
+    p = model["permit"]
+    start, last, finish, charged, live = z3.Ints("start last finish charged live")
+    entered, sampled, failed = z3.Bools("entered sampled failed")
+    worker = z3.Int("worker")
+    history = z3.Array("last_finish", z3.IntSort(), z3.IntSort())
+    assert p["sample_guard"] in ("gt", "ge") and p["delta"] in ("elapsed", "absolute")
+    valid = z3.And(entered, sampled, last <= finish)
+    measured = z3.And(entered, sampled, finish >= last if p["sample_guard"] == "ge" else finish > last)
+    ns = finish - start if p["delta"] == "elapsed" else finish
+    after, recorded = charged, history
+    for op in p["measured"]:
+        if op == "record_finish":
+            recorded = z3.Store(recorded, worker, finish)
+        elif op == "add_charge":
+            after = after + ns
+        else:
+            raise AssertionError(op)
+    end = z3.If(measured, after, charged)
+    count = live - p["live_decrement"]
+    fault = z3.Or(failed, z3.And(z3.Not(measured), "clock_failed" in p["missing_or_regressed"]))
+    accounting = z3.And(
+        start >= 0, start <= last, last < 2**64, finish >= 0, finish < 2**64,
+        live > 0, live < 2**64, charged >= 0, charged < 2**128,
+        z3.Implies(valid, charged + finish - start < 2**128),
+        z3.Or(count < 0, count != live - 1,
+              z3.And(measured, z3.Or(ns < 0, ns >= 2**64)),
+              end >= 2**128, end != charged + z3.If(valid, finish - start, 0),
+              fault != z3.Or(failed, z3.Not(valid)),
+              z3.If(measured, recorded, history) != z3.If(valid, z3.Store(history, worker, finish), history)))
+    rows = model["cancel"]
+    assert len(rows) == 24
+    assert {(s, r, b) for s, r, b, _ in rows} == {
+        (s, r, b) for s in STATES for r in (False, True) for b in (False, True)}
+    bad = [accounting, not model["defer_if_pending"], model["ready"] != ["clear_blocking", "cleaning"]]
+    for state, requested, blocked, response in rows:
+        # Only an unblocked waiter can be added to the runnable queue.
+        accepted = not requested and state != "Terminal"
+        bad.extend([(response is not None) != accepted,
+                    (response is True) != (accepted and state == "Waiting" and not blocked)])
+    return z3.Or(*bad)
+
+
+def check_handoff(protocol):
+    model = protocol["model"]["handoff"]
+    assert model == protocol["syntax"]["handoff"]
+    assert model["profile"] == "llmlang.local-handoff/v1"
+    assert set(model["support"]) == {"Slot.blocking_pending", "State.running_slot", "State.running_dispatch"}
+    assert digest(model["support"]) == "944055ba4b3ad5cc7b3fe03404e82f5364e03b6e1712dc1ef18d171167ec9b48"
+    solve(handoff_violation(model), z3.unsat)
+    for field, value in (("live_decrement", 2), ("sample_guard", "gt"), ("delta", "absolute"),
+                         ("measured", ["add_charge"]), ("missing_or_regressed", []),
+                         ("measured", ["record_finish", "add_charge", "add_charge"])):
+        mutant = deepcopy(model)
+        mutant["permit"][field] = value
+        solve(handoff_violation(mutant), z3.sat)
+    for state, blocked, response in (("Waiting", True, True), ("Terminal", False, False)):
+        mutant = deepcopy(model)
+        row, = [r for r in mutant["cancel"] if r[:3] == [state, False, blocked]]
+        row[-1] = response
+        solve(handoff_violation(mutant), z3.sat)
+    # Witness why merely having two samples and a nondecreasing finish
+    # relative to last_cpu cannot replace either arithmetic premise.
+    start, last, finish, charged = z3.Ints("start last finish charged")
+    solve(z3.And(start < 2**64, last >= 0, finish >= last, finish < start), z3.sat)
+    solve(z3.And(0 <= start, start <= last, last <= finish, finish < 2**64,
+                 charged < 2**128, charged + finish - start >= 2**128), z3.sat)
 
 
 def native_dispatch(work):

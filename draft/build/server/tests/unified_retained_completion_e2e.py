@@ -250,7 +250,7 @@ def exercise(binary, work, store):
     path, prior = damage(state/"proof-cache", drivers[0])
     protocol = report["completion_protocol"]
     reduced = dict(protocol["model"])
-    del reduced["settlement"]
+    del reduced["handoff"]
     stale, saved = damage(state/"proof-cache", drivers[1], protocol["model_hash"],
                           canonical([protocol["profile"], reduced]))
     assert stale != path

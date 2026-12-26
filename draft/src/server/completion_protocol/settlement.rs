@@ -1,5 +1,5 @@
 //! A terminating specialization of State::commit_dispatch to the call in
-//! State::settle. Only the no-permit path is covered. The output is an
+//! State::settle. Permit effects are checked in handoff. The output is an
 //! ordered effect trace, independently checked against the slot relation.
 use super::{invalid, tokens};
 use crate::Result;
@@ -7,7 +7,7 @@ use serde_json::{json, Value};
 use std::collections::BTreeMap;
 use syn::{Block, Expr, ExprMatch, Stmt};
 
-const STATES: [&str; 6] = [
+pub(super) const STATES: [&str; 6] = [
     "Runnable",
     "Running(false)",
     "Running(true)",
