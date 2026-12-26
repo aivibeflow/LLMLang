@@ -1,5 +1,7 @@
 """Publish the managed balance transfer through the normal MCP tools."""
 
+import json
+
 PACKAGE = "managed_balance_transfer"
 EDITION = "2.5.8.1.1"
 SYSTEM_V = {"abi": "linux-x86_64-sysv", "version": 1}
@@ -218,6 +220,29 @@ def author(call):
     return dict(workspace_id=ws["workspace_id"], expected_revision=ws["revision"]), ids
 
 
+def writer_rows(checks):
+    # A build may solve afresh or reuse local runs. Compare every semantic
+    # field, in order, without making store-local provenance portable.
+    return [{k: v for k, v in row.items() if k != "verification_run_reuse"} for row in checks]
+
+
+def check_build(built, version, verified):
+    """Bind the driver to the workspace selection and emitted writer evidence."""
+    impl = verified["implementations"]["transfer"]
+    inputs = built["build_inputs"]
+    if inputs["version_hash"] != version:
+        raise ValueError("built version differs from imported selection")
+    # JSON numbers and booleans must stay distinct, including ABI offsets.
+    def same(left, right):
+        return json.dumps(left, sort_keys=True) == json.dumps(right, sort_keys=True)
+
+    if not same(inputs["managed_protocols"].get(impl), verified["writer"]):
+        raise ValueError("built transaction differs from verified protocol")
+    rows = built.get("managed_protocol_checks", {}).get(impl, [])
+    if not same(writer_rows(rows), verified["writer_checks"]):
+        raise ValueError("built writer checks differ from workspace verification")
+
+
 def verify(call, scope, read):
     """Check staged bodies and application obligations before publishing or building."""
     import runpy
@@ -243,6 +268,9 @@ def verify(call, scope, read):
         and c["role_mapping"] == context["mapping"] and c["premises"] == context["protocol"]["premises"]
         and c["protocol_query"] == checks[0]["protocol_query"] for c in checks), "missing runtime protocol evidence")
     query = checks[0]["protocol_query"]
+    writer = {k: context[k] for k in ("context_hash", "protocol", "function_abi", "layouts")}
+    writer["query_digest"] = query
+    writer_checks = writer_rows(checks)
     for key in ("transfer_guarded", "transfer_symbolic"):
         checks = [c for c in r["managed_region_checks"] if c["implementation_hash"] == impl[key]]
         require(len(checks) == 13 and all(c["status"] == "VERIFIED" and c["layout_hash"] and c["type_hash"]
@@ -259,7 +287,8 @@ def verify(call, scope, read):
                 '{"struct_impl_hash":"' + result + '"}')
     require(signature == expected, "wrong transfer signature")
     evidence = proof["prove"](row, context, transfer_contract()["rules"])
-    return dict(result=result, implementations=impl, proof=evidence, protocol_query=query)
+    return dict(result=result, implementations=impl, proof=evidence, protocol_query=query,
+                writer=writer, writer_checks=writer_checks)
 
 
 def publish(call, read):

@@ -94,9 +94,41 @@ class Receipt(ctypes.Structure):
                 ("entries", ctypes.c_int64), ("debit", ctypes.c_uint64), ("credit", ctypes.c_uint64)]
 
 
-def native(c, work, level, evidence):
+def driver_controls(built, version, evidence):
+    # Keep both digests intact. The driver must still reject a mismatched
+    # selection, emitted ABI, runtime premise or incomplete writer proof.
+    impl = evidence["implementations"]["transfer"]
+    for field in ("version_hash", "function_abi", "layouts", "premises", "missing", "duplicate", "offset"):
+        changed = deepcopy(built)
+        inputs = changed["build_inputs"]
+        attachment = inputs["managed_protocols"][impl]
+        checks = changed["managed_protocol_checks"][impl]
+        if field == "version_hash":
+            inputs[field] = "0" * 64
+        elif field == "offset":
+            attachment["function_abi"]["result"]["layout"]["geometry"]["field_offsets"][0] = False
+        elif field == "premises":
+            attachment["protocol"][field].pop()
+        elif field == "missing":
+            checks.pop()
+        elif field == "duplicate":
+            checks[-1] = checks[0]
+        else:
+            attachment[field] = {}
+        try:
+            M["check_build"](changed, version, evidence)
+        except ValueError as error:
+            assert str(error).startswith("built "), error
+        else:
+            raise AssertionError(field)
+
+
+def native(c, work, level, evidence, version):
     built = c.call("build_package", dict(package_name=NAME, target="linux-x86_64",
                    artifact_kind="c_shared", optimize=bool(level)))
+    M["check_build"](built, version, evidence)
+    if not level:
+        driver_controls(built, version, evidence)
     assert built["verification_status"] == "unchecked"
     result = evidence["result"]
     impl = evidence["implementations"]["transfer"]
@@ -199,7 +231,7 @@ def run(binary, work, store):
         valid = reader(c)(f'llmlang://workspace/{ws["workspace_id"]}/object/functions/{ids["transfer"]}')
         controls(c,ids,valid,context)
         for level in (0,3):
-            native(c,work,level,evidence)
+            native(c,work,level,evidence,restored["version_hash"])
 
 
 if __name__ == "__main__":

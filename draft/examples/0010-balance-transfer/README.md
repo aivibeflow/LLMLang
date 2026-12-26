@@ -94,10 +94,16 @@ python3 draft/examples/0010-balance-transfer/build_managed.py \
 The author checks the exact staged semantic body, the seven domain
 predicates and the 26 guarded transaction checks before committing.
 The build daemon imports the package into an independent store, repeats
-the checks and links the C driver against the generated header. Keep
+the checks and requests that exact binding version during the build.
+Before linking the C driver against the generated header, it compares
+the emitted writer protocol, function ABI, selected layouts and all ten
+ordered writer checks with the workspace evidence. The server can solve
+afresh or reuse matching local runs. The driver excludes local run
+identifiers from the comparison and from the portable report. Keep
 the executable and shared library together. The output JSON records the
 logical result declaration, binding version, implementation identities
-and application query digests.
+and application query digests. The `writer` and `writer_checks` fields
+under `evidence` record the conditional protocol and its premises.
 
 ### Replay the selected package
 

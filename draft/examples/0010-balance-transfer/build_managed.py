@@ -10,7 +10,7 @@ import sys
 from tempfile import TemporaryDirectory
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[2] / "build" / "server"))
-from managed import PACKAGE, publish, verify
+from managed import PACKAGE, check_build, publish, verify
 from mcp_client import connect_state_dir
 
 
@@ -61,11 +61,8 @@ def build(build_state, output, *, author_state=None, package=None, version=None,
                 raise RuntimeError("Imported evidence differs from the authored projection")
             result_type = checked["result"]
             built = call_tool(builder, "build_package", dict(package_name=PACKAGE, target=TARGET,
-                              artifact_kind="c_shared", optimize=optimize))
-        attachment = built["build_inputs"]["managed_protocols"][checked["implementations"]["transfer"]]
-        if (attachment["context_hash"] != checked["proof"]["context"]
-                or attachment["query_digest"] != checked["protocol_query"]):
-            raise ValueError("built transaction differs from verified protocol")
+                              expected_version_hash=version, artifact_kind="c_shared", optimize=optimize))
+        check_build(built, version, checked)
         if built["exports"].get(f"{PACKAGE}.transfer") != "llmlang_c_managed_transfer":
             raise RuntimeError("Missing current managed C export")
 
