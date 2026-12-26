@@ -69,10 +69,10 @@ pub(super) fn projection(block: &syn::Block) -> Option<&Expr> {
     fn reads(e: &Expr) -> bool {
         match strip(e) {
             Expr::Struct(s) => s.fields.iter().any(|f| reads(&f.expr)),
-            Expr::If(i) => {
-                super::super::scalar_choice(i).is_some_and(|(a, b)| reads(a) || reads(b))
-            }
+            Expr::If(i) => super::super::scalar_choice(i)
+                .is_some_and(|(a, b)| reads(&i.cond) || reads(a) || reads(b)),
             Expr::Field(_) => true,
+            Expr::Call(c) => c.args.iter().any(reads),
             _ => false,
         }
     }
@@ -124,14 +124,24 @@ fn test(e: &Expr, args: &[Value]) -> Result<Test> {
     Ok(Test::Compare { left, op, right })
 }
 
-fn parse(e: &Expr, args: &[Value]) -> Result<Init> {
+fn parse(e: &Expr, args: &[Value], refs: &[ScalarReference]) -> Result<Init> {
     Ok(match strip(e) {
         Expr::If(branch) => {
             let (a, b) = super::super::scalar_choice(branch).ok_or_else(bad)?;
-            Init::Choice {
-                test: test(&branch.cond, args)?,
-                yes: Box::new(parse(a, args)?),
-                no: Box::new(parse(b, args)?),
+            let yes = Box::new(parse(a, args, refs)?);
+            let no = Box::new(parse(b, args, refs)?);
+            if matches!(strip(&branch.cond), Expr::Call(_)) {
+                Init::Guarded {
+                    condition: Box::new(parse(&branch.cond, args, refs)?),
+                    yes,
+                    no,
+                }
+            } else {
+                Init::Choice {
+                    test: test(&branch.cond, args)?,
+                    yes,
+                    no,
+                }
             }
         }
         Expr::Struct(s)
@@ -149,11 +159,50 @@ fn parse(e: &Expr, args: &[Value]) -> Result<Init> {
                 if !f.attrs.is_empty() || f.colon_token.is_none() {
                     return Err(bad());
                 }
-                members.push((name.to_string(), parse(&f.expr, args)?));
+                members.push((name.to_string(), parse(&f.expr, args, refs)?));
             }
             Init::Record {
                 struct_impl_hash: source_record_pin(&id).ok_or_else(bad)?.into(),
                 members,
+            }
+        }
+        Expr::Call(c)
+            if c.attrs.is_empty()
+                && matches!(c.func.as_ref(), Expr::Path(p)
+            if p.attrs.is_empty() && p.qself.is_none() && p.path.is_ident("call")) =>
+        {
+            use crate::canonical_ast::DirectCall;
+            let mut values = c.args.iter();
+            let mut pin = || match values.next() {
+                Some(Expr::Lit(syn::ExprLit {
+                    attrs,
+                    lit: syn::Lit::Str(s),
+                    ..
+                })) if attrs.is_empty() && s.suffix().is_empty() => Ok(s.value()),
+                _ => Err(bad()),
+            };
+            let reference = DirectCall {
+                impl_hash: pin()?,
+                required_contract_hash: pin()?,
+            };
+            let arguments = values
+                .map(|e| parse(e, args, refs))
+                .collect::<Result<Vec<_>>>()?;
+            let signature = refs
+                .iter()
+                .find_map(|r| match r {
+                    ScalarReference::Direct {
+                        reference: pin,
+                        signature,
+                    } if pin == &reference => Some(signature.clone()),
+                    _ => None,
+                })
+                .ok_or_else(bad)?;
+            Init::Apply {
+                kind: "direct_call".into(),
+                reference,
+                signature,
+                arguments,
             }
         }
         Expr::Field(_) => {
@@ -251,6 +300,7 @@ pub(super) fn validate_projection<'a>(pin: &str, guard: bool, value: &'a Init) -
     crate::check_hash(pin)?;
     let mut pending = vec![value];
     let mut physical = false;
+    let mut signatures = std::collections::BTreeMap::new();
     while let Some(v) = pending.pop() {
         match v {
             Init::Record {
@@ -273,6 +323,56 @@ pub(super) fn validate_projection<'a>(pin: &str, guard: bool, value: &'a Init) -
             } if guard => {
                 pending.extend([yes.as_ref(), no.as_ref()]);
             }
+            Init::Guarded { condition, yes, no } => {
+                if !matches!(condition.as_ref(),Init::Apply {signature,..} if signature.result==crate::canonical_ast::ScalarType::Bool)
+                {
+                    return Err(bad());
+                }
+                pending.extend([condition.as_ref(), yes.as_ref(), no.as_ref()]);
+            }
+            Init::Apply {
+                kind,
+                reference,
+                signature,
+                arguments,
+            } => {
+                use crate::canonical_ast::ScalarType;
+                reference.validate()?;
+                if signatures
+                    .insert(
+                        &reference.impl_hash,
+                        (&reference.required_contract_hash, signature),
+                    )
+                    .is_some_and(|prior| prior != (&reference.required_contract_hash, signature))
+                {
+                    return Err(bad());
+                }
+                if kind != "direct_call"
+                    || arguments.is_empty()
+                    || signature.parameters.len() != arguments.len()
+                    || signature
+                        .parameters
+                        .iter()
+                        .chain([&signature.result])
+                        .any(|ty| {
+                            matches!(
+                                ty,
+                                ScalarType::IWord | ScalarType::UWord | ScalarType::Usize
+                            )
+                        })
+                    || !arguments
+                        .iter()
+                        .zip(&signature.parameters)
+                        .all(|(arg, ty)| match arg {
+                            Init::Physical(_) => true,
+                            Init::Apply { signature, .. } => signature.result == *ty,
+                            _ => false,
+                        })
+                {
+                    return Err(bad());
+                }
+                pending.extend(arguments);
+            }
             Init::Physical(path)
                 if path.len() >= 2 && path.iter().all(|n| crate::structure::identifier(n)) =>
             {
@@ -288,7 +388,7 @@ pub(super) fn validate_projection<'a>(pin: &str, guard: bool, value: &'a Init) -
             Init::Record {
                 struct_impl_hash, ..
             } => Ok(struct_impl_hash),
-            Init::Choice { yes, no, .. } => {
+            Init::Choice { yes, no, .. } | Init::Guarded { yes, no, .. } => {
                 let pin = root(yes)?;
                 if pin != root(no)? {
                     return Err(bad());
@@ -304,7 +404,7 @@ pub(super) fn validate_projection<'a>(pin: &str, guard: bool, value: &'a Init) -
     root(value)
 }
 
-pub(super) fn project_fields(sig: &Value, e: &Expr) -> Result<Init> {
+pub(super) fn project_fields(sig: &Value, e: &Expr, refs: &[ScalarReference]) -> Result<Init> {
     let args = sig["parameters"].as_array().ok_or_else(bad)?;
     let guard = match args.as_slice() {
         [_] => false,
@@ -317,7 +417,7 @@ pub(super) fn project_fields(sig: &Value, e: &Expr) -> Result<Init> {
     if args[0]["type"] != json!({"struct_impl_hash":pin}) || args[0]["name"] == "self" {
         return Err(bad());
     }
-    let value = Box::new(parse(e, args)?);
+    let value = Box::new(parse(e, args, refs)?);
     let root = validate_projection(pin, guard, &value)?;
     if sig["result"] != json!({"struct_impl_hash":root}) {
         return Err(bad());
@@ -354,7 +454,7 @@ pub(super) fn project(sig: &Value, e: &Expr) -> Result<Init> {
         .iter()
         .map(|arg| arg["type"].as_str().map(str::to_owned).ok_or_else(bad))
         .collect::<Result<Vec<_>>>()?;
-    let value = Box::new(parse(e, args)?);
+    let value = Box::new(parse(e, args, &[])?);
     let root = validate(&parameters, &value)?;
     if sig["result"] != json!({"struct_impl_hash":root}) {
         return Err(bad());
@@ -366,6 +466,48 @@ pub(super) fn project(sig: &Value, e: &Expr) -> Result<Init> {
 mod tests {
     use super::*;
     use crate::canonical_ast::{decode_body, encode_body};
+
+    #[test]
+    fn projected_calls_retain_exact_references_and_occurrences() -> Result<()> {
+        let root = "a".repeat(64);
+        let ty = "b".repeat(64);
+        let sig = json!({"parameters":[{"name":"item","type":{"struct_impl_hash":"1".repeat(64)}}],
+            "result":{"struct_impl_hash":root}});
+        let call = format!(
+            "call(\"{}\", \"{}\", item.left.id)",
+            "2".repeat(64),
+            "3".repeat(64)
+        );
+        let source = format!("{{ Record_{root} {{ x: {call}, y: {call} }} }}");
+        use crate::canonical_ast::{DirectCall, ScalarCallSignature, ScalarType};
+        let refs = [ScalarReference::Direct {
+            reference: DirectCall {
+                impl_hash: "2".repeat(64),
+                required_contract_hash: "3".repeat(64),
+            },
+            signature: ScalarCallSignature {
+                parameters: vec![ScalarType::I64],
+                result: ScalarType::I64,
+            },
+        }];
+        let (mut named, node) = super::super::project_with_factory(&sig, &source, &ty, &refs)?;
+        let ast = node.ast(&ty)?;
+        assert_eq!(named.scalar_references.len(), 1);
+        assert_eq!(named.project(&"4".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        named.scalar_references.clear();
+        assert!(named.project(&"4".repeat(64)).is_err());
+        let mut changed = ast.clone();
+        let call = &mut changed["body"]["initializer"]["projected"]["value"]["record"]["members"]
+            [1][1]["apply"];
+        call["signature"]["parameters"] = json!(["u64"]);
+        assert!(encode_body(&changed).is_err());
+        let call = &mut changed["body"]["initializer"]["projected"]["value"]["record"]["members"]
+            [1][1]["apply"];
+        call["signature"]["parameters"] = json!([]);
+        assert!(encode_body(&changed).is_err());
+        Ok(())
+    }
 
     #[test]
     fn qualified_leaves_bind_the_source_revision_and_physical_path() -> Result<()> {

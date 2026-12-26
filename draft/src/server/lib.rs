@@ -3558,6 +3558,13 @@ impl Server {
                         }
                         if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::parent_record::KIND {
                             let jobs=parent_record::checked(package, row)?.1;
+                            for call in parent_record::scalar_calls(row)? {
+                                if !checked.contains(call.callee_impl_hash.as_str()) {
+                                    return Err(validation("missing projected scalar provider proof scope"));
+                                }
+                                modeled_calls.entry(hash).or_default().insert((
+                                    call.callee_impl_hash,call.required_contract_hash));
+                            }
                             if let Some(factory) = parent_record::factory(row)? {
                                 if !checked.contains(factory.call.callee_impl_hash.as_str()) {
                                     return Err(validation("missing parent factory proof scope"));
@@ -3779,6 +3786,17 @@ impl Server {
                         .and_then(|id| rules_by_contract.get(id))
                         .map(Vec::as_slice)
                         .unwrap_or_default();
+                    // The root construction query conjoins the guarded precondition
+                    // of each occurrence before using its public postcondition.
+                    if check["kind"] == "callee_precondition" && state_construction_jobs.iter().any(|job|
+                        job["implementation_hash"] == hash && job["construction"]["component_path"] == json!([])
+                        && job["projected_input"]["calls"].as_array().is_some_and(|calls| calls.iter().any(|call|
+                            call["callee_impl_hash"] == check["callee_impl_hash"]
+                            && call["required_contract_hash"] == check["contract_hash"]
+                            && call["rules"].as_array().is_some_and(|rules|rules.iter().any(|rule|rule["post"] == false)))))
+                    {
+                        continue;
+                    }
                     if hosted::covers(row) && row["canonical_body"]["body"]["mode"] != "scope" {
                         let catalog = catalogs.interfaces.get(hash)
                             .ok_or_else(|| validation("missing completion binding catalog"))?;

@@ -57,26 +57,100 @@ impl Plan<'_> {
 // The only record argument occupies slot zero. Keep that slot reserved
 // while lowering individual scalar reads to distinct bounded symbols.
 // Resolve both arms before forming a join, including dead source arms.
-fn lower_reads(node: &mut Initializer, slots: &BTreeMap<String, usize>) -> Result<()> {
-    match node {
-        Initializer::Physical(path) => {
-            let slot = slots
-                .get(&path.join("."))
-                .ok_or_else(|| validation("missing qualified scalar parent path"))?;
-            *node = Initializer::Input(*slot);
-        }
-        Initializer::Record { members, .. } => {
-            for (_, value) in members {
-                lower_reads(value, slots)?;
+struct Reads<'a> {
+    package: &'a Package,
+    slots: BTreeMap<String, usize>,
+    names: Vec<String>,
+    types: Vec<String>,
+    parameters: Value,
+    calls: Vec<Value>,
+    guards: Vec<Value>,
+}
+impl Reads<'_> {
+    fn lower(&mut self, node: &mut Initializer) -> Result<()> {
+        match node {
+            Initializer::Physical(path) => {
+                let slot = self
+                    .slots
+                    .get(&path.join("."))
+                    .ok_or_else(|| validation("missing qualified scalar parent path"))?;
+                *node = Initializer::Input(*slot);
             }
+            Initializer::Record { members, .. } => {
+                for (_, value) in members {
+                    self.lower(value)?;
+                }
+            }
+            Initializer::Guarded { condition, .. } => {
+                self.lower(condition)?;
+                let Initializer::Input(i) = condition.as_ref() else {
+                    return Err(validation("missing projected guard result"));
+                };
+                let slot = *i;
+                if self.types[slot] != "Bool" {
+                    return Err(validation("expected Boolean call guard"));
+                }
+                let Initializer::Guarded { yes, no, .. } =
+                    std::mem::replace(node, Initializer::Input(slot))
+                else {
+                    unreachable!()
+                };
+                *node = Initializer::Choice {
+                    test: Test::Flag(slot),
+                    yes,
+                    no,
+                };
+                self.lower(node)?;
+            }
+            Initializer::Choice {
+                test: Test::Flag(i),
+                yes,
+                no,
+            } => {
+                let name = self.names[*i].clone();
+                for (take, arm) in [(true, yes), (false, no)] {
+                    self.guards.push(if name.starts_with('$') {
+                        json!({"result":name,"take":take})
+                    } else {
+                        json!(take)
+                    });
+                    self.lower(arm)?;
+                    self.guards.pop();
+                }
+            }
+            Initializer::Apply {
+                reference,
+                signature,
+                arguments,
+                ..
+            } => {
+                let mut actuals = Vec::new();
+                for (arg, ty) in arguments.iter_mut().zip(&signature.parameters) {
+                    self.lower(arg)?;
+                    let Initializer::Input(i) = arg else {
+                        return Err(validation("expected scalar call operand"));
+                    };
+                    if self.types[*i] != scalars::kind(*ty)? {
+                        return Err(validation("projected scalar argument type mismatch"));
+                    }
+                    actuals.push(self.names[*i].clone());
+                }
+                let mut call = scalars::provider(self.package, reference, signature)?;
+                let key = format!("$call{}", self.calls.len());
+                call["arguments"] = json!(actuals);
+                call["result"] = json!(key);
+                call["guards"] = json!(self.guards);
+                self.calls.push(call);
+                let result = scalars::kind(signature.result)?;
+                *node = Initializer::Input(self.names.len());
+                self.parameters[&key] = json!(result);
+                self.names.push(key);
+                self.types.push(result.into());
+            }
+            _ => {}
         }
-        Initializer::Choice { yes, no, .. } => {
-            lower_reads(yes, slots)?;
-            lower_reads(no, slots)?;
-        }
-        _ => {}
+        Ok(())
     }
-    Ok(())
 }
 
 impl Plan<'_> {
@@ -88,6 +162,7 @@ impl Plan<'_> {
         pin: &str,
         guard: bool,
         value: &Initializer,
+        syntax: &mut syn::Block,
     ) -> Result<()> {
         use llmlang_spg::named_function_text::record_mutation::Body;
         let source = &sig.typed["parameters"][0];
@@ -148,14 +223,68 @@ impl Plan<'_> {
             );
         }
         let mut lowered: Initializer = serde_json::from_value(serde_json::to_value(value)?)?;
-        lower_reads(&mut lowered, &slots)?;
+        let mut reads = Reads {
+            package: self.package,
+            names,
+            types,
+            parameters,
+            slots,
+            calls: vec![],
+            guards: vec![],
+        };
+        reads.lower(&mut lowered)?;
+        let Reads {
+            names,
+            types,
+            parameters,
+            calls,
+            ..
+        } = reads;
+        scalars::lower(syntax, &calls)?;
         self.construct(&lowered, root, layout, &mut Vec::new(), Some(&types))?;
         for job in &mut self.jobs {
             job["construction"]["parameters"] = parameters.clone();
             job["construction"]["component_inputs"] = json!(names);
             job["projected_input"] =
                 json!({"name":name,"struct_impl_hash":pin,"rules":input["rules"]});
+            if !calls.is_empty() {
+                job["projected_input"]["calls"] = json!(calls);
+            }
         }
         Ok(())
     }
+}
+
+pub(super) fn scalar(
+    value: &Initializer,
+    inputs: Option<&[String]>,
+    expected: &str,
+    abi: &llmlang_spg::structure_layout::TargetAbiProfile,
+) -> Result<Value> {
+    let (kind, literal) = match value {
+        Initializer::Choice { test, yes, no } if inputs.is_some() => {
+            return Ok(json!([
+                test,
+                scalar(yes, inputs, expected, abi)?,
+                scalar(no, inputs, expected, abi)?
+            ]))
+        }
+        Initializer::Input(i) => (
+            inputs
+                .and_then(|a| a.get(*i))
+                .ok_or_else(|| validation("missing component input"))?
+                .as_str(),
+            json!({"slot":i}),
+        ),
+        Initializer::I64(n) => ("I64", json!(n)),
+        Initializer::Bool(b) => ("Bool", json!(b)),
+        Initializer::Pod(n) => n.typed(abi).map_err(validation)?,
+        _ => return Err(validation("expected scalar initializer")),
+    };
+    if kind != expected {
+        return Err(validation(
+            "initialize host-order fields with exact types in declaration order",
+        ));
+    }
+    Ok(literal)
 }

@@ -618,6 +618,13 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if super::decimal_text::applies(row) {
         return super::decimal_text::reference_ir(package, row);
     }
+    let projected = super::parent_record::scalar_calls(row)?;
+    if !projected.is_empty() {
+        super::parent_record::checked(package, row)?;
+        return Ok(json!(projected.into_iter().map(|c|json!({
+            "callee_impl_hash":c.callee_impl_hash,"required_contract_hash":c.required_contract_hash
+        })).collect::<Vec<_>>()));
+    }
     if let Some(factory) = super::parent_record::factory(row)? {
         super::parent_record::checked(package, row)?;
         return Ok(json!([{"callee_impl_hash": factory.call.callee_impl_hash,

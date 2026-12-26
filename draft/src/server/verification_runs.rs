@@ -522,6 +522,18 @@ fn project<'a>(
         }
     }
 
+    // The root query proves the conjunction of the destination invariant
+    // and all guarded call preconditions. A failed conjunction alone does
+    // not establish which precondition failed. Keep refinement independent.
+    for row in rows(report, "state_construction_checks") {
+        if row["component_path"] != json!([]) || row["status"] != "VERIFIED" { continue; }
+        let Some(caller) = row["implementation_hash"].as_str() else { continue };
+        for site in row["projected_calls"].as_array().into_iter().flatten() {
+            if let (Some(callee),Some(contract)) = (site["callee_impl_hash"].as_str(),site["required_contract_hash"].as_str()) {
+                call_checks.insert((caller,callee,contract,"precondition"), Check{status:"VERIFIED",evidence:row});
+            }
+        }
+    }
     let input = projection_input(program, &dependencies)?;
     let mut obligations = BTreeMap::new();
     let mut outcomes = BTreeMap::new();

@@ -12773,3 +12773,21 @@ supports independent copyable ancestor literals built from qualified
 child scalar paths. Whole and nested guarded choices preserve exact
 input premises and destination checks. Bare parent extraction and
 arbitrary nested calls within projected leaves remain refused.
+
+U147 [pure scalar calls in qualified parent construction](draft/reports/implementation-074-projected-scalar-calls.md)
+adds ordered, guarded I64 result places to explicit copyable ancestor
+literals. Caller preconditions and destination invariants use the exact
+public comparisons. Provider bodies must independently prove those
+guarantees. Fallible, effectful and owning calls remain outside this path.
+
+U147 [checked I64 arithmetic providers](draft/reports/implementation-074-projected-arithmetic.md)
+extends qualified ancestor construction to finite addition and subtraction
+expressions. Public comparisons use the scalar contract frontend. Each
+provider must independently exclude intermediate overflow on its entire
+declared domain, including inputs the constructor never supplies.
+
+U147 [fixed-width and Boolean constructor calls](draft/reports/implementation-074-projected-group.md)
+resolves exact typed direct providers, including checked multiplication,
+division and Boolean guards. The selected arm alone incurs its call
+preconditions. Remainder by two is expressible through existing arithmetic.
+The ordinary scalar reader continues to reject the percent operator.
