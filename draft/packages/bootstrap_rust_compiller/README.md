@@ -218,9 +218,9 @@ signature fields, portable scope and the selected source signature.
 pairs in stride then signed-read order. The outputs name those exact
 symbols with the selected Option-returning Rust signatures. These paths
 do not use the separate scalar adapter's 242-byte callable tickets.
-That adapter enters the launcher's internal callable branch. Its tokenizer,
-ticket lookup, ordered member concatenation and checked-error Rust emission
-would require a separate correspondence proof.
+That adapter enters the launcher's internal callable branch. See the
+[conditional scalar byte equivalence](#conditional-scalar-byte-equivalence)
+check below for its separate correspondence evidence.
 
 **How the check composes the evidence.**
 
@@ -760,3 +760,68 @@ missing symbols, altered arithmetic and reversed call order, trailing
 bytes, failed exit, stderr, excess output and a stalled child. They cover
 the direct trusted child only. General package compilation, imports,
 program startup and additional runtime authority remain outside this route.
+
+### Conditional scalar byte equivalence
+
+Reuse the frozen installation above. The [composition test](../../build/server/tests/current_scalar_composition_e2e.py)
+authors fresh inputs after freeze and runs both backends. The output directory
+must be new. The test never regenerates a compiler module.
+
+```sh
+python3 -B draft/build/server/tests/current_scalar_composition_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/verified" \
+  "$work/host-build.jsonl" "$work/scalar-composition"
+```
+
+For the three publications in the table, condition on the authenticated
+snapshot, exact verified bindings, successful allocation and conversion,
+ordinary Rust slice and checked integer operations, and successful delivery
+of the complete output. Under those premises the finite replay checks the
+following equality for each unit. The ordered bytes from the pinned callable
+branch equal the concatenation of the independently specified member bytes
+and the host-accepted output of each frozen generation. The input unit
+digests are recomputed from the named Git records and current evidence,
+including run-dependent snapshot identities. See `composition.json` for
+the packet and output digests and the checked query identities.
+
+* **Source correspondence.** The test reads the named launcher
+  `44a576484edf27d873af343bbecd606148f94f671c6a5f1b2936f7589ab6c233`
+  from the maintained archive. It pins the full text and its 68,232-byte
+  internal callable branch. A [private probe](../../build/server/tests/fixtures/compiler_scalar_probe.rs)
+  compiles that branch as Rust with trace observations and bounded stand-ins
+  for allocation and I/O. It runs only embedded fixtures. It compares frame,
+  stream, start, end and text for all 238 tokens against an independent
+  lexical specification. The call in each unit resolves at offset zero of
+  its single ticket. It compares 314 nonempty emitted pieces against the
+  expected 2,179 bytes and checks the actual Rust unit parser and host
+  output checker. Six separate launcher mutations per unit perturb token
+  length, required contract comparison, subtraction, error kind, byte
+  cursor and member cursor.
+* **Local solver checks.** For each permitted roster length 2 through 4,
+  sorted names, unique implementation pins and one caller, the first
+  implementation match followed by leaf, contract and ABI checks selects
+  exactly the eligible member or refuses. Integers represent equality
+  classes of complete fields. The four-field frame cursor visits those
+  positions in order. Other queries check the initialized append step,
+  concrete piece and member concatenation, guarded U8 and U64 differences,
+  propagation of either outcome of the reversed call, and the host's
+  ordered prefix consumption with exit and final snapshot checks. I32
+  only selects a maximum here. The model permits errors from an abstract
+  callee. The verified examples do not require an actual overflow.
+  Mutated queries must admit counterexamples.
+* **Withholding.** The parser rejects all 6,200 strict packet prefixes and
+  762 additional edits, including changes at every authority byte. The
+  checker rejects every strict output prefix, every single-position low-bit
+  change and trailing data. Denied reservation, failure before each byte
+  push and a truncated final body leave the probe's private sink empty.
+  A failed write can put a prefix into the host pipe. The host discards
+  failed children’s output, and checks completeness even on successful
+  exit before publishing any Rust. The separate supervision tests above
+  exercise the real process boundary.
+
+These solver checks and finite source replays supply no new production
+verdict. They rely on the source correspondence of the instrumented Rust
+subset, the trusted adapter, the host and the runtime. General lexer and
+renderer equivalence on arbitrary inputs, allocator ownership and eventual
+I/O progress remain open. The installed compiler's own proof ledger and
+the unchecked status of native execution are unchanged.
