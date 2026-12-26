@@ -1,0 +1,19 @@
+{"accepted": [{"mode": "complete", "watch_ns": 98362, "detection_ns": null, "restoration_ns": null, "normal_commit_ns": 155126}, {"mode": "exit", "watch_ns": 4658227, "detection_ns": 4672028, "restoration_ns": 18800435, "normal_commit_ns": null}, {"mode": "stall", "watch_ns": 50172297, "detection_ns": 50262151, "restoration_ns": 27939952, "normal_commit_ns": null}]}
+{"rejected": "missing", "reason": "count"}
+{"rejected": "duplicate", "reason": "count"}
+{"rejected": "swapped", "reason": "identity"}
+{"rejected": "revision", "reason": "identity"}
+{"rejected": "early deadline", "reason": "early deadline"}
+{"rejected": "operation", "reason": "send"}
+{"rejected": "clock", "reason": "clock"}
+{"rejected": "heartbeat", "reason": "receive"}
+{"rejected": "generation", "reason": "advance"}
+{"rejected": "verdict", "reason": "broker"}
+{"rejected": "early effect", "reason": "broker"}
+{"rejected": "duplicate effect", "reason": "final"}
+{"rejected": "exit", "reason": "settled"}
+{"rejected": "pipe", "reason": "settled"}
+{"rejected": "detection", "reason": "metrics"}
+{"rejected": "restoration", "reason": "metrics"}
+{"rejected": "retry", "reason": "metrics"}
+{"rejected": "descriptor", "reason": "closed"}

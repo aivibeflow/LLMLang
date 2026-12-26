@@ -879,7 +879,8 @@
         "quarantine-v2-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-V2/REPORT.md",
         "handoff-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/protocol.md",
         "handoff-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/REPORT.md",
-        "progress-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-PROGRESS-C2/protocol.md"
+        "progress-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-PROGRESS-C2/protocol.md",
+        "progress-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-PROGRESS-C2/REPORT.md"
       },
       "criteria": [
         {
@@ -897,7 +898,9 @@
           "id": "c2",
           "test": "Inject failures before and after effects and replies, stalled progress and stale generations. Check retry limits, ambiguous outcomes, service recovery time and resource settlement against a separate effect ledger.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "progress-results"
+          ]
         }
       ]
     },
