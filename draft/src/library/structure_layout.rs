@@ -13,6 +13,7 @@ use std::collections::{BTreeMap, BTreeSet};
 use std::fmt;
 
 mod abi_profile;
+mod static_image;
 pub use abi_profile::{AbiWordLayout, AbiWordWidth};
 
 #[derive(Clone, Debug, Deserialize, Eq, Ord, PartialEq, PartialOrd, Serialize)]
@@ -194,7 +195,10 @@ impl ExactLayout {
                     // Apple arm64 fundamental data types, limited to the
                     // edition's fixed C scalar fields. Memory alignment is
                     // independent of ADR-073 formula 2 argument slots.
-                    let geometry = if profile.abi == MACOS_AARCH64_C_ABI {
+                    let geometry = if matches!(kind.as_str(), "IWord" | "UWord") {
+                        let word = profile.word_layout()?;
+                        Some((word.size_bytes().into(), word.alignment_bytes.into()))
+                    } else if profile.abi == MACOS_AARCH64_C_ABI {
                         match kind.as_str() {
                             "Bool" | "I8" | "U8" => Some((1, 1)),
                             "I16" | "U16" => Some((2, 2)),
@@ -427,8 +431,11 @@ fn validate_static_initializer(
         consume(&mut input, ": ")?;
         match &field.kind {
             MemberType::Structure { struct_impl_hash } => pending.push((struct_impl_hash, 0)),
-            MemberType::Constant { .. } | MemberType::FixedArray { .. } => {
-                return Err(invalid("unsupported static initializer field"));
+            MemberType::Constant { .. } => {
+                return Err(invalid("unsupported static initializer field: ADR-062 excludes enum leaves"));
+            }
+            MemberType::FixedArray { .. } => {
+                return Err(invalid("unsupported static initializer field: ADR-068 excludes fixed arrays from static initialization"));
             }
             MemberType::Scalar(kind) => {
                 let end = input.find([',', ' ']).unwrap_or(input.len());

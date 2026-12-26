@@ -327,7 +327,15 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
         call_pins(&row["canonical_body"], &mut pins)?;
         for (callee, required) in pins {
             if functions.get(callee).is_some_and(|target| target.get("sum_source_signature").is_some()) {
-                return Err(invalid("private sum proof components cannot form a scalar call boundary"));
+                // Only the checked nominal permutation projection can pass a
+                // complete private tuple to the selected nominal match.
+                let reference = &row["checked_nominal_call"];
+                if reference["impl_hash"] != callee || reference["required_contract_hash"] != required
+                    || !llmlang_spg::named_function_text::nominal::covers(&row["sum_source_signature"])
+                    || !llmlang_spg::named_function_text::nominal::covers(&functions[callee]["sum_source_signature"])
+                {
+                    return Err(invalid("private sum proof components cannot form a scalar call boundary"));
+                }
             }
             pairs.insert((callee, required));
             calls.push(json!({
@@ -624,6 +632,9 @@ pub(super) fn handle(
     );
     if has_state {
         let state = check_state()?;
+        super::record_mutation::check_evidence(
+            list(&request["state_mutation_jobs"])?, required_list(&state, "state_mutation_checks")?,
+        )?;
         let sections = [
             (
                 "state_construction_checks",

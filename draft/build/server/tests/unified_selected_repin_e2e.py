@@ -157,6 +157,18 @@ def platforms(binary, work, store="file"):
         finally:
             dump.write_bytes(original_bytes)
         assert check_views(verify(c, pending), branches) == initial
+        # Mutate only the authenticated companion index after a successful
+        # verification. Commit must read the live publication again.
+        index = dump.with_name("functions.index.pb")
+        saved_index = index.read_bytes()
+        try:
+            index.write_bytes(saved_index[:-1] + bytes([saved_index[-1] ^ 1]))
+            for tool in ("verify_workspace", "commit_workspace"):
+                failure = c.call(tool, scope(pending), succeeds=False)
+                assert failure["code"] == "ValidationFailed" and "lxleaf" in failure["message"], failure
+        finally:
+            index.write_bytes(saved_index)
+        assert check_views(verify(c, pending), branches) == initial
         ny, _ = update(c, "dleaf", yi, MAC, WIDE)
         missing = c.call("verify_workspace", scope(opened(c, ROOT)), succeeds=False)
         assert missing["code"] == "MissingDependency" and y["version_hash"] in missing["message"], missing

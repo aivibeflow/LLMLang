@@ -3464,6 +3464,7 @@ impl VisitMut for Lower<'_> {
 
 pub(super) struct Output {
     pub words: BTreeMap<String, llmlang_spg::target_word::WordReceipt>,
+    pub record_cleanups: BTreeMap<String, String>,
     pub scalar_runtime_free: bool,
     pub source: String,
     pub executable: bool,
@@ -3967,6 +3968,16 @@ fn lower_body_inner(
             let body = super::owned_cursor::lower(package, row, &declaration, catalog)?;
             requirements.requires_std = true;
             return Ok((body, BTreeSet::new()));
+        }
+        if let Some(call) = super::fallible_copy::checked_row(package, row)? {
+            let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte copy implementation"))?;
+            let catalog = bindings.interfaces.get(implementation)
+                .ok_or_else(|| validation("missing byte copy binding catalog"))?;
+            super::fallible_copy::check_intrinsics(package, catalog)?;
+            pending.insert(call.callee_impl_hash.clone());
+            requirements.requires_std = true;
+            let body = super::fallible_copy::lower(&declaration.typed, &call)?;
+            return Ok((body, BTreeSet::from([call])));
         }
         if llmlang_spg::named_function_text::byte_reservation_signature(&declaration) {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte reservation implementation"))?;
@@ -6186,6 +6197,7 @@ pub(super) fn lower(
         package, &translation_unit, &resolved_calls, exports, &symbols, bindings, target,
     )?;
     Ok(Output {
+        record_cleanups: cleanups,
         scalar_runtime_free: requirements.builtins.is_empty()
             && !requirements.requires_std && !requirements.host_threads && !requirements.host_pthreads
             && !requirements.local_tasks && !requirements.stackful && !requirements.managed_regions

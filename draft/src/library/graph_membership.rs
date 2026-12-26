@@ -197,6 +197,10 @@ pub fn selected_manifest_from_graph(
     graph: &Graph,
     selection: &PublicationSelection,
 ) -> Result<SelectedManifest> {
+    crate::record_checks::measure("derive selected manifest", || derive_manifest(graph, selection))
+}
+
+fn derive_manifest(graph: &Graph, selection: &PublicationSelection) -> Result<SelectedManifest> {
     let mut members = Membership::default();
     let mut visited = BTreeSet::new();
     let mut queue = Vec::new();

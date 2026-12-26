@@ -1,5 +1,7 @@
 //! Check the hosted stdio entry and resolve its exact structured providers.
 
+mod reserved_echo;
+
 use super::{
     changes, hash, native,
     native_resource::stdio_shape,
@@ -183,6 +185,7 @@ impl Plan {
         let [acquire, write, join] = self.calls.as_slice() else {
             return Err(validation("missing reserved echo call"));
         };
+        reserved_echo::check_provider(source, &join.callee_impl_hash)?;
         let expected = syn::parse_str::<Block>(&format!(
             r#"{{
                 (|| -> core::result::Result<i32, LlmlangError> {{
@@ -301,7 +304,7 @@ pub(super) fn replay(
     implementation: &str,
     row: &Value,
 ) -> Result<Plan> {
-    let plan = derive(server, owner, implementation, row)?;
+    let mut plan = derive(server, owner, implementation, row)?;
     let package = owner.package();
     let contract = row["provided_contract_hash"]
         .as_str()
@@ -319,6 +322,13 @@ pub(super) fn replay(
         return Err(validation(
             "hosted stdio entry differs from its exact stored obligations",
         ));
+    }
+    if plan.entry.join.is_some() {
+        // Keep stored source and call proofs immutable. This additional
+        // composition is required on each workspace and native replay.
+        plan.evidence["reservation"] = reserved_echo::prove(
+            server, &plan, implementation, row, &json!(package.manifest),
+        )?;
     }
     Ok(plan)
 }
@@ -456,6 +466,7 @@ fn check(server: &Server, owner: &Program, candidate: &SemanticFunction) -> Resu
             ));
         }
         super::byte_output::check(&selected_package, row, op)?;
+        super::byte_output::intrinsics(&selected_package, &Server::native_catalog(provider)?, op)?;
         let catalog = Server::native_catalog(owner)?;
         if !["allocation::prefix", "allocation::push"]
             .iter()

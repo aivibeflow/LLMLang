@@ -82,7 +82,7 @@ pub(super) fn imports(package: &Package, source: &str, retained: Option<&NamedFu
             }
         }
     } else if scalar_source::has_qualified_calls(source) {
-        let catalog = scalar_source::unified_requirement_context(package)?
+        let catalog = scalar_source::unified_requirement_context(package, source)?
             .ok_or_else(|| validation("missing scalar sum import requirement"))?;
         for reference in catalog.packages().keys() {
             add(reference)?;

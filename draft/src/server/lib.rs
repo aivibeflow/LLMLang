@@ -204,6 +204,7 @@ mod size_spelling;
 mod obligations;
 mod owned_byte_vec;
 mod owned_byte_update;
+mod fallible_copy;
 mod owned_text;
 mod owned_c_string;
 mod utf8_transfer;
@@ -756,6 +757,10 @@ impl Server {
     }
 
     pub fn call(&mut self, tool: &str, args: Value) -> Result<Value> {
+        run_timing::record_checks(|| self.call_inner(tool, args))
+    }
+
+    fn call_inner(&mut self, tool: &str, args: Value) -> Result<Value> {
         if self.storage.has_pending()? {
             self.recover()?;
         }
@@ -1461,6 +1466,7 @@ impl Server {
                 let name = constant["name"].as_str().expect("validated constant name");
                 if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str())
                     && !stdio_entry::retains_declaration(self, program, "constants", id, name, constant)?
+                    && !structural_result::nominal::retain(self, program, id, name, constant)?
                 {
                     return Err(validation("constant declaration must belong to the package namespace"));
                 }
@@ -2132,7 +2138,7 @@ impl Server {
             catalog.layout_sizes = layout_size::plans(self, program, dependencies,
                 package.tables["functions"].iter().filter(|(id, _)| members.reaches(id))
                     .map(|(id, row)| (id.as_str(), row)), target)?;
-            catalog.statics = members.static_plan()?;
+            catalog.statics = members.static_plan_for(target)?;
             catalog.callbacks = members.callbacks;
             catalog.package_links = members.links;
             catalog.dependent_bindings = members.dependent_bindings;
@@ -2219,6 +2225,7 @@ impl Server {
         for &id in &emitted {
             if frame_layout::checked_row(package, &package.tables["functions"][id])?.is_some()
                 || owned_byte_update::checked_row(package, &package.tables["functions"][id])?.is_some()
+                || fallible_copy::checked_row(package, &package.tables["functions"][id])?.is_some()
             {
                 frame_requirements.insert(id);
             }
@@ -2302,6 +2309,7 @@ impl Server {
             let missing_layout_evidence = bindings.layout_sizes.values().any(|plan| !plan.verified(&report["report"]));
             let missing_buffer_evidence = byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
                 || owned_byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
+                || fallible_copy::missing_proof(package, emitted.iter().copied(), &report["report"])?
                 || buffer_requirements.iter().any(|(implementation, rule)| {
                     !report["report"]["sequence_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
                         check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
@@ -2483,6 +2491,8 @@ impl Server {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing parent initializer binding catalog"))?;
                 *references = factory.select(package, catalog)?.into_iter().collect();
+            } else if structural_result::nominal::forwarding(row) {
+                *references = structural_result::nominal::select(package, row, &catalogs)?.into_iter().collect();
             } else if record_call::tail(row) {
                 let catalog = catalogs.interfaces.get(caller)
                     .ok_or_else(|| validation("missing record caller binding catalog"))?;
@@ -2605,6 +2615,11 @@ impl Server {
                     let op = owned_cursor::check_row(package, row, &signature)?;
                     owned_cursor::check_intrinsics(package, catalog, &op)?;
                 }
+                if fallible_copy::covers(&signature.typed) {
+                    let catalog = catalogs.interfaces.get(implementation)
+                        .ok_or_else(|| validation("missing byte copy binding catalog"))?;
+                    fallible_copy::check_intrinsics(package, catalog)?;
+                }
                 if llmlang_spg::named_function_text::byte_reservation_signature(&signature) {
                     let catalog = catalogs.interfaces.get(implementation)
                         .ok_or_else(|| validation("missing fallible byte reservation binding catalog"))?;
@@ -2675,7 +2690,8 @@ impl Server {
                 );
             }
         }
-        let records = package_calls.keys().filter(|id| record_call::tail(&program.tables["functions"][*id]))
+        let records = package_calls.keys().filter(|id| record_call::tail(&program.tables["functions"][*id])
+            || program.tables["functions"][*id]["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND)
             .map(String::as_str).collect::<BTreeSet<_>>();
         if !records.is_empty() {
             let target = native::LINUX_X86_64;
@@ -2684,7 +2700,13 @@ impl Server {
                 package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
             };
             for caller in records {
-                let edge = record_call::lower(package, &program.tables["functions"][caller], &bindings, target)?.call;
+                let row = &program.tables["functions"][caller];
+                let edge = if structural_result::nominal::external(row)?.is_some() {
+                    structural_result::nominal::select(package, row, &bindings)?.pop()
+                        .ok_or_else(|| validation("missing selected enum call"))?
+                } else {
+                    record_call::lower(package, row, &bindings, target)?.call
+                };
                 if !calls.insert(caller.into(), [edge].into_iter().collect()).unwrap_or_default().is_empty() {
                     return Err(validation("unexpected additional calls in record forward"));
                 }
@@ -2879,7 +2901,9 @@ impl Server {
         // Keep pinned snapshot provenance for routes whose dependencies cannot
         // yet be projected narrowly. Run history cannot affect the generator.
         let dependencies = self.dependency_packages(program)?;
-        Self::selected_generator_inputs(domain, program, roots, call_rows, &dependencies)
+        run_timing::measure("storage", "generator input digest", || {
+            Self::selected_generator_inputs(domain, program, roots, call_rows, &dependencies)
+        })
     }
 
     fn selected_generator_inputs(
@@ -3277,6 +3301,7 @@ impl Server {
                             "struct_impl_hash":check.structure, "contract_hash":check.contract,
                             "signature":package.tables["contracts"][&check.contract]["state_signature"],
                             "rules":rules, "construction":{"fields":check.fields,
+                                "component_path":check.path, "root_struct_impl_hash":check.root_structure,
                                 "field_arguments":{}, "parameters":{}}
                         }));
                     }
@@ -3765,7 +3790,7 @@ impl Server {
                 } else {
                     scalar_source::body(package, row)?.into_owned()
                 };
-                let kind = if structural_result::calls::present(row)
+                let kind = if (structural_result::calls::present(row) || structural_result::nominal::external(row)?.is_some())
                     && structural_result::proof::signature(package, row)?.is_some() {
                     "sum_call"
                 } else if scalar_source::is_total_source(package, row)
@@ -3815,6 +3840,10 @@ impl Server {
                     sequence_checks.push(memory_read::loop_job(package, hash, &package.tables["functions"][hash])?);
                 }
                 if let Some(job) = owned_byte_update::proof_job(package, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
+                if let Some(job) = fallible_copy::proof_job(package, &package.tables["functions"][hash])? {
                     frame_proofs.insert(hash);
                     sequence_checks.push(job);
                 }
@@ -3868,7 +3897,14 @@ impl Server {
             if let Some(signature) = structural_result::proof::signature(package, row)? {
                 let view = tables.get_mut("functions").unwrap().get_mut(hash).unwrap();
                 let (typed, body) = structural_result::proof::project(package, row, &signature)?;
-                dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
+                if let Some(reference) = structural_result::nominal::external(row)? {
+                    dependency_upgrade::declare_nominal(package, &reference, &mut package_declarations)?;
+                } else {
+                    dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
+                }
+                if structural_result::nominal::forwarding(row) {
+                    view["checked_nominal_call"] = row["canonical_body"]["body"]["operation"]["forward"]["reference"].clone();
+                }
                 view["sum_source_signature"] = signature;
                 view["typed_signature"] = typed;
                 view["canonical_body"] = body;
@@ -4559,11 +4595,13 @@ impl Server {
                 &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
             )? || owned_byte_update::missing_proof(
                 &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
+            )? || fallible_copy::missing_proof(
+                &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
             )?)
         {
             report["ok"] = json!(false);
             report["report"]["status"] = json!("REJECTED");
-            report["message"] = json!("byte update requires its exact body and local provider proofs");
+            report["message"] = json!("byte operation requires its exact body and local provider proofs");
         }
         if report["ok"] == true
             && sequence_proof::missing_record_suffix_evidence(&package, &program.tables["functions"], &report["report"])?
@@ -4942,7 +4980,8 @@ impl Server {
                 Ok(id)
             })?
         } else {
-            program.feature_index()?.check_stored(path).map_err(validation)?;
+            let index = run_timing::measure("storage", "derive features", || program.feature_index())?;
+            run_timing::measure("storage", "check feature index", || index.check_stored(path).map_err(validation))?;
             catalog_key(&program)?
         };
         Ok((program, id))
@@ -5279,6 +5318,9 @@ impl Server {
                 inputs["word_receipts"] = json!(output.words);
             }
             inputs["capability_graph_digest"] = capability_graph["digest"].clone();
+            if let Some(startup) = capability_graph["inventory"].get("static_startup") {
+                inputs["static_startup"] = startup.clone();
+            }
             if !feature_contexts.is_empty() {
                 inputs["feature_contexts"] = json!(feature_contexts);
             }

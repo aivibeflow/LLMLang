@@ -10,6 +10,8 @@ pub(super) struct Selection {
     // One signature resolver per unified owner for this target walk. No
     // cross-edition links or mutable catalog state enter a unified view.
     signatures: BTreeMap<String, llmlang_spg::Package>,
+    // Recheck the complete seed independently of the rows reached by traversal.
+    pub(super) static_roots: BTreeMap<String, (String, BTreeSet<String>)>,
     pub(super) rows: BTreeMap<String, BTreeMap<&'static str, BTreeSet<String>>>,
     pub(super) dependencies: BTreeMap<String, BTreeSet<String>>,
 }
@@ -52,6 +54,8 @@ impl Selection {
             self.signatures.insert(key.into(), llmlang_spg::Package::with_tables(
                 owner.manifest.clone(), tables,
             ).as_unified_profile().map_err(validation)?);
+            self.static_roots.insert(key.into(), (owner.name.clone(),
+                owner.tables["static_variables"].keys().cloned().collect()));
         }
         let graph = &self.graphs[key];
         let rows = self.rows.entry(key.into()).or_default();

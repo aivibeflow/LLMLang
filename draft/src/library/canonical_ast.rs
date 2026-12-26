@@ -227,6 +227,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         ast.clone()
     } else if ast["body"]["kind"] == crate::named_function_text::sum_call::KIND {
         crate::named_function_text::sum_call::canonical(ast)?
+    } else if ast["body"]["kind"] == crate::named_function_text::nominal::KIND {
+        crate::named_function_text::nominal::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::record_call::KIND {
         crate::named_function_text::record_call::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::parent_record::KIND {
@@ -3015,6 +3017,7 @@ struct BindingIds {
     checked_link_validator: bool,
     checked_call_projector: bool,
     checked_owned_update: bool,
+    checked_fallible_copy: bool,
 }
 
 impl BindingIds {
@@ -8056,6 +8059,7 @@ impl ScalarBody {
             checked_link_join: link_join::checked_body(self),
             checked_link_validator: link_validator::checked_body(self),
             checked_call_projector: call_projector::checked_body(self),
+            checked_fallible_copy: crate::named_function_text::fallible_copy::reference(self).is_some(),
             checked_owned_update: crate::named_function_text::owned_update_reference(self).is_some(),
             ..BindingIds::default()
         };

@@ -2,6 +2,7 @@
 mod propagation;
 pub(super) mod calls;
 pub(super) mod proof;
+pub(super) mod nominal;
 use super::{changes, native, native_constant, native_record, validation, Package, Result};
 use llmlang_spg::{
     canonical_ast::{self, AstEnvelope, BodyType},
@@ -487,6 +488,12 @@ pub(super) fn checked_generic_sum(
 
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<CheckedRow>> {
     let signature = package.function_signature(row).map_err(validation)?;
+    if row["canonical_body"]["body"]["kind"] == named_function_text::nominal::KIND {
+        return Ok(Some(CheckedRow {
+            body: nominal::lower(package, row)?,
+            layouts: BTreeMap::new(),
+        }));
+    }
     if let Some(looping) = super::memory_read::kind(row) {
         return super::memory_read::native_stream::lower(package, row, looping).map(Some);
     }
@@ -599,6 +606,22 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
 pub(super) fn selected_calls(
     package: &Package, row: &Value, bindings: &native::CallBindings, target: native::Target<'_>,
 ) -> Result<std::collections::BTreeSet<super::obligations::ResolvedCall>> {
+    if nominal::external(row)?.is_some() {
+        if target != native::LINUX_X86_64 { return Err(validation("wrong nominal package target")); }
+        let calls = nominal::select(package, row, bindings)?;
+        for (id, expected) in crate::obligations::rows(package, &BTreeMap::from([(
+            row["impl_hash"].as_str().unwrap_or_default().to_string(), calls.iter().cloned().collect()
+        )]))? {
+            if package.tables["verification_obligations"].get(&id) != Some(&expected) {
+                return Err(validation("nominal provider differs from selected call obligation"));
+            }
+        }
+        return Ok(calls.into_iter().collect());
+    }
+    if nominal::forwarding(row) {
+        if target != native::LINUX_X86_64 { return Err(validation("wrong nominal call target")); }
+        return Ok(nominal::select(package, row, bindings)?.into_iter().collect());
+    }
     if let Some(looping) = super::memory_read::kind(row) {
         return super::memory_read::native_stream::calls(package, row, bindings, target, looping);
     }

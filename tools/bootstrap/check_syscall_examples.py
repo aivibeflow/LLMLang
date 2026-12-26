@@ -108,13 +108,17 @@ def blocked(c, tables, *, only=None):
     families = list(archived_roles())
     assert [path.name[:4] for path, _, _ in families] == list(MISSING)
     assert only is None or only in MISSING
+    matrix = {}
     for path, fn, refs in families:
         if only is not None and path.name[:4] != only:
             continue
+        edges = {}
+        matrix[path.name] = dict(implementation=fn["implHash"], edges=edges)
         declarations = [io.PLAIN]
         seen = {}
         absent = set()
         for role, pin in sorted(refs.items()):
+            edge = edges[role] = dict(archive_impl=pin)
             pkg, short = role.split(".", 1)
             t = tables[pkg]
             matches = [a for a in t["interfaces"].values() if a["name"] == role]
@@ -123,7 +127,10 @@ def blocked(c, tables, *, only=None):
                 absent.add(short)
                 f = funcs[pin]
                 sig = sigs[f["functionSignatureHash"]].replace("AbiResult", "I64")
-                refusal(c, ws, short, [io.PLAIN, *io.linux_function(pkg, short, sig, f["canonicalBody"])])
+                err = refusal(
+                    c, ws, short, [io.PLAIN, *io.linux_function(pkg, short, sig, f["canonicalBody"])]
+                )
+                edge["missing_role"] = err["message"]
                 if short == "socket":
                     # Even without the archived parameter spelling 'type', the
                     # unreviewed number cannot become an ordinary provider.
@@ -143,6 +150,14 @@ def blocked(c, tables, *, only=None):
                 and b["os"] in ("", "linux")
             )
             assert binding["implHash"] in t["functions"]
+            edge.update(
+                interface=api["interfaceHash"],
+                signature=api["functionSignatureHash"],
+                public=api["publicContractHash"],
+                selected=binding["implHash"],
+                provided=t["functions"][binding["implHash"]]["providedContractHash"],
+                scope=[binding["arch"], binding["os"]],
+            )
             rules = [
                 dict(kind=r["kind"], predicate=r["predicate"]["expression"])
                 for r in t["contract_rules"].values()
@@ -166,6 +181,7 @@ def blocked(c, tables, *, only=None):
             dict(op="put_import", type="native_package", library=k, version=(VERSIONS | group.VERSIONS)[k])
             for k in read(path, "manifest")["dependencies"]
         ]
+        matrix[path.name]["imports"] = {item["library"]: item["version"] for item in imports}
         initial = io.create(c, path.name)
         if path.name.startswith("0008"):
             wrong = [
@@ -203,6 +219,13 @@ def blocked(c, tables, *, only=None):
         (signature,) = read(path, "function_signatures")
         body = current_spelling(fn["canonicalBody"])
         if path.name[:4] in ("0004", "0005"):
+            original = entry(
+                path.name, "main", signature["functionSignatureContent"], body, fn["providedContractHash"]
+            )
+            for i in (0, 2):
+                original[i].update(io.TARGET)
+            err = refusal(c, candidate, path.name + "-owned", original)
+            matrix[path.name]["owned_diagnostic_refusal"] = err["message"]
             var = "error" if path.name.startswith("0004") else "result"
             old = f"""let diagnostic = libc::errno_message(-{var});
         unsafe {{ syscalls::write(2, &diagnostic[..], slice::len(diagnostic)) }};"""
@@ -224,7 +247,9 @@ def blocked(c, tables, *, only=None):
         )
         for i in (0, 2):
             ops[i].update(io.TARGET)
-        refusal(c, candidate, path.name, ops)
+        err = refusal(c, candidate, path.name, ops)
+        matrix[path.name]["entry_refusal"] = err["message"]
+    return matrix
 
 
 def generate(server, work):

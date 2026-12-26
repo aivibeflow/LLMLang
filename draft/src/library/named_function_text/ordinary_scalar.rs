@@ -197,6 +197,7 @@ pub(super) fn parse_signature(text: &str) -> Result<(Vec<(String, ScalarType)>, 
 #[derive(Clone, Debug, Eq, PartialEq, serde::Deserialize, serde::Serialize)]
 #[serde(tag = "kind", rename_all = "snake_case", deny_unknown_fields)]
 pub enum ScalarReference {
+    NominalDirect { reference: DirectCall, parameters: Vec<String>, result: String },
     FloatDirect { reference: DirectCall, signature: crate::canonical_ast::FloatCallSignature },
     Direct { reference: DirectCall, signature: ScalarCallSignature },
     RecordPackage { reference: PackageCall, signature: crate::canonical_ast::RecordCallSignature },
@@ -259,7 +260,7 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
                 return Err(invalid("layout size reference requires its exact named query"));
             }
             ScalarReference::FloatDirect { .. } => return Err(invalid("floating call requires a typed floating body")),
-            ScalarReference::RecordDirect { .. } | ScalarReference::RecordPackage { .. } => {
+            ScalarReference::NominalDirect { .. } | ScalarReference::RecordDirect { .. } | ScalarReference::RecordPackage { .. } => {
                 return Err(invalid("record direct reference requires its typed composition"));
             }
             ScalarReference::Package { reference, signature } => {

@@ -25,7 +25,10 @@ be repinned before lookup can resume. Adding `lang.type.i64` to the
 filter makes the imported call eligible again with a new graph digest
 and verification context, despite the same consumer ImplHash.
 
-## Evidence and limits
+For subsequent construction, forwarding, ownership and word checks see
+[layout eligibility](implementation-076-layout-eligibility.md).
+
+## Evidence and limits at the initial checkpoint
 
 * The index derives concrete effects from checked positional bodies.
   The selected closure must have complete direct rows, the same owner

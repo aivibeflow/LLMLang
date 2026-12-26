@@ -725,6 +725,15 @@ fn exports(package: &Package) -> Result<Exports> {
     Ok(exports)
 }
 
+// The structure catalog carries target scopes, never a host default.
+fn exact_structure_target(abi: &Value) -> Result<native::Target<'static>> {
+    match (abi["abi"].as_str(), abi["version"].as_u64()) {
+        (Some(llmlang_spg::LINUX_X86_64_C_ABI), Some(1)) => Ok(native::LINUX_X86_64),
+        (Some(llmlang_spg::MACOS_AARCH64_C_ABI), Some(1)) => Ok(native::MACOS_AARCH64),
+        _ => Err(invalid("unsupported exact structure binding target")),
+    }
+}
+
 pub(super) fn structure_selections(package: &Package) -> Result<StructureSelections> {
     let mut selections = StructureSelections::new();
     if package.is_unified_profile() {
@@ -732,13 +741,11 @@ pub(super) fn structure_selections(package: &Package) -> Result<StructureSelecti
         // compare-and-swap and named discovery need its logical revision.
         for binding in package.tables["structure_bindings"].values() {
             let abi = &binding["target_abi_profile"];
-            if abi["abi"] != llmlang_spg::LINUX_X86_64_C_ABI || abi["version"] != 1 {
-                continue;
-            }
+            let (arch, os) = exact_structure_target(abi)?;
             let selected = row(package, Table::StructureTypes, string(binding, "type_hash")?)?;
             let layout = row(package, Table::StructureLayouts, string(selected, "layout_hash")?)?;
             let name = string(binding, "structure_name")?;
-            let key = (name.into(), "x86_64".into(), "linux".into());
+            let key = (name.into(), arch.into(), os.into());
             if layout["target_abi_profile"] != *abi
                 || selections.insert(key, string(layout, "struct_impl_hash")?.into()).is_some()
             {
@@ -800,7 +807,10 @@ fn authoring_catalog(
                 let layout = tables["structure_layouts"].get(string(selected, "layout_hash")?)
                     .ok_or_else(|| missing("missing imported exact structure layout"))?;
                 let declaration = string(layout, "struct_impl_hash")?;
-                (string(binding, "structure_name")?, declaration, native::LINUX_X86_64)
+                if layout["target_abi_profile"] != binding["target_abi_profile"] {
+                    return Err(invalid("imported exact structure target differs from layout"));
+                }
+                (string(binding, "structure_name")?, declaration, exact_structure_target(&binding["target_abi_profile"])?)
             } else {
                 (string(binding, "name")?, string(binding, "struct_impl_hash")?,
                  llmlang_spg::structure::binding_scope(binding).map_err(crate::validation)?)
@@ -1899,6 +1909,16 @@ pub(super) fn put_unified_function(
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text));
     }
+    if super::fallible_copy::covers(&parsed.typed) {
+        let text = llmlang_spg::named_function_text::fallible_copy::author(source)
+            .map_err(crate::validation)?;
+        let body = text.fallible_copy(&parsed).map_err(crate::validation)?;
+        super::fallible_copy::resolve(package, provided, (arch, os), &body)?;
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     if llmlang_spg::named_function_text::byte_reservation_signature(parsed) {
         super::byte_reservation::check_contract(package, provided, (arch, os))?;
         let (text, body) = llmlang_spg::named_function_text::NamedFunctionText::from_byte_reservation(source, parsed)
@@ -1927,6 +1947,10 @@ pub(super) fn put_unified_function(
     if llmlang_spg::named_function_text::sum_call::candidate(&parsed.typed, source) {
         let (text, body) = super::sum_call::author(package, owner, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
+    if llmlang_spg::named_function_text::nominal::covers(&parsed.typed) {
+        let (text, body, _) = super::structural_result::nominal::project(package, Some(owner), parsed, provided, source, (arch, os))?;
+        return stage_unified_function(package, parsed, body.ast().map_err(crate::validation)?, provided, (arch, os), Some(text));
     }
     if llmlang_spg::named_function_text::record_call::candidate(&parsed.typed, source) {
         let (text, body) = super::record_call::author(package, owner, parsed, provided, source, (arch, os))?;
@@ -2501,9 +2525,9 @@ fn put_scalar_function(
     // Provider versions stay outside the identity (ADR-073).
     // Unknown spellings, ambiguous slots and ambiguous
     // requirement revisions fail closed here.
-    let (qualified, local_length) = super::scalar_source::qualified_calls(source);
-    let requirement = if qualified {
-        let context = super::scalar_source::unified_requirement_context(package)?;
+    let (names, local_length) = super::scalar_source::qualified_calls(source);
+    let requirement = if !names.is_empty() {
+        let context = super::scalar_source::unified_requirement_context(package, source)?;
         if context.is_none() && !local_length {
             return Err(invalid(
                 "the qualified package calls do not resolve against the candidate's retained package requirements",
@@ -2628,15 +2652,15 @@ fn stage_unified_function(
     Ok(identity)
 }
 
-/// The authored unified foreign declaration (plan item 102): the canonical
-/// body is exactly one `foreign` object carrying the ADR-073 declaration
-/// fields — the native-library policy, the symbol and the calling
-/// convention. The historical import-reference shape never matches here, so
-/// a unified candidate authoring it fails closed with the strict
-/// missing-field diagnostic instead of reaching the V17 staging path.
+/// Both the named declaration and the single ADR-073 object feed the same
+/// exact import resolver. A historical import reference is neither form.
 fn unified_foreign_body(
     body: &Value,
 ) -> Result<Option<llmlang_spg::unified_imports::ForeignDeclaration>> {
+    if let Some(source) = body.as_str() {
+        return llmlang_spg::named_function_text::NamedFunctionText::authored_foreign(source)
+            .map_err(crate::validation);
+    }
     let Some(foreign) = body.get("foreign") else { return Ok(None) };
     if body.as_object().is_none_or(|fields| fields.len() != 1) {
         return Err(invalid("canonical body must select one implementation"));
@@ -2837,7 +2861,8 @@ fn put(
                 // the record reader computes the immutable semantic body.
                 let resolved;
                 let canonical_body = if let Some(source) = canonical_body.as_str().filter(|source| {
-                    source.contains("constant") && (parsed.typed["result"]["struct_impl_hash"].is_string()
+                    source.contains("constant") && (llmlang_spg::named_function_text::nominal::covers(&parsed.typed)
+                        || parsed.typed["result"]["struct_impl_hash"].is_string()
                         || parsed.typed["result"]["result"][0]["struct_impl_hash"].is_string()
                         || llmlang_spg::named_function_text::record_mutation::candidate(&parsed.typed,source))
                 }) {
@@ -3695,12 +3720,10 @@ fn select_declaration(
     owner: &str, package: &mut Package, key: &(String, String, String), revision: Option<&str>,
 ) -> Result<()> {
     let (name, arch, os) = key;
-    if (arch.as_str(), os.as_str()) != native::LINUX_X86_64
-        || name.rsplit_once('.').map(|(module, _)| module) != Some(owner)
-    {
-        return Err(invalid("unified declaration selection requires a local Linux x86-64 target"));
+    if name.rsplit_once('.').map(|(module, _)| module) != Some(owner) {
+        return Err(invalid("unified declaration selection requires a local record"));
     }
-    let profile = TargetAbiProfile { abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1 };
+    let profile = TargetAbiProfile::for_native_target((arch, os)).map_err(crate::validation)?;
     let abi = serde_json::to_value(&profile)?;
     let current = package.tables["structure_bindings"].iter().find(|(_, row)| {
         row["structure_name"] == *name && row["target_abi_profile"] == abi
@@ -3746,6 +3769,13 @@ fn stage_unified_structure_type(
             checked_sockaddr_layout(record, declaration, layout, pin, profile)?;
             "SockaddrIn type selection"
         }
+        // Only local, data-only Apple arm64 representation metadata.
+        // This does not authorize a mutation, cleanup or foreign call.
+        _ if profile.abi == llmlang_spg::MACOS_AARCH64_C_ABI && profile.version == 1
+            && layout["target_abi_profile"] == target && declaration["name"] == name
+            && name.rsplit_once('.').map(|(module, _)| module) == Some(owner)
+            && declaration["cleanup"].is_null() && declaration["resource"].is_null()
+            && declaration["variants"].is_null() => "local record type selection",
         _ if linux_sysv && name.rsplit_once('.').map(|(module, _)| module) == Some(owner)
             && declaration["resource"].is_null()
             && declaration["variants"].is_null() => "local record type selection",

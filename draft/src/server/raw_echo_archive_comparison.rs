@@ -356,6 +356,8 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         ("count == -EINTR", "count == -1"),
         ("break 'echo written", "return 1"),
         ("&buffer[sent..count]", "&buffer[sent..]"),
+        ("count - sent", "capacity - sent"),
+        ("sent += written as Usize", "sent += count"),
         ("written == 0 { return 1", "written == 0 { continue;"),
         ("syscalls::write(2", "syscalls::write(1"),
     ] {
@@ -392,7 +394,9 @@ fn archived_raw_echo_checks_prefixes_retry_order_and_diagnostics() -> Result<()>
         process::{Command, Stdio},
     };
 
-    let (output, providers) = lower(&program()?.package())?;
+    let package = program()?.package();
+    compare(&package)?;
+    let (output, providers) = lower(&package)?;
     let file = syn::parse_file(&output.source).map_err(validation)?;
     let item = checked_item(&file)?;
     historical(item, &providers)?;

@@ -158,6 +158,8 @@ fn wire_scalar_reference(reference: crate::named_function_text::ScalarReference)
         Ok((parameters.iter().map(tag).collect::<Result<Vec<_>>>()?, tag(&result)?))
     };
     let (reference, (parameters, result)) = match reference {
+        ScalarReference::NominalDirect { reference, parameters, result } =>
+            (direct(reference), (parameters, result)),
         ScalarReference::Direct { reference, signature } =>
             (direct(reference), tags(serde_json::to_value(signature.parameters)?, serde_json::to_value(signature.result)?)?),
         ScalarReference::LayoutSize { declaration_hash, reference } => {
@@ -199,6 +201,15 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
         });
     }
     let result = record.result.ok_or_else(|| invalid("functions: missing named reference result"))?;
+    if record.parameters.iter().any(|ty| ty.starts_with("Constant_")) {
+        let Some(Reference::Direct(reference)) = record.reference else {
+            return Err(invalid("nominal calls require an exact local reference"));
+        };
+        return Ok(ScalarReference::NominalDirect {
+            reference: DirectCall { impl_hash: reference.impl_hash, required_contract_hash: reference.required_contract_hash },
+            parameters: record.parameters, result,
+        });
+    }
     if record.parameters.iter().chain([&result]).any(|ty| matches!(ty.as_str(), "f16" | "f32" | "f64" | "f80" | "f8e4m3fn" | "f8e5m2")) {
         let Some(Reference::Direct(reference)) = record.reference else {
             return Err(invalid("floating calls require a direct reference"));
@@ -401,6 +412,10 @@ pub struct SelectedVersionRow {
 pub(crate) fn parse_unified_selected_manifest(
     document: &Value,
 ) -> Result<(crate::selected_manifest::SelectedManifest, Vec<u8>)> {
+    crate::record_checks::measure("parse selected manifest", || parse_projection(document))
+}
+
+fn parse_projection(document: &Value) -> Result<(crate::selected_manifest::SelectedManifest, Vec<u8>)> {
     let manifest: crate::selected_manifest::SelectedManifest =
         serde_json::from_value(document.clone())
             .map_err(|error| invalid(format!("versions: {error}")))?;
@@ -1199,6 +1214,53 @@ mod unified_function_wire_tests {
         assert!(decode_unified_function_row(&wire.encode_to_vec()).is_err());
     }
 
+    #[test]
+    fn foreign_text_accepts_trivia_only_before_wire_encoding() {
+        use crate::named_function_text::NamedFunctionText;
+        let source = r#"/* service */ extern "C" from "a\\b\"z" using
+                shared_library_first symbol "dispatch" ;"#;
+        let declaration = NamedFunctionText::authored_foreign(source).unwrap().unwrap();
+        assert_eq!(declaration.library, "a\\b\"z");
+        let named = NamedFunctionText::from_foreign(&declaration).unwrap();
+        let mut function = new_function(&"ab".repeat(32), &declaration.canonical_body().unwrap(),
+            &"cd".repeat(32), "x86_64", "linux");
+        function.named_text = Some(named.clone());
+        let bytes = encode_unified_function_row(&function.impl_hash, &function.to_row().unwrap()).unwrap();
+        let wire = wire::SemanticFunctionRecord::decode(bytes.as_slice()).unwrap();
+        let (key, row) = decode_unified_function_row(&bytes).unwrap();
+        assert_eq!(encode_unified_function_row(&key, &row).unwrap(), bytes);
+        for wrong in [
+            named.text.replace("\"C\"", ""),
+            named.text.replace("\"C\"", "\"system\""),
+            named.text.replace("\"C\"", "\"C\"suffix"),
+            named.text.replace("shared_library_first", "native_package"),
+            named.text.replace("dispatch", "unbound.name"),
+            named.text.replace(";", " version \"1\";"),
+            format!("{} {}", named.text, named.text),
+        ] {
+            assert!(NamedFunctionText::authored_foreign(&wrong).is_err(), "{wrong}");
+            let mut forged = wire.clone();
+            forged.canonical_text.as_mut().unwrap().text = Some(wrong);
+            assert!(decode_unified_function_row(&forged.encode_to_vec()).is_err());
+        }
+        for index in 0..9 {
+            let mut forged = wire.clone();
+            let text = forged.canonical_text.as_mut().unwrap();
+            match index {
+                0 => text.version = None,
+                1 => text.version = Some(2),
+                2 => text.text = Some(source.into()),
+                3 => text.scalar_signature = Some("unsafe () -> I32".into()),
+                4 => forged.body_hash = Some("ef".repeat(32)),
+                5 => forged.impl_hash = Some("ef".repeat(32)),
+                6 => forged.function_signature_hash = Some("ef".repeat(32)),
+                7 => forged.canonical_body = Some(wire_ast(&function.canonical_body).unwrap()),
+                _ => forged.arch = Some("aarch64".into()),
+            }
+            assert!(decode_unified_function_row(&forged.encode_to_vec()).is_err(), "{index}");
+        }
+    }
+
     fn new_function(signature: &str, ast: &Value, contract: &str, arch: &str, os: &str) -> SemanticFunction {
         SemanticFunction::new(signature, ast.clone(), contract, arch, os).unwrap()
     }
@@ -1936,8 +1998,15 @@ pub(crate) fn digest(key: &str, row: &Value) -> Result<[u8; 32]> {
         &logical
     } else { key };
     let mut material = b"llmlang-spg-content/v1\0".to_vec();
-    canonical_json(&json!({"key": key, "content": row}), &mut material)?;
-    Ok(Sha256::digest(material).into())
+    // Emit the same sorted envelope without cloning the complete row.
+    crate::record_checks::measure("content digest", || {
+        material.extend_from_slice(br#"{"content":"#);
+        canonical_json(row, &mut material)?;
+        material.extend_from_slice(br#","key":"#);
+        serde_json::to_writer(&mut material, key)?;
+        material.push(b'}');
+        Ok(Sha256::digest(material).into())
+    })
 }
 
 trait Column: Sized {

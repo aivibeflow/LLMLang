@@ -1,6 +1,7 @@
 """Stage reserved join on the portable Linux graph and publish the argv echo consumer."""
 
 import argparse
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -83,6 +84,20 @@ def echo(client, stdlib):
         )
         assert proof[role]["implementation"] == binding["implHash"]
     assert proof["join"]["spare"] == 1 and proof["stdlib"]["version_hash"] == stdlib["version_hash"]
+    reservation = proof["reservation"]
+    context = reservation["context"]
+    assert context["caller"] == staged["identities"]["main"] and context["contract_hash"] == contract
+    assert context["source_query_hash"] == proof["query_hash"]
+    assert context["native_query_hash"] == proof["native"]["query_hash"]
+    assert context["provider"] == proof["join"] and context["stdlib"] == stdlib["version_hash"]
+    assert context["required_interface_hash"] == pins["join"]
+    assert context["required_contract_hash"] == tables["interfaces"][pins["join"]]["publicContractHash"]
+    wire = json.dumps(["llmlang-reserved-echo/v1", context], sort_keys=True, separators=(",", ":"))
+    assert hashlib.sha256(wire.encode()).hexdigest() == reservation["query_hash"]
+    assert [r["kind"] for r in reservation["checks"]] == ["reserved_join_prefix", "reserved_echo_finish"]
+    assert all(r["query_hash"] == reservation["query_hash"] and r["status"] == "VERIFIED"
+               for r in reservation["checks"])
+    print("echo reservation", reservation["query_hash"], proof["join"]["implementation"], flush=True)
     pub = client.call("commit_workspace", req)
     assert pub["version_hash"] == "1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0"
     print(NAME, pub["version_hash"], flush=True)
@@ -97,7 +112,7 @@ def observe(work, binary):
     observer = work / "deny.so"
     fixture = io.ROOT / "draft/build/server/tests/fixtures/bootstrap_launcher_reservation_fault.rs"
     subprocess.run(
-        ["rustc", "--edition=2021", "--crate-type=cdylib", fixture, "-o", observer], check=True, timeout=30
+        ["rustc", "--edition=2021", "--crate-type=cdylib", "--cfg", "trace_echo", fixture, "-o", observer], check=True, timeout=30
     )
     failed = subprocess.run(
         [binary, *args],
@@ -107,34 +122,70 @@ def observe(work, binary):
     )
     assert (failed.returncode, failed.stdout, failed.stderr) == (1, b"", b"launcher reservation denied\n"), failed
 
+    # Re-run the executable after refusal. This also checks the owned
+    # reservation is released when stdout cannot accept the prefix.
+    watch = dict(os.environ, LD_PRELOAD=str(observer), LLMLANG_TEST_WATCH_BYTES=str(len(expected)))
+    markers = b"reserved\nreleased\n"
+    retry = subprocess.run([binary, *args], env=watch, capture_output=True, timeout=10)
+    assert (retry.returncode, retry.stdout, retry.stderr) == (0, expected, markers), retry
+    with open("/dev/full", "wb") as sink:
+        error = subprocess.run([binary, *args], env=watch, stdout=sink, stderr=subprocess.PIPE, timeout=10)
+    assert (error.returncode, error.stderr) == (1, markers), error
+    for values in ([], [b""], [b"", b"", b""], [b"abc", b"", b"xyz"]):
+        run = subprocess.run([binary, *values], capture_output=True, timeout=10)
+        assert (run.returncode, run.stdout, run.stderr) == (0, b" ".join(values) + b"\n", b"")
+
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     for arg in ("server", "catalog", "extended", "work"):
         parser.add_argument(arg, type=Path)
+    parser.add_argument("--store", choices=["file", "sqlite"], default="file")
     args = parser.parse_args()
     if not __debug__:
         parser.error("requires Python assertions")
     server, catalog, extended, work = [
         getattr(args, n).resolve() for n in ("server", "catalog", "extended", "work")
     ]
-    with session(server, work / "author") as client:
+    with session(server, work / "author", args.store) as client:
         providers(client, catalog)
         base = client.call("import_package", dict(path=str(extended)))
         assert base["version_hash"] == BASE
+        previous = package_tables(client, "stdlib")
         stdlib = author(client, "stdlib", True)
+        current = package_tables(client, "stdlib")
+        for table in ("functions", "interfaces", "function_signatures", "contract_rules"):
+            assert all(current[table][key] == row for key, row in previous[table].items()), table
+        assert set(current["functions"]) - set(previous["functions"]) == {
+            "e2af93e4b2559c61ff7f959174427179a8333d53bc9da6f03710cea4288d9b64"
+        }
+        assert set(current["interfaces"]) - set(previous["interfaces"]) == {
+            "70c28c7e8923192dfad94b4928fc9f47c9f1eac89d295c57e5866e50f1831908"
+        }
         assert stdlib["version_hash"] == "dabed8955d13840a7f6db0cbdd4929b6554ca43ad03da80134588afb1f946944"
         assert stdlib["imports"] == base["imports"]
         main = echo(client, stdlib)
         assert main["imports"] == {"stdlib:native_package": stdlib["version_hash"]}
-    with session(server, work / "cold") as client:
+    cold = "sqlite" if args.store == "file" else "file"
+    with session(server, work / "cold", cold) as client:
         providers(client, catalog)
         for pub in [stdlib, main]:
             path = io.clean_git_package(work / pub["package_name"], pub)
             restored = client.call("import_package", dict(path=str(path)))
             assert restored["version_hash"] == pub["version_hash"] and restored["imports"] == pub["imports"]
-        observe(work, io.build(client, main, False)["artifact"])
-    print("echo cold File/O0 and reservation denial passed")
+            assert restored["verification_status"] == "unchecked"
+    with session(server, work / "cold", cold) as client:
+        stale = client.call("build_package", dict(package_name=NAME, target="linux-x86_64",
+                            expected_version_hash=main["version_hash"],
+                            expected_imports={"stdlib:native_package": BASE}), succeeds=False)
+        assert stale["code"] == "MissingDependency", stale
+        before = package_tables(client, NAME)
+        for level in (0, 3):
+            built = io.build(client, main, bool(level))
+            observe(work, built["artifact"])
+            print(cold, level, built["build_inputs"]["generated_source_sha256"], flush=True)
+        assert package_tables(client, NAME) == before
+    print(args.store, "to", cold, "reserved echo passed")
 
 
 if __name__ == "__main__":

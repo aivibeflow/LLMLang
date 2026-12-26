@@ -7,27 +7,21 @@ use llmlang_spg::canonical_ast::{Expression as E, MatchArm, Pattern as P, Statem
 use serde_json::{json, Value};
 use std::collections::BTreeMap;
 
-fn scalar(ty: &Value) -> Option<&'static str> {
-    match ty.as_str() {
-        Some("Bool") => Some("bool"),
-        Some("I32") => Some("i32"),
-        _ => None,
-    }
-}
+use llmlang_spg::named_function_text::nominal::{self, scalar};
 
 pub(crate) fn signature(package: &Package, row: &Value) -> Result<Option<Value>> {
     if !unified_source::is_unified_row(package, row) || row["named_text"].is_null() {
         return Ok(None);
     }
     let sig = package.function_signature(row).map_err(validation)?.typed;
-    Ok(super::covers_sum_try(&sig).then_some(sig))
+    Ok((super::covers_sum_try(&sig) || row["canonical_body"]["body"]["kind"] == nominal::KIND).then_some(sig))
 }
 
 /// Check every provided, public or required contract before adding private
 /// symbols to the solver's parameter list. ADR-037 has no sum selectors.
 pub(crate) fn check_clauses(sig: &Value, rules: &[&Value]) -> Result<()> {
     if rules.is_empty() { return Ok(()); }
-    if !super::covers_sum_try(sig) || rules.iter().any(|rule|
+    if !(super::covers_sum_try(sig) || nominal::covers(sig)) || rules.iter().any(|rule|
         !matches!(rule["kind"].as_str(), Some("requires" | "ensures")))
     {
         return Err(validation("concrete sum contracts require scalar requires or ensures clauses"));
@@ -175,6 +169,7 @@ fn statements(items: &[S], mut slots: Slots) -> Result<Value> {
 }
 
 pub(crate) fn project(package: &Package, row: &Value, sig: &Value) -> Result<(Value, Value)> {
+    if nominal::covers(sig) { return super::nominal::proof(package, row, sig); }
     super::checked_row(package, row)?.ok_or_else(bad)?;
     let body = unified_source::decode_row(package, row)?.body;
     let inputs = sig["parameters"].as_array().ok_or_else(bad)?;

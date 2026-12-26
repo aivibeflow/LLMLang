@@ -1,5 +1,7 @@
 //! Compare the shipped hosted child process example with its whole native entry.
 
+mod continuations;
+
 use super::{
     changes, framing_projection::emitted, native, native_projection::PACKAGES, obligations,
     stdio_entry_projection::SYSCALLS, stdlib_projection::require_item, validation, Package,
@@ -351,6 +353,12 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
         (r#"c"exit 23", null"#, r#"c"exit 23", c"extra""#),
         ("&args, &environment", "&environment, &args"),
         ("exit(127)", "exit(1)"),
+        ("unsafe { exit(127) };", "return 127;"),
+        ("child == 0", "child > 0"),
+        ("let mut status = 0_i32;", "let mut status = 23_i32;"),
+        ("&mut status, 0, null", "&mut status, 1, null"),
+        ("waited != child || status & 0x7f != 0", "status & 0x7f != 0 || waited != child"),
+        ("loop {", "return 0; loop {"),
         ("builtin::trap();", "return 1;"),
         ("-EINTR { continue;", "-EINTR { return 1;"),
         ("waited != child", "waited == child"),
@@ -416,7 +424,8 @@ fn archived_child_process_preserves_exec_fallback_and_wait_status() -> Result<()
     let (output, mut providers, trap_provider) = lower(&package)?;
     let file = syn::parse_file(&output.source).map_err(validation)?;
     let item = checked_item(&file)?;
-    historical(item, &providers, &trap_provider)?;
+    let comparison = historical(item, &providers, &trap_provider)?;
+    continuations::check(&comparison["body"]);
     let mut wrong = item.clone();
     let original = wrong.block.to_token_stream().to_string();
     let edit = original.replacen("status >> 8", "status >> 7", 1);
@@ -437,7 +446,7 @@ fn archived_child_process_preserves_exec_fallback_and_wait_status() -> Result<()
         const CHILD_PID: isize = 71;
 
         #[derive(Debug, PartialEq, Eq)]
-        enum Outcome { Status(i32), ChildExit(i32), Trap }
+        enum Outcome { Status(i32), ChildExit(i32), Trap, Replaced, Fatal }
 
         #[derive(Default)]
         struct Trace { mode: u8, waits: u8, calls: Vec<&'static str> }
@@ -448,7 +457,7 @@ fn archived_child_process_preserves_exec_fallback_and_wait_status() -> Result<()
                 trace.calls.push("fork");
                 match trace.mode {
                     0 => -11,
-                    1 | 2 => 0,
+                    1 | 2 | 11 | 12 => 0,
                     _ => CHILD_PID,
                 }
             })
@@ -469,7 +478,12 @@ fn archived_child_process_preserves_exec_fallback_and_wait_status() -> Result<()
             }
             assert!(args[3].is_null());
             assert!(env[0].is_null());
-            -2
+            // No result word is delivered to the old caller on these edges.
+            match TRACE.with_borrow(|trace| trace.mode) {
+                11 => panic::panic_any(Outcome::Replaced),
+                12 => panic::panic_any(Outcome::Fatal),
+                _ => -2,
+            }
         }
 
         unsafe fn #exit(status: usize) -> isize {
@@ -509,6 +523,8 @@ fn archived_child_process_preserves_exec_fallback_and_wait_status() -> Result<()
                     8 => *status = 0,
                     9 => *status = 0xff00,
                     10 => *status = 0xabcdef00_u32 as i32,
+                    13 => { *status = 0x1700; return -14; }
+                    14 => { *status = 0x1700; return 0; }
                     _ => panic!("unexpected wait in mode {}", trace.mode),
                 }
                 CHILD_PID
@@ -533,6 +549,10 @@ fn archived_child_process_preserves_exec_fallback_and_wait_status() -> Result<()
                 (8, Outcome::Status(0), &["fork", "wait"]),
                 (9, Outcome::Status(255), &["fork", "wait"]),
                 (10, Outcome::Status(239), &["fork", "wait"]),
+                (11, Outcome::Replaced, &["fork", "exec"]),
+                (12, Outcome::Fatal, &["fork", "exec"]),
+                (13, Outcome::Status(1), &["fork", "wait"]),
+                (14, Outcome::Status(1), &["fork", "wait"]),
             ];
             for (mode, outcome, calls) in cases {
                 TRACE.set(Trace { mode: *mode, ..Trace::default() });

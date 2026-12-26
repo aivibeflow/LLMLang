@@ -145,9 +145,15 @@ impl SemanticFunction {
     }
 
     pub fn validate(&self) -> Result<()> {
-        let expected = Self::new(&self.function_signature_hash, self.canonical_body.clone(),
-            &self.provided_contract_hash, &self.arch, &self.os)?;
-        if expected.impl_hash != self.impl_hash || expected.body_hash != self.body_hash {
+        crate::record_checks::validate(self, || self.validate_identity())
+    }
+
+    fn validate_identity(&self) -> Result<()> {
+        let body = body_hash(&self.canonical_body)?;
+        let implementation = implementation_hash(
+            &self.function_signature_hash, &body, &self.provided_contract_hash, &self.arch, &self.os,
+        )?;
+        if implementation != self.impl_hash || body != self.body_hash {
             return Err(invalid("semantic function identity mismatch"));
         }
         if let Some(text) = &self.named_text {

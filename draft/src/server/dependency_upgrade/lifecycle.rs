@@ -83,7 +83,7 @@ pub(super) fn check_in(
         if replacement.is_some() {
             // The catalog still contains the previous provider. Validate
             // storage against the tentative graph without issuing a receipt.
-            members.static_plan()?;
+            members.static_plan_for(target)?;
         } else {
             let graph = members.capability_graph(server, owner, target, false)?;
             let digest = graph["digest"]
