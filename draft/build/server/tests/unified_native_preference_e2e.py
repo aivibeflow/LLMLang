@@ -10,6 +10,7 @@ from unified_callback_repin_e2e import LINUX, PLAIN, bind, fn
 from unified_cycle_e2e import apply, publish
 from unified_duplicates_e2e import create, session
 from unified_lifecycle_repin_e2e import pin
+from unified_native_inventory_e2e import report
 from unified_native_lifecycle_e2e import ABI, REQUEST, run
 from unified_native_callback_slots import SIG, VERSION, author, install
 
@@ -62,6 +63,31 @@ def check(binary, state, store, form):
 
     replay = dict(args, expected_build_inputs=inputs)
     with session(binary, state, store) as c:
+        witness(directory, c.call("build_package", replay), 21)
+        # Keep the alternate valid and the exact metadata current. A
+        # target-incompatible selected file must never trigger fallback.
+        original = preferred.read_bytes()
+        kind = "static_archive" if form == "static" else "shared_library"
+        outputs = [first["artifact"], first["header"]]
+        outputs.extend(p["artifact"] for p in first.get("native_providers", []))
+        previous = list(map(digest, outputs))
+        run("elfedit", "--output-osabi", "FreeBSD", preferred)
+        report(preferred, kind)
+        error = c.call("build_package", args, succeeds=False)
+        assert error["code"] == "BuildFailed" and "ABI" in error["message"], error
+        assert previous == list(map(digest, outputs))
+        run("elfedit", "--output-osabi", "GNU", preferred)
+        report(preferred, kind)
+        assert c.call("build_package", replay, succeeds=False)["code"] == "MissingDependency"
+        gnu = c.call("build_package", args)
+        assert gnu["build_inputs"]["bindings"] == inputs["bindings"]
+        current, = gnu["native_resolutions"]
+        assert current["identity"] == digest(preferred) and current["metadata_sha256"] == digest(metadata)
+        assert current["linkage"] == form and current["contract"] == receipt["contract"]
+        assert current["owners"] == receipt["owners"] and current["impl_hash"] == receipt["impl_hash"]
+        witness(directory, c.call("build_package", dict(args, expected_build_inputs=gnu["build_inputs"])), 21)
+        preferred.write_bytes(original)
+        report(preferred, kind)
         witness(directory, c.call("build_package", replay), 21)
         saved = preferred.with_suffix(".saved")
         preferred.rename(saved)
