@@ -113,6 +113,44 @@ Linux selection only. It does not rebuild the runtime or dependencies
 from LLMLang, admit arbitrary package graphs or change the conditional
 ownership and transfer proofs.
 
+## Independent source after self-build
+
+From the repository root, reuse the File O0 self-build directory above.
+This check takes no Stage 0 executable and makes no MCP build requests.
+
+```sh
+python3 -B draft/build/server/tests/current_compiler_independent_e2e.py \
+  "$bin/llmlang-server" "$work/check/selfbuild" "$work/independent"
+cmp "$work/independent/stage1.rs" "$work/independent/stage2.rs"
+```
+
+The test creates a disposable portable package with one public function
+`held_guard.spare(length: I32, capacity: I32) -> I32`. It returns one if
+`length < capacity` and zero otherwise. This differs from the compiler's
+capacity helper at equality. MCP proves the two cases and public refinement,
+commits, imports a fresh Git checkout and verifies again. Reversing the
+comparison fails verification and commit. The
+[receipt](../../build/server/tests/fixtures/compiler_independent.json)
+pins both text representations, the semantic identities, binding, obligations,
+verification query and expected Rust. No catalog row is added.
+
+The host checks these pins before passing the exact original MCP submission
+to each compiler's `project-guard` and `project-helper` commands. The commands
+check the supplied keys against the frame. They do not authenticate arbitrary
+source against an ImplHash. The stored canonical form uses `(length < capacity)`
+and `1i32`, while the projector accepts the submitted `length < capacity`
+and `1_i32`. Both stages reject the canonical frame, mismatched keys, an
+unsupported operator and truncation. Each produces the expected LSX and
+401 identical Rust bytes for the submitted source. Rustc links the Stage 2
+output directly with a driver that checks 49 pairs including signed extremes.
+
+Whole-package compilation remains sealed. The file and member checks in
+[`compile_members`](../../src/server/bootstrap_package_runtime.rs) require
+the compiler's own exact archive. Both stages reject the independently
+restored package bundle. This exercise covers a new source within the existing
+I32 projection grammar. It does not provide general archive compilation or
+change the compiler's conditional verification status.
+
 ## Authoring
 
 Use fresh paths for each phase. The stock launcher is an intermediate
