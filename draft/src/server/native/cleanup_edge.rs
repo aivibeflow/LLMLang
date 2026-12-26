@@ -105,7 +105,7 @@ pub(crate) fn bind_exit(
     {
         return Ok(None);
     }
-    let Some(release_syscall_contract) = approved_release(package, bindings, &selected, &release, namespace, target)?
+    let Some(release_syscall_contract) = approved_syscall(package, bindings, &selected, &release, namespace, target)?
     else { return Ok(None) };
     let fact = CleanupExit {
         caller: caller.into(),
@@ -132,23 +132,23 @@ fn provided_contract(row: &serde_json::Value) -> Result<String> {
         .ok_or_else(|| validation("cleanup exit provider has no provided contract"))
 }
 
-fn approved_release(
+pub(super) fn approved_syscall(
     package: &Package,
     bindings: &CallBindings,
-    disposal: &str,
-    release: &ResolvedCall,
+    caller: &str,
+    call: &ResolvedCall,
     namespace: &str,
     target: Target<'_>,
 ) -> Result<Option<String>> {
-    let wrapper = release.callee_impl_hash.as_str();
+    let wrapper = call.callee_impl_hash.as_str();
     let row = &package.tables["functions"][wrapper];
     let (primitive, raw_calls) = syscall_target(namespace, package, row, bindings, target)?;
     // Resolve the existing trust receipt using only these exact call edges.
-    let edges = BTreeMap::from([(disposal, vec![wrapper]), (wrapper, vec![primitive.as_str()])]);
-    let reachable = BTreeSet::from([disposal, wrapper, primitive.as_str()]);
+    let edges = BTreeMap::from([(caller, vec![wrapper]), (wrapper, vec![primitive.as_str()])]);
+    let reachable = BTreeSet::from([caller, wrapper, primitive.as_str()]);
     let mut scoped = package.clone();
     let calls = BTreeMap::from([
-        (disposal.into(), BTreeSet::from([release.clone()])),
+        (caller.into(), BTreeSet::from([call.clone()])),
         (wrapper.into(), raw_calls),
     ]);
     scoped.tables.insert("verification_obligations".into(), obligations::rows(package, &calls)?);

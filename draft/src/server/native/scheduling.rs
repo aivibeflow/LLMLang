@@ -15,14 +15,15 @@ const ALL: u32 = 31;
 pub(super) struct Local {
     known: u32,
     unknown: u32,
+    syscall_candidates: Vec<(String, ResolvedCall, u32)>,
 }
 
 impl Local {
     pub(super) fn new(summary: &ThreadBlockSummary) -> Self {
         match summary {
             ThreadBlockSummary::Excludes => Self::default(),
-            ThreadBlockSummary::MayBlock(_) => Self { known: BLOCK, unknown: ALL & !BLOCK },
-            _ => Self { known: 0, unknown: ALL },
+            ThreadBlockSummary::MayBlock(_) => Self { known: BLOCK, unknown: ALL & !BLOCK, ..Self::default() },
+            _ => Self { known: 0, unknown: ALL, ..Self::default() },
         }
     }
 
@@ -59,6 +60,13 @@ impl Local {
         }
     }
 
+    // Delay catalog resolution until projection. The inline safety walk does
+    // not need a receipt to reject a possible wait and can revisit this body.
+    pub(super) fn syscall_candidate(&mut self, namespace: &str, pin: &ResolvedCall, pause: bool) {
+        let effect = if pause { BLOCK } else { YIELD_THREAD };
+        self.syscall_candidates.push((namespace.into(), pin.clone(), effect));
+    }
+
     fn evidence(&self) -> Result<Evidence> {
         Evidence::from_masks(self.known, self.unknown).map_err(validation)
     }
@@ -67,6 +75,7 @@ impl Local {
 type Edges = Vec<(String, String)>;
 struct Node {
     local: Evidence,
+    syscall_receipts: BTreeMap<String, String>,
     inline: Edges,
     separate: Edges,
     cold: Edges,
@@ -103,7 +112,18 @@ fn node(owner: &str, package: &Package, row: &Value, bindings: &CallBindings) ->
         separate = r.submitted_tasks;
         separate.extend(r.activated_callbacks);
     }
-    Ok(Node { local: local.evidence()?, inline, separate, offloaded, cold, pins, coroutine })
+    let mut syscall_receipts = BTreeMap::new();
+    for (namespace, pin, effect) in local.syscall_candidates.drain(..) {
+        let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing scheduling caller"))?;
+        if let Some(hash) = cleanup_edge::approved_syscall(
+            package, bindings, caller, &pin, &namespace, LINUX_X86_64,
+        )? {
+            // Positive observations only. No v3 catalog exclusion is inferred.
+            local.known |= effect;
+            syscall_receipts.insert(pin.callee_impl_hash, hash);
+        }
+    }
+    Ok(Node { syscall_receipts, local: local.evidence()?, inline, separate, offloaded, cold, pins, coroutine })
 }
 
 fn result(check: Check) -> Value {
@@ -181,7 +201,7 @@ pub(in crate) fn projection(server: &crate::Server, program: &crate::Program, pa
             let coroutine = package.function_signature(row).map_err(validation)?.callable_kind()
                 != llmlang_spg::CallableKind::Synchronous;
             graph.insert(id.to_owned(), Node {
-                local, inline, separate: Vec::new(), offloaded: Vec::new(), cold, pins: BTreeSet::new(), coroutine,
+                syscall_receipts: BTreeMap::new(), local, inline, separate: Vec::new(), offloaded: Vec::new(), cold, pins: BTreeSet::new(), coroutine,
             });
         }
         if pending.is_empty() {
@@ -243,6 +263,9 @@ fn report(program: &crate::Program, package: &Package, graph: BTreeMap<String, N
             "local_masks":n.local.masks(), "known_may_mask":known, "unknown_mask":unknown,
             "intrinsic_allowed_mask":allowed, "compatibility":result(compatibility), "forbids":forbids,
         }));
+        if !n.syscall_receipts.is_empty() {
+            rows.get_mut(id).unwrap()["syscall_receipts"] = json!(n.syscall_receipts);
+        }
     }
     let calls: Vec<_> = package.tables["verification_obligations"].values()
         .filter(|edge| edge["kind"] == "call_compatibility"
@@ -263,6 +286,7 @@ mod tests {
     fn recursive_cleanup_with_delegation_and_unknowns() {
         let edge = |id: &str| ("call".to_owned(), id.to_owned());
         let node = |known, unknown, inline| Node {
+            syscall_receipts: BTreeMap::new(),
             local: Evidence::from_masks(known, unknown).unwrap(),
             inline, cold: vec![], separate: vec![], offloaded: vec![],
             pins: BTreeSet::new(), coroutine: false,

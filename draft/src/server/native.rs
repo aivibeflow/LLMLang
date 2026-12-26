@@ -522,9 +522,9 @@ struct SourceCalls<'a> {
     deferred_entry: bool,
     discarded_callback: bool,
     closure_depth: usize,
-    fiber_entry: Option<FiberEntryKind>,
-    fiber_entry_names: BTreeMap<String, BTreeSet<FiberEntryKind>>,
-    fiber_entry_direct: BTreeMap<ResolvedCall, BTreeSet<FiberEntryKind>>,
+    fiber_entry: Option<(FiberEntryKind, String)>,
+    fiber_entry_names: BTreeMap<String, BTreeSet<(FiberEntryKind, String)>>,
+    fiber_entry_direct: BTreeMap<ResolvedCall, BTreeSet<(FiberEntryKind, String)>>,
     ordinary_names: BTreeSet<String>,
     ordinary_direct: BTreeSet<ResolvedCall>,
     thread_block: ThreadBlockSummary,
@@ -796,7 +796,7 @@ impl SourceCalls<'_> {
         signature.typed["result"]["struct_impl_hash"].as_str().map(str::to_owned)
     }
 
-    fn visit_fiber_entry(&mut self, argument: &mut Expr, movable: bool) {
+    fn visit_fiber_entry(&mut self, argument: &mut Expr, movable: bool, runner: &str) {
         if let Expr::Closure(closure) = argument {
             if closure.inputs.is_empty() && closure.asyncness.is_none()
                 && closure.constness.is_none() && closure.lifetimes.is_none()
@@ -825,7 +825,7 @@ impl SourceCalls<'_> {
                             _ => None,
                         });
                         if let Some(entry) = entry {
-                            self.fiber_entry = Some(entry);
+                            self.fiber_entry = Some((entry, runner.into()));
                             self.visit_expr_call_mut(call);
                             return;
                         }
@@ -1515,7 +1515,7 @@ impl VisitMut for SourceCalls<'_> {
                     )
                     && self.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
                 {
-                    self.visit_fiber_entry(argument, movable_entry);
+                    self.visit_fiber_entry(argument, movable_entry, &name);
                 } else if (is_offload || deferred_callback) && index == 0 {
                     self.deferred_entry = true;
                     self.visit_expr_mut(argument);
@@ -1903,11 +1903,11 @@ fn check_callable_use(
 
 fn check_fiber_entry_signature(
     signature: &llmlang_spg::FunctionSignature,
-    entries: &BTreeSet<FiberEntryKind>,
+    entries: &BTreeSet<(FiberEntryKind, String)>,
 ) -> Result<()> {
     let typed = &signature.typed;
     let parameters = typed["parameters"].as_array().expect("decoded parameters");
-    for entry in entries {
+    for (entry, _) in entries {
         let valid_parameters = match entry {
             FiberEntryKind::PinnedCompletionBorrow => matches!(parameters.as_slice(), [completion]
                 if completion["type"] == "TaskCompletionRef" && !signature.is_movable_fiber()),
@@ -2295,7 +2295,7 @@ fn resolve_source_body(
         }
         let fiber_entry = source.fiber_entry_direct.get(pin);
         let delegated = source.offload_direct.contains(pin) && !source.ordinary_direct.contains(pin);
-        if (movable && !delegated || fiber_entry.is_some_and(|entries| entries.contains(&FiberEntryKind::Movable)))
+        if (movable && !delegated || fiber_entry.is_some_and(|entries| entries.iter().any(|(kind, _)| *kind == FiberEntryKind::Movable)))
             && !signature.is_movable_fiber()
         {
             return Err(validation("movable fiber requires an explicitly movable direct provider"));
@@ -2395,7 +2395,7 @@ fn resolve_source_body(
             offloaded.push((source_name.clone(), implementation.into()));
         }
         let fiber_entry = source.fiber_entry_names.get(&source_name);
-        let movable_entry = fiber_entry.is_some_and(|entries| entries.contains(&FiberEntryKind::Movable));
+        let movable_entry = fiber_entry.is_some_and(|entries| entries.iter().any(|(kind, _)| *kind == FiberEntryKind::Movable));
         let delegated = source.offload_names.contains(&source_name) && !source.ordinary_names.contains(&source_name);
         if (movable && !delegated || movable_entry) && !signature.is_movable_fiber() {
             // These exact runtime calls use the selected context on either worker.
@@ -2539,6 +2539,18 @@ fn resolve_source_body(
                 suspending,
             }
         };
+        let pin = ResolvedCall {
+            callee_impl_hash: implementation.into(),
+            required_contract_hash: contract.clone(),
+            binding: Some(super::obligations::ResolvedBinding {
+                target_arch: target.0.into(),
+                target_os: target.1.into(),
+                binding_arch: binding_arch.into(),
+                binding_os: binding_os.into(),
+                provider_inputs_hash: None,
+                interface: binding.pin.clone(),
+            }),
+        };
         let polled = source.awaited_names.contains(&source_name);
         if polled && matches!(call, Call::Source { .. }) {
             effects.poll();
@@ -2553,29 +2565,58 @@ fn resolve_source_body(
                     };
                     thread_block.include(effect);
                 }
+                Call::Syscall(op) if target == LINUX_X86_64 && matches!(op.number, 24 | 34)
+                    && package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION =>
+                {
+                    // A possible pause is unsafe inline even without a usable receipt.
+                    // Only report positive wrapper evidence for the exact admitted edge.
+                    let pause = op.number == 34;
+                    if op.types.is_empty() {
+                        effects.syscall_candidate(namespace, &pin, pause);
+                    }
+                    thread_block.include(if pause {
+                        ThreadBlockSummary::MayBlock(vec![source_name.clone()])
+                    } else {
+                        ThreadBlockSummary::Unknown(vec![source_name.clone()])
+                    });
+                }
                 Call::Source { .. } => {}
                 _ => thread_block.include(ThreadBlockSummary::Unknown(vec![source_name.clone()])),
             }
         }
         calls.insert(source_name, call);
-        resolved.insert(ResolvedCall {
-            callee_impl_hash: implementation.into(),
-            required_contract_hash: contract.clone(),
-            binding: Some(super::obligations::ResolvedBinding {
-                target_arch: target.0.into(),
-                target_os: target.1.into(),
-                binding_arch: binding_arch.into(),
-                binding_os: binding_os.into(),
-                provider_inputs_hash: None,
-                interface: binding.pin.clone(),
-            }),
-        });
+        resolved.insert(pin);
     }
     if !resource_boundaries.is_empty() {
         return Err(validation("resource operations require a selected interface binding"));
     }
     let mut activated_callbacks = Vec::new();
     let mut submitted_tasks = Vec::new();
+    // A stackful entry is a separate execution interval just like a
+    // submitted computation. Keep its runner and selected provider together
+    // so imported entries participate in the same blocking and effect walk.
+    let mut submit_fiber = |runner: &str, name: &str, id: &str| -> Result<()> {
+        if !matches!(calls.get(runner), Some(Call::HostThread(primitive))
+            if runner.strip_prefix("builtin::") == Some(primitive.name))
+        {
+            return Err(validation("fiber submission requires the exact hosted runner"));
+        }
+        submitted_tasks.push((format!("{runner} fiber -> {name}"), id.to_owned()));
+        Ok(())
+    };
+    for (name, entries) in source.fiber_entry_names {
+        let Some(Call::Source { implementation, .. }) = calls.get(&name) else {
+            return Err(validation("unresolved submitted fiber thread_block boundary"));
+        };
+        for (_, runner) in entries {
+            submit_fiber(&runner, &name, implementation)?;
+        }
+    }
+    for (pin, entries) in source.fiber_entry_direct {
+        for (_, runner) in entries {
+            submit_fiber(&runner, &pin.callee_impl_hash, &pin.callee_impl_hash)?;
+        }
+    }
     for (executor, tasks) in source.submissions.tasks {
         if !matches!(calls.get(&executor), Some(Call::HostThread(primitive))
             if executor.strip_prefix("builtin::") == Some(primitive.name))
