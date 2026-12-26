@@ -4026,6 +4026,18 @@ heavy stacks remain separate capabilities.
 
 [standalone scalar MVP release]: https://github.com/aivibeflow/LLMLang/blob/138ba12f754967c9fbc6c0adbf29fc8d591836a3/draft/llmlang_mvp/RELEASE.md
 
+### Open work on function contract composition
+
+A proposed extension would keep one contract hash at each function,
+interface and call boundary. A contract could combine exact references
+with nested conjunction and disjunction. Conjunction would enforce each
+applicable guarantee over the union of input domains. Disjunction would
+require one whole-provider alternative across inputs. Callers could
+rely only on promises shared by all alternatives. Local rules would add
+independent obligations. Profile versioning, canonical encoding, safe
+loading, refinement and checked evidence remain open. Current package
+profiles do not admit composition expressions.
+
 ### Open research: seL4 on freestanding x86-64
 
 The proposed RT-38 extension investigates full-kernel refinement against the pinned seL4 specification, independently checked translation to exact linked and loaded machine code, and separate security, SMP and virtualization/DMA theorems. Begin with a single-core PC99 non-MCS profile without fast path or virtualization. Target admission, native VIR/VCG, independently checked evidence, explicit trust and exact source/artifact correspondence remain required by existing architecture; optional Isabelle/HOL reference replay is not a mandatory core route. Specify model, policy, boot and hardware assumptions and separate functional correctness, relational security, liveness and physical observations. Combined profiles require their own composition proof. No new language semantics, profile admission, binary guarantee or completed proof is adopted by this open work. See [research programme](../research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md).
@@ -4102,6 +4114,7 @@ The proposed RT-38 extension investigates full-kernel refinement against the pin
 - [ADR-082 — Own the Verification IR and verification condition generator](adr/082-native-verification-ir-and-vcg.md) — Accepted on 2026-12-18.
 - [ADR-083 — Self-hosted SAT/SMT solver and certified proof checking](adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) — Accepted on 2026-12-18.
 - [ADR-084 — End-to-end seL4 x86-64 verification research](adr/084-sel4-x64-end-to-end-verification.md) — Proposed.
+- [ADR-085 — Compose function contracts in SPG packages](adr/085-function-contract-composition.md) — Proposed.
 <!-- end ADR list -->
 - [IEEE Std 754-2019](https://standards.ieee.org/ieee/754/6210/)
 - [OCP 8-bit Floating Point Specification, revision 1.1](https://www.opencompute.org/documents/ocp-8-bit-floating-point-specification-ofp8-revision-1-1-final-pdf/)
