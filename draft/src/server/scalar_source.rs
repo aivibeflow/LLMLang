@@ -1008,15 +1008,7 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>, widths: &LocalWidths) -> R
                 return Ok(json!([tag, name.ident.to_string(), value]));
             }
             let value = if let Some(target) = target {
-                if context.active_size && matches!(init.expr.as_ref(), Expr::Cast(_)) {
-                    let cast = expression_with_calls(&init.expr, context)?;
-                    if cast[0] != "integer_conversion" || cast[1] != target {
-                        return Err(diagnostic(init.expr.span(), "expected an explicit matching integer cast"));
-                    }
-                    cast
-                } else {
-                    integer_initializer(&init.expr, target, context)?
-                }
+                integer_initializer(&init.expr, target, context)?
             } else {
                 expression_with_calls(&init.expr, context)?
             };
@@ -1115,14 +1107,20 @@ pub(super) fn check_word_initializers(source: &str, ast: &Value) -> Result<()> {
 }
 
 fn integer_initializer(expr: &Expr, target: &str, context: SourceContext<'_>) -> Result<Value> {
-    let expr = if let Expr::Paren(parens) = expr {
+    // Grouping must not turn an explicit cast into a second, implicit
+    // proof conversion. Check the outer cast against the local exactly once.
+    if let Expr::Paren(parens) = expr {
         if parens.attrs.is_empty() {
             return integer_initializer(&parens.expr, target, context);
         }
-        expr
-    } else {
-        expr
-    };
+    }
+    if context.active_size && matches!(expr, Expr::Cast(_)) {
+        let cast = expression_with_calls(expr, context)?;
+        if cast[0] != "integer_conversion" || cast[1] != target {
+            return Err(diagnostic(expr.span(), "expected an explicit matching integer cast"));
+        }
+        return Ok(cast);
+    }
     let (mode, value) = match expr {
         Expr::Call(call)
             if matches!(call.func.as_ref(), Expr::Path(path)

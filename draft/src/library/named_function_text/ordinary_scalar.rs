@@ -113,7 +113,12 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
                     if let Some([tag, target, mode, _, _, operand]) =
                         value.as_array().map(Vec::as_slice).filter(|_| packages)
                     {
-                        if words && tag == "integer_conversion" && mode == "proof" && target != "iword" && target != "uword" {
+                        // A typed local with a cast initializer denotes one matching
+                        // conversion. Keep both casts explicit when they are nested.
+                        let nested = operand.get(0).is_some_and(|kind| kind == "integer_conversion");
+                        if (words || nested) && tag == "integer_conversion" && mode == "proof"
+                            && target != "iword" && target != "uword"
+                        {
                             format!("let {mutable}{name} = {};", expr(value, packages)?)
                         } else if tag == "integer_conversion" {
                             let spelling = integer_type_name(target.as_str().ok_or_else(|| invalid("missing conversion type"))?)?;
