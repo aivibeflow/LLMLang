@@ -207,7 +207,14 @@ queries reached Z3. These fixtures are separate from the reconstructed
 archives. The [generation test](../build/server/tests/verification_generation_target.py)
 checks replacement, disk corruption and changed renderer image. The
 [reuse test](../build/server/tests/verification_reuse_target.py) exercises
-apply and changed solver inputs. No new authority attaches to a cache
+apply and changed solver inputs. For its floating caller it now restarts
+a JSON daemon three times, keeping the process environment fixed,
+changing one inert variable and restoring it. Both binaries recorded
+two disk generation hits at each restart. Verdict hits were 5, 0 and 5,
+and direct Z3 checks were 0, 15 and 0, cross-checked against the timing
+journal. This isolates the environment sensitivity without attributing
+the separate libm outcome to a particular variable.
+No new authority attaches to a cache
 hit, status field or archive.
 
 The selected repin test, probe guards and reachable-provider controls
