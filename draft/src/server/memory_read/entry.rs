@@ -367,8 +367,11 @@ fn stage(server: &Server, owner: &Program, ops: &Value) -> Result<Value> {
         to,
         &wrapper,
     )?;
+    // The staged report names the independently checked lexical root.
+    // This witness does not add an executable edge to the selected graph.
+    let cleanup_witness = (package, &helper, call, to);
     let mut result = json!({"status":"STAGED_ENTRY_REFUSED","direct_call":[site,helper],"graph":capability["digest"],"root":root,"site":site,"participants":selected,
-   "unchecked_obligations":unchecked,"resolved_calls":calls,"cleanup":indirect[0],"links":links,"bindings":graph.selected_bindings(),"dependencies":graph.receipt(),
+   "unchecked_obligations":unchecked,"resolved_calls":calls,"cleanup":cleanup_witness,"links":links,"bindings":graph.selected_bindings(),"dependencies":graph.receipt(),
    "environment":interval["environment_hash"],"environment_applied":false,
    "startup":{"static_initializers":0,"hosted_wrapper":wrapper,
       "wrapper_source_digest":hash(&include_str!("../native/hosted_main.rs"))?,"runtime_digest":crate::primitive_contracts::runtime_digest()?,
