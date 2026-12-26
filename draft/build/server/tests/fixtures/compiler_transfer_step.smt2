@@ -1,0 +1,31 @@
+; Returning supplier outcomes only. On success exactly count bytes of
+; the requested suffix are transferred. An error transfers nothing in
+; this attempt. The writer may return after arbitrary prior progress.
+(declare-const length Int)
+(declare-const transferred Int)
+(declare-const count Int)
+(declare-const event Int) ; 0 bytes, 1 interrupted, 2 other failure
+(declare-const i Int)
+(assert (<= 0 transferred length 18446744073709551615))
+(assert (<= 0 event 2))
+(define-fun active () Bool (< transferred length))
+(define-fun bytes () Bool (= event 0))
+(define-fun retry () Bool (= event 1))
+(define-fun failed () Bool (= event 2))
+(define-fun start () Int transferred)
+(assert (=> (and active bytes) (<= 1 count (- length start))))
+(define-fun next () Int (ite (and active bytes) (+ transferred count) transferred))
+(define-fun remaining () Int (- length next))
+(define-fun aborted-at () Int transferred)
+(declare-fun src (Int) Int)
+(declare-fun old (Int) Int)
+(assert (=> (and (<= 0 i) (< i transferred)) (= (old i) (src i))))
+(define-fun sent () Int (ite (< i transferred) (old i) (src (+ start (- i transferred)))))
+(assert (not (and
+    (=> (not active) (= transferred length))
+    (<= transferred next length)
+    (=> (and active bytes) (and (< transferred next)
+        (= remaining (- (- length transferred) count))))
+    (=> (or retry failed) (= next transferred))
+    (=> (and active failed) (= aborted-at transferred))
+    (=> (and (<= 0 i) (< i next)) (= sent (src i))))))

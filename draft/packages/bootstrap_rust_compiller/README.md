@@ -178,6 +178,110 @@ test vector using `USize` checks the four ordered symbols and mutation
 of each of the 512 link bytes. No archived function or returned text is
 compiled by that test. These finite observations remain unchecked.
 
+### Conditional byte composition for the selected helpers
+
+Run the [composition check](../../build/server/tests/current_compiler_composition_e2e.py)
+against the existing Linux File O0 self-build and a new output directory.
+
+```sh
+python3 -B "$tests/current_compiler_composition_e2e.py" "$server" \
+  "$work/check/selfbuild" "$work/composition"
+```
+
+**Claim.** For the exact rows below, under the premises below, the sequence
+requested at the launcher output is byte-for-byte equal to the reference
+Rust definition. On a successful conforming transfer this is also the
+sequence sent by that invocation. The proof covers the following finite
+inputs, with no quantification over other source programs.
+
+| Input to the selected compiler | Projected bytes | Renderer appends | Final bytes |
+|---|---:|---:|---:|
+| Current `capacity` | 39 | 49 | 401 |
+| Current `stride` | 79 | 115 | 701 |
+| Current `signed_read` | 24 | 35 | 399 |
+| Current `layout` with selected stride and reader | 949 | direct join | 1,075 |
+| Verified `held_guard.spare`, submitted spelling | 39 | 49 | 401 |
+| Same binding, restored named spelling | 39 | 49 | 401 |
+
+The test imports the exact compiler and provider graph on File and SQLite
+and checks the ledger above, including the named ASTs, selected bindings,
+caller requirements, scoped verdicts and linked Rust evidence. It also
+authors, verifies, publishes and restores the [independent guard](../../build/server/tests/fixtures/compiler_independent.json)
+on each store. It pins the source, contract, public refinement, query and
+both wire encodings. A matching key supplied alongside arbitrary text
+cannot substitute for this host check.
+
+The commands use the existing eight-field row encoding, including two
+signature fields, portable scope and the selected source signature.
+`project-helper` uses mode 3 with no callee (255).
+`project-span-helper` uses mode 5 and exactly two implementation/contract
+pairs in stride then signed-read order. The outputs name those exact
+symbols with the selected Option-returning Rust signatures. These paths
+do not use the separate scalar adapter's 242-byte callable tickets.
+That adapter enters the launcher's internal callable branch. See the
+[conditional scalar byte equivalence](#conditional-scalar-byte-equivalence)
+check below for its separate correspondence evidence.
+
+**How the check composes the evidence.**
+
+1. The [finite checker](../../build/server/tests/current_compiler_trace.py)
+   interprets the selected typed statements, including nested calls, bounds,
+   checked values, conditionals and loops, on the exact input bytes.
+   Each visited call uses its selected edge and required contract. It
+   independently checks little-endian cursor boundaries and exact exhaustion.
+   The launcher and project-helper have compact semantic records. Their
+   checked linked receipts, command guards, selected operands, capacities
+   and ordered writes supply the outer composition. This is an extracted
+   model at those boundaries. The rest of the launcher remains outside it.
+2. Compare the constructed records with independent LSX and LSR layouts.
+   Evaluate validation, layout and rendering on that actual result.
+   Compare every requested span with its corresponding interval in the
+   [independent renderer](../../build/server/tests/bootstrap_renderer_reference.py)
+   or the join template. Check concatenation in Z3 using two hex digits
+   per byte. Reordering adjacent noncommuting chunks or shortening the
+   final chunk gives a counterexample. The preflight query checks the
+   capacity subtractions for any valid initialized prefix and nonempty
+   suffix fitting the 164,931-byte scratch owner.
+3. The [append step](../../build/server/tests/fixtures/compiler_append_step.smt2)
+   preserves the initialized prefix and correct byte at an arbitrary
+   position for any copied subprefix. Complete appends instantiate the
+   checked concatenation. Each of 297 renderer requests and 25 helper
+   writes is also tested with failure before that request copies bytes.
+   A fault after partial progress may leave private bytes initialized.
+   The failure branch never offers that private result to stdout.
+4. The [transfer step](../../build/server/tests/fixtures/compiler_transfer_step.smt2)
+   uses the selected `write_all` suffix, zero initial count, ordinary
+   writer and interrupted-error mapping. A positive count bounded by the
+   remaining length extends the sent prefix by exactly that count. EINTR
+   without transfer leaves the offset unchanged. Other errors preserve
+   prior progress and report the transferred count. Successful loop exit
+   implies the full length. Nothing here ensures eventual progress.
+
+A separate `project-emitter` control uses the historical renderer row
+as inert bytes, with the two current provider pins. The typed rewrite
+loop's 236 requests agree with independent quote-aware substitutions
+over all 10,698 output bytes. This control confers no current behavioral
+contract on the historical renderer. Its text is never compiled.
+
+The two stores reproduce the same sorted JSON evidence digest
+`1afe51246b69eb506f09c81fea3316cb2a9e2017096bc284ed5832d2cc1ccac3`.
+The harness rejects changed proof identities, body indices, literal tables
+and write order. Each frozen generation independently checks seven
+positive cases and 34 refusals. A Linux driver links only the five distinct
+selected Stage 2 helper definitions and checks 1,386 results. These native
+observations remain unchecked.
+
+**Premises and gaps.** The checker, solver, retained semantic projections,
+linked boundaries and host selection are trusted for this comparison.
+Assume exact successful input delivery through EOF, live disjoint storage,
+successful reservation and ownership conversion, conforming vector copies,
+appends and stdout transfers without interleaving. No allocator, kernel,
+ownership, retry or termination contract is added. The checker does not
+establish semantic preservation of arbitrary emitted Rust, equivalence
+of the native toolchain, or a general source-to-output theorem. Its
+evidence is external to the MCP ledger and does not promote the compiler
+above `PARTIALLY_VERIFIED`.
+
 ### Parser source checks
 
 The [parser jobs](../../src/server/parser_proof.rs) admit exactly eight
@@ -266,12 +370,12 @@ and four validator edges retain their original empty requirements. These
 local queries do not create new exported rules or portable history rows.
 The validator keeps its separate linked check.
 
-On both stores the integrated workspace reused 10 local verdicts and
+On both stores the integrated workspace reused nine local verdicts and
 ran 25 queries (capacity, eight parsers and sixteen projection steps).
-Restarting with the same toolchain and process environment reused all 35
-local verdicts with zero solver calls. Rotating the 32 local receipts
-(seven from import and 25 from verification) among the wrong keys forced
-32 checks, including every projection lemma. In all three phases the
+Restarting with the same toolchain and process environment reused all 34
+local verdicts with zero solver calls. Rotating the 31 local receipts
+(six from import and 25 from verification) among the wrong keys forced
+31 checks, including every projection lemma. In all three phases the
 selected stdlib append certificate was independently replayed against
 the current body, obligation and query. The current ledger digest is
 `7e9af3b6d3b444925773db398e53a75b1bb73e6b38acaa9ba58203c86262adfd`.
@@ -671,3 +775,348 @@ missing symbols, altered arithmetic and reversed call order, trailing
 bytes, failed exit, stderr, excess output and a stalled child. They cover
 the direct trusted child only. General package compilation, imports,
 program startup and additional runtime authority remain outside this route.
+
+### Conditional scalar byte equivalence
+
+Reuse the frozen installation above. The [composition test](../../build/server/tests/current_scalar_composition_e2e.py)
+authors fresh inputs after freeze and runs both backends. The output directory
+must be new. The test never regenerates a compiler module.
+
+```sh
+python3 -B draft/build/server/tests/current_scalar_composition_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/verified" \
+  "$work/host-build.jsonl" "$work/scalar-composition"
+```
+
+For the three publications in the table, condition on the authenticated
+snapshot, exact verified bindings, successful allocation and conversion,
+ordinary Rust slice and checked integer operations, and successful delivery
+of the complete output. Under those premises the finite replay checks the
+following equality for each unit. The ordered bytes from the pinned callable
+branch equal the concatenation of the independently specified member bytes
+and the host-accepted output of each frozen generation. The input unit
+digests are recomputed from the named Git records and current evidence,
+including run-dependent snapshot identities. See `composition.json` for
+the packet and output digests and the checked query identities.
+
+* **Source correspondence.** The test reads the named launcher
+  `44a576484edf27d873af343bbecd606148f94f671c6a5f1b2936f7589ab6c233`
+  from the maintained archive. It pins the full text and its 68,232-byte
+  internal callable branch. A [private probe](../../build/server/tests/fixtures/compiler_scalar_probe.rs)
+  compiles that branch as Rust with trace observations and bounded stand-ins
+  for allocation and I/O. It runs only embedded fixtures. It compares frame,
+  stream, start, end and text for all 238 tokens against an independent
+  lexical specification. The call in each unit resolves at offset zero of
+  its single ticket. It compares 314 nonempty emitted pieces against the
+  expected 2,179 bytes and checks the actual Rust unit parser and host
+  output checker. Six separate launcher mutations per unit perturb token
+  length, required contract comparison, subtraction, error kind, byte
+  cursor and member cursor.
+* **Local solver checks.** For each permitted roster length 2 through 4,
+  sorted names, unique implementation pins and one caller, the first
+  implementation match followed by leaf, contract and ABI checks selects
+  exactly the eligible member or refuses. Integers represent equality
+  classes of complete fields. The four-field frame cursor visits those
+  positions in order. Other queries check the initialized append step,
+  concrete piece and member concatenation, guarded U8 and U64 differences,
+  propagation of either outcome of the reversed call, and the host's
+  ordered prefix consumption with exit and final snapshot checks. I32
+  only selects a maximum here. The model permits errors from an abstract
+  callee. The verified examples do not require an actual overflow.
+  Mutated queries must admit counterexamples.
+* **Withholding.** The parser rejects all 6,200 strict packet prefixes and
+  762 additional edits, including changes at every authority byte. The
+  checker rejects every strict output prefix, every single-position low-bit
+  change and trailing data. Denied reservation, failure before each byte
+  push and a truncated final body leave the probe's private sink empty.
+  A failed write can put a prefix into the host pipe. The host discards
+  failed children’s output, and checks completeness even on successful
+  exit before publishing any Rust. The separate supervision tests above
+  exercise the real process boundary.
+
+These solver checks and finite source replays supply no new production
+verdict. They rely on the source correspondence of the instrumented Rust
+subset, the trusted adapter, the host and the runtime. General lexer and
+renderer equivalence on arbitrary inputs, allocator ownership and eventual
+I/O progress remain open. The installed compiler's own proof ledger and
+the unchecked status of native execution are unchanged.
+
+### Scalar grammar and conditional rule checks
+
+The [rule checker](../../build/server/tests/current_scalar_rules_e2e.py)
+reuses the same frozen pair and Cargo artifacts. Use a fresh output directory.
+
+```sh
+python3 -B draft/build/server/tests/current_scalar_rules_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/verified" \
+  "$work/host-build.jsonl" "$work/scalar-rules"
+```
+
+**Domain.** Under the host checks above, the named source has just these
+productions. Spaces and parentheses in the templates are literal. A pin
+is exactly 64 lower-case hexadecimal digits. Each signature uses one type
+throughout. The two branch operands are chosen independently.
+
+```text
+T          = U8 | U64 | I32
+signature  = (left: T, right: T) -> T
+yes        = left | right | (right - left)
+no         = left | right | (left - right)
+leaf       = { if (left < right) { return yes; } return no; }
+caller     = { return call("implementation", "contract", right, left); }
+```
+
+The single caller needs a matching selected leaf, contract and ABI. The
+remaining members are leaves. Neither the wire grammar nor the probe
+authorizes any package. In particular, the ordinary MCP checks still have
+to prove the actual submitted body and contract. Signed subtraction can
+overflow on this syntactic domain.
+
+**Rule argument.** The tokenizer starts on byte zero with no tokens.
+The partition checker covers each production with maximal words, single
+punctuation, skipped spaces and complete quoted pins. It checks the next
+byte where a compound operator could start, including the two distinct
+tokens in `->`. A symbolic step consumes one byte, stays within the current
+interval and decreases the remaining length. Within a quoted pin, every
+interior byte is printable and cannot escape or terminate the literal.
+The closing delimiter occurs at offset 65. At a token boundary the count
+is bounded by the consumed length. Induction over the checked intervals
+gives complete coverage without exceeding the 512-byte body bound or the
+24,576-token limit. This argument uses the admitted templates only.
+
+The independent emission specification maps each parameter to its
+`v_` binding, selects the branch by the original typed comparison and
+lowers subtraction to `checked_sub` with `ArithmeticOverflow`. For every
+type and branch pair, bit-vector queries compare the machine result and
+overflow flag with a subtraction widened by one bit and narrowed only
+when representable. Both operands range over the full declared type.
+The direct call reverses the arguments and propagates either result.
+The existing ticket, four-field cursor and host output checks now cover
+all roster lengths 2 through 4. The solver finds counterexamples for
+changed steps, arithmetic, lost errors, selection and output guards.
+
+**Source correspondence.** The [isolated probe](../../build/server/tests/fixtures/compiler_scalar_rules.rs)
+runs the pinned launcher branch and Rust guards on all 27 typed leaf
+productions paired with the three corresponding typed call forms, in both
+orders. Each of the 54 traces records the token positions and checks
+the source address of each 64-byte emitted symbol. It represents those
+slices by distinct frame-indexed implementation and target slots. Literal
+bytes and slots must match the independent template in order. Equal
+templates remain equal under every consistent substitution of the slots.
+The probe also checks all 15,192 strict signature and body prefixes for
+failure before any write. It separately recomputes the named checksum on
+body truncation and checks adapter refusal. Six source mutations per
+pair include two arithmetic edits which must leave subtraction-free
+productions unchanged.
+
+The symbolic steps and template equality are conditional on the pinned
+code following these same rules for other pin values and roster contexts.
+The probe uses two pin assignments and checks the actual slice origins.
+It does not prove arbitrary Rust control-flow independence from pin bytes,
+the full launcher translation, or a general lexer outside the grammar.
+Allocation, successful delivery and host trust remain as above. No new
+production proof status arises from these checks.
+
+**Fresh publication.** After freeze, `scalar_choices` adds an I32 caller
+sorting before its callee and a U8 minimum. Version
+`27ae1c2c751287bbc23fe25212bb9e9ad18a0d800ce744a34f9035f90441f7c7`
+has seven verified obligations. File and SQLite check Stage1 cold and
+Stage2 on reopen with the exact receipt. All four outputs are identical
+at 683 bytes. One native run of those bytes compares both signed symbols
+on 25 pairs including the extrema and the minimum on every U8 pair.
+The run writes query digests, template evidence, exact pins, invocation
+unit and emitted digest to `proof.json`.
+
+### Identifier substitution and roster independence
+
+The [symbolic launcher check](../../build/server/tests/current_scalar_symbolic_e2e.py)
+uses the existing frozen installation and the exact v2 grammar above.
+
+```sh
+python3 -B draft/build/server/tests/current_scalar_symbolic_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/verified" \
+  "$work/scalar-identifiers"
+```
+
+**Conditional result.** Fix a currently verified, authenticated selection
+with two to four distinct implementation keys, strictly increasing public
+names, canonical frames and exactly one direct call to another member.
+Keep the typed productions and edge fixed. Under consistent substitution
+of valid keys in the frames, body and ticket, the abstract launcher makes
+the same control decisions and changes only the 64-byte definition slots
+and the selected call slot. Contract bytes have no output slot. This is
+a property of already admitted fields. Real changes to code, contracts,
+bindings or versions still require the host to check all identities and
+evidence again. A different name order changes the order of complete
+member outputs according to the new selection.
+
+**Why this covers more than the recorded pins.** The checker reads the
+same named launcher branch and checks the same host, wire, ABI and channel
+source digests as the finite replay. It mechanically lifts byte literals,
+matches and casts in that branch to a [test byte type](../../build/server/tests/fixtures/compiler_symbolic_bytes.rs).
+The lifted text has its own pinned digest. Each implementation digit and
+each required-contract digit is a separate variable over all 16 hex
+characters. Repeated uses of the same digit share its variable. Distinct
+variables may take equal values. No representative assignment is chosen.
+
+* The two hex pattern arms have the same effect. The lifted membership
+  test checks their union over the entire domain. Other pattern matches
+  and integer casts require concrete bytes. Comparison with a constant
+  must have one invariant answer, including the quote and escape tests.
+  Comparing two different variables stops the proof. The same variable
+  compares equal to itself. This establishes the simulation step for
+  each supported byte observation. Copies preserve the variable itself.
+* The abstract run checks the output against a vector of constants and
+  indexed variables from the independent grammar specification. The
+  oracle distinguishes the caller's own key, target key and required
+  contract even when concrete bytes could happen to coincide. Injected
+  tests for a particular digit, a comparison between distinct symbolic
+  slots and a copy from the wrong key all fail the check.
+* There are 20 ordered caller/target position pairs across the three
+  roster sizes. For each pair the probe runs all 27 typed target forms
+  with their matched callers. Other leaves vary across the 540 runs.
+  The context argument additionally checks the pinned loop text. Piece
+  construction reads only the current frame's four fields. All nine
+  argument references are accounted for, and the surrounding frame
+  counter, field count, prior assembly and first-argument alias have no
+  further uses there. Three nonlocal read mutations fail. Consequently
+  changing a neighboring leaf cannot change this member's pieces.
+* The tail appends only the current pieces. The empty prefix starts at
+  length zero. After member `i` the bound grows by at most 348 bytes,
+  so capacity and the host collection limit suffice even at four members.
+  The cursor advances four fields and the only write follows the final
+  frame. The SMT checks cover the cursor, in-bounds symbol digits,
+  tokenizer progress, unique lookup, selected source edge, matching
+  public/provided/required contracts and ABI, current version and snapshot,
+  and exact output consumption on successful exit. Equality and sorted
+  name order are abstracted by integers. The checks compare first-match
+  lookup with the unique eligible leaf and find counterexamples when
+  individual guards are removed.
+
+**Independent deployment evidence.** The harness authors two fresh
+verified units after checking both frozen images. They share three exact
+implementation keys. The four-member unit places the caller before the
+callee and adds an unrelated signed member. The three-member unit places
+the caller last. Both have another U8 leaf with the same signature.
+File and SQLite run cold Stage1 and reopened Stage2 with pinned receipts.
+
+| Unit | Version | Verified obligations | Rust bytes |
+|---|---|---:|---:|
+| axis_before | `f5e40cef4fba749a714f223c7b7fa4e6ed026f338a758ebece2daebace288a95` | 9 | 959 |
+| axis_reverse | `83247178a2b4b0cad8c78ba8da2178a40ad5fb237cee6bebcd7f4bbca9c97034` | 7 | 746 |
+
+Each of the eight sessions refuses six damaged binding snapshots and two
+stale request pins without Rust, then reproduces the original bytes.
+The snapshot controls include swapped, duplicate, missing, changed and
+short keys and truncation. They exercise the intact live-store guard.
+The inner selection rules are checked separately by the symbolic model.
+Native drivers compare each unit's emitted bytes compiled once against
+all U8 pairs and nine signed pairs for the extra member. The run records
+query digests, version, implementation, receipt and output identities in
+`evidence.json`.
+
+The lifting argument depends on the reviewed source transformation,
+Rust slice and comparison semantics, faithful lowering and the test
+allocation and sink model. The host and its verified snapshot, digest
+integrity, OS credentials, process isolation and frozen toolchain remain
+trusted. Neither successful allocation nor eventual I/O or process
+termination is proved. The result covers structural output and control.
+Timing and side channels remain outside it. It supplies no general Rust correctness
+theorem, production verification upgrade or new input authority.
+
+### Conditional scalar semantic preservation
+
+For a v2 import-free unit satisfying the admission, source correspondence
+and execution premises below, every selected function has the same
+result in the typed LLMLang model and the emitted Rust subset model for
+every pair of arguments of its declared type. Outcomes distinguish
+`Ok(value)` from `Err(ArithmeticOverflow)`. This result applies to each
+member, including a call whose target occurs later in the emitted text.
+
+Run the [translation check](../../build/server/tests/current_scalar_semantics_e2e.py)
+with the frozen installation above and an empty output directory.
+
+```sh
+python3 -B draft/build/server/tests/current_scalar_semantics_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/verified" \
+  "$work/host-build.jsonl" "$work/scalar-semantics"
+z3 "$work/scalar-semantics/preservation.smt2"
+```
+
+The file contains 54 unsatisfiable disagreement queries followed by
+65 satisfiable negative controls. The [stable receipt](../../build/server/tests/fixtures/compiler_scalar_semantics.json)
+binds the two projections, exact sources, rule queries and deployment
+example. The run adds its installation and unit digest to `semantics.json`.
+Neither file is a credential or an MCP verification verdict.
+
+**From the named body to the two syntax trees.**
+
+1. Use the ordinary host's validated named projection, exact public and
+   provided contracts, current proof obligations and authenticated call
+   edge. [Row validation](../../src/library/semantic_identity.rs) checks
+   semantic and implementation identity. [Ordinary scalar replay](../../src/library/named_function_text/ordinary_scalar.rs)
+   projects the named body with its retained references and checks both
+   the rendered spelling and the reference list. The checker reads the
+   actual encoding-v1 AST through MCP and matches every statement and
+   expression field. It reconstitutes the spelling and binds each direct
+   call to the exact typed leaf, required contract and argument slots.
+2. The only possible leaf decisions are a comparison on bindings 0 and
+   1, three return expressions on the true path and three on the false
+   path. The false path falls through an empty else to a second return.
+   With three widths there are 27 typed leaf productions. A caller can
+   reach exactly one such production after swapping the two bindings.
+   The checker demands equality with this entire set of 54 shapes.
+   It uses an unpublished MCP workspace for syntax subjects. No draft
+   is submitted to an installed compiler, linked or executed. Some
+   signed shapes can overflow and may fail production verification.
+3. Replay the symbolic launcher above. Reverse the literal lifting,
+   concrete matches, concrete byte reads and hex test and require the
+   exact pinned source span. For each typed pair, take the symbolic
+   output vector directly from the abstract sink. Its nonliteral bytes
+   must be the definition keys and the selected target in exact order.
+   Substitute the corresponding AST keys and check every literal byte.
+   A separate [syn decoder](../../build/server/tests/fixtures/compiler_scalar_ast.rs)
+   reads these bytes and the frozen outputs, including the function
+   prototype, parameter bindings, branch, returns, checked subtraction,
+   error constructor and both uses of `?`. It follows the Rust syntax
+   tree independently of the LLMLang decoder. The exact byte check is
+   necessary alongside this restricted decoder.
+
+**Composition argument.** Each source binding denotes the corresponding
+parameter. Source comparison and difference use one extra bit with sign
+or zero extension. That suffices because each selected return path
+performs at most one subtraction. The Rust interpretation uses native
+width comparison, wrapped subtraction and a borrow or signed overflow
+flag. Only the selected branch contributes a value or an error. The
+solver asks whether representability disagrees with success, or whether
+a successful result differs after extension. For calls each interpreter
+independently looks up the target in its own tree and substitutes the
+actual argument slots into the callee. The Rust interpretation propagates
+the error before wrapping success. No unconstrained call result or
+postcondition substitutes for the callee body.
+
+The selection and frame checks establish one matching symbol for each
+reference and preserve isolated member outputs in sorted name order.
+No other member changes the local expressions. This reduces any admitted
+roster to the checked leaf and single-edge cases. A structural check
+also rejects changed argument order when symmetry hides the value change.
+Countermodels cover 42 reversed comparisons, 18 observable argument
+swaps and five dropped signed overflow results. Six altered source trees
+and six unsupported Rust variants must fail decoding or correspondence.
+
+**Deployment and limits.** The fresh two-member U64 unit `ordered_extent`
+has five verified obligations. Cold Stage1 on File and Stage2 on SQLite
+reconstruct the same 542 bytes, with the caller first. The checker
+requires the two concrete queries to equal their previously checked rule
+queries byte for byte. This tests the bridge to the installed images.
+It does not extend the compiler's production proof ledger.
+
+The theorem is conditional on faithful named projection, the reviewed
+lifting and syntax decoders, standard primitive Rust comparison,
+`checked_sub`, `Result` and `?` semantics, and unshadowed ABI names.
+The inverse text check detects translation drift. A machine proof that
+every lifted operation simulates the compiled launcher remains open.
+The same applies to the host implementation, authentication, snapshot
+integrity and toolchain assumptions above. The check assumes successful
+allocation, conversion and complete I/O. It proves neither termination
+nor native machine-code correctness and grants no new authority.

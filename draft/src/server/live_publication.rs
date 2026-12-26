@@ -376,6 +376,7 @@ impl Server {
         self.boogie_queries = super::proof_derivations::Derivations::local(&self.root);
         self.imported_cleanup_proofs = Default::default();
         self.public_float_queries = Default::default();
+        self.record_queries = super::proof_derivations::Derivations::local(&self.root);
         self.state_compositions = super::proof_derivations::Derivations::local(&self.root);
     }
 }

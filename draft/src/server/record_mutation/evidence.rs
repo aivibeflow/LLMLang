@@ -9,6 +9,7 @@ fn identity(row: &Value) -> Result<String> {
         &row["implementation_hash"],
         &row["struct_impl_hash"],
         &row["rule_kind"],
+        &row["declared_boundary"],
         &row["write"],
         state_context(row),
     ))
@@ -37,6 +38,14 @@ fn footprint(
         let index = rule["parameter_index"]
             .as_u64()
             .ok_or_else(|| validation("missing record slot"))?;
+        if let Some(slot) = job["mutation"]["result_slot"].as_u64() {
+            if (whole == Some("whole_input")
+                && Some(index) >= job["mutation"]["input_count"].as_u64())
+                || (whole == Some("whole_result") && index != slot)
+            {
+                continue;
+            }
+        }
         let prefix = format!("p{index}_");
         if whole.is_none()
             && !writes.iter().any(|w| {
@@ -51,6 +60,9 @@ fn footprint(
             "rule_kind":rule["kind"], "check_boundary":whole.unwrap_or(boundary), "step":step,
             "writes":writes, "reads":reads,
         });
+        if whole.is_some() {
+            row["declared_boundary"] = rule["check_boundary"].clone();
+        }
         if let [write] = writes {
             row["write"] = write.clone();
         }
@@ -108,17 +120,28 @@ pub(crate) fn check(jobs: &[Value], checks: &[Value]) -> Result<()> {
         let steps = job["mutation"]["steps"]
             .as_array()
             .ok_or_else(|| validation("missing record steps"))?;
-        if job["mutation"]["whole_value"] == true {
+        let whole = job["mutation"]["whole_value"] == true;
+        if whole || job["mutation"].get("result_slot").is_some() {
             let fields = job["mutation"]["record_fields"]
                 .as_array()
                 .ok_or_else(|| validation("missing whole value fields"))?
                 .iter()
                 .map(|f| json!([f["name"]]))
                 .collect::<Vec<_>>();
-            for phase in ["whole_input", "whole_result"] {
-                footprint(job, &[], &fields, None, &mut expected, Some(phase))?;
+            let inputs = phase_reads(&job["mutation"], &fields, false)?;
+            footprint(job, &[], &inputs, None, &mut expected, Some("whole_input"))?;
+            if whole {
+                let outputs = phase_reads(&job["mutation"], &fields, true)?;
+                footprint(
+                    job,
+                    &[],
+                    &outputs,
+                    None,
+                    &mut expected,
+                    Some("whole_result"),
+                )?;
+                continue;
             }
-            continue;
         }
         for (index, assignment) in steps.iter().enumerate() {
             let inputs = assignment["reads"]
@@ -257,4 +280,71 @@ fn whole_record_checks_bind_both_phases_and_each_occurrence() {
         stale[1][key] = json!("other");
         assert!(check(&jobs, &stale).is_err(), "{key}");
     }
+}
+
+#[test]
+fn copies_require_each_input_and_a_distinct_result() {
+    let rules = [0, 2, 3].map(|slot| {
+        json!({
+            "kind":"invariant", "parameter_index":slot, "struct_impl_hash":"part",
+            "contract_hash":"state", "rule_hash":"bound", "type_hash":"ty","layout_hash":"layout"
+        })
+    });
+    let jobs = [json!({
+        "implementation_hash":"caller","rules":rules,
+        "record_call":{"callee_impl_hash":"provider","argument_slots":[2,1,0],"required_contract_hash":"public"},
+        "mutation":{"record_fields":[{"name":"p0_x"},{"name":"p2_x"},{"name":"p3_x"}],
+                    "steps":[],"whole_value":true,"input_count":3,"result_slot":3}
+    })];
+    let valid = [0, 2, 3].map(|slot| json!({
+        "implementation_hash":"caller","callee_impl_hash":"provider","required_contract_hash":"public",
+        "argument_slots":[2,1,0],"parameter_index":slot,
+        "kind":"structure_mutation","rule_kind":"invariant","struct_impl_hash":"part",
+        "contract_hash":"state","rule_hash":"bound","type_hash":"ty","layout_hash":"layout",
+        "status":"VERIFIED","writes":[],
+        "check_boundary":if slot==3 {"whole_result"} else {"whole_input"},
+        "reads":if slot==3 {json!([["p3_x"]])} else {json!([["p0_x"],["p2_x"]])}
+    }));
+    check(&jobs, &valid).unwrap();
+    for (index, key, value) in [
+        (0, "parameter_index", json!(2)),
+        (1, "argument_slots", json!([0, 1, 2])),
+        (2, "parameter_index", json!(0)),
+        (2, "reads", json!([["p0_x"]])),
+    ] {
+        let mut forged = valid.clone();
+        forged[index][key] = value;
+        assert!(check(&jobs, &forged).is_err());
+    }
+}
+
+#[test]
+fn whole_child_cannot_reuse_a_sibling_receipt() {
+    let rules = ["left", "right"].map(|alias| json!({
+        "kind":"invariant","check_boundary":"write","parameter_index":0,"struct_impl_hash":"part","contract_hash":"state",
+        "type_hash":"part_type","layout_hash":"part_layout","rule_hash":"bound",
+        "component_path":[alias],"root_struct_impl_hash":"pair",
+        "root_type_hash":"pair_type","root_layout_hash":"pair_layout"
+    }));
+    let mut job = json!({
+        "implementation_hash":"project", "rules":rules,
+        "mutation":{"record_fields":[{"name":"p0_left.x","type":"I64"},{"name":"p0_right.x","type":"I64"}],
+            "steps":[],"whole_value":true}
+    });
+    let checks = [0,1,0,1].into_iter().enumerate().map(|(i, slot)| {
+        let mut row = rules[slot].clone();
+        row.as_object_mut().unwrap().extend(json!({
+            "kind":"structure_mutation","implementation_hash":"project","status":"VERIFIED",
+            "rule_kind":"invariant","declared_boundary":"write","check_boundary":if i<2 {"whole_input"} else {"whole_result"},
+            "writes":[],"reads":[["p0_left.x"],["p0_right.x"]]
+        }).as_object().unwrap().clone());
+        row
+    }).collect::<Vec<_>>();
+    check(std::slice::from_ref(&job), &checks).unwrap();
+    assert!(check(std::slice::from_ref(&job), &checks[1..]).is_err());
+    let mut forged = checks.clone();
+    forged[2]["declared_boundary"] = json!("operation_exit");
+    assert!(check(std::slice::from_ref(&job), &forged).is_err());
+    job["rules"][0]["component_path"] = json!(["right"]);
+    assert!(check(&[job], &checks).is_err());
 }

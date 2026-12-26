@@ -87,11 +87,33 @@ def exercise(server, work):
             for operation in operations:
                 if operation["op"] in ("put_function", "bind"):
                     operation.update(arch="x86_64", os="linux")
-            error = apply(client, workspace, label, [
+            probe = workspace
+            if archive_pin == "b4199476":
+                # The current wrapper resolves append and trap before scan.
+                # Keep both prerequisites in a separate unpublished workspace.
+                from current_framing_catalog_e2e import PROVIDERS
+                from unified_stdlib_bounded_append_e2e import RULE, shipped_append
+
+                builtin = client.call("import_package", {"path": str(PROVIDERS / "builtin")})
+                sig, body, _ = shipped_append()
+                append = public_function(name, "append_bytes", sig, body)
+                append[0]["provided_contract"] = append[1]["public_contract"] = local("append_rule")
+                for change in (append[0], append[2]):
+                    change.update(arch="x86_64", os="linux")
+                probe = apply(client, create(client, name), "append-only", [
+                    dict(op="put_import", type="native_package", library="builtin", version=builtin["version_hash"]),
+                    dict(op="put_contract", id="trap_rule", rules=[]),
+                    dict(op="put_interface", id="trap", name="builtin.trap", signature="() -> Never",
+                         public_contract=local("trap_rule")),
+                    dict(op="put_contract", id="append_rule", rules=[dict(kind="ensures", predicate=RULE)]),
+                    *append,
+                ])
+            error = apply(client, probe, label, [
                 {"op": "put_contract", "id": "plain", "rules": rules}, *operations,
             ], succeeds=False)
             assert error["code"] in ("InvalidArguments", "ValidationFailed", "UnsupportedProfile"), error
             assert error["message"] == expected, error
+            assert client.call("inspect_workspace", {"workspace_id": probe["workspace_id"]})["revision"] == probe["revision"]
             print(f"{archive_pin} ({label}) refuses: {error['message']}", flush=True)
         state = client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})
         assert state["revision"] == workspace["revision"], state
@@ -116,7 +138,7 @@ def exercise(server, work):
             pair_pin, repeated_owner, "move_pair", candidate=pair_signature,
             claim="record_result(left = a, right = b)", contract_id="pair_result",
         ), succeeds=False)
-        assert refusal["code"] == "ValidationFailed" and "expected a returned record literal" in refusal["message"], refusal
+        assert refusal["code"] == "ValidationFailed" and refusal["message"] == "record expressions require a copyable layout", refusal
         assert client.call("inspect_workspace", {"workspace_id": workspace["workspace_id"]})["revision"] == workspace["revision"]
         signature = signature.replace(declaration["structImplHash"], pin).replace("Usize", "USize")
 

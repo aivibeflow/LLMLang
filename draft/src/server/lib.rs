@@ -628,6 +628,7 @@ pub struct Server {
     boogie_queries: proof_derivations::Derivations<boogie_lower::Chunk>,
     imported_cleanup_proofs: proof_derivations::Derivations<native::provider_cleanup::ProviderProof>,
     public_float_queries: proof_derivations::Derivations<Value>,
+    record_queries: record_result::Cache,
     state_compositions: proof_derivations::Derivations<Value>,
     principal_uid: u32,
     state: State,
@@ -805,6 +806,7 @@ impl Server {
             boogie_queries: proof_derivations::Derivations::local(&root),
             imported_cleanup_proofs: Default::default(),
             public_float_queries: Default::default(),
+            record_queries: proof_derivations::Derivations::local(&root),
             state_compositions: proof_derivations::Derivations::local(&root),
             root,
             principal_uid: metadata.uid(),
@@ -3812,8 +3814,8 @@ impl Server {
                         catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
                     )? {
                         sequence_checks.push(job);
-                    } else if let Some(job) = (dependencies.is_none())
-                        .then(|| record_result::job(package, hash, &check, rules)).transpose()?.flatten()
+                    } else if let Some(job) = (dependencies.is_none() || record_call::covers(row))
+                        .then(|| record_result::job(&self.record_queries, package, hash, &check, rules)).transpose()?.flatten()
                     {
                         record_result_jobs.push(job);
                     } else if let Some(evidence) = pointer_origin::check(package, hash, &check, rules, &boundaries)? {
@@ -3965,6 +3967,21 @@ impl Server {
                         "kind": "state_contract", "contract_hash": hash,
                         "reason": "state contract verification is unavailable",
                     }));
+                }
+            }
+            for job in record_result_jobs.iter().filter(|j| j.get("public_result_call").is_some()) {
+                let call = &job["public_result_call"];
+                if !["body_conformance", "call_refinement"].iter().all(|kind| {
+                    record_result_jobs.iter().any(|provider|
+                        provider["kind"] == *kind
+                        && provider["implementation_hash"] == call["callee_impl_hash"]
+                        && provider["contract_hash"] == call["required_contract_hash"]
+                        && provider["rule_hash"] == job["rule_hash"]
+                        && provider["struct_impl_hash"] == job["struct_impl_hash"]
+                        && provider.get("public_result_call").is_none())
+                })
+                {
+                    return Err(validation("missing independent record_result provider proof"));
                 }
             }
             no_solver_jobs = checked.is_empty() && generic_providers.is_empty() && floating_jobs.is_empty()
@@ -4319,7 +4336,8 @@ impl Server {
             if reply["ok"] == true && request["record_result_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty())
                 && reply["report"]["record_result_checks"].as_array().is_none_or(|checks| {
                     checks.len() != request["record_result_jobs"].as_array().unwrap().len()
-                        || checks.iter().any(|check| check["status"] != "VERIFIED")
+                        || request["record_result_jobs"].as_array().unwrap().iter().zip(checks)
+                            .any(|(job, check)| !record_result::verified(job, check))
                 })
             {
                 return Err(ServerError::new("ToolError", "backend omitted required record result proofs"));
@@ -4356,7 +4374,7 @@ impl Server {
     }
 
     fn check_state(&self, request: &Value, history: Option<&verification_runs::History<'_>>) -> Result<Value> {
-        self.with_z3_solver(|solver| state_solver::evaluate(request, solver, &self.state_compositions, history))
+        self.with_z3_solver(|solver| state_solver::evaluate(request, solver, &self.state_compositions, &self.record_queries, history))
     }
 
     fn with_z3_solver<T>(&self, operation: impl FnOnce(&mut z3_solver::Solver) -> Result<T>) -> Result<T> {
@@ -6259,7 +6277,7 @@ struct Build {
     runtime_profile: RuntimeProfile,
     #[serde(default)]
     optimize: bool,
-    #[serde(default)]
+    #[serde(default, deserialize_with = "present_build_option")]
     pinned_heavy_loop: Option<String>,
     #[serde(default, deserialize_with = "present_build_option")]
     pinned_heavy_quantum_ns: Option<u64>,

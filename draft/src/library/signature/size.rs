@@ -12,6 +12,10 @@ fn identifier_part(c: char) -> bool {
     c.is_ascii_alphanumeric() || c == '_'
 }
 
+fn word_name(name: &str) -> bool {
+    name.eq_ignore_ascii_case("iword") || name.eq_ignore_ascii_case("uword")
+}
+
 /// Map the size leaf in a type descriptor. The v1 body codec uses its
 /// original CamelCase annotations inside composites and lowercase scalar tags.
 pub(crate) fn size_descriptor(text: &str, direction: Direction) -> Result<String> {
@@ -26,6 +30,11 @@ pub(crate) fn size_descriptor(text: &str, direction: Direction) -> Result<String
             }
             (_, word) if word.eq_ignore_ascii_case("isize") => {
                 return Err(invalid("ISize is reserved and has no signed size type"));
+            }
+            // No word alias is converted. Opaque prototypes and nested type
+            // descriptors must agree with the scalar author's spelling.
+            (Direction::ActiveSource, word) if word_name(word) && !matches!(word, "IWord" | "UWord") => {
+                return Err(invalid("word names require IWord or UWord"));
             }
             _ => word,
         };
@@ -75,6 +84,11 @@ fn type_value(value: &mut Value, direction: Direction) -> Result<()> {
 impl FunctionSignature {
     fn map_size_types(&mut self, direction: Direction) -> Result<()> {
         if let Some(variables) = self.typed["type_parameters"].as_array() {
+            if matches!(direction, Direction::ActiveSource)
+                && variables.iter().filter_map(Value::as_str).any(word_name)
+            {
+                return Err(invalid("a type variable cannot shadow IWord or UWord"));
+            }
             if variables.iter().filter_map(Value::as_str).any(|name| {
                 name.eq_ignore_ascii_case("usize") || name.eq_ignore_ascii_case("isize")
             }) {

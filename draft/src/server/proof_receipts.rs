@@ -15,12 +15,12 @@ pub(super) fn digest(value: Value) -> Option<String> {
 }
 
 pub(super) fn receipt_key(fingerprint: &str, query: &Value) -> Option<String> {
-    let query_digest = digest(json!(["llmlang-canonical-proof-query/v1", query]))?;
-    digest(json!([
-        "llmlang-local-verdict/v1",
-        query_digest,
-        fingerprint
-    ]))
+    let query_digest = super::hash(&("llmlang-canonical-proof-query/v1", query)).ok()?;
+    key_from_query_digest(fingerprint, &query_digest)
+}
+
+fn key_from_query_digest(fingerprint: &str, query_digest: &str) -> Option<String> {
+    super::hash(&("llmlang-local-verdict/v1", query_digest, fingerprint)).ok()
 }
 
 /// A stale or unreadable local entry is a miss. The logical integrity
@@ -31,7 +31,7 @@ pub(super) fn read_receipt(directory: &Path, key: &str, field: &str) -> Option<V
         llmlang_spg::decode_object(&bytes)
     }).ok()?;
     let proof = receipt.as_object_mut()?.remove(field)?;
-    (receipt["digest"] == digest(json!([key, proof]))?).then_some(proof)
+    (receipt["digest"] == super::hash(&(key, &proof)).ok()?).then_some(proof)
 }
 
 pub(super) fn save_receipt(directory: &Path, key: &str, field: &str, proof: &Value) {
@@ -46,7 +46,7 @@ pub(super) fn save_bounded_receipt(
     limit: usize,
 ) {
     let write = || -> io::Result<()> {
-        let Some(integrity) = digest(json!([key, proof])) else {
+        let Ok(integrity) = super::hash(&(key, proof)) else {
             return Ok(());
         };
         let entry = llmlang_spg::encode_object(&json!({(field):proof, "digest":integrity}))
@@ -86,6 +86,10 @@ impl ProofReceipts {
         receipt_key(&self.fingerprint, inputs)
     }
 
+    pub fn boogie_key(&self, query: &super::boogie_verify::Query) -> Option<String> {
+        key_from_query_digest(&self.fingerprint, &query.canonical)
+    }
+
     pub fn read(&self, key: &str) -> Option<Value> {
         read_receipt(&self.directory, key, "proof").filter(Value::is_object)
     }
@@ -102,6 +106,21 @@ impl ProofReceipts {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn borrowed_keys_and_integrity_match_original_material() {
+        let query = json!({"text":"a\nβ","inputs":[u64::MAX, null, {"nested":true}]});
+        let original = digest(json!(["llmlang-canonical-proof-query/v1", query])).unwrap();
+        let key = digest(json!(["llmlang-local-verdict/v1", original, "solver"])).unwrap();
+        assert_eq!(receipt_key("solver", &query).as_deref(), Some(key.as_str()));
+        let directory = tempfile::tempdir().unwrap();
+        let receipt = json!({"digest":digest(json!([key, query])).unwrap(),"generation":query});
+        let path = directory.path().join(&key);
+        fs::write(&path, llmlang_spg::encode_object(&receipt).unwrap()).unwrap();
+        assert_eq!(read_receipt(directory.path(), &key, "generation"), Some(query.clone()));
+        save_receipt(directory.path(), &key, "generation", &query);
+        assert_eq!(llmlang_spg::decode_object(&fs::read(path).unwrap()).unwrap(), receipt);
+    }
 
     #[test]
     fn local_receipts_use_protobuf_and_reject_corrupt_or_json_entries() {

@@ -7,7 +7,7 @@ use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::ffi::OsString;
 use std::marker::PhantomData;
-use std::os::unix::fs::MetadataExt;
+use crate::z3_solver::FileIdentity;
 use std::path::{Path, PathBuf};
 use std::rc::Rc;
 
@@ -17,7 +17,7 @@ struct Inputs {
     z3: PathBuf,
     directory: PathBuf,
     environment: BTreeMap<OsString, OsString>,
-    files: Vec<(PathBuf, String, u64, u64, i64, i64)>,
+    files: Vec<(PathBuf, String, FileIdentity)>,
 }
 
 // Recognize only the Linux x64 Boogie 3.5.5 .NET tool apphost and its
@@ -43,13 +43,9 @@ fn inputs(boogie: &Path, z3: &Path) -> Option<Inputs> {
     let paths = toolchain_files(boogie, z3).ok()?;
     // Compare both content and object identity. A replacement, chmod,
     // or same-byte rewrite must not inherit an earlier successful probe.
-    let files = tracked_file_digests(paths).ok()?
-        .into_iter()
-        .map(|(path, digest)| {
-            let m = path.metadata().ok()?;
-            Some((path, digest, m.dev(), m.ino(), m.ctime(), m.ctime_nsec()))
-        })
-        .collect::<Option<Vec<_>>>()?;
+    // Keep the identities checked before and after the batch alongside
+    // their digests. A later stat could pair a new inode with old bytes.
+    let files = tracked_file_digests(paths).ok()?;
     let matches = |file: &Path, expected: &str| {
         files.iter().any(|(path, digest, ..)| path == file && digest == expected)
     };
@@ -65,7 +61,7 @@ fn inputs(boogie: &Path, z3: &Path) -> Option<Inputs> {
 #[derive(Default)]
 struct Request {
     observation: Option<(Inputs, Value)>,
-    scope: Option<(Value, String)>,
+    scope: Option<(ProofInputs, String)>,
 }
 
 thread_local! {
@@ -86,20 +82,31 @@ impl Drop for Scope {
     }
 }
 
-/// Reuse only the serialization and digest of identical proof inputs. Each
-/// provider still probes its current tools, loaded dependencies and environment.
-pub(super) fn proof_scope(inputs: Value) -> Option<String> {
+// A fresh provider still resolves and probes its current tools and
+// environment. Compare native bytes without expanding each byte into
+// a JSON number. The tuple preserves the original v2 array preimage.
+#[derive(PartialEq)]
+pub(super) struct ProofInputs {
+    pub server: Value,
+    pub tools: Value,
+    pub environment: Vec<(Vec<u8>, Vec<u8>)>,
+}
+
+pub(super) fn proof_scope(inputs: ProofInputs) -> Option<String> {
     CURRENT.with_borrow_mut(|request| {
-        let Some(request) = request else {
-            return super::digest(inputs);
-        };
-        if let Some((previous, digest)) = &request.scope {
+        if let Some((previous, digest)) = request.as_ref().and_then(|r| r.scope.as_ref()) {
             if previous == &inputs {
                 return Some(digest.clone());
             }
         }
-        let digest = super::digest(inputs.clone())?;
-        request.scope = Some((inputs, digest.clone()));
+        let digest = crate::hash(&(
+            "llmlang-rust-boogie-proof/v2", &inputs.server,
+            std::env::consts::ARCH, std::env::consts::OS, &inputs.tools,
+            super::TIMEOUT_SECONDS, &inputs.environment,
+        )).ok()?;
+        if let Some(request) = request {
+            request.scope = Some((inputs, digest.clone()));
+        }
         Some(digest)
     })
 }

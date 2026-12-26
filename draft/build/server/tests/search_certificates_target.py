@@ -15,7 +15,7 @@ from verification_maintained_cache import session, scope, digest
 KEY = SEARCH
 
 
-def run(binary, root, store, source, mode):
+def run(binary, root, store, source, mode, *, key=KEY, selector=6, size=1162):
     root.mkdir(parents=True)
     journal = root / "journal"
     os.environ["LLMLANG_TIMING_JOURNAL"] = str(journal)
@@ -44,7 +44,7 @@ def run(binary, root, store, source, mode):
             checks = report["sequence_checks"]
             row["checks"] = digest([{k: c.get(k) for k in (
                 "implementation_hash", "kind", "rule_hash", "history_query_digest", "status")} for c in checks])
-            selected, = (c for c in checks if c.get("history_query_digest") == KEY)
+            selected, = (c for c in checks if c.get("history_query_digest") == key)
             row["target"] = {k: selected.get(k) for k in (
                 "implementation_hash", "rule_hash", "predicate", "status", "solver_check",
                 "verification_run_reuse")}
@@ -59,6 +59,13 @@ def run(binary, root, store, source, mode):
         evidence["version"] = imported["version_hash"]
         old = inspect(client, "stdlib")
         evidence["rows"] = len(old)
+        if selector == 7 and mode != "publish":
+            published, = (r for r in old.values() if "certificate" in r
+                          and b64decode(r["certificate"]["payload"], validate=True).startswith(key.encode()))
+            body = b64decode(published["certificate"]["payload"], validate=True)
+            assert len(body) == size and body[64] == selector
+            evidence["witness"] = dict(issuer=published["toolchainDigest"], run=published["runId"],
+                                        digest=sha256(body).hexdigest(), obligation=published["obligationHash"])
         manifest = client.call("inspect_spg", {"package_name": "stdlib"})["manifest"]
         evidence["import_wires"] = sorted(queries_sent(logs, manifest))
         args = scope(client.call("open_workspace", {"package_name": "stdlib"}))
@@ -84,8 +91,8 @@ def run(binary, root, store, source, mode):
                                  size=len(payload), digest=sha256(payload).hexdigest(),
                                  obligation=r["obligationHash"])
             print(len(new), issued, flush=True)
-            target, = (r for r in issued.values() if r["selector"] == 6)
-            assert target["query"] == KEY and target["size"] == 1162
+            target, = (r for r in issued.values() if r["selector"] == selector)
+            assert target["query"] == key and target["size"] == size
             evidence.update(issued=issued, publication=digest(after), after=len(new))
             (root / "source").write_text(str(dst))
     if mode != "publish":

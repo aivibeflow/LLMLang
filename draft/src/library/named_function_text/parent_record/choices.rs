@@ -65,6 +65,25 @@ pub(super) fn candidate(block: &syn::Block) -> Option<&Expr> {
     (flags.0 && flags.1).then_some(e)
 }
 
+pub(super) fn projection(block: &syn::Block) -> Option<&Expr> {
+    fn reads(e: &Expr) -> bool {
+        match strip(e) {
+            Expr::Struct(s) => s.fields.iter().any(|f| reads(&f.expr)),
+            Expr::If(i) => {
+                super::super::scalar_choice(i).is_some_and(|(a, b)| reads(a) || reads(b))
+            }
+            Expr::Field(_) => true,
+            _ => false,
+        }
+    }
+    let e = match block.stmts.as_slice() {
+        [Stmt::Expr(Expr::Return(r), Some(_))] if r.attrs.is_empty() => r.expr.as_deref()?,
+        [Stmt::Expr(e, None)] => e,
+        _ => return None,
+    };
+    (matches!(strip(e), Expr::Struct(_) | Expr::If(_)) && reads(e)).then_some(e)
+}
+
 fn slot(e: &Expr, args: &[Value]) -> Option<usize> {
     let Expr::Path(p) = strip(e) else { return None };
     if !p.attrs.is_empty() || p.qself.is_some() {
@@ -137,6 +156,25 @@ fn parse(e: &Expr, args: &[Value]) -> Result<Init> {
                 members,
             }
         }
+        Expr::Field(_) => {
+            let mut path = Vec::new();
+            let mut base = strip(e);
+            while let Expr::Field(f) = base {
+                let syn::Member::Named(id) = &f.member else {
+                    return Err(bad());
+                };
+                if !f.attrs.is_empty() {
+                    return Err(bad());
+                }
+                path.push(id.to_string());
+                base = strip(&f.base);
+            }
+            if slot(base, args) != Some(0) {
+                return Err(bad());
+            }
+            path.reverse();
+            Init::Physical(path)
+        }
         Expr::Path(_) => Init::Input(slot(e, args).ok_or_else(bad)?),
         Expr::Lit(_) | Expr::Unary(_) => Init::parse(strip(e))?,
         _ => return Err(bad()),
@@ -207,6 +245,90 @@ fn shape<'a>(value: &'a Init, args: &'a [String], joined: &mut bool) -> Result<S
         _ => return Err(bad()),
     })
 }
+// A record source is always slot zero. No alias or whole subobject
+// can stand in for a scalar leaf. Package admission resolves each path.
+pub(super) fn validate_projection<'a>(pin: &str, guard: bool, value: &'a Init) -> Result<&'a str> {
+    crate::check_hash(pin)?;
+    let mut pending = vec![value];
+    let mut physical = false;
+    while let Some(v) = pending.pop() {
+        match v {
+            Init::Record {
+                struct_impl_hash,
+                members,
+            } => {
+                crate::check_hash(struct_impl_hash)?;
+                let mut names = BTreeSet::new();
+                for (name, child) in members {
+                    if !names.insert(name) || !crate::structure::identifier(name) {
+                        return Err(bad());
+                    }
+                    pending.push(child);
+                }
+            }
+            Init::Choice {
+                test: Test::Flag(1),
+                yes,
+                no,
+            } if guard => {
+                pending.extend([yes.as_ref(), no.as_ref()]);
+            }
+            Init::Physical(path)
+                if path.len() >= 2 && path.iter().all(|n| crate::structure::identifier(n)) =>
+            {
+                physical = true;
+            }
+            Init::Bool(_) | Init::I64(_) => {}
+            Init::Pod(n) if !n.is_word() => {}
+            _ => return Err(bad()),
+        }
+    }
+    fn root(v: &Init) -> Result<&str> {
+        match v {
+            Init::Record {
+                struct_impl_hash, ..
+            } => Ok(struct_impl_hash),
+            Init::Choice { yes, no, .. } => {
+                let pin = root(yes)?;
+                if pin != root(no)? {
+                    return Err(bad());
+                }
+                Ok(pin)
+            }
+            _ => Err(bad()),
+        }
+    }
+    if !physical {
+        return Err(bad());
+    }
+    root(value)
+}
+
+pub(super) fn project_fields(sig: &Value, e: &Expr) -> Result<Init> {
+    let args = sig["parameters"].as_array().ok_or_else(bad)?;
+    let guard = match args.as_slice() {
+        [_] => false,
+        [a, b] if b["type"] == "Bool" && a["name"] != b["name"] => true,
+        _ => return Err(bad()),
+    };
+    let pin = args[0]["type"]["struct_impl_hash"]
+        .as_str()
+        .ok_or_else(bad)?;
+    if args[0]["type"] != json!({"struct_impl_hash":pin}) || args[0]["name"] == "self" {
+        return Err(bad());
+    }
+    let value = Box::new(parse(e, args)?);
+    let root = validate_projection(pin, guard, &value)?;
+    if sig["result"] != json!({"struct_impl_hash":root}) {
+        return Err(bad());
+    }
+    Ok(Init::Projected {
+        struct_impl_hash: pin.into(),
+        guard,
+        value,
+    })
+}
+
 pub(super) fn validate<'a>(parameters: &'a [String], value: &'a Init) -> Result<&'a str> {
     if parameters
         .iter()
@@ -244,6 +366,38 @@ pub(super) fn project(sig: &Value, e: &Expr) -> Result<Init> {
 mod tests {
     use super::*;
     use crate::canonical_ast::{decode_body, encode_body};
+
+    #[test]
+    fn qualified_leaves_bind_the_source_revision_and_physical_path() -> Result<()> {
+        let child = "1".repeat(64);
+        let root = "2".repeat(64);
+        let ty = "3".repeat(64);
+        let source = format!("{{ Record_{root} {{ n: item.left.base.id }} }}");
+        let sig = json!({"parameters":[{"name":"item","type":{"struct_impl_hash":child}}],
+            "result":{"struct_impl_hash":root}});
+        let (named, node) = super::super::project(&sig, &source, &ty)?;
+        let ast = node.ast(&ty)?;
+        assert_eq!(named.project(&"4".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        let (_, sibling) = super::super::project(&sig, &source.replace("left", "right"), &ty)?;
+        assert_ne!(sibling.ast(&ty)?, ast);
+        let mut renamed = sig.clone();
+        renamed["parameters"][0]["name"] = json!("owner");
+        let (_, same) = super::super::project(&renamed, &source.replace("item", "owner"), &ty)?;
+        assert_eq!(same.ast(&ty)?, ast);
+        for (path, value) in [
+            ("/struct_impl_hash", json!("invalid")),
+            ("/value/record/members/0/1/physical", json!(["id"])),
+            ("/value/record/members/0/1/physical", json!(["left", "a.b"])),
+        ] {
+            let mut changed = ast.clone();
+            *changed["body"]["initializer"]["projected"]
+                .pointer_mut(path)
+                .unwrap() = value;
+            assert!(encode_body(&changed).is_err());
+        }
+        Ok(())
+    }
 
     #[test]
     fn scoped_joins_replay_slots_and_refuse_forged_components() -> Result<()> {

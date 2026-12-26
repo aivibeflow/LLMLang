@@ -18,7 +18,9 @@ EXPECTED = {"ordering_trit(result)", "selected_record_writes()"}
 TOTAL = FRAMING_PACKAGE_HITS
 PRIOR = 46
 GROUND = 50
+LANE = "a948853c293ea21a57353fb0d33943ddcffa2065b7442ec00ebbb2f1babe0d33"
 HEADER = "640ab87e027b939bcfaae39514e6bd82ca6eb96d5b16154aa2a9e02cd19cfc87"
+TRIM = "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb"
 SEARCH = "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e"
 LINKED = {
     SEARCH,
@@ -46,22 +48,32 @@ def validate(records, mode):
     imports = records[:4]
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
     # The previous reader solved the provider while importing stdlib.
-    nested_hits = {"baseline": 2, "previous": 7}.get(mode, 8)
+    trim = imports[2]["certificates"] == 13
+    if mode == "trim-previous":
+        assert trim
+        mode = "lane-previous"
+        nested_hits = 8
+    else:
+        nested_hits = {"baseline": 2, "previous": 7, "owner-only": 8}.get(mode, 9 if trim else 8)
     linked = mode not in ("baseline", "previous", "owner-only")
     later = 0 if linked else {2: 0, 7: 4, 8: 5}[nested_hits]
     assert [r["direct"] for r in imports] == [0, 0, 10 - nested_hits, later]
-    assert [r["certificates"] for r in imports] == [0, 0, 11, GROUND + 3 if mode == "publish" else TOTAL + 4]
+    count = imports[3]["certificates"]
+    assert count == {"publish": 53, "lane-publish": 55}.get(mode, 57)
+    assert [r["certificates"] for r in imports[:3]] == [0, 0, 13 if trim else 11]
     assert not any(r["batches"] for r in records)
-    phases = {"publish": ["commit"], "damaged": ["cold"], "word-damaged": ["cold"]}.get(
+    phases = {"lane-publish": ["commit"], "lane-damaged": ["cold"], "publish": ["commit"], "damaged": ["cold"], "word-damaged": ["cold"]}.get(
         mode, ["cold", "warm", "commit", "restart"])
     assert [r["phase"] for r in records[4:]] == phases
-    package = {"consume": TOTAL, "owner-only": TOTAL, "damaged": TOTAL - 4, "word-damaged": GROUND,
+    package = {"lane-previous": 51, "lane-publish": 51, "lane-damaged": 51,
+               "consume": TOTAL, "owner-only": 51, "damaged": TOTAL - 4, "word-damaged": 51,
                "previous": GROUND, "publish": GROUND}.get(mode, PRIOR)
-    generated = {"owner-only": 2, "publish": TOTAL - GROUND + 2, "damaged": 6, "consume": 2,
+    generated = {"lane-previous": 2, "lane-publish": 3, "lane-damaged": 3,
+                 "owner-only": 2, "publish": 3, "damaged": 6, "consume": 2,
                  "previous": 2, "word-damaged": 3}.get(mode, 1)
     # The owner-only reader regenerated append and scan witnesses during
     # framing verification. Both now replay against selected stdlib rows.
-    generated += int(nested_hits == 8)
+    generated += int(nested_hits >= 8)
     providers = 2 if linked else 0
     generated -= providers
     for i, row in enumerate(records[4:]):
@@ -118,10 +130,12 @@ def compare_damaged(directory, paired):
                 assert len(refused) == 4 and refused.isdisjoint(solved)
                 solved |= refused
             else:
-                # The pre-ground reader also lacks selector 5. This control
-                # damages only selector 4, leaving the header usable.
+                # The pre-ground reader also lacks selectors 5 and 8. This control
+                # damages only selector 4, leaving both usable.
                 assert rows[-1]["proofs"][HEADER]["selector"] == 5
                 solved.remove(HEADER)
+                assert rows[-1]["proofs"][LANE]["selector"] == 8
+                solved.remove(LANE)
             assert solved == set(rows[-1]["solved"])
 
 
@@ -148,7 +162,7 @@ def compare(directory):
         if mode == "baseline":
             original = solves
         elif mode == "consume":
-            assert original - solves == {k for k, p in cold["proofs"].items() if p["format"] == FRAGMENTS and p["selector"] in (4, 5)}
+            assert original - solves == {k for k, p in cold["proofs"].items() if p["format"] == FRAGMENTS and p["selector"] in (4, 5, 8)}
             intact = solves
             refused = {k for k, p in cold["proofs"].items() if p["run"] in changed}
             assert len(refused) == 4
@@ -157,7 +171,7 @@ def compare(directory):
     assert len(semantics) == 1
 
 
-def run(binary, root, source, mode, store):
+def run(binary, root, source, mode, store, *, stdlib_path=None):
     root.mkdir(parents=True)
     journal = root / "events"
     os.environ["LLMLANG_TIMING_JOURNAL"] = str(journal)
@@ -171,10 +185,14 @@ def run(binary, root, source, mode, store):
         events = Counter()
         for line in journal.read_text().splitlines():
             event = json.loads(line)
+            if event["category"] == "certificate":
+                events["proof_" + event["status"]] += event.get("count", 1)
             if event["category"] == "solver":
                 events[event["step"]] += event.get("count", 1)
         direct, batches = events["Z3"], events["Boogie and Z3"]
         row = dict(package=name, phase=phase, direct=direct, batches=batches, server=image, store=store)
+        if stdlib_path is not None:
+            row.update(passed=events["proof_passed"], refused=events["proof_failed"])
         if phase in ("import", "commit"):
             expected = INVENTORY[name]
             assert response["version_hash"] == expected["version"] and response["imports"] == expected["imports"]
@@ -215,7 +233,7 @@ def run(binary, root, source, mode, store):
                         table = linked_proofs if provider else proofs
                         table[key] = dict(predicate=c["predicate"], format=cert["format"],
                                            selector=payload[64], size=len(payload), run=evidence["run_id"])
-                        if provider:
+                        if provider or key == LANE:
                             assert c["kind"] == "body_conformance"
                             table[key].update(implementation=c["implementation_hash"], rule=c["rule_hash"],
                                               contract=c["contract_hash"], obligation=run["obligationHash"],
@@ -238,6 +256,8 @@ def run(binary, root, source, mode, store):
     with session(binary, state, store) as (client, _):
         for name in (*PROVIDERS, FRAMING):
             path = source if name == FRAMING else PACKAGES / "profiles/linux-framing" / name
+            if name == "stdlib" and stdlib_path is not None:
+                path = stdlib_path
             call(name, "import", "import_package", {"path": str(path)})
             runs = inspect(client, name)
             records[-1]["runs"] = len(runs)
@@ -248,9 +268,9 @@ def run(binary, root, source, mode, store):
             if name == FRAMING:
                 archived = runs
         args = scope(client.call("open_workspace", {"package_name": FRAMING}))
-        if mode != "publish":
+        if mode not in ("publish", "lane-publish"):
             call(FRAMING, "cold", "verify_workspace", args)
-            if mode in ("damaged", "word-damaged"):
+            if mode in ("damaged", "word-damaged", "lane-damaged"):
                 (root / "observations.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
                 validate(records, mode)
                 return
@@ -260,23 +280,29 @@ def run(binary, root, source, mode, store):
         assert archived.items() <= current.items()
         assert not (set(stdlib) & (current.keys() - archived.keys()))
         assert inspect(client, "stdlib") == stdlib
-        if mode == "publish":
+        if mode in ("publish", "lane-publish"):
             issued = [r for k, r in current.items() if k not in archived and "certificate" in r]
             assert all(r["status"] == "VERIFIED" for r in issued)
             # A duplicate wire gets a new checked row on each commit.
             assert Counter(r["certificate"]["format"] for r in issued) == {
-                FRAGMENTS: TOTAL - GROUND, SEQUENCE: 1,
+                FRAGMENTS: 1, SEQUENCE: 1,
             }
             word, = [r for r in issued if r["certificate"]["format"] == FRAGMENTS]
             proof = b64decode(word["certificate"]["payload"], validate=True)
-            assert proof[64] == 5 and len(proof) == 322
-            assert proof[:64].decode() == HEADER
+            if mode == "lane-publish":
+                assert (proof[:64].decode(), proof[64], len(proof)) == (LANE, 8, 118)
+                run, = [k for k in current if current[k] == word]
+                records[-1]["issued"] = dict(run=run, obligation=word["obligationHash"],
+                                             issuer=word["toolchainDigest"], after=len(current))
+            else:
+                assert proof[64] == 5 and len(proof) == 322
+                assert proof[:64].decode() == HEADER
             output = Path(pub["package_path"])
             for f in source.iterdir():
                 if f.suffix in (".dump", ".pb") and not f.name.startswith("verification_runs."):
                     assert f.read_bytes() == (output / f.name).read_bytes(), f.name
             (root / "source").write_text(str(output))
-    if mode != "publish":
+    if mode not in ("publish", "lane-publish"):
         with session(binary, state, store) as (client, _):
             args = scope(client.call("open_workspace", {"package_name": FRAMING}))
             call(FRAMING, "restart", "verify_workspace", args)

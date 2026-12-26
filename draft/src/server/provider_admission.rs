@@ -229,6 +229,7 @@ impl Server {
         let (caller, contracts, prepared) =
             boogie_lower::prepare_portable_call(implementation, &manifest, pin, argument, &public, &goal, &self.boogie_queries)?;
         let caller_input = prepared["proof_inputs"]["portable_caller"].clone();
+        let prepared = boogie_verify::Prepared::new(prepared, &manifest)?;
         let request = json!({
             "package": {"manifest": manifest},
             "proof_cache": {"directory": self.root.join("portable-caller-cache"),

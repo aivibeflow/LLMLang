@@ -195,7 +195,7 @@ pub(super) fn state_context(check: &Value) -> Value {
             }
         }
     }
-    for key in ["initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
+    for key in ["projected_input_digest", "initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
                 "parent_projection", "component_projection", "callee_step", "certificate_query_digest",
                 "observation_call_chain"] {
         if let Some(value) = check.get(key) {
@@ -956,7 +956,7 @@ mod tests {
             if history.sequence(check, &key).next().is_none() { continue; }
             matches.insert(key.clone());
             matched_rows += 1;
-            if key == SEARCH {
+            if key == SEARCH || key == "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb" {
                 let run = history.sequence(check, &key).next().unwrap();
                 let mut changed = program.clone();
                 changed.tables.get_mut("verification_obligations").unwrap()
@@ -972,7 +972,7 @@ mod tests {
                 assert!(history.sequence(&changed, &key).next().is_none());
             }
         }
-        assert_eq!((matched_rows, matches.len()), (9, 8));
+        assert_eq!((matched_rows, matches.len()), (10, 9));
         assert!(matches.contains(SEARCH));
         Ok(())
     }

@@ -19,9 +19,28 @@ def lines(path):
     return [json.loads(line) for line in path.read_text().splitlines()]
 
 
-def evidence(row):
+def evidence(row, *, integrated=False):
+    routes = {"sequence", "boolean_certificate"} if integrated else {"sequence"}
     return {(e["obligation"], e["context"], e["toolchain"]) for e in row["trace"]["events"]
-            if e["route"] == "sequence"}
+            if e["route"] in routes}
+
+
+def check_integrated(row, name, phase):
+    # All current package witnesses replay independently, including the
+    # trimmed suffix and framing lane. A bounded journal is only a sample.
+    history = row["cache_stats"]["verification_runs"]
+    package = 54 if name == FRAMING else 9
+    assert history["certificates_rechecked"] == history["package_rows"] == package
+    assert history["local_rows"] == 0
+    trace = row["trace"]
+    assert trace["unavailable"] == 0
+    assert trace["dropped"] == (39 if name == FRAMING else 0)
+    local = 3 if name == FRAMING or phase == "restart" else 0
+    assert len(evidence(row)) == local
+    assert len(evidence(row, integrated=True)) == (32 if name == FRAMING else 9 + local)
+    events = Counter((e["route"], e["decision"], e["outcome"]) for e in trace["events"])
+    assert events["boolean_certificate", "package", "verified"] == (29 if name == FRAMING else 27)
+    assert events["sequence", "local", "verified"] == local
 
 
 @contextmanager
@@ -94,13 +113,7 @@ def replay(binary, root, store, optimized, *, profile=False, integrated=False):
                 if name == FRAMING and not integrated:
                     assert stats["verification_runs"]["local_rows"] == 52
             if integrated:
-                # The maintained publications now supply portable proofs.
-                # Keep the older comparison on its own input and denominators.
-                history = stats["verification_runs"]
-                package = 53 if name == FRAMING else 8
-                assert history["certificates_rechecked"] == history["package_rows"] == package
-                assert history["local_rows"] == int(name == FRAMING and phase != "cold")
-                assert len(evidence(row)) == (5 if name == FRAMING else 4 if phase == "restart" else 1)
+                check_integrated(row, name, phase)
             counts, elapsed = Counter(), Counter()
             for event in lines(timing):
                 if event["step"] in ("check named signature", "reuse named signature", "encode named signature"):
@@ -110,7 +123,7 @@ def replay(binary, root, store, optimized, *, profile=False, integrated=False):
             if optimized:
                 assert counts["reuse named signature"] > 0
             phases.append(dict(name=name, phase=phase, version=ROOTS[name], counts=counts, ns=elapsed,
-                               wall_ns=wall, cpu_ns=cpu, evidence=sorted(evidence(row)), stats=stats))
+                               wall_ns=wall, cpu_ns=cpu, evidence=sorted(evidence(row, integrated=integrated)), stats=stats))
             print(root.name, store, name, phase, counts, round(wall / 1e6), flush=True)
 
         state = root / "state"
@@ -225,7 +238,7 @@ if __name__ == "__main__":
             ["build_verification", "build_verification", "verify_workspace", "verify_workspace", "commit_workspace"] * 2
             + ["verify_workspace", "verify_workspace"])
         assert [r["cache_stats"]["direct_z3_checks_started"] for r in journal[5:]] == [
-            2, 0, 3, 0, 0, 0, 0, 1, 0, 0, 0, 0]
+            1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
         raise SystemExit(0)
     if not args.base:
         parser.error("the paired benchmark requires a base binary")
