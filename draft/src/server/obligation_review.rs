@@ -7,7 +7,7 @@ use std::time::{Duration, Instant};
 
 pub(super) fn profile(value: &Value) -> Result<&str> {
     match value.as_str() {
-        Some(name @ ("remaining" | "double_remaining" | "state")) => Ok(name),
+        Some(name @ ("remaining" | "double_remaining" | "guarded_remaining" | "state")) => Ok(name),
         _ => Err(mismatch()),
     }
 }
@@ -122,7 +122,12 @@ impl Server {
             let (combined, parts) = sequence_proof::byte_partition(
                 source,
                 check["predicate"].as_str().ok_or_else(mismatch)?,
-                profile == "double_remaining",
+                match profile {
+                    "remaining" => sequence_proof::SliceRank::Remaining,
+                    "double_remaining" => sequence_proof::SliceRank::DoubleRemaining,
+                    "guarded_remaining" => sequence_proof::SliceRank::GuardedRemaining,
+                    _ => return Err(mismatch()),
+                },
             )?;
             let key = super::boolean_certificates::key(
                 &serde_json::to_value(&program.manifest)?,
@@ -130,13 +135,17 @@ impl Server {
             )
             .ok_or_else(mismatch)?;
             let roles: Vec<_> = parts.iter().map(|(role, _)| *role).collect();
-            if profile == "state"
-                || check["history_query_digest"] != key
+            let prefix: &[&str] = if profile == "guarded_remaining" {
+                &["initiation", "rank_entry", "rank_exhaustion", "body"]
+            } else {
+                &["initiation", "body"]
+            };
+            if check["history_query_digest"] != key
                 || goals.len() + parts.len() > 64
-                || roles.len() < 7
-                || !roles.starts_with(&["initiation", "body"])
+                || roles.len() < prefix.len() + 5
+                || !roles.starts_with(prefix)
                 || roles.last() != Some(&"exit")
-                || roles[2..roles.len() - 1].chunks(4).any(|group| {
+                || roles[prefix.len()..roles.len() - 1].chunks(4).any(|group| {
                     group != ["preservation", "progress", "rank_domain", "rank_decrease"]
                 })
             {

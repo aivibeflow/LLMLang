@@ -453,18 +453,25 @@ fn first_observation_conditions(
 
 pub(super) type Partition = Vec<(&'static str, String)>;
 
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub(super) enum SliceRank {
+    Remaining,
+    DoubleRemaining,
+    GuardedRemaining,
+}
+
 struct Review<'a> {
     parts: &'a mut Partition,
-    doubled: bool,
+    rank: SliceRank,
 }
 
 
-pub(super) fn byte_partition(source: &str, predicate: &str, doubled: bool) -> Result<(String, Partition)> {
+pub(super) fn byte_partition(source: &str, predicate: &str, rank: SliceRank) -> Result<(String, Partition)> {
     let (slice, needle) = predicate.strip_prefix("first_byte(")
         .and_then(|p| p.strip_suffix(')')).and_then(|p| p.split_once(", "))
         .ok_or_else(unsupported)?;
     let mut parts = Vec::new();
-    let combined = slice_conditions(source, slice, Observation::ByteEquals(needle), Some(Review { parts: &mut parts, doubled }))?;
+    let combined = slice_conditions(source, slice, Observation::ByteEquals(needle), Some(Review { parts: &mut parts, rank }))?;
     Ok((combined, parts))
 }
 
@@ -1428,6 +1435,7 @@ fn traversal_conditions(
         assumptions: vec![],
     };
     head.assumptions.push(bindings.invariant(&head));
+    let guard_head = head.clone();
     let condition = condition(&mut head, &mut vcs)?;
     let mut entered = head.clone();
     entered.assumptions.push(condition.clone());
@@ -1461,10 +1469,10 @@ fn traversal_conditions(
         (declare-const indices (Array Int Int))
         (assert (and (<= 0 len) (<= len max_usize)))");
     let query = |claims: &[String]| format!("{prefix}\n        (assert (or {}))", claims.join("\n"));
-    if let Some(Review { parts, doubled }) = review {
+    if let Some(Review { parts, rank }) = review {
         let measure = |index: &str| {
             let remaining = format!("(- len {index})");
-            if doubled { format!("(* 2 {remaining})") } else { remaining }
+            if rank == SliceRank::DoubleRemaining { format!("(* 2 {remaining})") } else { remaining }
         };
         // Preserve the original disjunction, including its progress check. Only
         // finite slices have the bound needed for these additional rank VCs.
@@ -1472,6 +1480,17 @@ fn traversal_conditions(
             return Err(unsupported());
         }
         parts.push(("initiation", query(&vcs.failed_claims[..init_end])));
+        if rank == SliceRank::GuardedRemaining {
+            // Exhaustive scans must enter exactly while work remains. Use the
+            // head invariant alone, before either guard polarity or any body
+            // path (including early return) can restrict the proof context.
+            let mut guard = Conditions::default();
+            let remaining = measure("cursor");
+            guard.require(&guard_head, &format!("(=> {condition} (> {remaining} 0))"));
+            guard.require(&guard_head, &format!("(=> (not {condition}) (= {remaining} 0))"));
+            parts.push(("rank_entry", query(&guard.failed_claims[..1])));
+            parts.push(("rank_exhaustion", query(&guard.failed_claims[1..])));
+        }
         parts.push(("body", query(&vcs.failed_claims[init_end..body_end])));
         for (tail, pair) in tails.iter().zip(vcs.failed_claims[body_end..exit_start].chunks_exact(2)) {
             parts.push(("preservation", query(&pair[..1])));

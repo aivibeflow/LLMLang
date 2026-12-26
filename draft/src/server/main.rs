@@ -929,7 +929,7 @@ fn tools() -> Vec<Value> {
                 let mut schema = mutation();
                 schema["properties"]["event_inventory"]["pattern"] = json!("^(inspect|[0-9a-f]{64})$");
                 let digest = || json!({"type":"string","pattern":"^[a-f0-9]{64}$"});
-                schema["properties"]["review_obligations"] = json!({"enum":["remaining","double_remaining","state"]});
+                schema["properties"]["review_obligations"] = json!({"enum":["remaining","double_remaining","guarded_remaining","state"]});
                 schema["properties"]["required_boolean_replay"] = record(
                     &[
                         ("format", json!({"enum":["llmlang-bool-enumeration/v1"]})),
