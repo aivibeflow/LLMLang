@@ -1,8 +1,9 @@
 //! Large-SPG scale fixtures and measurements (plan item 135).
 //!
 //! One deterministic fixture generator (`large_unified_fixture`) authors a
-//! unified-profile package whose N functions form a call chain: the selected
-//! entry direct-calls the next function, the last one returns a literal. The
+//! unified-profile package with an N-function chain and a separate static
+//! constructor. The selected entry calls the next function directly. The
+//! last function returns a literal. The
 //! generator is deterministic by construction — bodies, contracts and pins
 //! derive from the index and the seed through exact integer formatting, no
 //! random source participates — so a given `(n, seed)` pair reproduces the
@@ -11,10 +12,10 @@
 //! The scale run measures five large-SPG surfaces from plan item 135 that
 //! live at the library level:
 //!
-//! 1. BodyIndex build and rebuild (`FunctionIndex::rebuild` over the N
+//! 1. BodyIndex build and rebuild (`FunctionIndex::rebuild` over the N + 1
 //!    admitted function rows).
 //! 2. VersionHash computation (`SelectedManifest::version_hash` over the
-//!    projected N-member publication).
+//!    projected N + 1 implementations).
 //! 3. Dependency closure (graph admission, the worklist membership closure
 //!    and its validation).
 //! 4. Package save (`llmlang_spg::save`).
@@ -118,6 +119,41 @@ fn large_unified_fixture(n: usize, seed: u64) -> Fixture {
     chain_fixture(n, seed, n)
 }
 
+fn pair_initializer(package: &mut Package, structure: &str, declaration: &Declaration) -> String {
+    use llmlang_spg::named_function_text::NamedFunctionText;
+    use llmlang_spg::structure_layout::{ExactLayout, TargetAbiProfile};
+
+    let layout = ExactLayout::derive_record(
+        structure, declaration,
+        TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 },
+        serde_json::from_value(json!({})).unwrap(), |_| None,
+    ).unwrap();
+    let ty = layout.type_hash().unwrap();
+    package.tables.get_mut("structure_types").unwrap().insert(ty.clone(),
+        json!({"type_hash":ty, "layout_hash":layout.layout_hash()}));
+    package.tables.get_mut("structure_layouts").unwrap().insert(layout.layout_hash().into(), json!(layout));
+
+    let sig = package.stage_function_signature(&json!({
+        "parameters": [], "result": {"struct_impl_hash": structure}
+    })).unwrap();
+    let signature = llmlang_spg::resolve_function_signature(
+        &package.manifest, &sig,
+        package.tables["function_signatures"][&sig]["function_signature_content"].as_str().unwrap(),
+    ).unwrap();
+    let (text, ast) = NamedFunctionText::from_record_constructor(
+        &format!("{{ return Record_{structure} {{ first: 0i64, second: 0i64 }}; }}"), &signature, ty,
+    ).unwrap();
+    // The pure constructor has the exact empty function contract.
+    let plain = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+    package.tables.get_mut("contracts").unwrap().insert(plain.into(), json!({
+        "contract_hash": plain, "contract_kind": "function", "user_request_texts": [], "review_records": [],
+    }));
+    let mut init = SemanticFunction::new(&sig, json!(ast), plain, "x86_64", "linux").unwrap();
+    init.named_text = Some(text);
+    package.tables.get_mut("functions").unwrap().insert(init.impl_hash.clone(), json!(init));
+    format!(r#"call("{}", "{plain}")"#, init.impl_hash)
+}
+
 fn chain_fixture(n: usize, seed: u64, contracts: usize) -> Fixture {
     assert!((1..=n).contains(&contracts));
     assert!(n >= 2, "the call-chain fixture needs at least two functions");
@@ -201,12 +237,13 @@ fn chain_fixture(n: usize, seed: u64, contracts: usize) -> Fixture {
     let structure_row = exact_declaration_row(&declaration, |_| unreachable!()).unwrap();
     let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
     package.tables.get_mut("structures").unwrap().insert(structure.clone(), structure_row);
+    let call = pair_initializer(&mut package, &structure, &declaration);
     let static_hash = llmlang_spg::semantic_identity::static_revision_key(PACKAGE_NAME,
-        "counter", &structure, "Pair { first: 0, second: 0 }",
+        "counter", &structure, &call,
     ).unwrap();
     package.tables.get_mut("static_variables").unwrap().insert(static_hash.clone(), json!({
         "name": "counter",
-        "struct_impl_hash": structure, "canonical_initializer": "Pair { first: 0, second: 0 }",
+        "struct_impl_hash": structure, "canonical_initializer": call,
     }));
 
     Fixture { package, entry, interface, static_hash }
@@ -299,7 +336,7 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str, mut stages: StageMeas
 
     // Closure completeness: the single entry root must reach every function
     // of the chain plus the selection's explicit members.
-    assert_eq!(projected.implementations.len(), n, "the closure reaches the whole call chain");
+    assert_eq!(projected.implementations.len(), n + 1, "the closure reaches the chain and constructor");
     assert_eq!(
         projected.projection().unwrap(),
         manifest.projection().unwrap(),
@@ -307,15 +344,15 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str, mut stages: StageMeas
     );
     // Every admitted contract row is a member: the n provided contracts
     // reached through the implementation edges, each also pinned as the
-    // required contract of the incoming call.
+    // required contract of the incoming call, plus the constructor contract.
     assert_eq!(
         projected.contract_requests.len(),
-        n,
+        n + 1,
         "every admitted contract row is a member",
     );
     assert_eq!(projected.static_variables, vec![llmlang_spg::semantic_identity::static_revision(&fixture.static_hash).unwrap().1]);
 
-    // Surface 2: VersionHash over the N-member publication. The assert
+    // Surface 2: VersionHash over the complete publication. The assert
     // checks stability and order independence, never the elapsed time.
     let computed = stages.timed("version_hash", || manifest.version_hash().unwrap());
     assert_eq!(computed, version, "the VersionHash re-derives from the projection");
@@ -325,7 +362,7 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str, mut stages: StageMeas
     shuffled.contract_requests.reverse();
     assert_eq!(shuffled.version_hash().unwrap(), computed, "member order never moves the hash");
 
-    // Surface 1: BodyIndex build and rebuild over the N admitted rows.
+    // Surface 1: BodyIndex build and rebuild over the N + 1 admitted rows.
     let rows: &Rows = &fixture.package.tables["functions"];
     let index_a = stages.timed("body_index_build", || FunctionIndex::rebuild(rows).unwrap());
     let index_b = stages.timed("body_index_rebuild", || FunctionIndex::rebuild(rows).unwrap());
@@ -353,7 +390,7 @@ fn run_scale_surfaces(n: usize, seed: u64, revision: &str, mut stages: StageMeas
         assert_eq!(loaded, fixture.package, "manifest and every row survive the round trip");
     });
     let reloaded_functions = loaded.tables["functions"].len();
-    assert_eq!(reloaded_functions, n);
+    assert_eq!(reloaded_functions, n + 1);
 
     stages.finish(json!({
         "schema": 1,
@@ -420,8 +457,8 @@ fn boundary_package(n: usize, contracts: usize, extra: usize, seed: u64) -> (Pac
     let mut fixture = chain_fixture(n, seed, contracts);
     let symbol = format!("llmlang_c_main{}", "x".repeat(extra));
     let (manifest, version) = stamp_export(&mut fixture, &symbol);
-    assert_eq!(manifest.implementations.len(), n);
-    assert_eq!(manifest.contract_requests.len(), contracts);
+    assert_eq!(manifest.implementations.len(), n + 1);
+    assert_eq!(manifest.contract_requests.len(), contracts + 1);
 
     // All tags in the selected manifest occupy one byte.
     let field = |len: usize| 1 + prost::length_delimiter_len(len) + len;
@@ -429,9 +466,9 @@ fn boundary_package(n: usize, contracts: usize, extra: usize, seed: u64) -> (Pac
     let binding = field(2 * hash + 2 * field(0));
     let import = field(field("provider.pkg".len()) + field("native_package".len()));
     let export = field(hash + field(field(LINUX_X86_64_C_ABI.len()) + field(symbol.len())));
-    let selection = field(manifest.profile.len()) + n * hash + hash + binding + import + export
-        + 2 * hash // structure and static
-        + contracts * field(hash) + field(hash); // requests and entry-point root
+    let selection = field(manifest.profile.len()) + (n + 1) * hash + hash + binding + import + export
+        + hash + field(field("counter".len()) + hash) // structure and selected static
+        + (contracts + 1) * field(hash) + field(hash); // requests and entry-point root
     (fixture.package, hash + field(selection))
 }
 
@@ -444,9 +481,9 @@ fn version_record_boundary() {
     let seed = std::env::var("LLMLANG_LARGE_SPG_SEED")
         .map_or(4, |value| value.parse::<u64>().expect("integer seed"));
     for (last, next) in [
-        ((7_820, 7_820, 0), (7_821, 7_821, 0)),
-        ((15_877, 1, 0), (15_878, 1, 0)),
-        ((7_820, 7_820, 72), (7_820, 7_820, 73)),
+        ((7_819, 7_819, 0), (7_820, 7_820, 0)),
+        ((15_874, 1, 0), (15_875, 1, 0)),
+        ((7_819, 7_819, 61), (7_819, 7_819, 62)),
     ] {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join("saved");
@@ -474,8 +511,8 @@ fn version_record_boundary() {
         assert_eq!(loaded, good);
         println!("{}", json!({
             "seed": seed, "version_hash": version,
-            "saved": {"functions": last.0, "contracts": last.1, "suffix_bytes": last.2, "raw_bytes": raw},
-            "rejected": {"functions": next.0, "contracts": next.1, "suffix_bytes": next.2, "raw_bytes": oversized},
+            "saved": {"functions": last.0 + 1, "contracts": last.1 + 1, "suffix_bytes": last.2, "raw_bytes": raw},
+            "rejected": {"functions": next.0 + 1, "contracts": next.1 + 1, "suffix_bytes": next.2, "raw_bytes": oversized},
         }));
     }
 }
