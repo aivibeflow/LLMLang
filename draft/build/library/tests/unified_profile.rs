@@ -1515,6 +1515,55 @@ fn unified_static_variable_rows_round_trip_through_the_unified_read_path() {
 /// closed profile set: the unified imports, interfaces, functions, versions and static
 /// variables plus all historical tables through their unchanged encodings.
 fn complete_unified_package() -> llmlang_spg::Package {
+    // Keep the original literal inputs of the independent U017 wire vectors.
+    address_package(AddressStartup::Inline)
+}
+
+enum AddressStartup {
+    Inline,
+    ExactCalls,
+}
+
+/// Stage both Address values under the same pure nullary signature and contract.
+fn address_constructors(
+    package: &mut Package,
+    structure: &str,
+    type_hash: &str,
+    implementations: &mut Vec<String>,
+    contracts: &mut Vec<String>,
+) -> [String; 2] {
+    use llmlang_spg::named_function_text::NamedFunctionText;
+    use llmlang_spg::semantic_identity::SemanticFunction;
+    use serde_json::json;
+
+    let plain = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+    package.tables.get_mut("contracts").unwrap().insert(plain.into(), json!({
+        "contract_hash": plain, "contract_kind": "function",
+        "user_request_texts": [], "review_records": [],
+    }));
+    contracts.push(plain.into());
+    let sig = package.stage_function_signature(&json!({
+        "parameters": [], "result": {"struct_impl_hash": structure},
+    })).unwrap();
+    let signature = llmlang_spg::resolve_function_signature(
+        &package.manifest, &sig,
+        package.tables["function_signatures"][&sig]["function_signature_content"].as_str().unwrap(),
+    ).unwrap();
+    [(0, 0), (10, 1)].map(|(family, port)| {
+        let (text, ast) = NamedFunctionText::from_record_constructor(
+            &format!("{{ return Record_{structure} {{ family: {family}u16, port: {port}u16 }}; }}"),
+            &signature,
+            type_hash.to_owned(),
+        ).unwrap();
+        let mut init = SemanticFunction::new(&sig, json!(ast), plain, "x86_64", "linux").unwrap();
+        init.named_text = Some(text);
+        package.tables.get_mut("functions").unwrap().insert(init.impl_hash.clone(), init.to_row().unwrap());
+        implementations.push(init.impl_hash.clone());
+        format!(r#"call("{}", "{plain}")"#, init.impl_hash)
+    })
+}
+
+fn address_package(startup: AddressStartup) -> Package {
     use llmlang_spg::constant::{self, Declaration};
     use llmlang_spg::semantic_identity::SemanticFunction;
     use llmlang_spg::selected_manifest::SelectedManifest;
@@ -1617,11 +1666,19 @@ fn complete_unified_package() -> llmlang_spg::Package {
     };
     let mut statics = llmlang_spg::Rows::new();
     let mut static_hashes = Vec::new();
-    for (name, initializer) in [
-        ("address", "Address { family: 0, port: 0 }"),
-        ("backup", "Address { family: 10, port: 1 }"),
-    ] {
-        let hash = static_hash(name, initializer);
+    let mut implementations = vec![scalar.impl_hash.clone()];
+    let mut contracts = vec![contract.clone()];
+    let initializers = match startup {
+        AddressStartup::Inline => [
+            "Address { family: 0, port: 0 }".into(),
+            "Address { family: 10, port: 1 }".into(),
+        ],
+        AddressStartup::ExactCalls => address_constructors(
+            &mut package, &structure, &type_hash, &mut implementations, &mut contracts,
+        ),
+    };
+    for (name, initializer) in ["address", "backup"].into_iter().zip(initializers) {
+        let hash = static_hash(name, &initializer);
         static_hashes.push(llmlang_spg::semantic_identity::static_revision(&hash).unwrap().1);
         statics.insert(
             hash.clone(),
@@ -1729,7 +1786,7 @@ fn complete_unified_package() -> llmlang_spg::Package {
     // static variables (U-SV-3), and stamps the version-keyed tables.
     let selected = SelectedManifest {
         profile: CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
-        implementations: vec![scalar.impl_hash.clone()],
+        implementations,
         interfaces: vec![interface.clone()],
         bindings: vec![llmlang_spg::selected_manifest::FunctionBinding {
             interface_hash: interface.clone(),
@@ -1754,10 +1811,11 @@ fn complete_unified_package() -> llmlang_spg::Package {
         constants: vec![constant_hash.clone()],
         structures: vec![structure],
         static_variables: static_hashes,
-        contract_requests: vec![llmlang_spg::selected_manifest::ContractRequest {
-            contract_hash: contract,
-            user_request_texts: Default::default(),
-        }],
+        contract_requests: contracts.into_iter()
+            .map(|contract_hash| llmlang_spg::selected_manifest::ContractRequest {
+                contract_hash,
+                user_request_texts: Default::default(),
+            }).collect(),
         roots: vec![
             llmlang_spg::selected_manifest::SemanticRoot::EntryPoint {
                 impl_hash: scalar.impl_hash.clone(),
@@ -1905,11 +1963,20 @@ fn selected_members_survive_cache_reload_and_exclude_provider_only_rows() {
 }
 
 #[test]
+fn inline_address_initializers_are_refused_before_publication() {
+    let root = tempfile::tempdir().unwrap();
+    let path = root.path().join("inline");
+    let error = save(&path, &complete_unified_package(), SaveOptions::default()).unwrap_err();
+    assert!(error.to_string().contains("static initializer requires an exact nullary call"), "{error}");
+    assert!(!path.exists());
+}
+
+#[test]
 fn complete_unified_package_round_trips_through_every_table() {
     use llmlang_spg::load_record;
 
     let root = tempfile::tempdir().unwrap();
-    let package = complete_unified_package();
+    let package = address_package(AddressStartup::ExactCalls);
     assert_eq!(package.tables.len(), 17);
     let path = root.path().join("unified");
     save(&path, &package, SaveOptions { write_text_dump: true }).unwrap();
@@ -2348,7 +2415,7 @@ fn rebuild_index_reproduces_the_index() {
 fn exact_rows_survive_republication_at_the_same_version() {
     use llmlang_spg::{content_hash, load_record};
     let root = tempfile::tempdir().unwrap();
-    let package = complete_unified_package();
+    let package = address_package(AddressStartup::ExactCalls);
     let versions = &[CALLABLE_EFFECTS_LANGUAGE_VERSION];
     for (table, key, field, replacement) in [
         ("imports", "exact.native_package:native_package", "version", "55".repeat(32)),
@@ -2530,6 +2597,16 @@ fn unified_version_hash_vectors_cover_exports_and_permutations() {
         renamed.version_hash().unwrap(),
         "ad26c7cccdd0757983af374060e1c0e32f42da0834e93ae83fb34d7162c6ed55"
     );
+
+    // Repeated identical exports collapse, but a later conflicting declaration
+    // must still be compared against the first record under that key.
+    let mut repeated = exported.clone();
+    repeated.exports.extend(exported.exports.iter().cloned());
+    repeated.exports.extend(exported.exports.iter().cloned());
+    assert_eq!(repeated.projection().unwrap(), exported.projection().unwrap());
+    repeated.exports.extend(renamed.exports.iter().cloned());
+    let error = repeated.version_hash().unwrap_err();
+    assert!(error.to_string().contains("conflicting selected row key"), "{error}");
 
     // Record permutations are not identity data: the same member sets
     // inserted in ascending and in reversed order hash identically to one

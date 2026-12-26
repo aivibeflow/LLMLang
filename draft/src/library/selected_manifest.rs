@@ -132,26 +132,35 @@ fn record_bytes<T: Serialize>(record: &T) -> Result<Vec<u8>> {
 /// the canonical encoding of the key, collapse identical records and reject
 /// conflicting records with the same key. The key closure returns the key
 /// fields in their canonical key order.
-fn typed_rows<T: Clone + Serialize>(
+fn typed_rows<T: Serialize>(
     input: &[T],
     key: impl Fn(&T) -> Result<Value>,
-) -> Result<Vec<T>> {
+) -> Result<Vec<&T>> {
+    use std::collections::btree_map::Entry;
+
     let mut result = std::collections::BTreeMap::new();
     for row in input {
         let mut key_bytes = Vec::new();
-        crate::record::canonical_json(&key(&row)?, &mut key_bytes)?;
-        let record = record_bytes(row)?;
-        match result.get(&key_bytes) {
-            Some((old, _)) if old != &record => {
-                return Err(invalid("conflicting selected row key"));
+        crate::record::canonical_json(&key(row)?, &mut key_bytes)?;
+        // A unique key needs only the borrowed row for the final projection.
+        // Compare complete canonical records on collisions, retaining the
+        // first encoding only if this key actually repeats.
+        match result.entry(key_bytes) {
+            Entry::Vacant(slot) => {
+                slot.insert((row, None));
             }
-            Some(_) => {}
-            None => {
-                result.insert(key_bytes, (record, row));
+            Entry::Occupied(mut slot) => {
+                let (first, encoded) = slot.get_mut();
+                if encoded.is_none() {
+                    *encoded = Some(record_bytes(*first)?);
+                }
+                if encoded.as_ref() != Some(&record_bytes(row)?) {
+                    return Err(invalid("conflicting selected row key"));
+                }
             }
         }
     }
-    Ok(result.into_values().map(|(_, row)| row.clone()).collect())
+    Ok(result.into_values().map(|(row, _)| row).collect())
 }
 
 impl SelectedManifest {
