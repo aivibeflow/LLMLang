@@ -1133,11 +1133,50 @@ impl PublicInput {
     }
 }
 
+// Diagnostic scheduling for the unpublished conformance server. Restrict
+// solver work without trimming the revision, validation, or proof graph.
+// A deferred check must never supply a receipt, summary or successful status.
+#[cfg(any(feature = "unified-conformance", test))]
+struct Focus(BTreeSet<String>);
+
+#[cfg(any(feature = "unified-conformance", test))]
+impl Focus {
+    fn parse(spec: &str) -> Result<Self> {
+        let mut entries = BTreeSet::new();
+        for entry in spec.split(',') {
+            let pin = entry.strip_prefix("public:").unwrap_or(entry);
+            if pin.len() != 64 || !pin.bytes().all(|c| matches!(c, b'0'..=b'9' | b'a'..=b'f')) {
+                return Err(invalid("invalid floating diagnostic selection"));
+            }
+            entries.insert(entry.to_owned());
+        }
+        Ok(Self(entries))
+    }
+
+    fn includes(&self, job: &Value) -> bool {
+        // A call refinement belongs to its caller, even though the
+        // implementation being compared in this job is the callee.
+        let subject = if job["kind"] == "call_refinement" {
+            &job["caller_impl_hash"]
+        } else {
+            &job["implementation_hash"]
+        };
+        subject.as_str().is_some_and(|hash| {
+            self.0.contains(hash)
+                || (job["kind"] == "public_refinement" && self.0.contains(&format!("public:{hash}")))
+        })
+    }
+}
+
 pub(super) fn run(
     request: &Value, mut solver: Option<&mut Solver>,
     public_queries: &super::proof_derivations::Derivations<Value>,
 ) -> Result<Value> {
     let jobs = list(&request["floating_jobs"])?;
+    #[cfg(feature = "unified-conformance")]
+    let focus = std::env::var_os("LLMLANG_FLOAT_PROOF_FOCUS")
+        .map(|spec| Focus::parse(spec.to_str().unwrap_or_default()))
+        .transpose()?;
     let cache = solver
         .as_ref()
         .and_then(|solver| ReceiptCache::new(request, solver));
@@ -1150,6 +1189,12 @@ pub(super) fn run(
     let mut public_bodies = VerifiedBodies::new();
     let mut verified_refinements = VerifiedRefinements::new();
     for job in body_job_order(jobs) {
+        #[cfg(feature = "unified-conformance")]
+        if solver.is_some() && focus.as_ref().is_some_and(|f| !f.includes(job)) {
+            let checked = Job::prepare(job)?;
+            checks.push(status(checked.row, "UNKNOWN", Some("deferred by floating proof focus")));
+            continue;
+        }
         let evidence = PremiseEvidence {
             bodies: &verified_bodies,
             public_bodies: &public_bodies,
@@ -1262,6 +1307,31 @@ pub(super) fn run(
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn focus_keeps_caller_and_provider_separate() {
+        let provider = "aa".repeat(32);
+        let caller = "bb".repeat(32);
+        let focus = Focus::parse(&format!("{caller},public:{provider}")).unwrap();
+        for (kind, expected) in [
+            ("body_conformance", false),
+            ("public_refinement", true),
+            ("callee_precondition", false),
+        ] {
+            assert_eq!(focus.includes(&json!({
+                "kind":kind, "implementation_hash":provider,
+            })), expected);
+        }
+        assert!(focus.includes(&json!({
+            "kind":"call_refinement", "implementation_hash":provider, "caller_impl_hash":caller,
+        })));
+        assert!(!focus.includes(&json!({
+            "kind":"call_refinement", "implementation_hash":caller, "caller_impl_hash":provider,
+        })));
+        for invalid in ["", "public:", "aa", &"A".repeat(64), &format!("{provider},")] {
+            assert!(Focus::parse(invalid).is_err());
+        }
+    }
 
     #[test]
     fn input_lemma_keys_preserve_equalities_domains_and_constants() {
