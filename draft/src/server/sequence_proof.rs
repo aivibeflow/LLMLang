@@ -7,6 +7,7 @@
 #[cfg(test)]
 pub(crate) mod validator_length;
 mod framing;
+mod layout;
 
 use super::z3_solver::{Outcome, Solver};
 use super::{
@@ -3145,6 +3146,13 @@ pub(super) fn solve(
         let query = check.as_object_mut().expect("sequence check object")
             .remove("conditions").expect("sequence check query");
         let wire = query.as_str().expect("sequence query text");
+        if check["kind"] == super::frame_layout::PROOF_KIND {
+            if let Some(owner) = history.filter(|h| !h.embedded) {
+                if layout::solve(check, wire, manifest, owner, receipts.as_ref(), solver)? {
+                    continue;
+                }
+            }
+        }
         // Only the local CString sequence equation is replayable. Bind the
         // provider pair in sequence_context and still require both live proofs
         // in attach, including after a hit. Other compositions stay off history.

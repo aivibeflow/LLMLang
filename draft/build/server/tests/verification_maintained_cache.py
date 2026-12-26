@@ -45,9 +45,13 @@ def session(binary, root, store):
 
 
 def comparable_queries(checks):
-    """Compare identical body checks across the introduction of CString history."""
+    """Compare unchanged checks across introduction of scoped history keys."""
     for check in checks:
-        if check.get("history_query_digest") == CSTRING:
+        if check["kind"] == "checked_frame_layout" and check.get("history_query_digest"):
+            assert check["certificate_evidence"]["wire_digest"] == "83d7d22cc4ed7a79967881189572066290b5b0575ccbf75b66965d9969245991"
+            assert check["implementation_hash"] == "e73407dc02d4c2c0644b34e186a58d2eac39d07c5179fe86afee709efbc6546c"
+            yield dict(check, history_query_digest=None)
+        elif check.get("history_query_digest") == CSTRING:
             assert check["predicate"] == "owns_c_string(input)" and check["kind"] == "body_conformance"
             assert check["implementation_hash"] == "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b"
             assert check["rule_hash"] == "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640"
@@ -165,7 +169,7 @@ def run(binary, archives, work, names, store="sqlite", reapply=False, wave6=Fals
                     "kind", "implementation_hash", "predicate", "rule_hash", "status",
                     "history_query_digest")} for c in comparable_queries(checks)])
                 row["sequence_queries"] = [
-                    dict(query=c["history_query_digest"], predicate=c["predicate"],
+                    dict(query=c["history_query_digest"], predicate=c.get("predicate", c["kind"]),
                          status=c["status"], solver=c["solver_check"],
                          reuse=c.get("verification_run_reuse"))
                     for c in checks if c.get("history_query_digest")]

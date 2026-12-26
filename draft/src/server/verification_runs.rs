@@ -138,6 +138,11 @@ fn projection_input(program: &Program, dependencies: &BTreeMap<String, &Program>
 }
 
 fn sequence_context(check: &Value, query_digest: &str) -> Value {
+    if check["kind"] == super::frame_layout::PROOF_KIND {
+        return json!({"check_kind": check["kind"], "contract_hash": check["contract_hash"],
+            "body_hash": check["body_hash"], "providers": check["providers"],
+            "certificate_query_digest": query_digest});
+    }
     let mut context = json!({"check_kind": "sequence_rule", "contract_hash": check["contract_hash"],
         "rule_hash": check["rule_hash"], "certificate_query_digest": query_digest});
     if let Some(providers) = check.get("c_string_providers") {
