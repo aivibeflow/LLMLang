@@ -674,6 +674,13 @@ Each node carries its package's load level. Packages with no dependencies
 are at level 0. A dependent package is one level above its deepest
 dependency. The webview places higher package levels above lower ones.
 
+When inspecting a unified publication, full raw and function reads check
+the live package against the loaded catalog. Inline and record graph
+reads also check resolved publications. A changed spelling can retain
+both BodyHash and ImplHash. The server rejects a different stored row
+even in that case. Workspace diagnostics remain available for incomplete
+drafts. Inspection grants no permission to publish, verify or build.
+
 For a complete raw package or workspace, set `include_record_graph` to
 `true` to request typed links in `record_graph.edges`. A unified
 `versions` row has one outgoing `SelectedMember` link for each row named

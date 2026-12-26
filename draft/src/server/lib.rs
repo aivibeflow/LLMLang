@@ -859,6 +859,9 @@ impl Server {
 
     fn start_workspace(&mut self, mut next: State, id: &str, program: Program) -> Result<Value> {
         require_profile(program.unified, &program.manifest.language_version)?;
+        if !id.is_empty() {
+            self.check_live_snapshot(&program)?;
+        }
         next.sequence = next
             .sequence
             .checked_add(1)
@@ -940,7 +943,8 @@ impl Server {
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
         run_timing::measure("mcp-stage", "apply_change_set/validate edited program", || {
-            self.validate_edit(&mut workspace.program)
+            self.validate_edit(&mut workspace.program)?;
+            self.check_live_inputs(&workspace.program)
         }).map_err(|error| dependency_upgrade::with_verified_selection(self, &workspace, error))?;
         let diagnostics = run_timing::measure(
             "mcp-stage", "apply_change_set/staged duplicate discovery", || {
@@ -4149,6 +4153,7 @@ impl Server {
         self.check_workspace_base(workspace)?;
         let package = self.validate(program)
             .map_err(|error| dependency_upgrade::with_verified_selection(self, workspace, error))?;
+        self.check_live_inputs(program)?;
         // The same closure check runs again on the final stamped candidate.
         run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
             publication::check_revision(self, program)
@@ -4765,6 +4770,7 @@ impl Server {
         run_timing::measure("mcp-stage", "import_package/reconstruct published selection", || {
             publication::check_import(self, &program)
         })?;
+        self.check_live_inputs(&program)?;
         self.check_file_resource_output(&program, &package)?;
         self.check_layout_size_output(&program, &package)?;
         let (ordinary_validator, reserved_renderers, ordinary_frames, ordinary_helpers, ordinary_launchers) = self.check_linked_publication_outputs(&program)?;
@@ -5010,6 +5016,13 @@ impl Server {
                     "only_features evidence requires the default native scalar artifact and runtime"));
             }
             capability_graph = members.capability_graph(self, program, target, true)?;
+            // Do not resolve off-target packages or require a draft on disk.
+            if !candidate {
+                self.check_live_snapshot(program)?;
+            }
+            for provider in dependencies.values() {
+                self.check_live_snapshot(provider)?;
+            }
             refinement_contexts = dependency_upgrade::build_refinements(
                 self, program, &dependencies, target, &members, &capability_graph["digest"],
             )?;
@@ -5214,6 +5227,36 @@ impl Server {
         Ok(())
     }
 
+    // VersionHash, ImplHash and the feature index do not identify a spelling.
+    // Reuse cold recovery's decoder and exact row comparison before consuming
+    // an active publication, including a provider in a warm process.
+    fn check_live_snapshot(&self, active: &Program) -> Result<()> {
+        if !active.unified {
+            return Ok(());
+        }
+        let path = self.package_path(active)?;
+        let (disk, stored_id) = Self::load_snapshot(&path)
+            .map_err(|e| validation(format!("live publication {}: {}", active.name, e.message)))?;
+        if stored_id != catalog_key(active)? || !disk.same_stored_program(active) {
+            return Err(validation(format!("active package differs from the restored catalog: {}", active.name)));
+        }
+        Ok(())
+    }
+
+    // A draft can legitimately differ from the live root. Authenticate
+    // the current base separately and resolve pins from the edited graph.
+    fn check_live_inputs(&self, program: &Program) -> Result<()> {
+        if program.unified {
+            if let Some((_, current)) = self.active_unified(&program.name)? {
+                self.check_live_snapshot(current)?;
+            }
+            for provider in self.resolve_unified_dependencies(program)?.values() {
+                self.check_live_snapshot(provider)?;
+            }
+        }
+        Ok(())
+    }
+
     /// Recheck content identities before using restored catalog rows. This
     /// does not require the other packages of a stale caller to be active.
     fn revalidate_catalog(&self, state: &State) -> Result<()> {
@@ -5225,11 +5268,7 @@ impl Server {
                 if program.unified {
                     self.check_version_hash_integrity(program)?;
                     publication::check_import(self, program)?;
-                    let (disk, stored_id) = Self::load_snapshot(&self.package_path(program)?)?;
-                    if stored_id != *id || !disk.same_stored_program(program)
-                    {
-                        return Err(validation("active package differs from the restored catalog"));
-                    }
+                    self.check_live_snapshot(program)?;
                 }
                 Ok(())
             };
@@ -8649,6 +8688,25 @@ mod tests {
             let saved = directory.path().join("prior");
             let bytes = fs::read(old.join("functions.dump")).unwrap();
             assert_ne!(bytes, fs::read(replacement.join("functions.dump")).unwrap());
+            // Same VersionHash and ImplHash, different valid name. Keep
+            // the original verification history and every other table.
+            let files = ["functions.dump", "functions.index.pb"];
+            let index = fs::read(old.join(files[1])).unwrap();
+            for file in files {
+                fs::copy(replacement.join(file), old.join(file)).unwrap();
+            }
+            for (tool, args) in [
+                ("inspect_spg", json!({"package_name":"named","table":"functions"})),
+                ("open_workspace", json!({"package_name":"named"})),
+                ("build_package", json!({"package_name":"named","target":"linux-x86_64"})),
+            ] {
+                let error = server.call(tool, args).unwrap_err();
+                assert_eq!(error.code, "ValidationFailed");
+                assert!(error.message.contains("differs from the restored catalog"), "{error}");
+            }
+            fs::write(old.join(files[0]), &bytes).unwrap();
+            fs::write(old.join(files[1]), index).unwrap();
+            server.call("inspect_spg", json!({"package_name":"named","table":"functions"})).unwrap();
             // Simulate a journal left by a writer before the immutable row
             // check. Both the staged publication and its dump are valid.
             let mut next = server.state.clone();
@@ -9974,7 +10032,12 @@ mod tests {
             &BTreeMap::from([(base_value.clone(), new_value.clone())]));
         let middle_id = catalog_key(&middle_program).unwrap();
         let middle_hash = middle_program.tables["versions"].keys().next().unwrap().clone();
-        server.state.activate(&middle_id, middle_program);
+        // This is an input to real MCP authoring below. Switch the
+        // restamped provider on disk together with its catalog entry.
+        let path = server.package_path(&middle_program).unwrap();
+        let mut next = server.state.clone();
+        next.activate(&middle_id, middle_program);
+        server.persist_publication(next, &middle_id, &path, "fixture").unwrap();
 
         // The consumer: a portable binding for its entry and a macOS-only
         // binding for an auxiliary function, each body one exact package

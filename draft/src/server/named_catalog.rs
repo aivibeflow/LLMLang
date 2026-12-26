@@ -93,34 +93,52 @@ fn named_lowering_catalog() -> crate::Result<()> {
         "../../build/server/tests/fixtures/package_equivalence_snapshot.json"
     )).unwrap();
     let mut expected = BTreeSet::new();
+    let mut identities = BTreeSet::new();
     for row in inventory["rows"].as_array().unwrap() {
         let owner = row["package"].as_str().unwrap().split_once('/').unwrap().1;
+        assert!(identities.insert((owner, row["impl_hash"].as_str().unwrap())));
         if !matches!(owner, "darwin_io" | "syscalls" | "builtin") {
             assert!(expected.insert((owner, row["impl_hash"].as_str().unwrap())));
         }
     }
     assert_eq!(expected.len(), 322);
     for program in &programs {
-        if matches!(program.name.as_str(), "darwin_io" | "syscalls" | "builtin") {
-            continue;
-        }
         let package = server.combined_package(program)?;
         let bindings = server.native_catalogs(program)?;
         let owners = server.native_owners(program, &package)?;
         for (id, row) in &program.tables["functions"] {
-            assert!(expected.remove(&(program.name.as_str(), id.as_str())), "{id}");
+            let key = (program.name.as_str(), id.as_str());
+            assert!(identities.remove(&key), "{id}");
             let scope = llmlang_spg::target_scope(row).map_err(validation)?;
             let signature = package.function_signature(row).map_err(validation)?;
             let contract = row["provided_contract_hash"].as_str().unwrap();
-            assert_eq!(changes::function_identity(
-                &signature.typed, &row["canonical_body"], contract, scope,
-            )?, *id);
+            // Reproduce the archived key from the original bytes, even
+            // when the current typed frontend must refuse the program.
+            if let Some(import) = package.c_import(row).map_err(validation)? {
+                assert_eq!(program.name, "darwin_io");
+                assert_eq!(changes::foreign_identity(
+                    &signature.typed, import, contract, row.get("c_import").is_some(),
+                )?, *id);
+                continue;
+            }
+            let authored = changes::function_identity(&signature.typed, &row["canonical_body"], contract, scope)?;
+            if matches!(program.name.as_str(), "syscalls" | "builtin") {
+                if authored != *id {
+                    assert_eq!(native::implementation_identity(
+                        &program.name, &package, row, &bindings.interfaces[id],
+                    )?, *id);
+                }
+                continue;
+            }
+            assert!(expected.remove(&key), "{id}");
+            assert_eq!(authored, *id);
             let rendered = round_trip(id, row["canonical_body"].as_str().unwrap());
             let target = if scope == ("", "") { native::LINUX_X86_64 } else { scope };
             native::replay_named_body(&package, row, &rendered, &bindings, &owners, target)
                 .unwrap_or_else(|error| panic!("{} {id}: {error}", program.name));
         }
     }
+    assert!(identities.is_empty(), "{identities:?}");
     assert!(expected.is_empty(), "{expected:?}");
     Ok(())
 }

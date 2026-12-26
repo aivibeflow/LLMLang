@@ -186,6 +186,24 @@ def check(binary, work):
             warm = verify(client, ws)["cache_stats"]
             for kind in ("generation", "verdicts"):
                 assert warm[kind]["hits"] > 0 and warm[kind]["misses"] == 0, warm
+            # Install a second valid spelling under identical immutable
+            # hashes without using the publication transaction. No other
+            # table changes, including the verification evidence.
+            live = state / "packages" / NAME / "@unified"
+            files = ("functions.dump", "functions.index.pb")
+            try:
+                for file in files:
+                    (live / file).write_bytes((loser / file).read_bytes())
+                for tool, args in [
+                    ("inspect_spg", {"package_name": NAME, "table": "functions", "key": app}),
+                    ("verify_workspace", scope(ws)), ("commit_workspace", scope(ws)),
+                ]:
+                    error = client.call(tool, args, succeeds=False)
+                    assert error["code"] == "ValidationFailed" and "differs from the restored catalog" in error["message"], error
+            finally:
+                for file in files:
+                    (live / file).write_bytes((path / file).read_bytes())
+            assert tables(client) == rows
             package = publish(client, ws)
             assert package["version_hash"] == pins["version_hash"]
             assert (Path(package["package_path"]) / "functions.dump").read_bytes() == (path / "functions.dump").read_bytes()

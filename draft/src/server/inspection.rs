@@ -91,6 +91,15 @@ impl Server {
             }
         }
 
+        // A resolved view must witness the exact persisted inputs. Keep raw
+        // workspace diagnostics available even for incomplete drafts.
+        if published && program.unified {
+            if selection.include_record_graph || matches!(selection.mode, Mode::Inline) {
+                self.check_live_inputs(program)?;
+            } else if table.is_none() || table == Some("functions") {
+                self.check_live_snapshot(program)?;
+            }
+        }
         let inline = match selection.mode {
             Mode::Raw => None,
             Mode::Inline => {

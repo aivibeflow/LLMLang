@@ -55,6 +55,37 @@ def recovery(args, root, store, provider):
     assert set(persisted(root, store)) == {"state"}
 
 
+def stale_provider(client, provider, name, ws, inputs=None):
+    # Keep the root, provider pin and capability index unchanged. A warm
+    # graph or proof cache cannot supply bytes missing from the live store.
+    dump = Path(provider["package_path"]) / "functions.dump"
+    data = dump.read_bytes()
+    checks = [
+        ("inspect_spg", {**name, "mode": "inline", "table": "functions"}),
+        ("inspect_spg", {**name, "include_record_graph": True}),
+        ("inspect_spg", {"package_name": provider["package_name"], "table": "functions"}),
+    ]
+    if inputs is not None:
+        checks.extend([
+            ("apply_change_set", {**scope(ws), "idempotency_key": "damaged",
+                "operations": [{"op": "put_contract", "id": "plain", "rules": []}]}),
+            ("verify_workspace", scope(ws)),
+            ("commit_workspace", scope(ws)),
+            ("build_package", {**name, "target": "linux-x86_64", "expected_build_inputs": inputs}),
+        ])
+    try:
+        dump.write_bytes(data[:-1])
+        for tool, request in checks:
+            error = client.call(tool, request, succeeds=False)
+            assert error["code"] == "ValidationFailed" and "live publication " + provider["package_name"] in error["message"], (tool, error)
+        assert client.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == ws["revision"]
+    finally:
+        dump.write_bytes(data)
+    restored = client.call("inspect_spg", {**name, "mode": "inline", "table": "functions"})
+    assert restored["imports"] == {provider["package_name"] + ":native_package": provider["version_hash"]}
+    assert all(row["named_text"]["text"] for row in restored["tables"]["functions"].values())
+
+
 def exercise(args, root, store):
     state = root / "author"
     with session(args.conformance, state, store) as client:
@@ -71,9 +102,13 @@ def exercise(args, root, store):
         assert inputs["resolved_dependencies"] == built["resolved_dependencies"]
         assert {b["package_name"] for b in inputs["bindings"]} == {
             provider["package_name"], package["package_name"]}
+        stale_provider(client, provider, name, ws, inputs)
+        replay = client.call("build_package", {**request, "expected_build_inputs": inputs})
+        assert replay["build_inputs"] == inputs
     before = persisted(state, store)
     with session(args.production, state, store) as client:
         assert client.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == ws["revision"]
+        stale_provider(client, provider, name, ws)
         refused(client, "create_package", {"name": "new", "unified": True, "language_version": "2.5.8.1.1"})
         refused(client, "open_workspace", name)
         refused(client, "verify_workspace", scope(ws))

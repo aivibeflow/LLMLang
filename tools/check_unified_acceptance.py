@@ -260,13 +260,16 @@ def report(args):
     controls = [TESTS + f for f in ("unified_adoption_e2e.py", "unified_readiness.rs", "unified_transitive_e2e.py",
                                     "unified_duplicates_e2e.py", "verification_reuse_target.py")]
     codec = "draft/build/library/tests/unified_profile.rs"
+    live_named = ["draft/reports/implementation-073-075-live-named." + ext for ext in ("md", "json")]
+    live_named += ["tools/bootstrap/check_live_named_catalog.py", TESTS + "fixtures/framing_readiness.json",
+                   SERVER + "inspection.rs", TESTS + "unified_named_writers_e2e.py"]
     references = {
         "AG-1": [PROFILE, "plan-adr.md"],
-        "AG-2": [SNAPSHOT, "tools/check_unified_coverage.py"],
-        "AG-3": [SERVER + "lib.rs", "draft/adr/implementation-073-075-ast.md", *controls[:2]],
+        "AG-2": [SNAPSHOT, "tools/check_unified_coverage.py", SERVER + "named_catalog.rs", *live_named],
+        "AG-3": [SERVER + "lib.rs", "draft/adr/implementation-073-075-ast.md", *controls[:2], *live_named],
         "AG-4": projection + controls,
         "AG-5": [codec, release, TESTS + "mcp_upgrade_e2e.py"],
-        "AG-6": [DOCS[1], "draft/build/library/proto/storage.proto", *projection, *controls],
+        "AG-6": [DOCS[1], "draft/build/library/proto/storage.proto", *projection, *controls, *live_named],
         "AG-7": [VECTORS, "tools/check_unified_vectors.py", "draft/build/library/tests/support/unified_vectors.rs"],
         "AG-8": [PROFILE, COMPARISON],
         "AG-9": DOCS,
@@ -276,7 +279,7 @@ def report(args):
         "U141": ["review/2026-12-15-adr-073-075-semantic-audit.md", followup],
         "U142": ["review/2026-12-15-adr-073-075-security-audit.md", followup, *projection, *controls],
         "U143": [followup, *controls],
-        "U144": [PROFILE, ledger],
+        "U144": [PROFILE, ledger, *live_named],
         "U145": [workflow],
         "U146": [ledger, "plan-adr.md"],
         "U147": [PROFILE, "plan-adr.md", "tools/check_plans.py", "tools/check_unified_acceptance.py"],
