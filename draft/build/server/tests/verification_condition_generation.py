@@ -49,21 +49,26 @@ def compare(root):
         if counts[REQUEST]:
             print(i, row["op"], counts[REQUEST], counts[GENERATE])
     assert [(x[REQUEST], x[GENERATE]) for x in counted if x[REQUEST]] == [(236, 51), (236, 0)]
-    # Accept the two documented baseline builds, with or without the
-    # previous closed-condition cache. Preserve its exact counts in both.
+    # Preserve the exact counts of each generation family already
+    # present in the documented baseline being compared.
     previous = [Counter(r["counts"]) for r in requests[0]]
     closed = [(x[REQUEST], x[GENERATE]) for x in previous if x[REQUEST]]
     assert not closed or closed == [(236, 51), (236, 0)]
-    assert all(not x[SELECTED] for x in previous)
+    prior_selected = [(x[SELECTED], x[RENDER]) for x in previous if x[SELECTED]]
     selected = [(x[SELECTED], x[RENDER]) for x in counted if x[SELECTED]]
     print("provider conditions", selected)
     assert selected == [(9, 4), (10, 0), (10, 0), (7, 2), (19, 0), (8, 0)]
-    hits = sum(q - n for q, n in selected) + (0 if closed else 421)
-    misses = sum(n for _, n in selected) + (0 if closed else 51)
+    assert not prior_selected or (closed and prior_selected == selected)
+    assert not any(x["request record result"] for x in previous)
+    assert [(x["request record result"], x["derive record result"])
+            for x in counted if x["request record result"]] == [(3, 1), (3, 0)]
+    hits = 5 + (0 if prior_selected else 57) + (0 if closed else 421)
+    misses = 1 + (0 if prior_selected else 6) + (0 if closed else 51)
     # All distinct condition strings in this fixture fit in the existing
     # disk slots. Import and restart rebuild selected plans independently,
     # causing four extra disk hits on the same stdlib material.
-    for group, expected in (("generation", (hits, misses)), ("generation_disk", (misses + 4, misses))):
+    disk_hits = misses + (0 if prior_selected else 4)
+    for group, expected in (("generation", (hits, misses)), ("generation_disk", (disk_hits, misses))):
         delta = [sum(b["cache_stats"][group][key] - a["cache_stats"][group][key]
                      for a, b in zip(before, after, strict=True)) for key in ("hits", "misses")]
         assert tuple(delta) == expected, (group, delta)
