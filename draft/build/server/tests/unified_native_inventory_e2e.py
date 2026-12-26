@@ -37,7 +37,7 @@ def report(path, form):
     return metadata
 
 
-def chain(directory, delta, broken=False, bare=False, data=False):
+def chain(directory, delta, broken=False, bare=False, data=False, leaf_osabi=None):
     origin = directory / "$ORIGIN"
     origin.mkdir(exist_ok=True)
 
@@ -49,6 +49,8 @@ def chain(directory, delta, broken=False, bare=False, data=False):
         if dep:
             cmd += ["-Wl,--no-as-needed", dep.name if bare else "$ORIGIN/" + dep.name]
         subprocess.run(cmd, cwd=directory, check=True, timeout=20)
+        if dep is None and leaf_osabi:
+            run("elfedit", "--output-osabi", leaf_osabi, path)
         if root:
             return path
         file = directory / ("libllmlang_native_" + digest(path) + ".so")
@@ -130,6 +132,14 @@ def check(binary, root, store):
     with session(binary, state, store) as c:
         w = author(c)
         request = dict(scope(w), native_candidate=REQUEST)
+        for path, kind in [(archive, "static_archive"), (main, "shared_library")]:
+            original = path.read_bytes()
+            run("elfedit", "--output-osabi", "FreeBSD", path)
+            report(path, kind)
+            rejected = c.call("verify_workspace", request, succeeds=False)
+            assert rejected["code"] == "BuildFailed" and "ABI" in rejected["message"], rejected
+            path.write_bytes(original)
+            report(path, kind)
         prepared = c.call("verify_workspace", request)
         assert prepared["report"]["ok"]
         inputs = prepared["native_candidate"]["build_inputs"]
@@ -210,6 +220,18 @@ def check(binary, root, store):
             del stale["shared"]["shared_inventory"]["dependencies"][last][key]
             refuse(dict(BUILD, expected_native_resolutions=list(stale.values())), "MissingDependency")
         saved_archive = archive.read_bytes()
+        # The exported member is unchanged. Only its second, required
+        # member carries a contradictory OS ABI.
+        run("elfedit", "--output-osabi", "FreeBSD", directory / "helper.o")
+        run("ar", "rcs", archive, directory / "helper.o")
+        report(archive, "static_archive")
+        refuse(reason="ELF OS ABI")
+        archive.write_bytes(saved_archive)
+        report(archive, "static_archive")
+        # Rebuild all parents so each content-addressed edge is current.
+        chain(directory, 3, leaf_osabi="FreeBSD")
+        refuse(reason="Linux-compatible OS ABI")
+        chain(directory, 3)
         source.write_text("extern int absent(int); int inventory_call(int n){return absent(n);}")
         run("cc", "-fPIC", "-c", source, "-o", directory / "fixed.o")
         run("ar", "rcs", archive, directory / "fixed.o")

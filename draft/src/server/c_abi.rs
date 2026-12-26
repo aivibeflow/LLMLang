@@ -806,6 +806,19 @@ pub(super) fn stage_imports(
             .lines()
             .filter_map(|line| line.trim().strip_prefix("Machine:"))
             .collect();
+        // Use the numeric e_ident bytes from the same readelf headers as
+        // Machine, avoiding tool-specific names for the GNU OS ABI.
+        let mut identifiers = headers.lines()
+            .filter_map(|line| line.trim().strip_prefix("Magic:"));
+        if identifiers.clone().count() != machines.len() || !identifiers.all(|ident| {
+            ident.split_whitespace().nth(7)
+                .and_then(|byte| u8::from_str_radix(byte, 16).ok())
+                .is_some_and(linux_elf_osabi)
+        }) {
+            return Err(ServerError::new(
+                "BuildFailed", format!("C import archive {name} requires Linux-compatible ELF OS ABI"),
+            ));
+        }
         if machines.is_empty()
             || machines
                 .iter()
@@ -1176,6 +1189,12 @@ fn check_darwin_system_libraries(
         }
     }
     Ok(environment)
+}
+
+// EI_OSABI is independent of the ELF class, byte order and machine.
+// The GNU/Linux target accepts generic System V and GNU/Linux objects.
+pub(super) fn linux_elf_osabi(tag: u8) -> bool {
+    matches!(tag, 0 | 3) // ELFOSABI_NONE, ELFOSABI_GNU
 }
 
 fn inspect_archive(command: &mut Command) -> Result<String> {

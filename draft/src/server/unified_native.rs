@@ -467,6 +467,13 @@ fn discover_artifacts(
     Ok((artifacts, paths, metadata))
 }
 
+fn linux_shared_header(bytes: &[u8]) -> bool {
+    // ELF64, little endian, current version, Linux OS ABI, ET_DYN, EM_X86_64.
+    bytes.starts_with(b"\x7fELF\x02\x01\x01")
+        && bytes.get(7).copied().is_some_and(super::c_abi::linux_elf_osabi)
+        && bytes.get(16..20) == Some(&[3, 0, 62, 0])
+}
+
 /// The mandatory machine-level validation of the selected artifact (plan
 /// item 050): the production build path checks that the selected file is a
 /// readable archive of the selected form before staging. A failure is
@@ -514,9 +521,7 @@ fn validate_artifact(
                             | [0xba, 0xbe, 0xfe, 0xca, ..]
                     )
                 } else {
-                    // ELF64, little endian, current version, ET_DYN, EM_X86_64.
-                    magic.starts_with(b"\x7fELF\x02\x01\x01")
-                        && magic.get(16..20) == Some(&[3, 0, 62, 0])
+                    linux_shared_header(&magic)
                 };
                 if valid {
                     Ok(())

@@ -134,3 +134,40 @@ execution assumes stable published files, a compatible GNU host and no
 interposition. This is a build and replay check, with no runtime
 authentication or general ELF correctness theorem. Native behavior
 remains `ASSUMED` and builds remain `unchecked`. No Darwin execution.
+
+## Linux ELF OS ABI compatibility
+
+On `6db7c9aaf31f57e761ce0be1a8172750629efaca` the ordinary consumer
+build selected both an archive and a shared object after GNU elfedit
+changed their OS ABI to FreeBSD and the fixture refreshed their version
+reports. The receipt identities matched those files. Loading the test
+shared object directly on the GNU/Linux host failed with
+`ELF file OS ABI invalid`. The machine, byte order and ELF class had
+all remained unchanged.
+
+The Linux x86-64 [archive check](../src/server/c_abi.rs) reads EI_OSABI
+from each member's numeric ELF identification bytes in GNU readelf
+output. The [shared check](../src/server/unified_native.rs) reads the
+same byte directly for selected roots and the
+[dependency inventory](../src/server/unified_native/inventory.rs).
+Both accept System V (0) and GNU/Linux (3). An incompatible tag fails
+after selection, including when another linkage form is available.
+This checks an explicit target constraint. It does not establish the
+implementation's calling convention, behavior, ELF ABI version support
+or general loader compatibility.
+
+Run the inventory command above and the following command from
+`draft/build/server` with GNU elfedit available.
+
+```sh
+python3 -B tests/unified_native_preference_e2e.py target/debug/llmlang-server
+```
+
+The inventory test rejects both incompatible candidate forms, a second
+archive member and a transitive shared leaf with rebuilt content-addressed
+parents. The preference test exercises ordinary builds against the pinned
+routes provider. Both stores reject the incompatible selection without
+publishing a fallback. Replacing System V with GNU requires fresh artifact
+and metadata identities while preserving bindings, owner, implementation
+and contract. Exact replay of the new inputs executes the consumer with
+result 21. Restoring the original bytes restores the original replay.
