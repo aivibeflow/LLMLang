@@ -21,6 +21,11 @@ The [Linux framing publication](bootstrap_spg_framing/README.md),
 with exact content-addressed pins. Import that closure into its own
 catalog. The table above describes the historical labeled selections.
 
+The [Linux examples](../examples/profiles/linux-x86_64/README.md)
+reuse those unified builtin and syscall roots. They select their own
+[extended stdlib and arithmetic packages](profiles/linux-examples)
+in a separate catalog.
+
 Import dependencies before their consumers. Follow the
 [MCP bootstrap guide](../docs/bootstrap.md) for the import steps.
 Superseded historical snapshots remain recoverable from Git history.
@@ -29,8 +34,9 @@ Superseded historical snapshots remain recoverable from Git history.
 
 [Check the roster](../../tools/check_unified_coverage.py) from the
 repository root with `python3 -B tools/check_unified_coverage.py`.
-Count stored rows per selection. The 23 product directories contain
-734 function rows, up from 732 at `fb2a64b4`.
+Count stored rows per selection. The 37 product directories contain
+814 function rows, including 56 in the Linux application selection and
+24 [local syscall example rows](profiles/linux-syscall-examples/README.md).
 Each has a single version. The historical comparison still covers 694
 rows including 55 framing, 33 compiler and four stdio inputs now held in test fixtures.
 
@@ -41,6 +47,11 @@ rows including 55 framing, 33 compiler and four stdio inputs now held in test fi
 | Unified Linux compiler | 35 | Replaces 33 functions and binds two additional helpers |
 | Ten labeled examples | 18 | Default native build and process contracts, including eight private helpers |
 | Unified Linux providers | 38 | Independent builtin, syscall and stdlib selections of 4, 9 and 25 rows |
+| Unified example providers | 51 | 43 stdlib rows plus four each for calculator and balance |
+| Unified example programs | 5 | One Linux entry per program |
+| Unified syscall example dependencies | 11 | Eight pure decisions, a bounded diagnostic and two address functions |
+| Unified syscall example control flow | 8 | Seven local decision functions and the copy argument preflight |
+| Unified pipe frame | 5 | Conditional pair, poll and settlement decisions for 0006 |
 | Unified framing and stdio | 59 | 55 current framing implementations and four replacement forwards |
 
 Across the 602 labeled rows, 580 distinct implementations have selected

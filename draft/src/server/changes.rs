@@ -1668,8 +1668,8 @@ pub(super) fn put_unified_function(
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));
         }
-        super::launch_arguments::check_contract(package, provided)?;
         if owner == llmlang_spg::canonical_ast::ordinary_run_frame::OWNER {
+            super::launch_arguments::check_contract(package, provided)?;
             let body = syn::parse_str::<syn::Block>(source).map_err(crate::validation)?;
             if llmlang_spg::canonical_ast::bootstrap_launcher::check_ordinary_launch_source(&body).is_ok() {
                 let (named, canonical) = super::startup_frame::ordinary_launcher::author(
@@ -1686,6 +1686,7 @@ pub(super) fn put_unified_function(
             .ok_or_else(|| invalid("missing named LaunchArgs dispatch"))?;
         let dispatch = llmlang_spg::canonical_ast::launch_arguments::EntryDispatch::from_body(&body.body)
             .map_err(crate::validation)?;
+        super::launch_arguments::check_dispatch_contract(package, provided, &dispatch)?;
         super::launch_arguments::frame_ref(&dispatch, package)?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));

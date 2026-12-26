@@ -318,6 +318,9 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
     let candidate = pipe_poll_archive::project(source, &providers).map_err(validation)?;
     for (before, after) in [
         ("&mut fds[0]", "&mut fds[1]"),
+        ("[-1_i32; 2]", "[-1_i32; 1]"),
+        ("poll(&mut entry, 1, 1000)", "poll(&mut entry, 2, 1000)"),
+        ("fd: fds[0]", "fd: fds[1]"),
         ("poll(&mut entry, 1, 10)", "poll(&mut entry, 1, 1000)"),
         ("entry.revents & POLLIN", "entry.events & POLLIN"),
         ("&& unsafe { read", "|| unsafe { read"),
@@ -391,7 +394,8 @@ fn archived_pipe_poll_short_circuits_and_closes_both_descriptors() -> Result<()>
     let (output, providers) = lower(&package)?;
     let file = syn::parse_file(&output.source).map_err(validation)?;
     let item = checked_item(&file)?;
-    historical(item, &providers)?;
+    let comparison = historical(item, &providers)?;
+    crate::native_resource::affine::pipe_pair::check(&comparison["body"]);
     let mut corrupt = item.clone();
     let original = corrupt.block.to_token_stream().to_string();
     let edit = original.replacen("entry . revents & POLLIN", "entry . events & POLLIN", 1);
@@ -424,6 +428,8 @@ fn archived_pipe_poll_short_circuits_and_closes_both_descriptors() -> Result<()>
                 let pair = unsafe { &mut *(pointer as *mut [i32; 2]) };
                 assert_eq!(*pair, [-1, -1]);
                 if trace.mode == 1 { return -24; }
+                // A failed copy can modify storage without installing either end.
+                if trace.mode == 11 { pair[0] = 40; return -14; }
                 *pair = [40, 41];
                 0
             })
@@ -442,6 +448,7 @@ fn archived_pipe_poll_short_circuits_and_closes_both_descriptors() -> Result<()>
                     1000 => {
                         trace.calls.push("poll-ready");
                         if trace.mode == 4 { return 0; }
+                        if trace.mode == 12 { entry.revents = 1; return -4; }
                         entry.revents = match trace.mode {
                             5 => 16,
                             10 => 17,
@@ -459,6 +466,7 @@ fn archived_pipe_poll_short_circuits_and_closes_both_descriptors() -> Result<()>
                 trace.calls.push("write");
                 assert_eq!((fd, length), (41, 1));
                 assert_eq!(unsafe { *(pointer as *const u8) }, b'x');
+                if trace.mode == 13 { return -4; }
                 if trace.mode == 3 { 0 } else { 1 }
             })
         }
@@ -469,6 +477,7 @@ fn archived_pipe_poll_short_circuits_and_closes_both_descriptors() -> Result<()>
                 assert_eq!((fd, length), (40, 1));
                 let byte = unsafe { &mut *(pointer as *mut u8) };
                 assert_eq!(*byte, 0);
+                if trace.mode == 14 { *byte = b'x'; return -4; }
                 if trace.mode == 6 { return 0; }
                 *byte = if trace.mode == 7 { b'y' } else { b'x' };
                 1
@@ -479,11 +488,11 @@ fn archived_pipe_poll_short_circuits_and_closes_both_descriptors() -> Result<()>
             TRACE.with_borrow_mut(|trace| match fd {
                 41 => {
                     trace.calls.push("close-output");
-                    if trace.mode == 8 { -4 } else { 0 }
+                    if matches!(trace.mode, 8 | 15) { -4 } else { 0 }
                 }
                 40 => {
                     trace.calls.push("close-input");
-                    if trace.mode == 9 { -4 } else { 0 }
+                    if matches!(trace.mode, 9 | 15) { -4 } else { 0 }
                 }
                 _ => panic!("unexpected close descriptor: {fd}"),
             })
@@ -510,6 +519,11 @@ fn archived_pipe_poll_short_circuits_and_closes_both_descriptors() -> Result<()>
                 (8, 1, &complete),
                 (9, 1, &complete),
                 (10, 0, &complete),
+                (11, 1, &["pipe"]),
+                (12, 1, &["pipe", "poll-empty", "write", "poll-ready", "close-output", "close-input"]),
+                (13, 1, &["pipe", "poll-empty", "write", "close-output", "close-input"]),
+                (14, 1, &complete),
+                (15, 1, &complete),
             ];
             for &(mode, status, calls) in cases {
                 TRACE.set(Trace { mode, calls: Vec::new() });

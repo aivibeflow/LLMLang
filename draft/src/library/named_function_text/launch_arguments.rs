@@ -177,6 +177,40 @@ impl Parse for LaunchArguments {
     fn parse(input: ParseStream<'_>) -> syn::Result<Self> {
         let body;
         braced!(body in input);
+        // An early arity rejection followed by an unconditional status
+        // has one exact-count arm. Keep the existing dispatch identity.
+        if body.peek(Token![if]) {
+            body.parse::<Token![if]>()?;
+            let namespace: Ident = body.parse()?;
+            body.parse::<Token![::]>()?;
+            let operation: Ident = body.parse()?;
+            let args;
+            parenthesized!(args in body);
+            let parameter = args.parse()?;
+            if namespace != "slice" || operation != "len" || !args.is_empty() {
+                return Err(body.error("startup guard requires intrinsic slice::len"));
+            }
+            body.parse::<Token![!=]>()?;
+            let count = unsigned(&body)?;
+            let rejected;
+            braced!(rejected in body);
+            let fallback = status(&rejected)?;
+            rejected.parse::<Token![;]>()?;
+            let accepted = status(&body)?;
+            body.parse::<Token![;]>()?;
+            if !rejected.is_empty() || !body.is_empty() {
+                return Err(body.error("unexpected continuation of startup guard"));
+            }
+            return Ok(Self {
+                parameter,
+                dispatch: EntryDispatch::Exit(Dispatch {
+                    arms: vec![Arm { count, guard: None, status: accepted }],
+                    fallback,
+                }),
+                mode_name: None,
+                preflight_name: None,
+            });
+        }
         let mode_name = if body.peek(Token![let]) {
             body.parse::<Token![let]>()?;
             let name = body.parse::<Ident>()?;
