@@ -81,7 +81,7 @@ pub(super) fn plan(
         let (pin, _) = receiver_type(&body.parameters[0])
             .ok_or_else(|| validation("missing cleanup record"))?;
         let d = super::native_record::declaration(package, pin)?;
-        !d.parents.is_empty()
+        !d.parents.is_empty() || d.fields.iter().any(|f| matches!(&f.kind, llmlang_spg::structure::MemberType::Scalar(t) if matches!(t.as_str(),"IWord"|"UWord")))
             || d.fields
                 .iter()
                 .any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }))
@@ -173,6 +173,12 @@ pub(super) fn plan(
                 },
             ),
             Read::Unit => (json!("Unit"), Value::Null),
+            Read::Pod(n) => {
+                if n.is_word() { return Err(validation("word cast requires a selected qualified record")); }
+                let abi = llmlang_spg::structure_layout::TargetAbiProfile::for_native_target(native::LINUX_X86_64).map_err(validation)?;
+                let (kind, value) = n.typed(&abi).map_err(validation)?;
+                (json!(kind),json!({"literal":value}))
+            }
             Read::I64(v) => (json!("I64"), json!({"literal":v})),
             Read::Bool(v) => (json!("Bool"), json!({"literal":v})),
         };

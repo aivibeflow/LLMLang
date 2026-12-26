@@ -48,6 +48,7 @@ pub enum Read {
     Field { slot: usize, field: String },
     Bool(bool),
     I64(i64),
+    Pod(super::parent_record::Pod),
     Unit,
 }
 pub fn scalar(t: &Value) -> bool {
@@ -59,7 +60,9 @@ pub fn scalar(t: &Value) -> bool {
 
 impl Body {
     pub fn qualified(&self) -> bool {
-        matches!(self.returned, Read::Path(_)) || self.steps.iter().any(|s| matches!(s,
+        matches!(self.result.as_str(), Some("IWord" | "UWord"))
+            || self.steps.iter().any(|step| matches!(step, Step::Write {value:Read::Pod(n),..} if n.is_word()))
+            || matches!(self.returned, Read::Path(_)) || self.steps.iter().any(|s| matches!(s,
             Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. }
             | Step::Bind(Read::Path(_)) | Step::Write { value: Read::Path(_), .. }))
     }
@@ -70,15 +73,16 @@ impl Body {
         let guard = self.parameters.len() == 2 && self.parameters[1] == "Bool";
         if self.kind != KIND || (!guard && self.parameters.len() != 1) { return Err(bad()); }
         let nested = |path: &[String]| path.len() >= 2 && path.iter().all(|s| valid(s));
+        let leaf_result = scalar(&self.result) || matches!(self.result.as_str(), Some("IWord"|"UWord"));
         let scalar = |v: &Read, n: usize| match v {
             Read::Path(p) => nested(p),
             Read::Field {slot:0, field} => valid(field),
             Read::Slot(i) => (self.parameters.len()..n).contains(i),
-            Read::I64(_) => true,
+            Read::I64(_) | Read::Pod(_) | Read::Bool(_) => true,
             _ => false,
         };
         let exit = |v: &Read, n| match &self.result {
-            t if t == "I64" => scalar(v,n),
+            _ if leaf_result => scalar(v,n),
             t if t == "Unit" => matches!(v, Read::Unit),
             t => mode == ReceiverMode::Owned && *t == self.parameters[0] && matches!(v, Read::Slot(0)),
         };
@@ -104,7 +108,7 @@ impl Body {
             writes += 1;
         }
         let valid_tail = if fallible { matches!(self.returned, Read::OkOwner(0)) } else { exit(&self.returned,n) };
-        if guard != early || !valid_tail || (writes == 0 && self.result != "I64") {
+        if guard != early || !valid_tail || (writes == 0 && !leaf_result) {
             return Err(bad());
         }
         Ok(())
@@ -186,7 +190,7 @@ pub(crate) fn canonical(ast: &Value) -> Result<Value> {
 }
 
 fn read(e: &Expr, names: &[String]) -> Result<Read> {
-    let bad = || invalid("expected a direct record field, scalar binding, Bool or I64 literal");
+    let bad = || invalid("expected a direct record field, scalar binding or typed scalar literal");
     match e {
         Expr::Path(p) if p.qself.is_none() && p.attrs.is_empty() => {
             let name = p.path.get_ident().ok_or_else(bad)?.to_string();
@@ -220,13 +224,15 @@ fn read(e: &Expr, names: &[String]) -> Result<Read> {
                 Err(bad())
             }
         }
-        Expr::Lit(l) if l.attrs.is_empty() => match &l.lit {
-            syn::Lit::Bool(b) => Ok(Read::Bool(b.value)),
-            syn::Lit::Int(i) if i.suffix() == "i64" => {
-                Ok(Read::I64(i.base10_parse().map_err(|_| bad())?))
+        Expr::Lit(_) | Expr::Unary(_) | Expr::Cast(_) => {
+            use super::parent_record::Initializer;
+            match Initializer::parse(e)? {
+                Initializer::Bool(v) => Ok(Read::Bool(v)),
+                Initializer::I64(v) => Ok(Read::I64(v)),
+                Initializer::Pod(v) => Ok(Read::Pod(v)),
+                _ => Err(bad()),
             }
-            _ => Err(bad()),
-        },
+        }
         _ => Err(bad()),
     }
 }
@@ -236,7 +242,8 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
         .as_array()
         .is_some_and(|args| args.iter().any(|a| receiver_type(&a["type"]).is_some()))
         && compound::parse(source).is_ok_and(|b| {
-            let nested = |expr: &Expr| matches!(expr, Expr::Field(f) if matches!(*f.base, Expr::Field(_)));
+            let word = matches!(sig["result"].as_str(), Some("IWord" | "UWord"));
+            let nested = |expr: &Expr| matches!(expr, Expr::Field(f) if word || matches!(*f.base, Expr::Field(_)));
             b.stmts.iter().any(|stmt| match stmt {
                 Stmt::Local(l) => l.init.as_ref().is_some_and(|init| nested(&init.expr)),
                 Stmt::Expr(Expr::Return(ret),_) => ret.expr.as_deref().is_some_and(nested),

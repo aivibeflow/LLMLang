@@ -762,6 +762,12 @@ impl Reachable {
                         let ident = native_constant::symbol(constant_hash);
                         parse_quote!(#ident)
                     }
+                    MemberType::Scalar(kind) if matches!(kind.as_str(),"IWord"|"UWord") && package.is_unified_profile() => {
+                        let abi = self.foreign_layouts.get(&hash)
+                            .ok_or_else(|| validation("missing exact record word layout"))?.target_abi_profile();
+                        let resolved = llmlang_spg::target_word::record_scalar(abi,kind).map_err(validation)?;
+                        native::library_type(&package.manifest.language_version,&Value::String(resolved.to_owned()),true)?
+                    }
                     MemberType::Scalar(kind) => native::library_type(
                         &package.manifest.language_version,
                         &Value::String(kind.clone()),

@@ -5588,6 +5588,16 @@ pub(super) fn lower(
         }
         let outcome = super::structural_result::checked_row(package, row)?;
         if let Some(outcome) = &outcome {
+            if outcome.layouts.keys().any(|pin| super::parent_record::word_fields(&package.tables["structures"][pin])) {
+                let abi = llmlang_spg::structure_layout::TargetAbiProfile::for_native_target(target).map_err(validation)?;
+                if outcome.layouts.values().any(|layout| layout.target_abi_profile() != &abi) {
+                    return Err(validation("record ABI differs from native target"));
+                }
+                let pins = outcome.layouts.iter().map(|(pin,layout)| (pin.clone(),layout.layout_hash().into())).collect();
+                let receipt = llmlang_spg::target_word::WordReceipt::record(
+                    &implementation,&row["canonical_body"],&abi,pins).map_err(validation)?;
+                requirements.words.insert(implementation.clone(),receipt);
+            }
             records.add_foreign_layouts(&outcome.layouts)?;
         }
         if exact_layouts {
