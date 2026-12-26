@@ -5,6 +5,7 @@ mod boogie_process;
 mod boogie_report;
 mod boogie_verify;
 mod boolean_certificates;
+mod sequence_certificates;
 mod bootstrap_scalar;
 mod bounded_byte_append;
 mod byte_search;

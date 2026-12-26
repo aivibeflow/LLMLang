@@ -10,6 +10,7 @@ from time import monotonic_ns
 from mcp_e2e import TestSession, connect_http, scope
 from mcp_test_daemon import daemon
 
+FRAMING_PACKAGE_HITS = 28
 CATALOG = Path(__file__).resolve().parents[3] / "reports/implementation-073-075-live-named.json"
 
 
@@ -41,17 +42,24 @@ def session(binary, root, store):
             yield TestSession(connection, root), cpu_ns
 
 
-def check_reuse(row):
+def check_reuse(row, framing_certificates=0):
     stats = row["cache"]
     events = row["events"]
     assert stats["boogie_batches_started"] == events.get("solver/Boogie and Z3", [0])[0]
     assert stats["direct_z3_checks_started"] == events.get("solver/Z3", [0])[0]
+    if framing_certificates and row["package"] == "bootstrap_spg_framing" and row["phase"] == "cold":
+        runs = stats["verification_runs"]
+        assert stats["direct_z3_checks_started"] == 52 - framing_certificates, row
+        assert runs["local_rows"] == 0 and runs["lookups"]["hits"] == framing_certificates, row
+        assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates, row
+        assert runs["package_solver_checks_avoided"] == framing_certificates, row
     if row["phase"] in ("warm", "commit", "restart"):
         assert stats["direct_z3_checks_started"] == stats["boogie_batches_started"] == 0, row
         if row["package"] == "bootstrap_spg_framing":
             runs = stats["verification_runs"]
-            assert runs["local_rows"] == runs["solver_checks_avoided"] == 52, row
-            assert runs["package_rows"] == runs["certificates_rechecked"] == 0, row
+            assert runs["solver_checks_avoided"] == 52, row
+            assert runs["local_rows"] == 52 - framing_certificates, row
+            assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates, row
             if row["phase"] == "restart":
                 assert stats["generation_disk"]["hits"] > 0, row
 
@@ -127,7 +135,7 @@ def run(binary, archives, work, names, store="sqlite", reapply=False, wave6=Fals
                 "revision", "identities", "affected_functions", "diagnostics")})
         if operation in ("verify_workspace", "commit_workspace"):
             row["cache"] = reply["cache_stats"]
-            check_reuse(row)
+            check_reuse(row, FRAMING_PACKAGE_HITS if wave6 else 0)
         if operation == "verify_workspace":
             row["ok"] = reply["report"]["ok"]
             row["status"] = reply["report"]["report"]["status"]

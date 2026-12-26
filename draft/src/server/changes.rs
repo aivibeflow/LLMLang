@@ -3451,6 +3451,10 @@ pub(super) fn apply_with_provider_check<'a>(
     let mut removed = BTreeMap::new();
     let mut seeds = BTreeSet::new();
     let mut proposed_functions = Vec::new();
+    let pins_only = operations.iter().all(|op| matches!(op,
+        Operation::PutImport(ImportPut::Unified { kind, version: Some(_), .. })
+            if kind == "native_package"
+    ));
     for operation in operations {
         match operation {
             Operation::SetVersion {
@@ -3673,13 +3677,17 @@ pub(super) fn apply_with_provider_check<'a>(
             )));
         }
     }
-    // Verification reports apply to an accepted revision and must be regenerated.
-    for table in ["verification_obligations", "verification_runs"] {
-        candidate
-            .tables
-            .get_mut(table)
-            .expect("verification table")
-            .clear();
+    // A pin-only request can reassert a selection without changing any
+    // input. Retain history only as lookup candidates, never as a report
+    // for the new revision. validate_edit still derives the call rows.
+    let unchanged_pins = pins_only && selected == *selection && candidate == *baseline;
+    let clear_history = |package: &mut Package| {
+        for table in ["verification_obligations", "verification_runs"] {
+            package.tables.get_mut(table).expect("verification table").clear();
+        }
+    };
+    if !unchanged_pins {
+        clear_history(&mut candidate);
     }
     for implementation in &proposed_functions {
         let function = &candidate.tables["functions"][implementation];
@@ -3712,6 +3720,10 @@ pub(super) fn apply_with_provider_check<'a>(
         // empty IMPORTS table stays, so the table layout never depends on
         // the authoring history.
         candidate.tables.remove("imports");
+    }
+    // Restamping and materialization must also preserve the entire value.
+    if unchanged_pins && candidate != *baseline {
+        clear_history(&mut candidate);
     }
     *package = candidate;
     *selection = selected;
@@ -4894,11 +4906,24 @@ mod tests {
         let slot = import_op("unified_provider", "native_package", Some(&"ab".repeat(32)));
         apply_imports(&mut package, json!([slot.clone()])).unwrap();
         let stamped = package.clone();
-        apply_imports(&mut package, json!([slot])).unwrap();
+        apply_imports(&mut package, json!([slot.clone()])).unwrap();
         assert_eq!(package, stamped, "an equal re-put is a no-op");
+
+        // Retained candidates still pass through normal validation. A
+        // changed pin discards the prior history before restamping.
+        for table in ["verification_obligations", "verification_runs"] {
+            package.tables.get_mut(table).unwrap().insert("prior".into(), json!({}));
+        }
+        let malformed = package.clone();
+        let error = apply_imports(&mut package, json!([slot])).unwrap_err();
+        assert_eq!(error.code, "ValidationFailed");
+        assert!(error.message.contains("obligation_hash"));
+        assert_eq!(package, malformed);
 
         let repin = import_op("unified_provider", "native_package", Some(&"cd".repeat(32)));
         apply_imports(&mut package, json!([repin])).unwrap();
+        assert!(package.tables["verification_obligations"].is_empty());
+        assert!(package.tables["verification_runs"].is_empty());
         let key = "unified_provider:native_package";
         assert_eq!(package.tables["imports"].len(), 1);
         assert_eq!(
