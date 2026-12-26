@@ -6,8 +6,7 @@ mod named_replay;
 mod native_comparison;
 #[path = "read_exact_loop_obligations.rs"]
 mod obligation_comparison;
-#[path = "read_exact_return_layout.rs"]
-mod return_layout;
+use crate::read_exact_return_layout as return_layout;
 #[path = "read_exact_staged_plan.rs"]
 mod staged_plan;
 #[path = "read_exact_prefix_partition.rs"]

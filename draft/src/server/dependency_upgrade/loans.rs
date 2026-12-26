@@ -31,7 +31,7 @@ pub(super) fn boundary(
     hash(&("llmlang-callable-boundary/v1", &required.typed, loans))
 }
 
-pub(super) fn check(signature: &llmlang_spg::FunctionSignature, reviewed: &Value) -> Result<Value> {
+pub(crate) fn check(signature: &llmlang_spg::FunctionSignature, reviewed: &Value) -> Result<Value> {
     let transfer: OrdinaryTransfer =
         serde_json::from_value(reviewed["conditional_transfer"].clone())?;
     let loans = extent::entry_loans(signature).map_err(validation)?;

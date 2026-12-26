@@ -65,7 +65,7 @@ contract and approved primitive and wrapper facts. An ordinary raw
 errno remains in `[-4095, -1]` where the operation reserves that
 interval. A successful byte transfer returns a count in
 `[0, min(requested, buffer_extent)]`. A read requires a writable buffer
-of the requested extent, initializes only the successfully read prefix
+of the requested extent. On success it initializes the reported prefix
 and preserves the remaining bytes. A write requires an initialized
 read-only prefix of the requested extent. EOF and errno remain separate
 outcomes. Signal restoration, shared-stack child execution and the
@@ -101,6 +101,30 @@ Success is in `[0,2147483647]` for `dup` and `dup3` and zero for `fsync`,
 The catalog grants no general registry admission, ownership, foreign
 memory access, loan, durability or liveness guarantee. Other scalars
 and File `read_exact` require separate premises.
+
+On December 26 at 19:49:46 MSK the owner approved these **ASSUMED**
+kernel premises for the admitted synchronous Linux x86-64 LP64 read only.
+The exact `syscalls.read` implementation
+`ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627`
+uses builtin `7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037`
+under the approved native transfer correspondence without interposition.
+Given the ADR-052 caller obligations, on every normal return including
+errno, writes to caller storage stay inside the passed exclusive suffix
+and no access is retained or deferred. Contents there are unspecified
+on errno. The existing raw domain remains errno in `[-4095,-1]` or
+success in `[0,min(extent,0x7ffff000)]`. The ramfs and 16 KiB pilot
+imposes no filesystem or request bound. Exclude direct I/O, async I/O,
+unidentified implementations and other syscalls. This assumes kernel
+behavior without verifying kernel source. No position or content isolation,
+progress, durability, descriptor rights or general foreign authority follows.
+
+The December 26 20:29:10 MSK decision adds a separate **ASSUMED**
+environment premise under ADR-052. In a closed verified process there
+are no unverified external agents sharing or mutating its descriptor
+table or changing relevant mode flags. Internal non-interference must
+still be proved for the whole interval. No raw syscall authority,
+additional kernel guarantee or permission for unverified shared-table
+execution follows.
 
 The corresponding ordinary Linux libc adapters must independently
 check the selected bindings, error interval, active errno slot and
@@ -157,7 +181,7 @@ and a nonempty `reason`. Unknown fields are invalid.
 
 | Outcome `kind` | Additional fields and interpretation |
 | --- | --- |
-| `byte_count` | `max_success` is a U32 cap. A normal return is an errno word or a byte count from zero through the smaller of the requested count and the cap. `count_parameter` and `buffer_parameter` name a `Usize` count and its dependent buffer. `buffer_access` is `writable` for `WriteBuffer<count>` or `readable_initialized` for `ReadBuffer<count>`, with the recorded parameter name substituted for `count`. The caller supplies the corresponding memory extent for the duration of the call. |
+| `byte_count` | `max_success` is a U32 cap. A normal return is an errno word or a byte count from zero through the smaller of the requested count and the cap. `count_parameter` and `buffer_parameter` name a `USize` count and its dependent buffer. `buffer_access` is `writable` for `WriteBuffer<count>` or `readable_initialized` for `ReadBuffer<count>`, with the recorded parameter name substituted for `count`. The caller supplies the corresponding memory extent for the duration of the call. |
 | `value_range` | `min_success` and `max_success` are ordered signed I64 endpoints. The Boolean `can_fail` adds the ordinary errno interval when true. String `meaning` classifies the successful word. A value encoding or interpretation can have additional qualifications. |
 | `no_normal_return` | No additional fields. The declared operation does not produce a normal return to the caller under the stated assumptions. |
 | `replace_process_image` | No additional fields. `execve` and `execveat` replace the image on success; an ordinary return carries an error. The declaration may also describe fatal failure after teardown. |

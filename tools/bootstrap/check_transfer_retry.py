@@ -13,10 +13,12 @@ from hashlib import sha256
 from pathlib import Path
 
 import current_linux_examples as group
+from file_read_site import observe_file
+from check_lexical_read import scoped_read
 from check_linux_loans import check_digest
 from check_linux_stdlib_closure import refuse_read_exact
 from check_memory_read_exact import ERROR, OUTCOME
-from unified_cycle_e2e import verify
+from unified_cycle_e2e import verify, publish
 
 io = group.io
 
@@ -124,10 +126,9 @@ def progress(client, ws, fn, evidence):
     site = evidence["site"]
     q = evidence["conditional_progress"]
     check_digest("linux-read-exact-progress/v1", q)
-    assert q["query_hash"] == "5792babfcb5ba85987ac5057c7cc3624698ff06e7f5f36a8dcfec878cf380de0"
     assert q["site_query"] == site["query_hash"]
     assert q["status"] == "CONDITIONAL_SCALAR_ONLY"
-    assert q["interrupted_errno"] == -4 and q["reader_call"] == evidence["loan_review"]["reference"]
+    assert q["interrupted_errno"] == -4 and q["reader_call"] == site["requirement"]
     for key in ("all_return_confinement", "release", "isolation", "errno_contents", "termination"):
         assert q[key] == "unproved"
     body = q["candidate"]["body"]
@@ -162,7 +163,22 @@ def progress(client, ws, fn, evidence):
         assert rejection["code"] in ("ValidationFailed", "InvalidArguments") and "verification" not in rejection
         assert rejection["message"] == "File read_exact changed its exclusive suffix, progress update or outcome branches"
         mutations.append([old, new, rejection["message"]])
-    return dict(site=site, review=evidence["loan_review"]["query_hash"], progress=q, rejected=mutations)
+    caller = evidence["caller_composition"]
+    assert caller["status"] == "CONDITIONAL_COMPOSITION" and caller["admitted"] is False, caller
+    check_digest("adr060/file-caller/v1", caller)
+    check_digest("llmlang-read-exact-return-layout/v1", caller["result_layout"])
+    assert caller["frame_query"] == evidence["returning_frame"]["query_hash"]
+    assert caller["ownership"]["backedges"] == ["bytes", "interrupted"]
+    buffer = caller["buffer"]
+    assert not buffer["discharged_at_concrete_entry"] and buffer["site"] == site["query_hash"]
+    assert buffer["loan"]["entry_loan"] == dict(buffer_parameter=1, extent_parameter=2,
+                                              requires="exclusive_writable_range")
+    checks = buffer["geometry"]["queries"]
+    for case in ("extent", "retry", "reborrow", "exit"):
+        assert checks[case]["result"] == "unsat"
+    for case in ("different_allocation", "expired", "aliased", "uninitialized", "off_by_one", "retained"):
+        assert checks[case]["result"] == "sat"
+    return dict(site=site, frame=evidence["returning_frame"], progress=q, caller=caller, rejected=mutations)
 
 
 def check_obligations(client, std, raw, checked):
@@ -212,7 +228,22 @@ def reject_transfers(client, ws, std):
                 assert ("outcome branches" if name == "read" else "transfer") in error["message"], error
 
 
-def reject_stale(client, pub, inputs, raw):
+def reject_stale(client, pub, inputs, raw, result):
+    local = result["lexical"]["check"]["source"]["bindings"]
+    for role, other in (("open", "cleanup"), ("reader", "open"), ("cleanup", "reader")):
+        current = local[role]
+        assert current["implementation"] == result["caller"][role]
+        if role != "cleanup":
+            row = result["stdlib"]["read" if role == "reader" else "open"]
+            assert (row["interface"], row["signature"], row["public"]) == (
+                current["interface"], current["signature"], current["contract"])
+        stale = deepcopy(inputs)
+        entry, = [b for b in stale["bindings"] if b["package_name"] == "stdlib"
+                  and b["interface_hash"] == current["interface"]]
+        assert entry["impl_hash"] == current["implementation"]
+        entry["impl_hash"] = local[other]["implementation"]
+        group.search.active.catalog.refuse(client, pub, expected_build_inputs=stale)
+
     for name, other in (("read", "write"), ("write", "read")):
         stale = deepcopy(inputs)
         edge, = [b for b in stale["bindings"] if b["package_name"] == "syscalls"
@@ -269,6 +300,9 @@ def providers(report, std, raw, q):
         assert row["predicate"] == "read_writes_prefix(dst)"
         if row["kind"] == "public_refinement":
             assert row["interface_hash"] == std["read"]["interface"]
+    kernel = q["frame"]["kernel"]
+    assert kernel["provider_query"] == reader["query_hash"]
+    assert kernel["call"] == reader["call"] and kernel["primitive"] == reader["primitive"]
     assert reader["outcomes"]["errno"] == "no_success_frame"
     assert reader["query_hash"] == "345b98ff27ba5f7d4968272e6c81f348f778f67444ae90a9b722b36af4207451"
     assert reader["call"]["binding"]["interface"] == dict(
@@ -290,6 +324,13 @@ def providers(report, std, raw, q):
     opened = report["file_open"][std["open"]["selected"]]
     closed = report["file_close"][std["close"]["selected"]]
     descriptor = "1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7"
+    caller = q["caller"]
+    assert caller["reader"] == std["read"]["selected"] and caller["open"] == std["open"]["selected"]
+    assert caller["close"] == std["close"]["selected"] and caller["open_query"] == opened["query_hash"]
+    assert caller["cleanup"] == opened["cleanup"]
+    assert caller["close_edge"] == closed["query"]["close"] and caller["descriptor_catalog"] == descriptor
+    assert caller["providers"][0][1]["callee_impl_hash"] == raw["openat"]["selected"]
+    assert caller["buffer"]["loan"]["transfer"] == reader["provider_correspondence"]["conditional_transfer"]
     assert opened["status"] == closed["status"] == "CHECKED_CONDITIONAL"
     assert closed["query"]["close_catalog"] == descriptor
     assert closed["query"]["close"]["callee_impl_hash"] == raw["close"]["selected"]
@@ -310,6 +351,27 @@ def providers(report, std, raw, q):
                 openat=edges["openat"]["query_hash"], close=closed["query"]["close_query"])
 
 
+def different_process(client, graph, result):
+    # A real process sharing the identical stdlib selection and destructor
+    # cannot supply process closure for the absent lexical caller.
+    name = group.echo.NAME
+    tables = {k: group.package_tables(client, k) for k in graph}
+    entry, = tables[name]["functions"]
+    built = io.build(client, graph[name], False)
+    group.check_build(name, built, tables)
+    inputs = built["build_inputs"]
+    selected = {b["impl_hash"] for b in inputs["bindings"]}
+    assert entry in selected and result["caller"]["cleanup"] in selected
+    assert not selected.intersection([result["caller"]["open"], result["caller"]["reader"]])
+    altered = deepcopy(inputs)
+    altered["capability_graph_digest"] = result["lexical"]["interval"]["slices"]["reader"]["graph"]
+    assert altered != inputs
+    group.search.active.catalog.refuse(client, graph[name], expected_build_inputs=altered)
+    return dict(entry=entry, version=inputs["version_hash"], imports=inputs["imports"],
+                graph=inputs["capability_graph_digest"], bindings=inputs["bindings"],
+                status=built["verification_status"], environment_applied=False)
+
+
 def replay(server, root, graph, store):
     work = root / store
     result = {}
@@ -326,6 +388,7 @@ def replay(server, root, graph, store):
         def inspect(fn, evidence):
             result.update(progress(client, ws, fn, evidence))
         refuse_read_exact(client, ws, inspect_progress=inspect)
+        result["lexical"] = scoped_read(client, ws, result)
         reject_transfers(client, ws, std)
         result["writer_controls"] = reject_writers(client, ws, std)
         assert client.call("inspect_workspace", dict(workspace_id=ws["workspace_id"]))["revision"] == ws["revision"]
@@ -341,7 +404,7 @@ def replay(server, root, graph, store):
                 assert built["exports"]["stdlib.io." + name] == "llmlang_source_" + row["selected"]
             inputs = built["build_inputs"]
             if level == 0:
-                reject_stale(client, graph["stdlib"], inputs, raw)
+                reject_stale(client, graph["stdlib"], inputs, raw, result)
             for edge in inputs["resolved_dependencies"]:
                 dep = graph[edge["library"]]
                 assert edge["version_hash"] == dep["version_hash"] and edge["imports"] == dep["imports"]
@@ -351,9 +414,26 @@ def replay(server, root, graph, store):
                 assert dict(package_name="stdlib", interface_hash=row["interface"],
                             impl_hash=row["selected"]) in inputs["bindings"]
             result[str(level)] = sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+            caller_inputs = {key: inputs[key] for key in ("version_hash", "imports")}
+            assert caller_inputs == result["caller"]["provider_inputs"]
+            regular = observe_file(work, built, level)
+            assert regular == result.setdefault("regular", regular)
             observed = observe(work, built, level)
             assert observed == result.setdefault("linux", observed)
             print(store, level, observed["read"], flush=True)
+        result["different_process"] = different_process(client, graph, result)
+        committed = publish(client, ws)
+        assert committed["version_hash"] == graph["stdlib"]["version_hash"]
+        assert committed["imports"] == graph["stdlib"]["imports"]
+    with group.session(server, work, store, request_timeout=900) as client:
+        reopened = client.call("open_workspace", dict(package_name="stdlib"))
+        def compare(fn, evidence):
+            assert evidence["returning_frame"] == result["frame"]
+            assert evidence["caller_composition"] == result["caller"]
+        refuse_read_exact(client, reopened, expected_site=result["site"]["query_hash"], inspect_progress=compare)
+        assert scoped_read(client, reopened, result) == result["lexical"]
+        assert different_process(client, graph, result) == result["different_process"]
+        assert providers(verify(client, reopened)["report"]["report"], std, raw, result) == result["providers"]
     return result
 
 
@@ -365,6 +445,9 @@ def main(server, root):
         base = group.PROVIDERS if name == "stdlib" else group.BASE
         pub = dict(group.selected(name), package_path=base / name)
         graph[name] = dict(pub, package_path=io.clean_git_package(root / "git" / name, pub))
+    name = group.echo.NAME
+    pub = dict(group.selected(name), package_path=group.PROGRAMS / name)
+    graph[name] = dict(pub, package_path=io.clean_git_package(root / "git" / name, pub))
     with ThreadPoolExecutor(2) as pool:
         jobs = [pool.submit(replay, server, root, graph, store) for store in ("file", "sqlite")]
         file, sqlite = [j.result() for j in jobs]

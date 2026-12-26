@@ -298,6 +298,7 @@ mod write_loop;
 mod record_result;
 mod record_values;
 mod memory_read;
+mod read_exact_return_layout;
 mod structural_result;
 mod record_call;
 mod sum_call;
@@ -1008,6 +1009,7 @@ impl Server {
                 },
             )
         }).map_err(|error| {
+            let error = memory_read::file_frame::with_selection(self, current, error);
             let error = application_frames::with_layout(self, current, error);
             let error = bounded_transfer::with_providers(self, current, error);
             let error = dependent_buffer_source::with_provider_selection(self, current, error);

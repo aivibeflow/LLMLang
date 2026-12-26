@@ -437,6 +437,12 @@ pub(super) struct ClosureMembers {
 }
 
 impl ClosureMembers {
+    pub(super) fn closed_functions(&self) -> Result<&BTreeSet<(String, String)>> {
+        if !self.callbacks.0.is_empty() || !self.foreign.is_empty() || !self.initialization.is_empty() {
+            return Err(validation("closed scope admits no callback, foreign slot or static initializer"));
+        }
+        Ok(&self.selected_functions)
+    }
     pub(super) fn has_lifecycle(&self) -> bool {
         !self.initialization.is_empty() || self.semantic.lifecycle_features.contains("lang.cleanup")
     }

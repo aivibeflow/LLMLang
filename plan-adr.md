@@ -12264,8 +12264,7 @@ classify 341 unmatched bound syscall adapters and nine libc wrappers
 (four address, three loan and two thread protocol cases). Three detached
 tails remain inventory only. Thirteen libm hardware implementations
 require separate authority. Eleven [Darwin File cases](draft/build/server/tests/fixtures/darwin_publication.json)
-lack provider and lifecycle evidence. Linux `read_exact` still needs the
-[outside-loan frame](draft/reports/implementation-073-075-linux-transfer-review.md#open-read_exact-prefix-frame-on-returning-errors).
+lack provider and lifecycle evidence. Linux `read_exact` has an [assumed kernel frame](draft/adr/059-linux-syscall-result-domains.md) and still needs caller evidence.
 The five [complete entries 0004 through 0008](draft/reports/implementation-080-entry-matrix.json)
 remain separate from their selected helpers. The ten foreign objects map
 to the exact declaration fixture without executable trials.
@@ -12756,15 +12755,32 @@ the blocked reads and raw syscall tracing for writes. It checks explicit
 close and that the owned slot is no longer open. Partial writes stay
 visible. No atomicity or durability claim follows.
 
-**Still refused.** A successful read preserves the unused suffix.
-On errno the selected premise supplies no success frame. File read_exact
-still requires confinement on every return, no retained or deferred
-access, stable live owner and allocation, disjoint receiver and result
-storage, and isolation through observation. Its unrestricted signature
-does not imply the review's 16 KiB bound or regular ramfs environment.
-Neither a private native observation nor a diagnostic licenses an SPG
-edge. The in-memory provider, pathname ownership, ByteVec, process and
-descriptor proposals remain separate.
+**Updated returning-call boundary.** The December 26 19:49:46 MSK
+decision supersedes the earlier outside-loan question for the admitted
+synchronous Linux read only. The [tested boundary](draft/reports/implementation-074-synchronous-read.md)
+and [typed candidate replay](draft/src/server/memory_read/file_frame.rs)
+bind the assumption to the selected provider and check prefix induction
+on each returning path. The ramfs and 16 KiB pilot does not restrict this
+axiom. The generic File signature still lacks the caller's descriptor
+applicability, stable disjoint storage and observation isolation evidence.
+There is no admitted File loop body or unconditional termination result.
+The archive comparisons above describe their earlier evidence. Raw C
+loans, write, openat and descriptor authority remain separate.
+
+The [caller composition replay](draft/reports/implementation-074-read-caller.md)
+checks selected open/read/close and cleanup, typed WriteBuffer geometry
+and conditional affine reborrows. The [closed caller pilot](draft/reports/implementation-074-lexical-read.md)
+now checks the successful open branch, typed initialized local destination
+and inline loop on an ordinary failed edit. The pilot needs no new syntax
+or policy. Its lexical ownership cannot establish descriptor table and
+mode stability through cleanup. The pilot and generic candidate remain
+refused without the required entry evidence.
+
+The December 26 20:29:10 MSK [closed process decision and replay](draft/reports/implementation-074-read-interval.md)
+adds the narrow ASSUMED external non-interference premise. Exact provider
+walks check 13 reachable implementations. The process condition remains
+undischarged for the attempted library edit. A different selected entry
+sharing the same disposal implementation cannot supply it.
 
 Reproduce in a fresh directory with Linux procfs, ptrace access to the
 test child, strace, Z3 and the normal proof tools. The filtered Rust run
@@ -12774,8 +12790,8 @@ the separate historical cold-reader test.
 ```sh
 cargo build --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --bin llmlang-server
 cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- memory_read:: write_all:: --skip ordinary_read_exact_loop_replays_cold_selected_linux_reader
-python3 -Bu tools/bootstrap/check_transfer_retry.py draft/build/server/target/debug/llmlang-server /tmp/transfer-retry
-cmp /tmp/transfer-retry/retry.json draft/reports/implementation-074-transfer-retry.json
+PYTHONPATH=draft/build/server/tests:tools/bootstrap python3 -Bu tools/bootstrap/check_transfer_retry.py draft/build/server/target/debug/llmlang-server /tmp/transfer-retry
+python3 tools/bootstrap/read_frame_summary.py /tmp/transfer-retry/retry.json | diff -u draft/reports/implementation-074-conditional-read-frame.json -
 ```
 
 U147 [public record field mappings](draft/reports/implementation-074-record-relations.md)

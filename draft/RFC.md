@@ -209,6 +209,29 @@ dependency replacement and server state recovery retain their own rules.
 
 The first safe checking contract is defined by LLMLang. Use conservative alias and provenance assumptions for optimizer lowering when a stronger rule has no source justification. Compatibility with Rust implementation-specific unsafe pointer and reference rules is outside this model.
 
+For the synchronous Linux read of ADR-059, reborrow only the live
+initialized exclusive suffix. Prove provenance, stable allocation and
+extent, disjoint receiver, result and error storage, descriptor
+applicability and exclusion of conflicting access through observation.
+The parent access stays suspended during the call. The assumed kernel
+release on normal return ends foreign access before matching the owned
+outcome. End the call borrow on every returning branch before retry,
+propagation or completion. This grants no access through arbitrary C
+pointers, ownership transfer, descriptor acquisition or asynchronous loan.
+
+For a **closed verified process** only, the absence of unverified
+external agents sharing or mutating its file descriptor table or changing
+relevant mode flags is an explicit **ASSUMED environment premise**.
+The verifier must independently check the selected process entry and all
+reachable code, including startup, cleanup, callbacks, other tasks and
+foreign boundaries. Establish owned acquisition provenance, applicability,
+exclusive stable storage and absence of conflicting internal operations
+or escaping aliases from acquisition through disposal, including metadata,
+failure paths and retry gaps. Record the premise with the exact selected
+graph and execution context. Reject an unresolved context, an unchecked
+shared table or a changed dependency without fresh checks. A library
+binding or lexical borrow alone cannot establish this process scope.
+
 #### Transfer, sharing, pinning, and suspension
 
 Use two compiler-recognized type properties. Syntax for declaring general user constraints is governed by the language's type-system work.
@@ -1649,6 +1672,17 @@ including the branches translating the result to `Bytes`, `Eof`, or
 `EmptyRequest`. The proof uses the pinned Linux `read` boundary's
 successful byte-count and destination effects as assumptions. The
 condition compares destination bytes before and after the call.
+
+For the exact synchronous Linux provider, ADR-059 supplies an assumed
+all-return boundary in addition to the success-only public rule. With
+the ADR-052 caller obligations, a prefix of length `p` survives even
+on errno. Retry `Interrupted` at exactly the same address and extent
+after release. Only positive reported counts extend the prefix. A failed
+attempt can change any byte in the unreported suffix. The ordered
+concatenation of reported bytes need not cover consecutive stream positions.
+That stronger claim needs separate open-file-description position and
+content isolation, since different descriptor numbers can share an offset.
+No eventual return, finite interruption sequence or retry bound follows.
 
 #### Portable errors
 
@@ -4589,6 +4623,22 @@ Success is in `[0,2147483647]` for `dup` and `dup3` and zero for `fsync`,
 The catalog grants no general registry admission, ownership, foreign
 memory access, loan, durability or liveness guarantee. Other scalars
 and File `read_exact` require separate premises.
+
+On December 26 at 19:49:46 MSK the owner approved these **ASSUMED**
+kernel premises for the admitted synchronous Linux x86-64 LP64 read only.
+The exact `syscalls.read` implementation
+`ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627`
+uses builtin `7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037`
+under the approved native transfer correspondence without interposition.
+Given the ADR-052 caller obligations, on every normal return including
+errno, writes to caller storage stay inside the passed exclusive suffix
+and no access is retained or deferred. Contents there are unspecified
+on errno. The existing raw domain remains errno in `[-4095,-1]` or
+success in `[0,min(extent,0x7ffff000)]`. The ramfs and 16 KiB pilot
+imposes no filesystem or request bound. Exclude direct I/O, async I/O,
+unidentified implementations and other syscalls. This assumes kernel
+behavior without verifying kernel source. No position or content isolation,
+progress, durability, descriptor rights or general foreign authority follows.
 
 The corresponding ordinary Linux libc adapters must independently
 check the selected bindings, error interval, active errno slot and

@@ -1633,6 +1633,12 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     parsed.check_unified_computation_signature().map_err(crate::validation)?;
+    if owner == "stdlib" && (arch, os) == native::LINUX_X86_64
+        && ["open", "while", "read"].iter().all(|name| names.contains(*name))
+        && super::memory_read::lexical::prototype(&parsed.typed)
+    {
+        return super::memory_read::lexical::refusal(package, parsed, source, provided);
+    }
     if parsed.callable_kind() == llmlang_spg::CallableKind::Async {
         check_exact_function_contract(package, provided)?;
         let (ast, text) = super::unified_computation::author(package, parsed, source)?;
