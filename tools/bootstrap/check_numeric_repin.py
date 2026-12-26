@@ -30,18 +30,73 @@ def check_roles(c):
             assert (row["arch"], row["os"]) == (function["arch"], function["os"])
 
 
+def observe(state, work):
+    """Run the stored process and calculator reservation oracles on each O0 artifact."""
+    for pkg, (name, _, _) in app.numeric.ENTRIES.items():
+        artifact = state / "artifacts" / f"{name}-{app.VERSIONS[name]}-linux-x86_64"
+        out = work / name
+        out.mkdir(parents=True)
+        app.numeric.observe(out, pkg, artifact)
+
+
 def core(binary, root, store):
+    root.mkdir(parents=True)
     graph = {}
     for name in app.VERSIONS:
         if name in (app.HELLO, app.raw.NAME):
             continue
         base = app.BASE if name in app.raw.BASE else app.PROGRAMS if name[0].isdigit() else app.PROVIDERS
         graph[name] = dict(app.selected(name), package_path=base / name)
-    with session(binary, root, store) as (c, _):
+    with session(binary, root / "state", store) as (c, _):
         app.restore(c, graph)
         check_roles(c)
         app.repin_core(c, graph)
         check_roles(c)
+    replay_core(binary, root / "state", store, root / "proofs.json")
+    observe(root / "state", root / "observed")
+
+
+def replay_core(binary, state, store, output):
+    with session(binary, state, store) as (c, _):
+        check_roles(c)
+        proofs = {}
+        for pkg, (name, _, _) in app.numeric.ENTRIES.items():
+            proof = app.check_entry(c, name, app.package_tables(c, name), app.search.CORE_VERSION)
+            proofs[pkg] = proof
+            print(name, "restart", proof["query_hash"], flush=True)
+        output.write_text(json.dumps(proofs, sort_keys=True, indent=2) + "\n")
+
+
+def search(binary, root, store):
+    """Keep the larger descriptor provider and add the maintained iterator search."""
+    root.mkdir(parents=True)
+    with session(binary, root / "state", store) as (c, _):
+        for name in ("builtin", "syscalls", "stdlib", *ROLES, *descriptors.NUMBERS):
+            descriptors.checked(c, descriptors.publication(name))
+        tables = {name: app.package_tables(c, name) for name in descriptors.NUMBERS}
+        std = app.search.stage(c)
+        assert std["version_hash"] == app.search.VERSION
+        assert std["imports"] == descriptors.imports("stdlib")
+        check_roles(c)
+        proofs = {}
+        for name, pkg in descriptors.NUMBERS.items():
+            ws = c.call("open_workspace", dict(package_name=name))
+            op = dict(op="put_import", type="native_package", library="stdlib", version=app.search.VERSION)
+            ws = io.apply(c, ws, "position-iter", [op])
+            proof = app.check_entry(c, name, tables[name], app.search.VERSION, ws)
+            assert proof["stdlib"]["imports"] == std["imports"]
+            expected = app.search.active.catalog.identity(
+                ["llmlang-dependent-provider-inputs/v1", app.search.VERSION, std["imports"]]
+            ).removeprefix("sha256:")
+            for role, provider in proof["numeric"]["providers"].items():
+                if role.startswith("stdlib."):
+                    assert provider["binding"]["provider_inputs_hash"] == expected
+            pub = c.call("commit_workspace", dict(io.scope(ws), run_process_cases=True))
+            assert pub["version_hash"] == app.VERSIONS[name]
+            assert pub["imports"] == app.selected(name)["imports"]
+            proofs[pkg] = proof
+            print(name, "descriptor search", proof["query_hash"], flush=True)
+        (root / "proofs.json").write_text(json.dumps(proofs, sort_keys=True, indent=2) + "\n")
 
 
 def provider(c, pkg, mode):
@@ -141,6 +196,7 @@ def run(binary, root, store):
         check_roles(c)
         for pkg in ROLES:
             proofs[pkg] = exercise(c, pkg)
+    observe(state, root / "observed")
     with session(binary, state, store) as (c, _):
         for pkg, proof in proofs.items():
             name = app.numeric.ENTRIES[pkg][0]
@@ -159,8 +215,11 @@ if __name__ == "__main__":
     parser.add_argument("binary", type=Path)
     parser.add_argument("work", type=Path)
     parser.add_argument("store", choices=("file", "sqlite"))
-    parser.add_argument("--core", action="store_true")
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--core", action="store_true")
+    group.add_argument("--search", action="store_true")
     args = parser.parse_args()
     if not __debug__:
         parser.error("assertions required")
-    (core if args.core else run)(args.binary.resolve(), args.work.resolve(), args.store)
+    target = core if args.core else search if args.search else run
+    target(args.binary.resolve(), args.work.resolve(), args.store)
