@@ -12658,13 +12658,44 @@ python3 -Bu tools/bootstrap/check_connect_guard.py draft/build/server/target/deb
 cmp /tmp/wave10-guard/guard.json draft/reports/implementation-074-connect-guard.json
 ```
 
-### U123–127 Linux application contracts under review
+### U123–127 Linux application descriptor ownership (D)
 
 The [twelve-role proposal](draft/adr/proposal-059-linux-application-roles.md)
 maps the missing 0006–0008 calls at `56619a18cd6f11a6baa47b4ade6094f9f69d0abb`
 to Linux v6.12 sources and separates descriptor, memory, continuation
-and individual correspondence decisions. All twelve remain unsupported.
-No adopted contract, selection or verification status changes.
+and individual correspondence decisions. On 2026-12-26 at 19:43:49 MSK
+the owner accepted D alone at `fd0f47ac90991fc339db5b570c57fe9698af79f7`
+(selection `Sentinel_f4cdb63b48648191866e6d64d7abcd66` for
+`Sentinel_703e255c2cd081918a7f09bdfa040579`). [ADR-065](draft/adr/065-affine-resource-contracts.md)
+now covers fresh affine owners on independently established successful
+pipe2, socket and accept, named loans, moves, cleanup and quarantine.
+[ADR-059](draft/adr/059-linux-syscall-result-domains.md) keeps each
+provider correspondence separate.
+
+The [conditional replay](draft/reports/implementation-074-application-ownership.md)
+checks 0006 and 0008 inside their refusal diagnostics. All twelve
+providers remain unsupported. No package selection or verification status changes.
+
+### U123–127 Linux application ABI and pipe memory
+
+On 2026-12-26 at 20:11:22 MSK the owner accepted narrow M for pipe2
+and poll (option 0, `Sentinel_6156c3486df08191bd11e05612c51955`
+for `Sentinel_9a79f3faaa608191bf4d2db2a5c95a4e`). [ADR-052](draft/adr/052-ownership-and-memory-model.md)
+defines the two assumed frames and final-return rule. The
+[paired replay](draft/reports/implementation-074-application-abi.md)
+checks proposed register plans against the selected primitive, whole-pair
+caller shape and failure paths. The archived one-element loan remains
+insufficient. No process-wide restart exclusion, raw provider contract,
+additional M here, P, dup/dup3 replacement or application admission follows.
+
+### U123–127 Private typed pipe comparison
+
+Base `45ff9813ba7be9f33e2f2629e03c65199066619c`. The
+[whole-loan comparison](draft/reports/implementation-074-pipe-lowering.md)
+checks proposed pipe2 and poll operands with selected read, write, close
+and raw primitive emission inside a refused caller. No package selects
+these two proposed providers. The [dispatch decision](draft/reports/implementation-074-pipe-dispatch-proposal.md)
+remains pending. A closed comparison cannot certify a deployed process.
 
 ### U123–127 File transfer progress and pre-transfer interruption
 

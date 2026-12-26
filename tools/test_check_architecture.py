@@ -54,6 +54,20 @@ class ArchitectureTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "implementation note"):
                 gate.decisions(folder)
 
+    def test_linux_review_packet_cannot_hide_a_decision(self):
+        with TemporaryDirectory() as name:
+            folder = Path(name)
+            (folder / "059-test.md").write_text("# ADR-059 — Test\n\n- **Status** — Accepted\n")
+            packet = folder / "proposal-059-linux-application-roles.md"
+            packet.write_bytes((self.draft / "adr" / packet.name).read_bytes())
+            self.assertEqual(len(gate.decisions(folder)), 1)
+            packet.write_text(packet.read_text() + "\n- **Status** — Accepted\n")
+            with self.assertRaisesRegex(ValueError, "review packet"):
+                gate.decisions(folder)
+            packet.rename(folder / "proposal-059-other.md")
+            with self.assertRaisesRegex(ValueError, "title/file ID"):
+                gate.decisions(folder)
+
     def test_changed_adr_requires_rfc(self):
         gate.changed_together(["PLAN.md"])
         gate.changed_together(["draft/adr/001-a.md", "draft/RFC.md"])

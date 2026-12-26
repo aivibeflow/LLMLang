@@ -32,6 +32,13 @@ def decisions(directory):
         if path.name == "README.md":
             continue
         header = path.read_text(encoding="utf-8").split("\n## ", 1)[0]
+        # The review packet records independent choices under ADR-059.
+        # Only the numbered ADRs belong to the decision indexes.
+        if path.name == "proposal-059-linux-application-roles.md":
+            require(header.startswith("# Review proposal for twelve Linux application calls under ADR-059\n")
+                    and not re.search(r"^- \*\*Status:?\*\*|^# ADR-", path.read_text(encoding="utf-8"), re.M),
+                    f"{path}: expected the Linux application review packet, not a decision")
+            continue
         if path.name in IMPLEMENTATION_NOTES:
             require(header.startswith(("# ADR-073/074/075 implementation design — ",
                                        "# Implementation design: the float equivalence oracle (ADR-073/074/075)"))

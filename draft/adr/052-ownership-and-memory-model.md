@@ -25,6 +25,34 @@ The repository experiments separate global interleavings from per-object coheren
 
 The first safe checking contract is defined by LLMLang. Use conservative alias and provenance assumptions for optimizer lowering when a stronger rule has no source justification. Compatibility with Rust implementation-specific unsafe pointer and reference rules is outside this decision.
 
+### Linux x86-64 synchronous pipe2 and poll frames
+
+On 2026-12-26 at 20:11:22 MSK the owner accepted only the following
+kernel memory axioms for the 0006 profile. Record these premises as
+`ASSUMED`. Require the caller to establish live, stable, initialized,
+properly aligned, nonwrapping storage with allocation provenance,
+sufficient extent and exclusive access for the complete operation.
+It must establish descriptor applicability and the named borrow under
+[ADR-065](065-affine-resource-contracts.md).
+
+* For pipe2 the kernel may write only the passed contiguous pair of
+  two I32 fields, eight bytes aligned to four. On success it supplies
+  the ordered reader and writer outputs under D. A pointer loan for
+  just the first element is insufficient. On errno discard all output
+  meaning, including a partial copy. No resulting number may be closed.
+* For poll the kernel reads the passed initialized pollfd of eight
+  bytes aligned to four. The fd, events and revents fields start at
+  offsets 0, 4 and 6 respectively. The kernel may write only revents,
+  bytes [6,8). On errno discard output meaning.
+
+Keep the exclusive loan through all internal restarts. Only the final
+synchronous return releases it. Forbid a later explicit restart_syscall
+using released storage. The caller must exclude such paths, including
+through other code. Infer no preservation on error, offset isolation,
+future readiness, successful read, progress or termination. This adds
+no other memory or process permissions. Individual raw correspondence
+remains subject to [ADR-059](059-linux-syscall-result-domains.md).
+
 ### Transfer, sharing, pinning, and suspension
 
 Use two compiler-recognized type properties. Syntax for declaring general user constraints is governed by the language's type-system work.
