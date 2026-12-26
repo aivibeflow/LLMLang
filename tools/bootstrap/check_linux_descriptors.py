@@ -47,39 +47,44 @@ def extend_syscalls(c):
     return io.apply(c, ws, "approved", ops)
 
 
+def compose(c):
+    for name, version in errno.BASE.items():
+        pub = c.call("import_package", dict(path=str(BASE / name)))
+        assert pub["version_hash"] == version
+    before = package_tables(c, "syscalls")
+    ws = extend_syscalls(c)
+    assert len(verify(c, ws)["report"]["report"]["ordinary_transfers"]) == 14
+    syscalls = io.publish(c, ws)
+    current = package_tables(c, "syscalls")
+    for key in ("functions", "interfaces", "verification_obligations"):
+        assert all(current[key][k] == v for k, v in before[key].items())
+    errno.diagnostic(c, "libc")
+    ws = scalar.link(
+        c,
+        "libc",
+        [
+            (
+                dict(package_name="builtin", version_hash=VERSIONS["builtin"]),
+                ["libc_thread_errno_slot", "libc_task_errno_slot"],
+            ),
+            (syscalls, ["close", "lseek", *scalar.ROLES]),
+        ],
+        workspace=workspace(c, "libc"),
+    )
+    for name, (sig, pred, body) in OPERATIONS.items():
+        contract = dict(io.PLAIN, rules=[dict(kind="ensures", predicate=pred)])
+        ws = io.apply(
+            c, ws, name, [contract, *io.linux_function("libc", name, sig, "{ unsafe " + body + " }")]
+        )
+    ws = decisions.stage(c, ws)
+    assert verify(c, ws)["report"]["report"]["scalar_status"] == "VERIFIED"
+    libc = io.publish(c, ws)
+    return syscalls, libc
+
+
 def author(server, work):
     with frames.graph_session(server, work, "file") as c:
-        for name, version in errno.BASE.items():
-            pub = c.call("import_package", dict(path=str(BASE / name)))
-            assert pub["version_hash"] == version
-        before = package_tables(c, "syscalls")
-        ws = extend_syscalls(c)
-        assert len(verify(c, ws)["report"]["report"]["ordinary_transfers"]) == 14
-        syscalls = io.publish(c, ws)
-        current = package_tables(c, "syscalls")
-        for key in ("functions", "interfaces", "verification_obligations"):
-            assert all(current[key][k] == v for k, v in before[key].items())
-        errno.diagnostic(c, "libc")
-        ws = scalar.link(
-            c,
-            "libc",
-            [
-                (
-                    dict(package_name="builtin", version_hash=VERSIONS["builtin"]),
-                    ["libc_thread_errno_slot", "libc_task_errno_slot"],
-                ),
-                (syscalls, ["close", "lseek", *scalar.ROLES]),
-            ],
-            workspace=workspace(c, "libc"),
-        )
-        for name, (sig, pred, body) in OPERATIONS.items():
-            contract = dict(io.PLAIN, rules=[dict(kind="ensures", predicate=pred)])
-            ws = io.apply(
-                c, ws, name, [contract, *io.linux_function("libc", name, sig, "{ unsafe " + body + " }")]
-            )
-        ws = decisions.stage(c, ws)
-        assert verify(c, ws)["report"]["report"]["scalar_status"] == "VERIFIED"
-        libc = io.publish(c, ws)
+        syscalls, libc = compose(c)
         for item in [syscalls, libc]:
             name = item["package_name"]
             assert item["version_hash"] == VERSIONS[name]
