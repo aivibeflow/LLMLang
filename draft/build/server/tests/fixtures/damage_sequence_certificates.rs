@@ -7,15 +7,31 @@ fn main() {
     let mut args = std::env::args_os().skip(1).map(PathBuf::from);
     let source = args.next().unwrap();
     let out = args.next().unwrap();
+    let ground = args
+        .next()
+        .is_some_and(|flag| flag == std::path::Path::new("--ground"));
     assert!(!out.exists() && args.next().is_none());
     let mut package = load(&source, &["2.5.8.1.1"], LoadOptions::default()).unwrap();
     let runs = package.tables.get_mut("verification_runs").unwrap();
     let ids: Vec<_> = runs
         .iter()
         .filter(|(_, r)| r["certificate"]["format"] == "llmlang-sequence-fragments/v1")
+        .filter(|(_, r)| {
+            let text = r["certificate"]["payload"].as_str().unwrap().as_bytes();
+            let digit = |i: usize| {
+                b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/"
+                    .iter()
+                    .position(|c| *c == text[i])
+                    .unwrap()
+            };
+            (((digit(85) & 15) << 4 | digit(86) >> 2) == 4) == ground
+        })
         .map(|(id, _)| id.clone())
         .collect();
-    let ids = if ids.len() == 3 {
+    let ids = if ground {
+        assert!(matches!(ids.len(), 4 | 5));
+        ids
+    } else if ids.len() == 3 {
         // Linux stdlib. Two append obligations share the same wire.
         // Exchange distinct witnesses and damage the other copy.
         let mut ids = ids;
@@ -40,12 +56,15 @@ fn main() {
     assert_ne!(a, b);
     runs.get_mut(&ids[0]).unwrap()["certificate"] = b;
     runs.get_mut(&ids[1]).unwrap()["certificate"] = a;
-    let payload = &mut runs.get_mut(&ids[2]).unwrap()["certificate"]["payload"];
-    let mut encoded = payload.as_str().unwrap().to_owned();
-    // The first branch starts at byte 65. Base64 positions 87 and 88
-    // cover its low 6 and high 6 bits, leaving the prefix intact.
-    encoded.replace_range(87..89, "//");
-    *payload = encoded.into();
+    let count = if ground { ids.len() } else { 3 };
+    for id in &ids[2..count] {
+        let payload = &mut runs.get_mut(id).unwrap()["certificate"]["payload"];
+        let mut encoded = payload.as_str().unwrap().to_owned();
+        // The first branch starts at byte 65. Base64 positions 87 and 88
+        // cover its low 6 and high 6 bits, leaving the prefix intact.
+        encoded.replace_range(87..89, "//");
+        *payload = encoded.into();
+    }
     save(&out, &package, SaveOptions::default()).unwrap();
     std::fs::copy(source.join("package.pb"), out.join("package.pb")).unwrap();
     std::fs::copy(
@@ -53,7 +72,7 @@ fn main() {
         out.join("function_features.pb"),
     )
     .unwrap();
-    for id in &ids[..3] {
+    for id in &ids[..count] {
         println!("{id}")
     }
 }

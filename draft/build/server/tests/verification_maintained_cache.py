@@ -10,7 +10,8 @@ from time import monotonic_ns
 from mcp_e2e import TestSession, connect_http, scope
 from mcp_test_daemon import daemon
 
-FRAMING_PACKAGE_HITS = 46
+FRAMING_PACKAGE_HITS = 50
+PREVIOUS_HITS = 46
 CATALOG = Path(__file__).resolve().parents[3] / "reports/implementation-073-075-live-named.json"
 
 
@@ -50,12 +51,11 @@ def check_reuse(row, framing_certificates=0):
     if framing_certificates and row["package"] == "bootstrap_spg_framing" and row["phase"] == "cold":
         runs = stats["verification_runs"]
         assert stats["direct_z3_checks_started"] == 52 - framing_certificates, row
-        # The selected stdlib output may also replay its two copy queries.
-        # Lookup counts include nested checks, while package rows below
-        # count only the actual framing report.
-        assert runs["local_rows"] == 0 and runs["lookups"] in (
-            {"hits": framing_certificates, "misses": 54 - framing_certificates},
-            {"hits": framing_certificates + 2, "misses": 66 - framing_certificates}), row
+        # Count the selected stdlib replays in lookups only.
+        nested = 2 if framing_certificates == PREVIOUS_HITS else 7
+        hits = framing_certificates + nested
+        assert runs["local_rows"] == 0, row
+        assert runs["lookups"] == {"hits": hits, "misses": 68 - hits}, row
         assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates, row
         assert runs["package_solver_checks_avoided"] == framing_certificates, row
     if row["phase"] in ("warm", "commit", "restart"):
@@ -95,7 +95,7 @@ def wave6_sources(inventory):
 
 
 def run(binary, archives, work, names, store="sqlite", reapply=False, wave6=False,
-        import_libm=False, catalog_only=False):
+        import_libm=False, catalog_only=False, previous_reader=False):
     work.mkdir(parents=True)
     journal = work / "timing"
     os.environ["LLMLANG_TIMING_JOURNAL"] = str(journal)
@@ -140,7 +140,8 @@ def run(binary, archives, work, names, store="sqlite", reapply=False, wave6=Fals
                 "revision", "identities", "affected_functions", "diagnostics")})
         if operation in ("verify_workspace", "commit_workspace"):
             row["cache"] = reply["cache_stats"]
-            check_reuse(row, FRAMING_PACKAGE_HITS if wave6 else 0)
+            expected = PREVIOUS_HITS if previous_reader else FRAMING_PACKAGE_HITS
+            check_reuse(row, expected if wave6 else 0)
         if operation == "verify_workspace":
             if wave6:
                 checks = reply["report"]["report"].get("sequence_checks", [])
@@ -297,8 +298,9 @@ if __name__ == "__main__":
                         help="after the other twelve Wave 6 roots, import libm and inspect all thirteen on restart")
     parser.add_argument("--catalog-only", action="store_true",
                         help="import all thirteen roots and compare them after restart without workspace verification")
+    parser.add_argument("--previous-reader", action="store_true", help="compare the pre-grounding checker on the same publications")
     args = parser.parse_args()
     if not __debug__:
         parser.error("assertions required")
     run(args.server.resolve(), args.archives.resolve(), args.work.resolve(), args.names, args.store,
-        args.reapply, args.wave6, args.import_libm, args.catalog_only)
+        args.reapply, args.wave6, args.import_libm, args.catalog_only, args.previous_reader)

@@ -6,15 +6,13 @@ import sys
 from tempfile import TemporaryDirectory
 from unittest.mock import patch
 
-from byte_prefix_target import APPEND_BYTE_SIGNATURE, BODY, author
-from package_certificates_target import body_check
+from package_certificates_target import author_unprovenanced, body_check
 from unified_duplicates_e2e import session
 
 
 def check(binary, root, store):
     state = root / "state"
     journal = root / "events"
-    rule = {"kind": "ensures", "predicate": "append_initialized_byte(dst, prefix, byte)"}
 
     def verify(client, expected):
         journal.write_text("")
@@ -27,7 +25,7 @@ def check(binary, root, store):
 
     with patch.dict(os.environ, LLMLANG_TIMING_JOURNAL=str(journal)):
         with session(binary, state, store) as client:
-            args = author(client, "probe", "1", APPEND_BYTE_SIGNATURE, BODY, [rule])
+            args = author_unprovenanced(client, "probe")
             assert verify(client, 1) == 0
         for damage in ("proof", "both", "missing"):
             for folder in ("proof-cache", "run-provenance"):
