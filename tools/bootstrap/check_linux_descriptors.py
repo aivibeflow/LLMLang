@@ -49,6 +49,10 @@ def extend_syscalls(c):
 
 
 def compose(c):
+    return compose_checked(c)[:2]
+
+
+def compose_checked(c):
     for name, version in errno.BASE.items():
         pub = c.call("import_package", dict(path=str(BASE / name)))
         assert pub["version_hash"] == version
@@ -78,9 +82,10 @@ def compose(c):
             c, ws, name, [contract, *io.linux_function("libc", name, sig, "{ unsafe " + body + " }")]
         )
     ws = decisions.stage(c, ws)
-    assert verify(c, ws)["report"]["report"]["scalar_status"] == "VERIFIED"
+    proof = verify(c, ws)["report"]["report"]
+    assert proof["scalar_status"] == "VERIFIED"
     libc = io.publish(c, ws)
-    return syscalls, libc
+    return syscalls, libc, proof
 
 
 def author(server, work):
@@ -388,7 +393,10 @@ def stale(server, work, store, paths):
 
 
 def replay(server, work, store, paths):
-    receipt = json.loads(RECEIPT.read_text())
+    replay_checked(server, work, store, paths, json.loads(RECEIPT.read_text()))
+
+
+def replay_checked(server, work, store, paths, receipt, *, fresh=None):
     with frames.graph_session(server, work, store) as c:
         for name, path in paths.items():
             pub = c.call("import_package", dict(path=str(path)))
@@ -401,6 +409,8 @@ def replay(server, work, store, paths):
             row = catalog.check_rows(c, pub, built)
             assert row["verification_status"] == "unchecked"
             assert evidence(name, path, tables, proof, built) == receipt[name], name
+            if name == "libc" and fresh is not None:
+                fresh(proof, tables)
             if name == "syscalls":
                 transfers = proof["ordinary_transfers"]
             if name != "builtin":

@@ -78,3 +78,42 @@ rechecks the original inputs. The [native witness](../../tools/bootstrap/linux_d
 uses all eleven libc bindings together at O0 and O3. It observes shared seek
 offsets, replacement, truncation, permissions, sync, close, unchanged errno
 on success, EINVAL and EBADF paths and the bounded diagnostic on a local file.
+
+## Historical replay and fresh verification
+
+The historical runner above still requires exact equality. Its diagnostic
+digest covers the complete ordered sequence checks, including the Z3
+executable path and mapped files. The run identity also covers the server
+executable and scalar tools. Matching version strings alone cannot reproduce
+these identities. See the [origin records](implementation-080-linux-descriptors-origin-8bec668b.md).
+
+To obtain a separate receipt under the current Linux verifier environment,
+use a new work directory and the same server and Python module paths as
+above.
+
+```sh
+PYTHONPATH=draft/build/server/tests:tools/bootstrap python3 -Bu \
+  tools/bootstrap/qualify_linux_descriptors.py "$server" "$work"
+```
+
+The [fresh runner](../../tools/bootstrap/qualify_linux_descriptors.py)
+checks the original receipt and every archived libc run ID first. It
+measures the server and scalar tools and inspects a live Z3 process.
+It authors the descriptor graph from the framing providers separately in
+File and SQLite. Neither author imports the archived libc attempts. Each
+new run must bind the measured toolchain, its own timestamp, the original
+obligation and the independently produced outcome. The same toolchain must
+produce the same receipt. A different toolchain gets its own run digest and
+complete diagnostic rows, with every other receipt field unchanged.
+
+Each store restores its new publication from Git in a separate state
+directory. The complete authored and restored verification reports must
+agree, as must the reports across stores. The ordinary mapping, binding,
+assumption, provider, native and stale-import checks remain active. The
+runner also refuses changes to tool identities, query and runtime digests,
+obligation contexts, run toolchains and timestamps. Only after both
+replays succeed does it write `$work/qualified.json` with the current
+receipt, full report, toolchain and original provenance. The two package
+directories retain their own run IDs and timestamps. This output records
+a fresh execution and does not authorize reuse across toolchains.
+The package remains partially verified and the native builds unchecked.
