@@ -204,6 +204,56 @@ class TransitionTests(unittest.TestCase):
         self.commit()
         self.check(base=baseline)
 
+    def history_replay(self, alter=None):
+        """Rebase a real registered publication on a policy-only main advance."""
+        self.close()
+        old_tip = self.git("rev-parse", "HEAD")
+        old = self.git("rev-list", "--reverse", f"{self.base}..{old_tip}").splitlines()
+        ref = "refs/remotes/origin/research/evidence-pr-42-original"
+        self.git("update-ref", ref, old_tip)
+        self.git("checkout", "--detach", self.base)
+        self.write("AGENTS.md", "New general-mechanism policy.\n")
+        new_base = self.commit()
+        for rev in old:
+            self.git("cherry-pick", rev)
+        if alter:
+            self.write(RT + "raw.json", '{"accepted":[true,true]}')
+            self.git("add", ".")
+            self.git("commit", "--amend", "--no-edit")
+        new_tip = self.git("rev-parse", "HEAD")
+        manifest = {"version": 1, "replays": [{"source_base": self.base,
+            "source_tip": old_tip, "replay_base": new_base, "replay_tip": new_tip,
+            "archive_ref": ref}]}
+        self.write("research/research-management/history-replays.json", json.dumps(manifest))
+        self.commit()
+        return new_base, ref, manifest
+
+    def test_history_replay_preserves_original_protocol_and_observations(self):
+        new_base, _, _ = self.history_replay()
+        self.check(base=new_base)
+
+    def test_history_replay_rejects_changed_nonpolicy_tree(self):
+        new_base, _, _ = self.history_replay(alter=True)
+        self.check("changed non-policy tree content", base=new_base)
+
+    def test_history_replay_rejects_missing_retention_ref(self):
+        new_base, ref, _ = self.history_replay()
+        self.git("update-ref", "-d", ref)
+        self.check("rev-parse", base=new_base)
+
+    def test_history_replay_rejects_missing_commit(self):
+        new_base, _, manifest = self.history_replay()
+        manifest["replays"][0]["replay_tip"] = self.git("rev-parse", "HEAD~2")
+        self.write("research/research-management/history-replays.json", json.dumps(manifest))
+        self.commit()
+        self.check("every original commit in order", base=new_base)
+
+    def test_history_replay_rejects_changed_observations_after_replay(self):
+        new_base, _, _ = self.history_replay()
+        self.write(RT + "raw.json", '{"accepted":[true,true]}')
+        self.commit()
+        self.check("historical observation content changed", base=new_base)
+
     def test_archived_plan_replay(self):
         self.write("research/research-management/planning-and-synthesis/PLAN-CONTINUATION-02/a.json", "{}")
         self.check("remove plan archives")
