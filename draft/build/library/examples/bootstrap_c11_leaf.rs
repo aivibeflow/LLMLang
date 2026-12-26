@@ -1,4 +1,4 @@
-//! Experimental Linux x86-64 C11 backend for closed, synchronous SPG leaves.
+//! Experimental Linux x86-64 C11 backend for synchronous SPG call closures.
 //! Inputs are borrowed for the call. A nonempty span must point to that many
 //! readable bytes. The output must be writable and disjoint. Status zero
 //! denotes a failed checked operation and leaves the output untouched.
@@ -40,6 +40,8 @@ struct Emitter {
     code: String,
     slots: BTreeMap<u32, Ty>,
     next: usize,
+    calls: Vec<(DirectCall, DirectCallSignature)>,
+    closure: bool,
 }
 
 impl Emitter {
@@ -54,11 +56,92 @@ impl Emitter {
         (t, id)
     }
 
+    fn byte_span(&mut self, values: Vec<String>) -> (Ty, String) {
+        if values.is_empty() {
+            return self.temp(SPAN, "{NULL,0}".into());
+        }
+        self.next += 1;
+        let name = format!("a{}", self.next);
+        self.line(format!(
+            "const uint8_t {name}[] = {{{}}};",
+            values.join(",")
+        ));
+        self.temp(SPAN, format!("{{{name},sizeof {name}}}"))
+    }
+
     // Materialize operands in source order. In particular the right operand
     // of a logical expression can read bytes guarded by the left operand.
     fn expr(&mut self, e: &Expression) -> Result<(Ty, String)> {
         use Expression as E;
         let (t, v) = match e {
+            E::DirectCall {
+                reference,
+                signature:
+                    DirectCallSignature::Borrowed {
+                        parameters,
+                        argument_roles,
+                        result,
+                    },
+                arguments,
+            } if self.closure => {
+                if arguments.len() != parameters.len()
+                    || argument_roles.len() != parameters.len()
+                    || ty(result)? == SPAN
+                {
+                    return Err("unsupported direct prototype".into());
+                }
+                let mut args = Vec::new();
+                for ((arg, param), role) in arguments.iter().zip(parameters).zip(argument_roles) {
+                    let expected = ty(param)?;
+                    let required = if expected == SPAN {
+                        ArgumentRole::Shared
+                    } else {
+                        ArgumentRole::Value
+                    };
+                    if required != *role {
+                        return Err("invalid argument role".into());
+                    }
+                    // Array storage lives to the end of this block. Only shared
+                    // call operands can borrow it, and the result is scalar.
+                    let (actual, v) = match arg {
+                        E::ByteString { bytes, .. } if expected == SPAN => {
+                            self.byte_span(bytes.iter().map(u8::to_string).collect())
+                        }
+                        E::ArrayLiteral { elements, .. } if expected == SPAN => {
+                            let mut values = Vec::new();
+                            for element in elements {
+                                let (t, x) = self.expr(element)?;
+                                if t != BYTE {
+                                    return Err("non-byte array".into());
+                                }
+                                values.push(x);
+                            }
+                            self.byte_span(values)
+                        }
+                        _ => self.expr(arg)?,
+                    };
+                    if actual != expected {
+                        return Err("direct argument mismatch".into());
+                    }
+                    args.push(v);
+                }
+                let out = self.temp(ty(result)?, "0".into());
+                args.push(format!("&{}", out.1));
+                self.line(format!(
+                    "if (!ll_{}({})) return false;",
+                    reference.impl_hash,
+                    args.join(", ")
+                ));
+                self.calls.push((
+                    reference.clone(),
+                    DirectCallSignature::Borrowed {
+                        parameters: parameters.clone(),
+                        argument_roles: argument_roles.clone(),
+                        result: result.clone(),
+                    },
+                ));
+                return Ok(out);
+            }
             E::Binding { id } => {
                 return Ok((*self.slots.get(id).ok_or("unbound slot")?, format!("v{id}")))
             }
@@ -287,7 +370,17 @@ impl Emitter {
     }
 }
 
-fn emit(f: SemanticFunction) -> Result<String> {
+struct Unit {
+    prototype: String,
+    emitter: Emitter,
+    parameters: Vec<BodyType>,
+    result: BodyType,
+    contract: String,
+    signature: String,
+    body: String,
+}
+
+fn emit(f: SemanticFunction, closure: bool) -> Result<Unit> {
     f.validate()?;
     if !llmlang_spg::target_matches((&f.arch, &f.os), ("x86_64", "linux")) {
         return Err("expected Linux x86-64".into());
@@ -301,7 +394,10 @@ fn emit(f: SemanticFunction) -> Result<String> {
     {
         return Err("expected ordinary scalar result".into());
     }
-    let mut e = Emitter::default();
+    let mut e = Emitter {
+        closure,
+        ..Default::default()
+    };
     let mut args = Vec::new();
     for (i, p) in b.parameters.iter().enumerate() {
         let t = ty(p)?;
@@ -309,8 +405,8 @@ fn emit(f: SemanticFunction) -> Result<String> {
         args.push(format!("{t} v{i}"));
     }
     args.push(format!("{} *out", ty(&b.result)?));
-    e.line(HEADER);
-    e.line(format!("bool ll_{}({}) {{", f.impl_hash, args.join(", ")));
+    let prototype = format!("bool ll_{}({})", f.impl_hash, args.join(", "));
+    e.line(format!("{prototype} {{"));
     e.line("if (!out) return false;");
     for (i, p) in b.parameters.iter().enumerate() {
         if ty(p)? == SPAN {
@@ -321,12 +417,95 @@ fn emit(f: SemanticFunction) -> Result<String> {
     }
     e.block(&b.statements)?;
     e.line("}");
-    Ok(e.code)
+    Ok(Unit {
+        prototype,
+        emitter: e,
+        parameters: b.parameters,
+        result: b.result,
+        contract: f.provided_contract_hash,
+        signature: f.function_signature_hash,
+        body: f.body_hash,
+    })
+}
+
+fn member(package: &llmlang_spg::Package, id: &str, closure: bool) -> Result<Unit> {
+    let row = package
+        .tables
+        .get("functions")
+        .and_then(|r| r.get(id))
+        .ok_or("missing implementation")?;
+    let f: SemanticFunction = serde_json::from_value(row.clone())?;
+    if f.impl_hash != id {
+        return Err("implementation mismatch".into());
+    }
+    if f.named_text.is_none() {
+        return Err("expected named source".into());
+    }
+    package.function_signature(row)?;
+    emit(f, closure)
+}
+
+// Resolve every edge before returning any output. The supplied roster
+// bounds local resolution and must match the reachable implementations.
+fn closure(
+    package: &llmlang_spg::Package,
+    root: &str,
+    roster: &[String],
+) -> Result<serde_json::Value> {
+    let mut units = BTreeMap::new();
+    let mut queue = vec![root.to_owned()];
+    while let Some(id) = queue.pop() {
+        if units.contains_key(&id) {
+            continue;
+        }
+        if !roster.contains(&id) {
+            return Err("unselected implementation".into());
+        }
+        let unit = member(package, &id, true)?;
+        queue.extend(unit.emitter.calls.iter().map(|(r, _)| r.impl_hash.clone()));
+        units.insert(id, unit);
+    }
+    if units.len() != roster.len() {
+        return Err("extra or duplicate implementation".into());
+    }
+    let mut source = HEADER.to_owned();
+    let mut graph = BTreeMap::new();
+    for (id, unit) in &units {
+        for (reference, sig) in &unit.emitter.calls {
+            let target = &units[&reference.impl_hash];
+            let DirectCallSignature::Borrowed {
+                parameters, result, ..
+            } = sig
+            else {
+                return Err("unsupported call".into());
+            };
+            if reference.required_contract_hash != target.contract
+                || parameters != &target.parameters
+                || result != &target.result
+            {
+                return Err("direct contract or prototype mismatch".into());
+            }
+        }
+        graph.insert(
+            id,
+            serde_json::json!({
+                "signature": unit.signature,
+                "body": unit.body,
+                "contract": unit.contract,
+                "calls": unit.emitter.calls,
+            }),
+        );
+        source.push_str(&format!("{};\n", unit.prototype));
+    }
+    for unit in units.values() {
+        source.push_str(&unit.emitter.code)
+    }
+    Ok(serde_json::json!({"root":root,"graph":graph,"source":source}))
 }
 
 fn main() -> Result<()> {
     let args = std::env::args().skip(1).collect::<Vec<_>>();
-    let [directory, id] = args.as_slice() else {
+    let [directory, id, rest @ ..] = args.as_slice() else {
         return Err("expected PACKAGE_DIRECTORY IMPL_HASH".into());
     };
     let package = load(
@@ -337,19 +516,12 @@ fn main() -> Result<()> {
     if !package.is_unified_profile() {
         return Err("expected unified profile".into());
     }
-    let row = package
-        .tables
-        .get("functions")
-        .and_then(|r| r.get(id))
-        .ok_or("missing implementation")?;
-    let f: SemanticFunction = serde_json::from_value(row.clone())?;
-    if f.impl_hash != *id {
-        return Err("implementation mismatch".into());
+    match rest {
+        [] => print!("{HEADER}\n{}", member(&package, id, false)?.emitter.code),
+        [flag, roster @ ..] if flag == "--closure" => {
+            println!("{}", closure(&package, id, roster)?)
+        }
+        _ => return Err("expected --closure and exact roster".into()),
     }
-    if f.named_text.is_none() {
-        return Err("expected named source".into());
-    }
-    package.function_signature(row)?;
-    print!("{}", emit(f)?);
     Ok(())
 }

@@ -1,0 +1,717 @@
+{
+  "actual_launcher": "d93da35167c366a01d6138f54878705c85db97b7046541aa3f4b69122a3b1de4",
+  "build": "35f709987969705c8b385e08b0ad247174a91d28197689abe7ff88317bec70ae",
+  "cache": [
+    {
+      "hits": 12,
+      "misses": 25
+    },
+    {
+      "hits": 37,
+      "misses": 0
+    }
+  ],
+  "checker": "eb15bef126cfbdaa99ca05534b3c11753f7d8a47d2766e9f7fbf4e2da542a739",
+  "commands": [
+    [
+      "/workspace/cargo/bin/rustc",
+      "--edition=2021",
+      "--error-format=short",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "opt-level=0",
+      "reference.rs",
+      "-o",
+      "reference0"
+    ],
+    [
+      "./reference0"
+    ],
+    [
+      "/usr/bin/x86_64-linux-gnu-gcc-14",
+      "-std=c11",
+      "-pedantic-errors",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fPIC",
+      "-O0",
+      "-c",
+      "binary.c",
+      "-o",
+      "binary0.o"
+    ],
+    [
+      "/usr/bin/x86_64-linux-gnu-gcc-14",
+      "-std=c11",
+      "-pedantic-errors",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fPIC",
+      "-O0",
+      "-c",
+      "field_end.c",
+      "-o",
+      "field_end0.o"
+    ],
+    [
+      "/usr/bin/x86_64-linux-gnu-gcc-14",
+      "-shared",
+      "-Wl,-Bsymbolic-functions,-z,defs,-t",
+      "binary0.o",
+      "field_end0.o",
+      "-o",
+      "closure0.so"
+    ],
+    [
+      "/workspace/cargo/bin/rustc",
+      "--edition=2021",
+      "--error-format=short",
+      "-C",
+      "overflow-checks=yes",
+      "-C",
+      "opt-level=3",
+      "reference.rs",
+      "-o",
+      "reference3"
+    ],
+    [
+      "./reference3"
+    ],
+    [
+      "/usr/bin/x86_64-linux-gnu-gcc-14",
+      "-std=c11",
+      "-pedantic-errors",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fPIC",
+      "-O3",
+      "-c",
+      "binary.c",
+      "-o",
+      "binary3.o"
+    ],
+    [
+      "/usr/bin/x86_64-linux-gnu-gcc-14",
+      "-std=c11",
+      "-pedantic-errors",
+      "-Wall",
+      "-Wextra",
+      "-Werror",
+      "-fPIC",
+      "-O3",
+      "-c",
+      "field_end.c",
+      "-o",
+      "field_end3.o"
+    ],
+    [
+      "/usr/bin/x86_64-linux-gnu-gcc-14",
+      "-shared",
+      "-Wl,-Bsymbolic-functions,-z,defs,-t",
+      "binary3.o",
+      "field_end3.o",
+      "-o",
+      "closure3.so"
+    ]
+  ],
+  "compiler": "20a825e96b767ef5706e43f2a60e7385c7464faee8f7fba1527a72f2c7b5a6dc",
+  "emitter": "bcae07f72d540072661de8b0e83f6ad9f65ae14bfdaba1398c6c23b86deabe00",
+  "expected_launcher": "afc25b983affa5d28babe76ecfee2d3157335298adc91c75d0ce58a6752ee24f",
+  "files": {
+    "actual0.bin": "aaab49e91fef4268e6773c7790795706f232a8c295aeff37d065aaaac2ded237",
+    "actual3.bin": "aaab49e91fef4268e6773c7790795706f232a8c295aeff37d065aaaac2ded237",
+    "binary.c": "edfb996d238a2397bb4cb99c359ae98680999a57dac90f6211decb9d63cd8e13",
+    "binary0.o": "7b8b48693e64c48b6ea1916fdae44b314f97ab63122865fae65fd6a5c642cba3",
+    "binary3.o": "70f0a9eae0576ffec3ae8bf6367e7a9dfaf5f32825b49a9545b8499dcd316abe",
+    "closure0.so": "9ac5ab3fdbe05aafe80e8724612a998dc142feec64a86a05d9b8b2a9b5ea9c74",
+    "closure3.so": "91cc292cfe9d0645b481ba4f5c65128abc8c7441125e915b7ad2d8e64d869e77",
+    "field_end.c": "652186ba262ebaf6ba071f366f90a764b331c595460e125ef2654f9225149444",
+    "field_end0.o": "e90a9131c76cc1cd0eeb0f3500facbc8438f9b46a76bddd8033a9dfae1fdac53",
+    "field_end3.o": "6acb1553ab8e20f83dc68e70ac076136de083ce2031890e156a6de30f384c7c8",
+    "inputs.bin": "95d0ee4378809e32b9ed4cd67cd20faccc036eda981ba1f8d9de6c168137cf5c",
+    "reference.rs": "40e0446a5621e46f1fcdb6f93fc9c59ad643a213e52469a10714d86c05adbf07",
+    "reference0": "13e212800eded508998a932e5ce86fb90dc88f5f0eaa56fd52076bcac94c0f88",
+    "reference0.bin": "aaab49e91fef4268e6773c7790795706f232a8c295aeff37d065aaaac2ded237",
+    "reference3": "f1f70f59ca80c82588058c041460b19f10b5b521daa48a5cd06f9348b9fc9db0",
+    "reference3.bin": "aaab49e91fef4268e6773c7790795706f232a8c295aeff37d065aaaac2ded237"
+  },
+  "frames": 1338,
+  "gcc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+  "generator_roster": [
+    "dc03f74b0334f275a80c039cfebaecfec7732d1545208027f98bbd52c3e15e94",
+    "7064c024c63163b5c86c10b4eeeccd130bbc810a374f9ec4287faf3ca07351c1",
+    "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78"
+  ],
+  "graph": {
+    "graph": {
+      "7064c024c63163b5c86c10b4eeeccd130bbc810a374f9ec4287faf3ca07351c1": {
+        "body": "9dd87f123c184382278aee5316d5d49f494518d6cc78e72e546a20e9f16ee96b",
+        "calls": [
+          [
+            {
+              "impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value",
+                "shared"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize",
+                "Sequence<U8>"
+              ],
+              "result": "usize"
+            }
+          ],
+          [
+            {
+              "impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value",
+                "shared"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize",
+                "Sequence<U8>"
+              ],
+              "result": "usize"
+            }
+          ],
+          [
+            {
+              "impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value",
+                "shared"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize",
+                "Sequence<U8>"
+              ],
+              "result": "usize"
+            }
+          ]
+        ],
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "0bf544fdaaba98cc78d52b99366e86b88f00e93636b6df4bcb4bee4a081bbf39"
+      },
+      "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78": {
+        "body": "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a63",
+        "calls": [],
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "6b04e94db9ae3b55c8c09cdaeacbc92ea944228ef61666c8d650d729a6b278e5"
+      },
+      "dc03f74b0334f275a80c039cfebaecfec7732d1545208027f98bbd52c3e15e94": {
+        "body": "efb3050e55fa372f976876ae6f974c4787e7314fadd6e524b29da530c3b7e3aa",
+        "calls": [
+          [
+            {
+              "impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value",
+                "shared"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize",
+                "Sequence<U8>"
+              ],
+              "result": "usize"
+            }
+          ],
+          [
+            {
+              "impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value",
+                "shared"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize",
+                "Sequence<U8>"
+              ],
+              "result": "usize"
+            }
+          ],
+          [
+            {
+              "impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value",
+                "shared"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize",
+                "Sequence<U8>"
+              ],
+              "result": "usize"
+            }
+          ],
+          [
+            {
+              "impl_hash": "7064c024c63163b5c86c10b4eeeccd130bbc810a374f9ec4287faf3ca07351c1",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize"
+              ],
+              "result": "u8"
+            }
+          ],
+          [
+            {
+              "impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value",
+                "shared"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize",
+                "Sequence<U8>"
+              ],
+              "result": "usize"
+            }
+          ],
+          [
+            {
+              "impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value",
+                "shared"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize",
+                "Sequence<U8>"
+              ],
+              "result": "usize"
+            }
+          ],
+          [
+            {
+              "impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value",
+                "shared"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize",
+                "Sequence<U8>"
+              ],
+              "result": "usize"
+            }
+          ],
+          [
+            {
+              "impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value",
+                "shared"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize",
+                "Sequence<U8>"
+              ],
+              "result": "usize"
+            }
+          ],
+          [
+            {
+              "impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+            },
+            {
+              "argument_roles": [
+                "shared",
+                "value",
+                "shared"
+              ],
+              "parameters": [
+                "Sequence<U8>",
+                "usize",
+                "Sequence<U8>"
+              ],
+              "result": "usize"
+            }
+          ]
+        ],
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "d4759e6aaf91a12e1a979067ac3fd110e9fb09f83456b08a746e022d2e63a209"
+      }
+    },
+    "root": "dc03f74b0334f275a80c039cfebaecfec7732d1545208027f98bbd52c3e15e94"
+  },
+  "leaf_checker": "ec76f480aa860d3c90f93a4adfe94b9535967ba7f3f155cf33dae379d17ee9d3",
+  "links": {
+    "closure0.so": [
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/../../../x86_64-linux-gnu/crti.o",
+        "78acef26a7007f5320c98633376f2903e33895e694fbc2b91d189b38addbca8a"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/crtbeginS.o",
+        "37af2040527c75078f900a29ea4a71b22576aa5c26f1f29af7b5935cebbe571e"
+      ],
+      [
+        "binary0.o",
+        "7b8b48693e64c48b6ea1916fdae44b314f97ab63122865fae65fd6a5c642cba3"
+      ],
+      [
+        "field_end0.o",
+        "e90a9131c76cc1cd0eeb0f3500facbc8438f9b46a76bddd8033a9dfae1fdac53"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a",
+        "c53c33f587ceaf0fc9a4b6bb5c5437082068f64ac70eb3b7a0d899e7ac5ffd3d"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc_s.so",
+        "69a56a9993b7729b29b274e65016031c81f2397f176ed5ad44d59bd50425e0bd"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/../../../x86_64-linux-gnu/libgcc_s.so.1",
+        "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a",
+        "c53c33f587ceaf0fc9a4b6bb5c5437082068f64ac70eb3b7a0d899e7ac5ffd3d"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/../../../x86_64-linux-gnu/libc.so",
+        "fe2a4ce2930fc6b3966aa987fae808375446c8d3823b8c21792e991aad9c75df"
+      ],
+      [
+        "/lib/x86_64-linux-gnu/libc.so.6",
+        "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+      ],
+      [
+        "/usr/lib/x86_64-linux-gnu/libc_nonshared.a",
+        "22a836e3aff767b559a703d42bde40fdb0e550297dbd99dd565f6a68b3ae8dda"
+      ],
+      [
+        "/lib64/ld-linux-x86-64.so.2",
+        "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307"
+      ],
+      [
+        "/usr/lib/x86_64-linux-gnu/libc_nonshared.a",
+        "22a836e3aff767b559a703d42bde40fdb0e550297dbd99dd565f6a68b3ae8dda"
+      ],
+      [
+        "/lib64/ld-linux-x86-64.so.2",
+        "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a",
+        "c53c33f587ceaf0fc9a4b6bb5c5437082068f64ac70eb3b7a0d899e7ac5ffd3d"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc_s.so",
+        "69a56a9993b7729b29b274e65016031c81f2397f176ed5ad44d59bd50425e0bd"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/../../../x86_64-linux-gnu/libgcc_s.so.1",
+        "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a",
+        "c53c33f587ceaf0fc9a4b6bb5c5437082068f64ac70eb3b7a0d899e7ac5ffd3d"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/crtendS.o",
+        "8981687575c10a2e2146947bce387769cbd118f5b8c5dda489f514dc7d2ed4c7"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/../../../x86_64-linux-gnu/crtn.o",
+        "121f2a5f12b13471dd8c7dabe3ff334df08540c270564d1a2b3c47ecbd8d3101"
+      ]
+    ],
+    "closure3.so": [
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/../../../x86_64-linux-gnu/crti.o",
+        "78acef26a7007f5320c98633376f2903e33895e694fbc2b91d189b38addbca8a"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/crtbeginS.o",
+        "37af2040527c75078f900a29ea4a71b22576aa5c26f1f29af7b5935cebbe571e"
+      ],
+      [
+        "binary3.o",
+        "70f0a9eae0576ffec3ae8bf6367e7a9dfaf5f32825b49a9545b8499dcd316abe"
+      ],
+      [
+        "field_end3.o",
+        "6acb1553ab8e20f83dc68e70ac076136de083ce2031890e156a6de30f384c7c8"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a",
+        "c53c33f587ceaf0fc9a4b6bb5c5437082068f64ac70eb3b7a0d899e7ac5ffd3d"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc_s.so",
+        "69a56a9993b7729b29b274e65016031c81f2397f176ed5ad44d59bd50425e0bd"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/../../../x86_64-linux-gnu/libgcc_s.so.1",
+        "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a",
+        "c53c33f587ceaf0fc9a4b6bb5c5437082068f64ac70eb3b7a0d899e7ac5ffd3d"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/../../../x86_64-linux-gnu/libc.so",
+        "fe2a4ce2930fc6b3966aa987fae808375446c8d3823b8c21792e991aad9c75df"
+      ],
+      [
+        "/lib/x86_64-linux-gnu/libc.so.6",
+        "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92"
+      ],
+      [
+        "/usr/lib/x86_64-linux-gnu/libc_nonshared.a",
+        "22a836e3aff767b559a703d42bde40fdb0e550297dbd99dd565f6a68b3ae8dda"
+      ],
+      [
+        "/lib64/ld-linux-x86-64.so.2",
+        "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307"
+      ],
+      [
+        "/usr/lib/x86_64-linux-gnu/libc_nonshared.a",
+        "22a836e3aff767b559a703d42bde40fdb0e550297dbd99dd565f6a68b3ae8dda"
+      ],
+      [
+        "/lib64/ld-linux-x86-64.so.2",
+        "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a",
+        "c53c33f587ceaf0fc9a4b6bb5c5437082068f64ac70eb3b7a0d899e7ac5ffd3d"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc_s.so",
+        "69a56a9993b7729b29b274e65016031c81f2397f176ed5ad44d59bd50425e0bd"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/../../../x86_64-linux-gnu/libgcc_s.so.1",
+        "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/libgcc.a",
+        "c53c33f587ceaf0fc9a4b6bb5c5437082068f64ac70eb3b7a0d899e7ac5ffd3d"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/crtendS.o",
+        "8981687575c10a2e2146947bce387769cbd118f5b8c5dda489f514dc7d2ed4c7"
+      ],
+      [
+        "/usr/lib/gcc/x86_64-linux-gnu/14/../../../x86_64-linux-gnu/crtn.o",
+        "121f2a5f12b13471dd8c7dabe3ff334df08540c270564d1a2b3c47ecbd8d3101"
+      ]
+    ]
+  },
+  "native_status": "unchecked",
+  "owned": "816db413e0022584de43baeded4131afe09ce4d17a7ce8a0171e32c806eaa5ab",
+  "package": {
+    ".gitattributes": "05e1157b8f38ec50fa8c033e05e45319197bba0d68703eaf3495c1641ef2b9f6",
+    "README.md": "ef1ea29438df3179cec82f1c1422b247b4ef990cf7fb64cdd94f3dfd873959e4",
+    "bindings.dump": "aaf3b09be779b52f3336b84bb30de829a32501651a75b7a2211180d597ac4aa7",
+    "bindings.index.pb": "dfe29625335fa4b0d7f60bb0649c39030c6c8fd6b36ffe076b250785d1656e3d",
+    "constants.dump": "a5aed8896facdb57d3aa62332a02ffc5187d53f40f21e1be0d3f313b0b45393f",
+    "constants.index.pb": "8b6a26029bf1531692fca4ef2bdd6d022f7dea5fb84b33742fe79cea6dc69737",
+    "contract_rules.dump": "a0cdef9cc29cb4172a062374d63aebd2dc7aaf1149dca0c1bb241373263f45e5",
+    "contract_rules.index.pb": "d3e79524129cf967489c923edefd6adc43474252c4a66c6204d62bd2f873a17a",
+    "contracts.dump": "9c21efff1825c6b91bcc6120cdf0c5074b6b829bb18026bc931a55186f15b171",
+    "contracts.index.pb": "be9ca2c417d88a795c0fa637c19a866c0140d43dfa922c8c2ca11b921b8b9281",
+    "exports.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+    "exports.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "function_features.pb": "63798abfde5695098d2a72f59a8a9b95fb167b201f184bd6d917fc16104f9df6",
+    "function_signatures.dump": "6de597a5317acb2cdb03c6096698b5dbff8286e4088c51d6907041a5afa53702",
+    "function_signatures.index.pb": "87615017f7fdc47dc4aa89fc5af1e0cdc6392b5c3f0ad601495a361f0ef6daac",
+    "functions.dump": "50f1aa48dbc3b19fbed055c378e42c465df4924ed22b380b536d9ee68d2b2505",
+    "functions.index.pb": "3e56bb674542d73bbc67d79b8cdeb865ea51cb8062197a9f352e8c3987304517",
+    "imports.dump": "dad929a465338f92e4d4894406cd93bfdfa35952a92b01a411898187d1266c8d",
+    "imports.index.pb": "4b6e89be7ed87efcca551cf0fb2d7e8f3e009855f856b0172e60d9646d0db5fa",
+    "interfaces.dump": "092409561d8c9ebbaa1bd9232347ed1b3ae95132217d3b81c0a99779737e556e",
+    "interfaces.index.pb": "6c6b0dbaad784c7494e5d34f27ccf2339feecd92bf6e399e31981da28a5d2861",
+    "manifest.pb": "08510ec96c237afea79eb94d138377c4e66100071a979138aef33189bb470933",
+    "package.pb": "78c73606d4b939a25e2d382fbe1447b5e41062571cd91ff21e5d90764e8b9d3c",
+    "static_variables.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+    "static_variables.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "structure_bindings.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+    "structure_bindings.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "structure_layouts.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+    "structure_layouts.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "structure_types.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+    "structure_types.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+    "structures.dump": "dc3c174afbaaadb55c634bc33380d1bdcb3a956af688d103f11b943c8d0842bf",
+    "structures.index.pb": "abd3f370f024bd98aaaf1b31aef43236c0c5a98cf67eb78179a98dfcf6fd1116",
+    "verification_obligations.dump": "217db0fb102dcc5f2ce8daff1462687674cb26f4c36576488c6148f1b95ac90e",
+    "verification_obligations.index.pb": "1690c07f7abe6e7b284c3597ec843741a6397bada36b7a016cb8991f8ddae9b0",
+    "verification_runs.dump": "31b715404b262ab8180af9d97045616cf3ebc6b4d3ff9eb5208045e8b8a8ad20",
+    "verification_runs.index.pb": "389c62471d78b962b7d16d44aba7f38a079457189fda4d64fdbf5f085d477bb5",
+    "versions.dump": "66ffaabbbaee097ae6595420c8a7aac43c14f67a78bfcc9931a1975b2b017b97",
+    "versions.index.pb": "9b07869a81b29f42ea0942cede53f9c60dc702d01c46244f1f1fa43cd9db978e"
+  },
+  "publication": "866f02f618ee137fe7fd9075a5ef3ea31537ca01cf0342e558a96b8e3d81c49f",
+  "qualified": false,
+  "rustc": "rustc 1.91.1 (ed61e7d7e 2025-11-07)",
+  "seed": "9efd4f079a0bfbfef157152b0783c0c5e0a6ddb46dd63c3df432eae4486e9349",
+  "server": "ffa58d2e47662ee0c27e01c54eab307c834f7af271f9c0bdc97656fd28db0ce5",
+  "solver": "Z3 version 4.13.3 - 64 bit",
+  "source": "00a7d3f45356218d1c5ca85aab5c2c818067cd674428bdb1c349d5d80307d587",
+  "subjects": {
+    "binary": {
+      "body_hash": "efb3050e55fa372f976876ae6f974c4787e7314fadd6e524b29da530c3b7e3aa",
+      "calls": [
+        {
+          "binding": null,
+          "callee_impl_hash": "7064c024c63163b5c86c10b4eeeccd130bbc810a374f9ec4287faf3ca07351c1",
+          "obligation": "29f2d2f167cd3e40ea9f865ef611da67accb817fe4b5dfcf25543799b236a20d",
+          "owner": "bootstrap_rust_compiller",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        {
+          "binding": null,
+          "callee_impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+          "obligation": "ad8de14be7f93ba5d42fceeab062190d778b286cb9460800ba34b2a03ab21a60",
+          "owner": "bootstrap_rust_compiller",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      ],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "function_signature_hash": "d4759e6aaf91a12e1a979067ac3fd110e9fb09f83456b08a746e022d2e63a209",
+      "implementation_hash": "dc03f74b0334f275a80c039cfebaecfec7732d1545208027f98bbd52c3e15e94",
+      "kind": "checked_parser_source",
+      "providers": [
+        {
+          "binding": null,
+          "callee_impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        },
+        {
+          "binding": null,
+          "callee_impl_hash": "7064c024c63163b5c86c10b4eeeccd130bbc810a374f9ec4287faf3ca07351c1",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      ],
+      "query_digest": "df055f0c4515c35db752aafc937fa5b5f40609cc1a9c25be049dadf9b890c271",
+      "relation": "nonzero operator iff complete left/operator/right token chain and end of input",
+      "role": "binary",
+      "scope": "valid typed slices with input length < USize::MAX (representable rejection sentinel)",
+      "status": "VERIFIED"
+    },
+    "field_end": {
+      "body_hash": "04be7ddec148ce3928f8d9b121f36eb0a54b848060818a47c40f9d6de1661fdc",
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "function_signature_hash": "e438e13ead6fe734d65382d4e14ca1ebdb5dc4c00d9c59ffd94db537f6226c81",
+      "implementation_hash": "bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74",
+      "kind": "checked_parser_source",
+      "providers": [],
+      "query_digest": "c8bd46c920f86660acea77c98f9746477f9204380dc4f478fda31d4f60d9a346",
+      "relation": "LE32 prefix and payload fit iff end is valid, else sentinel",
+      "role": "field_end",
+      "scope": "valid typed slices with input length < USize::MAX (representable rejection sentinel)",
+      "status": "VERIFIED"
+    },
+    "operator": {
+      "body_hash": "9dd87f123c184382278aee5316d5d49f494518d6cc78e72e546a20e9f16ee96b",
+      "calls": [
+        {
+          "binding": null,
+          "callee_impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+          "obligation": "a066d636b0fcf166824bde6c3358090a5c1239f693289884f3d8a8ae24d3b492",
+          "owner": "bootstrap_rust_compiller",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      ],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "function_signature_hash": "0bf544fdaaba98cc78d52b99366e86b88f00e93636b6df4bcb4bee4a081bbf39",
+      "implementation_hash": "7064c024c63163b5c86c10b4eeeccd130bbc810a374f9ec4287faf3ca07351c1",
+      "kind": "checked_parser_source",
+      "providers": [
+        {
+          "binding": null,
+          "callee_impl_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+        }
+      ],
+      "query_digest": "5bd26310ec2547b143b0d6bd9ad3f92709aebc22000b79a28442aedff6eda2a4",
+      "relation": "first non-space +, - or * byte, otherwise zero",
+      "role": "operator",
+      "scope": "valid typed slices with input length < USize::MAX (representable rejection sentinel)",
+      "status": "VERIFIED"
+    },
+    "scan": {
+      "body_hash": "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a63",
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "function_signature_hash": "6b04e94db9ae3b55c8c09cdaeacbc92ea944228ef61666c8d650d729a6b278e5",
+      "implementation_hash": "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78",
+      "kind": "checked_parser_source",
+      "providers": [],
+      "query_digest": "965bf9244d1abc2400d839785b65d33bc2caab03d6cd5b3d60a52ede1c5b85f8",
+      "relation": "whitespace step, token bounds, word boundary and rejection",
+      "role": "scan",
+      "scope": "valid typed slices with input length < USize::MAX (representable rejection sentinel)",
+      "status": "VERIFIED"
+    }
+  },
+  "target": "linux-x86_64",
+  "version": "6efa9576f5f6ed87c30d1c502cf2dcfdd7236d65b305af57d66b31629b890704"
+}
