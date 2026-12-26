@@ -209,3 +209,7 @@ offline copy. The migration verifies old snapshot identities, normalizes
 the run rows, and regenerates package tables and snapshot metadata. The
 repository packages retain their run identifiers and exact dependency
 versions.
+
+## Static initialization under ADR-062
+
+Persist checked construction evidence through the ordinary initializer function obligation and verification_runs. Keep the declaration and the run separate. A static revision cannot own a proof.

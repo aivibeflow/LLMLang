@@ -248,7 +248,7 @@ The table restates plan item 021 and the validation lists of ADR-074 and ADR-075
 | Change `IMPORTS.version` to a compatible selection | unchanged | unchanged | unchanged | Recheck the selected provider. Reached pins change replay inputs |
 | Add, remove or change an export | unchanged | unchanged | changes | Recompute the exported surface |
 | Change selected contract request text | unchanged | unchanged | changes | Preserve the behavioral contract |
-| Change a selected static initializer | unchanged | unchanged | changes | Recheck evidence consuming its initial value |
+| Re-pin a static to a different existing initializer | unchanged | unchanged | changes | Recheck evidence consuming its initial value |
 | Add a review record or verification run | unchanged | unchanged | unchanged | Preserve build input selection |
 | Change the edition | unchanged | unchanged | changes | Recheck admission for this edition |
 | Change only the registry digest | unchanged | unchanged | unchanged | Validate registry support before use |
@@ -548,14 +548,14 @@ The table is specified by ADR-062 and has no production table at the baseline. T
 |---|---|---|---|
 | `name` | String | `optional string name = 2` | ASCII identifier, unique in the owning package |
 | `struct_impl_hash` | Hash | `optional string struct_impl_hash = 3` | Foreign key to an exact `STRUCTURES` row |
-| `canonical_initializer` | String | `optional string canonical_initializer = 4` | One canonical structure literal in ASCII, typed as `struct_impl_hash` |
+| `canonical_initializer` | String | `optional string canonical_initializer = 4` | One ASCII exact pure nullary call under ADR-062, returning `struct_impl_hash` |
 
 | Rule | Statement | Basis |
 |---|---|---|
 | U-SV-1 | All three columns are required. Non-ASCII names and initializers are rejected. | A062 |
 | U-SV-2 | Use the generic T-5 ContentHash of the declaration under its logical key. | A062 |
 | U-SV-3 | The table carries no version stamp. A static variable enters `VersionHash` through the `static_variables` list of the selected manifest. | A062, A075 |
-| U-SV-4 | A change of the initializer changes declaration ContentHash and `VersionHash` and leaves every `ImplHash` unchanged. | A062 |
+| U-SV-4 | A change of the initializer changes declaration ContentHash and `VersionHash` and preserves unchanged function identities. Selecting a different initializer pins its own ImplHash. | A062 |
 | U-SV-5 | The owning package name is an explicit input of admission. It is not a `manifest.pb` member and it is never inferred from a directory name. | proposed, A062 |
 | U-SV-6 | Recompute T-5 and resolve the exact local selection on graph admission. | A062, T-5 |
 

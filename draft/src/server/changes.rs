@@ -2082,7 +2082,8 @@ pub(super) fn put_unified_function(
         if !declaration.parents.is_empty()
             || llmlang_spg::named_function_text::parent_record::projection_candidate(&parsed.typed, source)
             || (declaration.fields.iter().any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }))
-                && llmlang_spg::named_function_text::parent_record::conditional_candidate(source))
+                && (llmlang_spg::named_function_text::parent_record::conditional_candidate(source)
+                    || parsed.typed["parameters"] == json!([])))
         {
             let pinned;
             let source = if llmlang_spg::named_function_text::parent_record::projection_candidate(&parsed.typed, source) {
@@ -3566,10 +3567,11 @@ pub(super) fn apply_with_provider_check<'a>(
     let mut removed = BTreeMap::new();
     let mut seeds = BTreeSet::new();
     let mut proposed_functions = Vec::new();
-    let pins_only = operations.iter().all(|op| matches!(op,
-        Operation::PutImport(ImportPut::Unified { kind, version: Some(_), .. })
-            if kind == "native_package"
-    ));
+    let pins_only = operations.iter().all(|op| match op {
+        Operation::PutImport(ImportPut::Unified { kind, version: Some(_), .. }) => kind == "native_package",
+        Operation::PutStaticVariable { previous: Some(_), expected_hash: Some(_), .. } => true,
+        _ => false,
+    });
     for operation in operations {
         match operation {
             Operation::SetVersion {
@@ -4374,6 +4376,46 @@ pub(crate) fn check_identities(owner: &str, package: &Package, selection: &Selec
 }
 
 #[cfg(test)]
+pub(crate) mod initializer_fixture {
+    use super::*;
+
+    pub fn declarations() -> Vec<Value> {
+        vec![
+            json!({"op":"put_contract","id":"empty","rules":[]}),
+            json!({"op":"put_structure_layout","id":"layout","structure":{"local":"state"},
+                "target_abi_profile":{"abi":"linux-x86_64-sysv","version":1},"fields":[]}),
+            json!({"op":"put_structure_type","id":"type","layout":{"local":"layout"}}),
+        ]
+    }
+
+    pub fn constructor(pin: &str, fields: &str, contract: &str) -> Value {
+        json!({"op":"put_function","id":"init","arch":"x86_64","os":"linux",
+            "signature":format!(r#"() -> {{"struct_impl_hash":"{pin}"}}"#),
+            "provided_contract":contract,
+            "canonical_body":format!("{{ return Record_{pin} {{ {fields} }}; }}")})
+    }
+
+    pub fn call(implementation: &str, contract: &str) -> String {
+        format!(r#"call("{implementation}", "{contract}")"#)
+    }
+
+    pub fn slot(pin: &str, implementation: &str, contract: &str) -> Value {
+        json!({"op":"put_static_variable","id":"slot","name":"counter","structure":pin,
+            "canonical_initializer":call(implementation,contract)})
+    }
+
+    pub fn stage(owner: &str, package: &mut Package, structure: &str, fields: &str) -> String {
+        let mut selection = Selection::default();
+        let mut declarations = declarations();
+        declarations[1]["structure"] = json!(structure);
+        let ids = apply(owner,package,&mut selection,json!(declarations), |_| Ok(vec![])).unwrap().identities;
+        let f = apply(owner,package,&mut selection,json!([constructor(structure, fields, &ids["empty"])]),
+            |_| Ok(vec![])).unwrap();
+        call(&f.identities["init"], &ids["empty"])
+    }
+}
+
+#[cfg(test)]
 mod tests {
     use super::*;
     use llmlang_spg::Manifest;
@@ -4537,7 +4579,7 @@ mod tests {
     }
 
     #[test]
-    fn static_variable_initializers_are_closed_typed_literals() {
+    fn static_variable_initializers_require_closed_function_calls() {
         let mut package = unified_package();
         let mut selection = Selection::default();
         let before = package.clone();
@@ -4559,8 +4601,13 @@ mod tests {
         let mut historical = historical_package();
         assert!(apply("statics", &mut historical, &mut selection, operations.clone(),
             |_| Ok(vec![])).is_err());
-        let created = apply("statics", &mut package, &mut selection, operations,
-            |_| Ok(vec![])).unwrap();
+        assert!(apply("statics", &mut package, &mut selection, operations.clone(), |_| Ok(vec![])).is_err());
+        let ids = apply("statics", &mut package, &mut selection, json!([operations[2]]), |_| Ok(vec![])).unwrap().identities;
+        let call = initializer_fixture::stage("statics", &mut package, &ids["count"], "n: -128i8");
+        let mut slot = operations[0].clone();
+        slot["structure"] = json!(ids["count"]);
+        slot["canonical_initializer"] = json!(call);
+        let created = apply("statics", &mut package, &mut selection, json!([slot]), |_| Ok(vec![])).unwrap();
         let slot = &created.identities["slot"];
         let expected = hash(slot, &package.tables["static_variables"][slot]).unwrap();
         let mut remove = json!([{"op": "remove_object", "table": "static_variables",
@@ -4584,8 +4631,10 @@ mod tests {
                 "name": "statics", "unified": true,
                 "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
             })).unwrap();
-            let mut operations = static_operations("State { ready: true, count: Count { n: 0 } }");
-            operations[2]["contract_hash"] = json!({"local":"positive"});
+            let mut operations = json!([{"op":"put_structure","id":"state","name":"statics.State",
+                "parents":[],"copy_policy":"copyable","fields":[{"name":"n","type":"I8"}],
+                "contract_hash":{"local":"positive"}}]);
+            operations.as_array_mut().unwrap().extend(initializer_fixture::declarations());
             operations.as_array_mut().unwrap().push(json!({
                 "op":"put_state_contract","id":"positive","kind":"structure",
                 "state_signature":{"roles":[{"name":"self","shape":{"fields":[{"path":["n"],"type":"I8"}]}}]},
@@ -4607,7 +4656,16 @@ mod tests {
                 "workspace_id": workspace["workspace_id"], "expected_revision": 0,
                 "idempotency_key": "create", "operations": operations,
             })).unwrap();
-            let scope = json!({"workspace_id": workspace["workspace_id"], "expected_revision": authored["revision"]});
+            let pin = authored["identities"]["state"].as_str().unwrap();
+            let contract = authored["identities"]["empty"].as_str().unwrap();
+            let stage = |server: &mut Server, workspace: &Value, key: &str, op: Value| {
+                server.call("apply_change_set", json!({"workspace_id": workspace["workspace_id"],
+                    "expected_revision":workspace["revision"],"idempotency_key":key,"operations":[op]})).unwrap()
+            };
+            let init = stage(&mut server,&authored,"init",initializer_fixture::constructor(pin,"n: 0i8",contract));
+            let function = init["identities"]["init"].as_str().unwrap();
+            let declared = stage(&mut server,&init,"slot",initializer_fixture::slot(pin,function,contract));
+            let scope = json!({"workspace_id": workspace["workspace_id"], "expected_revision": declared["revision"]});
             let verified = server.call("verify_workspace", scope.clone()).unwrap();
             assert_eq!(verified["report"]["ok"], true, "{verified}");
             eprintln!("static first verification {}", verified["cache_stats"]);
@@ -4615,20 +4673,18 @@ mod tests {
             let checks = report["state_construction_checks"].as_array().unwrap();
             assert_eq!(checks.len(), 1);
             assert_eq!(checks[0]["state"], json!({"n":0}));
-            assert_eq!(checks[0]["static_revision"]["content_hash"],
-                llmlang_spg::semantic_identity::static_revision(authored["identities"]["slot"].as_str().unwrap()).unwrap().1.content_hash);
+            assert_eq!(checks[0]["implementation_hash"], function);
             assert_eq!(checks[0]["contract_hash"], authored["identities"]["positive"]);
             assert_eq!(checks[0]["status"], "VERIFIED");
-            assert!(checks[0].get("implementation_hash").is_none());
             let first = server.call("commit_workspace", scope).unwrap();
             let id = &*crate::unified_key("statics");
             let program = server.state.snapshots[id].clone();
-            let slot = authored["identities"]["slot"].as_str().unwrap();
+            let slot = declared["identities"]["slot"].as_str().unwrap();
             let row = &program.tables["static_variables"][slot];
             assert!(row.get("version_hash").is_none());
             let version = &program.tables["versions"][first["version_hash"].as_str().unwrap()];
             assert_eq!(version["selected_manifest"]["static_variables"], json!([llmlang_spg::semantic_identity::static_revision(slot).unwrap().1]));
-            assert_eq!(version["selected_manifest"]["structures"].as_array().unwrap().len(), 2);
+            assert_eq!(version["selected_manifest"]["structures"].as_array().unwrap().len(), 1);
 
             let other = private_state_directory();
             let mut fresh = Server::open_with_store(other.path(), store).unwrap();
@@ -4652,12 +4708,14 @@ mod tests {
                 ]
             })).unwrap_err();
             assert!(stale.message.contains("object hash"), "{stale}");
+            let second_init = stage(&mut server,&next,"next",initializer_fixture::constructor(pin,"n: 1i8",contract));
+            let second_function = second_init["identities"]["init"].as_str().unwrap();
             let edited = server.call("apply_change_set", json!({
-                "workspace_id": next["workspace_id"], "expected_revision": 0,
+                "workspace_id": next["workspace_id"], "expected_revision": second_init["revision"],
                 "idempotency_key": "replace", "operations": [
                     {"op": "put_static_variable", "id": "replacement", "name": "counter",
                      "structure": authored["identities"]["state"],
-                     "canonical_initializer": "State { ready: true, count: Count { n: 1 } }",
+                     "canonical_initializer": initializer_fixture::call(second_function,contract),
                      "previous": slot, "expected_hash": hash(slot, row).unwrap()},
                 ],
             })).unwrap();
@@ -4667,13 +4725,10 @@ mod tests {
             eprintln!("static second verification {}", verified["cache_stats"]);
             let report = &verified["report"]["report"];
             let checks = report["state_construction_checks"].as_array().unwrap();
-            assert_eq!(checks.len(), 1);
-            assert_eq!(checks[0]["state"], json!({"n":1}));
-            assert_eq!(checks[0]["static_revision"]["content_hash"],
-                llmlang_spg::semantic_identity::static_revision(edited["identities"]["replacement"].as_str().unwrap()).unwrap().1.content_hash);
-            assert_eq!(checks[0]["contract_hash"], authored["identities"]["positive"]);
-            assert_eq!(checks[0]["status"], "VERIFIED");
-            assert!(checks[0].get("implementation_hash").is_none());
+            let check = checks.iter().find(|r| r["implementation_hash"] == second_function).unwrap();
+            assert_eq!(check["state"], json!({"n":1}));
+            assert_eq!(check["contract_hash"], authored["identities"]["positive"]);
+            assert_eq!(check["status"], "VERIFIED");
             assert!(verified["cache_stats"]["verdicts"]["hits"].as_u64().unwrap() > 0, "{verified}");
             let second = server.call("commit_workspace", scope).unwrap();
             let updated = &server.state.snapshots[id];
@@ -4681,7 +4736,7 @@ mod tests {
             assert_ne!(first["version_hash"], second["version_hash"]);
             assert_ne!(edited["identities"]["replacement"], slot);
             assert_eq!(updated.tables["static_variables"].len(), 1);
-            assert_eq!(updated.tables["functions"], program.tables["functions"]);
+            assert_eq!(updated.tables["functions"][function], program.tables["functions"][function]);
             let new_key = edited["identities"]["replacement"].as_str().unwrap();
             for (catalog, snapshot, key, value) in [(&fresh, &program, slot, 0), (&server, updated, new_key, 1)] {
                 let revision = llmlang_spg::semantic_identity::static_revision(key).unwrap().1;
@@ -4689,7 +4744,7 @@ mod tests {
                 let plan = crate::publication::target_members(catalog, snapshot, crate::native::LINUX_X86_64, false).unwrap().static_plan().unwrap();
                 let symbol = format!("llmlang_slot_{}", revision.content_hash);
                 let source = plan.definitions(true).unwrap() + &plan.startup("fn main(){ hook(); }", "main").unwrap()
-                    + &format!("fn hook(){{unsafe {{let s=(&*core::ptr::addr_of!({symbol})).assume_init_ref(); assert!(s.0); assert_eq!(s.1.0,{value});}}}}");
+                    + &format!("fn hook(){{unsafe {{let s=(&*core::ptr::addr_of!({symbol})).assume_init_ref(); assert_eq!(s.0,{value});}}}}");
                 let path = state.path().join("static.rs");
                 let exe = state.path().join("static_probe");
                 std::fs::write(&path,source).unwrap();

@@ -1,10 +1,11 @@
 # Static initializer proof ownership
 
-Base `2c3d9d9d967d238a2c04289abbebf764fc50b229`. This is an open
-schema decision. The implementation continues checking initialization
+**Superseded on 2026-12-26.** The owner rejected a static subject. [ADR-062](../adr/062-package-private-static-variables.md) requires a real initializer function. The proposal below is historical only.
+
+Base `2c3d9d9d967d238a2c04289abbebf764fc50b229`. This was an open schema decision. The implementation continues checking initialization
 locally. No new package record or proof authority is enabled.
 
-## Decision needed
+## Rejected proposal
 
 **May a structure construction obligation for a package-private static
 select its declaration revision as its sole owner instead of a function?**

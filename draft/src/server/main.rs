@@ -794,7 +794,7 @@ fn operation_schema() -> Value {
             ("name", json!({"type": "string", "pattern": "^[A-Za-z_][A-Za-z0-9_]*$"})),
             ("structure", object_ref()),
             ("canonical_initializer", json!({"type": "string", "minLength": 1,
-                "description": "Unified packages only. Supply a closed literal in declaration order, such as Pair { first: 0, second: 1 }. To replace a declaration supply previous and expected_hash."})),
+                "description": "Unified packages only. Supply call(\"implementation_hash\", \"required_contract_hash\") with full pins for a pure nullary exact structure constructor. To replace a declaration supply previous and expected_hash."})),
         ], &[]),
         operation("put_structure", &[
             ("id", string()), ("name", string()),

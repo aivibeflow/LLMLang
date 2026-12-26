@@ -1,0 +1,44 @@
+[
+  {
+    "contract": "e72805da3a817d8d425b6fc639afe30b5dcde2a2d4c63419049b64666ff76751",
+    "implementation": "8db2ed1ea49ae3da4138296339ab92f1f6cc1a1388f5fb71d208d2c2f0d5aa00",
+    "payload_bytes": 303,
+    "payload_sha256": "4895e09540ee89d096e1741b509efded8f160e7512020aa350eca9907841c0b9",
+    "query": "1f760263945a4d06c60418f5681d4047d558fed95ced5a3092b0fb2d055ceea6",
+    "rule": "78cc7f9868b4ba275d8c6688dadadf198e823227e6be6211254985708443311e",
+    "semantics": [
+      "2.5.8.1.1",
+      "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+    ],
+    "structure": "2935bfb5e3a65e0f9607073e871ad91465e2e9126249793e8e44b34e86631695",
+    "tools": {
+      "checker_executable": "fcd06852931d36b13e6d3f7965c81a068f5cfe2f3c5e7da2d91af500f8f1bfda",
+      "configured_producer_executable": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+      "format": "alethe/carcara-qf-lia-v1"
+    },
+    "version": "8318d344848e902651754c5848f2781d0d80f32a863ad9f3105965d4e2996e76",
+    "wire_bytes": 489,
+    "wire_sha256": "ac30087369b74b2df77c53329a39a3072cc52526169207bb31a5a27f4b8f4ae2"
+  },
+  {
+    "contract": "e72805da3a817d8d425b6fc639afe30b5dcde2a2d4c63419049b64666ff76751",
+    "implementation": "28c60f0487e7ffbab189d9de6a654f77fecd87e4fe6b9e0b784d2f2f9cef2e73",
+    "payload_bytes": 303,
+    "payload_sha256": "1017c4c945cbd7c08d0b6f5c8a4702abbb6d760879f7e3875efc1911ba135e82",
+    "query": "dff914c4c9b005f61243351ba13f657fe30ab0e5fbbfba5cc9c46c1e8590d9b5",
+    "rule": "78cc7f9868b4ba275d8c6688dadadf198e823227e6be6211254985708443311e",
+    "semantics": [
+      "2.5.8.1.1",
+      "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+    ],
+    "structure": "2935bfb5e3a65e0f9607073e871ad91465e2e9126249793e8e44b34e86631695",
+    "tools": {
+      "checker_executable": "fcd06852931d36b13e6d3f7965c81a068f5cfe2f3c5e7da2d91af500f8f1bfda",
+      "configured_producer_executable": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+      "format": "alethe/carcara-qf-lia-v1"
+    },
+    "version": "8954a77d30a66b6196b4bcaf958c7a62ef1dcac3e30788470aacab4465e7540f",
+    "wire_bytes": 489,
+    "wire_sha256": "512e758b20024ae3d4bfb6fc0321c7c3344181fabd8c20660b842f9b0f1afd3e"
+  }
+]

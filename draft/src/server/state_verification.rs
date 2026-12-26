@@ -954,6 +954,10 @@ pub(super) fn unified_construction(
             E::Bool { value } => InitialValue::Literal(json!(value)),
             E::I64 { value } => InitialValue::Literal(json!(value)),
             E::Integer { value, .. } => InitialValue::Literal(serde_json::from_str(value).ok()?),
+            E::CheckedArithmetic { .. } | E::IntegerConversion { .. } if parameters.is_empty() => {
+                let (_, n) = llmlang_spg::structure_layout::closed_unsigned(expr)?;
+                InitialValue::Literal(json!(n))
+            }
             _ => return None,
         })
     };

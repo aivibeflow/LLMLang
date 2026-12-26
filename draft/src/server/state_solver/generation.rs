@@ -134,19 +134,20 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
     // Bind the premise in the checked formula itself. Even when two
     // revisions have identical projected fields, their assumptions differ.
     let premise = if let Some(enums) = job.get("record_enums") {
-        Some(json!(["enum-record-construction/v1", enums, job["record_words"], job["static_revision"],
+        Some(json!(["enum-record-construction/v1", enums, job["record_words"], Value::Null,
             job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
             job["root_layout_hash"], construction["component_path"]]))
     } else if let Some(words) = job.get("record_words") {
         // A checked certificate keys the formula itself, independently of
         // whole-job caching. Keep the selected word inputs in that key.
-        Some(json!(["word-record-construction/v1", words, job["static_revision"],
+        Some(json!(["word-record-construction/v1", words, Value::Null,
             job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
             job["root_layout_hash"], construction["component_path"]]))
     } else {
-        job.get("static_revision").map(|slot| json!(["static-construction/v2", slot,
-            job["struct_impl_hash"], job["contract_hash"], construction["component_path"],
-            construction["root_struct_impl_hash"]]))
+        (job.get("type_hash").is_some() && construction["parameters"] == json!({})
+            && field_arguments.is_empty() && can_certify_construction(job))
+            .then(|| json!(["closed-record-construction/v1", job["implementation_hash"],
+                job["struct_impl_hash"], job["contract_hash"], job["type_hash"], job["layout_hash"]]))
     };
     if let Some(premise) = premise {
         let subject = digest(premise)?;

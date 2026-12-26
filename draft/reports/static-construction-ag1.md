@@ -1,5 +1,7 @@
 # AG1 static construction and proof reuse
 
+Historical evidence for the previous literal profile. See [initializer calls](static-initializer-calls.md) for the current construction checks and reproduction steps.
+
 The starting draft was [f3abc648](https://github.com/aivibeflow/LLMLang/commit/f3abc6485ebfca2fb4a5158c7a95a363d8d8c010).
 The [seventh integration](seventh-integration.md) tested uncontracted
 initializers. Its server rejected a structure contract on a static.

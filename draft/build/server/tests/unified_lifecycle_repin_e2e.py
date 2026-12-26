@@ -8,6 +8,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from mcp_e2e import local, scope
+from static_initializer import layouts, initialize
 from unified_cycle_e2e import apply, publish, verify
 from unified_duplicates_e2e import create, session
 from unified_stdlib_vector_e2e import run_native_witness
@@ -16,17 +17,12 @@ BASE, RELAY, ROOT = "storage_owner", "storage_relay", "storage_user"
 TARGET = "linux-x86_64"
 RULE = {"op": "put_contract", "id": "positive", "rules": [{"kind": "ensures", "predicate": "result >= 1"}]}
 FUNCTION = {"op": "put_function", "id": "body", "signature": "() -> I32"}
-BIND = {"op": "bind", "interface": local("api"), "implementation": local("body"), "expected_implementation": None}
+BIND = {"arch": "x86_64", "os": "linux", "op": "bind", "interface": local("api"), "implementation": local("body"), "expected_implementation": None}
 
 
 def interface(owner):
     return {"op": "put_interface", "id": "api", "signature": "() -> I32", "name": owner + ".value",
             "public_contract": local("positive")}
-
-
-def storage(name, structure, value):
-    return {"op": "put_static_variable", "id": name, "name": name, "structure": structure,
-            "canonical_initializer": f"State {{ n: {value} }}"}
 
 
 def pin(provider):
@@ -42,9 +38,11 @@ def base(client):
     w = apply(client, create(client, BASE), "base", RULE, interface(BASE),
               {"op": "put_structure", "id": "state", "name": BASE + ".State", "parents": [],
                "copy_policy": "copyable", "fields": [{"name": "n", "type": "I8"}]},
-              storage("counter", local("state"), 12),
+              *layouts(),
               {**FUNCTION, "provided_contract": local("positive"), "canonical_body": "{ return 7i32; }"}, BIND)
-    return publish(client, w), w["identities"]
+    ids = w["identities"]
+    w, _ = initialize(client, w, ids, "n: 12i8")
+    return publish(client, w), {**ids, **w["identities"]}
 
 
 def linked(client, owner, provider):
@@ -83,7 +81,7 @@ def contexts(report):
     gate = report["dependency_upgrade"]
     assert gate["ok"] and not gate["failures"]
     targets = gate["lifecycle_contexts"]
-    assert len(targets) == 14 and {"x86_64-linux", "aarch64-macos", "x86_64-macos"} <= targets.keys()
+    assert targets.keys() == {"x86_64-linux"}
     assert len(set(targets.values())) == len(targets)
     for row in gate["checks"]:
         assert row["status"] == "VERIFIED" and not row["assumptions"]
@@ -109,13 +107,14 @@ def check_change(before, after, top, warm, old, current, first_slot, second_slot
         assert all(contexts(prior)[target] != contexts(fresh)[target] for target in contexts(prior))
     for report, inputs, slots in [(top, old, {first_slot}), (warm, current, {first_slot, second_slot})]:
         assert inputs["capability_graph_digest"] == contexts(report)["x86_64-linux"]
-        view = report["publication_projection"]["build_closures"]["targets"]["portable"]
+        view = report["publication_projection"]["build_closures"]["targets"]["x86_64-linux"]
         assert view["available"] and not view["package_pin_errors"]
         assert view["lifecycle_feature_requirements"] == ["lang.static.package"]
         assert len(view["initialization_order"]) == len(slots)
         assert set(map(tuple, view["initialization_order"])) == {(f"{BASE}[unified:{BASE}]", x) for x in slots}
-        assert {v for ids in view["implementations"].values() for v in ids} == {
-            row["impl_hash"] for row in inputs["bindings"]}
+        reached = {v for ids in view["implementations"].values() for v in ids}
+        bound = {row["impl_hash"] for row in inputs["bindings"]}
+        assert bound <= reached and len(reached - bound) == len(slots)
         assert len(selection(report)) == 2 * len(contexts(report))
     old_edges = {(c["caller_package"], c["target"]["arch"], c["target"]["os"]): c for c in selection(top)}
     for new in selection(warm):
@@ -276,8 +275,8 @@ def exercise(binary, work):
         old = build(client, 7)
         pending = opened(client, ROOT)
         assert contexts(verify(client, pending)) == contexts(top)
-        changed = apply(client, opened(client, BASE), "change",
-                        storage("extra", ids["state"], -11),
+        extra, _ = initialize(client, opened(client, BASE), ids, "n: -11i8", "extra")
+        changed = apply(client, extra, "change",
                         {**FUNCTION, "provided_contract": ids["positive"], "canonical_body": "{ return 8i32; }"},
                         {**BIND, "interface": ids["api"], "expected_implementation": ids["body"]})
         updated = publish(client, changed)
@@ -295,7 +294,7 @@ def exercise(binary, work):
         assert stale["code"] == "MissingDependency", stale
         warm = verify(client, opened(client, ROOT))
         current = build(client, 8)
-        check_change(before, after, top, warm, old, current, ids["counter"], changed["identities"]["extra"])
+        check_change(before, after, top, warm, old, current, ids["counter"], extra["identities"]["extra"])
     with session(binary, work / "cold") as client:
         for package in (updated, replacement, app):
             imported = client.call("import_package", {"path": package["package_path"]})

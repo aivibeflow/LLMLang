@@ -3563,14 +3563,55 @@ function revisions share that table. Native exports expose functions
 under their contracts and keep static symbols internal. An eligible
 variable type resolves to a concrete structure declaration.
 
-The initial profile accepts closed structure literals with explicit
-values for every field and supported parent subobject. Nested structures
-follow the same rule, with Boolean and fixed-width integer literals at
-the leaves. At build time, check the exact type, literal ranges and
-applicable construction invariants, including domain invariants due
-before publication. Initializers cannot refer to statics, read the
-environment, call functions, allocate or defer checks to runtime.
-An explicit zero value is subject to the same checks.
+The owner clarified AG1 on 2026-12-26 at 19:52:29 MSK. Every static
+initializer is an explicit exact call to a pure function taking no
+arguments and returning exactly the declared structure type. In the
+resolved declaration use the ordinary direct-call spelling
+`call("implementation_hash", "required_contract_hash")` with both
+placeholders replaced by full lowercase 64-digit hexadecimal digests.
+The two pins are metadata. There are zero value arguments. A bare
+literal, abbreviated hash, name or implicit default cannot initialize a
+slot. For example, the function selected for a counter can return
+`State { n: 0, other: 0 }` in its body.
+
+Resolve the exact implementation, signature, target, provided contract
+and required guarantees in the selected closure. Check refinement,
+applicable preconditions, purity, termination, infallibility and valid
+construction before publication. Purity alone proves neither termination
+nor successful construction. Reject unresolved or cyclic dependencies,
+mutable or environmental observations, effects, allocation and deferred
+checks. The initial supported body returns a closed typed structure
+literal directly. Check explicit fields, supported parent and nested
+subobjects, Boolean and fixed-width integer leaves, ranges and all due
+invariants including domain obligations. Reject unsupported bodies.
+Evaluate at build time. The separate generated startup routine installs
+the checked values, with no new execution order or runtime failure path.
+
+Use the real initializer function as caller for ordinary construction
+obligations. Multiple declarations can select one verified function
+when all consumed premises match. Keep certificates in verification_runs.
+Neither evidence nor runtime state enters declaration ContentHash.
+The selected call and exact structure enter the declaration row.
+Changing the call invalidates consumers of that revision. Unchanged
+type-only facts and unrelated function proofs keep their existing reuse
+rules. Preserve historical archives. Migrate a current literal by
+authoring and verifying the actual function and repinning the declaration
+and affected selection through ordinary publication.
+
+The current toolchain admits the empty function contract for these
+closed constructors, including records without structure contracts.
+For a flat unsigned record the provided and required pins may also select
+the same single unconditional `record_result` guarantee. Spell every field
+in declaration order with its exact decimal result, as in
+`record_result(n = 42, other = 5)`. A direct record literal can use
+closed checked unsigned field expressions. Check the range at each
+operation, the divisor at each division and the destination width of
+each proof-mode conversion. Reject all other initializer calls.
+The supported Linux x86-64 profile checks one direct typed record
+return or a closed nested record tail expression. Require exact layout
+pins and copyable records without resources or cleanup. Verify the
+constructor body and all applicable invariants even when the only
+references to the function are static declarations.
 
 Each loaded package has one storage instance per program instance.
 Ordinary structure functions update that state under applicable
@@ -3586,7 +3627,7 @@ define how a static selects its exact type and layout.
 | --- | --- | --- |
 | `name` | ASCII string | One unqualified identifier under the selected language grammar. Unique in the owning package. Reject non-ASCII input. |
 | `struct_impl_hash` | SHA-256 digest | Foreign key to an exact `STRUCTURES.struct_impl_hash` in the selected, validated package and dependency closure. Apply ordinary type visibility rules. |
-| `canonical_initializer` | ASCII string | One canonical structure literal expression in the selected initializer grammar. Reject non-ASCII input. The owning language definition fixes parsing and canonical spelling. The resolved type must equal `struct_impl_hash`, and the admission rules above apply to every occurrence. |
+| `canonical_initializer` | ASCII string | One canonical exact nullary function call in the selected initializer grammar. Reject non-ASCII input. The owning language definition fixes parsing and canonical spelling. The resolved type must equal `struct_impl_hash`, and the admission rules above apply to every occurrence. |
 
 The owner approved this rule on 2026-12-25 at 22:58 MSK. Logical identity is the owning package and local name. Encode the T-5 key as the UTF-8 string of CanonicalJSON([package,name]). The logical Protobuf row contains exactly `name`, `struct_impl_hash` and `canonical_initializer`. Its immutable revision is the generic record ContentHash, SHA-256 of ASCII `llmlang-spg-content/v1`, a zero byte and CanonicalJSON({"key":key,"content":row}). The key in that object is a string. The physical dump and index use the canonical JSON string [package,name,ContentHash] to retain revisions. Check the key, row and frame/index digest on read and compare canonical content on reuse. Neither the physical suffix nor any hash of this row enters its own preimage.
 
@@ -3594,7 +3635,7 @@ Each selected package version chooses one revision per declared local name. Sele
 
 An initializer change from 0 to 1 changes ContentHash and VersionHash and rebuilds startup initialization while preserving unchanged function ImplHash. Recheck proofs that consume the initial value against the selected ContentHash. Unrelated proofs and proofs using only type or invariant facts may replay when all exact consumed premises and other proof inputs still match. A VersionHash change alone does not invalidate them.
 
-A reference to a static uses its local name. Resolve that name in the owning package and obtain the exact structure type from the current row. Check each use under the ordinary typing rules. At a call, the resolved callee's parameter supplies the expected argument type. The static reference itself carries no additional type hash. Reject a missing declaration or an ill-typed use. Record the resolved type and contract dependencies in the build and verification inputs that consume them. Changing only the initializer changes declaration ContentHash and, in the unified profile, the selected VersionHash, while preserving the function's `ImplHash`. Build inputs that consume the initializer include the current declaration ContentHash. Verification inputs include the exact information consumed by each proof, including the current declaration ContentHash for a proof that relies on the initial value and the applicable type and contract dependencies. Resolve the runtime slot within the loaded package instance. The canonical package dump records initial values. The loaded instance holds the current runtime state.
+A reference to a static uses its local name. Resolve that name in the owning package and obtain the exact structure type from the current row. Check each use under the ordinary typing rules. At a call, the resolved callee's parameter supplies the expected argument type. The static reference itself carries no additional type hash. Reject a missing declaration or an ill-typed use. Record the resolved type and contract dependencies in the build and verification inputs that consume them. Changing only the initializer changes declaration ContentHash and, in the unified profile, the selected VersionHash, while preserving the function's `ImplHash`. Build inputs that consume the initializer include the current declaration ContentHash. Verification inputs include the exact information consumed by each proof, including the current declaration ContentHash for a proof that relies on the initial value and the applicable type and contract dependencies. Resolve the runtime slot within the loaded package instance. The canonical package dump records initializer calls. The loaded instance holds the current runtime state.
 
 #### Platform-specific bindings
 

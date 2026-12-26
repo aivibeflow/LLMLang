@@ -783,9 +783,21 @@ declare different prototypes. Each binding must match its own prototype.
 
 Use `put_static_variable` with `id`, `name`, `structure` and
 `canonical_initializer` to select an owner-bound static declaration.
-The conformance path accepts closed Boolean, fixed-width integer and
-nested structure initializers. A required cleanup or contract obligation
-outside this subset blocks publication.
+First author the pure function with `put_function`. Use
+`call("implementation_hash", "required_contract_hash")` with full pins
+and no value arguments in the declaration. The current constructor
+path requires a Linux x86-64 layout and type and one closed copyable
+record result. Use the empty function contract or, for a flat unsigned
+record, the same provided and required contract with one unconditional
+`ensures` rule such as `record_result(n = 42, other = 5)`. For example,
+`n: (6u8 * 8u8) - 6u8` evaluates to 42. Each intermediate must fit.
+The spelling and order of all field assignments in this guarantee must
+match the complete decimal projection. Use an explicit return for a flat
+record or the existing nested record tail expression with exact selected
+layout bindings. Initialize parents then fields in declaration order with
+host-order Boolean and fixed-width integer leaves. Applicable static
+structure invariants must pass. Bare literals in the declaration,
+allocation, cleanup and effectful or recursive bodies are unsupported.
 
 The owner-approved AG-1 rule identifies a variable by package and local
 name. The returned object key is the canonical JSON string

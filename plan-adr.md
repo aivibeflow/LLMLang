@@ -11146,7 +11146,7 @@ Verbatim user requests remain part of the selected contract records.
 
 | Role | Required membership | Current boundary |
 | --- | --- | --- |
-| Startup | Select the entry and every declared static. Trace its exact structure and all nested fields needed for initialization. | The [initializer checker](draft/src/library/structure_layout.rs) admits closed literals and rejects unsupported contract and cleanup obligations. No initializer function is implied by a literal. |
+| Startup | Select the entry and every declared static. Trace its exact structure and all nested fields needed for initialization. | The [initializer checker](draft/src/library/structure_layout.rs) admits closed literals and rejects unsupported contract and cleanup obligations. Under the December 26 ADR-062 clarification require a verified pure nullary function call, its exact pins and ordinary function-owned evidence. Earlier literal-only results below cover the former profile. |
 | Callback or indirect target | Preserve the callable's signature, required contract, captures and referenced objects. Follow statically resolved local targets and their contracts. Keep external targets behind their caller-owned requirements and import slots. A parameter position alone cannot select an implementation. Reject publication when the required local dependencies cannot be determined. | [Graph admission](draft/build/library/tests/graph.rs) retains calls nested in inline closures and rejects unresolved `callback_call` parameters. The [ADR-077](draft/adr/077-checked-callback-contract-syntax.md) two-pin operand is supported for the closed unary subset below. Equality of a projected body in U018 does not admit it for publication. |
 | Cleanup, destructor or shutdown | Follow dependencies from each reached owner, including nested resources, through the selected operation, target binding, implementing function and required contract. Include cleanup paths even when ordinary execution never calls them. A local operation name alone cannot identify the implementation. | The [native emitter](draft/src/server/native_record.rs) uses resolved cleanup providers. The [unified graph](draft/src/server/publication/semantic.rs) follows associated operations through exact owner bindings. Independent shutdown hooks remain open under U045 and U057. |
 | Independent lifecycle operation | A role outside any selected definition requires an explicit typed root recording the role and exact subject. | The five current tags do not encode a separate shutdown or registration hook. A new role requires a schema extension and admission checks before use. |
@@ -11244,7 +11244,7 @@ remains conditional on the registered syscall premise.
 The unified edition restricts exact structure binding authoring to
 stdlib.File and linux_net.SockaddrIn. General record bindings, arbitrary
 indirect targets, cross-backend proof reuse and native Darwin remain
-outside this evidence. Static initializer calls are outside the closed
+outside this evidence. At that checkpoint static initializer calls were outside the closed
 literal profile. The provisional static identity formula is unchanged.
 
 #### Lifecycle checks on dependency replacement
@@ -11498,9 +11498,9 @@ profiles open.
 The [static emitter](draft/src/server/native_static.rs) takes the selected
 owner order and reuses the admission reader to recover typed literal values.
 Ordinary startup writes each private slot once before the runtime hook or
-hosted main. An empty selection leaves startup unchanged. The closed
-ADR-062 profile has no initializer calls, run-time initialization errors
-or automatic shutdown of static resources. Callable initializers,
+hosted main. An empty selection leaves startup unchanged. The earlier closed
+ADR-062 profile had no initializer calls, run-time initialization errors
+or automatic shutdown of static resources. Effectful runtime initializers,
 independent shutdown registration and static resource cleanup would
 require separate language decisions. `native_static_host_entry_image`
 builds and calls an MCP-authored Linux C export. A separate test-only

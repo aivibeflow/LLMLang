@@ -69,6 +69,36 @@ fragment where both models apply. Require the result proof and the state
 proof independently. Other state expressions and deferred boundaries
 remain outside this implementation.
 
+### Initializers for package statics
+
+ADR-062 selects the ordinary pure nullary constructor by its exact direct
+call. For a flat record, require a single return of the typed literal in
+declaration order. The same closed constructor is available for a record
+without a structure contract under the empty function contract. Check
+every field type and literal independently. For a nested literal use the
+existing `parent_record` tree and the selected layout chain, including a
+record with structure fields and no parents. Require an explicit record
+at each occurrence. No call, partial completion, move, enum conversion,
+word cast, cleanup or resource can enter the static value. The profile
+currently requires Linux x86-64 and copyable declarations. The function
+contract may be empty. A flat unsigned direct return also supports identical
+provided and required pins for one unconditional `ensures` rule, exactly
+`record_result(n = 42, other = 5)` for these two fields and values.
+Construct the complete mapping in declaration order from the checked
+values and compare it to the stored predicate during graph admission.
+The ordinary result verifier checks the original body separately.
+
+For flat unsigned fields, retain the original expression AST. Evaluate
+literal leaves, same-width checked addition, subtraction, multiplication,
+division by a nonzero value and proof-mode unsigned conversions by
+structural recursion. Check each node against its own declared width.
+The two operands are smaller closed trees. Neither a binding nor a call,
+loop, state observation, effect or allocation is a leaf. This establishes
+termination independently of the postcondition. A failed intermediate
+rejects the expression before a parent can discard its value.
+All applicable construction obligations belong to
+the exact function. This adds no `record_result` inference.
+
 ### Flat record mutation with static contracts (005, 008, 009, 011, 012, 014, 018)
 
 The version 1 `record_mutation` body retains ordered parameter types,

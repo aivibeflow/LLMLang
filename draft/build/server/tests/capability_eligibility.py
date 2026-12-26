@@ -9,6 +9,7 @@ from unified_duplicates_e2e import session
 
 
 def hosted_entry(client, restricted=True):
+    from static_initializer import layouts, initialize
     target = {"arch": "x86_64", "os": "linux"}
     entry = client.call("create_package", {
         "name": "executable", "unified": True, "language_version": "2.5.8.1.1",
@@ -16,8 +17,7 @@ def hosted_entry(client, restricted=True):
     entry = client.call("apply_change_set", apply_request(entry["workspace_id"], 0, "entry", [
         {"op": "put_structure", "id": "state", "name": "executable.State", "parents": [],
          "copy_policy": "copyable", "fields": [{"name": "n", "type": "U64"}]},
-        {"op": "put_static_variable", "id": "slot", "name": "counter",
-         "structure": local("state"), "canonical_initializer": "State { n: 12 }"},
+        *layouts(),
         {"op": "put_contract", "id": "limit", "rules": [
             {"kind": "only_features", "allowed_features": ["lang.static.package", "lang.type.u64"]},
         ] if restricted else []},
@@ -29,6 +29,7 @@ def hosted_entry(client, restricted=True):
          "expected_implementation": None, **target},
         {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
     ]))
+    entry, _ = initialize(client, entry, entry["identities"], "n: 12u64")
     return entry
 
 

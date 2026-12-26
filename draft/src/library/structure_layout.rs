@@ -361,101 +361,226 @@ pub enum StaticPart {
 }
 
 impl crate::Graph {
-    /// Replay the same typed reader as admission without re-parsing source
-    /// in the backend or resolving any structure by its display name.
+    /// Extract a closed return from the verified representation. The exact
+    /// statement and expression grammar excludes recursion, observations,
+    /// partial returns, effectful work and allocation, even in dead branches.
     pub fn static_literals(&self) -> Result<BTreeMap<String, Vec<StaticPart>>> {
+        use crate::Row;
         let mut result = BTreeMap::new();
-        let mut declarations = BTreeMap::new();
-        for node in self.objects() {
-            if let crate::Row::ExactStructure(row) = &node.object().row {
-                declarations.insert(row.struct_impl_hash.as_str(), serde_json::from_value(row.canonical_declaration.clone())?);
+        for node in self.objects_in_tables(&["static_variables"]) {
+            let Row::StaticVariable(slot) = &node.object().row else { unreachable!() };
+            let (implementation, required) = static_call(&slot.canonical_initializer)?;
+            let unsupported = || invalid("unsupported static initializer function, signature or literal");
+            let function = self.get("functions", &[implementation]).ok_or_else(unsupported)?;
+            let Row::UnifiedFunction(f) = &function.object().row else { return Err(unsupported()) };
+            let signature = self.get("function_signatures", &[&f.function_signature_hash]).ok_or_else(unsupported)?;
+            let Row::SignatureRow(sig) = &signature.object().row else { return Err(unsupported()) };
+            let pin = &slot.struct_impl_hash;
+            let ty = f.named_text.as_ref().and_then(|t| t.record_constructor_type_hash.as_deref())
+                .ok_or_else(unsupported)?;
+            let type_node = self.get("structure_types", &[ty]).ok_or_else(unsupported)?;
+            let Row::ExactStructureType(t) = &type_node.object().row else { return Err(unsupported()) };
+            let layout = self.get("structure_layouts", &[&t.layout_hash]).ok_or_else(unsupported)?;
+            let Row::ExactStructureLayout(l) = &layout.object().row else { return Err(unsupported()) };
+            // Equality discharges refinement. Both admitted contract shapes
+            // have no preconditions. Never use the guarantee to evaluate a field.
+            let empty = required == "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+            if f.provided_contract_hash != required || f.arch != "x86_64" || f.os != "linux"
+                || l.target_abi_profile.abi != "linux-x86_64-sysv" || l.target_abi_profile.version != 1
+                || &l.struct_impl_hash != pin
+                || sig.function_signature_content != format!(r#"() -> {{"struct_impl_hash":"{pin}"}}"#)
+            {
+                return Err(unsupported());
             }
-        }
-        for node in self.objects() {
-            if let crate::Row::StaticVariable(row) = &node.object().row {
-                let mut parts = Vec::new();
-                validate_static_initializer(&declarations, &row.struct_impl_hash, &row.canonical_initializer,
-                    |part| parts.push(part))?;
-                result.insert(node.object().storage_key.clone(), parts);
+            let structure = self.get("structures", &[pin]).ok_or_else(unsupported)?;
+            let Row::ExactStructure(r) = &structure.object().row else { return Err(unsupported()) };
+            let declaration: Declaration = serde_json::from_value(r.canonical_declaration.clone())?;
+            let parts = if f.canonical_body["body"]["kind"] == crate::named_function_text::parent_record::KIND {
+                let tree = serde_json::from_value(f.canonical_body["body"]["initializer"].clone())?;
+                closed_nested_return(&tree, pin, &t.layout_hash, &|id, layout| {
+                    let Row::ExactStructure(record) = &self.get("structures", &[id])?.object().row else { return None };
+                    Some((serde_json::from_value(record.canonical_declaration.clone()).ok()?,
+                          self.exact_structure_layout(layout)?))
+                })?
+            } else {
+                closed_record_return(&declaration, pin, ty, &f.canonical_body)?
+            };
+            if !empty {
+                let mut rules = self.objects_in_tables(&["contract_rules"]).filter_map(|node| {
+                    let Row::ContractRule(rule) = &node.object().row else { return None };
+                    (rule.contract_hash == required).then_some(rule)
+                });
+                let rule = rules.next().ok_or_else(unsupported)?;
+                if rules.next().is_some() || rule.kind != "ensures"
+                    || !declaration.parents.is_empty() || declaration.fields.is_empty()
+                    || parts.len() != declaration.fields.len() + 1
+                {
+                    return Err(unsupported());
+                }
+                // Cold admission checks the complete constant projection too.
+                // Normal verification separately proves record_result from source.
+                let mut fields = Vec::new();
+                for (field, part) in declaration.fields.iter().zip(&parts) {
+                    let StaticPart::Scalar { kind, literal } = part else { return Err(unsupported()) };
+                    if !matches!(kind.as_str(), "U8" | "U16" | "U32" | "U64") {
+                        return Err(unsupported());
+                    }
+                    fields.push(format!("{} = {literal}", field.name));
+                }
+                let expected = format!("record_result({})", fields.join(", "));
+                if rule.predicate.as_ref().and_then(Value::as_str) != Some(expected.as_str()) {
+                    return Err(invalid("static initializer requires the exact unsigned record_result"));
+                }
             }
+            result.insert(node.object().storage_key.clone(), parts);
         }
         Ok(result)
     }
 }
 
-/// Match an ADR-062 initializer against the exact declaration, following
-/// each nested pin rather than looking up potentially ambiguous type names.
-/// Consume the canonical spelling directly, so no expression parser can
-/// accept a call, omitted field, alternate spelling or trailing expression.
-fn validate_static_initializer(
-    declarations: &BTreeMap<&str, Declaration>,
-    structure: &str,
-    mut input: &str,
-    mut emit: impl FnMut(StaticPart),
-) -> Result<()> {
-    fn consume(input: &mut &str, expected: &str) -> Result<()> {
-        *input = input.strip_prefix(expected).ok_or_else(|| {
-            invalid(format!("static initializer expected {expected:?}"))
-        })?;
-        Ok(())
-    }
+/// Interpret only closed, fixed-width unsigned constructor expressions.
+/// Check every intermediate before its parent, even when later operations
+/// would mask overflow. Recursion strictly decreases the finite AST.
+pub fn closed_unsigned(expr: &crate::canonical_ast::Expression) -> Option<(crate::canonical_ast::ScalarType, u64)> {
+    use crate::canonical_ast::{CheckedArithmetic as Op, ConversionMode, Expression as E, ScalarType as T};
+    let (ty, result) = match expr {
+        E::Integer { ty, value } => {
+            let n = value.parse::<u64>().ok()?;
+            if n.to_string() != *value { return None; }
+            (*ty, n)
+        }
+        E::CheckedArithmetic { operator, left, right } => {
+            let (ty, a) = closed_unsigned(left)?;
+            let (other, b) = closed_unsigned(right)?;
+            if ty != other { return None; }
+            let n = match operator {
+                Op::Add => a.checked_add(b)?,
+                Op::Subtract => a.checked_sub(b)?,
+                Op::Multiply => a.checked_mul(b)?,
+                Op::Divide => a.checked_div(b)?,
+                Op::Remainder => return None,
+            };
+            (ty, n)
+        }
+        E::IntegerConversion { source, target, mode: ConversionMode::Proof, operand } => {
+            let (ty, n) = closed_unsigned(operand)?;
+            if ty != *source { return None; }
+            (*target, n)
+        }
+        _ => return None,
+    };
+    (matches!(ty, T::U8 | T::U16 | T::U32 | T::U64) && ty.integer_contains(i128::from(result)))
+        .then_some((ty, result))
+}
 
-    // One frame per nested literal, independent of the host call stack.
-    let mut pending = vec![(structure, 0)];
-    while let Some((pin, index)) = pending.pop() {
-        let declaration = declarations.get(pin)
-            .ok_or_else(|| invalid(format!("missing static structure declaration {pin}")))?;
-        if index == 0 {
-            if declaration.resource.is_some() || declaration.cleanup.is_some() {
-                return Err(invalid("static initializer requires unsupported resource or cleanup obligations"));
-            }
-            consume(&mut input, declaration.name.rsplit('.').next().unwrap())?;
-            consume(&mut input, " { ")?;
-        }
-        if index == declaration.parents.len() + declaration.fields.len() {
-            emit(StaticPart::Record { declaration: pin.to_owned(), members: index });
-            consume(&mut input, " }")?;
-            continue;
-        } else if index > 0 {
-            consume(&mut input, ", ")?;
-        }
-        pending.push((pin, index + 1));
-        if let Some(parent) = declaration.parents.get(index) {
-            consume(&mut input, &parent.name)?;
-            consume(&mut input, ": ")?;
-            pending.push((&parent.struct_impl_hash, 0));
+/// A direct, total constructor for ADR-062. Callers supply the resolved
+/// declaration, its exact revision and its checked layout type.
+pub fn closed_record_return(declaration: &Declaration, pin: &str, ty: &str, ast: &Value) -> Result<Vec<StaticPart>> {
+    let unsupported = || invalid("unsupported static initializer literal");
+    if declaration.variants.is_some() || declaration.resource.is_some() || declaration.cleanup.is_some()
+        || !declaration.parents.is_empty() || !matches!(declaration.copy_policy, super::structure::CopyPolicy::Copyable)
+    {
+        return Err(unsupported());
+    }
+    let fields = ast["body"]["statements"][0]["value"]["fields"]
+        .as_array().ok_or_else(unsupported)?;
+    let mut parts = Vec::new();
+    let mut expected = Vec::new();
+    for (field, actual) in declaration.fields.iter().zip(fields) {
+        let MemberType::Scalar(kind) = &field.kind else { return Err(unsupported()) };
+        let scalar = kind.to_ascii_lowercase();
+        if matches!(kind.as_str(), "U8" | "U16" | "U32" | "U64") {
+            let expr = serde_json::from_value(actual["value"].clone())?;
+            let (ty, n) = closed_unsigned(&expr).ok_or_else(unsupported)?;
+            if serde_json::to_value(ty)? != scalar { return Err(unsupported()); }
+            expected.push(json!({"name":field.name,"ty":scalar,"value":expr}));
+            parts.push(StaticPart::Scalar { kind: kind.clone(), literal: n.to_string() });
             continue;
         }
-        let field = &declaration.fields[index - declaration.parents.len()];
-        consume(&mut input, &field.name)?;
-        consume(&mut input, ": ")?;
-        match &field.kind {
-            MemberType::Structure { struct_impl_hash } => pending.push((struct_impl_hash, 0)),
-            MemberType::Constant { .. } => {
-                return Err(invalid("unsupported static initializer field: ADR-062 excludes enum leaves"));
-            }
-            MemberType::FixedArray { .. } => {
-                return Err(invalid("unsupported static initializer field: ADR-068 excludes fixed arrays from static initialization"));
-            }
-            MemberType::Scalar(kind) => {
-                let end = input.find([',', ' ']).unwrap_or(input.len());
-                let (literal, rest) = input.split_at(end);
-                let value = match literal {
-                    "true" => Value::Bool(true),
-                    "false" => Value::Bool(false),
-                    _ => Value::String(literal.into()),
-                };
-                super::constant::validate_literal(kind, &value)
-                    .map_err(|error| invalid(format!("static initializer for {}: {error}", field.name)))?;
-                emit(StaticPart::Scalar { kind: kind.clone(), literal: literal.into() });
-                input = rest;
-            }
-        }
+        let literal = &actual["value"]["value"];
+        // I64 has its original numeric AST variant. Other fixed
+        // integers carry canonical decimal strings and a width.
+        if kind != "I64" { constant::validate_literal(kind, literal)?; }
+        let (value, text) = match kind.as_str() {
+            "Bool" => (json!({"kind":"bool","value":literal}), literal.to_string()),
+            "I64" => (json!({"kind":"i64","value":literal}),
+                      literal.as_i64().ok_or_else(unsupported)?.to_string()),
+            "I8" | "I16" | "I32" =>
+                (json!({"kind":"integer","ty":scalar,"value":literal}),
+                 literal.as_str().ok_or_else(unsupported)?.to_owned()),
+            _ => return Err(unsupported()),
+        };
+        expected.push(json!({"name":field.name,"ty":scalar,"value":value}));
+        parts.push(StaticPart::Scalar { kind: kind.clone(), literal: text });
     }
-    if !input.is_empty() {
-        return Err(invalid("trailing text in static initializer"));
+    if parts.len() != declaration.fields.len() || *ast != json!({
+        "encoding_version":1,"body":{"parameters":[],"result":format!("Record_{ty}"),
+        "statements":[{"kind":"return","value":{"kind":"record_literal","type_hash":ty,"fields":expected}}]}
+    }) { return Err(unsupported()); }
+    parts.push(StaticPart::Record { declaration: pin.into(), members: fields.len() });
+    Ok(parts)
+}
+
+/// Replay each explicit occurrence in declaration order. The selected
+/// parent's layout supplies the child layout at that particular path.
+pub fn closed_nested_return<'a>(
+    tree: &crate::named_function_text::parent_record::Initializer,
+    pin: &str,
+    layout_hash: &str,
+    resolve: &impl Fn(&str, &str) -> Option<(Declaration, &'a ExactLayout)>,
+) -> Result<Vec<StaticPart>> {
+    use crate::named_function_text::parent_record::Initializer as Init;
+    let bad = || invalid("unsupported nested static initializer");
+    let Init::Record { struct_impl_hash, members } = tree else { return Err(bad()) };
+    let (d, layout) = resolve(pin, layout_hash).ok_or_else(bad)?;
+    if pin != struct_impl_hash || layout.declaration_hash() != pin
+        || layout.target_abi_profile().abi != crate::LINUX_X86_64_C_ABI
+        || layout.target_abi_profile().version != 1
+        || d.cleanup.is_some() || d.resource.is_some() || d.variants.is_some()
+        || !matches!(d.copy_policy, super::structure::CopyPolicy::Copyable)
+        || members.len() != d.parents.len() + d.fields.len()
+    {
+        return Err(bad());
     }
-    Ok(())
+    let mut result = Vec::new();
+    for (i, (name, value)) in members.iter().enumerate() {
+        let child = if let Some(parent) = d.parents.get(i) {
+            if name != &parent.name { return Err(bad()); }
+            &parent.struct_impl_hash
+        } else {
+            let field = &d.fields[i - d.parents.len()];
+            if name != &field.name { return Err(bad()); }
+            match &field.kind {
+                MemberType::Structure { struct_impl_hash } => struct_impl_hash,
+                MemberType::Scalar(kind) => {
+                    let (ty, scalar) = match value {
+                        Init::Bool(b) => ("Bool", json!(b)),
+                        Init::I64(n) => ("I64", json!(n)),
+                        Init::Pod(n) if !n.is_word() => n.typed(layout.target_abi_profile())?,
+                        _ => return Err(bad()),
+                    };
+                    if kind != ty || layout.field_byte_order(name) != ByteOrder::Host { return Err(bad()); }
+                    result.push(StaticPart::Scalar { kind: kind.clone(), literal: scalar.to_string() });
+                    continue;
+                }
+                _ => return Err(bad()),
+            }
+        };
+        let nested = layout.nested_layout_hash(name).ok_or_else(bad)?;
+        result.extend(closed_nested_return(value, child, nested, resolve)?);
+    }
+    result.push(StaticPart::Record { declaration: pin.into(), members: members.len() });
+    Ok(result)
+}
+
+/// Canonical direct call with two exact metadata pins and no value arguments.
+pub fn static_call(text: &str) -> Result<(&str, &str)> {
+    let (implementation, required) = text.strip_prefix("call(\"")
+        .and_then(|s| s.strip_suffix("\")")).and_then(|s| s.split_once("\", \""))
+        .ok_or_else(|| invalid("static initializer requires an exact nullary call"))?;
+    crate::check_hash(implementation)?;
+    crate::check_hash(required)?;
+    Ok((implementation, required))
 }
 
 /// Validate the structural rows in a decoded exact-layout dependency graph.
@@ -564,12 +689,8 @@ fn admit_structure_rows(tables: &Tables, unified: bool) -> Result<BTreeMap<Strin
 
     if let Some(variables) = tables.get("static_variables") {
         for row in variables.values() {
-            validate_static_initializer(
-                &declarations,
-                row["struct_impl_hash"].as_str().ok_or_else(|| invalid("missing static structure pin"))?,
-                row["canonical_initializer"].as_str().ok_or_else(|| invalid("missing static initializer"))?,
-                |_| {},
-            )?;
+            static_call(row["canonical_initializer"].as_str()
+                .ok_or_else(|| invalid("missing static initializer"))?)?;
         }
     }
 
