@@ -36,6 +36,7 @@ mod computation;
 pub mod floating;
 pub mod ordinary_validator;
 mod file_buffer;
+pub mod scoped_read;
 mod dispatch;
 mod ordinary_run_frame;
 mod portable_total;
@@ -2307,6 +2308,10 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
+        if let Some(body) = scoped_read::replay(self)? {
+            if contract != crate::canonical_ast::memory_read::PLAIN { return Err(invalid("unexpected scoped Result contract")); }
+            return Ok(body);
+        }
         // A declaration has no code references or alternate signature.
         // Reject stray metadata before dispatching on any of those fields.
         if self.text.starts_with("extern ") {
@@ -2531,7 +2536,7 @@ impl NamedFunctionText {
             }
             return Ok(());
         }
-        if zip_consumer::replay(self)?.is_some() || observation_call::replay(self)?.is_some() || owned_event::replay(self)?.is_some() || iterator_chain::replay(self)?.is_some() || sum_call::replay(self)?.is_some() || parametric_sum::replay(self)?.is_some() {
+        if scoped_read::replay(self)?.is_some() || zip_consumer::replay(self)?.is_some() || observation_call::replay(self)?.is_some() || owned_event::replay(self)?.is_some() || iterator_chain::replay(self)?.is_some() || sum_call::replay(self)?.is_some() || parametric_sum::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("generic sum named signature mismatch"));
             }

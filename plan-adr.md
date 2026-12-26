@@ -12782,6 +12782,22 @@ walks check 13 reachable implementations. The process condition remains
 undischarged for the attempted library edit. A different selected entry
 sharing the same disposal implementation cannot supply it.
 
+The [private Result replay](draft/reports/implementation-074-scoped-rows.md)
+supersedes the [proposed-node experiment](draft/reports/implementation-074-staged-read-entry.md).
+An ordinary seven-operation edit now selects main and its scoped helper on
+a clone. Both target and entry-only walks reach 15 functions and the exact
+retained cleanup. The [private Rust lowering](draft/reports/implementation-074-scoped-lowering.md)
+now reconciles the actual emitted closure, ABI, startup and disposal and
+checks three exact contract implications. No verification run was issued.
+The [private path replay](draft/reports/implementation-074-scoped-path.md)
+keeps the selected owned conversion before open and passes the exact six
+initialized bytes in a stack-backed shared CStr through acquisition and
+fallback. The public implementation and allocation policy are unchanged.
+Hosted runtime effects remain unproved, so the environment premise stays
+unapplied and both publication and generic File.read_exact remain refused.
+A separate smaller owned-buffer Result control passes verification and Git
+recovery on both stores.
+
 Reproduce in a fresh directory with Linux procfs, ptrace access to the
 test child, strace, Z3 and the normal proof tools. The filtered Rust run
 passed 11 tests and left five fixture-dependent tests ignored. It excludes

@@ -36,8 +36,37 @@ pub(super) fn emit(
         public: false,
         item: parse_quote!(fn llmlang_main(#declaration) -> ExitStatus #body),
     };
-    let wrapper = quote!(fn main() { std::process::exit(llmlang_main(#arguments)); });
+    let wrapper = exit_wrapper(arguments);
     Ok((function, wrapper, requires_std))
+}
+
+fn exit_wrapper(arguments: TokenStream) -> TokenStream {
+    quote!(fn main() { std::process::exit(llmlang_main(#arguments)); })
+}
+
+impl crate::native_static::Plan {
+    /// Replay the ordinary hosted no-args wrapper before body emission.
+    /// This checks only startup structure, never effects of the host runtime.
+    pub(crate) fn scoped_startup(&self, signature: &Value) -> Result<String> {
+        if signature != &serde_json::json!({"parameters":[],"result":"ExitStatus"})
+            || !self.definitions(true)?.is_empty() {
+            return Err(validation("scoped startup requires an ordinary main without static participants"));
+        }
+        let wrapper = self.startup(&exit_wrapper(TokenStream::new()).to_string(), "main")?;
+        let expected = quote!(fn main() { std::process::exit(llmlang_main()); }).to_string();
+        if wrapper != expected {
+            return Err(validation("unexpected scoped startup participant"));
+        }
+        Ok(wrapper)
+    }
+}
+
+#[test]
+fn scoped_startup_rejects_arguments_and_other_results() {
+    let plan = crate::native_static::Plan::default();
+    assert!(plan.scoped_startup(&serde_json::json!({"parameters":[],"result":"ExitStatus"})).is_ok());
+    assert!(plan.scoped_startup(&serde_json::json!({"parameters":[],"result":"U64"})).is_err());
+    assert!(plan.scoped_startup(&serde_json::json!({"parameters":[{"type":"LaunchArgs"}],"result":"ExitStatus"})).is_err());
 }
 
 #[cfg(all(test, target_os = "linux", target_arch = "x86_64"))]

@@ -54,13 +54,18 @@ pub(super) fn retains_declaration(
     else {
         return Ok(false);
     };
-    if import.version.is_none() || open_operand && import.version.as_deref() != Some(frame::OPEN_STDLIB) {
+    if import.version.is_none() {
         return Ok(false);
     }
     let mut pins = RequiredPins::default();
     pins.path.push(owner.name.clone());
     let selected = pins.select(server, owner, import)?;
-    Ok(selected.is_some_and(|(_, provider)| provider.tables[table].get(id) == Some(row)))
+    let Some((_, provider)) = selected else { return Ok(false) };
+    if open_operand && import.version.as_deref() != Some(frame::OPEN_STDLIB)
+        && !crate::memory_read::entry::current(provider)? {
+        return Ok(false);
+    }
+    Ok(provider.tables[table].get(id) == Some(row))
 }
 
 /// Verify that the retained interfaces describe compatible File ownership and borrows.

@@ -379,6 +379,15 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
             "callee_impl_hash": call.callee_impl_hash, "required_contract_hash": call.required_contract_hash,
         })).chain(refs.into_iter().map(|r| json!({"package_call":r}))).collect::<Vec<_>>()));
     }
+    if llmlang_spg::named_function_text::scoped_read::covers(&row["canonical_body"]) {
+        let body = &row["canonical_body"]["body"];
+        if body["kind"] == llmlang_spg::named_function_text::scoped_read::HELPER {
+            return Ok(json!([{"package_call":body["acquire"]["reference"]},
+                {"package_call":body["while"]["scrutinee"]["reference"]}]));
+        }
+        let pin = &body["scrutinee"]["reference"];
+        return Ok(json!([{"callee_impl_hash":pin["impl_hash"],"required_contract_hash":pin["required_contract_hash"]}]));
+    }
     if super::file_buffer::covers(row) {
         let (_, calls) = llmlang_spg::canonical_ast::file_buffer::decode(&row["canonical_body"]).map_err(validation)?;
         return Ok(json!(calls.iter().map(|call| json!({"package_call":call})).collect::<Vec<_>>()));
@@ -803,6 +812,7 @@ pub(super) fn is_total_row(package: &Package, row: &Value) -> Result<bool> {
     }
     if row["canonical_body"]["body"]["kind"] == llmlang_spg::canonical_ast::byte_program::KIND
         || super::stream_dispatch::covers(row)
+        || llmlang_spg::named_function_text::scoped_read::covers(&row["canonical_body"])
         || super::file_buffer::covers(row)
         || super::foreign_tail::covers(row)
         || llmlang_spg::checked_record_transform::covers(&row["canonical_body"])

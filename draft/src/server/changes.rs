@@ -1645,6 +1645,27 @@ pub(super) fn put_unified_function(
     {
         return super::memory_read::lexical::refusal(package, parsed, source, provided);
     }
+    if owner != "stdlib" && (arch,os) == native::LINUX_X86_64
+        && provided == llmlang_spg::canonical_ast::memory_read::PLAIN
+    {
+        use llmlang_spg::named_function_text::scoped_read;
+        if super::memory_read::lexical::prototype(&parsed.typed)
+            && ["open","while","read"].iter().all(|name| names.contains(*name))
+        {
+            let refs = ["stdlib.io.open","stdlib.io.read"].map(|name| pinned_package_requirement(package,"stdlib",name))
+                .into_iter().collect::<Result<Vec<_>>>()?;
+            let (named, body) = scoped_read::helper(source, refs).map_err(crate::validation)?;
+            return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+        }
+        if names.contains("lexical_read") && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus" {
+            let pins: Vec<_> = package.tables["functions"].iter().filter(|(_,row)|
+                row["canonical_body"]["body"]["kind"] == scoped_read::HELPER).collect();
+            if let [(pin,_)] = pins.as_slice() {
+                let (named, body) = scoped_read::entry(source, owner, pin).map_err(crate::validation)?;
+                return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+            }
+        }
+    }
     if parsed.callable_kind() == llmlang_spg::CallableKind::Async {
         check_exact_function_contract(package, provided)?;
         let (ast, text) = super::unified_computation::author(package, parsed, source)?;

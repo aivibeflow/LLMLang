@@ -1026,6 +1026,9 @@ impl Server {
         })?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
+        if memory_read::entry::transient(&workspace.program) {
+            return Err(memory_read::entry::gate(self, &workspace.program, &args.operations));
+        }
         run_timing::measure("mcp-stage", "apply_change_set/validate edited program", || {
             self.validate_edit(&mut workspace.program)?;
             self.check_live_inputs(&workspace.program)
@@ -1238,6 +1241,9 @@ impl Server {
     }
 
     fn validate_in(&self, program: &Program, views: Option<&publication::Views>) -> Result<Package> {
+        if memory_read::entry::transient(program) {
+            return Err(validation("scoped Result requires checked startup and runtime"));
+        }
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && program.selection.entry_point.is_some()
         {
@@ -2024,68 +2030,10 @@ impl Server {
         Ok(dependencies)
     }
 
-    fn native_output_selected(
-        &self,
-        program: &Program,
-        package: &mut Package,
-        target: native::Target<'_>,
-        c_shared: bool,
-        runtime_profile: RuntimeProfile,
-        pinned_heavy_loop: Option<native::PinnedHeavyLoop<'_>>,
-        selected: Option<(&BTreeMap<String, &Program>, publication::ClosureMembers)>,
-        expected_native: Option<&Vec<Value>>,
-        #[cfg(test)] pinned_probe: Option<native::PinnedProbe<'_>>,
-    ) -> Result<(native::Output, Option<String>)> {
-        #[cfg(test)]
-        if pinned_probe.is_some() && (c_shared || runtime_profile == RuntimeProfile::Independent) {
-            return Err(validation("pinned probe requires hosted native lowering"));
-        }
-        if c_shared && runtime_profile == RuntimeProfile::Independent {
-            return Err(ServerError::new(
-                "UnsupportedProfile",
-                "independent Linux runtime profile requires a native executable",
-            ));
-        }
-        let mut exports = BTreeMap::new();
-        let mut declarations = BTreeMap::new();
-        let mut missing = None;
-        let main = format!("{}.main", program.name);
-        for (name, binding) in Self::native_catalog(program)? {
-            let declaration = if c_shared {
-                let Some(export) = program.native_export(&binding.pin.interface_hash) else { continue };
-                Some(llmlang_spg::CExport::from_value(&package.manifest, export).map_err(validation)?)
-            } else {
-                None
-            };
-            match binding.select(target, &package.tables["functions"]) {
-                Ok((_, implementation)) => {
-                    if let Some(declaration) = declaration {
-                        declarations.insert(name.clone(), declaration);
-                    }
-                    exports.insert(name, implementation.into());
-                }
-                Err(error) if !c_shared && error.code == "MissingImplementation" && name != main => {
-                    missing.get_or_insert(error);
-                }
-                Err(error) => return Err(error),
-            }
-        }
-        if exports.is_empty() {
-            if c_shared {
-                return Err(invalid("package has no selected C exports"));
-            }
-            if let Some(error) = missing {
-                return Err(error);
-            }
-        }
-        if program.is_archived_builtin_with_retired_simd()? {
-            return Err(ServerError::new(
-                "MissingImplementation",
-                "archived builtin exports retired SIMD providers",
-            ));
-        }
-        let proof_dependencies = selected.as_ref().map(|(dependencies, _)| *dependencies);
-        let (owners, bindings) = if let Some((dependencies, members)) = selected {
+    fn lowering_catalog(
+        &self, program: &Program, package: &Package, target: native::Target<'_>,
+        dependencies: &BTreeMap<String, &Program>, members: publication::ClosureMembers,
+    ) -> Result<native::CallBindings> {
             let mut catalog = self.selected_catalogs(program, dependencies)?;
             for (owner, implementation) in std::iter::once(program).chain(dependencies.values().copied())
                 .flat_map(|owner| owner.tables["functions"].iter()
@@ -2206,6 +2154,72 @@ impl Server {
             catalog.package_links = members.links;
             catalog.dependent_bindings = members.dependent_bindings;
             catalog.foreign = Some(members.foreign);
+            Ok(catalog)
+    }
+
+    fn native_output_selected(
+        &self,
+        program: &Program,
+        package: &mut Package,
+        target: native::Target<'_>,
+        c_shared: bool,
+        runtime_profile: RuntimeProfile,
+        pinned_heavy_loop: Option<native::PinnedHeavyLoop<'_>>,
+        selected: Option<(&BTreeMap<String, &Program>, publication::ClosureMembers)>,
+        expected_native: Option<&Vec<Value>>,
+        #[cfg(test)] pinned_probe: Option<native::PinnedProbe<'_>>,
+    ) -> Result<(native::Output, Option<String>)> {
+        #[cfg(test)]
+        if pinned_probe.is_some() && (c_shared || runtime_profile == RuntimeProfile::Independent) {
+            return Err(validation("pinned probe requires hosted native lowering"));
+        }
+        if c_shared && runtime_profile == RuntimeProfile::Independent {
+            return Err(ServerError::new(
+                "UnsupportedProfile",
+                "independent Linux runtime profile requires a native executable",
+            ));
+        }
+        let mut exports = BTreeMap::new();
+        let mut declarations = BTreeMap::new();
+        let mut missing = None;
+        let main = format!("{}.main", program.name);
+        for (name, binding) in Self::native_catalog(program)? {
+            let declaration = if c_shared {
+                let Some(export) = program.native_export(&binding.pin.interface_hash) else { continue };
+                Some(llmlang_spg::CExport::from_value(&package.manifest, export).map_err(validation)?)
+            } else {
+                None
+            };
+            match binding.select(target, &package.tables["functions"]) {
+                Ok((_, implementation)) => {
+                    if let Some(declaration) = declaration {
+                        declarations.insert(name.clone(), declaration);
+                    }
+                    exports.insert(name, implementation.into());
+                }
+                Err(error) if !c_shared && error.code == "MissingImplementation" && name != main => {
+                    missing.get_or_insert(error);
+                }
+                Err(error) => return Err(error),
+            }
+        }
+        if exports.is_empty() {
+            if c_shared {
+                return Err(invalid("package has no selected C exports"));
+            }
+            if let Some(error) = missing {
+                return Err(error);
+            }
+        }
+        if program.is_archived_builtin_with_retired_simd()? {
+            return Err(ServerError::new(
+                "MissingImplementation",
+                "archived builtin exports retired SIMD providers",
+            ));
+        }
+        let proof_dependencies = selected.as_ref().map(|(dependencies, _)| *dependencies);
+        let (owners, bindings) = if let Some((dependencies, members)) = selected {
+            let catalog = self.lowering_catalog(program, package, target, dependencies, members)?;
             (Self::selected_owners(program, package, dependencies)?, catalog)
         } else {
             (self.native_owners(program, package)?, self.native_catalogs(program)?)
