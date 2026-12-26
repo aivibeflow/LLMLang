@@ -193,6 +193,8 @@ def repin(c,ids,prior,original,pub,binary,work,store):
     assert revised["version_hash"]==original["version_hash"] and revised["imports"]!=original["imports"]
     print("repin",replacement["version_hash"],fresh["step"],context(prior),context(after),flush=True)
 
+    return replacement,revised,after
+
 
 def invalid(c):
     for i,promise in enumerate([
@@ -283,7 +285,7 @@ fn main() {{
 }}""")
 
 
-def run(binary,work,store):
+def author(binary,work,store):
     with session(binary,work/"author",store) as c:
         ws=apply(c,create(c,"pairs"),"defs",list(defs("pairs")))
         ids=ws["identities"].copy()
@@ -311,6 +313,11 @@ def run(binary,work,store):
         print(second["version_hash"],ids["wrap"],ids["mapping"],flush=True)
         for package in (pub,second):
             clean_git_package(work/package["package_name"],package)
+    return ids,pub,second,first,after
+
+
+def run(binary,work,store):
+    ids,pub,second,first,after=author(binary,work,store)
     with session(binary,work/"cold",store) as c:
         replay(c,work,ids,pub,"forward",first)
         replay(c,work,ids,second,"wrap",after)

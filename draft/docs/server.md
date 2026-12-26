@@ -1197,6 +1197,8 @@ saved satisfying assignment against current field domains, predicate
 paths and ordered rule provenance. A miss invokes the ordinary solver.
 See the [five signed state queries](../reports/static-state-models.md)
 for local verdict and function certificate accounting.
+See [ordinary record callers](../reports/record-model-replay.md) for
+repinning, changed inputs and recovery with damaged local models.
 Rejected or inconclusive checks remain eligible for a fresh attempt.
 In the verifier report, `reused_obligations` counts reused scalar
 procedures and `reused_checks` counts fully reused scalar checks.
