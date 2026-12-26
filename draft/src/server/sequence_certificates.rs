@@ -626,10 +626,18 @@ pub(super) fn replay(
     true
 }
 
-pub(super) fn record(wire: &str, key: &str, check: &mut Value) {
+pub(super) fn record(wire: &str, key: &str, check: &mut Value, has_history: bool) {
     let previous = Terms::parse(wire).and_then(|(pool, claims)| pool.issue(&claims));
     let fragments = previous.is_none();
-    let Some(proof) = previous.or_else(|| cuts::certificate(wire)) else {
+    // A standalone dependency check embeds its whole result in the
+    // verification context hash. It has no owner history to publish to.
+    // Preserve the previous evidence there, including earlier formats.
+    let issue = if has_history {
+        cuts::certificate
+    } else {
+        cuts::legacy_certificate
+    };
+    let Some(proof) = previous.or_else(|| issue(wire)) else {
         return;
     };
     let mut payload = key.as_bytes().to_vec();

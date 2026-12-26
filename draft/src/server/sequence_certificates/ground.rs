@@ -582,6 +582,7 @@ mod tests {
         for (wire, other) in cases() {
             let mut proof = cuts::certificate(&wire).unwrap();
             assert_eq!(proof[0], 4);
+            assert!(cuts::legacy_certificate(&wire).is_none());
             assert!(64 + proof.len() < 10000);
             cuts::verify(&wire, &proof).unwrap();
             assert!(cuts::verify(&other, &proof).is_none());
