@@ -12,6 +12,10 @@ use std::os::unix::ffi::OsStrExt;
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
 
+mod generation;
+use super::record_result::Material;
+pub(super) use generation::{Compatibility, Construction};
+
 const BATCH_LIMIT: Duration = Duration::from_secs(30);
 
 fn invalid(message: impl Into<String>) -> ServerError {
@@ -204,6 +208,7 @@ fn record_variable(job: &Value, script: &mut String, name: String, kind: &str) -
 }
 
 fn evaluate_compatibility(
+    inputs: &generation::Inputs,
     job: &Value,
     structures: &Value,
     solver: &mut Solver,
@@ -219,36 +224,17 @@ fn evaluate_compatibility(
         "disabled" => result["status"] = json!("DISABLED"),
         "runtime" => result["status"] = json!("DEFERRED"),
         "static" => {
-            let roles = list(&job["signature"]["roles"])?;
-            let mut fields = BTreeMap::new();
-            let mut script = String::new();
-            for (index, rule) in rules.iter().enumerate() {
-                let predicate = term(&rule["predicate"], &mut |operand| {
-                    let role = text(&operand["role"])?;
-                    let path = list(&operand["path"])?
-                        .iter()
-                        .map(|part| Ok(text(part)?.to_owned()))
-                        .collect::<Result<Vec<_>>>()?;
-                    let key = (role.to_owned(), path);
-                    if let Some(name) = fields.get(&key) {
-                        return Ok(String::clone(name));
-                    }
-                    let signature = roles
-                        .iter()
-                        .find(|entry| entry["name"] == role)
-                        .ok_or_else(|| invalid("unknown state role"))?;
-                    let kind = field_type(&signature["shape"], &key.1, structures)?;
-                    let name = record_variable(job,&mut script, format!("field_{}", fields.len()), kind)?;
-                    fields.insert(key, name.clone());
-                    Ok(name)
-                })?;
-                writeln!(script, "(assert (! {predicate} :named rule_{index}))").unwrap();
-            }
-            let values = fields.values().map(String::as_str).collect::<Vec<_>>();
-            match solver.check(&script, &values, true, deadline)? {
+            let query = generation::get(inputs, "compatibility", job, || {
+                generation::compatibility(job, structures, rules).map(Material::Compatibility)
+            })?;
+            let Material::Compatibility(Compatibility { script, fields }) = query.as_ref() else {
+                return Err(invalid("wrong state compatibility material"));
+            };
+            let values = fields.iter().map(|(_, symbol)| symbol.as_str()).collect::<Vec<_>>();
+            match solver.check(script, &values, true, deadline)? {
                 Outcome::Sat(model) => {
                     let witness = fields
-                        .keys()
+                        .iter().map(|(key, _)| key)
                         .zip(model)
                         .map(|((role, path), value)| {
                             let value = match value.as_bool() {
@@ -718,58 +704,26 @@ fn can_certify_construction(job: &Value) -> bool {
 }
 
 fn evaluate_construction(
+    inputs: &generation::Inputs,
     job: &Value,
     solver: &mut Solver,
     deadline: Instant,
     certificates: Option<&super::proof_certificates::Certificates>,
     history: Option<&super::verification_runs::History<'_>>,
 ) -> Result<Vec<Value>> {
+    let query = generation::get(inputs, "construction", job, || {
+        generation::construction(job).map(Material::Construction)
+    })?;
+    let Material::Construction(Construction { script, arguments, values, before, predicates }) = query.as_ref() else {
+        return Err(invalid("wrong state construction material"));
+    };
     let construction = &job["construction"];
-    let mut script = String::new();
-    let arguments = arguments(&mut script, &construction["parameters"])?;
     let fields = &construction["fields"];
     let field_arguments = obj(&construction["field_arguments"])?;
-    let mut values = obj(fields)?
-        .iter()
-        .map(|(field, value)| Ok((field.clone(), constant(value)?)))
-        .collect::<Result<BTreeMap<_, _>>>()?;
-    for (field, argument) in field_arguments {
-        values.insert(field.clone(), value_at(&arguments, text(argument)?)?);
-    }
-    // Bind the premise in the checked formula itself. Even when two
-    // revisions have identical projected fields, their assumptions differ.
-    let premise = if let Some(enums) = job.get("record_enums") {
-        Some(json!(["enum-record-construction/v1", enums, job["record_words"], job["static_revision"],
-            job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
-            job["root_layout_hash"], construction["component_path"]]))
-    } else if let Some(words) = job.get("record_words") {
-        // A checked certificate keys the formula itself, independently of
-        // whole-job caching. Keep the selected word inputs in that key.
-        Some(json!(["word-record-construction/v1", words, job["static_revision"],
-            job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
-            job["root_layout_hash"], construction["component_path"]]))
-    } else {
-        job.get("static_revision").map(|slot| json!(["static-construction/v2", slot,
-            job["struct_impl_hash"], job["contract_hash"], construction["component_path"],
-            construction["root_struct_impl_hash"]]))
-    };
-    if let Some(premise) = premise {
-        let subject = digest(premise)?;
-        for (index, (field, value)) in values.iter_mut().enumerate() {
-            let symbol = format!("slot_{subject}_{index}");
-            let sort = if fields[field].is_boolean() { "Bool" } else { "Int" };
-            writeln!(script, "(declare-const {symbol} {sort})\n(assert (= {symbol} {value}))").unwrap();
-            *value = symbol;
-        }
-    }
     let staged_write = job.get("staged_write");
     let observation = job.get("observation");
     let mutation = staged_write.filter(|_| observation.is_none());
-    let before = mutation.map(|write| {
-        obj(&write["before"])?.iter()
-            .map(|(field, value)| Ok((field.clone(), constant(value)?)))
-            .collect::<Result<BTreeMap<_, _>>>()
-    }).transpose()?;
+    let mut predicates = predicates.iter();
     let mut reports = Vec::new();
     for rule in list(&job["rules"])?
         .iter()
@@ -812,30 +766,20 @@ fn evaluate_construction(
         let transition_before = before.as_ref().filter(|_| rule["kind"] == "transition");
         let models = if let Some(before) = transition_before {
             result["after"] = fields.clone();
-            vec![("before", before), ("after", &values)]
+            vec![("before", before), ("after", values)]
         } else if field_arguments.is_empty() {
             result["state"] = fields.clone();
-            vec![("state", &values)]
+            vec![("state", values)]
         } else {
-            vec![("state", &values), ("arguments", &arguments)]
+            vec![("state", values), ("arguments", arguments)]
         };
-        let predicate = term(&rule["predicate"], &mut |operand| {
-            let state = match operand["state"].as_str() {
-                Some("before") => transition_before.ok_or_else(|| invalid("missing concrete transition entry state"))?,
-                _ => &values,
-            };
-            if scoped.is_some() {
-                let path = list(&operand["path"])?.iter().map(text).collect::<Result<Vec<_>>>()?;
-                value_at(state, &path.join("."))
-            } else {
-                value_at(state, first_field(operand)?)
-            }
-        })?;
+        let predicate = predicates.next().ok_or_else(|| invalid("missing construction condition"))?;
         let certificate_route = certificates.filter(|_| can_certify_construction(job));
-        prove_with_certificate(solver, &script, predicate, &models, &mut result, deadline,
+        prove_with_certificate(solver, script, predicate.clone(), &models, &mut result, deadline,
             certificate_route, history.filter(|_| job.get("static_revision").is_none()))?;
         reports.push(result);
     }
+    if predicates.next().is_some() { return Err(invalid("extra construction condition")); }
     Ok(reports)
 }
 
@@ -1649,6 +1593,7 @@ fn evaluate_record_result(job: &Value, solver: &mut Solver, deadline: Instant) -
 pub(super) fn evaluate(
     request: &Value, solver: &mut Solver,
     compositions: &super::proof_derivations::Derivations<Value>,
+    queries: &super::record_result::Cache,
     history: Option<&super::verification_runs::History<'_>>,
 ) -> Result<Value> {
     let structures = &request["package"]["tables"]["structures"];
@@ -1660,6 +1605,7 @@ pub(super) fn evaluate(
         super::run_timing::measure("backend-detail", "initialize state proof cache", || {
             Cache::open(request, solver)
         })?;
+    let inputs = generation::Inputs { queries, structures, manifest: &request["package"]["manifest"] };
     let mut reused = 0;
     let mut report = json!({});
     let composition_key = super::hash(&(
@@ -1699,9 +1645,9 @@ pub(super) fn evaluate(
             }
             let checked = match section {
                 "state_compatibility_jobs" => {
-                    evaluate_compatibility(job, structures, solver, deadline)?
+                    evaluate_compatibility(&inputs, job, structures, solver, deadline)?
                 }
-                "state_construction_jobs" => evaluate_construction(job, solver, deadline, certificates.as_ref(), history)?,
+                "state_construction_jobs" => evaluate_construction(&inputs, job, solver, deadline, certificates.as_ref(), history)?,
                 "record_result_jobs" => evaluate_record_result(job, solver, deadline)?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,

@@ -579,6 +579,7 @@ pub struct Server {
     boogie_queries: proof_derivations::Derivations<boogie_lower::Chunk>,
     imported_cleanup_proofs: proof_derivations::Derivations<native::provider_cleanup::ProviderProof>,
     public_float_queries: proof_derivations::Derivations<Value>,
+    record_queries: record_result::Cache,
     state_compositions: proof_derivations::Derivations<Value>,
     principal_uid: u32,
     state: State,
@@ -753,6 +754,7 @@ impl Server {
             boogie_queries: proof_derivations::Derivations::local(&root),
             imported_cleanup_proofs: Default::default(),
             public_float_queries: Default::default(),
+            record_queries: proof_derivations::Derivations::local(&root),
             state_compositions: proof_derivations::Derivations::local(&root),
             root,
             principal_uid: metadata.uid(),
@@ -3744,7 +3746,7 @@ impl Server {
                     )? {
                         sequence_checks.push(job);
                     } else if let Some(job) = (dependencies.is_none())
-                        .then(|| record_result::job(package, hash, &check, rules)).transpose()?.flatten()
+                        .then(|| record_result::job(&self.record_queries, package, hash, &check, rules)).transpose()?.flatten()
                     {
                         record_result_jobs.push(job);
                     } else if let Some(evidence) = pointer_origin::check(package, hash, &check, rules, &boundaries)? {
@@ -4274,7 +4276,7 @@ impl Server {
     }
 
     fn check_state(&self, request: &Value, history: Option<&verification_runs::History<'_>>) -> Result<Value> {
-        self.with_z3_solver(|solver| state_solver::evaluate(request, solver, &self.state_compositions, history))
+        self.with_z3_solver(|solver| state_solver::evaluate(request, solver, &self.state_compositions, &self.record_queries, history))
     }
 
     fn with_z3_solver<T>(&self, operation: impl FnOnce(&mut z3_solver::Solver) -> Result<T>) -> Result<T> {

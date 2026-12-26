@@ -66,7 +66,7 @@ pub(crate) fn check(server: &Server, owner: &Program) -> Result<()> {
         if llmlang_spg::checked_record_transform::covers(&row["canonical_body"]) {
             // Validate the logical model here. Normal record-result jobs
             // decide conformance and retain field-level counterexamples.
-            records::job(&owner.package(),id,&json!({"contract_hash":row["provided_contract_hash"]}))?
+            records::job(&server.record_queries, &owner.package(), id, &json!({"contract_hash":row["provided_contract_hash"]}))?
                 .ok_or_else(||validation("missing record callback model"))?;
             continue;
         }
