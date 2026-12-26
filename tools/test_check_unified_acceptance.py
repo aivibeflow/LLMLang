@@ -50,6 +50,8 @@ class AcceptanceTests(unittest.TestCase):
             del lines[line - 1]
             with self.assertRaisesRegex(ValueError, "missing profile check"):
                 audit.source_checks("\n".join(lines))
+        with self.assertRaisesRegex(ValueError, "call delegation"):
+            audit.source_checks(code.replace("self.call_inner(tool, args)", "Ok(Value::Null)"))
         for call in ("self.build_selected(args, key, program, false)",
                      "self.build_selected(build, catalog_key(program)?, program, true)?"):
             with self.assertRaisesRegex(ValueError, "build delegation"):

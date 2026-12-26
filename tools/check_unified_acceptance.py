@@ -206,6 +206,15 @@ def source_checks(source):
     for route in ROUTES:
         start = source.index("\n    " + ("pub " if route == "call" else "") + "fn " + route + "(") + 1
         body = re.split(r"\n    (?:pub )?fn ", source[start:], 1)[0]
+        if route == "call":
+            wrapper = """pub fn call(&mut self, tool: &str, args: Value) -> Result<Value> {
+                run_timing::record_checks(|| self.call_inner(tool, args))
+            }"""
+            plan.require(body.split() == wrapper.split(), "review call delegation")
+            start = source.index("\n    fn call_inner(") + 1
+            body = re.split(r"\n    (?:pub )?fn ", source[start:], 1)[0]
+            plan.require("require_profile(args.unified, &args.language_version)?;" in body,
+                         "missing profile check in call_inner")
         if route == "build":
             # Committed and candidate builds share the guarded lowering path.
             wrapper = """fn build(&self, args: Build) -> Result<Value> {

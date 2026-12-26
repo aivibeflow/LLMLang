@@ -23,7 +23,7 @@ traces the changed renderer, validator, receipt and ABI boundaries at
 A successful conformance test does not enable production adoption.
 Recheck U140 and U145 on every intended final candidate.
 
-Task totals by recorded status — 85 DONE, 64 PARTIAL, 1 NOT VERIFIED.
+Task totals by recorded status — 86 DONE, 63 PARTIAL, 1 NOT VERIFIED.
 
 ### Current publication model
 

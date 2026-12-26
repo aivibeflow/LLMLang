@@ -676,9 +676,9 @@ pub(super) fn qualified_calls(source: &str) -> (BTreeSet<String>, bool) {
             visit_mut::visit_expr_mut(self, expr);
         }
         fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
+            let length = super::callable_source::slice_len_path(call).is_some();
             if let Expr::Path(path) = call.func.as_ref() {
                 if path.qself.is_none() && path.path.segments.len() >= 2 {
-                    let length = super::callable_source::slice_len_path(call).is_some();
                     self.length |= length;
                     self.other |= !length;
                     self.names.insert(path.path.segments.iter()
