@@ -7,7 +7,7 @@
 - **Related decisions** — [Exact implementations](020-immutable-objects-and-implhash-calls.md) · [Structure layout](021-structures-and-data-layout.md) · [State contracts](026-structure-contracts-and-invariant-verification.md) · [Structure projection](028-structure-relational-projection.md) · [Verification obligations](029-caller-scoped-verification-obligations.md) · [MCP authoring](031-llmlang-server-mcp-package-authoring.md) · [Memory model](052-ownership-and-memory-model.md) · [Tasks and local storage](053-threads-coroutines-and-local-storage.md)
 - **Design sources** — [RT-12 inheritance and composition](../../research/packages-and-ecosystem/RT-12/STRUCTURE-INHERITANCE-COMPOSITION-AND-TEMPLATE-SPECIALIZATION.md) · [RT-20 invariant composition](../../research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md) · [RT-04 callback observation](../../research/language-design/RT-04/RT-04-CALLBACK-CONTRACT-INVARIANT-2026-11-25.md) · [RT-05 bound receiver state](../../research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md)
 
-The canonical structure operands and bindings below describe the draft native profile. In an edition adopting [ADR-068](068-network-byte-order-in-structure-layouts.md), ordinary structure operands and bindings pin the exact type with its layout. Integration of layout-sensitive managed-region records requires a type selection rule in the adopting profile.
+The current logical model supersedes earlier proposals for layout-specific signature identities.
 
 ## Context
 
@@ -16,6 +16,8 @@ The accepted architecture already defines structure data, target layout, exact d
 A class-like structure defines its admissible states and permitted state transitions through its state contract. A domain state contract can constrain several related instances. An ordinary function defines its expected behavior through its function contract, including preconditions, results, errors and effects. A call must satisfy its function contract and establish the applicable state invariants and transition rules for the instances it affects.
 
 ## Decision
+
+Logical structure identity in signatures and managed roles is struct_impl_hash. Resolve each occurrence independently through the selected target type and Layout, including nested edges. Check the Function ABI Contract separately. Changing a physical selection invalidates dependent evidence even when the logical signature stays fixed. Historical exact-type signature examples below describe former implementation evidence only.
 
 Acceptance covers ordinary function calls, parameter-type discovery,
 synchronous structure operations, state obligations and managed

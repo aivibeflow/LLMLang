@@ -17,12 +17,7 @@ STATUS = """(amount == 0 and result == 2) or (amount > source and result == 1) o
 
 
 def definitions():
-    for op in M["declarations"](exact=True):
-        if op["op"] == "bind_structure_type":
-            key = op["chosen_type"]["local"].removesuffix("_type")
-            op = dict(op="bind_structure", name=op["name"], structure=local(key),
-                      expected_structure=None, **TARGET)
-        yield op
+    yield from M["declarations"]()
     yield M["transfer_contract"](guarded=True)
     for name, predicate in (("guard",GUARD),("status",STATUS)):
         yield dict(op="put_contract", id=name, rules=[dict(kind="ensures",predicate=predicate)])

@@ -2,7 +2,6 @@
 
 PACKAGE = "managed_balance_transfer"
 EDITION = "2.5.8.1.1"
-EXACT_EDITION = "2.5.9.1.1"
 SYSTEM_V = {"abi": "linux-x86_64-sysv", "version": 1}
 
 
@@ -22,7 +21,7 @@ def binary(operator, left, right):
     return {"op": "binary", "operator": operator, "left": left, "right": right}
 
 
-def declarations(*, exact=False):
+def declarations():
     records = [
         ("account", "Account", {"balance": "U64"}),
         ("journal", "Journal", {"entries": "I64", "debit": "U64", "credit": "U64"}),
@@ -49,18 +48,14 @@ def declarations(*, exact=False):
         name = f"{PACKAGE}.{name}"
         yield {"op": "put_structure", "id": key, "name": name, "parents": [], "copy_policy": "copyable",
                "fields": [{"name": field_name, "type": field_type} for field_name, field_type in fields.items()]}
-        if exact:
-            nested = [
-                {"name": field_name, "options": [{"layout_hash": local(f'{field_type["struct_impl_hash"]["local"]}_layout')}]}
-                for field_name, field_type in fields.items() if isinstance(field_type, dict)
-            ]
-            yield {"op": "put_structure_layout", "id": f"{key}_layout", "structure": local(key),
-                   "target_abi_profile": SYSTEM_V, "fields": nested}
-            yield {"op": "put_structure_type", "id": f"{key}_type", "layout": local(f"{key}_layout")}
-            yield {"op": "bind_structure_type", "name": name, "target_abi_profile": SYSTEM_V,
-                   "chosen_type": local(f"{key}_type"), "expected_type": None}
-        else:
-            yield {"op": "bind_structure", "name": name, "structure": local(key), "expected_structure": None}
+        nested = [
+            {"name": field_name, "options": [{"layout_hash": local(f'{field_type["struct_impl_hash"]["local"]}_layout')}]}
+            for field_name, field_type in fields.items() if isinstance(field_type, dict)
+        ]
+        yield {"op": "put_structure_layout", "id": f"{key}_layout", "structure": local(key),
+               "target_abi_profile": SYSTEM_V, "fields": nested}
+        yield {"op": "put_structure_type", "id": f"{key}_type", "layout": local(f"{key}_layout")}
+        yield dict(op="bind_structure", name=name, structure=local(key), expected_structure=None, **TARGET)
 
 
 def transfer_contract(*, guarded=False):
@@ -179,96 +174,87 @@ def guarded_transfer_body(domain, ledger, journal_credit, *, symbolic_balances=F
     }}'''
 
 
-def author(call, *, exact=False, inject_guarded_failure=False, inject_symbolic_failure=False,
-           inject_guarded_contract_failure=False):
-    edition = EXACT_EDITION if exact else EDITION
-    workspace = call("create_package", {"name": PACKAGE, "language_version": edition})
-    workspace_id = workspace["workspace_id"]
-
-    def apply(revision, key, operations):
-        return call("apply_change_set", {"workspace_id": workspace_id, "expected_revision": revision,
-                                         "idempotency_key": key, "operations": operations})
-
-    version = "2.0.0" if exact else "1.1.0"
-    expected = 99 if inject_guarded_contract_failure else 100
-    behavior = [{"op": "put_contract", "id": "guarded_behavior", "rules": [
-        {"kind": "ensures", "predicate": f"result == (amount >= 1 and amount <= {expected})"},
-    ]}] if exact else []
-    types = apply(workspace["revision"], "managed-transfer-declarations", [
-        {"op": "set_version", "version": version, "expected_version": None},
-        {"op": "put_contract", "id": "plain", "rules": []},
-        *behavior, *declarations(exact=exact), transfer_contract(), transfer_contract(guarded=True),
-    ])
-    ids = types["identities"]
-    ledger = ids["ledger_type" if exact else "ledger"]
-    guarded_ledger = ids["guarded_ledger_type" if exact else "guarded_ledger"]
-    guarded_credit = "0i64" if inject_guarded_failure else "request"
-    symbolic_credit = "0i64" if inject_symbolic_failure else "request"
-    target = {"arch": "x86_64", "os": "linux"} if exact else {}
-    guarded_behavior = ids["guarded_behavior" if exact else "plain"]
-    body = apply(types["revision"], "managed-transfer", [
-        {"op": "put_function", "id": "transfer", "provided_contract": ids["plain"], **target,
-         "signature": f"(source: U64, destination: U64, amount: U64, inject_failure: Bool) -> Structure<{PACKAGE}.TransferResult>",
-         "canonical_body": transfer_body(ids["domain"], ledger)},
-        {"op": "put_interface", "id": "api", "name": "transfer", "public_contract": ids["plain"]},
-        {"op": "bind", "interface": local("api"), "implementation": local("transfer"),
-         "expected_implementation": None, **target},
-        {"op": "put_export", "interface": local("api"),
-         "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_managed_transfer"}},
-        {"op": "put_function", "id": "transfer_guarded", "provided_contract": guarded_behavior, **target,
-         "signature": "(amount: I64) -> Bool",
-         "canonical_body": guarded_transfer_body(ids["guarded_domain"], guarded_ledger, guarded_credit)},
-        {"op": "put_interface", "id": "guarded_api", "name": "transfer_guarded", "public_contract": guarded_behavior},
-        {"op": "bind", "interface": local("guarded_api"), "implementation": local("transfer_guarded"),
-         "expected_implementation": None, **target},
-        {"op": "put_export", "interface": local("guarded_api"),
-         "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_managed_transfer_guarded"}},
-        {"op": "put_function", "id": "transfer_symbolic", "provided_contract": ids["plain"], **target,
-         "signature": "(source: I64, destination: I64, amount: I64) -> Bool",
-         "canonical_body": guarded_transfer_body(ids["guarded_domain"], guarded_ledger, symbolic_credit,
-                                                 symbolic_balances=True)},
-        {"op": "put_interface", "id": "symbolic_api", "name": "transfer_symbolic", "public_contract": ids["plain"]},
-        {"op": "bind", "interface": local("symbolic_api"), "implementation": local("transfer_symbolic"),
-         "expected_implementation": None, **target},
-        {"op": "put_export", "interface": local("symbolic_api"),
-         "declaration": {"abi": "linux-x86_64-sysv", "symbol": "llmlang_c_managed_transfer_symbolic"}},
-    ])
-    scope = {"workspace_id": workspace_id, "expected_revision": body["revision"]}
-    return scope, {**ids, **body["identities"]}
+TARGET = {"arch": "x86_64", "os": "linux"}
 
 
-def publish(call, *, exact=False):
-    scope, ids = author(call, exact=exact)
-    verification = call("verify_workspace", scope)
-    report = verification["report"]
-    if not report["ok"]:
-        raise RuntimeError(f"Managed transfer verification failed: {report}")
-    checks = report["report"]["state_compatibility_checks"]
-    if not any(row["contract_hash"] == ids["domain"] and row["status"] == "DEFERRED" for row in checks):
-        raise RuntimeError(f"Managed transfer domain was not deferred to runtime: {checks}")
-    amount = {"parameter": "amount", "minimum": 1, "maximum": 100}
-    ranges = [amount, {"parameter": "destination", "minimum": 0, "maximum": (1 << 63) - 101},
-              {"parameter": "source", "minimum": 100, "maximum": (1 << 63) - 1}]
-    for function, range_key, bounds in (("transfer_guarded", "input_range", amount),
-                                         ("transfer_symbolic", "input_ranges", ranges)):
-        checks = [row for row in report["report"]["managed_region_checks"]
-                  if row["implementation_hash"] == ids[function]
-                  and row["contract_hash"] == ids["guarded_domain"]
-                  and row["struct_impl_hash"] == ids["guarded_ledger"]
-                  and row[range_key] == bounds]
-        if ({row["phase"] for row in checks} != {"admission", "arithmetic", "publication"}
-                or any(row["status"] != "VERIFIED" for row in checks)):
-            raise RuntimeError(f"{function} lacks the required static evidence: {checks}")
-        if exact and any(row["type_hash"] != ids["guarded_ledger_type"]
-                         or row["layout_hash"] != ids["guarded_ledger_layout"] for row in checks):
-            raise RuntimeError(f"{function} lacks exact type and layout evidence: {checks}")
-    if exact:
-        evidence = report["report"]
-        body = next((row for row in evidence["checks"]
-                     if evidence["identities"][row["function"]]["implementation_hash"] == ids["transfer_guarded"]), {})
-        if body.get("body") != "verified" or body.get("refinement") != "verified" or body.get("managed_publication") != {
-            "contract_hash": ids["guarded_domain"], "type_hash": ids["guarded_ledger_type"],
-            "layout_hash": ids["guarded_ledger_layout"], "verified": True,
-        }:
-            raise RuntimeError(f"Guarded transfer lacks the function and domain proofs: {body}")
-    return call("commit_workspace", scope), ids["result_type" if exact else "result"]
+def definitions():
+    yield dict(op="put_contract", id="plain", rules=[])
+    yield dict(op="put_contract", id="guarded_behavior", rules=[
+        dict(kind="ensures", predicate="result == (amount >= 1 and amount <= 100)")])
+    yield from declarations()
+    yield transfer_contract()
+    yield transfer_contract(guarded=True)
+
+
+def operations(ids, key):
+    if key == "transfer":
+        body = transfer_body(ids["domain"], ids["ledger"])
+        signature = ('(source: U64, destination: U64, amount: U64, inject_failure: Bool) -> '
+                     '{"struct_impl_hash":"' + ids["result"] + '"}')
+    else:
+        symbolic = key == "transfer_symbolic"
+        body = guarded_transfer_body(ids["guarded_domain"], ids["guarded_ledger"], "request",
+                                     symbolic_balances=symbolic)
+        signature = "(source: I64, destination: I64, amount: I64) -> Bool" if symbolic else "(amount: I64) -> Bool"
+    for op in declarations():
+        if op["op"] == "put_structure":
+            body = body.replace("record::" + op["name"].replace(".", "::"), "Record_" + ids[op["id"]])
+    contract = ids["guarded_behavior" if key == "transfer_guarded" else "plain"]
+    return [
+        dict(op="put_function", id=key, signature=signature, canonical_body=body, provided_contract=contract, **TARGET),
+        dict(op="put_interface", id=key+"_api", signature=signature, name=PACKAGE+"."+key, public_contract=contract),
+        dict(op="bind", interface=local(key+"_api"), implementation=local(key), expected_implementation=None, **TARGET),
+        dict(op="put_export", interface=local(key+"_api"), declaration=dict(abi=SYSTEM_V["abi"], symbol="llmlang_c_managed_"+key)),
+    ]
+
+
+def author(call):
+    ws = call("create_package", dict(name=PACKAGE, unified=True, language_version=EDITION))
+    ids = {}
+    for key in ("definitions", "transfer", "transfer_guarded", "transfer_symbolic"):
+        ws = call("apply_change_set", dict(workspace_id=ws["workspace_id"], expected_revision=ws["revision"],
+                    idempotency_key=key, operations=list(definitions()) if not ids else operations(ids, key)))
+        ids.update(ws["identities"])
+    return dict(workspace_id=ws["workspace_id"], expected_revision=ws["revision"]), ids
+
+
+def verify(call, scope, read):
+    """Check staged bodies and application obligations before publishing or building."""
+    import runpy
+    from pathlib import Path
+    proof = runpy.run_path(str(Path(__file__).with_name("prove_transfer.py")))
+    require = proof["require"]
+    view = call("inspect_workspace", dict(workspace_id=scope["workspace_id"]))
+    impl = {r["name"].split(".")[-1]: r["impl_hash"] for r in view["exports"]
+            if (r["arch"], r["os"]) == ("x86_64", "linux")}
+    require(view["package"] == PACKAGE and view["revision"] == scope["expected_revision"]
+            and set(impl) == {"transfer", "transfer_guarded", "transfer_symbolic"}, "wrong current selection")
+    response = call("verify_workspace", scope)["report"]
+    require(response["ok"], "workspace proof failed")
+    r = response["report"]
+    (context,) = [x for x in r["managed_observations"] if x["implementation_hash"] == impl["transfer"]]
+    require(any(c["status"] == "DEFERRED" and c["contract_hash"] == context["domain"]
+                for c in r["state_compatibility_checks"]), "expected the runtime domain")
+    for key in ("transfer_guarded", "transfer_symbolic"):
+        checks = [c for c in r["managed_region_checks"] if c["implementation_hash"] == impl[key]]
+        require(len(checks) == 13 and all(c["status"] == "VERIFIED" and c["layout_hash"] and c["type_hash"]
+                                         for c in checks), "missing guarded transaction proof")
+    require(any(r["identities"][c["function"]]["implementation_hash"] == impl["transfer_guarded"]
+                and c["body"] == c["refinement"] == "verified" and c["managed_publication"]["verified"]
+                for c in r["checks"]), "missing guarded contract")
+    def get(table, key):
+        return read(f'llmlang://workspace/{scope["workspace_id"]}/object/{table}/{key}')
+    row = get("functions", impl["transfer"])
+    signature = get("function_signatures", row["function_signature_hash"])["function_signature_content"]
+    result = row["canonical_body"]["body"]["receipt"]["struct_impl_hash"]
+    expected = ('(source: U64, destination: U64, amount: U64, inject_failure: Bool) -> '
+                '{"struct_impl_hash":"' + result + '"}')
+    require(signature == expected, "wrong transfer signature")
+    evidence = proof["prove"](row, context, transfer_contract()["rules"])
+    return dict(result=result, implementations=impl, proof=evidence)
+
+
+def publish(call, read):
+    scope, _ = author(call)
+    checked = verify(call, scope, read)
+    return call("commit_workspace", scope), checked

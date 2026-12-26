@@ -12083,3 +12083,14 @@ separate mapping, checked arithmetic, state and public refinement checks.
 The fixture covers repeated parents, embedded values and exact replacement
 of a selected provider. The language signature remains logical. This
 work grants no transaction or ownership authority.
+
+### 1069 logical managed transfer
+
+The December 26 decision resolves the earlier edition question. Use one logical struct_impl_hash signature model and check selected layouts and Function ABI Contracts separately. Rebuild the managed 0010 graph with current pins and verify status, discard and observations under local exclusion.
+
+The [current 0010 selection](draft/reports/implementation-074-logical-transfer.md)
+now covers all three managed exports under one logical signature model.
+C05/C08 evidence includes both Account paths and rollback under local
+exclusion. Runtime compatibility remains deferred. Guarded public receipt
+relations and an integrated managed LLMLang executable remain outside
+this checkpoint.

@@ -1971,6 +1971,12 @@ pub(super) fn put_unified_function(
         let (text, body) = super::record_call::author(package, owner, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
+    if parsed.typed["result"]["struct_impl_hash"].is_string() && llmlang_spg::named_function_text::managed::candidate(source) {
+        let (text, ast) = llmlang_spg::named_function_text::transaction::project(&parsed.typed, source).map_err(crate::validation)?;
+        let hash = stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text))?;
+        super::native_region::transaction::check(package, &package.tables["functions"][&hash])?;
+        return Ok(hash);
+    }
     if parsed.typed["result"] == "Bool" && llmlang_spg::named_function_text::managed::candidate(source) {
         let (text, ast) = llmlang_spg::named_function_text::managed::project(&parsed.typed, source).map_err(crate::validation)?;
         let hash = stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text))?;

@@ -524,6 +524,9 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
     if row["canonical_body"]["body"]["kind"] == named_function_text::parent_record::KIND {
         return Ok(Some(super::parent_record::checked(package, row)?.0));
     }
+    if super::native_region::transaction::matches(row) {
+        return Ok(Some(super::native_region::transaction::check(package,row)?.0));
+    }
     if super::native_region::observes(row) {
         return Ok(Some(super::native_region::observation(package,row)?.0));
     }

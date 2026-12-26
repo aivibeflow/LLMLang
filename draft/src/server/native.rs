@@ -5635,7 +5635,7 @@ pub(super) fn lower(
         if let Some(plan) = bindings.layout_sizes.get(&implementation) {
             records.add_layout_size(&plan.layout)?;
         }
-        if super::native_region::unified(row) {
+        if super::native_region::transaction::matches(row) || super::native_region::unified(row) {
             requirements.managed_regions = true;
             records.add_source(row["named_text"]["text"].as_str().ok_or_else(|| validation("missing region text"))?)?;
         }

@@ -845,3 +845,14 @@ discovery, invariant checks at observation boundaries and ordered parent
 subobjects. Legacy receiver tests alone cannot establish C04. Report partial
 results and any narrower compiler handoff against the precise capabilities
 exercised. Coroutine-dependent object behavior remains separate.
+
+### Current logical managed selection
+
+The December 26 decision supersedes the separate v16 release target above.
+Keep the older exercises as historical evidence. For C05, C07, C08 and C11
+use the [current managed transfer report](draft/reports/implementation-074-logical-transfer.md).
+The current package exercises a private ledger, distinct physical Account
+paths, both guarded operations and the runtime receipt. The maintained CLI
+is still a separate executable. A library client receives only the declared
+contract. The application proof and bounded native observations do not
+close general object, cleanup or concurrent publication gates.

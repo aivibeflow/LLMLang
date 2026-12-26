@@ -428,7 +428,7 @@ def check_managed_balance_transfer(executable, root, exact=False):
         root = root / "managed-balance-exact-example"
         root.mkdir()
     example = EXAMPLES / "0010-balance-transfer"
-    fixture = runpy.run_path(str(example / "managed.py"))
+    fixture = runpy.run_path(str(Path(__file__).with_name("historical") / "managed.py"))
     with server(executable, root / "managed-balance-author") as author:
         committed, result_revision = fixture["publish"](author.call, exact=exact)
     for mode in ("guarded", "symbolic"):
@@ -571,7 +571,7 @@ int main(void)
 def check_managed_driver_bundle(executable, root):
     work = root / "managed-driver-bundle"
     work.mkdir()
-    script = EXAMPLES / "0010-balance-transfer" / "build_managed.py"
+    script = Path(__file__).with_name("historical") / "build_managed.py"
     publications = []
 
     for level in (0, 3):

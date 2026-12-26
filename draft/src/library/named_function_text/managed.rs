@@ -12,6 +12,8 @@ pub const KIND: &str = "guarded_region_update";
 #[serde(deny_unknown_fields)]
 struct Body {
     kind: String,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    prefix: Vec<[i64; 2]>,
     range: [i64; 2],
     domain: String,
     candidate: Record,
@@ -27,6 +29,7 @@ struct Record {
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
 enum Member {
+    Parameter(usize),
     Literal(i64),
     Record(Record),
 }
@@ -60,7 +63,7 @@ fn i64_value(s: ParseStream) -> syn::Result<i64> {
         .parse()
         .map_err(|_| s.error("I64 out of range"))
 }
-fn record(s: ParseStream, depth: usize) -> syn::Result<Record> {
+fn record(s: ParseStream, depth: usize, args: &[String]) -> syn::Result<Record> {
     if depth > 16 {
         return Err(s.error("managed candidate too deep"));
     }
@@ -73,8 +76,15 @@ fn record(s: ParseStream, depth: usize) -> syn::Result<Record> {
     while !fields.is_empty() {
         let name = fields.parse::<Ident>()?.to_string();
         fields.parse::<Token![:]>()?;
-        let value = if fields.peek(Ident) {
-            Member::Record(record(&fields, depth + 1)?)
+        let value = if fields.peek(Ident) && !fields.peek2(syn::token::Brace) {
+            let n = fields.parse::<Ident>()?.to_string();
+            Member::Parameter(
+                args.iter()
+                    .position(|a| a == &n)
+                    .ok_or_else(|| fields.error("expected guarded input"))?,
+            )
+        } else if fields.peek(Ident) {
+            Member::Record(record(&fields, depth + 1, args)?)
         } else {
             Member::Literal(i64_value(&fields)?)
         };
@@ -99,26 +109,38 @@ fn path(s: ParseStream, draft: &str) -> syn::Result<Vec<String>> {
         }
     }
 }
-struct Parsed(Body, [String; 4]);
+struct Parsed(Body, [String; 4], Vec<String>);
 impl syn::parse::Parse for Parsed {
     fn parse(input: ParseStream) -> syn::Result<Self> {
         let s;
         braced!(s in input);
-        s.parse::<Token![if]>()?;
-        let amount = s.parse::<Ident>()?.to_string();
-        s.parse::<Token![<]>()?;
-        let lo = i64_value(&s)?;
-        s.parse::<Token![||]>()?;
-        expect(&s, &amount)?;
-        s.parse::<Token![>]>()?;
-        let hi = i64_value(&s)?;
-        let refusal;
-        braced!(refusal in s);
-        refusal.parse::<Token![return]>()?;
-        if refusal.parse::<syn::LitBool>()?.value() {
-            return Err(refusal.error("expected false"));
-        }
-        refusal.parse::<Token![;]>()?;
+        let mut args = vec![];
+        let mut prefix = vec![];
+        let (amount, lo, hi) = loop {
+            s.parse::<Token![if]>()?;
+            let amount = s.parse::<Ident>()?.to_string();
+            s.parse::<Token![<]>()?;
+            let lo = i64_value(&s)?;
+            s.parse::<Token![||]>()?;
+            expect(&s, &amount)?;
+            s.parse::<Token![>]>()?;
+            let hi = i64_value(&s)?;
+            let refusal;
+            braced!(refusal in s);
+            refusal.parse::<Token![return]>()?;
+            if refusal.parse::<syn::LitBool>()?.value() {
+                return Err(refusal.error("expected false"));
+            }
+            refusal.parse::<Token![;]>()?;
+            if !refusal.is_empty() || lo > hi {
+                return Err(s.error("invalid range guard"));
+            }
+            if !s.peek(Token![if]) {
+                break (amount, lo, hi);
+            }
+            args.push(amount);
+            prefix.push([lo, hi]);
+        };
         s.parse::<Token![match]>()?;
         expect(&s, "region_admit")?;
         let admit;
@@ -127,7 +149,7 @@ impl syn::parse::Parse for Parsed {
         admit.parse::<Token![,]>()?;
         let pin = admit.parse::<LitStr>()?.value();
         admit.parse::<Token![,]>()?;
-        let candidate = record(&admit, 0)?;
+        let candidate = record(&admit, 0, &args)?;
         if candidate.struct_impl_hash != pin {
             return Err(admit.error("wrong managed region candidate revision"));
         }
@@ -209,7 +231,7 @@ impl syn::parse::Parse for Parsed {
             return Err(arms.error("expected false"));
         }
         arms.parse::<Option<Token![,]>>()?;
-        for rest in [&refusal, &admit, &some, &update, &edit, &arms, &s] {
+        for rest in [&admit, &some, &update, &edit, &arms, &s] {
             if !rest.is_empty() {
                 return Err(rest.error("unexpected managed statement"));
             }
@@ -217,6 +239,7 @@ impl syn::parse::Parse for Parsed {
         Ok(Self(
             Body {
                 kind: KIND.into(),
+                prefix,
                 range: [lo, hi],
                 domain,
                 candidate,
@@ -224,6 +247,7 @@ impl syn::parse::Parse for Parsed {
                 writes,
             },
             [amount, handle, draft, request],
+            args,
         ))
     }
 }
@@ -233,7 +257,7 @@ fn identifier(name: &str) -> bool {
         && syn::parse_str::<Ident>(name).is_ok_and(|i| i == name)
 }
 impl Record {
-    fn render(&self) -> String {
+    fn render(&self, args: &[String]) -> String {
         let fields = self
             .fields
             .iter()
@@ -242,7 +266,8 @@ impl Record {
                     "{k}: {}",
                     match v {
                         Member::Literal(n) => format!("{n}i64"),
-                        Member::Record(r) => r.render(),
+                        Member::Record(r) => r.render(args),
+                        Member::Parameter(i) => args[*i].clone(),
                     }
                 )
             })
@@ -250,7 +275,7 @@ impl Record {
             .join(", ");
         format!("Record_{} {{ {fields} }}", self.struct_impl_hash)
     }
-    fn valid(&self) -> bool {
+    fn valid(&self, n: usize) -> bool {
         let mut seen = std::collections::BTreeSet::new();
         crate::structure::exact_digest(&self.struct_impl_hash)
             && !self.fields.is_empty()
@@ -258,7 +283,8 @@ impl Record {
                 identifier(name)
                     && seen.insert(name)
                     && match value {
-                        Member::Record(r) => r.valid(),
+                        Member::Record(r) => r.valid(n),
+                        Member::Parameter(i) => *i < n,
                         _ => true,
                     }
             })
@@ -270,7 +296,7 @@ impl Record {
         self.fields.iter().any(|(name, v)| {
             name == first
                 && match v {
-                    Member::Literal(_) => rest.is_empty(),
+                    Member::Literal(_) | Member::Parameter(_) => rest.is_empty(),
                     Member::Record(r) => r.leaf(rest),
                 }
         })
@@ -283,7 +309,8 @@ impl Body {
         if self.kind != KIND
             || self.range[0] > self.range[1]
             || !crate::structure::exact_digest(&self.domain)
-            || !self.candidate.valid()
+            || self.prefix.iter().any(|[a, b]| a > b)
+            || !self.candidate.valid(self.prefix.len())
             || self.mapping.is_empty()
             || self.writes.is_empty()
             || !self.mapping.iter().all(|(r, m)| {
@@ -307,7 +334,7 @@ impl Body {
         }
         Ok(json!({"encoding_version":1,"body":self}))
     }
-    fn render(&self, [amount, handle, draft, request]: &[String; 4]) -> String {
+    fn render(&self, [amount, handle, draft, request]: &[String; 4], args: &[String]) -> String {
         let [lo, hi] = self.range;
         let roles = self
             .mapping
@@ -315,7 +342,12 @@ impl Body {
             .map(|(r, m)| format!("({r:?}, {m:?})"))
             .collect::<Vec<_>>()
             .join(", ");
-        let mut text=format!("{{\n    if {amount} < {lo}i64 || {amount} > {hi}i64 {{ return false; }}\n    match region_admit({:?}, {:?}, {}, [{roles}]) {{\n        Some(mut {handle}) => region_update(&mut {handle}, {amount}, |{draft}, {request}| {{\n",self.domain,self.candidate.struct_impl_hash,self.candidate.render());
+        let guards = args
+            .iter()
+            .zip(&self.prefix)
+            .map(|(n, [l, h])| format!("    if {n} < {l}i64 || {n} > {h}i64 {{ return false; }}\n"))
+            .collect::<String>();
+        let mut text=format!("{{\n{guards}    if {amount} < {lo}i64 || {amount} > {hi}i64 {{ return false; }}\n    match region_admit({:?}, {:?}, {}, [{roles}]) {{\n        Some(mut {handle}) => region_update(&mut {handle}, {amount}, |{draft}, {request}| {{\n",self.domain,self.candidate.struct_impl_hash,self.candidate.render(args));
         for (path, op) in &self.writes {
             let target = format!("{draft}.{}", path.join("."));
             let rhs = match op {
@@ -348,14 +380,19 @@ pub fn candidate(source: &str) -> bool {
 }
 
 pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Value)> {
-    let Parsed(body, names) =
+    let Parsed(body, names, args) =
         syn::parse_str(source).map_err(|e| invalid(format!("guarded region update: {e}")))?;
     let mut seen = std::collections::BTreeSet::new();
     if sig["result"] != "Bool"
-        || sig["parameters"] != json!([{"type":"I64","name":names[0]}])
+        || sig["parameters"]
+            != json!(args
+                .iter()
+                .chain(&names[..1])
+                .map(|name| json!({"type":"I64","name":name}))
+                .collect::<Vec<_>>())
         || sig.get("callable_kind").is_some()
         || sig["safety"] == "unsafe"
-        || !names.iter().all(|n| {
+        || !names.iter().chain(&args).all(|n| {
             identifier(n)
                 && seen.insert(n)
                 && !matches!(
@@ -371,7 +408,7 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Value)> 
     Ok((
         NamedFunctionText {
             version: TEXT_VERSION,
-            text: body.render(&names),
+            text: body.render(&names, &args),
             primitive_reference: None,
             adapter_reference: None,
             vector_clone_trap: None,

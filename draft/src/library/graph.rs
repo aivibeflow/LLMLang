@@ -1938,7 +1938,7 @@ fn ast_pins<'a>(
                     crate::named_function_text::managed_read::KIND => {
                         pins.insert((Relation::ManagedDomain, "contracts", Cow::Borrowed(pin_str(&object["handle"]["managed_region"]["domain_contract_hash"])?)));
                     }
-                    crate::named_function_text::managed::KIND => {
+                    crate::named_function_text::transaction::KIND | crate::named_function_text::managed::KIND => {
                         pins.insert((Relation::ManagedDomain, "contracts", Cow::Borrowed(pin_str(&object["domain"])?)));
                     }
                     "record_literal" | crate::named_function_text::parent_record::KIND => {

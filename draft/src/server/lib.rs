@@ -3174,6 +3174,9 @@ impl Server {
         let mut managed_observations = Vec::new();
         for hash in &checked {
             let row = &package.tables["functions"][*hash];
+            if native_region::transaction::matches(row) {
+                managed_observations.push(native_region::transaction::check(package, row)?.1);
+            }
             if native_region::observes(row) {
                 managed_observations.push(native_region::observation(package, row)?.1);
             }
