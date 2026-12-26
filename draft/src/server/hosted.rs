@@ -303,21 +303,31 @@ pub(super) fn check_frame_artifact(
         || !output.imports.is_empty()
         || !output.native_resolutions.is_empty()
         || target != native::LINUX_X86_64
-        || output.record_cleanups.len() != 1
+        || output.record_cleanups.is_empty()
     {
         return Err(bad());
     }
-    let (pin, id) = output.record_cleanups.iter().next().ok_or_else(bad)?;
-    let edge = super::parent_record::frame_release(package, pin)?;
-    if edge["callee_impl_hash"] != *id
-        || !output.calls.get(id).is_some_and(|calls| calls.is_empty())
-    {
-        return Err(bad());
+    let root = output.calls.keys().filter_map(|id| program.tables["functions"].get(id))
+        .filter(|row| covers(row)).find_map(|row| owner_pin(&row["canonical_body"]["body"])).ok_or_else(bad)?;
+    let edge = super::parent_record::frame_release(package, root)?;
+    // The emitted map is keyed by declaration. The ownership receipt
+    // above remains keyed by occurrence, even for equal sibling types.
+    let mut releases = std::collections::BTreeSet::new();
+    let mut declarations = std::collections::BTreeSet::new();
+    for entry in super::parent_record::frame_operations(&edge) {
+        let pin = entry["struct_impl_hash"].as_str().ok_or_else(bad)?;
+        let id = entry["callee_impl_hash"].as_str().ok_or_else(bad)?;
+        if output.record_cleanups.get(pin).map(String::as_str) != Some(id)
+            || !output.calls.get(id).is_some_and(|calls| calls.is_empty())
+        { return Err(bad()); }
+        releases.insert(id);
+        declarations.insert(pin);
     }
+    if declarations.len() != output.record_cleanups.len() { return Err(bad()); }
     let bindings = server.native_catalogs(program)?;
     let mut captured = false;
     for (caller, calls) in &output.calls {
-        if caller == id {
+        if releases.contains(caller.as_str()) {
             continue;
         }
         let row = program.tables["functions"].get(caller).ok_or_else(bad)?;

@@ -1070,22 +1070,66 @@ pub(super) fn word_scope(package: &Package) -> Result<Option<Value>> {
         "alignment_bytes":layout.alignment_bytes,"size_bytes":layout.size_bytes(),"layouts":subjects})))
 }
 
-// Replay the same association as a generated synchronous drop. A frame
-// owns one complete flat record, with no nested or external resources.
+// Keep the flat receipt unchanged. A composed receipt appends the complete
+// ordered list of descendants, including repeated physical occurrences.
+pub(super) fn frame_operations(root: &Value) -> impl Iterator<Item=&Value> {
+    std::iter::once(root).chain(root["components"].as_array().into_iter().flatten())
+}
+
 pub(super) fn frame_release(package: &Package, pin: &str) -> Result<Value> {
-    let (d, layout, _) = super::structural_result::cleanup_layout(package, pin)?;
     let mut plan = Plan {
         package, available: changes::exact_layouts(package, &[])?,
         used: BTreeMap::new(), jobs: Vec::new(), cleanups: Vec::new(),
     };
-    if plan.selected(&d.name)? != layout.layout_hash()
-        || d.copy_policy != llmlang_spg::structure::CopyPolicy::Forbidden
-        || !d.fields.iter().all(|f| matches!(&f.kind, MemberType::Scalar(t) if t == "I64"))
-    {
-        return Err(validation("hosted capture requires one exact flat affine record"));
+    let layout = plan.selected(&native_record::declaration(package, pin)?.name)?;
+    let abi = llmlang_spg::structure_layout::TargetAbiProfile::for_native_target(native::LINUX_X86_64)
+        .map_err(validation)?;
+    let mut pending = vec![(pin.to_owned(), layout, Vec::<String>::new())];
+    let mut operations = Vec::new();
+    while let Some((pin, layout, path)) = pending.pop() {
+        let d = native_record::declaration(package, &pin)?;
+        let exact = plan.available.get(&layout).ok_or_else(||validation("missing frame layout"))?.clone();
+        if exact.declaration_hash() != pin || plan.selected(&d.name)? != layout
+            || exact.target_abi_profile() != &abi || d.cleanup.is_none()
+            || d.copy_policy != llmlang_spg::structure::CopyPolicy::Forbidden
+            || d.variants.is_some() || d.resource.is_some()
+        {
+            return Err(validation("hosted capture requires complete static affine components"));
+        }
+        // Match native_record::definitions. Push in reverse so each
+        // parent subtree precedes all own fields on the complete path.
+        let mut push = |name:&str, child:&str| -> Result<()> {
+            let nested = exact.nested_layout_hash(name).ok_or_else(||validation("missing frame component layout"))?;
+            let mut child_path = path.clone();
+            child_path.push(name.to_owned());
+            pending.push((child.to_owned(), nested.to_owned(), child_path));
+            Ok(())
+        };
+        for f in d.fields.iter().rev() {
+            match &f.kind {
+                MemberType::Structure { struct_impl_hash } => push(&f.name, struct_impl_hash)?,
+                MemberType::Scalar(t) if t == "I64" && exact.field_byte_order(&f.name) == ByteOrder::Host => (),
+                _ => return Err(validation("unsupported frame component field")),
+            }
+        }
+        for parent in d.parents.iter().rev() {
+            push(&parent.name, &parent.struct_impl_hash)?;
+        }
+        if d.parents.is_empty() && !d.fields.iter().any(|f| matches!(f.kind,MemberType::Structure{..})) {
+            let (_, leaf, _) = super::structural_result::cleanup_layout(package, &pin)?;
+            if leaf != exact { return Err(validation("changed frame leaf layout")); }
+        }
+        plan.operation(&d, &pin, &layout, &exact, &path)?;
+        let edge = plan.cleanups.pop().ok_or_else(|| validation("missing frame release"))?;
+        operations.push(checked_frame_edge(package, edge, d)?);
     }
-    plan.operation(&d, pin, layout.layout_hash(), &layout, &[])?;
-    let mut edge = plan.cleanups.pop().ok_or_else(|| validation("missing frame release"))?;
+    let mut edges = operations.into_iter();
+    let mut root = edges.next().ok_or_else(||validation("missing frame root"))?;
+    if edges.len() != 0 { root["components"] = Value::Array(edges.collect()); }
+    Ok(root)
+}
+
+fn checked_frame_edge(package: &Package, mut edge: Value, d: llmlang_spg::structure::Declaration) -> Result<Value> {
     use llmlang_spg::named_function_text::record_mutation::{Body, Step, Read};
     let id = edge["callee_impl_hash"].as_str().ok_or_else(|| validation("missing frame release implementation"))?;
     let body: Body = serde_json::from_value(package.tables["functions"][id]["canonical_body"]["body"].clone())?;

@@ -65,18 +65,22 @@ CASES = {"run": RUN, "park": PARK, "precancel": PRE, "refuse": REFUSE,
          "selfstop": SELF, "winner": WIN, "early": EARLY}
 
 
-def witness(root, built, ids, rustc, level):
+def witness(root, built, ids, rustc, level, tree=None):
     calls = []
     for amount, key in enumerate(CASES, 1):
         fn = built["exports"][NAME+"."+key]
         expected = 2 if key in ("refuse", "early") else 0
-        calls.append(f"assert_eq!(llmlang_native::{fn}(Part {{ amount: {amount} }}), {expected});")
+        value = tree.literal(amount) if tree else f"Part {{ amount: {amount} }}"
+        calls.append(f"assert_eq!(llmlang_native::{fn}({value}), {expected});")
     prefix = f"use llmlang_native::Record_{ids['part']} as Part; fn main() {{"
+    if tree:
+        prefix = f"use llmlang_native::{{Record_{ids['leaf']} as Leaf, Record_{ids['branch']} as Branch}};" + prefix
     run_native_witness(root, built, level, "frame", prefix + "".join(calls) + "}")
     source = (root / f"input{level}.rs").read_text()
-    for key in ("partrelease", "hold"):
+    for key in (("partrelease", "hold", "branchrelease", "leafrelease") if tree else ("partrelease", "hold")):
         pattern = r"(fn\s+llmlang_source_" + ids[key] + r"\s*\(\s*(\w+)\s*:[^{}]*?\{)"
-        source, hits = re.subn(pattern, lambda m: m[1] + f'crate::trace("{key}", {m[2]}.amount);', source)
+        member = {"branchrelease":"branch_amount", "leafrelease":"leaf_amount"}.get(key,"amount")
+        source, hits = re.subn(pattern, lambda m: m[1] + f'crate::trace("{key}", {m[2]}.{member});', source)
         assert hits == 1, (key, hits)
     source += """
 static EVENTS: std::sync::Mutex<Vec<(&'static str,i64)>> = std::sync::Mutex::new(Vec::new());
@@ -91,6 +95,8 @@ pub fn events() -> Vec<(&'static str,i64)> { std::mem::take(&mut *EVENTS.lock().
     trace = """assert_eq!(llmlang_native::events(), vec![("hold",1),("partrelease",1),
         ("hold",2),("partrelease",2),("partrelease",3),("partrelease",4),
         ("partrelease",5),("partrelease",6),("partrelease",7)]);"""
+    if tree:
+        trace = tree.trace()
     run_native_witness(root, {"artifact":str(artifact)}, level, "trace", prefix + "".join(calls) + trace + "}")
 
 
@@ -110,7 +116,7 @@ def controls(c, w, ids, sig):
         assert error["code"] in ("InvalidArguments", "ValidationFailed"), error
 
 
-def evidence(report, ids):
+def evidence(report, ids, tree=None):
     assert report["primitive_boundaries"] and all(b["status"] == "ASSUMED" for b in report["primitive_boundaries"])
     checks = report["concurrency_checks"]
     assert all(r["status"] == "VERIFIED" for r in checks)
@@ -128,6 +134,8 @@ def evidence(report, ids):
             assert edge["public_allowed_mask"] == 1 and edge["interface_hash"] == ids["partrelease_api"]
             assert edge["type_hash"] == ids["parttype"] and edge["layout_hash"] == ids["partlayout"]
             assert edge["struct_impl_hash"] == ids["part"] and edge["invariant_contract"] == ids["partrules"]
+            if tree:
+                tree.check_edge(edge,ids)
             owned[key] = ledger
     for key in ("hold", "stop", "win"):
         slot = int(key != "hold")
@@ -145,7 +153,7 @@ def evidence(report, ids):
     return checks
 
 
-def release_controls(binary, root, store):
+def release_controls(binary, root, store, tree=None):
     with session(binary, root/"controls", store) as c:
         runtime = c.call("import_package", {"path": str(ROOT/"builtin")})
         for index, (required, provided, reason) in enumerate([
@@ -154,8 +162,11 @@ def release_controls(binary, root, store):
             ("plain", "plain", "missing frame release scheduling declaration"),
             ("public", "strict", "unclassified frame release helper"),
         ]):
-            record = declaration(NAME, "part", "amount")
-            record[1]["cleanup"] = "release"
+            if tree:
+                record = tree.declarations()
+            else:
+                record = declaration(NAME, "part", "amount")
+                record[1]["cleanup"] = "release"
             w = apply(c, create(c, NAME), "record", [
                 *setup(runtime, TASK), *record,
                 dict(op="put_contract", id="strict", rules=[rule(ZERO)]),
@@ -163,11 +174,19 @@ def release_controls(binary, root, store):
                 dict(op="put_contract", id="allbits", rules=[rule("effects { allows_up_to(thread_block) }")]),
                 contract("seven", [7])])
             ids = w["identities"]
-            drops = cleanup(NAME, "part", ids, 11)
+            drops = cleanup(NAME, "leaf" if tree else "part", ids, 11)
             if index == 3:
                 drops[0]["canonical_body"] = "{ self.amount = self.amount + 1i64; }"
             drops[0]["provided_contract"] = ids[provided]
             drops[1]["public_contract"] = ids[required]
+            if tree:
+                tree.adapt(drops, "leaf")
+                for key in ("part", "branch"):
+                    release = cleanup(NAME, key, ids, 11)
+                    tree.adapt(release, key)
+                    release[0]["provided_contract"] = ids["strict"]
+                    release[1]["public_contract"] = ids["public"]
+                    drops.extend(release)
             w = apply(c,w,"release",drops)
             sig = 'async (owner: {"struct_impl_hash":"' + ids["part"] + '"}) -> I64'
             op = definition(NAME,"hold",sig,"{ builtin::task_yield().await; 7i64 }")[0]
@@ -175,12 +194,15 @@ def release_controls(binary, root, store):
             assert reason in refused["message"], refused
 
 
-def exercise(binary, root, store):
-    release_controls(binary,root,store)
+def exercise(binary, root, store, tree=None):
+    release_controls(binary,root,store,tree)
     with session(binary, root/"author", store) as c:
         runtime = c.call("import_package", {"path": str(ROOT/"builtin")})
-        record = declaration(NAME, "part", "amount")
-        record[1]["cleanup"] = "release"
+        if tree:
+            record = tree.declarations()
+        else:
+            record = declaration(NAME, "part", "amount")
+            record[1]["cleanup"] = "release"
         w = apply(c, create(c, NAME), "record", [
             *setup(runtime, TASK), *record,
             dict(op="put_contract", id="strict", rules=[rule(ZERO)]),
@@ -190,6 +212,13 @@ def exercise(binary, root, store):
         drops = cleanup(NAME, "part", ids, 11)
         drops[0]["provided_contract"] = ids["strict"]
         drops[1]["public_contract"] = ids["public"]
+        if tree:
+            for key in ("branch", "leaf"):
+                release = cleanup(NAME,key,ids,11)
+                tree.adapt(release, key)
+                release[0]["provided_contract"] = ids["strict"]
+                release[1]["public_contract"] = ids["public"]
+                drops.extend(release)
         w = apply(c, w, "release", drops)
         ids.update(w["identities"])
         sig = '(owner: {"struct_impl_hash":"' + ids["part"] + '"}) -> I64'
@@ -207,21 +236,27 @@ def exercise(binary, root, store):
         w = apply(c, w, "transfer", ops)
         ids.update(w["identities"])
         controls(c,w,ids,sig)
+        if tree:
+            tree.controls(c, w, ids, sig)
         checks = verify(c, w)["report"]["report"]
-        expected = evidence(checks,ids)
+        expected = evidence(checks,ids,tree)
         pub = publish(c, w)
         checkout = clean_git_package(root/"git", pub)
-        # The consumer AST stays unchanged when the selected release changes.
-        replacement, _, bind = cleanup(NAME, "part", ids, 12)
-        edit = apply(c, c.call("open_workspace", {"package_name": NAME}), "replace", [
-            dict(replacement, provided_contract=ids["strict"]),
-            dict(bind, interface=ids["partrelease_api"], expected_implementation=ids["partrelease"])])
-        assert edit["identities"]["partrelease"] != ids["partrelease"]
-        # The old provider remains in the workspace. Neither its cached
-        # conformance nor a new binding can cover the unselected release.
-        for tool in ("verify_workspace", "commit_workspace"):
-            error = c.call(tool, scope(edit), succeeds=False)
-            assert "unselected release implementation" in error["message"], error
+        if tree:
+            pub, expected = tree.repin(c,pub,ids,expected)
+            checkout = clean_git_package(root/"updated",pub)
+        else:
+            # The consumer AST stays unchanged when the selected release changes.
+            replacement, _, bind = cleanup(NAME, "part", ids, 12)
+            edit = apply(c, c.call("open_workspace", {"package_name": NAME}), "replace", [
+                dict(replacement, provided_contract=ids["strict"]),
+                dict(bind, interface=ids["partrelease_api"], expected_implementation=ids["partrelease"])])
+            assert edit["identities"]["partrelease"] != ids["partrelease"]
+            # The old provider remains in the workspace. Neither its cached
+            # conformance nor a new binding can cover the unselected release.
+            for tool in ("verify_workspace", "commit_workspace"):
+                error = c.call(tool, scope(edit), succeeds=False)
+                assert "unselected release implementation" in error["message"], error
     rustc = os.environ.get("RUSTC","rustc")
     compiler = capture_compiler(root,rustc)
     wrapper = Path(compiler)
@@ -229,22 +264,24 @@ def exercise(binary, root, store):
     with patch.dict(os.environ, {"RUSTC":compiler}), session(binary, root/"restore",store) as c:
         c.call("import_package", {"path":str(ROOT/"builtin")})
         assert c.call("import_package", {"path":str(checkout)})["version_hash"] == pub["version_hash"]
-        assert evidence(verify(c,c.call("open_workspace",{"package_name":NAME}))["report"]["report"],ids) == expected
+        assert evidence(verify(c,c.call("open_workspace",{"package_name":NAME}))["report"]["report"],ids,tree) == expected
     row = next(r for r in expected if r["implementation_hash"] == ids["run"])
-    path, raw = damage(root/"restore"/"proof-cache", row, "frame_release", "frame_releasX")
+    change = ("first", "right") if tree else ("frame_release", "frame_releasX")
+    path, raw = damage(root/"restore"/"proof-cache", row, *change)
     with patch.dict(os.environ, {"RUSTC":compiler}), session(binary, root/"restore",store) as c:
         rebuilt = verify(c,c.call("open_workspace",{"package_name":NAME}))["report"]["report"]
-        assert evidence(rebuilt,ids) == expected and path.read_bytes() == raw
+        assert evidence(rebuilt,ids,tree) == expected and path.read_bytes() == raw
         assert rebuilt["reused_concurrency_checks"] == len(expected)-1
         for level in (0,3):
             built = c.call("build_package",dict(package_name=NAME,target="linux-x86_64",expected_version_hash=pub["version_hash"],optimize=bool(level)))
             assert built["verification_status"] == "unchecked"
-            witness(root,built,ids,rustc,level)
+            witness(root,built,ids,rustc,level,tree)
             stale = deepcopy(built["build_inputs"])
             if level:
                 stale["feature_contexts"].pop()
             else:
-                next(b for b in stale["bindings"] if b["impl_hash"] == ids["partrelease"])["impl_hash"] = ids["hold"]
+                current, wrong = (ids["leafrelease"], ids["previous"]) if tree else (ids["partrelease"], ids["hold"])
+                next(b for b in stale["bindings"] if b["impl_hash"] == current)["impl_hash"] = wrong
             error = c.call("build_package",dict(package_name=NAME,target="linux-x86_64",expected_version_hash=pub["version_hash"],
                        expected_build_inputs=stale,optimize=bool(level)),succeeds=False)
             assert error["code"] == "MissingDependency", error

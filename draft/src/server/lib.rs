@@ -3512,9 +3512,9 @@ impl Server {
                                 self, program, dependencies, &edges, hash, &structure, row,
                             )? { continue; }
                             if let Some(edge) = hosted::frame_release(package, row)? {
-                                if edge["struct_impl_hash"] == structure
-                                    && edge["callee_impl_hash"].as_str().is_some_and(|id|
-                                        checked.contains(id) && obligations.contains_key(id))
+                                if parent_record::frame_operations(&edge).any(|op| op["struct_impl_hash"] == structure
+                                    && op["callee_impl_hash"].as_str().is_some_and(|id|
+                                        checked.contains(id) && obligations.contains_key(id)))
                                     && obligations.contains_key(hash)
                                 {
                                     continue;
@@ -3554,7 +3554,8 @@ impl Server {
                             // Preserve the input invariant by identity up to the
                             // one transfer or the independently checked release.
                             if !obligations.contains_key(hash) || checks.iter().any(|c|
-                                c["struct_impl_hash"] != edge["struct_impl_hash"] || c["rule_kind"] != "invariant")
+                                c["rule_kind"] != "invariant" || !parent_record::frame_operations(&edge).any(|op|
+                                    c["struct_impl_hash"] == op["struct_impl_hash"] && c["contract_hash"] == op["invariant_contract"]))
                             { return Err(validation("unsupported hosted state obligation")); }
                             let body = &row["canonical_body"]["body"];
                             if body["mode"] == "driver" {
