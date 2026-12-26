@@ -169,13 +169,30 @@ impl Plan<'_> {
                 continue;
             }
             if let MemberType::Constant {constant_hash} = &field.kind {
-                let Initializer::Variant {constant_hash: selected, name:variant} = value else {
-                    return Err(validation("expected named unit enum variant"));
+                let (selected,variant,args) = match value {
+                    Initializer::Variant {constant_hash,name} => (constant_hash,name,&[][..]),
+                    Initializer::Payload {constant_hash,name,values} => (constant_hash,name,values.as_slice()),
+                    _ => return Err(validation("expected exact enum constructor")),
                 };
                 if *name != field.name || selected != constant_hash {
                     return Err(validation("wrong nominal record enum or field"));
                 }
-                fields.insert(name.clone(),json!(expressions::ordinal(self.package,selected,variant)?));
+                let tag = expressions::ordinal(self.package,selected,variant)?;
+                let variants = expressions::variants(self.package,selected)?;
+                let expected = variants[tag]["payload"].as_array().expect("validated payload");
+                if args.len() != expected.len() { return Err(validation("wrong constructor arity")); }
+                for (arg,ty) in args.iter().zip(expected) {
+                    let kind = match arg {
+                        Initializer::I64(_) => "I64",
+                        Initializer::Bool(_) => "Bool",
+                        Initializer::Pod(n) => n.typed(exact.target_abi_profile()).map_err(validation)?.0,
+                        _ => return Err(validation("expected scalar payload")),
+                    };
+                    if kind != ty { return Err(validation("wrong constructor payload type")); }
+                }
+                // State views can compare unit-only enums. A payload tuple
+                // cannot be represented by the discriminant alone.
+                if !expressions::has_payload(variants) { fields.insert(name.clone(),json!(tag)); }
                 continue;
             }
             let (kind, literal) = match value {
@@ -544,7 +561,7 @@ pub(super) fn project(
         let owned = declaration
             .fields
             .iter()
-            .take_while(|f| matches!(f.kind, MemberType::Structure { .. }))
+            .take_while(|f| matches!(f.kind, MemberType::Structure { .. } | MemberType::Constant { .. }))
             .count();
         if *initialized > declaration.parents.len() + owned || declaration.contract_hash.is_none() {
             return Err(validation("invalid partial constructor prefix"));
@@ -788,7 +805,7 @@ pub(super) fn mutation(
         for step in &body.steps {
             let (path, mut input) = match step {
                 Step::Bind(v) => {
-                    let frozen = inputs.read(v, &locals, writes.len())?;
+                    let frozen = inputs.transfer(v, &mut locals, writes.len())?;
                     locals.push(frozen);
                     continue;
                 }
@@ -803,8 +820,8 @@ pub(super) fn mutation(
                     continue;
                 }
                 Step::ParentWrite {path,value} => (path.clone(),json!({"value":value,"kind":"I64"})),
-                Step::WritePath {path,value} => (path.clone(),inputs.read(value,&locals,writes.len())?),
-                Step::Write {slot:0,field,value} => (vec![field.clone()],inputs.read(value,&locals,writes.len())?),
+                Step::WritePath {path,value} => (path.clone(),inputs.transfer(value,&mut locals,writes.len())?),
+                Step::Write {slot:0,field,value} => (vec![field.clone()],inputs.transfer(value,&mut locals,writes.len())?),
                 _ => return Err(validation("unexpected second record root")),
             };
             if input["kind"] != *check_path(&path)? {
@@ -831,6 +848,9 @@ pub(super) fn mutation(
                         Read::I64(v) if fields[&path] == "I64" => json!({"path":path,"value":v}),
                         Read::Field { slot, field } if !cleanup => {
                             let source = place(*slot,field)?;
+                            if fields[&source].len() == 64 && expressions::has_payload(expressions::variants(package,&fields[&source])?) {
+                                return Err(validation("payload fields require exhaustive projection"));
+                            }
                             if fields[&source] != fields[&path] { return Err(validation("projected field types differ")); }
                             json!({"path":path,"source":source})
                         }
@@ -878,19 +898,30 @@ pub(super) fn mutation(
     ))
 }
 
-// The named readers only admit checked word casts. Preserve them in
+// The named readers only admit proof-checked integer conversions. Preserve them in
 // identity and change their type names solely in the native syntax copy.
 fn lower_word_literals(block: &mut syn::Block, abi: &llmlang_spg::structure_layout::TargetAbiProfile) -> Result<()> {
     struct Lower<'a>(&'a llmlang_spg::structure_layout::TargetAbiProfile, bool);
     impl syn::visit_mut::VisitMut for Lower<'_> {
+        fn visit_local_mut(&mut self, local: &mut syn::Local) {
+            syn::visit_mut::visit_local_mut(self,local);
+            if let (syn::Pat::Type(t),Some(init)) = (&local.pat,&mut local.init) {
+                let syn::Type::Path(ty) = t.ty.as_ref() else { self.1 = true; return };
+                let Some(kind) = ty.path.get_ident().and_then(|id| llmlang_spg::scalar_integer_kind(&id.to_string()))
+                    else { self.1 = true; return };
+                let rust = syn::Ident::new(kind,proc_macro2::Span::call_site());
+                let expr = &init.expr;
+                init.expr = Box::new(syn::parse_quote!((#expr) as #rust));
+                local.pat = (*t.pat).clone();
+            }
+        }
         fn visit_expr_cast_mut(&mut self, cast: &mut syn::ExprCast) {
             let syn::Type::Path(path) = cast.ty.as_ref() else { self.1 = true; return; };
             let Some(name) = path.path.get_ident() else { self.1 = true; return; };
             let target = name.to_string();
             self.visit_expr_mut(&mut cast.expr);
             let kind = match target.as_str() {
-                "I64" => Ok("I64"),
-                "U64" => Ok("U64"),
+                fixed if llmlang_spg::scalar_integer_kind(fixed).is_some() => Ok(fixed),
                 _ => llmlang_spg::target_word::record_scalar(self.0, &target),
             };
             let Ok(kind) = kind else {

@@ -186,6 +186,50 @@ pub(super) fn retain(
             "expected exact selected provider structure type",
         ));
     }
+    // A constructor result is not a mutation receiver. Retain only this
+    // by-value result prototype, without extending retained_layout's
+    // receiver traversal or conferring a socket pointer capability.
+    const LOOPBACK: &str = "linux_net.sockaddr_in_loopback";
+    if name == "linux_net.SockaddrIn"
+        && local.tables["interfaces"]
+            .values()
+            .any(|r| r["name"] == LOOPBACK)
+    {
+        let reference = changes::pinned_package_requirement(&local, slot, LOOPBACK)?;
+        let binding = super::publication::select_package_binding(
+            provider,
+            &reference,
+            LOOPBACK,
+            native::LINUX_X86_64,
+        )?;
+        let package = provider.package();
+        let callee = &package.tables["functions"][binding.implementation_hash];
+        let signature = package.function_signature(callee).map_err(validation)?;
+        let expected = format!(r#"(port: U16) -> {{"struct_impl_hash":"{pin}"}}"#);
+        if binding.interface_hash != reference.required_interface_hash
+            || callee["provided_contract_hash"] != reference.required_contract_hash
+            || callee["function_signature_hash"] != reference.function_signature_hash
+            || callee["named_text"]["record_constructor_type_hash"] != ty
+            || llmlang_spg::function_signature_text(&signature.typed).map_err(validation)?
+                != expected
+            || llmlang_spg::target_scope(callee).map_err(validation)? != native::LINUX_X86_64
+        {
+            return Err(validation("expected exact Linux SockaddrIn constructor"));
+        }
+        let row = package.tables["structure_types"][&ty]["layout_hash"]
+            .as_str()
+            .and_then(|layout| package.tables["structure_layouts"].get(layout))
+            .ok_or_else(|| validation("missing selected SockaddrIn layout"))?;
+        let abi = serde_json::from_value(row["target_abi_profile"].clone())?;
+        changes::checked_sockaddr_layout(
+            pin,
+            &declaration["canonical_declaration"],
+            row,
+            &ty,
+            &abi,
+        )?;
+        return Ok(super::structural_result::checked_row(&package, callee)?.is_some());
+    }
     for reference in requirements(&local, slot, pin)? {
         let qualified = &reference.qualified_interface;
         let binding = super::publication::select_package_binding(

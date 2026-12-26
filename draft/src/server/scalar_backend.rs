@@ -722,6 +722,9 @@ pub(super) fn handle(
         } else if report["status"] == "NO_OBLIGATIONS" {
             report["status"] = json!("VERIFIED");
         }
+        if checks.iter().any(|check| check["model"] == super::completion::MODEL) {
+            report["completion_protocol"] = super::completion_protocol::evidence()?.clone();
+        }
         report["concurrency_checks"] = json!(checks);
         report["reused_concurrency_checks"] = json!(reused);
     }

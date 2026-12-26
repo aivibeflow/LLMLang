@@ -31,39 +31,57 @@ def evidence(client, ws, helpers):
                 callers=catalog.fingerprint(callers), scalar=proof["boogie_source_sha256"])
 
 
+def author(client, base, work):
+    errno.providers(client, base)
+    previous = errno.author(client)
+    before = package_tables(client, "libc")
+    ws = client.call("open_workspace", dict(package_name="libc"))
+    baseline = verify(client, ws)["report"]["report"]
+    original_callers = {r["implementation_hash"]: r["errno_adapter"] for r in baseline["syscall_checks"]}
+    staged = decisions.stage(client, ws)
+    pins = {role: staged["identities"][role] for role in decisions.PINS}
+    helpers = set(pins.values())
+    first = evidence(client, staged, helpers)
+    warm = evidence(client, staged, helpers)
+    assert first["verdicts"] == dict(hits=2, misses=3)
+    assert warm["verdicts"] == dict(hits=5, misses=0) and warm["reused"] == 6
+    assert first["callers"] == warm["callers"] == catalog.fingerprint(original_callers)
+    pub = io.publish(client, staged)
+    assert pub["imports"] == previous["imports"] and pub["version_hash"] == previous["version_hash"]
+    tables = package_tables(client, "libc")
+    assert set(tables["functions"]) == set(before["functions"]) | helpers
+    for pin, row in before["functions"].items():
+        assert tables["functions"][pin] == row
+    for role, old in decisions.PINS.items():
+        (original,) = (r for r in decisions.table("functions") if r["implHash"] == old)
+        row = tables["functions"][pins[role]]
+        assert row["providedContractHash"] == original["providedContractHash"]
+        assert row["arch"] == row["os"] == ""
+    assert tables["interfaces"] == before["interfaces"]
+    pub["package_path"] = io.clean_git_package(work / "snapshot", pub)
+    pending = loans.refusal(client)
+    report = dict(version=pub["version_hash"], imports=pub["imports"], private=pins, initial=first, warm=warm,
+                  loans={role: plan["missing_provider_premises"] for role, plan in pending.items()})
+    return pub, report, set(before["functions"])
+
+
+def witness(directory, built):
+    assert set(built["exports"]) == {"libc." + name for name in [*errno.OPS, "errno_message"]}
+    uses = "".join(f"use restored::{s} as {n.split('.')[-1]};\n" for n, s in built["exports"].items())
+    source = Path(__file__).with_name("linux_byte_output_witness.rs").read_text()
+    source = source.split("#[cfg(not(diagnostic))]")[0].replace("#[cfg(diagnostic)]", "")
+    witness = Path(__file__).with_name("linux_errno_witness.rs").read_text()
+    program = uses + source.replace("fn main()", "fn bounded_bytes()") + witness
+    exe = io.compile_witness(directory, built, "O0", "errno", program)
+    subprocess.run([exe], check=True, timeout=15)
+
+
 def exercise(server, base, work):
     work.mkdir()
     with frames.graph_session(server, work / "author", "file") as client:
-        errno.providers(client, base)
-        previous = errno.author(client)
-        before = package_tables(client, "libc")
-        ws = client.call("open_workspace", dict(package_name="libc"))
-        baseline = verify(client, ws)["report"]["report"]
-        original_callers = {r["implementation_hash"]: r["errno_adapter"] for r in baseline["syscall_checks"]}
-        staged = decisions.stage(client, ws)
-        pins = {role: staged["identities"][role] for role in decisions.PINS}
-        helpers = set(pins.values())
-        first = evidence(client, staged, helpers)
-        warm = evidence(client, staged, helpers)
-        assert first["verdicts"] == dict(hits=2, misses=3)
-        assert warm["verdicts"] == dict(hits=5, misses=0) and warm["reused"] == 6
-        assert first["callers"] == warm["callers"] == catalog.fingerprint(original_callers)
-        pub = io.publish(client, staged)
-        assert pub["imports"] == previous["imports"] and pub["version_hash"] == previous["version_hash"]
-        tables = package_tables(client, "libc")
-        assert set(tables["functions"]) == set(before["functions"]) | helpers
-        for pin, row in before["functions"].items():
-            assert tables["functions"][pin] == row
-        for role, old in decisions.PINS.items():
-            (original,) = (r for r in decisions.table("functions") if r["implHash"] == old)
-            row = tables["functions"][pins[role]]
-            assert row["providedContractHash"] == original["providedContractHash"]
-            assert row["arch"] == row["os"] == ""
-        assert tables["interfaces"] == before["interfaces"]
-        pub["package_path"] = io.clean_git_package(work / "snapshot", pub)
-        pending = loans.refusal(client)
-    report = dict(version=pub["version_hash"], imports=pub["imports"], private=pins, initial=first, warm=warm,
-                  loans={role: plan["missing_provider_premises"] for role, plan in pending.items()})
+        pub, report, original = author(client, base, work)
+    first, warm = report["initial"], report["warm"]
+    helpers = set(report["private"].values())
     expected = None
     for store in ("file", "sqlite"):
         directory = work / store
@@ -78,7 +96,7 @@ def exercise(server, base, work):
             built = io.build(client, pub, False, expected)
             row = catalog.check_rows(client, pub, built)
             expected = row["build_inputs"]
-            assert set(row["selected"]) == set(before["functions"])
+            assert set(row["selected"]) == original
             assert set(row["implementations"]) == set(row["selected"]) | helpers
             assert row["verification_status"] == "unchecked"
             catalog.refuse(client, pub, expected_imports={**pub["imports"], "syscalls:native_package": "0"*64})
@@ -86,14 +104,7 @@ def exercise(server, base, work):
             binding = next(b for b in wrong["bindings"] if b["impl_hash"] == errno.EXPECTED["close"])
             binding["impl_hash"] = errno.EXPECTED["lseek"]
             catalog.refuse(client, pub, expected_build_inputs=wrong)
-            assert set(row["exports"]) == {"libc." + name for name in [*errno.OPS, "errno_message"]}
-            uses = "".join(f"use restored::{s} as {n.split('.')[-1]};\n" for n, s in row["exports"].items())
-            source = Path(__file__).with_name("linux_byte_output_witness.rs").read_text()
-            source = source.split("#[cfg(not(diagnostic))]")[0].replace("#[cfg(diagnostic)]", "")
-            witness = Path(__file__).with_name("linux_errno_witness.rs").read_text()
-            program = uses + source.replace("fn main()", "fn bounded_bytes()") + witness
-            exe = io.compile_witness(directory, built, "O0", "errno", program)
-            subprocess.run([exe], check=True, timeout=15)
+            witness(directory, built)
             report[store] = dict(cold=cold, inputs=catalog.fingerprint(expected), selected=row["selected"])
     size.save(work / "libc.json", report)
 

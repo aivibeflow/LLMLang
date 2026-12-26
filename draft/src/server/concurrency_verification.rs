@@ -720,7 +720,14 @@ pub(super) fn job(
         .iter()
         .map(|rule| guarantee(rule))
         .collect::<Option<Vec<_>>>()?;
-    let (execution, required) = execution(syn::parse_str(row["canonical_body"].as_str()?).ok()?)?;
+    let projected;
+    let source = if super::hosted::covers(row) {
+        projected = super::hosted::projected(row).ok()?;
+        projected["canonical_body"].as_str()?
+    } else {
+        row["canonical_body"].as_str()?
+    };
+    let (execution, required) = execution(syn::parse_str(source).ok()?)?;
     let pins = boundaries.dependencies.get(implementation)?;
     let assumptions = boundaries
         .rows

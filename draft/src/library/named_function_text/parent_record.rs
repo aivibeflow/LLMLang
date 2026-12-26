@@ -53,6 +53,7 @@ pub enum Initializer {
     I64(i64),
     Pod(Pod),
     Variant { constant_hash: String, name: String },
+    Payload { constant_hash: String, name: String, values: Vec<Initializer> },
     Bool(bool),
     Factory {
         kind: String,
@@ -77,6 +78,11 @@ impl Initializer {
     fn parse_root(expr: &Expr, mut factory: Option<(usize, Self)>) -> Result<Self> {
         let bad = || invalid("expected explicit parent record or exact scalar initializer");
         match expr {
+            Expr::Call(call) if call.attrs.is_empty() && !call.args.is_empty() => {
+                let Self::Variant {constant_hash,name} = Self::parse(&call.func)? else { return Err(bad()) };
+                let values = call.args.iter().map(Self::parse).collect::<Result<Vec<_>>>()?;
+                Ok(Self::Payload {constant_hash,name,values})
+            }
             Expr::Path(p) if p.attrs.is_empty() && p.qself.is_none()
                 && p.path.leading_colon.is_none() && p.path.segments.len() == 2
                 && p.path.segments.iter().all(|s| s.arguments.is_empty()) => {
@@ -158,7 +164,13 @@ impl Initializer {
         }
     }
     fn validate(&self, prefix: usize) -> Result<()> {
-        if let Self::Variant {constant_hash, name} = self {
+        if let Self::Payload {values,..} = self {
+            if values.is_empty() || !values.iter().all(|v| matches!(v,Self::Bool(_) | Self::I64(_))
+                || matches!(v,Self::Pod(n) if !n.is_word())) {
+                return Err(invalid("expected fixed scalar payload literals"));
+            }
+        }
+        if let Self::Variant {constant_hash, name} | Self::Payload {constant_hash,name,..} = self {
             crate::check_hash(constant_hash)?;
             if name.starts_with("r#") || syn::parse_str::<syn::Ident>(name).is_err() {
                 return Err(invalid("invalid enum variant"));
@@ -232,7 +244,8 @@ impl Initializer {
                     > members
                         .iter()
                         .take_while(|(_, v)| {
-                            matches!(v, Self::Record { .. } | Self::Factory { .. })
+                            matches!(v, Self::Record { .. } | Self::Factory { .. }
+                                | Self::Payload { .. } | Self::Variant { .. })
                         })
                         .count()
             {
@@ -273,6 +286,12 @@ pub struct Site {
     pub moved_argument: Option<Box<Initializer>>,
 }
 
+// Enum construction in the completed prefix has no provider call.
+// The exact field and tuple types are checked against the selected layout.
+fn enum_initializer(expr: &Expr) -> bool {
+    matches!(Initializer::parse(expr), Ok(Initializer::Variant {..} | Initializer::Payload {..}))
+}
+
 pub fn factory_site(source: &str) -> Result<Option<Site>> {
     let syntax = compound::parse(source)?;
     let bad = || invalid("expected one qualified parent initializer");
@@ -282,6 +301,7 @@ pub fn factory_site(source: &str) -> Result<Option<Site>> {
         let init = local.init.as_ref().ok_or_else(bad)?;
         let (call, guard) = match &*init.expr {
             Expr::Struct(_) => continue,
+            e if enum_initializer(e) => continue,
             Expr::Call(c) if (index == 0 && c.args.is_empty()) || c.args.len() == 1 => (c, None),
             Expr::Try(t) if t.attrs.is_empty() => {
                 let Expr::Call(c) = &*t.expr else {
@@ -450,7 +470,7 @@ fn guarded(
             || id.by_ref.is_some()
             || id.subpat.is_some()
             || init.diverge.is_some()
-            || !(matches!(*init.expr, Expr::Struct(_))
+            || !(matches!(*init.expr, Expr::Struct(_)) || enum_initializer(&init.expr)
                 || (factory
                     .as_ref()
                     .is_some_and(|(site, _)| site.index == index)

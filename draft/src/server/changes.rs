@@ -4,6 +4,7 @@ pub(super) mod foreign_loan;
 #[path = "fixed_output_diagnostic.rs"]
 mod fixed_output_diagnostic;
 mod checked_callback;
+mod darwin_file;
 
 use crate::{native, native_record, scalar_source, ServerError};
 use llmlang_spg::{
@@ -11,7 +12,7 @@ use llmlang_spg::{
     parse_authored_function_signature_with_constants, Package,
 };
 use llmlang_spg::structure_layout::{
-    admit_exact_structure_rows, admit_unified_structure_rows, exact_declaration_row, unit_enum_geometry,
+    admit_exact_structure_rows, admit_unified_structure_rows, exact_declaration_row, record_enum_geometry,
     ByteOrder, ExactLayout, TargetAbiProfile,
 };
 use proc_macro2::{TokenStream, TokenTree};
@@ -1547,6 +1548,18 @@ pub(super) fn put_unified_function(
     let Some(source) = source.as_str() else {
         return Err(invalid("a unified-profile function requires a braced source body"));
     };
+    if ["builtin__atomic_", "builtin__task_", "builtin__thread_"]
+        .iter().any(|prefix| source.contains(prefix)) {
+        if let Some(ast) = super::unified_source::project_primitive(source, &parsed.typed, provided)? {
+            let text = super::unified_source::named_primitive(source, provided)?;
+            return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+        }
+    }
+    if (arch, os) == native::LINUX_X86_64 && super::hosted::uses_operations(source) {
+        let signature = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+        let (text, ast) = super::hosted::author(package, &signature, source, provided, (arch, os))?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     parsed.check_unified_computation_signature().map_err(crate::validation)?;
     if parsed.callable_kind() == llmlang_spg::CallableKind::Async {
         check_exact_function_contract(package, provided)?;
@@ -1558,6 +1571,9 @@ pub(super) fn put_unified_function(
             return Err(invalid("stackful suspension requires an admitted fiber boundary"));
         }
         return put_scalar_function(owner, package, parsed, source, provided, (arch, os));
+    }
+    if owner == "stdlib" && (arch, os) == ("aarch64", "macos") {
+        darwin_file::check(package, parsed, source, provided)?;
     }
     if let Some(body) = checked_callback::project(package, &parsed.typed, source)? {
         let named = llmlang_spg::named_function_text::NamedFunctionText::from_checked_forward(source, parsed, &body)
@@ -1668,8 +1684,8 @@ pub(super) fn put_unified_function(
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));
         }
-        super::launch_arguments::check_contract(package, provided)?;
         if owner == llmlang_spg::canonical_ast::ordinary_run_frame::OWNER {
+            super::launch_arguments::check_contract(package, provided)?;
             let body = syn::parse_str::<syn::Block>(source).map_err(crate::validation)?;
             if llmlang_spg::canonical_ast::bootstrap_launcher::check_ordinary_launch_source(&body).is_ok() {
                 let (named, canonical) = super::startup_frame::ordinary_launcher::author(
@@ -1686,6 +1702,7 @@ pub(super) fn put_unified_function(
             .ok_or_else(|| invalid("missing named LaunchArgs dispatch"))?;
         let dispatch = llmlang_spg::canonical_ast::launch_arguments::EntryDispatch::from_body(&body.body)
             .map_err(crate::validation)?;
+        super::launch_arguments::check_dispatch_contract(package, provided, &dispatch)?;
         super::launch_arguments::frame_ref(&dispatch, package)?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
@@ -2079,10 +2096,31 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
     }
+    if super::owned_byte_update::covers(&parsed.typed) {
+        if (arch, os) != ("", "") {
+            return Err(invalid("the owned byte update requires a portable caller"));
+        }
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        let body = text.owned_update(&parsed).map_err(crate::validation)?;
+        super::owned_byte_update::resolve(package, provided, &body)?;
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     let byte_search = super::byte_search::covers(&parsed.typed);
     if byte_search || super::byte_update::covers(&parsed.typed) {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
-        let body = super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        let body = match text.borrowed_update(&parsed).map_err(crate::validation)? {
+            Some(body) => body,
+            None => super::callable_source::project_named_byte_body(package, parsed.clone(), &named)?,
+        };
         if byte_search {
             super::byte_search::check(package, &parsed.typed, &body, provided)?;
         } else {
@@ -2091,9 +2129,6 @@ pub(super) fn put_unified_function(
         let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
             encoding_version: 1, body,
         })?;
-        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
-            named.to_token_stream(),
-        ).map_err(crate::validation)?;
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     // Only Linux-targeted byte record programs can select local
@@ -2466,14 +2501,15 @@ fn put_scalar_function(
     // Provider versions stay outside the identity (ADR-073).
     // Unknown spellings, ambiguous slots and ambiguous
     // requirement revisions fail closed here.
-    let requirement = if super::scalar_source::has_qualified_calls(source) {
-        Some(
-            super::scalar_source::unified_requirement_context(package)?.ok_or_else(|| {
-                invalid(
-                    "the qualified package calls do not resolve against the candidate's retained package requirements",
-                )
-            })?,
-        )
+    let (qualified, local_length) = super::scalar_source::qualified_calls(source);
+    let requirement = if qualified {
+        let context = super::scalar_source::unified_requirement_context(package)?;
+        if context.is_none() && !local_length {
+            return Err(invalid(
+                "the qualified package calls do not resolve against the candidate's retained package requirements",
+            ));
+        }
+        context
     } else {
         None
     };
@@ -2488,6 +2524,11 @@ fn put_scalar_function(
         )?,
         None => super::scalar_source::lower_typed(source, &package.manifest.language_version, &tags)?,
     };
+    if parsed.callable_kind() != llmlang_spg::CallableKind::Synchronous
+        && super::scalar_source::requires_array_proof(&ir)
+    {
+        return Err(invalid("fixed array locals require a synchronous scalar body"));
+    }
     if let Some(record) = returned_layout_size(&ir) {
         if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending {
             return Err(invalid("layout query cannot introduce a suspension boundary"));
@@ -3055,7 +3096,7 @@ fn put(
                     }
                     std::iter::once(&package.tables).chain(dependencies.iter().copied())
                         .find_map(|tables| tables["constants"].get(hash))
-                        .map(|row| unit_enum_geometry(hash, row)).transpose()
+                        .map(|row| record_enum_geometry(hash, row)).transpose()
                 },
             ).map_err(crate::validation)?;
             let key = layout.layout_hash().to_owned();

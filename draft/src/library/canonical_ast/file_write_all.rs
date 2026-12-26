@@ -149,7 +149,7 @@ pub fn project_source(
 }
 
 /// Construct the checked loop scaffold without interpreting its provider result.
-fn loop_body(call: Expr, error: &syn::Ident, cause: &syn::Ident) -> Block {
+pub(super) fn loop_body(call: Expr, error: &syn::Ident, cause: &syn::Ident) -> Block {
     parse_quote!({
         let mut transferred = 0u64;
         let length = slice::len(src) as U64;

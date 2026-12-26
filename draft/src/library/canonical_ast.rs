@@ -17,6 +17,7 @@ pub mod scoped_syscall;
 pub mod file_acquisition;
 pub(crate) mod file_close;
 pub mod darwin_file_close;
+pub mod darwin_file_source;
 pub mod darwin_file_open;
 pub mod darwin_file_transfer;
 pub mod darwin_stdio_acquisition;
@@ -92,6 +93,7 @@ mod bootstrap_callable_typed;
 mod bootstrap_hosted_callable;
 pub mod ordinary_launcher;
 pub mod stdio_entry;
+pub mod hosted;
 pub mod errno_adapter;
 pub mod byte_output;
 pub mod write_loop;
@@ -333,6 +335,12 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         bootstrap_stdio_forward::canonical_body(ast)?
     } else if let Some(op) = byte_output::Operation::decode(ast) {
         op.body()
+    } else if ast["body"]["kind"] == hosted::KIND {
+        hosted::check(ast)?;
+        ast.clone()
+    } else if ast["body"]["kind"] == crate::primitive::HOSTED {
+        crate::primitive::check_hosted_body(ast)?;
+        ast.clone()
     } else if ast["body"]["kind"] == errno_adapter::KIND {
         errno_adapter::Op::decode(ast)?;
         ast.clone()
@@ -3006,6 +3014,7 @@ struct BindingIds {
     checked_link_join: bool,
     checked_link_validator: bool,
     checked_call_projector: bool,
+    checked_owned_update: bool,
 }
 
 impl BindingIds {
@@ -8047,6 +8056,7 @@ impl ScalarBody {
             checked_link_join: link_join::checked_body(self),
             checked_link_validator: link_validator::checked_body(self),
             checked_call_projector: call_projector::checked_body(self),
+            checked_owned_update: crate::named_function_text::owned_update_reference(self).is_some(),
             ..BindingIds::default()
         };
         let mut active = BTreeMap::new();
@@ -8820,13 +8830,18 @@ pub(crate) fn project_named_scalar(
     layouts: &ScalarLayoutQueryCatalog,
     counted: bool,
 ) -> Result<ScalarBody> {
-    let mut types = BTreeMap::new();
+    #[derive(Clone, Default)]
+    struct Types {
+        scalars: BTreeMap<String, ScalarType>,
+        arrays: BTreeMap<String, ScalarType>,
+    }
+    let mut types = Types::default();
     for (name, ty) in parameters {
-        if types.insert(name.clone(), *ty).is_some() {
+        if types.scalars.insert(name.clone(), *ty).is_some() {
             return Err(invalid("duplicate parameter"));
         }
     }
-    fn expr(value: &Value, types: &BTreeMap<String, ScalarType>, calls: &ScalarCallCatalog, packages: &ScalarPackageCallCatalog, layouts: &ScalarLayoutQueryCatalog) -> Result<(AuthoredExpression, ScalarType)> {
+    fn expr(value: &Value, types: &Types, calls: &ScalarCallCatalog, packages: &ScalarPackageCallCatalog, layouts: &ScalarLayoutQueryCatalog) -> Result<(AuthoredExpression, ScalarType)> {
         if let Some(fields) = value.as_object() {
             if let Some(record) = fields.get("exact_layout_size") {
                 // The frontend object carries only the authored record pin;
@@ -8888,6 +8903,22 @@ pub(crate) fn project_named_scalar(
             }, signature.result));
         }
         match value.as_array().map(Vec::as_slice) {
+            Some([tag, name]) if tag == "len" => {
+                let name = name.as_str().filter(|name| types.arrays.contains_key(*name))
+                    .ok_or_else(|| invalid("expected a fixed array binding"))?;
+                Ok((AuthoredExpression::SliceLen {
+                    operand: Box::new(AuthoredExpression::Name(name.into())),
+                }, ScalarType::Usize))
+            }
+            Some([tag, name, index]) if tag == "index" => {
+                let name = name.as_str().ok_or_else(|| invalid("expected an array name"))?;
+                let ty = types.arrays.get(name).ok_or_else(|| invalid("unknown array binding"))?;
+                let (index, width) = expr(index, types, calls, packages, layouts)?;
+                if width != ScalarType::Usize { return Err(invalid("array indices require USize")); }
+                Ok((AuthoredExpression::Index {
+                    base: Box::new(AuthoredExpression::Name(name.into())), index: Box::new(index),
+                }, *ty))
+            }
             Some([tag, value]) if tag == "bool" => Ok((
                 AuthoredExpression::Bool(value.as_bool().ok_or_else(|| invalid("invalid boolean"))?),
                 ScalarType::Bool,
@@ -8910,7 +8941,7 @@ pub(crate) fn project_named_scalar(
             }
             Some([tag, value]) if tag == "var" => {
                 let name = value.as_str().ok_or_else(|| invalid("invalid local reference"))?;
-                Ok((AuthoredExpression::Name(name.into()), *types.get(name)
+                Ok((AuthoredExpression::Name(name.into()), *types.scalars.get(name)
                     .ok_or_else(|| invalid("unresolved local reference"))?))
             }
             Some([tag, target, mode, line, column, operand]) if tag == "integer_conversion" => {
@@ -8966,7 +8997,7 @@ pub(crate) fn project_named_scalar(
     fn block(
         ir: &Value,
         counted: bool,
-        mut types: BTreeMap<String, ScalarType>,
+        mut types: Types,
         mut writable: BTreeSet<String>,
         calls: &ScalarCallCatalog,
         packages: &ScalarPackageCallCatalog,
@@ -8987,6 +9018,49 @@ pub(crate) fn project_named_scalar(
                 },
                 Some([tag]) if counted && tag == "break" => AuthoredStatement::Break,
                 Some([tag]) if counted && tag == "continue" => AuthoredStatement::Continue,
+                Some([tag, name, value]) if (tag == "let" || tag == "let_mut") && value[0] == "array" => {
+                    let name = name.as_str().ok_or_else(|| invalid("expected an array binding"))?;
+                    let entries = value[1].as_array().filter(|items|
+                        value.as_array().is_some_and(|parts| parts.len() == 2) && (1..=256).contains(&items.len()))
+                        .ok_or_else(|| invalid("expected 1 to 256 initialized scalar elements"))?;
+                    // All elements are evaluated in the enclosing scope. The
+                    // new storage is not visible until initialization finishes.
+                    let mut elements = Vec::new();
+                    let mut kind = None;
+                    for entry in entries {
+                        let (operand, ty) = expr(entry, &types, calls, packages, layouts)?;
+                        if kind.replace(ty).is_some_and(|old| old != ty)
+                            || matches!(ty, ScalarType::IWord | ScalarType::UWord)
+                        {
+                            return Err(invalid("expected one fixed scalar element type"));
+                        }
+                        elements.push(operand);
+                    }
+                    let element = kind.ok_or_else(|| invalid("empty scalar array"))?;
+                    types.scalars.remove(name);
+                    types.arrays.insert(name.into(), element);
+                    if tag == "let_mut" { writable.insert(name.into()); } else { writable.remove(name); }
+                    AuthoredStatement::Let {
+                        name: name.into(),
+                        ty: BodyType::Array { element: Box::new(BodyType::Scalar(element)), length: elements.len() as u64 },
+                        initializer: AuthoredExpression::ArrayLiteral { elements },
+                    }
+                }
+                Some([tag, name, index, value]) if tag == "store" => {
+                    let name = name.as_str().filter(|name| writable.contains(*name))
+                        .ok_or_else(|| invalid("array write requires a mutable local"))?;
+                    let (index, width) = expr(index, &types, calls, packages, layouts)?;
+                    let (value, ty) = expr(value, &types, calls, packages, layouts)?;
+                    if width != ScalarType::Usize || types.arrays.get(name) != Some(&ty) {
+                        return Err(invalid("expected USize index and exact array element type"));
+                    }
+                    AuthoredStatement::Assign {
+                        place: AuthoredPlace::Element {
+                            base: Box::new(AuthoredExpression::Name(name.into())), index: Box::new(index),
+                        },
+                        compound: None, value,
+                    }
+                }
                 Some([tag, name, value]) if matches!(tag.as_str(),
                     Some("let" | "let_bool" | "let_mut" | "let_mut_bool")) => {
                     let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
@@ -9001,14 +9075,15 @@ pub(crate) fn project_named_scalar(
                     } else {
                         writable.remove(name);
                     }
-                    types.insert(name.into(), ty);
+                    types.arrays.remove(name);
+                    types.scalars.insert(name.into(), ty);
                     AuthoredStatement::Let { name: name.into(), ty: BodyType::Scalar(ty), initializer }
                 }
                 Some([tag, name, value]) if tag == "assign" => {
                     let name = name.as_str().filter(|name| writable.contains(*name))
                         .ok_or_else(|| invalid("assignment requires a live mutable scalar local"))?;
                     let (value, ty) = expr(value, &types, calls, packages, layouts)?;
-                    if types.get(name) != Some(&ty) {
+                    if types.scalars.get(name) != Some(&ty) {
                         return Err(invalid("scalar assignment type mismatch"));
                     }
                     AuthoredStatement::Assign {

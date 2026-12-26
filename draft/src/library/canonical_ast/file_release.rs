@@ -54,9 +54,7 @@ pub fn project_archived_darwin(
             r#"safe (self: {{"borrow":"exclusive","type":{{"struct_impl_hash":"{ARCHIVED_DARWIN_RECORD}"}}}}) -> Unit"#
         ),
     )?;
-    let expected: Block = parse_quote!({
-        let _ = resource::release(self, |fd| unsafe { darwin_io::close(fd) });
-    });
+    let expected = darwin_block();
     let parsed: Block = syn::parse_str(source)
         .map_err(|_| invalid("invalid archived Darwin File release source"))?;
     if signature.typed != expected_signature.typed
@@ -67,6 +65,13 @@ pub fn project_archived_darwin(
         ));
     }
     archived_darwin_comparison_body(close)
+}
+
+pub(super) fn darwin_block() -> Block {
+    let expected: Block = parse_quote!({
+        let _ = resource::release(self, |fd| unsafe { darwin_io::close(fd) });
+    });
+    expected
 }
 
 /// Check the comparison body by exact reconstruction from its typed retained reference.
