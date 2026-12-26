@@ -348,12 +348,15 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
     parser.add_argument("work", type=Path)
+    parser.add_argument("--refusals-only", action="store_true",
+                        help="Use the stored providers to probe the five labeled applications without publishing or building")
     args = parser.parse_args()
     if not __debug__:
         parser.error("requires Python assertions")
     server, work = args.server.resolve(), args.work.resolve()
     work.mkdir(parents=True)
-    generate(server, work)
+    if not args.refusals_only:
+        generate(server, work)
     graph = {}
     for name in (*group.raw.BASE, "stdlib", *VERSIONS):
         if name in VERSIONS:
@@ -363,6 +366,13 @@ def main():
         path = io.clean_git_package(work / "git" / name, pub)
         assert io.archive_files(path) == io.archive_files(pub["package_path"])
         graph[name] = dict(pub, package_path=path)
+    if args.refusals_only:
+        for store in ("file", "sqlite"):
+            with session(server, work / store, store) as client:
+                group.restore(client, graph)
+                print("restored", store, flush=True)
+                blocked(client, {name: package_tables(client, name) for name in graph})
+        return
     first = replay(server, work, "file", graph)
     replay(server, work, "sqlite", graph, first)
 

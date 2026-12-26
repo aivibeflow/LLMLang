@@ -11808,3 +11808,19 @@ metadata. The initial profile test overflowed the default test thread
 stack. The final test uses the MCP worker size of 16 MiB and passes both
 batches without an environment override. No further production codec gap
 was observed. The same-identity presentation decision remains open.
+
+### U150 reconciliation of all wave 7 selections
+
+The [catalog audit and plan assessment](draft/reports/implementation-074-named-catalog.md)
+and [per-selection identities](draft/reports/implementation-074-named-catalog.json)
+separate 602 labeled occurrences from 417 unified product occurrences.
+The 1,019 rows represent 930 distinct ImplHashes. The 44 shared IDs have
+byte-identical named records across their selections. No AST-only
+FUNCTIONS record occurs among the 25 unified product selections.
+
+The additional completion_work fixture takes the separate named fixture
+count from 18 to 23. All 440 named occurrences across products and
+fixtures now have fresh staging and ordinary clean-store replay evidence.
+The five labeled syscall entry proposals still fail on both stores.
+U005, U008, U009, U011, U012, U014, U026 and U150 remain partial at
+language scope. Independent presentation choice remains open.

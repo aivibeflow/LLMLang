@@ -183,5 +183,12 @@
     "rows": 1,
     "bound": 1,
     "functions_dump": "809b1be706bfbe767fb82f6a8490a3d33ecbb47a6eaed6608f641113878b47a9"
+  },
+  "build/server/tests/fixtures/completion_work": {
+    "version": "b6dc3f5a547145c20d260246c09a3dfe641d4551a5d9a1c098a4228a06e4878f",
+    "imports": {},
+    "rows": 5,
+    "bound": 5,
+    "functions_dump": "ba68b606a9f87606a553b5e2588e732275316da91fb9c43c7180e7f80608f9e6"
   }
 }
