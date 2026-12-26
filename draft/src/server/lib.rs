@@ -4042,6 +4042,12 @@ impl Server {
                             check["reason"] = json!(
                                 "the verifier has no model for this callable signature and body"
                             );
+                            if let Some(query) = sequence_proof::typed_index::diagnostic(
+                                package, hash, &check, rules,
+                                catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),
+                            ) {
+                                check["typed_index"] = query;
+                            }
                             if let Some(evidence) = bounded_index::check(
                                 package, hash, &check, rules,
                                 catalogs.interfaces.get(hash).map(std::sync::Arc::as_ref),

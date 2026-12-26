@@ -122,7 +122,7 @@ pub(super) fn project_archived_simd_words(
     signature: llmlang_spg::FunctionSignature,
     source: &str,
 ) -> Result<canonical::ScalarBody> {
-    project_body_with_syntax(package, signature, &BTreeMap::new(), false, "Usize", None, true, || {
+    project_body_with_syntax(package, signature, &BTreeMap::new(), false, "Usize", None, CastProfile::ArchivedWords, || {
         syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))
     })
 }
@@ -152,7 +152,7 @@ pub(super) fn project_body(
     bootstrap_comparison: bool,
     size_cast: &'static str,
 ) -> Result<canonical::ScalarBody> {
-    project_body_with_syntax(package, signature, imports, bootstrap_comparison, size_cast, None, false, || {
+    project_body_with_syntax(package, signature, imports, bootstrap_comparison, size_cast, None, CastProfile::Ordinary, || {
         syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))
     })
 }
@@ -162,7 +162,7 @@ pub(super) fn project_named_byte_body(
     signature: llmlang_spg::FunctionSignature,
     syntax: &Block,
 ) -> Result<canonical::ScalarBody> {
-    project_body_with_syntax(package, signature, &BTreeMap::new(), true, "USize", None, false, || Ok(syntax.clone()))
+    project_body_with_syntax(package, signature, &BTreeMap::new(), true, "USize", None, CastProfile::Ordinary, || Ok(syntax.clone()))
 }
 
 pub(super) fn project_named_record_field(
@@ -172,7 +172,50 @@ pub(super) fn project_named_record_field(
     records: canonical::ScalarRecordCatalog,
 ) -> Result<canonical::ScalarBody> {
     project_body_with_syntax(package, signature, &BTreeMap::new(), true, "USize",
-        Some(records), false, || Ok(syntax.clone()))
+        Some(records), CastProfile::Ordinary, || Ok(syntax.clone()))
+}
+
+#[derive(Clone, Copy, PartialEq)]
+enum CastProfile { Ordinary, ArchivedWords, Verification, Predicate }
+
+impl CastProfile {
+    fn verification(self) -> bool {
+        matches!(self, Self::Verification | Self::Predicate)
+    }
+}
+
+/// Derive proof obligations for explicit integer conversions. This does
+/// not extend the callable authoring or native compilation profiles.
+pub(super) fn project_integer_verification(
+    package: &Package, signature: llmlang_spg::FunctionSignature, source: &str,
+) -> Result<canonical::ScalarBody> {
+    project_body_with_syntax(package, signature, &BTreeMap::new(), false, "Usize",
+        None, CastProfile::Verification, || {
+            syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))
+        })
+}
+
+/// Project the right side of a result equality in the parameter scope.
+/// A signed contract subscript incurs a proof conversion before its load.
+pub(super) fn project_result_equality(
+    package: &Package, signature: llmlang_spg::FunctionSignature, predicate: &str,
+) -> Result<canonical::Expression> {
+    let Expr::Binary(eq) = syn::parse_str(predicate).map_err(validation)? else {
+        return Err(validation("expected a result equality"));
+    };
+    if !eq.attrs.is_empty() || !matches!(eq.op, BinOp::Eq(_))
+        || !super::sequence_proof::path_is(&eq.left, "result")
+    {
+        return Err(validation("expected a result equality"));
+    }
+    let mut body = project_body_with_syntax(package, signature, &BTreeMap::new(), false,
+        "Usize", None, CastProfile::Predicate, || Ok(Block {
+            brace_token: Default::default(), stmts: vec![Stmt::Expr(*eq.right, None)],
+        }))?;
+    match body.statements.pop() {
+        Some(canonical::Statement::Return { value }) if body.statements.is_empty() => Ok(value),
+        _ => Err(validation("expected a pure result expression")),
+    }
 }
 
 fn project_body_with_syntax(
@@ -182,7 +225,7 @@ fn project_body_with_syntax(
     bootstrap_comparison: bool,
     size_cast: &'static str,
     exact_records: Option<canonical::ScalarRecordCatalog>,
-    archived_simd_words: bool,
+    profile: CastProfile,
     parse: impl FnOnce() -> Result<Block>,
 ) -> Result<canonical::ScalarBody> {
     if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -314,7 +357,7 @@ fn project_body_with_syntax(
     let result = parse_type(expanded.as_deref().unwrap_or(spelling), &type_parameters).map_err(validation)?;
     let syntax = parse()?;
     let mut lower = Lower {
-        archived_simd_words,
+        profile,
         package, imports, bootstrap_comparison, size_cast, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
         callable_effects, type_parameters, parametric_sum, sum_guard_seen: false,
@@ -486,7 +529,7 @@ fn direct_callee(package: &Package, implementation: &str, required: &str) -> Res
 }
 
 struct Lower<'a> {
-    archived_simd_words: bool,
+    profile: CastProfile,
     bootstrap_comparison: bool,
     size_cast: &'static str,
     package: &'a Package,
@@ -1557,6 +1600,24 @@ impl Lower<'_> {
         }
         match expr {
             Expr::Lit(literal) => self.literal(literal),
+            Expr::Cast(cast) if self.profile.verification() && cast.attrs.is_empty() => {
+                let syn::Type::Path(path) = cast.ty.as_ref() else {
+                    return Err(diagnostic(cast.span(), "expected an integer type"));
+                };
+                let target = match path.path.get_ident().filter(|_| path.qself.is_none()) {
+                    Some(name) if name == self.size_cast => ScalarType::Usize,
+                    Some(name) if name == "I64" => ScalarType::I64,
+                    Some(name) if name == "I32" => ScalarType::I32,
+                    _ => return Err(diagnostic(cast.span(), "unsupported conversion target")),
+                };
+                let (operand, ty) = self.expr(&cast.expr)?;
+                let BodyType::Scalar(source) = ty else {
+                    return Err(diagnostic(cast.span(), "expected an integer operand"));
+                };
+                Ok((AuthoredExpression::IntegerConversion {
+                    source, target, mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
+                }, BodyType::Scalar(target)))
+            }
             Expr::Cast(cast) if self.bootstrap_comparison && cast.attrs.is_empty()
                 && expected == Some(&BodyType::Scalar(ScalarType::I32))
                 && matches!(unparenthesized(&cast.expr), Expr::Index(_))
@@ -1572,7 +1633,7 @@ impl Lower<'_> {
                     mode: canonical::ConversionMode::Proof, operand: Box::new(operand),
                 }, BodyType::Scalar(ScalarType::I32)))
             }
-            Expr::Cast(cast) if self.archived_simd_words && cast.attrs.is_empty()
+            Expr::Cast(cast) if self.profile == CastProfile::ArchivedWords && cast.attrs.is_empty()
                 && matches!(cast.ty.as_ref(), syn::Type::Path(p)
                     if p.qself.is_none() && (p.path.is_ident("I32") || p.path.is_ident("I64"))) =>
             {
@@ -1906,6 +1967,13 @@ impl Lower<'_> {
         let (base, base_type) = self.expr(&indexed.expr)?;
         let (mut index, index_type) = self.expr(&indexed.index)?;
         let mut index_type = index_type;
+        if self.profile == CastProfile::Predicate && matches!(index_type, BodyType::Scalar(ScalarType::I32 | ScalarType::I64)) {
+            index = AuthoredExpression::IntegerConversion {
+                source: index_type.integer_scalar().expect("signed scalar"),
+                target: ScalarType::Usize, mode: canonical::ConversionMode::Proof, operand: Box::new(index),
+            };
+            index_type = BodyType::Scalar(ScalarType::Usize);
+        }
         if index_type != BodyType::Scalar(ScalarType::Usize) {
             (index, index_type) = adapt_integer_literal(index, index_type,
                 &BodyType::Scalar(ScalarType::Usize));
@@ -2938,7 +3006,7 @@ impl Lower<'_> {
             return Ok((AuthoredExpression::BitwiseAnd { left: Box::new(left), right: Box::new(right) },
                 left_type));
         }
-        if self.archived_simd_words && left_type == BodyType::Scalar(ScalarType::I32)
+        if self.profile == CastProfile::ArchivedWords && left_type == BodyType::Scalar(ScalarType::I32)
             && right_type == left_type && matches!(binary.op, BinOp::BitAnd(_)) && binary.attrs.is_empty()
         {
             return Ok((AuthoredExpression::BitwiseAnd { left: Box::new(left), right: Box::new(right) }, left_type));
@@ -3044,7 +3112,7 @@ impl Lower<'_> {
     fn unary(&mut self, unary: &syn::ExprUnary) -> Result<(AuthoredExpression, BodyType)> {
         // A signed literal is one I64 value, including MIN, whose
         // positive magnitude is not representable as an I64.
-        if self.package.is_unified_profile() && self.callable_kind == ScalarCallableKind::Async
+        if (self.profile.verification() || (self.package.is_unified_profile() && self.callable_kind == ScalarCallableKind::Async))
             && unary.attrs.is_empty() && matches!(unary.op, UnOp::Neg(_))
         {
             if let Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(number) }) = unary.expr.as_ref() {

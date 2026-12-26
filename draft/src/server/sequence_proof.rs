@@ -13,6 +13,7 @@ use selected::Renderer;
 use generation::Generator;
 mod layout;
 mod index_certificate;
+pub(super) mod typed_index;
 
 use super::z3_solver::{Outcome, Solver};
 use super::{

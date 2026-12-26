@@ -417,7 +417,7 @@ pub enum ScalarType {
 }
 
 impl ScalarType {
-    pub(crate) fn integer_bounds(self) -> Option<(i128, i128)> {
+    pub fn integer_bounds(self) -> Option<(i128, i128)> {
         let (signed, width) = match self {
             Self::Bool | Self::IWord | Self::UWord => return None,
             Self::I8 => (true, 8), Self::I16 => (true, 16),

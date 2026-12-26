@@ -92,6 +92,36 @@ python3 -B draft/build/server/tests/verification_certificate_target.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
+### Conditional signed lookup diagnostics
+
+For an unsupported ordinary callable with a shared byte slice, a signed
+I32 or I64 request and a result equality, the server can report
+`typed_index` under the unsupported body check. The
+[generator](../../src/server/sequence_proof/typed_index.rs) follows immutable
+locals, branches, short-circuit conditions and returns in the typed body.
+Each query asks whether any attributed obligation can fail. It checks
+intermediate arithmetic, proof conversions and the range before every
+load. On each returning path it requires a load, selection of the requested
+slot on every read and equality with the projected result expression.
+
+The domain assumes a nonnegative request strictly below the slice length.
+The generator also uses direct upper bounds on the same slice length.
+It does not prove that the entire contract implies this domain.
+`conditional_evidence`, when present, binds a native sequence certificate
+to the generated query, typed body, implementation, manifest, role and
+contract rules. Unsupported expressions, exhausted budgets and missing
+certificates confer no permission to publish. The existing signed lookup
+replay still checks the computed index before redirection and both roles.
+Replacing it requires checked coverage of the full preconditions, including
+conversion definedness, pre-redirection bounds and public refinement.
+
+Run the independent query and publication controls with Z3 available.
+
+```sh
+python3 -B draft/build/server/tests/typed_index_vc_e2e.py \
+  draft/build/server/target/debug/llmlang-server
+```
+
 ### Shipped propositional certificates
 
 The sequence verifier also publishes a bounded native certificate for a
