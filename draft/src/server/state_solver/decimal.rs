@@ -158,7 +158,10 @@ impl Candidate {
             let Ok(cert) = serde_json::from_value::<VerificationCertificate>(value.clone()) else {
                 continue;
             };
-            if crate::run_timing::measure("certificate", FORMAT, || {
+            // Receipt validation rechecks the same witness. Measure its
+            // cost separately without counting a second admission.
+            let category = if account { "certificate" } else { "receipt-validation" };
+            if crate::run_timing::measure(category, FORMAT, || {
                 check(&self.wire, &self.key, cert.payload()).ok_or(())
             })
             .is_ok()

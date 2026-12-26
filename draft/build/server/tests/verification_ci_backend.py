@@ -76,7 +76,13 @@ def fallback(binary, root, store):
                 assert c.call("verify_workspace", args)["report"]["ok"]
             cold, local, secondary = lines(journal)
             assert cold["backend"]["z3_unsat"] == 1
-            assert local["backend"]["local_verdicts"] == 1
+            # This exact append equation now emits a sequence certificate.
+            # Its replay is neither a bare local verdict nor a secondary hit.
+            assert local["backend"]["local_certificates"] == 1
+            assert local["cache_stats"]["verification_runs"]["certificates_rechecked"] == 1
+            assert local["backend"]["local_verdicts"] == local["backend"]["z3_unsat"] == 0
+            assert local["history_misses"]["secondary_hits"] == 0
+            assert secondary["backend"]["local_certificates"] == 0
             assert secondary["history_misses"]["secondary_hits"] == 1
             assert not secondary["backend"]["local_verdicts"] and not secondary["backend"]["z3_unsat"]
             for name, promised in [("original", 42), ("changed", 41)]:

@@ -107,7 +107,7 @@ def archive(base, root):
     assert entry["bundle"]["package"]["version_hash"] == expected["version"] == pub["version"]
     assert (
         digest(json.dumps(entry, sort_keys=True).encode())
-        == "4239eeca2585a764fb103fd1590e3ffc21d4e224fb640f2094ebebdb3206e978"
+        == "8e71848756b98325c3a1d6fee33b536d7e52dd5f2310a8667ad45b24f9781ada"
     )
     build = load(base.parent / "build.json")
     assert build["verification_status"] == "unchecked" and build["bootstrap_package_entry"] == entry

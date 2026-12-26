@@ -39,7 +39,7 @@ requests on both executables, compares their package emissions and
 executes a projected capacity helper with malformed input controls.
 The process controls also test allocation denial, command projections
 and successful single and paired frames. The standalone Stage 0 output
-is 814,450 bytes. The two resulting processes each emit the same 631,525
+is 814,449 bytes. The two resulting processes each emit the same 631,525
 bytes for the compiler package. These are different stages of translation.
 
 ```sh
@@ -453,7 +453,7 @@ pins the handoff and each of the 35 emitted definitions independently.
 The File run restored 49 bindings. The generated `compiler-calls.json`
 accounts for 53 edges within the compiler and 39 to stdlib. The selected
 runtime also depends on four syscall and two builtin bindings. The seed
-Rust was 814,450 bytes, the prepared runtime 194,511 bytes and the owned
+Rust was 814,449 bytes, the prepared runtime 194,510 bytes and the owned
 module 631,525 bytes. Both generations rejected nine altered bundles on
 the check and compile routes, a wrong version and the wrong member scope.
 The tool rejected a changed seed, changed runtime receipt, missing or

@@ -20,6 +20,8 @@ def lines(path):
 
 
 def evidence(row, *, integrated=False):
+    # Compare only sequence identities across the two packages. The
+    # decimal roles belong to stdlib and are pinned separately below.
     routes = {"sequence", "boolean_certificate"} if integrated else {"sequence"}
     return {(e["obligation"], e["context"], e["toolchain"]) for e in row["trace"]["events"]
             if e["route"] in routes}
@@ -29,18 +31,26 @@ def check_integrated(row, name, phase):
     # All current package witnesses replay independently, including the
     # trimmed suffix and framing lane. A bounded journal is only a sample.
     history = row["cache_stats"]["verification_runs"]
-    package = 54 if name == FRAMING else 9
+    package = 55 if name == FRAMING else 13
     assert history["certificates_rechecked"] == history["package_rows"] == package
     assert history["local_rows"] == 0
     trace = row["trace"]
     assert trace["unavailable"] == 0
-    assert trace["dropped"] == (39 if name == FRAMING else 0)
     local = 3 if name == FRAMING or phase == "restart" else 0
+    assert trace["dropped"] == (42 if name == FRAMING else 1 + local)
     assert len(evidence(row)) == local
-    assert len(evidence(row, integrated=True)) == (32 if name == FRAMING else 9 + local)
+    assert len(evidence(row, integrated=True)) == (32 if name == FRAMING else 10 + local)
     events = Counter((e["route"], e["decision"], e["outcome"]) for e in trace["events"])
-    assert events["boolean_certificate", "package", "verified"] == (29 if name == FRAMING else 27)
+    assert events["boolean_certificate", "package", "verified"] == (29 if name == FRAMING else 29 - local)
     assert events["sequence", "local", "verified"] == local
+    if name == "stdlib":
+        assert events["decimal_certificate", "package", "verified"] == 3
+        assert {e["obligation"] for e in trace["events"] if e["route"] == "decimal_certificate"} == {
+            "124a166d8602812d8e7a8e4bf15e07d60bd96e4da9ab74c8193b75aaa9e00422",
+            "390322a0fa0046073a4123da72bd29d195e82b50d17f7df7b7827d02c583c0ee",
+            "f3a5e3df92edad5e01cf7f4a49b9bdb0174f33516d3c51a32206cd9d1ea5d60a",
+        }
+
 
 
 @contextmanager
@@ -237,8 +247,7 @@ if __name__ == "__main__":
         assert [r["operation"] for r in journal[5:]] == (
             ["build_verification", "build_verification", "verify_workspace", "verify_workspace", "commit_workspace"] * 2
             + ["verify_workspace", "verify_workspace"])
-        assert [r["cache_stats"]["direct_z3_checks_started"] for r in journal[5:]] == [
-            1, 0, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0]
+        assert [r["cache_stats"]["direct_z3_checks_started"] for r in journal[5:]] == [0] * 12
         raise SystemExit(0)
     if not args.base:
         parser.error("the paired benchmark requires a base binary")

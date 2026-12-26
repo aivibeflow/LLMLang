@@ -74,6 +74,21 @@ class CacheStatisticsTest(unittest.TestCase):
             self.assertEqual(report["total"]["generation_disk_invalid"], 5)
             self.assertNotIn("secret", json.dumps(report))
 
+    def test_decimal_replay_distinguishes_bad_witness_from_local_repair(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "decimal"
+            rows = [traced(decision=d) for d in ("package", "unadmitted", "local")]
+            for row in rows:
+                row["trace"]["events"][0]["route"] = "decimal_certificate"
+            rows[1]["trace"]["events"][0]["outcome"] = "fallback"
+            path.write_text("\n".join(map(json.dumps, rows)))
+            report = summarise([("one", path)], {})
+            detail = report["proof_identities"]["routes"]["decimal_certificate"]
+            self.assertEqual(detail["events"], 3)
+            self.assertEqual(detail["same_workspace_later_operation"], 2)
+            self.assertEqual(detail["later_reported_reuse"], 1)
+            self.assertEqual(report["total"]["history_hits"], 0)
+
     def test_identity_repeats_do_not_imply_history_admission(self):
         with TemporaryDirectory() as root:
             left, right = Path(root) / "one", Path(root) / "two"
