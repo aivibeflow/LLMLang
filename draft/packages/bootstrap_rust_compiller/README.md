@@ -911,3 +911,100 @@ at 683 bytes. One native run of those bytes compares both signed symbols
 on 25 pairs including the extrema and the minimum on every U8 pair.
 The run writes query digests, template evidence, exact pins, invocation
 unit and emitted digest to `proof.json`.
+
+### Identifier substitution and roster independence
+
+The [symbolic launcher check](../../build/server/tests/current_scalar_symbolic_e2e.py)
+uses the existing frozen installation and the exact v2 grammar above.
+
+```sh
+python3 -B draft/build/server/tests/current_scalar_symbolic_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/verified" \
+  "$work/scalar-identifiers"
+```
+
+**Conditional result.** Fix a currently verified, authenticated selection
+with two to four distinct implementation keys, strictly increasing public
+names, canonical frames and exactly one direct call to another member.
+Keep the typed productions and edge fixed. Under consistent substitution
+of valid keys in the frames, body and ticket, the abstract launcher makes
+the same control decisions and changes only the 64-byte definition slots
+and the selected call slot. Contract bytes have no output slot. This is
+a property of already admitted fields. Real changes to code, contracts,
+bindings or versions still require the host to check all identities and
+evidence again. A different name order changes the order of complete
+member outputs according to the new selection.
+
+**Why this covers more than the recorded pins.** The checker reads the
+same named launcher branch and checks the same host, wire, ABI and channel
+source digests as the finite replay. It mechanically lifts byte literals,
+matches and casts in that branch to a [test byte type](../../build/server/tests/fixtures/compiler_symbolic_bytes.rs).
+The lifted text has its own pinned digest. Each implementation digit and
+each required-contract digit is a separate variable over all 16 hex
+characters. Repeated uses of the same digit share its variable. Distinct
+variables may take equal values. No representative assignment is chosen.
+
+* The two hex pattern arms have the same effect. The lifted membership
+  test checks their union over the entire domain. Other pattern matches
+  and integer casts require concrete bytes. Comparison with a constant
+  must have one invariant answer, including the quote and escape tests.
+  Comparing two different variables stops the proof. The same variable
+  compares equal to itself. This establishes the simulation step for
+  each supported byte observation. Copies preserve the variable itself.
+* The abstract run checks the output against a vector of constants and
+  indexed variables from the independent grammar specification. The
+  oracle distinguishes the caller's own key, target key and required
+  contract even when concrete bytes could happen to coincide. Injected
+  tests for a particular digit, a comparison between distinct symbolic
+  slots and a copy from the wrong key all fail the check.
+* There are 20 ordered caller/target position pairs across the three
+  roster sizes. For each pair the probe runs all 27 typed target forms
+  with their matched callers. Other leaves vary across the 540 runs.
+  The context argument additionally checks the pinned loop text. Piece
+  construction reads only the current frame's four fields. All nine
+  argument references are accounted for, and the surrounding frame
+  counter, field count, prior assembly and first-argument alias have no
+  further uses there. Three nonlocal read mutations fail. Consequently
+  changing a neighboring leaf cannot change this member's pieces.
+* The tail appends only the current pieces. The empty prefix starts at
+  length zero. After member `i` the bound grows by at most 348 bytes,
+  so capacity and the host collection limit suffice even at four members.
+  The cursor advances four fields and the only write follows the final
+  frame. The SMT checks cover the cursor, in-bounds symbol digits,
+  tokenizer progress, unique lookup, selected source edge, matching
+  public/provided/required contracts and ABI, current version and snapshot,
+  and exact output consumption on successful exit. Equality and sorted
+  name order are abstracted by integers. The checks compare first-match
+  lookup with the unique eligible leaf and find counterexamples when
+  individual guards are removed.
+
+**Independent deployment evidence.** The harness authors two fresh
+verified units after checking both frozen images. They share three exact
+implementation keys. The four-member unit places the caller before the
+callee and adds an unrelated signed member. The three-member unit places
+the caller last. Both have another U8 leaf with the same signature.
+File and SQLite run cold Stage1 and reopened Stage2 with pinned receipts.
+
+| Unit | Version | Verified obligations | Rust bytes |
+|---|---|---:|---:|
+| axis_before | `f5e40cef4fba749a714f223c7b7fa4e6ed026f338a758ebece2daebace288a95` | 9 | 959 |
+| axis_reverse | `83247178a2b4b0cad8c78ba8da2178a40ad5fb237cee6bebcd7f4bbca9c97034` | 7 | 746 |
+
+Each of the eight sessions refuses six damaged binding snapshots and two
+stale request pins without Rust, then reproduces the original bytes.
+The snapshot controls include swapped, duplicate, missing, changed and
+short keys and truncation. They exercise the intact live-store guard.
+The inner selection rules are checked separately by the symbolic model.
+Native drivers compare each unit's emitted bytes compiled once against
+all U8 pairs and nine signed pairs for the extra member. The run records
+query digests, version, implementation, receipt and output identities in
+`evidence.json`.
+
+The lifting argument depends on the reviewed source transformation,
+Rust slice and comparison semantics, faithful lowering and the test
+allocation and sink model. The host and its verified snapshot, digest
+integrity, OS credentials, process isolation and frozen toolchain remain
+trusted. Neither successful allocation nor eventual I/O or process
+termination is proved. The result covers structural output and control.
+Timing and side channels remain outside it. It supplies no general Rust correctness
+theorem, production verification upgrade or new input authority.
