@@ -35,6 +35,7 @@ pub fn check_dispatch() {
                     if let Some((start, _)) = sample {
                         state.heavy_lane = Some(HeavyLane {
                             limit: std::num::NonZeroUsize::new(2).unwrap(),
+                            max_outstanding: std::num::NonZeroU32::new(2).unwrap(),
                             quantum_cpu_ns: None,
                             live: 2,
                             charged_cpu_ns: start_charge,

@@ -68,6 +68,7 @@ fn measure_two_pinned_heavy_grants() {
         state.policy_workers = Some(BTreeSet::from([Worker::Source as usize, Worker::Destination as usize]));
         state.heavy_lane = Some(HeavyLane {
             limit: NonZeroUsize::new(2).unwrap(),
+            max_outstanding: NonZeroU32::new(HEAVY_TASKS.try_into().unwrap()).unwrap(),
             quantum_cpu_ns: Some(quantum),
             live: 0,
             charged_cpu_ns: 0,

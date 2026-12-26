@@ -122,6 +122,7 @@ mod __llmlang_local_tasks {
 
     struct HeavyLane {
         limit: std::num::NonZeroUsize,
+        max_outstanding: std::num::NonZeroU32,
         quantum_cpu_ns: Option<std::num::NonZeroU64>,
         live: usize,
         charged_cpu_ns: u128,
@@ -184,7 +185,29 @@ mod __llmlang_local_tasks {
         }
 
         fn admit_task(&mut self, heavy: bool) {
-            assert!(!heavy || self.heavy_lane.as_ref().is_some_and(|lane| !lane.clock_failed));
+            self.try_admit_task(heavy).expect("validated initial task batch");
+        }
+
+        fn try_admit_task(&mut self, heavy: bool) -> Option<()> {
+            if heavy {
+                let lane = self.heavy_lane.as_ref()?;
+                let capacity = usize::try_from(lane.max_outstanding.get()).ok()?;
+                // Fixed batches are populated before dispatch. Later admission
+                // requires an open scope, even after a task has settled.
+                if lane.limit.get() > capacity || lane.clock_failed || self.dispatch_aborted
+                    || (!self.admission_open && self.slots.iter().any(|slot| slot.generation != 0))
+                {
+                    return None;
+                }
+                // Waiting, cancelled and cleaning tasks still own their slots.
+                // Use the dispatcher's terminal transition as the only release.
+                let outstanding = self.slots.iter()
+                    .filter(|slot| slot.heavy && slot.execution != Execution::Terminal)
+                    .count();
+                if outstanding >= capacity {
+                    return None;
+                }
+            }
             self.runnable.push_back(self.slots.len());
             self.slots.push(Slot {
                 generation: 0,
@@ -202,6 +225,7 @@ mod __llmlang_local_tasks {
                 completion_waiters: BTreeMap::new(),
             });
             self.outstanding += 1;
+            Some(())
         }
 
         fn dispatch(&mut self) -> Option<Interval> {
@@ -209,6 +233,15 @@ mod __llmlang_local_tasks {
         }
 
         fn dispatch_on(&mut self, worker: Worker) -> Option<Interval> {
+            // Ready selection and the permit ceiling are independent. A
+            // pending pause, cancellation or fault drain still occupies the
+            // pinned worker until the dispatcher commits its handoff. This
+            // also covers ordinary work outside HeavyPolicy::choose.
+            if self.heavy_lane.as_ref().is_some_and(|lane| lane.live != 0)
+                && self.slots.iter().any(|slot| slot.worker == worker && slot.permit.is_some())
+            {
+                return None;
+            }
             #[cfg(all(test, llmlang_heavy_policy_probe))]
             if worker == Worker::Foreground {
                 // Reserved foreground capacity is independent of heavy
@@ -396,6 +429,9 @@ mod __llmlang_local_tasks {
         }
 
         fn start_cpu(&mut self, interval: Interval, cpu_ns: Option<u64>) -> bool {
+            if !interval.heavy {
+                return false;
+            }
             if self.heavy_lane.as_ref().is_some_and(|lane| lane.clock_failed) {
                 return false;
             }
@@ -423,6 +459,9 @@ mod __llmlang_local_tasks {
         // the matching continuation returns with saved state or finishes.
         #[cfg(any(llmlang_stackful, test))]
         fn request_quantum_pause(&mut self, interval: Interval, cpu_ns: Option<u64>) -> bool {
+            if !interval.heavy {
+                return false;
+            }
             let Some(lane) = self.heavy_lane.as_ref().filter(|lane| !lane.clock_failed) else {
                 return false;
             };
@@ -435,7 +474,9 @@ mod __llmlang_local_tasks {
             else {
                 return false;
             };
-            if permit.pause_requested {
+            // No clock observation is due until the context is installed
+            // and start_cpu accepts its first sample for this grant.
+            if permit.cpu_start.is_none() || permit.pause_requested {
                 return false;
             }
             let Some((start, now)) = permit.cpu_start.zip(cpu_ns)
@@ -2332,6 +2373,9 @@ mod __llmlang_local_tasks {
                     return None;
                 }
                 let interval = context.heavy_dispatch.get()?;
+                if interval.task != context.task || !interval.heavy {
+                    return None;
+                }
                 let cpu_ns = context.queue.sample_cpu();
                 if !context.queue.state.lock().unwrap().request_quantum_pause(interval, cpu_ns) {
                     return None;
@@ -3116,9 +3160,13 @@ mod __llmlang_local_tasks {
             }
         }
 
-        fn checked_pinned_lane(quantum_cpu_ns: Option<std::num::NonZeroU64>) -> HeavyLane {
+        fn checked_pinned_lane(
+            quantum_cpu_ns: Option<std::num::NonZeroU64>,
+            max_outstanding: std::num::NonZeroU32,
+        ) -> HeavyLane {
             HeavyLane {
                 limit: std::num::NonZeroUsize::MIN,
+                max_outstanding,
                 quantum_cpu_ns,
                 live: 0,
                 charged_cpu_ns: 0,
@@ -3143,9 +3191,9 @@ mod __llmlang_local_tasks {
             clock()?;
             let fiber = Fiber::new(first).ok()?;
             let mut state = State::new(0);
-            state.heavy_lane = Some(checked_pinned_lane(quantum_cpu_ns));
+            state.heavy_lane = Some(checked_pinned_lane(quantum_cpu_ns, std::num::NonZeroU32::MIN));
             configure_lane(state.heavy_lane.as_mut().unwrap());
-            state.admit_task(true);
+            state.try_admit_task(true)?;
             state.admit();
             let queue = cancellable_pair_on(
                 || Queue::with_cpu_clock(state, Some(clock)), first_control, peer_control,
@@ -3181,7 +3229,7 @@ mod __llmlang_local_tasks {
             let second = Fiber::new(second_body).ok()?;
             let queue = cancellable_pair_on(|| {
                 let mut state = State::new(0);
-                let mut lane = checked_pinned_lane(Some(quantum));
+                let mut lane = checked_pinned_lane(Some(quantum), std::num::NonZeroU32::new(2).unwrap());
                 lane.policy = Some(checked_pinned_policy(crate::heavy_policy::Policy::Uniform(quantum)));
                 state.heavy_lane = Some(lane);
                 state.admit_task(true);
@@ -3324,6 +3372,7 @@ mod __llmlang_local_tasks {
             state.policy_workers = Some(both.clone());
             state.heavy_lane = Some(HeavyLane {
                 limit: std::num::NonZeroUsize::MIN,
+                max_outstanding: std::num::NonZeroU32::new(2).unwrap(),
                 quantum_cpu_ns: Some(quantum),
                 live: 0,
                 charged_cpu_ns: 0,
@@ -3464,6 +3513,7 @@ mod __llmlang_local_tasks {
                 state.policy_workers = Some(both.clone());
                 state.heavy_lane = Some(HeavyLane {
                     limit: std::num::NonZeroUsize::MIN,
+                    max_outstanding: std::num::NonZeroU32::new(2).unwrap(),
                     quantum_cpu_ns: Some(quantum),
                     live: 0,
                     charged_cpu_ns: 0,
@@ -3604,6 +3654,7 @@ mod __llmlang_local_tasks {
             let mut state = State::new(0);
             state.heavy_lane = Some(HeavyLane {
                 limit: std::num::NonZeroUsize::MIN,
+                max_outstanding: std::num::NonZeroU32::new(2).unwrap(),
                 quantum_cpu_ns: Some(quantum),
                 live: 0,
                 charged_cpu_ns: 0,
@@ -3730,6 +3781,7 @@ mod __llmlang_local_tasks {
                 state.policy_workers = Some(BTreeSet::from([Worker::Source as usize, Worker::Destination as usize]));
                 state.heavy_lane = Some(HeavyLane {
                     limit: NonZeroUsize::new(2).unwrap(),
+                    max_outstanding: std::num::NonZeroU32::new(3).unwrap(),
                     quantum_cpu_ns: Some(quantum),
                     live: 0,
                     charged_cpu_ns: 0,
@@ -3920,7 +3972,7 @@ mod __llmlang_local_tasks {
 
             let quantum = NonZeroU64::new(10).unwrap();
             let mut state = State::new(0);
-            let mut lane = checked_pinned_lane(Some(quantum));
+            let mut lane = checked_pinned_lane(Some(quantum), std::num::NonZeroU32::new(2).unwrap());
             lane.limit = 2.try_into().unwrap();
             lane.policy = Some(HeavyPolicy::new(
                 Policy::FairShare(quantum),
@@ -4080,6 +4132,7 @@ mod __llmlang_local_tasks {
             state.policy_workers = Some(source_only.clone());
             state.heavy_lane = Some(HeavyLane {
                 limit: std::num::NonZeroUsize::MIN,
+                max_outstanding: std::num::NonZeroU32::new(2).unwrap(),
                 quantum_cpu_ns: Some(quantum),
                 live: 0,
                 charged_cpu_ns: 0,
@@ -4286,6 +4339,7 @@ mod __llmlang_local_tasks {
             state.policy_workers = Some(BTreeSet::from([Worker::Source as usize, Worker::Destination as usize]));
             state.heavy_lane = Some(HeavyLane {
                 limit: std::num::NonZeroUsize::MIN,
+                max_outstanding: std::num::NonZeroU32::new(2).unwrap(),
                 quantum_cpu_ns: Some(quantum),
                 live: 0,
                 charged_cpu_ns: 0,
@@ -4441,6 +4495,12 @@ mod __llmlang_local_tasks {
                     run_checked_pair_with_clock(Some(quantum), || Some(clock), |lane| {
                         lane.policy = policy.map(checked_pinned_policy);
                     }, &first, || {
+                        {
+                            let context = ACTIVE_TASK.get().unwrap().as_ref();
+                            // The ordinary peer must wait even under FIFO,
+                            // which has no checkpoint-driven rotation.
+                            assert!(context.queue.state.lock().unwrap().dispatch().is_none());
+                        }
                         NOW.set(start + budget - 1);
                         assert!(!checked_cpu_checkpoint());
                         assert!(!peer_ran.get());
@@ -4557,6 +4617,13 @@ mod __llmlang_local_tasks {
                     let _cleanup = Cleanup(&drops);
                     NOW.set(20);
                     let reads = READS.get();
+                    {
+                        let context = ACTIVE_TASK.get().unwrap().as_ref();
+                        let active = context.heavy_dispatch.get().unwrap();
+                        context.heavy_dispatch.set(Some(Interval { task: active.task + 1, ..active }));
+                        assert!(!checked_cpu_checkpoint());
+                        context.heavy_dispatch.set(Some(active));
+                    }
                     {
                         let _foreign = enter_foreign();
                         assert!(!checked_cpu_checkpoint());
@@ -7347,6 +7414,7 @@ mod __llmlang_local_tasks {
             let mut state = State::new(0);
             state.heavy_lane = Some(HeavyLane {
                 limit: 1.try_into().unwrap(),
+                max_outstanding: std::num::NonZeroU32::new(2).unwrap(),
                 quantum_cpu_ns: Some(10.try_into().unwrap()),
                 live: 0,
                 charged_cpu_ns: 0,
@@ -7371,6 +7439,113 @@ mod __llmlang_local_tasks {
 
             fn advance(&self, cpu_ns: u64) {
                 self.0.set(self.0.get() + cpu_ns);
+            }
+        }
+
+        #[test]
+        fn heavy_capacity_reopens_only_after_terminal_cleanup() {
+            let mut state = heavy_dispatch_state();
+            state.admission_open = true;
+            for worker in [Worker::Source, Worker::Destination] {
+                let running = state.dispatch_on(worker).unwrap();
+                assert!(state.start_cpu(running, Some(10)));
+                state.finish_pending(running, DispatchEnd::Wait, None, Some(12));
+            }
+            assert_eq!(state.heavy_lane.as_ref().unwrap().live, 0);
+            assert!(state.try_admit_task(true).is_none());
+            assert!(state.runnable.is_empty());
+            assert_eq!(state.request_cancel(0), Some(true));
+            assert!(state.try_admit_task(true).is_none());
+            let cleanup = state.dispatch().unwrap();
+            assert!(state.start_cpu(cleanup, Some(50)));
+            state.begin_cleanup(cleanup);
+            assert!(state.try_admit_task(true).is_none());
+            assert_eq!((state.outstanding, state.slots.len()), (2, 2));
+            state.settle(cleanup, Some(57));
+            state.admit();
+            assert_eq!(state.try_admit_task(true), Some(()));
+            assert!(state.try_admit_task(true).is_none());
+            assert_eq!((state.outstanding, state.slots.len()), (3, 4));
+            assert_eq!(state.runnable, [2, 3]);
+            assert_eq!(state.heavy_lane.unwrap().charged_cpu_ns, 11);
+        }
+
+        #[test]
+        fn heavy_invalid_or_closed_lane_refuses_admission_without_enqueuing() {
+            let mut state = State::new(0);
+            assert!(state.try_admit_task(true).is_none());
+            let mut lane = heavy_dispatch_state().heavy_lane.unwrap();
+            lane.limit = 3.try_into().unwrap();
+            state.heavy_lane = Some(lane);
+            assert!(state.try_admit_task(true).is_none());
+            assert!(state.slots.is_empty() && state.runnable.is_empty());
+            state.heavy_lane.as_mut().unwrap().limit = 1.try_into().unwrap();
+            state.try_admit_task(true).unwrap();
+            let active = state.dispatch().unwrap();
+            assert!(state.try_admit_task(true).is_none());
+            state.admission_open = true;
+            assert!(!state.start_cpu(active, None));
+            assert!(state.try_admit_task(true).is_none());
+            assert_eq!(state.outstanding, 1);
+            assert_eq!(state.heavy_lane.unwrap().live, 1);
+        }
+
+        #[test]
+        fn heavy_unstarted_or_misclassified_sample_cannot_fault_or_rotate_a_grant() {
+            let mut state = heavy_dispatch_state();
+            let first = state.dispatch().unwrap();
+            assert!(!state.request_quantum_pause(first, None));
+            assert!(!state.heavy_lane.as_ref().unwrap().clock_failed);
+            let ordinary = Interval { heavy: false, ..first };
+            assert!(!state.start_cpu(ordinary, None));
+            assert!(state.start_cpu(first, Some(30)));
+            assert!(!state.request_quantum_pause(ordinary, Some(60)));
+            assert!(!state.request_quantum_pause(first, Some(39)));
+            assert!(state.request_quantum_pause(first, Some(40)));
+            let wrong = Interval { worker: Worker::Destination, ..first };
+            assert!(state.commit_dispatch(wrong, DispatchEnd::Quantum, None, Some(45)).is_none());
+            assert_eq!(state.heavy_lane.as_ref().unwrap().live, 1);
+            assert!(state.commit_dispatch(first, DispatchEnd::Quantum, None, Some(42)).is_some());
+            assert!(state.commit_dispatch(first, DispatchEnd::Quantum, None, Some(45)).is_none());
+            assert_eq!(state.heavy_lane.unwrap().charged_cpu_ns, 12);
+        }
+
+        #[test]
+        fn heavy_busy_worker_cannot_take_a_second_slot_or_ordinary_work() {
+            for drain in [false, true] {
+                let mut state = heavy_dispatch_state();
+                state.heavy_lane.as_mut().unwrap().limit = 2.try_into().unwrap();
+                state.heavy_lane.as_mut().unwrap().max_outstanding = std::num::NonZeroU32::new(3).unwrap();
+                state.admit_task(true);
+                state.admit();
+                let first = state.dispatch().unwrap();
+                assert!(state.start_cpu(first, Some(100)));
+                assert!(state.request_quantum_pause(first, Some(110)));
+                assert_eq!(state.request_cancel(first.task), Some(false));
+                let lane = state.heavy_lane.as_mut().unwrap();
+                lane.clock_failed = drain;
+                lane.drain_on_clock_failure = drain;
+                assert!(state.dispatch().is_none());
+                let second = state.dispatch_on(Worker::Destination).unwrap();
+                assert_eq!(state.heavy_lane.as_ref().unwrap().live, 2);
+                assert_eq!(state.start_cpu(second, Some(0)), !drain);
+                assert!(state.dispatch().is_none());
+                assert_eq!(state.runnable.len(), 2);
+                assert!(state.commit_dispatch(first, DispatchEnd::Quantum, None, Some(113)).is_some());
+                let third = state.dispatch().unwrap();
+                assert_eq!(third.task, 2);
+                assert_eq!(state.start_cpu(third, Some(200)), !drain);
+                state.begin_cleanup(third);
+                assert!(state.dispatch().is_none());
+                assert!(state.commit_dispatch(third, DispatchEnd::Terminal, None, Some(205)).is_some());
+                assert_eq!(state.dispatch().unwrap().task, 3);
+                assert_eq!(state.heavy_lane.as_ref().unwrap().live, 1);
+                state.begin_cleanup(second);
+                assert!(state.commit_dispatch(second, DispatchEnd::Terminal, None, Some(10)).is_some());
+                let lane = state.heavy_lane.unwrap();
+                assert_eq!(lane.live, 0);
+                assert_eq!(lane.clock_failed, drain);
+                assert_eq!(lane.charged_cpu_ns, if drain { 13 } else { 28 });
             }
         }
 

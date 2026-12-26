@@ -23,6 +23,7 @@ pub fn probe_lifecycle() {
                     let mut state = State::new(1);
                     state.heavy_lane = Some(HeavyLane {
                         limit: NonZeroUsize::MIN,
+                        max_outstanding: std::num::NonZeroU32::new(2).unwrap(),
                         live: 0,
                         charged_cpu_ns: 0,
                         clock_failed: false,
