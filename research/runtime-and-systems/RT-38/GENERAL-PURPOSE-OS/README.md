@@ -123,6 +123,8 @@ The [Linux lease and completion run](CQ-LEASE-01/REPORT.md) checked reversed rep
 
 The [Linux wake experiment](CQ-WAKE-01/REPORT.md) observed a sleeping waiter drain 100 records from 128 slots after one signal. Omitting the recheck stranded both records in the paired gap control.
 
+The [interrupted publication study](CQ-CUT-01/REPORT.md) recovered 65 committed replies and retired the remaining 63 requests after a producer exited before signalling. The [protocol](CQ-CUT-01/protocol.md) covers c1 pending independent review.
+
 ## OS-04 CPU policy and scaling
 
 **`os-scheduling` · KRN-05, 09, 13, 14.** Mix periodic audio, interactive input and a background build sharing a server. Compare fixed priorities with round robin among equals, a user-level weighted policy and a separate mixed-criticality scheduling (MCS) build. Test a deadline policy with explicit admission control. Include an overloaded run, priority inversion and a blocked high-priority client using a passive server. Track scheduling-context donation and return across reply, timeout and failure.

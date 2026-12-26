@@ -348,6 +348,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [OS-03 repeated waits](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md) — delayed signals and cancellation across two generations.
 - [OS-03 Linux eventfd ring](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md) — one successful read covered 100 shared records after producer exit.
 - [OS-02 and OS-03 Linux descriptor transfers](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md) — each policy settled 20,002 loans including two after peer exit.
+- [OS-03 interrupted completion delivery](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REPORT.md) — both Linux runs preserved the published prefix and settled each of 740 loans once per run.
 - [OS-03 Linux poll and rearming](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-WAKE-01/REPORT.md) — one ready return covered 100 records. Skipping the recheck stranded two.
 - [OS-05 namespace lookup protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md) — planned comparison of message counts, routes and translator launches across two client roots.
 
