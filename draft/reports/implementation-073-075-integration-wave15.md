@@ -44,7 +44,7 @@ packages/profiles/linux-descriptors/libc 27
 ```
 
 * File and SQLite passed hosted waits and atomic publication, core providers and iterator controls, four stdio forwards with missing and stale controls, descriptor bootstrap, six descriptor consumer receipts and both descriptor executables. The 73-binding framing receipt is unchanged. The 49-binding descriptor compiler changed its source, input digest and three linked receipts (main, project_helper and run_frame). Its unchecked generated source digest is `32459ab2705d42dd17dc557d8b4780c40c452c8b536c938c000f83be3af0b5dd`.
-* The descriptor consumers use the separate 43-row predecessor. The 44-row application publication was regenerated separately from the 25-row open provider. Its paired replay was pending at this checkpoint.
+* The descriptor consumers use the separate 43-row predecessor. The 44-row application publication was regenerated separately from the 25-row open provider. Its File and SQLite receipts matched byte for byte (SHA-256 adc0a2e198a1215b9f4746f3aeebac5f0ac548b1e055eddc3a598ee4df860c63). Both stores passed O0 and O3, including 14 balance and 27 calculator process cases per build and the separate provider selection controls.
 
 ## Limits
 
