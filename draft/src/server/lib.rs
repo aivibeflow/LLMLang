@@ -1409,6 +1409,7 @@ impl Server {
                 let name = constant["name"].as_str().expect("validated constant name");
                 if name.rsplit_once('.').map(|(owner, _)| owner) != Some(program.name.as_str())
                     && !stdio_entry::retains_declaration(self, program, "constants", id, name, constant)?
+                    && !structural_result::nominal::retain(self, program, id, name, constant)?
                 {
                     return Err(validation("constant declaration must belong to the package namespace"));
                 }
@@ -2572,7 +2573,8 @@ impl Server {
                 );
             }
         }
-        let records = package_calls.keys().filter(|id| record_call::covers(&program.tables["functions"][*id]))
+        let records = package_calls.keys().filter(|id| record_call::covers(&program.tables["functions"][*id])
+            || program.tables["functions"][*id]["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::nominal::KIND)
             .map(String::as_str).collect::<BTreeSet<_>>();
         if !records.is_empty() {
             let target = native::LINUX_X86_64;
@@ -2581,7 +2583,13 @@ impl Server {
                 package_links: members.links, dependent_bindings: members.dependent_bindings, ..Default::default()
             };
             for caller in records {
-                let edge = record_call::lower(package, &program.tables["functions"][caller], &bindings, target)?.call;
+                let row = &program.tables["functions"][caller];
+                let edge = if structural_result::nominal::external(row)?.is_some() {
+                    structural_result::nominal::select(package, row, &bindings)?.pop()
+                        .ok_or_else(|| validation("missing selected enum call"))?
+                } else {
+                    record_call::lower(package, row, &bindings, target)?.call
+                };
                 if !calls.insert(caller.into(), [edge].into_iter().collect()).unwrap_or_default().is_empty() {
                     return Err(validation("unexpected additional calls in record forward"));
                 }
@@ -3648,7 +3656,7 @@ impl Server {
                 } else {
                     scalar_source::body(package, row)?.into_owned()
                 };
-                let kind = if structural_result::calls::present(row)
+                let kind = if (structural_result::calls::present(row) || structural_result::nominal::external(row)?.is_some())
                     && structural_result::proof::signature(package, row)?.is_some() {
                     "sum_call"
                 } else if scalar_source::is_total_source(package, row)
@@ -3745,7 +3753,11 @@ impl Server {
             if let Some(signature) = structural_result::proof::signature(package, row)? {
                 let view = tables.get_mut("functions").unwrap().get_mut(hash).unwrap();
                 let (typed, body) = structural_result::proof::project(package, row, &signature)?;
-                dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
+                if let Some(reference) = structural_result::nominal::external(row)? {
+                    dependency_upgrade::declare_nominal(package, &reference, &mut package_declarations)?;
+                } else {
+                    dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
+                }
                 if structural_result::nominal::forwarding(row) {
                     view["checked_nominal_call"] = row["canonical_body"]["body"]["operation"]["forward"]["reference"].clone();
                 }

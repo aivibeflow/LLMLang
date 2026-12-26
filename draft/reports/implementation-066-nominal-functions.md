@@ -85,3 +85,49 @@ unavailable variants, incorrect multiplicity, private selectors, wrong
 preconditions and public refinement, then compares hashes and named
 source after cold import. Each of the File and SQLite runs checks
 both exports against 54 input combinations at O0 and O3.
+
+## Selected package forwarding and active outer payloads
+
+The follow-up to `00254f6a0852f2948c40a35ac850b033f0caa7fe` extends
+the preceding scope in two places.
+
+* An inner match arm can use the scalar field of a lexically enclosing
+  active pattern as its result or a Boolean guard. Local fields keep
+  their existing numeric slots. An outer reference records the number
+  of enclosing arms and the field position. Validation walks the active
+  path and checks the declared field type. The verifier reads the same
+  parameter, variant and field in its private tuple. Guards do not make
+  binders available to fallback or sibling arms.
+* A qualified tail call can select a closed match in another package.
+  The caller retains the exact public interface, qualified name, ordered
+  signature and contract, plus the Copy enum declarations used in its
+  prototype. The import selects the provider version. The canonical call
+  records the argument permutation and the interface requirement. Provider
+  implementation and publication inputs enter the selected compatibility
+  obligation. The ordinary native emitter must reproduce that obligation.
+
+The verifier checks the full permutation against the nominal signature.
+Only scalar parameters and the scalar result are observable in a public
+contract. Their ordered projection forms an abstract declaration for the
+caller's proof. The caller has to meet its retained precondition. The
+provider separately proves its body and refinement to that exact public
+interface, even when its provided contract differs. Diagnostic replay
+checks the first public call and requires explicit values for every
+referenced input. A completed, unused private field cannot determine
+a guard or the witness.
+
+Run `python3 -Bu tests/unified_enum_package.py target/debug/llmlang-server`.
+The test discovers and invokes `tones.choose` from `client.relay` with
+two arguments of the same nominal type and a third of a different type.
+A deliberately crossed scalar pair violates the public precondition
+despite the implementation's weaker precondition. Other controls exercise
+stale selection, altered nominal declarations and build inputs, unavailable
+payloads and an unproved caller guarantee. Recovery checks the source,
+canonical hash, selected binding and proof context in File and SQLite.
+Each Linux optimization level checks 54 forwarded results and 18 integer
+payload results in each store.
+
+The scope remains one exact Linux x86-64 whole-parameter permutation to
+a closed match. The package route requires an unchanged public interface.
+There is no new repinning policy, representation, general enum predicate,
+ownership transfer, destructor, callback or foreign ABI authority.

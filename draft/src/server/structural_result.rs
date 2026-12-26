@@ -606,6 +606,18 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
 pub(super) fn selected_calls(
     package: &Package, row: &Value, bindings: &native::CallBindings, target: native::Target<'_>,
 ) -> Result<std::collections::BTreeSet<super::obligations::ResolvedCall>> {
+    if nominal::external(row)?.is_some() {
+        if target != native::LINUX_X86_64 { return Err(validation("wrong nominal package target")); }
+        let calls = nominal::select(package, row, bindings)?;
+        for (id, expected) in crate::obligations::rows(package, &BTreeMap::from([(
+            row["impl_hash"].as_str().unwrap_or_default().to_string(), calls.iter().cloned().collect()
+        )]))? {
+            if package.tables["verification_obligations"].get(&id) != Some(&expected) {
+                return Err(validation("nominal provider differs from selected call obligation"));
+            }
+        }
+        return Ok(calls.into_iter().collect());
+    }
     if nominal::forwarding(row) {
         if target != native::LINUX_X86_64 { return Err(validation("wrong nominal call target")); }
         return Ok(nominal::select(package, row, bindings)?.into_iter().collect());

@@ -135,6 +135,7 @@ pub(super) enum Subject {
     Forward(Reference),
     Word(WordReceipt),
     NominalForward(String),
+    NominalPackage(Reference),
     Sum(Value),
 }
 
@@ -180,6 +181,9 @@ pub(super) fn direct(
             return Err(unsupported());
         }
         let (_, body) = structural_result::proof::project(package, row, &signature)?;
+        if let Some(edge) = structural_result::nominal::external(row)? {
+            return Ok(Some(Subject::NominalPackage(Reference::Package(edge))));
+        }
         if structural_result::nominal::forwarding(row) {
             let reference = &row["canonical_body"]["body"]["operation"]["forward"]["reference"];
             return Ok(Some(Subject::NominalForward(reference["impl_hash"].as_str().ok_or_else(unsupported)?.into())));
@@ -357,11 +361,16 @@ pub(super) fn forward_target<'a>(
                 binding: Some(binding),
             };
             let contract = &edge.required_contract_hash;
+            let caller = &owner.tables["functions"][root];
+            let (caller_contract, provider_contract) = if structural_result::nominal::external(caller)?.is_some() {
+                (caller["provided_contract_hash"].as_str().ok_or_else(unsupported)?,
+                 provider.tables["functions"][id]["provided_contract_hash"].as_str().ok_or_else(unsupported)?)
+            } else { (contract.as_str(), contract.as_str()) };
             let (key, expected) = obligations::compatibility_row(
                 &owner.manifest,
                 root,
-                contract,
-                contract,
+                caller_contract,
+                provider_contract,
                 &resolved,
             )?;
             if owner.tables["verification_obligations"].get(&key) != Some(&expected) {
@@ -381,7 +390,7 @@ pub(super) fn prove(
     deps: &BTreeMap<String, &Program>,
     subject: &Subject,
 ) -> Result<Value> {
-    if matches!(subject, Subject::Sum(_) | Subject::NominalForward(_)) {
+    if matches!(subject, Subject::Sum(_) | Subject::NominalForward(_) | Subject::NominalPackage(_)) {
         return super::super::prove_provider_in(server, owner, root, public, deps);
     }
     if let Subject::Word(receipt) = subject {

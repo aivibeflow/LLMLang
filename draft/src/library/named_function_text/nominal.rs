@@ -1,11 +1,11 @@
 //! ADR-066 leaf constructors and exhaustive scalar projections.
 //! A payload slot is relative to one pattern, never a raw discriminant.
-use super::ScalarReference;
 use super::{
     compound,
     parent_record::{Initializer, Pod},
     NamedFunctionText, TEXT_VERSION,
 };
+use super::{record_call::Reference, ScalarReference};
 use crate::canonical_ast::DirectCall;
 use crate::{constant::source_constant_pin, invalid, structure::Variant, Result};
 use serde::{Deserialize, Serialize};
@@ -29,6 +29,11 @@ pub struct Body {
 #[derive(Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Operation {
+    Package {
+        kind: String,
+        slots: Vec<usize>,
+        reference: crate::canonical_ast::PackageCall,
+    },
     Forward {
         kind: String,
         name: String,
@@ -51,7 +56,7 @@ pub struct Arm {
     pub variant: String,
     arity: usize,
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub guard: Option<usize>,
+    pub guard: Option<Payload>,
     pub value: Leaf,
 }
 
@@ -60,10 +65,29 @@ pub struct Arm {
 pub enum Leaf {
     Match { slot: usize, arms: Vec<Arm> },
     Parameter(usize),
-    Payload(usize),
+    Payload(Payload),
     Bool(bool),
     I32(i32),
     I64(i64),
+}
+
+// Keep the original local encoding. An outer reference counts enclosing
+// arms from the immediate parent, never sibling or inactive alternatives.
+#[derive(Clone, Copy, Serialize, Deserialize)]
+#[serde(untagged, deny_unknown_fields)]
+pub enum Payload {
+    Local(usize),
+    Outer { depth: usize, field: usize },
+}
+impl Payload {
+    pub fn resolve<T>(self, frames: &[T]) -> Option<(&T, usize)> {
+        let (depth, field) = match self {
+            Self::Local(i) => (0, i),
+            Self::Outer { depth, field } if depth > 0 => (depth, field),
+            _ => return None,
+        };
+        Some((frames.get(depth)?, field))
+    }
 }
 
 fn bad() -> crate::Error {
@@ -107,14 +131,20 @@ fn variant(path: &syn::Path, pin: &str) -> Result<String> {
     Ok(path.segments[1].ident.to_string())
 }
 
-fn leaf(expr: &Expr, params: &[String], payload: &[String]) -> Result<Leaf> {
+fn leaf(expr: &Expr, params: &[String], payload: &[&[String]]) -> Result<Leaf> {
     if let Expr::Path(p) = expr {
         if !p.attrs.is_empty() || p.qself.is_some() {
             return Err(bad());
         }
         let name = p.path.get_ident().ok_or_else(bad)?.to_string();
-        if let Some(slot) = payload.iter().position(|s| s == &name) {
-            return Ok(Leaf::Payload(slot));
+        for (depth, frame) in payload.iter().enumerate() {
+            if let Some(field) = frame.iter().position(|s| s == &name) {
+                return Ok(Leaf::Payload(if depth == 0 {
+                    Payload::Local(field)
+                } else {
+                    Payload::Outer { depth, field }
+                }));
+            }
         }
         return params
             .iter()
@@ -130,7 +160,12 @@ fn leaf(expr: &Expr, params: &[String], payload: &[String]) -> Result<Leaf> {
     })
 }
 
-fn matching(m: &syn::ExprMatch, params: &[String], args: &[Value]) -> Result<(usize, Vec<Arm>)> {
+fn matching(
+    m: &syn::ExprMatch,
+    params: &[String],
+    args: &[Value],
+    outer: &[&[String]],
+) -> Result<(usize, Vec<Arm>)> {
     if !m.attrs.is_empty() {
         return Err(bad());
     }
@@ -144,12 +179,18 @@ fn matching(m: &syn::ExprMatch, params: &[String], args: &[Value]) -> Result<(us
         slot,
         m.arms
             .iter()
-            .map(|a| arm(a, params, pin, args))
+            .map(|a| arm(a, params, pin, args, outer))
             .collect::<Result<_>>()?,
     ))
 }
 
-fn arm(node: &syn::Arm, params: &[String], pin: &str, args: &[Value]) -> Result<Arm> {
+fn arm(
+    node: &syn::Arm,
+    params: &[String],
+    pin: &str,
+    args: &[Value],
+    outer: &[&[String]],
+) -> Result<Arm> {
     if !node.attrs.is_empty() {
         return Err(bad());
     }
@@ -178,8 +219,9 @@ fn arm(node: &syn::Arm, params: &[String], pin: &str, args: &[Value]) -> Result<
         }
         _ => return Err(bad()),
     };
+    let scope = [&[names.as_slice()][..], outer].concat();
     let guard = if let Some((_, expr)) = &node.guard {
-        let Leaf::Payload(i) = leaf(expr, &[], &names)? else {
+        let Leaf::Payload(i) = leaf(expr, &[], &scope)? else {
             return Err(bad());
         };
         Some(i)
@@ -191,10 +233,10 @@ fn arm(node: &syn::Arm, params: &[String], pin: &str, args: &[Value]) -> Result<
         arity: names.len(),
         guard,
         value: if let Expr::Match(m) = node.body.as_ref() {
-            let (slot, arms) = matching(m, params, args)?;
+            let (slot, arms) = matching(m, params, args, &scope)?;
             Leaf::Match { slot, arms }
         } else {
-            leaf(&node.body, params, &names)?
+            leaf(&node.body, params, &scope)?
         },
     })
 }
@@ -230,7 +272,25 @@ impl Body {
                 ()
             }
             Operation::Match { slot, arms }
-                if self.parameters.get(*slot) == Some(&ty) && self.valid_match(*slot, arms) =>
+                if self.parameters.get(*slot) == Some(&ty)
+                    && self.valid_match(*slot, arms, &[]) =>
+            {
+                ()
+            }
+            Operation::Package {
+                kind,
+                slots,
+                reference,
+            } if kind == "package_call"
+                && reference.validate().is_ok()
+                && scalar(&self.result).is_some()
+                && self
+                    .parameters
+                    .iter()
+                    .find(|t| t["constant_hash"].is_string())
+                    == Some(&ty)
+                && slots.len() == self.parameters.len()
+                && slots.iter().copied().collect::<BTreeSet<_>>() == (0..slots.len()).collect() =>
             {
                 ()
             }
@@ -260,19 +320,21 @@ impl Body {
         Ok(json!({"encoding_version":1,"body":self}))
     }
 
-    fn valid_match(&self, slot: usize, arms: &[Arm]) -> bool {
+    fn valid_match(&self, slot: usize, arms: &[Arm], outer: &[usize]) -> bool {
         self.parameters
             .get(slot)
             .is_some_and(|t| t["constant_hash"].is_string())
             && scalar(&self.result).is_some()
             && !arms.is_empty()
             && arms.iter().all(|a| {
+                let frames = [&[a.arity][..], outer].concat();
+                let valid = |p: Payload| p.resolve(&frames).is_some_and(|(n, k)| k < *n);
                 crate::structure::identifier(&a.variant)
-                    && a.guard.is_none_or(|i| i < a.arity)
+                    && a.guard.is_none_or(valid)
                     && match &a.value {
-                        Leaf::Match { slot, arms } => self.valid_match(*slot, arms),
+                        Leaf::Match { slot, arms } => self.valid_match(*slot, arms, &frames),
                         Leaf::Parameter(i) => self.parameters.get(*i).and_then(scalar).is_some(),
-                        Leaf::Payload(i) => *i < a.arity,
+                        Leaf::Payload(i) => valid(*i),
                         _ => true,
                     }
             })
@@ -280,7 +342,7 @@ impl Body {
     pub fn check(&self, declarations: &BTreeMap<String, Vec<Variant>>) -> Result<()> {
         self.ast()?;
         match &self.operation {
-            Operation::Match { slot, arms } => self.check_match(*slot, arms, declarations)?,
+            Operation::Match { slot, arms } => self.check_match(*slot, arms, declarations, &[])?,
             Operation::Construct { variant, values } => {
                 let variants = declarations.get(&self.constant_hash).ok_or_else(bad)?;
                 let types = payload(variants, variant)?;
@@ -291,14 +353,17 @@ impl Body {
                     self.check_leaf(v, &[], t)?;
                 }
             }
-            Operation::Forward { .. } => (),
+            Operation::Forward { .. } | Operation::Package { .. } => (),
         }
         Ok(())
     }
-    fn check_leaf(&self, v: &Leaf, locals: &[String], expected: &str) -> Result<()> {
+    fn check_leaf(&self, v: &Leaf, locals: &[&[String]], expected: &str) -> Result<()> {
         let ty = match v {
             Leaf::Match { .. } => None,
-            Leaf::Payload(i) => locals.get(*i).map(String::as_str),
+            Leaf::Payload(i) => i
+                .resolve(locals)
+                .and_then(|(types, k)| types.get(k))
+                .map(String::as_str),
             Leaf::Parameter(i) => self.parameters.get(*i).and_then(Value::as_str),
             Leaf::Bool(_) => Some("Bool"),
             Leaf::I32(_) => Some("I32"),
@@ -314,6 +379,7 @@ impl Body {
         slot: usize,
         arms: &[Arm],
         declarations: &BTreeMap<String, Vec<Variant>>,
+        outer: &[&[String]],
     ) -> Result<()> {
         let pin = self.parameters[slot]["constant_hash"]
             .as_str()
@@ -325,15 +391,16 @@ impl Body {
             if a.arity != types.len() || covered.contains(&a.variant) {
                 return Err(invalid("unreachable enum arm or wrong arity"));
             }
+            let frames = [&[types][..], outer].concat();
             if let Some(i) = a.guard {
-                self.check_leaf(&Leaf::Payload(i), types, "Bool")?;
+                self.check_leaf(&Leaf::Payload(i), &frames, "Bool")?;
             } else {
                 covered.insert(&a.variant);
             }
             if let Leaf::Match { slot, arms } = &a.value {
-                self.check_match(*slot, arms, declarations)?;
+                self.check_match(*slot, arms, declarations, &frames)?;
             } else {
-                self.check_leaf(&a.value, types, self.result.as_str().ok_or_else(bad)?)?;
+                self.check_leaf(&a.value, &frames, self.result.as_str().ok_or_else(bad)?)?;
             }
         }
         if covered.len() != variants.len() {
@@ -352,7 +419,7 @@ fn payload<'a>(variants: &'a [Variant], name: &str) -> Result<&'a [String]> {
 pub fn project(
     sig: &Value,
     source: &str,
-    resolve: impl FnOnce(&str) -> Option<DirectCall>,
+    resolve: impl FnOnce(&str) -> Option<Reference>,
 ) -> Result<(NamedFunctionText, Body)> {
     if !covers(sig) {
         return Err(bad());
@@ -424,24 +491,33 @@ pub fn project(
                 _ => Err(bad()),
             })
             .collect::<Result<Vec<_>>>()?;
-        let reference =
-            resolve(&name).ok_or_else(|| invalid("expected exact local nominal binding"))?;
+        let reference = resolve(&name).ok_or_else(|| invalid("expected exact nominal binding"))?;
         (
             args.iter()
                 .find_map(|p| p["type"]["constant_hash"].as_str())
                 .ok_or_else(bad)?,
-            Operation::Forward {
-                kind: "interface_call".into(),
-                name,
-                slots,
-                reference,
+            match reference {
+                Reference::Direct(reference) => Operation::Forward {
+                    kind: "interface_call".into(),
+                    name,
+                    slots,
+                    reference,
+                },
+                Reference::Package(reference) if name == reference.qualified_interface => {
+                    Operation::Package {
+                        kind: "package_call".into(),
+                        slots,
+                        reference,
+                    }
+                }
+                _ => return Err(bad()),
             },
         )
     } else {
         let Expr::Match(m) = tail else {
             return Err(bad());
         };
-        let (slot, arms) = matching(m, &params, args)?;
+        let (slot, arms) = matching(m, &params, args, &[])?;
         (
             args[slot]["type"]["constant_hash"]
                 .as_str()
@@ -465,7 +541,11 @@ pub fn project(
             primitive_reference: None,
             adapter_reference: None,
             vector_clone_trap: None,
-            package_references: vec![],
+            package_references: if let Operation::Package { reference, .. } = &body.operation {
+                vec![reference.clone()]
+            } else {
+                vec![]
+            },
             scalar_references: if let Operation::Forward {
                 reference, slots, ..
             } = &body.operation
@@ -513,7 +593,12 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
     }
     let (fresh, body) = project(&sig, &named.text, |_| {
         match named.scalar_references.as_slice() {
-            [ScalarReference::NominalDirect { reference, .. }] => Some(reference.clone()),
+            [ScalarReference::NominalDirect { reference, .. }] => {
+                Some(Reference::Direct(reference.clone()))
+            }
+            [] if named.package_references.len() == 1 => {
+                Some(Reference::Package(named.package_references[0].clone()))
+            }
             _ => None,
         }
     })?;

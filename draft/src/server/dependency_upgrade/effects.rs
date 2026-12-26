@@ -175,7 +175,7 @@ fn resolve_subject<'a>(
                     }
                     continue;
                 }
-                concrete::Subject::Forward(reference) => {
+                concrete::Subject::Forward(reference) | concrete::Subject::NominalPackage(reference) => {
                     let (provider, pin) = concrete::forward_target(
                         server, owner, root, reference, target, &mut links,
                     )?;
@@ -190,7 +190,7 @@ fn resolve_subject<'a>(
                 }
                 concrete::Subject::Sum(ir) => ir.clone(),
             }
-        } else if matches!(concrete, Some((concrete::Subject::NominalForward(_), _))) {
+        } else if matches!(concrete, Some((concrete::Subject::NominalForward(_) | concrete::Subject::NominalPackage(_), _))) {
             let Some(concrete::Subject::Sum(ir)) = concrete::direct(&package, row, features)? else {
                 return Err(validation("missing closed nominal match provider"));
             };
@@ -575,7 +575,7 @@ impl SourceEffects {
         let package = server.combine_selected(program, &deps)?;
         let mut bindings = server.selected_catalogs(program, &deps)?;
         bindings.package_links = self.links.clone();
-        if let Some((concrete::Subject::Forward(_), members)) = selected {
+        if let Some((concrete::Subject::Forward(_) | concrete::Subject::NominalPackage(_), members)) = selected {
             bindings.dependent_bindings = members.dependent_bindings.clone();
         }
         bindings.foreign = Some(BTreeMap::new());
@@ -618,7 +618,7 @@ impl SourceEffects {
                 return Err(validation("emitted word evidence differs from proof"));
             }
         }
-        if let Some((concrete::Subject::NominalForward(_), _)) = selected {
+        if let Some((concrete::Subject::NominalForward(_) | concrete::Subject::NominalPackage(_), _)) = selected {
             let row = &package.tables["functions"][root];
             let expected = crate::structural_result::nominal::select(&package, row, &bindings)?;
             if output.calls.get(root) != Some(&expected.into_iter().collect()) {
@@ -1267,7 +1267,7 @@ pub(crate) fn eligible(
         }
         return Err(error);
     }
-    if matches!(subject, Some(concrete::Subject::Forward(_)))
+    if matches!(subject, Some(concrete::Subject::Forward(_) | concrete::Subject::NominalPackage(_)))
         && (members.requirements.len() != facts.links.len()
             || members
                 .requirements
@@ -1289,7 +1289,7 @@ pub(crate) fn eligible(
         if matches!(subject, Some(concrete::Subject::Forward(_))) {
             continue;
         }
-        for (caller, _, call, implementation) in &members.requirements {
+        for (caller, caller_id, call, implementation) in &members.requirements {
             if caller != &candidate.name {
                 continue;
             }
@@ -1306,6 +1306,11 @@ pub(crate) fn eligible(
                 return Err(validation("changed eligible provider"));
             }
             let mut proof = json!({});
+            if matches!(subject, Some(concrete::Subject::NominalPackage(_))) {
+                super::prove_nominal(server, candidate, caller_id, call, provider, implementation, target, &mut proof)?;
+                proofs.push(proof);
+                continue;
+            }
             super::prove(
                 server,
                 candidate,

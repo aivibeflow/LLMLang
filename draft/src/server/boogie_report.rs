@@ -286,8 +286,11 @@ impl Replayer<'_> {
                     return Err("public call replay needs an explicit input and a bodyless declaration".into());
                 }
                 let public = &declaration["public"]["ir"];
+                let nominal = declaration["nominal_interface"].is_string()
+                    && declaration["nominal_interface"] == declaration["interface_hash"];
                 if callee == format!("interface_{identity}") && function["body"].as_array()
-                    .is_some_and(|body| body.iter().any(|statement| statement[0] == "if"))
+                    .is_some_and(|body| body.iter().any(|statement| statement[0] == "if")
+                        || nominal && body.len() == 1 && body[0][0] == "return" && body[0][1][0] == "call")
                 {
                     // Boogie can omit payloads discarded by propagation.
                     // Never rely on a completed value for a guard, argument,
