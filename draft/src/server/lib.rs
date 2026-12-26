@@ -819,8 +819,7 @@ impl Server {
             "apply_change_set" => self.apply(serde_json::from_value(args)?),
             "verify_workspace" => {
                 let args: RevisionInput = serde_json::from_value(args)?;
-                let verification = self.verify_revision(&args)?;
-                cache_stats::journal("verify_workspace", &verification.response["cache_stats"]);
+                let verification = self.verify_revision(&args, "verify_workspace")?;
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
                 // Preserve the last successful foreign selection on any
@@ -4355,7 +4354,7 @@ impl Server {
         }))
     }
 
-    fn verify_revision(&self, args: &RevisionInput) -> Result<RevisionVerification> {
+    fn verify_revision(&self, args: &RevisionInput, operation: &str) -> Result<RevisionVerification> {
         let stats = cache_stats::Scope::start();
         let _probe_scope = boogie_verify::probe::Scope::start();
         let workspace = self.checked_workspace(args)?;
@@ -4365,7 +4364,10 @@ impl Server {
         require_profile(program.unified, &program.manifest.language_version)?;
         self.check_workspace_base(workspace)?;
         let views = publication::Views::new(self, program);
-        views.during(|| self.verify_admitted(args, workspace, &views, &stats))
+        let verification = views.during(|| self.verify_admitted(args, workspace, &views, &stats))?;
+        // Count completed verification even if a later commit gate refuses publication.
+        cache_stats::journal(operation, &verification.response["cache_stats"]);
+        Ok(verification)
     }
 
     fn verify_admitted(
@@ -4744,7 +4746,7 @@ impl Server {
             self.check_binding_version(program, &catalog_key(program)?)
         })?;
         let verification = run_timing::measure("mcp-stage", "commit_workspace/verify revision", || {
-            self.verify_revision(&args)
+            self.verify_revision(&args, "commit_workspace")
         })?;
         if verification.response["report"]["ok"] == true {
             let report = &verification.response["report"]["report"];
@@ -4809,7 +4811,6 @@ impl Server {
                 }
             }
         }
-        cache_stats::journal("commit_workspace", &verification.response["cache_stats"]);
         let verification = run_timing::measure("mcp-stage", "commit_workspace/record verification history", || {
             verification.record(self, &mut workspace.program)
         })?;

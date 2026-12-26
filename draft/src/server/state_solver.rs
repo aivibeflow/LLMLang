@@ -332,17 +332,20 @@ fn prove_with_certificate(
     let candidate = certificates.and_then(|route| route.candidate(&query));
     if let Some(candidate) = &candidate {
         result["certificate_query_digest"] = json!(candidate.key());
+        let mut saw_candidate = false;
         let hit = history.is_some_and(|history| history.state(result).any(|run| {
+            saw_candidate = true;
             if candidate.replay_run(run, result) {
                 history.certificate_hit(result, run);
                 return true;
             }
             false
         }));
+        let discharged = hit || candidate.replay(result);
         if history.is_some() {
-            super::cache_stats::history_lookup(hit);
+            super::cache_stats::history_lookup(hit, saw_candidate, discharged);
         }
-        if hit || candidate.replay(result) {
+        if discharged {
             result["status"] = json!("VERIFIED");
             result["solver_check"] = json!(false);
             return Ok(());

@@ -141,7 +141,10 @@ def check_shipped_certificates(executable, root):
         with server(executable, damaged, state_store="json") as client:
             result = client.call("verify_workspace", scope(workspace))
             assert result["report"]["ok"] and history_counts(result) == STATS
-            assert query_keys <= queries_sent(logs, manifest), "both exact queries must reach Z3"
+            damaged_queries = queries_sent(logs, manifest)
+            assert query_keys <= damaged_queries, "both exact queries must reach Z3"
+            print(f"stdlib distinct check-sat wires: cold={len(observed)}, damaged={len(damaged_queries)}, "
+                  f"shared={len(observed & damaged_queries)}")
 
 
 def check_local_run(executable, root):

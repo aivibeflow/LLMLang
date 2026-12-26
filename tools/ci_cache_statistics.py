@@ -45,6 +45,24 @@ def journal(path):
                 if type(value) is not int or value < 0:
                     raise ValueError(f"invalid counter: {name}")
                 values[name] = value
+            if "boogie_batches_started" in stats:
+                batches = stats["boogie_batches_started"]
+                if type(batches) is not int or batches < 0:
+                    raise ValueError("invalid counter: boogie_batches_started")
+                values["boogie_batches_started"] = batches
+                values["boogie_records"] = 1
+            if "history_misses" in entry:
+                detail = entry["history_misses"]
+                for key in ("no_candidate", "unadmitted_candidate", "secondary_hits"):
+                    value = detail[key]
+                    if type(value) is not int or value < 0:
+                        raise ValueError(f"invalid counter: history_misses.{key}")
+                    values[f"history_{key}"] = value
+                misses = values["history_misses"]
+                if (detail["no_candidate"] + detail["unadmitted_candidate"] != misses
+                        or detail["secondary_hits"] > misses):
+                    raise ValueError("inconsistent history miss counters")
+                values["history_detail_records"] = 1
             if "native_cleanup_proofs" in stats:
                 lookups = stats["native_cleanup_proofs"]
                 for key in ("hits", "misses"):
@@ -140,6 +158,30 @@ def markdown(summary):
         "the history hit rate is admitted lookups divided by attempted history lookups, "
         "not a percentage of every CI check. Missing journals are not zeros.",
     ]
+    if summary["total"].get("boogie_records"):
+        total = summary["total"]
+        lines += ["", f"Boogie batches started (separate from direct Z3): {total['boogie_batches_started']} "
+                  f"across {total['boogie_records']}/{total['records']} recorded operations with batch counters."]
+    if summary["total"].get("history_detail_records"):
+        lines += [
+            "",
+            "### Verification history misses",
+            "",
+            "| CI suite | Reporting operations | No candidate | Candidates unadmitted | Secondary hits among misses |",
+            "| --- | ---: | ---: | ---: | ---: |",
+        ]
+        for name, row in summary["jobs"].items():
+            if row["coverage"] != "missing":
+                label = name + (" (partial)" if row["coverage"] == "partial" else "")
+                lines.append(misses_markdown_row(label, row["counts"]))
+        label = "Total" if summary["complete"] else "Recorded subtotal (incomplete)"
+        lines.append(misses_markdown_row(label, summary["total"]))
+        lines += [
+            "",
+            "The two candidate columns partition reported history misses. Secondary hits are the "
+            "subset discharged by local receipt or certificate replay before the solver path. "
+            "Older records have no breakdown.",
+        ]
     if native := summary.get("native_cleanup_proofs"):
         lines += [
             "",
@@ -168,6 +210,14 @@ def markdown(summary):
     else:
         lines += ["", "Native cleanup proof lookups were unmeasured in the supplied journals."]
     return "\n".join(lines) + "\n"
+
+
+def misses_markdown_row(label, counts):
+    coverage = f"{counts.get('history_detail_records', 0)}/{counts['records']}"
+    if not counts.get("history_detail_records"):
+        return f"| {label} | {coverage} | | | |"
+    return (f"| {label} | {coverage} | {counts['history_no_candidate']} | "
+            f"{counts['history_unadmitted_candidate']} | {counts['history_secondary_hits']} |")
 
 
 def native_markdown_row(label, stats):

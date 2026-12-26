@@ -20,6 +20,38 @@ def sample(*, native_cleanup_proofs=None, operation="verify_workspace", **counte
 
 
 class CacheStatisticsTest(unittest.TestCase):
+    def test_boogie_starts_have_separate_coverage(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "batches"
+            entry = json.loads(sample(operation="commit_workspace"))
+            entry["cache_stats"]["boogie_batches_started"] = 6
+            path.write_text(sample(z3_started=10) + json.dumps(entry))
+            result = summarise([("test", path)], {})
+            self.assertEqual(result["total"]["z3_started"], 10)
+            self.assertEqual(result["jobs"]["test"]["operations"]["commit_workspace"]["boogie_batches_started"], 6)
+            self.assertIn("6 across 1/2 recorded operations", markdown(result))
+            entry["cache_stats"]["boogie_batches_started"] = False
+            path.write_text(json.dumps(entry))
+            self.assertFalse(summarise([("test", path)], {})["complete"])
+
+    def test_misses_preserve_operation_and_legacy_coverage(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "mixed"
+            entry = json.loads(sample(history_misses=3, operation="commit_workspace"))
+            entry["history_misses"] = dict(no_candidate=2, unadmitted_candidate=1, secondary_hits=2)
+            path.write_text(sample(history_misses=7) + json.dumps(entry))
+            result = summarise([("test", path)], {})
+            self.assertEqual(result["total"]["history_misses"], 10)
+            self.assertIn("| Total | 1/2 | 2 | 1 | 2 |", markdown(result))
+            by_op = result["jobs"]["test"]["operations"]
+            self.assertNotIn("history_secondary_hits", by_op["verify_workspace"])
+            self.assertEqual(by_op["commit_workspace"]["history_secondary_hits"], 2)
+            for bad in (dict(no_candidate=1), dict(secondary_hits=4),
+                        dict(secondary_hits=-1), dict(unadmitted_candidate=True)):
+                changed = dict(entry, history_misses={**entry["history_misses"], **bad})
+                path.write_text(json.dumps(changed))
+                self.assertFalse(summarise([("test", path)], {})["complete"])
+
     def test_sums_counts_and_separates_package_from_local(self):
         with TemporaryDirectory() as root:
             a = Path(root) / "a"

@@ -3197,8 +3197,10 @@ pub(super) fn solve(
         let (status, reason) = if let Some(result) = queries.get(wire) {
             Clone::clone(result)
         } else {
+            let mut saw_candidate = false;
             let cache_hit = history_candidate.is_some_and(|(history, key)| {
                 history.sequence(check, key).any(|run| {
+                    saw_candidate = true;
                     if let Some(value) = run.get("certificate") {
                         if value["format"] == boolean::FORMAT
                             && serde_json::from_value::<VerificationCertificate>(value.clone())
@@ -3212,12 +3214,13 @@ pub(super) fn solve(
                     receipt.as_ref().is_some_and(|(_, proof_key)| history.verdict_hit(check, run, proof_key))
                 })
             });
-            if history_candidate.is_some() {
-                super::cache_stats::history_lookup(cache_hit);
-            }
-            let result = if cache_hit || receipt.as_ref().is_some_and(|(cache, key)| {
+            let discharged = cache_hit || receipt.as_ref().is_some_and(|(cache, key)| {
                 cache.reuse(key, |row| (row == json!({"status":"VERIFIED"})).then_some(())).is_some()
-            }) {
+            });
+            if history_candidate.is_some() {
+                super::cache_stats::history_lookup(cache_hit, saw_candidate, discharged);
+            }
+            let result = if discharged {
                 ("VERIFIED", None)
             } else {
                 solver_checked = true;
