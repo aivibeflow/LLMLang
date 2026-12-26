@@ -235,6 +235,14 @@ def verify(call, scope, read):
     (context,) = [x for x in r["managed_observations"] if x["implementation_hash"] == impl["transfer"]]
     require(any(c["status"] == "DEFERRED" and c["contract_hash"] == context["domain"]
                 for c in r["state_compatibility_checks"]), "expected the runtime domain")
+    checks = [c for c in r["managed_region_checks"] if c["implementation_hash"] == impl["transfer"]]
+    properties = "reservation busy_refusal validation_order arithmetic_failure edit_refusal invalid_candidate publication normal_return unwind_discard release".split()
+    require([c["property"] for c in checks] == properties and all(
+        c["phase"] == "runtime_protocol" and c["status"] == "VERIFIED"
+        and c["protocol_context"] == context["context_hash"] and c["contract_hash"] == context["domain"]
+        and c["role_mapping"] == context["mapping"] and c["premises"] == context["protocol"]["premises"]
+        and c["protocol_query"] == checks[0]["protocol_query"] for c in checks), "missing runtime protocol evidence")
+    query = checks[0]["protocol_query"]
     for key in ("transfer_guarded", "transfer_symbolic"):
         checks = [c for c in r["managed_region_checks"] if c["implementation_hash"] == impl[key]]
         require(len(checks) == 13 and all(c["status"] == "VERIFIED" and c["layout_hash"] and c["type_hash"]
@@ -251,7 +259,7 @@ def verify(call, scope, read):
                 '{"struct_impl_hash":"' + result + '"}')
     require(signature == expected, "wrong transfer signature")
     evidence = proof["prove"](row, context, transfer_contract()["rules"])
-    return dict(result=result, implementations=impl, proof=evidence)
+    return dict(result=result, implementations=impl, proof=evidence, protocol_query=query)
 
 
 def publish(call, read):

@@ -1,6 +1,7 @@
 """Current 0010 transfer via ordinary MCP, fresh Git and independent C observations."""
 from copy import deepcopy
 import ctypes
+import hashlib
 import itertools
 import json
 from pathlib import Path
@@ -77,7 +78,7 @@ def controls(c, ids, valid, context):
         assert str(err) == "stale body or implementation"
     else:
         raise AssertionError("stale body")
-    for field in ("runtime", "function_abi", "layouts", "domain", "mapping", "implementation_hash"):
+    for field in ("runtime", "protocol", "function_abi", "layouts", "domain", "mapping", "implementation_hash"):
         stale = deepcopy(context)
         stale[field] = None
         try:
@@ -93,10 +94,27 @@ class Receipt(ctypes.Structure):
                 ("entries", ctypes.c_int64), ("debit", ctypes.c_uint64), ("credit", ctypes.c_uint64)]
 
 
-def native(c, work, level, result):
+def native(c, work, level, evidence):
     built = c.call("build_package", dict(package_name=NAME, target="linux-x86_64",
                    artifact_kind="c_shared", optimize=bool(level)))
     assert built["verification_status"] == "unchecked"
+    result = evidence["result"]
+    impl = evidence["implementations"]["transfer"]
+    attachment = built["build_inputs"]["managed_protocols"][impl]
+    assert attachment["context_hash"] == evidence["proof"]["context"]
+    assert attachment["query_digest"] == evidence["protocol_query"]
+    protocol = attachment["protocol"]
+    runtime = EXAMPLES.parent / "src/server/native_region_runtime.rs"
+    assert protocol["runtime_sha256"] == hashlib.sha256(runtime.read_bytes()).hexdigest()
+    assert protocol["calls"] == ["admit","update","checked_sub","checked_add"] + ["read"] * 5
+    if not level:
+        for field in ("runtime_sha256","lowered_body","function_abi","layouts","context_hash","query_digest"):
+            changed = deepcopy(built["build_inputs"])
+            entry = changed["managed_protocols"][impl]
+            (entry["protocol"] if field in protocol else entry)[field] = None
+            err = c.call("build_package", dict(package_name=NAME, target="linux-x86_64",
+                         artifact_kind="c_shared", optimize=False, expected_build_inputs=changed), succeeds=False)
+            assert err["code"] == "MissingDependency", err
     lib = ctypes.CDLL(built["artifact"])
     f = lib.llmlang_c_managed_transfer
     f.argtypes = [ctypes.c_uint64]*3 + [ctypes.c_bool]
@@ -141,6 +159,10 @@ def run(binary, work, store):
         assert M["verify"](c.call,scope(ws),reader(c)) == evidence
         raw = c.call("inspect_spg",dict(package_name=NAME,mode="raw",include_record_graph=True))
         t = raw["tables"]
+        current = {k:v for k,v in t["verification_obligations"].items() if v.get("callerImplHash") == ids["transfer"]}
+        assert len(current) == len({v["verificationContextHash"] for v in current.values()}) == 10
+        assert all(v["kind"] == "structure_contract_check" for v in current.values())
+        assert set(current) <= {v["obligationHash"] for v in t["verification_runs"].values() if v["status"] == "VERIFIED"}
         assert set(t["functions"]) == set(evidence["implementations"].values()) == {b["implHash"] for b in t["bindings"].values()}
         assert len(t["interfaces"]) == len(t["function_signatures"]) == len(t["exports"]) == 3
         for key, impl in evidence["implementations"].items():
@@ -156,6 +178,9 @@ def run(binary, work, store):
         assert ("ManagedDomain",ids["domain"]) in edges
         assert {i for rel,i in edges if rel=="Structure"} == {ids[k] for k in ("account","journal","ledger","result")}
         report = c.call("verify_workspace",scope(ws))["report"]["report"]
+        replay = c.call("verify_workspace",scope(ws))["report"]["report"]
+        assert replay["reused_state_checks"] >= len(report["managed_region_checks"]) == 36
+        assert replay["managed_region_checks"] == report["managed_region_checks"]
         context, = report["managed_observations"]
         assert context["layouts"] == {ids[k]:dict(type_hash=ids[k+"_type"],layout_hash=ids[k+"_layout"])
                                      for k in ("account","journal","ledger","result")}
@@ -169,7 +194,7 @@ def run(binary, work, store):
         valid = reader(c)(f'llmlang://workspace/{ws["workspace_id"]}/object/functions/{ids["transfer"]}')
         controls(c,ids,valid,context)
         for level in (0,3):
-            native(c,work,level,evidence["result"])
+            native(c,work,level,evidence)
 
 
 if __name__ == "__main__":

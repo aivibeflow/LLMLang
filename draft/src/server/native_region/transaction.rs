@@ -225,9 +225,11 @@ pub(crate) fn check(
         &Default::default(),
     )
     .map_err(validation)?;
+    protocol_inverse::check(&body,&sig,&ast,&rules)?;
     let mut evidence = json!({
         "status":"CHECKED","compatibility":"runtime","implementation_hash":row["impl_hash"],
         "signature_hash":row["function_signature_hash"],"provided_contract_hash":provided,
+        "protocol":protocol::projection(&body,b)?,
         "domain":b["domain"],"mapping":b["mapping"],"layouts":pins,"rules":rules,
         "target":{"arch":"x86_64","os":"linux"},"function_abi":function_abi,
         "runtime":crate::hash(&include_str!("../native_region_runtime.rs"))?

@@ -2227,7 +2227,8 @@ impl Server {
             .collect::<BTreeSet<_>>();
         let mut managed_requirements = BTreeSet::new();
         for &hash in &emitted {
-            if native_region::static_admission(package, &package.tables["functions"][hash])?.is_some() {
+            if native_region::transaction::matches(&package.tables["functions"][hash])
+                || native_region::static_admission(package, &package.tables["functions"][hash])?.is_some() {
                 managed_requirements.insert(hash);
             }
         }
@@ -3171,11 +3172,16 @@ impl Server {
             }
         }
         let reachable = checked.clone();
+        let mut managed_region_jobs = Vec::new();
         let mut managed_observations = Vec::new();
         for hash in &checked {
             let row = &package.tables["functions"][*hash];
             if native_region::transaction::matches(row) {
-                managed_observations.push(native_region::transaction::check(package, row)?.1);
+                let context = native_region::transaction::check(package, row)?.1;
+                if action == "verify" {
+                    managed_region_jobs.push(native_region::protocol::job(package, row, &context)?);
+                }
+                managed_observations.push(context);
             }
             if native_region::observes(row) {
                 managed_observations.push(native_region::observation(package, row)?.1);
@@ -3192,7 +3198,6 @@ impl Server {
         let mut state_construction_jobs = Vec::new();
         let mut record_result_jobs = Vec::new();
         let mut state_mutation_jobs = Vec::new();
-        let mut managed_region_jobs = Vec::new();
         let mut concurrency_jobs = Vec::new();
         let mut sequence_checks = Vec::new();
         let mut pointer_origin_checks = Vec::new();
@@ -4337,6 +4342,10 @@ impl Server {
             }
             if reply["ok"] == true && request["managed_region_jobs"].as_array().into_iter().flatten().any(|job| {
                 !reply["report"]["managed_region_checks"].as_array().is_some_and(|checks| {
+                    if job.get("protocol").is_some() {
+                        let selected: Vec<_> = checks.iter().filter(|c| c["implementation_hash"] == job["implementation_hash"]).cloned().collect();
+                        return state_solver::verified_protocol(job, &selected);
+                    }
                     checks.iter().filter(|check| check["implementation_hash"] == job["implementation_hash"]
                         && check["status"] == "VERIFIED").count()
                     == managed_boundary_count(job)
@@ -5407,6 +5416,10 @@ impl Server {
             }
             let mut inputs = args.build_inputs(program, &receipt, selected_bindings, &native_receipt,
                 &output.source, pinned_heavy_loop)?;
+            let protocols = native_region::protocol::attachment(&package, &output)?;
+            if !protocols.is_empty() {
+                inputs["managed_protocols"] = json!(protocols);
+            }
             if !output.words.is_empty() {
                 inputs["word_receipts"] = json!(output.words);
             }

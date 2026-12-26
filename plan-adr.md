@@ -12094,3 +12094,9 @@ C05/C08 evidence includes both Account paths and rollback under local
 exclusion. Runtime compatibility remains deferred. Guarded public receipt
 relations and an integrated managed LLMLang executable remain outside
 this checkpoint.
+
+The [0010 writer check](draft/reports/implementation-074-managed-protocol.md)
+adds ten conditional state obligations to ordinary verification, with
+inverse lowering and exact emitted source checks. Public guarded receipt
+cases remain a proposal. Machine exclusion and Rust runtime semantics
+remain assumptions and compatibility stays deferred.

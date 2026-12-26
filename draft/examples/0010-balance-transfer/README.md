@@ -70,6 +70,11 @@ reconciled entry. The failure fixture stages the two balance changes and a
 mismatched journal credit. The contract refuses publication, so the region
 still holds both original balances and an empty journal.
 
+The [writer checks](../../reports/implementation-074-managed-protocol.md)
+bind ten conditional state obligations to the emitted runtime and transfer.
+The driver checks this evidence alongside the 24 application queries.
+Runtime compatibility remains deferred.
+
 ### Build the current Linux x86-64 driver
 
 Use a unified-conformance server and the repository Python environment

@@ -24,7 +24,7 @@ test-only authoring under `build/server/tests/historical`.
 | Ledger layout | `b0c8212b2a9eb541c9994b3dea1c826f1fbab54ba178ef0df1da435f03cce920` |
 | Receipt declaration | `88ae1ca34df4955b0496da1a9f5f27ea8a85616f38bee9d9290c9a7093cab461` |
 | Receipt layout | `5f837af0e24d4fd4477e2c1eab26bab2646873546f87e4f621c55ea6863ffeb6` |
-| Checked runtime context | `138fe5b011b5ec12f57ef9c2ad5a8edc7fbb36ba3a144833d7547864631f15b1` |
+| Original runtime context, superseded by [writer checks](implementation-074-managed-protocol.md) | `138fe5b011b5ec12f57ef9c2ad5a8edc7fbb36ba3a144833d7547864631f15b1` |
 
 ## Evidence boundaries
 

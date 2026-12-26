@@ -62,6 +62,10 @@ def build(build_state, output, *, author_state=None, package=None, version=None,
             result_type = checked["result"]
             built = call_tool(builder, "build_package", dict(package_name=PACKAGE, target=TARGET,
                               artifact_kind="c_shared", optimize=optimize))
+        attachment = built["build_inputs"]["managed_protocols"][checked["implementations"]["transfer"]]
+        if (attachment["context_hash"] != checked["proof"]["context"]
+                or attachment["query_digest"] != checked["protocol_query"]):
+            raise ValueError("built transaction differs from verified protocol")
         if built["exports"].get(f"{PACKAGE}.transfer") != "llmlang_c_managed_transfer":
             raise RuntimeError("Missing current managed C export")
 

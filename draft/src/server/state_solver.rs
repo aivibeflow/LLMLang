@@ -1,5 +1,7 @@
 //! Lower checked state obligations to SMT-LIB and record exact successful receipts.
 
+mod region_protocol;
+pub(crate) use region_protocol::{bind_protocol,verified_protocol};
 mod components;
 pub(super) use components::values as component_values;
 use super::{
@@ -1689,6 +1691,7 @@ fn verified_rows(rows: &[Value]) -> bool {
 // The receipt key binds the complete query. Also check that the returned
 // rows cover the same destination and every expected invariant exactly once.
 fn projected_rows(job: &Value, rows: &[Value]) -> bool {
+    if job.get("protocol").is_some() { return verified_protocol(job, rows); }
     let Some(source) = job.get("projected_input") else { return true };
     let Ok(pin) = digest(source.clone()) else { return false };
     let Some(rules) = job["rules"].as_array() else { return false };
@@ -1872,6 +1875,7 @@ pub(super) fn evaluate(
                 "state_construction_jobs" => evaluate_construction(job, solver, deadline, certificates.as_ref(), history)?,
                 "record_result_jobs" => evaluate_record_result(job, solver, deadline)?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
+                "managed_region_jobs" if job.get("protocol").is_some() => region_protocol::evaluate(job,solver,deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,
                 _ if job.get("composed_mutation").is_some() => {
                     evaluate_composed_mutation(job, structures, solver, deadline)?
