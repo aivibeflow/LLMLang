@@ -132,6 +132,16 @@ class TransitionTests(unittest.TestCase):
         advanced = self.merge_advanced_base()
         self.check(base=advanced, previous=self.prior)
 
+    def test_lagging_event_base_needs_exact_github_merge_and_retains_inputs(self):
+        self.merge_advanced_base()
+        self.env.update(GITHUB_EVENT_NAME="pull_request", GITHUB_REF="refs/pull/123/merge",
+                        GITHUB_SHA=self.prior)
+        self.check("publish the protocol and selection", base=self.prior, previous=self.prior)
+        self.env.update(GITHUB_SHA=self.git("rev-parse", "HEAD"))
+        self.check(base=self.prior, previous=self.prior)
+        self.write(RT + "raw.json", '{"accepted":[true,true]}')
+        self.check("reopen before changing", base=self.prior, previous=self.prior)
+
     def test_changed_inherited_observations_still_require_reopening(self):
         advanced = self.merge_advanced_base()
         self.write(RT + "raw.json", '{"accepted":[true,true]}')
