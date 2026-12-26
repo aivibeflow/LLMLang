@@ -7,7 +7,7 @@ implementation, assumption, verifier rule or deployment is approved here.
 
 ## Boundary already established
 
-[ADR-059](059-linux-syscall-result-domains.md) fixes the signed I64 boundary,
+[ADR-059](../adr/059-linux-syscall-result-domains.md) fixes the signed I64 boundary,
 exact correspondence and result vocabulary. The approved read/write and
 descriptor scopes remain separate from this proposal. The five comparison
 contracts for dup, dup3, fchmod, fsync and ftruncate retain exactly digest
@@ -15,7 +15,7 @@ contracts for dup, dup3, fchmod, fsync and ftruncate retain exactly digest
 and their existing limits. Neither those five nor the historical 358 rows
 authorize these calls.
 
-Inspect [the inventory](../reports/implementation-074-connect-guard.json)
+Inspect [the inventory](implementation-074-connect-guard.json)
 under `inventory.current`, `inventory.separate_scalar_version` and
 `inventory.missing`. Selected syscalls version
 `e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d`
@@ -26,12 +26,12 @@ historical AbiResult identities. No selected current public contract or
 implementation hash exists for any row below.
 
 [Frame checks](../src/server/application_frames.rs) and their
-[receipt](../reports/implementation-074-application-frames.json) compare
+[receipt](implementation-074-application-frames.json) compare
 shapes, layouts and operands. The separate guard receipt covers scalar
 length and cleanup predicates over supplied inputs. Neither establishes
-a live loan or an actual kernel output. See the [pipe](../reports/implementation-080-pipe-frame.md),
-[child](../reports/implementation-080-child-frame.md) and
-[loopback](../reports/implementation-080-loopback.md) comparisons.
+a live loan or an actual kernel output. See the [pipe](implementation-080-pipe-frame.md),
+[child](implementation-080-child-frame.md) and
+[loopback](implementation-080-loopback.md) comparisons.
 Historical native runs remain unchecked. No claims about a full application,
 loop termination, ByteVec, presentation selection or another target follow.
 
@@ -72,7 +72,7 @@ A scalar lowering is insufficient evidence for multiple or absent
 continuations. If that lowering cannot express them safely, defer the
 role for a separately reviewed primitive.
 
-[Candidate primitive pins](../reports/implementation-073-075-linux-metadata-review.json)
+[Candidate primitive pins](implementation-073-075-linux-metadata-review.json)
 to recheck at selection, with no imports in the builtin version, are
 
 | Item | SHA-256 |
@@ -109,7 +109,7 @@ exhaustive errno list. Examples of impossible words include −4096,
 2147483648 for F and +1 for S.
 
 **Scheduling and exits.** Each effects list below names possible operation
-effects. Separately require [ADR-070](070-scheduling-effect-contracts.md)
+effects. Separately require [ADR-070](../adr/070-scheduling-effect-contracts.md)
 `kernel_entry` and conservatively budget `thread_block` for all twelve,
 including contention and teardown. Account for helpers and cleanup too.
 No coroutine suspension permission, bounded duration or progress follows.
@@ -121,7 +121,7 @@ Cleanup statements cover all returning branches, assuming ordinary
 execution without fatal signals, cancellation, competing signal handlers
 or nonlocal exits. A fatal path needs its own treatment.
 
-**D — descriptors.** Apply [ADR-065](065-affine-resource-contracts.md)
+**D — descriptors.** Apply [ADR-065](../adr/065-affine-resource-contracts.md)
 fresh identities, moves, constrained borrows and branch joins. Proposed
 issuers here are pipe2, socket and accept only, on success only. Bind to
 the exact descriptor table and slot instance, with no concurrent close,
@@ -139,7 +139,7 @@ fcntl(F_DUPFD_CLOEXEC) from slots 0–2 with minimum 3. Raw locals in
 the examples cannot substitute for protected storage or establish
 automatic cleanup.
 
-**M — memory.** Apply [ADR-052](052-ownership-and-memory-model.md).
+**M — memory.** Apply [ADR-052](../adr/052-ownership-and-memory-model.md).
 Require checked, nonwrapping byte extents in live stable allocations
 with proper alignment, provenance and permissions. Read loans require
 initialized bytes, including padding. Proposed outputs use disjoint
@@ -292,7 +292,7 @@ termination.
 
 ## 0008 — IPv4 loopback only
 
-Use [ADR-068](068-network-byte-order-in-structure-layouts.md) and the
+Use [ADR-068](../adr/068-network-byte-order-in-structure-layouts.md) and the
 [Linux sockaddr_in](https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/include/uapi/linux/in.h#L258-L268).
 Require size 16 alignment 4, native family bytes 02 00, network-order
 port at offset 2, address bytes 7f 00 00 01 at 4 and eight initialized
