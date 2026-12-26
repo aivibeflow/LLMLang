@@ -179,9 +179,10 @@ def run(server, work, store, rename):
         reopened = client.call("open_workspace", {"package_name": "options"})
         _, sig, text = next(row for row in FORMS if row[0] == "or_else")
         other = text if rename else text.replace("item", "payload")
-        refused = apply(client, reopened, "conflict",
-                        [io.PLAIN, operations("or_else", sig, other)[0]], succeeds=False)
-        assert "conflicting immutable implementation" in refused["message"], refused
+        alias = apply(client, reopened, "rename", [io.PLAIN, operations("or_else", sig, other)[0]])
+        assert alias["identities"]["or_else"] == ids["or_else"]
+        assert alias["diagnostics"][0]["candidates"][0]["exact_identity"]
+        assert package_tables(client, "options") == tables
     with session(server, work / "cold", store) as client:
         restored = client.call("import_package", {"path": str(path)})
         assert restored["version_hash"] == publication["version_hash"]
