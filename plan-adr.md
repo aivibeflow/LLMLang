@@ -12100,3 +12100,8 @@ adds ten conditional state obligations to ordinary verification, with
 inverse lowering and exact emitted source checks. Public guarded receipt
 cases remain a proposal. Machine exclusion and Rust runtime semantics
 remain assumptions and compatibility stays deferred.
+
+[Managed protocol replay](draft/reports/implementation-074-managed-protocol.md#run-reuse-and-compatible-rebind)
+now requires an exact local run for every property or fresh verification.
+Both stores exercised an equivalent local rebind and a distinct receipt
+layout. No public receipt or machine concurrency guarantee follows.

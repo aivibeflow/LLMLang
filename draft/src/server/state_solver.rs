@@ -1821,6 +1821,7 @@ pub(super) fn evaluate(
     request: &Value, solver: &mut Solver,
     compositions: &super::proof_derivations::Derivations<Value>,
     history: Option<&super::verification_runs::History<'_>>,
+    scoped: Option<&super::verification_runs::History<'_>>,
 ) -> Result<Value> {
     let structures = &request["package"]["tables"]["structures"];
     let certificates = list(&request["state_construction_jobs"])?
@@ -1861,6 +1862,16 @@ pub(super) fn evaluate(
                 .filter(|_| !certified)
                 .map(|cache| cache.key(section, job, structures))
                 .transpose()?;
+            // A portable verdict row or an ordinary state-cache entry cannot
+            // replace the ten independently bound local protocol runs.
+            if section == "managed_region_jobs" && job.get("protocol").is_some() {
+                let checked = region_protocol::resolve(job, solver, deadline, key.as_deref(), scoped.or(history))?;
+                if checked.iter().all(|r| r.get("verification_run_reuse").is_some()) {
+                    reused += checked.len();
+                }
+                rows.extend(checked);
+                continue;
+            }
             if let (Some(cache), Some(key)) = (&cache, &key) {
                 if let Some(hit) = super::cache_stats::verdict(cache.read(key, job)) {
                     reused += hit.len();
@@ -1875,7 +1886,6 @@ pub(super) fn evaluate(
                 "state_construction_jobs" => evaluate_construction(job, solver, deadline, certificates.as_ref(), history)?,
                 "record_result_jobs" => evaluate_record_result(job, solver, deadline)?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
-                "managed_region_jobs" if job.get("protocol").is_some() => region_protocol::evaluate(job,solver,deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,
                 _ if job.get("composed_mutation").is_some() => {
                     evaluate_composed_mutation(job, structures, solver, deadline)?

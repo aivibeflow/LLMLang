@@ -2317,6 +2317,22 @@ impl Server {
                 && ["state_construction_checks", "state_mutation_checks"].iter().all(|section| {
                     !report["report"][*section].as_array().is_some_and(|checks| !checks.is_empty())
                 });
+            for &id in &managed_requirements {
+                let row = &package.tables["functions"][id];
+                if native_region::transaction::matches(row) {
+                    let (_, context) = native_region::transaction::check(package, row)?;
+                    let job = native_region::protocol::job(package, row, &context)?;
+                    let mut checks: Vec<_> = report["report"]["managed_region_checks"].as_array().into_iter()
+                        .flatten().filter(|r| r["implementation_hash"] == id).cloned().collect();
+                    if !state_solver::verified_protocol(&job, &checks) {
+                        return Err(ServerError::new("VerificationFailed", "incomplete managed runtime proof"));
+                    }
+                    for check in &mut checks {
+                        check.as_object_mut().unwrap().remove("local_run_proof_key");
+                    }
+                    output.managed_protocol_checks.insert(id.to_string(), checks);
+                }
+            }
             let missing_managed_evidence = managed_requirements.iter().any(|implementation| {
                 !report["report"]["managed_region_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
                     check["implementation_hash"] == *implementation && check["status"] == "VERIFIED"
@@ -3039,7 +3055,12 @@ impl Server {
                     && imported_call.as_ref().is_none_or(|proof| !proof.covers(row))
             }).collect(),
         };
-        let result = self.check_plan_in_context(action, &plan, package, history_program, &unsupported, native_context)
+        // A target build must never open unrelated catalog slots. Only a local
+        // protocol row with this exact selected projection is a reuse candidate.
+        let scoped = (action == "verify" && roots.is_some() && plan.request["managed_region_jobs"]
+            .as_array().is_some_and(|jobs| jobs.iter().any(|j| j.get("protocol").is_some())))
+            .then(|| verification_runs::History::selected(self, program, dependencies)).transpose()?;
+        let result = self.check_plan_in_context(action, &plan, package, history_program, &unsupported, native_context, scoped.as_ref())
             .map(|mut reply| {
                 if let Some(context) = native_context {
                     reply["verification_context"] = context.clone();
@@ -4207,7 +4228,7 @@ impl Server {
         history_program: Option<&Program>,
         unsupported: &[&Value],
     ) -> Result<Value> {
-        self.check_plan_in_context(action, plan, package, history_program, unsupported, None)
+        self.check_plan_in_context(action, plan, package, history_program, unsupported, None, None)
     }
 
     fn proof_directory(&self, native_context: Option<&Value>) -> Result<PathBuf> {
@@ -4222,6 +4243,7 @@ impl Server {
         &self, action: &str, plan: &VerificationPlan, package: &Package,
         history_program: Option<&Program>,
         unsupported: &[&Value], native_context: Option<&Value>,
+        scoped: Option<&verification_runs::History<'_>>,
     ) -> Result<Value> {
         let proof_directory = self.proof_directory(native_context)?;
         let mut platform_refusals = Vec::new();
@@ -4235,6 +4257,7 @@ impl Server {
             }));
         }
         let uses_run_history = !plan.sequence_checks.is_empty()
+            || plan.request["managed_region_jobs"].as_array().is_some_and(|jobs| jobs.iter().any(|j| j.get("protocol").is_some()))
             || plan.request["state_construction_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty());
         let history = history_program.filter(|_| uses_run_history)
             .map(|program| verification_runs::History::open(self, program)).transpose()?;
@@ -4287,7 +4310,7 @@ impl Server {
             }
         };
         let run = |input: &Value| scalar_backend::handle(input, &self.scalar_projections,
-            &self.boogie_queries, solve, || self.check_state(input, history.as_ref()));
+            &self.boogie_queries, solve, || self.check_state(input, history.as_ref(), scoped));
         let result = if request.get("word_inputs").is_some() {
             word_verification::check(package, &request, run)
         } else { run(&request) };
@@ -4378,8 +4401,8 @@ impl Server {
         Ok(reply)
     }
 
-    fn check_state(&self, request: &Value, history: Option<&verification_runs::History<'_>>) -> Result<Value> {
-        self.with_z3_solver(|solver| state_solver::evaluate(request, solver, &self.state_compositions, history))
+    fn check_state(&self, request: &Value, history: Option<&verification_runs::History<'_>>, scoped: Option<&verification_runs::History<'_>>) -> Result<Value> {
+        self.with_z3_solver(|solver| state_solver::evaluate(request, solver, &self.state_compositions, history, scoped))
     }
 
     fn with_z3_solver<T>(&self, operation: impl FnOnce(&mut z3_solver::Solver) -> Result<T>) -> Result<T> {
@@ -5527,6 +5550,9 @@ impl Server {
         }
         if !output.reserved_renderers.subjects.is_empty() {
             response["ordinary_reserved_renderer"] = json!(output.reserved_renderers.subjects);
+        }
+        if !output.managed_protocol_checks.is_empty() {
+            response["managed_protocol_checks"] = json!(output.managed_protocol_checks);
         }
         if !output.ordinary_frames.subjects.is_empty() {
             response["ordinary_run_frame"] = json!(output.ordinary_frames.subjects);

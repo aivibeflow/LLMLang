@@ -3463,6 +3463,7 @@ impl VisitMut for Lower<'_> {
 }
 
 pub(super) struct Output {
+    pub managed_protocol_checks: BTreeMap<String, Vec<Value>>,
     pub words: BTreeMap<String, llmlang_spg::target_word::WordReceipt>,
     pub record_cleanups: BTreeMap<String, String>,
     pub scalar_runtime_free: bool,
@@ -6225,6 +6226,7 @@ pub(super) fn lower(
         package, &translation_unit, &resolved_calls, exports, &symbols, bindings, target,
     )?;
     Ok(Output {
+        managed_protocol_checks: BTreeMap::new(),
         record_cleanups: cleanups,
         scalar_runtime_free: requirements.builtins.is_empty()
             && !requirements.requires_std && !requirements.host_threads && !requirements.host_pthreads

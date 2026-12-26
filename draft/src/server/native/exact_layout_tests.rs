@@ -121,6 +121,7 @@ fn exact_record_lowering_exchanges_encoded_fields_with_independent_c() {
         }
     };
     let output = Output {
+        managed_protocol_checks: Default::default(),
         record_cleanups: Default::default(),
         scalar_runtime_free: false,
         source: definitions + &wrappers.to_string(),

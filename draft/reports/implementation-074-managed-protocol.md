@@ -111,3 +111,57 @@ For input (1, 2, 1, true), returning destination as the source gives
 (4, 2, 2, 0, 0, 0). The writer correctly discards the candidate yet the
 receipt violates preservation. This is why protocol evidence cannot
 supply a missing caller promise. No guarded syntax or contract is active.
+
+## Run reuse and compatible rebind
+
+The follow-up to `36789153feb10bd2f53ca28d4aa4cb662d7c5230`
+requires all ten distinct local run identities for a protocol replay.
+The server regenerates the ordered properties and their verification
+contexts. For each property it looks up the exact projected obligation,
+matches its full row, then checks a locally recorded verdict for the full
+run. Its key includes the property, the state query with the transaction
+and role signature, structure dependencies, server, solver, host and
+environment. A target build uses only its already selected dependencies.
+A different projection causes fresh verification.
+
+A missing or damaged marker discards the entire candidate set. The
+ordinary state verdict cache cannot substitute for the set. The solver
+then checks all ten properties. A workspace can record fresh local runs.
+A build checks the evidence against the emitted implementation and returns
+`managed_protocol_checks` separately from deterministic `build_inputs`.
+Local run IDs are diagnostic and never enter package binding identity.
+The build neither publishes replacement runs nor upgrades compatibility.
+
+The isolated [MCP rebind test](../build/server/tests/unified_managed_repin.py)
+uses the local C export of the real package, which has no imports.
+It changes `amount > source` to `source < amount` and binds that implementation
+to the same interface. The checked-in application stays unchanged. Whole
+workspace verification can include an unbound function. The native report
+must contain only the selected transaction. Its ABI and layouts stay
+identical while its implementation, transaction context and ten obligation
+IDs change. Old build inputs must fail. A clean Git import has no local
+markers, even when all the package runs have VERIFIED status. After a
+fresh check, a second verify can reuse the ten newly recorded local runs.
+
+Run from `draft/build/server` with
+`python3 -B tests/unified_managed_repin.py target/debug/llmlang-server`.
+
+| Test selection | File and SQLite identity |
+| --- | --- |
+| Compatible binding version | `59d49f4e54864d1dcaf69107a2d11362bf9e0719e69ca5e29d95ecd84ca23d21` |
+| Compatible implementation | `a209269e2bc2dadd0870a2405cd651177d9fd5cefeceef51d7f7d33f0521fe2b` |
+| Compatible transaction context | `18144d5bfe353351fbcdeb472b7b5c19558af994a124935728e9c30321fb9c70` |
+| Compatible query | `b46393bfe14b416126d42168234a7485689eb23bb0ce50e9eb0a646c7dd64391` |
+| Reordered receipt version | `fefcf0fbe1379decf6faf93159c02c3310234021ea9edabc53158d54dbec7935` |
+| Reordered receipt layout | `44a983d1b9c6f96fd1e40de074251d42cb74a89254568bf4f98212052d673d03` |
+| Reordered implementation | `8d5c1e4f061bf793b60feca3afbeab8bbfa5eca09479db19146ec2a8e762d1b8` |
+| Reordered transaction context | `fc308672f5c883cc7c5b463dbaf5adce3fa63087a162a6f29a28659fe48f67d1` |
+
+The separate layout fixture reverses source and destination in the
+receipt declaration. The old constructor order fails at apply. All
+three corrected constructors preserve the business relations, including
+the failure path. A separate ctypes declaration checks physical offsets
+and decodes the two U64 fields by name. Both fixtures passed clean Git
+recovery on both stores. Each store exercised four return cases on six
+rebind builds and two reordered builds. These 64 observations are
+unchecked. No application catalog rows or contract clauses changed.
