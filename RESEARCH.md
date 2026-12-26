@@ -4289,6 +4289,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-33 — Exact Boolean wire and witness languages](research/formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPORT.md)
   - [RT-33 — Canonical DIMACS and ordered RUP text through native execution](research/formal-verification/RT-33/LRAT-PARSER-CORRESPONDENCE-01/REPORT.md)
   - [RT-33 — Requiring an exact Boolean replay at workspace preview](research/formal-verification/RT-33/REQUIRED-BOOL-01/REPORT.md)
+  - [RT-33 — First-event inventories at preview and publication](research/formal-verification/RT-33/EVENT-INVENTORY-01/REPORT.md)
 - **smt-13-19-sat-search** (completed) — Implement and verify propositional search, certificate and model production, and incremental solving.
   - [RT-33 two-Boolean reference DPLL replay](research/formal-verification/RT-33/RT-33-DPLL-TWO-BOOLEAN-REFERENCE.md)
   - [RT-33 — Finite Boolean evidence and solver scope recovery](research/formal-verification/RT-33/RT-33-SAT-BOOLEAN-BOUNDARY.md)
