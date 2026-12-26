@@ -462,9 +462,9 @@ def current_replay(server, state, backend, expected):
 
 
 def misplaced(server, state, backend, prior):
-    # Include both the six import receipts and the 25 workspace receipts.
+    # Include both the five import receipts and the 25 workspace receipts.
     files = sorted(set((state / "proof-cache").iterdir()) - prior)
-    assert len(files) == 6 + 1 + len(PARSER) + len(EMISSION)
+    assert len(files) == 5 + 1 + len(PARSER) + len(EMISSION)
     values = [f.read_bytes() for f in files]
     assert len(set(values)) == len(files)
     for path, wrong in zip(files, values[1:] + values[:1], strict=True):
@@ -497,9 +497,10 @@ def check_recovery(reply):
         c.get("role", c["kind"]) for c in reply["report"]["report"]["sequence_checks"] if c["solver_check"]
     }
     assert solved == {*PARSER, *EMISSION, *("checked_frame_" + role for role in FRAME)}
-    assert stats["direct_z3_checks_started"] == 31
-    assert stats["verdicts"] == dict(hits=3, misses=31)
+    assert stats["direct_z3_checks_started"] == 30
+    assert stats["verdicts"] == dict(hits=3, misses=30)
     assert stats["verification_runs"]["package_rows"] == stats["verification_runs"]["certificates_rechecked"] == 1
+    assert stats["verification_runs"]["lookups"] == dict(hits=20, misses=0)
 
 
 def save(work, build, tables, replies, expected, facts):
@@ -507,7 +508,7 @@ def save(work, build, tables, replies, expected, facts):
     assert records[0] == records[1]
     assert (
         digest(json.dumps(records[0], sort_keys=True).encode())
-        == "7e9af3b6d3b444925773db398e53a75b1bb73e6b38acaa9ba58203c86262adfd"
+        == "0e80093ad90339202f5f54577f3188a18436d29a44f79daffd78243fdfe58c63"
     )
     for i, reply in enumerate(replies):
         check_solver_work(reply, i == 0)
@@ -525,8 +526,9 @@ def check_solver_work(r, fresh):
     solved = {c.get("role", c["kind"]) for c in r["report"]["report"]["sequence_checks"] if c["solver_check"]}
     assert solved == ({"checked_frame_capacity", *PARSER, *EMISSION} if fresh else set())
     assert stats["direct_z3_checks_started"] == len(solved)
-    assert stats["verdicts"] == dict(hits=34 - len(solved), misses=len(solved))
+    assert stats["verdicts"] == dict(hits=33 - len(solved), misses=len(solved))
     assert stats["verification_runs"]["package_rows"] == stats["verification_runs"]["certificates_rechecked"] == 1
+    assert stats["verification_runs"]["lookups"] == dict(hits=20, misses=0)
 
 
 def native_frame(work, owned):
