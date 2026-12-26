@@ -1962,3 +1962,27 @@ strict certificate admission, external revocation distribution or guarantee
 about votes withheld from this local store is provided. Run the integration
 test from the repository root with the server dependencies above and
 `SERVER=/absolute/path/to/llmlang-server python3 -B draft/build/server/tests/test_premise_authority.py`.
+
+### Local Linux shared-library reuse
+
+Set `LLMLANG_FIXED_TOOLCHAIN_CACHE=1` at daemon startup only on a trusted
+fixed build image. Keep rustc, its sysroot, system libraries, linker,
+compiler wrappers, flags supplied through the environment and search
+paths immutable until restart. Use the default (off) for mutable hosts,
+path-sensitive tools or tools with required per-launch side effects.
+Restart to flush entries before any environment change.
+
+For Linux x86-64 C shared builds without a separate runtime provider,
+the server still validates the snapshot, lowers calls and stages the
+currently installed archives on every request. After this step it can
+reuse the generated ELF in memory, scoped by state directory, emitted
+source, compiler program and flags and ordered staged library names and
+bytes. The enabled compiler runs in the staging directory with relative
+source name `package.rs` so temporary paths do not enter panic locations.
+The default route still passes the absolute source path. The two most recent
+insertions are retained in FIFO order, at most 16 MiB
+per artifact. Concurrent misses may compile twice. Published files are
+never cache inputs. Header generation and the normal publication path
+still run. Timing journal category `native-action` reports key computation
+and either hit (restore) or miss (including rustc) with the action digest. This gives no proof
+credit and leaves verification status unchanged.
