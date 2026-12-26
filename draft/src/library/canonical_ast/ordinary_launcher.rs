@@ -38,6 +38,7 @@ pub const SITES: [(&str, &str); 8] = [
 
 /// These three subjects embed or transitively call the new publication-pair
 /// guards. They must move together, including in the named wire record.
+pub const DESCRIPTOR_FRAME: &str = "9226c8624ba88c4206614f42cfc89f3456d5402433e39b5ca8f984b76150e7b5";
 pub const OPEN_FRAME: &str = "4296a69dc0c13a45dd76d10b4af223a6fe37f1f699b86d57bfa832ee35920867";
 pub const OPEN_PROJECTORS: [&str; 3] = [
     "7310bf498ca3c3220e4cfceb4887d46d3cb95d862882ee43ba807fbe04a3de80",
@@ -64,6 +65,7 @@ pub fn sites(catalog: frame::Catalog) -> [(&'static str, &'static str); 8] {
     let (run_frame, projectors) = match catalog {
         frame::Catalog::Original => return sites,
         frame::Catalog::FileOpen => (OPEN_FRAME, OPEN_PROJECTORS),
+        frame::Catalog::Descriptor => (DESCRIPTOR_FRAME, OPEN_PROJECTORS),
         frame::Catalog::Numeric => (NUMERIC_FRAME, NUMERIC_PROJECTORS),
         frame::Catalog::Reserved => (RESERVED_FRAME, RESERVED_PROJECTORS),
     };
@@ -113,6 +115,12 @@ pub fn body(
             "dynamic_lengths": ["implementation", "contract"], "result": "consume_on_zero_status"},
         "send": {"before_stdout": "nonempty_projection", "file_sinks": ["stdout", "input"], "write_error": 2}
     }});
+    if catalog == frame::Catalog::Descriptor {
+        // The two open publications share the projector guards. Bind this
+        // launcher's own stdio calls to the frame's exact input pair too.
+        let (version, inputs) = catalog.provider();
+        body["body"]["stdlib"] = json!({"version_hash":version,"provider_inputs_hash":inputs});
+    }
     let mut interfaces = std::collections::BTreeSet::new();
     let mut recipes = Vec::with_capacity(projections.len());
     for projection in projections {
@@ -233,6 +241,8 @@ fn ordinary_launcher_rejects_mixed_catalogs() {
         for other in frame::Catalog::ALL {
             if other == catalog { continue; }
             for index in [0, 2, 3, 4] {
+                // The two open editions share the same three projector subjects.
+                if sites(catalog)[index] == sites(other)[index] { continue; }
                 let mut mixed = launcher.clone();
                 mixed["body"]["local_calls"][index]["reference"] = json!(direct_calls(other)[index]);
                 assert!(requirements(&mixed).is_err());
@@ -240,8 +250,14 @@ fn ordinary_launcher_rejects_mixed_catalogs() {
             let frame = frame::Frame { catalog, io: io.clone() };
             let mut mixed = frame.canonical_body().unwrap();
             assert_eq!(frame::Frame::from_body(&mixed).unwrap().catalog, catalog);
-            mixed["body"]["stdlib"]["provider_inputs_hash"] = json!(other.provider().1);
+            mixed["body"]["stdlib"]["provider_inputs_hash"] = json!("0".repeat(64));
             assert!(frame::Frame::from_body(&mixed).is_err());
+            mixed["body"]["stdlib"]["provider_inputs_hash"] = json!(other.provider().1);
+            if catalog.provider().0 == other.provider().0 {
+                assert_eq!(frame::Frame::from_body(&mixed).unwrap().catalog, other);
+            } else {
+                assert!(frame::Frame::from_body(&mixed).is_err());
+            }
         }
     }
 }

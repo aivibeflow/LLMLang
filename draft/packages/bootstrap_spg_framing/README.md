@@ -98,3 +98,10 @@ after provider drift, and five after root drift. The patched daemon
 refused all fourteen and returned the original response after restoration.
 Use `--inspection-only` on the replay command for this small two-package
 control. The full replay also checks the framing root and transitive builtin.
+
+The active history carries 29 optional certificates for 28 distinct
+queries. Two function checks share one wire. An ordinary workspace
+commit retained the original [Boolean proofs](../../reports/implementation-073-075-package-replay.md)
+and published 27 additional [integer sequence certificates](../../reports/implementation-073-075-sequence-replay.md).
+Consumers recheck them against freshly generated obligations. Historical
+statuses alone confer no portable verdict.

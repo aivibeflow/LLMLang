@@ -27,10 +27,12 @@ def inventory():
         group = source.parent.name
         if name == "libm":
             group = "numerical"
+        elif name == "completion_work":
+            group = name
         elif group == "linux-x86_64":
             group = "linux-examples"
         groups.setdefault(group, {})[name] = (source, item)
-    assert sum(v["rows"] for v in ROWS.values()) == 303
+    assert sum(v["rows"] for v in ROWS.values()) == 309
     return groups
 
 

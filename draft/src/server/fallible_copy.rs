@@ -15,7 +15,7 @@ pub(super) fn covers(signature: &Value) -> bool {
     signature["result"] == json!({"result":["ByteVec","U8"]})
         && signature["parameters"].as_array().is_some_and(|args| {
             matches!(args.as_slice(), [input, spare, error]
-                if input["type"] == "ByteSlice" && spare["type"] == "USize" && error["type"] == "U8")
+                if input["type"] == "ByteSlice" && (spare["type"] == "USize" || spare["type"] == "ByteSlice") && error["type"] == "U8")
         })
 }
 
@@ -113,6 +113,21 @@ pub(super) fn lower(signature: &Value, call: &ResolvedCall) -> Result<syn::Block
     };
     let (input, spare, failure) = (param(0)?, param(1)?, param(2)?);
     let writer = native::source_symbol(&call.callee_impl_hash);
+    if signature["parameters"][1]["type"] == "ByteSlice" {
+        return Ok(syn::parse_quote!({
+            let (__input, __suffix, __failure) = (#input, #spare, #failure);
+            let __count = __input.len();
+            if __count > usize::MAX - __suffix.len() { return Ok(Err(__failure)); }
+            Ok(match crate::llmlang_allocate_values::<u8>(__suffix.len() + __count) {
+                Some(mut __output) => {
+                    if !#writer(&mut __output, __input)? { return Ok(Err(__failure)); }
+                    if !#writer(&mut __output, __suffix)? { return Ok(Err(__failure)); }
+                    Ok(crate::llmlang_allocation_into_values(__output))
+                },
+                None => Err(__failure),
+            })
+        }));
+    }
     // USize and native usize have equal width on this checked target.
     Ok(syn::parse_quote!({
         let (__input, __spare, __failure) = (#input, #spare, #failure);
@@ -157,6 +172,43 @@ fn conditions() -> &'static str {
      (and (< i capacity) (< i n) (= (select output i) (select input i))))))
  (=> (not copied) (and (= initialized 0) (= moved 0))))))"#
 }
+// The second call is reached only after the first loan ends. Instantiate
+// the selected append rule twice at one arbitrary final byte, with the
+// intermediate length and prefix from the first postcondition.
+const PAIR: &str = r#"
+(declare-const a Int)
+(declare-const b Int)
+(declare-const i Int)
+(declare-const error Int)
+(declare-const grant Bool)
+(declare-fun left (Int) Int)
+(declare-fun right (Int) Int)
+(declare-fun initial (Int) Int)
+(define-fun limit () Int 18446744073709551615)
+(assert (and (<= 0 a limit) (<= 0 b limit) (<= 0 error 255)))
+(define-fun attempt () Bool (<= a (- limit b)))
+(define-fun cap () Int (+ b a))
+(define-fun owned () Bool (and attempt grant))
+(define-fun first () Bool (and owned (<= a cap)))
+(define-fun used () Int (ite first a 0))
+(define-fun second () Bool (and first (<= b (- cap used))))
+(define-fun len () Int (ite second (+ used b) used))
+(define-fun mid () Int (ite (and first (<= 0 i) (< i used)) (left i) (initial i)))
+(define-fun final-byte () Int (ite (and second (<= used i) (< i len)) (right (- i used)) mid))
+(define-fun moved () Int (ite second 1 0))
+(define-fun dropped () Int (ite (and owned (not second)) 1 0))
+(define-fun result () Int (ite second (- 1) error))
+(assert (not (and
+ (= attempt (<= (+ a b) limit))
+ (=> attempt (<= 0 cap limit))
+ (= owned first second (and grant (<= (+ a b) limit)))
+ (= (+ moved dropped) (ite owned 1 0))
+ (=> (not owned) (and (= result error) (= len 0) (= moved 0)))
+ (=> second (and (= used a) (= (- cap used) b) (= len cap (+ a b))
+    (=> (and (<= 0 i) (< i len))
+        (and (< i cap) (= final-byte (ite (< i a) (left i) (right (- i a)))))))))))
+"#;
+
 fn provider(package: &Package, call: &ResolvedCall) -> Result<Value> {
     let rule = package.tables["contract_rules"]
         .values()
@@ -175,7 +227,9 @@ pub(super) fn proof_job(package: &Package, row: &Value) -> Result<Option<Value>>
     Ok(Some(json!({
         "kind": KIND, "implementation_hash":row["impl_hash"], "body_hash":row["body_hash"],
         "contract_hash":row["provided_contract_hash"], "owned_byte_provider":provider(package, &call)?,
-        "conditions":conditions(),
+        "conditions":if row["canonical_body"]["body"]["parameters"][1] == "Sequence<U8>" {
+            PAIR
+        } else { conditions() },
     })))
 }
 
@@ -260,6 +314,20 @@ mod tests {
                 .check(wire, &[], false, Instant::now() + Duration::from_secs(5))
                 .unwrap()
         };
+        assert!(matches!(verify(PAIR), Outcome::Unsat(_)));
+        for (from, to) in [
+            ("(<= a (- limit b))", "(<= a limit)"),
+            ("(+ b a)", "a"),
+            ("(right (- i used))", "(right i)"),
+            ("(<= used i)", "(<= 0 i)"),
+            ("(ite second (- 1) error)", "(ite second (- 1) 0)"),
+            ("(ite second 1 0)", "(ite second 2 0)"),
+        ] {
+            assert!(
+                matches!(verify(&PAIR.replace(from, to)), Outcome::Sat(_)),
+                "{from}"
+            );
+        }
         let original = conditions();
         assert!(matches!(verify(original), Outcome::Unsat(_)));
         for (before, after) in [

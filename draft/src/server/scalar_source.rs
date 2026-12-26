@@ -268,8 +268,9 @@ pub(super) fn project_canonical_source_with_references(
             ScalarCallableForm::Ordinary
         };
         let block = if form == ScalarCallableForm::Total { total_body(&syntax).unwrap() } else { &syntax };
+        let references = packages.keys().cloned().collect::<Vec<_>>();
         let context = SourceContext {
-            active_size: false, calls: Some(QualifiedCalls { imports, packages }),
+            active_size: false, calls: Some(QualifiedCalls { imports, references: &references }),
         };
         (form, signature.into_scalar().map_err(validation)?, json!(statements_with_calls(block, context)?))
     };
@@ -640,7 +641,7 @@ struct SourceContext<'a> {
 #[derive(Clone, Copy)]
 struct QualifiedCalls<'a> {
     imports: &'a [llmlang_spg::unified_imports::Import],
-    packages: &'a llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
+    references: &'a [PackageCall],
 }
 
 /// The caller's declared slots and retained prototypes. Provider versions
@@ -703,6 +704,18 @@ pub(super) fn unified_requirement_context(package: &Package, source: &str) -> Re
     if !package.is_unified_profile() {
         return Ok(None);
     }
+    let (imports, mut requirements) = retained_requirements(package)?;
+    let names = qualified_calls(source).0;
+    requirements.retain(|r| names.contains(&r.qualified_interface.replace("::", ".")));
+    if requirements.is_empty() {
+        return Ok(None);
+    }
+    checked_requirements(package, imports, &requirements).map(Some)
+}
+
+type Imports = Vec<llmlang_spg::unified_imports::Import>;
+
+fn retained_requirements(package: &Package) -> Result<(Imports, Vec<PackageCall>)> {
     let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false)
         .map_err(validation)?;
     let mut requirements = BTreeSet::new();
@@ -723,19 +736,45 @@ pub(super) fn unified_requirement_context(package: &Package, source: &str) -> Re
             });
         }
     }
-    if requirements.is_empty() {
-        return Ok(None);
-    }
-    // A package may also retain record mutations or foreign prototypes.
-    // Project only referenced names into the scalar catalog, retaining
-    // every slot and revision for those names so ambiguity still fails.
-    let names = qualified_calls(source).0;
-    requirements.retain(|r| names.contains(&r.qualified_interface.replace("::", ".")));
+    Ok((imports, requirements.into_iter().collect()))
+}
+
+fn checked_requirements(
+    package: &Package, imports: Imports, requirements: &[PackageCall],
+) -> Result<RequirementContext> {
     let packages = llmlang_spg::canonical_ast::build_unified_scalar_package_catalog(
-        package, &imports, &requirements.into_iter().collect::<Vec<_>>(),
-        super::changes::exact_package_requirement_admission(package),
-    ).map_err(|error| validation(error.to_string()))?;
-    Ok(Some(RequirementContext { imports, packages }))
+        package, &imports, requirements, super::changes::exact_package_requirement_admission(package),
+    ).map_err(validation)?;
+    Ok(RequirementContext { imports, packages })
+}
+
+/// Resolve against the full retained set first, so even an incompatible
+/// overload makes a source path ambiguous. Require scalar types only for
+/// calls the body actually makes. This intermediate IR is never staged.
+pub(super) fn lower_unified_scalar(
+    package: &Package, source: &str, parameters: &[(String, String)],
+) -> Result<(Value, Option<RequirementContext>)> {
+    let (qualified, local_length) = qualified_calls(source);
+    let version = &package.manifest.language_version;
+    if qualified.is_empty() {
+        return Ok((lower_typed(source, version, parameters)?, None));
+    }
+    let (imports, references) = retained_requirements(package)?;
+    if references.is_empty() && !local_length {
+        return Err(super::invalid(
+            "the qualified package calls do not resolve against the candidate's retained package requirements",
+        ));
+    }
+    let calls = Some(QualifiedCalls { imports: &imports, references: &references });
+    let ir = lower_source(source, version, SourceContext { active_size: true, calls }, parameters)?;
+    let mut used = BTreeSet::new();
+    super::obligations::collect_package_calls(&ir, &mut used)?;
+    if used.is_empty() {
+        return Ok((ir, None));
+    }
+    let context = checked_requirements(package, imports, &used.into_iter().collect::<Vec<_>>())?;
+    check_package_call_arguments(&ir, parameters, &context)?;
+    Ok((ir, Some(context)))
 }
 
 /// Lowering with the exact requirement resolver: identical mechanics to
@@ -746,7 +785,8 @@ pub(super) fn lower_with_requirements(
     source: &str, language_version: &str, parameters: &[(String, String)], context: &RequirementContext,
     active_size: bool,
 ) -> Result<Value> {
-    let calls = Some(QualifiedCalls { imports: &context.imports, packages: &context.packages });
+    let references = context.packages.keys().cloned().collect::<Vec<_>>();
+    let calls = Some(QualifiedCalls { imports: &context.imports, references: &references });
     let ir = lower_source(source, language_version, SourceContext { active_size, calls }, parameters)?;
     check_package_call_arguments(&ir, parameters, context)?;
     Ok(ir)
@@ -1301,6 +1341,28 @@ fn expression(expr: &Expr) -> Result<Value> {
     expression_with_calls(expr, SourceContext::default())
 }
 
+/// An unexpanded byte repeat has a fixed type and a single literal
+/// operand. No heap reservation, canonical array node or proof follows
+/// from computing the extent. The scalar admission bound still applies.
+fn byte_repeat(value: &LitInt, count: &LitInt) -> Result<(llmlang_spg::canonical_ast::BodyType, u8)> {
+    use llmlang_spg::canonical_ast::{BodyType, ScalarType};
+    let literal = integer(value, false, true)?;
+    let byte = literal[1].as_u64().and_then(|v| u8::try_from(v).ok())
+        .filter(|_| literal[0] == "u8")
+        .ok_or_else(|| diagnostic(value.span(), "expected a U8 repeat operand"))?;
+    let length = count.base10_parse::<u64>().ok().filter(|_| count.suffix().is_empty())
+        .ok_or_else(|| diagnostic(count.span(), "expected an unsuffixed fixed length"))?;
+    // Both supported hosts have 64-bit address spaces. Check the actual
+    // object layout as well as the language's unsigned length.
+    let layout = usize::try_from(length).ok()
+        .and_then(|n| std::alloc::Layout::array::<u8>(n).ok())
+        .ok_or_else(|| diagnostic(count.span(), "fixed U8 array exceeds addressable object size"))?;
+    Ok((BodyType::Array {
+        element: Box::new(BodyType::Scalar(ScalarType::U8)),
+        length: layout.size() as u64,
+    }, byte))
+}
+
 fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Value> {
     match expr {
         Expr::Array(array) if context.active_size && array.attrs.is_empty() => {
@@ -1312,10 +1374,28 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
             let Expr::Lit(syn::ExprLit { lit: Lit::Int(count), attrs }) = array.len.as_ref() else {
                 return Err(diagnostic(expr.span(), "expected literal array length"));
             };
+            if let Expr::Lit(syn::ExprLit { lit: Lit::Int(value), attrs: operand }) = array.expr.as_ref() {
+                if value.suffix() == "u8" && attrs.is_empty() && operand.is_empty() {
+                    let (ty, byte) = byte_repeat(value, count)?;
+                    let llmlang_spg::canonical_ast::BodyType::Array { length, .. } = ty else {
+                        return Err(diagnostic(expr.span(), "expected a fixed array"));
+                    };
+                    if !(1..=256).contains(&length) {
+                        return Err(diagnostic(expr.span(), format!(
+                            "[U8; {length}] exceeds scalar admission range of 1 to 256 initialized elements"
+                        )));
+                    }
+                    return Ok(json!(["array", vec![json!(["u8", byte]); length as usize]]));
+                }
+            }
             let count = count.base10_parse::<usize>().ok()
                 .filter(|n| attrs.is_empty() && count.suffix().is_empty() && (1..=256).contains(n))
                 .ok_or_else(|| diagnostic(expr.span(), "expected 1 to 256 initialized elements"))?;
-            if !matches!(array.expr.as_ref(), Expr::Lit(_)) {
+            // A signed integer literal is a unary node in syn. The ordinary
+            // literal reader below still checks suffix, width and range.
+            if !matches!(array.expr.as_ref(), Expr::Lit(_))
+                && !matches!(array.expr.as_ref(), Expr::Unary(u) if matches!(u.op, UnOp::Neg(_)))
+            {
                 return Err(diagnostic(expr.span(), "only a scalar literal can be repeated"));
             }
             let value = expression_with_calls(&array.expr, context)?;
@@ -1329,7 +1409,7 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
             Ok(json!(["index", base[1], index]))
         }
         Expr::Call(call) if context.active_size && super::callable_source::slice_len_path(call).is_some()
-            && !context.calls.is_some_and(|calls| calls.packages.keys().any(|p| p.qualified_interface == "slice.len")) => {
+            && !context.calls.is_some_and(|calls| calls.references.iter().any(|p| p.qualified_interface.replace("::", ".") == "slice.len")) => {
             if call.args.len() != 1 { return Err(diagnostic(call.span(), "expected one array binding")); }
             let base = expression_with_calls(&call.args[0], context)?;
             if base[0] != "var" { return Err(diagnostic(call.span(), "expected a local array")); }
@@ -1338,6 +1418,14 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
         Expr::Lit(literal) if literal.attrs.is_empty() => match &literal.lit {
             Lit::Int(lit) => integer(lit, false, context.active_size),
             Lit::Bool(lit) => Ok(json!(["bool", lit.value])),
+            Lit::CStr(value) if context.active_size => {
+                let bytes = llmlang_spg::named_function_text::c_literal_bytes(value)
+                    .map_err(|error| diagnostic(expr.span(), error))?;
+                Err(diagnostic(expr.span(), format!(
+                    "C-string literal ({} bytes including NUL) requires an exact ABI operand, not a scalar local",
+                    bytes.as_bytes_with_nul().len()
+                )))
+            }
             _ => Err(diagnostic(expr.span(), "expected a scalar literal")),
         },
         Expr::Unary(unary) if unary.attrs.is_empty() && matches!(unary.op, UnOp::Neg(_)) => {
@@ -1426,10 +1514,26 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
                 return Err(diagnostic(path.span(), "expected explicit qualified interface path"));
             }
             let authored = path.path.segments.iter().map(|segment| segment.ident.to_string()).collect::<Vec<_>>().join("::");
-            let reference = llmlang_spg::canonical_ast::resolve_scalar_package_call(&authored, qualified.imports, qualified.packages)
+            let reference = llmlang_spg::canonical_ast::resolve_retained_package_call(&authored, qualified.imports, qualified.references.iter())
                 .map_err(|error| diagnostic(path.span(), error))?;
             let arguments = call.args.iter().map(|arg| expression_with_calls(arg, context)).collect::<Result<Vec<_>>>()?;
             Ok(json!({"package_call": reference, "arguments": arguments}))
+        }
+        Expr::Unsafe(scope) if context.active_size && scope.attrs.is_empty() => {
+            // A bare spelling has no selected package slot. In particular
+            // never guess a syscall provider from the operation name.
+            if let [Stmt::Expr(Expr::Call(call), None)] = scope.block.stmts.as_slice() {
+                if let Expr::Path(path) = call.func.as_ref() {
+                    if let Some(name) = path.path.get_ident().filter(|_| {
+                        call.attrs.is_empty() && path.attrs.is_empty() && path.qself.is_none()
+                    }) {
+                        return Err(diagnostic(expr.span(), format!(
+                            "unsafe call {name} lacks a qualified selected interface and checked operand contract"
+                        )));
+                    }
+                }
+            }
+            Err(diagnostic(expr.span(), "unsafe operation requires a checked ABI call site"))
         }
         _ => Err(diagnostic(expr.span(), "unsupported scalar expression")),
     }
@@ -1961,6 +2065,26 @@ pub(crate) mod canonical_ast_tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn signed_repeats_only_expand_checked_literals() {
+        let parse = |elements: &str| lower_unified(
+            &format!("{{ let mut fds = [{elements}]; return fds[0]; }}"),
+            llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION,
+        );
+        for literal in ["-1_i32", "-2147483648i32", "-128i8", "-32768i16"] {
+            assert_eq!(
+                parse(&format!("{literal}; 2")).unwrap(),
+                parse(&format!("{literal}, {literal}")).unwrap(),
+            );
+        }
+        for invalid in ["-1_u32", "-2147483649i32", "-fds", "-read()", "-(1 + 1)", "--1"] {
+            assert!(parse(&format!("{invalid}; 2")).is_err(), "{invalid}");
+        }
+        for count in ["0", "257", "2u32"] {
+            assert!(parse(&format!("-1_i32; {count}")).is_err(), "{count}");
         }
     }
 
@@ -3171,5 +3295,30 @@ pub(crate) mod canonical_ast_tests {
                 }
             }
         }
+    }
+}
+
+#[test]
+fn fixed_byte_shape_precedes_expansion_and_proof_limits() {
+    use llmlang_spg::canonical_ast::{BodyType, ScalarType};
+    let original = include_str!("../../examples/0004-syscall-echo/functions.json");
+    let rows: Value = serde_json::from_str(original).unwrap();
+    let body: Block = syn::parse_str(rows[0]["canonicalBody"].as_str().unwrap()).unwrap();
+    let Stmt::Local(local) = &body.stmts[0] else { panic!() };
+    let Expr::Repeat(array) = local.init.as_ref().unwrap().expr.as_ref() else { panic!() };
+    let int = |expr: &Expr| syn::parse_str::<LitInt>(&quote::quote!(#expr).to_string()).unwrap();
+    let (ty, value) = byte_repeat(&int(&array.expr), &int(&array.len)).unwrap();
+    assert_eq!(value, 0);
+    assert_eq!(ty, BodyType::Array {
+        element: Box::new(BodyType::Scalar(ScalarType::U8)), length: 8192,
+    });
+    let parse = |text: &str| lower_unified(
+        &format!("{{ let mut buf = [{text}]; return buf[0]; }}"),
+        llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION,
+    );
+    assert!(parse("255u8; 256").is_ok());
+    for bad in ["256u8; 8192", "0u8; 0", "0u8; 257", "0u8; 8192", "0u8; 8192u32",
+                "0u8; 18446744073709551615", "0u8; 18446744073709551616"] {
+        assert!(parse(bad).is_err(), "{bad}");
     }
 }

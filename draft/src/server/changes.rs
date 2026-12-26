@@ -1690,7 +1690,7 @@ pub(super) fn put_unified_function(
         let (named, canonical) = super::stream_dispatch::author(package, &sig, source, provided)?;
         return stage_unified_function(package, parsed, canonical, provided, (arch, os), Some(named));
     }
-    if llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed).is_some() {
+    if let Some(parameter) = llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed) {
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));
         }
@@ -1701,11 +1701,20 @@ pub(super) fn put_unified_function(
                 let (named, canonical) = super::startup_frame::ordinary_launcher::author(
                     package, parsed, &body, provided,
                 )?;
+                // syn drops comments. Do not let an explicitly supplied receipt
+                // silently disagree with the selected local frame.
+                if source.trim_start().starts_with("// stdlib")
+                    && (!llmlang_spg::canonical_ast::ordinary_run_frame::Catalog::descriptor_source(source)
+                        || !named.text.starts_with("// stdlib"))
+                {
+                    return Err(invalid("incorrect ordinary launcher input receipt"));
+                }
                 return stage_unified_function(package, parsed, canonical, provided, (arch, os), Some(named));
             }
         }
         super::startup_frame::launcher_receive::preflight(owner, package, &parsed.typed, source, provided)?;
         let source = super::launch_arguments::resolve_source(package, source)?;
+        super::launch_arguments::check_path_prefix(package, parameter, &source)?;
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_launch_arguments(&source, parsed)
             .map_err(crate::validation)?;
         let body = text.launch_arguments_body().map_err(crate::validation)?
@@ -2525,29 +2534,12 @@ fn put_scalar_function(
     // Provider versions stay outside the identity (ADR-073).
     // Unknown spellings, ambiguous slots and ambiguous
     // requirement revisions fail closed here.
-    let (names, local_length) = super::scalar_source::qualified_calls(source);
-    let requirement = if !names.is_empty() {
-        let context = super::scalar_source::unified_requirement_context(package, source)?;
-        if context.is_none() && !local_length {
-            return Err(invalid(
-                "the qualified package calls do not resolve against the candidate's retained package requirements",
-            ));
-        }
-        context
-    } else {
-        None
-    };
     // Parameter types determine the width of writes to local copies and
     // check package-call arguments without collapsing the callable kind.
     let tags: Vec<(String, String)> = parameters.iter().map(|(name, kind)| {
         (name.clone(), serde_json::to_value(kind).unwrap().as_str().expect("scalar tag").to_owned())
     }).collect();
-    let ir = match &requirement {
-        Some(context) => super::scalar_source::lower_with_requirements(
-            source, &package.manifest.language_version, &tags, context, true,
-        )?,
-        None => super::scalar_source::lower_typed(source, &package.manifest.language_version, &tags)?,
-    };
+    let (ir, requirement) = super::scalar_source::lower_unified_scalar(package, source, &tags)?;
     if parsed.callable_kind() != llmlang_spg::CallableKind::Synchronous
         && super::scalar_source::requires_array_proof(&ir)
     {
@@ -3443,6 +3435,10 @@ pub(super) fn apply_with_provider_check<'a>(
     let mut removed = BTreeMap::new();
     let mut seeds = BTreeSet::new();
     let mut proposed_functions = Vec::new();
+    let pins_only = operations.iter().all(|op| matches!(op,
+        Operation::PutImport(ImportPut::Unified { kind, version: Some(_), .. })
+            if kind == "native_package"
+    ));
     for operation in operations {
         match operation {
             Operation::SetVersion {
@@ -3665,13 +3661,17 @@ pub(super) fn apply_with_provider_check<'a>(
             )));
         }
     }
-    // Verification reports apply to an accepted revision and must be regenerated.
-    for table in ["verification_obligations", "verification_runs"] {
-        candidate
-            .tables
-            .get_mut(table)
-            .expect("verification table")
-            .clear();
+    // A pin-only request can reassert a selection without changing any
+    // input. Retain history only as lookup candidates, never as a report
+    // for the new revision. validate_edit still derives the call rows.
+    let unchanged_pins = pins_only && selected == *selection && candidate == *baseline;
+    let clear_history = |package: &mut Package| {
+        for table in ["verification_obligations", "verification_runs"] {
+            package.tables.get_mut(table).expect("verification table").clear();
+        }
+    };
+    if !unchanged_pins {
+        clear_history(&mut candidate);
     }
     for implementation in &proposed_functions {
         let function = &candidate.tables["functions"][implementation];
@@ -3704,6 +3704,10 @@ pub(super) fn apply_with_provider_check<'a>(
         // empty IMPORTS table stays, so the table layout never depends on
         // the authoring history.
         candidate.tables.remove("imports");
+    }
+    // Restamping and materialization must also preserve the entire value.
+    if unchanged_pins && candidate != *baseline {
+        clear_history(&mut candidate);
     }
     *package = candidate;
     *selection = selected;
@@ -4886,11 +4890,24 @@ mod tests {
         let slot = import_op("unified_provider", "native_package", Some(&"ab".repeat(32)));
         apply_imports(&mut package, json!([slot.clone()])).unwrap();
         let stamped = package.clone();
-        apply_imports(&mut package, json!([slot])).unwrap();
+        apply_imports(&mut package, json!([slot.clone()])).unwrap();
         assert_eq!(package, stamped, "an equal re-put is a no-op");
+
+        // Retained candidates still pass through normal validation. A
+        // changed pin discards the prior history before restamping.
+        for table in ["verification_obligations", "verification_runs"] {
+            package.tables.get_mut(table).unwrap().insert("prior".into(), json!({}));
+        }
+        let malformed = package.clone();
+        let error = apply_imports(&mut package, json!([slot])).unwrap_err();
+        assert_eq!(error.code, "ValidationFailed");
+        assert!(error.message.contains("obligation_hash"));
+        assert_eq!(package, malformed);
 
         let repin = import_op("unified_provider", "native_package", Some(&"cd".repeat(32)));
         apply_imports(&mut package, json!([repin])).unwrap();
+        assert!(package.tables["verification_obligations"].is_empty());
+        assert!(package.tables["verification_runs"].is_empty());
         let key = "unified_provider:native_package";
         assert_eq!(package.tables["imports"].len(), 1);
         assert_eq!(
@@ -5744,5 +5761,5 @@ fn profile_named_reauthor() {
         );
         count += checked;
     }
-    assert_eq!(count, 303);
+    assert_eq!(count, 308);
 }

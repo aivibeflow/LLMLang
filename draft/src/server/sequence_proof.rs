@@ -3162,7 +3162,7 @@ pub(super) fn solve(
     checks: &mut [Value], solver: &mut Solver, directory: &FilePath, manifest: &Value,
     history: Option<&super::verification_runs::History<'_>>,
 ) -> Result<()> {
-    use super::boolean_certificates as boolean;
+    use super::{boolean_certificates as boolean, sequence_certificates as sequence};
     use llmlang_spg::VerificationCertificate;
 
     let mut environment = std::env::vars_os()
@@ -3200,10 +3200,18 @@ pub(super) fn solve(
             let cache_hit = history_candidate.is_some_and(|(history, key)| {
                 history.sequence(check, key).any(|run| {
                     if let Some(value) = run.get("certificate") {
-                        if value["format"] == boolean::FORMAT
-                            && serde_json::from_value::<VerificationCertificate>(value.clone())
-                                .is_ok_and(|certificate| boolean::replay(wire, key, certificate.payload(), check))
-                        {
+                        let Some(format @ (boolean::FORMAT | sequence::FORMAT)) = value["format"].as_str() else {
+                            return false;
+                        };
+                        let Ok(certificate) = serde_json::from_value::<VerificationCertificate>(value.clone()) else {
+                            return false;
+                        };
+                        let accepted = if format == boolean::FORMAT {
+                            boolean::replay(wire, key, certificate.payload(), check)
+                        } else {
+                            sequence::replay(wire, key, &certificate, check)
+                        };
+                        if accepted {
                             history.certificate_hit(check, run);
                             return true;
                         }
@@ -3245,6 +3253,9 @@ pub(super) fn solve(
             && check.get("byte_update_provider").is_none() && check.get("verification_run_reuse").is_none()
         {
             boolean::record(directory, manifest, wire, check);
+            if let Some(key) = history_key.as_deref().filter(|_| check.get("checked_certificate").is_none()) {
+                sequence::record(wire, key, check);
+            }
         }
         if let Some(key) = history_key.or_else(|| check["certificate_evidence"]["query_digest"].as_str().map(str::to_owned)) {
             check["history_query_digest"] = json!(key);
@@ -3417,6 +3428,33 @@ fn checked_iterator_observation() {
         let source = source.replace(before, after);
         assert!(matches!(verify(&source, true), Outcome::Sat(_)), "{source}");
     }
+
+    // A finite native witness cannot walk 2^64 events. Give the solver a
+    // concrete identity prefix with every earlier predicate false, leaving
+    // the last observation and the checked increment to the generated VCs.
+    let mut boundary = |body: &str, cursor: &str, hit: bool| {
+        let script = iterator_observation_conditions(body, "value", "predicate").unwrap()
+            .replace("(declare-const indices (Array Int Int))",
+                     "(define-fun indices () (Array Int Int) (lambda ((i Int)) i))")
+            .replace("(declare-const yielded (Array Int Bool))",
+                     "(define-fun yielded () (Array Int Bool) ((as const (Array Int Bool)) true))")
+            .replace("(declare-const outcomes (Array Int Bool))",
+                     &format!("(define-fun outcomes () (Array Int Bool)
+                         (store ((as const (Array Int Bool)) false) cursor {hit}))"));
+        let query = format!("{script}\n(assert (= cursor {cursor}))(assert (= calls cursor))");
+        solver.check(&query, &[], false, Instant::now() + Duration::from_secs(5)).unwrap()
+    };
+    // sequence_source has already checked the public USize spelling and
+    // projected the cursor to the internal Usize spelling at this point.
+    for hit in [false, true] {
+        assert!(matches!(boundary(source, "max_usize", hit), Outcome::Unsat(_)));
+    }
+    let premature = source.replace("index = index + 1;", "return None;");
+    assert!(matches!(boundary(&premature, "max_usize", false), Outcome::Sat(_)));
+    let skipped = source.replace("index + 1", "index + 2");
+    assert!(matches!(boundary(&skipped, "(- max_usize 1)", false), Outcome::Sat(_)));
+    let shifted = source.replace("Some(index)", "Some(index + 1)");
+    assert!(matches!(boundary(&shifted, "max_usize", true), Outcome::Sat(_)));
 }
 
 #[test]

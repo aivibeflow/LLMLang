@@ -82,14 +82,14 @@
     "functions_dump": "e4e915485a5c0a65b8b7f3ec6b2c60167cea3d9f412a5beaa19a7ed19d7c45ec"
   },
   "packages/profiles/linux-examples/stdlib": {
-    "version": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438",
+    "version": "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314",
     "imports": {
       "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
       "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
     },
-    "rows": 43,
-    "bound": 43,
-    "functions_dump": "9347450692b21656c3091f11f4c651a3b1dc72c7e2bff91dcd1f851091db0f12"
+    "rows": 44,
+    "bound": 44,
+    "functions_dump": "479ac9d306eedf0d3f2a1d29f61f313d332d727f9a44f3edf4f7115c07a17576"
   },
   "packages/profiles/linux-syscall-examples/copy_arity": {
     "version": "160792bfe8f4d31bd2328f29ac6cbd32cae7ca46be68aec92834a5e389d0cd86",
@@ -140,7 +140,7 @@
   "examples/profiles/linux-x86_64/0001-hello-world": {
     "version": "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc",
     "imports": {
-      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      "stdlib:native_package": "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314"
     },
     "rows": 1,
     "bound": 1,
@@ -149,7 +149,7 @@
   "examples/profiles/linux-x86_64/0002-echo": {
     "version": "1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0",
     "imports": {
-      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      "stdlib:native_package": "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314"
     },
     "rows": 1,
     "bound": 1,
@@ -159,7 +159,7 @@
     "version": "2d625062059689ddae8281b73d0e1bd4c54c28c03a41ac4aa0e10a14078e8af8",
     "imports": {
       "calculator_ops:native_package": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737",
-      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      "stdlib:native_package": "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314"
     },
     "rows": 1,
     "bound": 1,
@@ -178,10 +178,17 @@
     "version": "b4f3e7a1f908b699440282ecc60d7d24d39888233302ac755bbf55b4fe71ed88",
     "imports": {
       "balance_ops:native_package": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335",
-      "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      "stdlib:native_package": "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314"
     },
     "rows": 1,
     "bound": 1,
     "functions_dump": "809b1be706bfbe767fb82f6a8490a3d33ecbb47a6eaed6608f641113878b47a9"
+  },
+  "build/server/tests/fixtures/completion_work": {
+    "version": "b6dc3f5a547145c20d260246c09a3dfe641d4551a5d9a1c098a4228a06e4878f",
+    "imports": {},
+    "rows": 5,
+    "bound": 5,
+    "functions_dump": "ba68b606a9f87606a553b5e2588e732275316da91fb9c43c7180e7f80608f9e6"
   }
 }

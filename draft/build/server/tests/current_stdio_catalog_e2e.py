@@ -33,14 +33,14 @@ def check_host(directory, built, tables, receipt, level):
     return host.observe(host.compile_driver(rustc, directory, built, source, level))
 
 
-def replay(server, work):
+def replay(server, work, stage=None):
     paths = {name: clean_git_package(work / name, dict(package_name=name, package_path=path))
              for name, path in [(n, PROVIDERS / n) for n in ("builtin", "syscalls", "stdlib")]
              + [(stdio.OWNER, CURRENT)]}
     receipt = json.loads(RECEIPT.read_bytes())
     path = paths[stdio.OWNER]
     assert sha256((path / "verification_runs.dump").read_bytes()).hexdigest() == (
-        "312251ae7e46744a1ce775ab1c8b863e4631c3cc814913629c16cb7a9f2dd25f")
+        "12742a12f2443a906818f4886904e96e625dfd549b1d04f7cc86207934db954c")
     wire = archived_function_rows(path)
     assert len(wire) == 4 and set(wire) == {item["implementation"] for item in receipt.values()}
 
@@ -60,9 +60,25 @@ def replay(server, work):
             pub["build_inputs"] = {"O0": native["build_inputs"]}
             package, proofs = stdio.author_forwards(client, pub, package_tables(client, "stdlib"),
                                                      stdio.archive_sources())
-            assert package["version_hash"] == VERSION and proofs == receipt
-            # Run IDs and check times belong to each verification. Never transplant them.
+            assert package["version_hash"] == VERSION
             generated = Path(package["package_path"])
+            if stage is not None:
+                # Only the two acquisitions and write_all consume the changed
+                # provider queries. Preserve read and its two historical runs.
+                assert proofs.keys() == receipt.keys()
+                for name, item in proofs.items():
+                    assert item.keys() == receipt[name].keys()
+                    query = "write_query_hash" if name == "write_all" else "ownership_query_hash"
+                    for key in item:
+                        if name != "read" and key in (query, "assembly_query_hash"):
+                            continue
+                        assert item[key] == receipt[name][key], (name, key)
+                for suffix in ("dump", "index.pb"):
+                    filename = "verification_obligations." + suffix
+                    shutil.copyfile(generated / filename, path / filename)
+                receipt.update(proofs)
+            assert proofs == receipt
+            # Run IDs and check times belong to each verification. Never transplant them.
             for file in generated.iterdir():
                 if file.name not in ("verification_runs.dump", "verification_runs.index.pb"):
                     assert file.read_bytes() == (path / file.name).read_bytes(), file
@@ -100,9 +116,14 @@ def replay(server, work):
             return tables, builds
 
     with ThreadPoolExecutor(max_workers=3) as pool:
-        regenerated = pool.submit(author)
+        if stage is None:
+            regenerated = pool.submit(author)
+        else:
+            # Both restores must see the same complete private publication.
+            author()
         file, sqlite = pool.map(restore, ("file", "sqlite"))
-        regenerated.result()
+        if stage is None:
+            regenerated.result()
     assert file == sqlite
     with graph_session(server, work / "negative", "file") as client:
         dependencies(client)
@@ -112,12 +133,20 @@ def replay(server, work):
             stdio.reject_changed_forward_obligation(client, controls, path, file[0], proof["implementation"])
         print("Refused missing and stale obligations for all four exports", flush=True)
 
+    if stage is not None:
+        stage.mkdir()
+        for suffix in ("dump", "index.pb"):
+            filename = "verification_obligations." + suffix
+            shutil.copyfile(path / filename, stage / filename)
+        (stage / RECEIPT.name).write_text(json.dumps(receipt, indent=2, sort_keys=True) + "\n")
+
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
+    parser.add_argument("--stage-receipts", type=Path, help="write verified stdio receipts to a new directory")
     args = parser.parse_args()
     if not __debug__:
         parser.error("assertions required")
     with TemporaryDirectory() as directory:
-        replay(args.server.resolve(strict=True), Path(directory))
+        replay(args.server.resolve(strict=True), Path(directory), args.stage_receipts)

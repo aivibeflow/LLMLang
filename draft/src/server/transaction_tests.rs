@@ -463,30 +463,36 @@ fn switched_unified_import_needs_the_selected_provider_before_replay() {
     }
 }
 
+fn stage_proof(server: &mut Server) -> (String, u64) {
+    let ws = server.call("create_package", json!({
+        "name": "proof", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+        "unified": true,
+    })).unwrap();
+    let id = ws["workspace_id"].as_str().unwrap();
+    let revision = server.call("apply_change_set", json!({
+        "workspace_id": id, "expected_revision": 0, "idempotency_key": "proof",
+        "operations": [
+            {"op": "put_contract", "id": "seven",
+             "rules": [{"kind":"ensures", "predicate":"result == 7"}]},
+            {"op": "put_function", "id": "seven_impl", "signature": "() -> I32",
+             "canonical_body": "{ return 7i32; }", "provided_contract": {"local":"seven"}},
+            {"op": "put_interface", "signature":"() -> I32", "id":"api",
+             "name":"proof.seven", "public_contract":{"local":"seven"}},
+            {"op": "bind", "interface":{"local":"api"}, "implementation":{"local":"seven_impl"},
+             "expected_implementation": null}
+        ],
+    })).unwrap()["revision"].as_u64().unwrap();
+    (id.to_owned(), revision)
+}
+
 #[test]
 fn switched_unified_commit_keeps_new_proof_run_receipts() {
     for store in [StateStore::File, StateStore::Sqlite] {
         let directory = private_state_directory();
         let root = directory.path();
         let mut server = Server::open_with_store(root, store).unwrap();
-        let ws = server.call("create_package", json!({
-            "name": "proof", "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
-            "unified": true,
-        })).unwrap();
-        let id = ws["workspace_id"].as_str().unwrap();
-        let revision = server.call("apply_change_set", json!({
-            "workspace_id": id, "expected_revision": 0, "idempotency_key": "proof",
-            "operations": [
-                {"op": "put_contract", "id": "seven",
-                 "rules": [{"kind":"ensures", "predicate":"result == 7"}]},
-                {"op": "put_function", "id": "seven_impl", "signature": "() -> I32",
-                 "canonical_body": "{ return 7i32; }", "provided_contract": {"local":"seven"}},
-                {"op": "put_interface", "signature":"() -> I32", "id":"api",
-                 "name":"proof.seven", "public_contract":{"local":"seven"}},
-                {"op": "bind", "interface":{"local":"api"}, "implementation":{"local":"seven_impl"},
-                 "expected_implementation": null}
-            ],
-        })).unwrap()["revision"].as_u64().unwrap();
+        let (workspace, revision) = stage_proof(&mut server);
+        let id = workspace.as_str();
         drop(server);
         interrupt(root, "publication-switched", json!({
             "sqlite": store == StateStore::Sqlite, "tool": "commit_workspace",
@@ -508,5 +514,154 @@ fn switched_unified_commit_keeps_new_proof_run_receipts() {
         drop(server);
         let recovered = Server::open_with_store(root, store).unwrap();
         assert!(recovered.state == valid.state && !recovered.storage.has_pending().unwrap());
+    }
+}
+
+#[test]
+fn unified_evidence_identities_survive_only_exact_publication_and_restart() {
+    for store in [StateStore::File, StateStore::Sqlite] {
+        let directory = private_state_directory();
+        let root = directory.path();
+        let mut server = Server::open_with_store(root, store).unwrap();
+        let (workspace, revision) = stage_proof(&mut server);
+        let scope = json!({"workspace_id": workspace, "expected_revision": revision});
+        server.call("verify_workspace", scope.clone()).unwrap();
+        server.call("commit_workspace", scope).unwrap();
+        let before = server.state.clone();
+        let (id, program) = before.snapshots.first_key_value().unwrap();
+        let path = server.package_path(program).unwrap();
+        let inputs = program.publication_inputs().unwrap();
+        for (table, field, replacement, reason) in [
+            ("verification_obligations", "verification_context_hash", "a".repeat(64), "obligation identity"),
+            ("verification_runs", "status", "UNKNOWN".into(), "run identity"),
+            ("verification_runs", "toolchain_digest", "b".repeat(64), "run identity"),
+            ("verification_runs", "checked_at", "1".into(), "run identity"),
+        ] {
+            // Rebuild the physical hashes and indexes. Only the server evidence
+            // key is stale. VersionHash deliberately excludes this history.
+            let mut changed = before.clone();
+            let candidate = changed.snapshots.get_mut(id).unwrap();
+            let row = candidate.tables.get_mut(table).unwrap().values_mut().next().unwrap();
+            assert_ne!(row[field], replacement);
+            row[field] = json!(replacement);
+            assert_eq!(candidate.publication_inputs().unwrap(), inputs);
+            let archive = root.join(field);
+            llmlang_spg::save(&archive, &candidate.package(), SaveOptions::default()).unwrap();
+            write_package_metadata(&archive, candidate).unwrap();
+            let err = server.call("import_package", json!({
+                "path": archive, "expected_current": inputs,
+            })).unwrap_err();
+            assert!(err.message.contains(reason), "{err}");
+            let err = server.persist_publication(changed.clone(), id, &path, "commit_workspace").unwrap_err();
+            assert!(err.message.contains(reason), "{err}");
+            assert!(server.state == before && server.storage.state().unwrap() == before);
+            assert!(!server.storage.has_pending().unwrap());
+            assert_eq!(Server::load_snapshot(&path).unwrap().0.package(), program.package());
+
+            // A stale workspace is separate from the valid live publication.
+            let mut draft = before.clone();
+            draft.workspaces.get_mut(&workspace).unwrap().program = changed.snapshots[id].clone();
+            server.storage.save_state(&draft).unwrap();
+            drop(server);
+            let err = Server::open_with_store(root, store).err().unwrap();
+            assert!(err.message.contains(reason), "{err}");
+            let recovery = Server::open_state(root, store).unwrap();
+            assert!(recovery.storage.state().unwrap() == draft);
+            recovery.storage.save_state(&before).unwrap();
+            drop(recovery);
+            server = Server::open_with_store(root, store).unwrap();
+            assert!(server.state == before);
+        }
+    }
+}
+
+#[test]
+fn unified_draft_reopen_checks_declaration_keys_and_selected_layouts() {
+    let target = json!({"abi": "linux-x86_64-sysv", "version": 1});
+    for store in [StateStore::File, StateStore::Sqlite] {
+        let directory = private_state_directory();
+        let root = directory.path();
+        let mut server = Server::open_with_store(root, store).unwrap();
+        publish_unified_provider(&mut server, "pending_provider", "1", 7);
+        let mut author = |name: &str, operations: Value| {
+            let ws = server.call("create_package", json!({
+                "name": name, "language_version": llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION,
+                "unified": true,
+            })).unwrap();
+            let id = ws["workspace_id"].as_str().unwrap();
+            server.call("apply_change_set", json!({
+                "workspace_id": id, "expected_revision": 0, "idempotency_key": "records",
+                "operations": operations,
+            })).unwrap();
+            id.to_owned()
+        };
+        let net = author("linux_net", json!([
+            {"op":"put_structure","id":"address","name":"linux_net.SockaddrIn","parents":[],
+             "copy_policy":"copyable","fields":[{"name":"family","type":"U16"},{"name":"port","type":"U16"},
+                {"name":"address","type":"U32"},{"name":"padding_first","type":"U32"},
+                {"name":"padding_second","type":"U32"}]},
+            {"op":"put_structure_layout","id":"wire","structure":{"local":"address"},
+             "target_abi_profile":target,"fields":[]},
+            {"op":"put_structure_type","id":"ty","layout":{"local":"wire"}},
+            {"op":"bind_structure_type","name":"linux_net.SockaddrIn","target_abi_profile":target,
+             "chosen_type":{"local":"ty"},"expected_type":null},
+            {"op":"put_contract","id":"plain","rules":[]},
+            {"op":"put_function","id":"body","signature":"() -> I32","canonical_body":"{ return 3i32; }",
+             "provided_contract":{"local":"plain"},"arch":"x86_64","os":"linux"},
+            {"op":"put_interface","name":"linux_net.value","id":"api","signature":"() -> I32",
+             "public_contract":{"local":"plain"}},
+            {"op":"bind","interface":{"local":"api"},"implementation":{"local":"body"},
+             "arch":"x86_64","os":"linux","expected_implementation":null},
+            {"op":"put_export","interface":{"local":"api"},
+             "declaration":{"abi":"linux-x86_64-sysv","symbol":"llmlang_c_exact_value"}}
+        ]));
+        let data = author("slots", json!([
+            {"op":"put_structure","id":"s","name":"slots.State","parents":[],"copy_policy":"copyable",
+             "fields":[{"name":"n","type":"I8"}]},
+            {"op":"put_static_variable","id":"slot","name":"counter","structure":{"local":"s"},
+             "canonical_initializer":"State { n: 1 }"}
+        ]));
+        let limits = author("limits", json!([
+            {"op":"put_constant","name":"limits.limit","id":"limit","type":"I32","value":"17"},
+            {"op":"put_import","library":"pending_provider","type":"native_package"}
+        ]));
+        let saved = server.state.clone();
+        drop(server);
+        server = Server::open_with_store(root, store).unwrap();
+        assert!(server.state == saved);
+        for (id, table, field, replacement) in [
+            (&net, "structures", "identity_hash", json!("1".repeat(64))),
+            (&net, "structure_layouts", "layout_descriptor", json!({"size": 33})),
+            (&net, "structure_types", "layout_hash", json!("2".repeat(64))),
+            (&net, "structure_bindings", "target_abi_profile", json!({"abi":target["abi"],"version":2})),
+            (&net, "exports", "declaration", json!({"abi":target["abi"],"symbol":"llmlang_c_other"})),
+            (&data, "static_variables", "canonical_initializer", json!("State { n: 2 }")),
+            (&limits, "constants", "name", json!("limits.changed")),
+        ] {
+            for damage in ["key", "content", "missing", "unknown"] {
+                let mut broken = saved.clone();
+                let rows = broken.workspaces.get_mut(id).unwrap().program.tables.get_mut(table).unwrap();
+                let (mut key, mut row) = rows.pop_first().unwrap();
+                match damage {
+                    "key" => key.push('0'),
+                    "content" => row[field] = replacement.clone(),
+                    "unknown" => row["unrecognized"] = json!(1),
+                    _ => {}
+                }
+                if damage != "missing" {
+                    rows.insert(key, row);
+                }
+                server.storage.save_state(&broken).unwrap();
+                drop(server);
+                let err = Server::open_with_store(root, store).err()
+                    .unwrap_or_else(|| panic!("accepted {damage} in {table}"));
+                assert!(err.message.contains("workspace"), "{table}/{damage}: {err}");
+                server = Server::open_state(root, store).unwrap();
+                assert!(server.state == broken && !server.storage.has_pending().unwrap());
+            }
+        }
+        server.storage.save_state(&saved).unwrap();
+        drop(server);
+        assert!(Server::open_with_store(root, store).unwrap().state == saved);
     }
 }

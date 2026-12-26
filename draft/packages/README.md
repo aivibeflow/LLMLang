@@ -34,8 +34,8 @@ Superseded historical snapshots remain recoverable from Git history.
 
 [Check the roster](../../tools/check_unified_coverage.py) from the
 repository root with `python3 -B tools/check_unified_coverage.py`.
-Count stored rows per selection. The 54 product directories contain
-1136 function rows, including 56 in the Linux application selection and
+Count stored rows per selection. The 56 product directories contain
+1227 function rows, including 57 in the Linux application selection and
 36 [local syscall example rows](profiles/linux-syscall-examples/README.md).
 Each has a single version. The historical comparison still covers 694
 rows including 55 framing, 33 compiler and four stdio inputs now held in test fixtures.
@@ -47,7 +47,7 @@ rows including 55 framing, 33 compiler and four stdio inputs now held in test fi
 | Unified Linux compiler | 35 | Replaces 33 functions and binds two additional helpers |
 | Ten labeled examples | 18 | Default native build and process contracts, including eight private helpers |
 | Unified Linux providers | 38 | Independent builtin, syscall and stdlib selections of 4, 9 and 25 rows |
-| Unified example providers | 51 | 43 stdlib rows plus four each for calculator and balance |
+| Unified example providers | 52 | 44 stdlib rows plus four each for calculator and balance |
 | Unified example programs | 5 | One Linux entry per program |
 | Unified syscall example dependencies | 11 | Eight pure decisions, a bounded diagnostic and two address functions |
 | Unified syscall example control flow | 8 | Seven local decision functions and the copy argument preflight |
@@ -60,6 +60,7 @@ rows including 55 framing, 33 compiler and four stdio inputs now held in test fi
 | [Linux descriptors](../reports/implementation-080-linux-descriptors.md) | 28 | Independent syscall and libc selections |
 | [Descriptor consumers](../reports/implementation-080-descriptor-consumers.md) | 48 | Separate 43-row stdlib and five entry packages with the combined syscall selection |
 | Descriptor bootstrap | 29 | Separate 25-row stdlib and four stdio forwards with the combined syscall selection |
+| Descriptor executables | 90 | Separate 55 framing and 35 compiler implementations bound to descriptor providers |
 | Unified framing and stdio | 59 | 55 current framing implementations and four replacement forwards |
 
 Across the 602 labeled rows, 580 distinct implementations have selected

@@ -71,7 +71,7 @@ class CatalogTests(unittest.TestCase):
 
         result = catalog_inventory(ROOT / "draft")
         self.assertEqual((result["roots"], result["bound"], result["private"], result["unified"]),
-                         (54, 580, 19, 534))
+                         (56, 580, 19, 625))
         self.assertEqual(result["darwin"], dict(declarations=10, portable=21, refused=11))
         self.assertEqual(result["libm"], dict(stored=121, hardware=13))
         self.assertEqual(result["core"], dict(stored=66, selected=61))
@@ -173,6 +173,20 @@ class CatalogTests(unittest.TestCase):
         changed = raw[:-1] + bytes([raw[-1] ^ 1])
         with patch.object(Path, "read_bytes", lambda p: changed if p == path else original(p)):
             with self.assertRaisesRegex(ValueError, "changed compiler verification_runs dump"):
+                catalog_inventory(base)
+
+    def test_descriptor_compiler_requires_the_exact_projector(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        path = base / "packages/profiles/linux-descriptor-bootstrap/bootstrap_rust_compiller/functions.dump"
+        original = Path.read_bytes
+        raw = original(path)
+        changed = raw[:-1] + bytes([raw[-1] ^ 1])
+        with patch.object(Path, "read_bytes", lambda p: changed if p == path else original(p)):
+            with self.assertRaisesRegex(ValueError, "changed descriptor compiler functions dump"):
                 catalog_inventory(base)
 
     def test_reject_missing_private_libc_record_with_unchanged_version(self):

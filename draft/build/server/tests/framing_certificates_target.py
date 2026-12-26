@@ -1,0 +1,212 @@
+"""Measure independent package proof replay on the maintained Linux framing graph."""
+import argparse
+from base64 import b64decode
+from collections import Counter
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+
+from verification_maintained_cache import CATALOG, FRAMING_PACKAGE_HITS, digest, scope, session
+
+PACKAGES = CATALOG.parents[1] / "packages"
+FRAMING = "bootstrap_spg_framing"
+PROVIDERS = ("builtin", "syscalls", "stdlib")
+EXPECTED = {"ordering_trit(result)", "selected_record_writes()"}
+# sourced_text_json() and trap_action_json() share one wire. Both
+# checks publish a certificate, but only one consumes a history lookup.
+TOTAL = FRAMING_PACKAGE_HITS
+SEQUENCE = "llmlang-sequence-valuation/v1"
+INVENTORY = json.loads(CATALOG.read_bytes())["packages"]
+
+
+def inspect(client, name):
+    data = client.call("inspect_spg", {"package_name": name, "include_record_graph": True})
+    expected = INVENTORY[name]
+    assert (data["version_hash"], data["imports"]) == (expected["version"], expected["imports"])
+    tables = data["tables"]
+    assert digest(tables["functions"]) == expected["functions"]
+    assert digest(sorted({b["implHash"] for b in tables["bindings"].values()})) == expected["bindings"]
+    return tables["verification_runs"]
+
+
+def validate(records, mode):
+    imports = records[:4]
+    assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
+    assert [r["direct"] for r in imports] == [0, 0, 10, 0]
+    assert [r["certificates"] for r in imports] == [0, 0, 0, 2 if mode == "publish" else TOTAL + 1]
+    assert not any(r["batches"] for r in records)
+    phases = {"publish": ["commit"], "damaged": ["cold"]}.get(
+        mode, ["cold", "warm", "commit", "restart"])
+    assert [r["phase"] for r in records[4:]] == phases
+    package = {"consume": TOTAL, "damaged": TOTAL - 3}.get(mode, 2)
+    generated = {"publish": TOTAL - 1, "damaged": 4, "consume": 1}.get(mode, 0)
+    for i, row in enumerate(records[4:]):
+        stats = row["cache"]
+        history = stats["verification_runs"]
+        avoided = 52 if i else package
+        assert row["direct"] == 52 - avoided
+        assert history["lookups"] == {"hits": avoided, "misses": 54 - avoided}
+        assert history["solver_checks_avoided"] == avoided
+        assert history["local_rows"] == avoided - package
+        assert history["package_rows"] == history["package_solver_checks_avoided"] == package
+        assert history["certificates_rechecked"] == stats["certificates"]["replayed"] == package
+        assert stats["certificates"]["generated"] == generated, stats
+        if row["phase"] != "commit":
+            assert row["status"] == "PARTIALLY_VERIFIED"
+            for key in ("projection", "checks", "queries", "proofs"):
+                assert row[key] == records[4][key]
+        if row["phase"] == "restart":
+            assert stats["generation_disk"]["hits"] > 0
+
+
+def compare(directory):
+    """Check the same six isolated consumer arms and the exact corrupt run IDs."""
+    changed = set((directory / "changed").read_text().splitlines())
+    assert len(changed) == 3
+    semantics = set()
+    for mode in ("baseline", "consume", "damaged"):
+        stores = []
+        for store in ("file", "sqlite"):
+            path = directory / f"{store}-{mode}" / "observations.json"
+            rows = json.loads(path.read_bytes())
+            validate(rows, mode)
+            stores.append([dict(row, store=None) for row in rows])
+            for row in rows:
+                if "projection" in row:
+                    semantics.add(digest([row[k] for k in ("projection", "status", "queries", "checks")]))
+        assert stores[0] == stores[1]
+        cold = stores[0][4]
+        solves = set(cold["solved"])
+        hits = set(cold["proofs"])
+        assert len(solves | hits) == 52 and not solves & hits
+        if mode == "baseline":
+            original = solves
+        elif mode == "consume":
+            assert original - solves == {k for k, p in cold["proofs"].items() if p["format"] == SEQUENCE}
+            intact = solves
+            refused = {k for k, p in cold["proofs"].items() if p["run"] in changed}
+            assert len(refused) == 3
+        else:
+            assert solves == intact | refused
+    assert len(semantics) == 1
+
+
+def run(binary, root, source, mode, store):
+    root.mkdir(parents=True)
+    journal = root / "events"
+    os.environ["LLMLANG_TIMING_JOURNAL"] = str(journal)
+    state = root / "state"
+    image = sha256(binary.read_bytes()).hexdigest()
+    records = []
+
+    def call(name, phase, operation, args):
+        journal.write_text("")
+        response = client.call(operation, args)
+        events = Counter()
+        for line in journal.read_text().splitlines():
+            event = json.loads(line)
+            if event["category"] == "solver":
+                events[event["step"]] += event.get("count", 1)
+        direct, batches = events["Z3"], events["Boogie and Z3"]
+        row = dict(package=name, phase=phase, direct=direct, batches=batches, server=image, store=store)
+        if phase in ("import", "commit"):
+            expected = INVENTORY[name]
+            assert response["version_hash"] == expected["version"] and response["imports"] == expected["imports"]
+            row["version"] = response["version_hash"]
+        if phase != "import":
+            stats = response["cache_stats"]
+            assert direct == stats["direct_z3_checks_started"] and batches == stats["boogie_batches_started"]
+            row["cache"] = stats
+            if phase != "commit":
+                assert response["report"]["ok"]
+                report = response["report"]["report"]
+                row["status"] = report["status"]
+                row["projection"] = digest(response["publication_projection"])
+                checks = report["sequence_checks"]
+                row["checks"] = digest([{k: c.get(k) for k in (
+                    "implementation_hash", "kind", "rule_hash", "history_query_digest", "status")} for c in checks])
+                selected = [c for c in checks if c["kind"] == "body_conformance" and c["predicate"] in EXPECTED]
+                if name == FRAMING:
+                    assert {c["predicate"] for c in selected} == EXPECTED and len(selected) == 2
+                    proofs = {}
+                    for c in checks:
+                        evidence = c.get("verification_run_reuse", {})
+                        if evidence.get("source") != "package":
+                            continue
+                        assert not c["solver_check"] and evidence["certificate_rechecked"]
+                        assert evidence["solver_check_avoided"]
+                        cert = archived[evidence["run_id"]]["certificate"]
+                        assert cert == c["checked_certificate"]
+                        payload = b64decode(cert["payload"], validate=True)
+                        key = c["history_query_digest"]
+                        assert payload.startswith(key.encode()) and len(payload) < 10_000
+                        assert key not in proofs
+                        proofs[key] = dict(predicate=c["predicate"], format=cert["format"],
+                                           size=len(payload), run=evidence["run_id"])
+                    assert all(c["history_query_digest"] in proofs for c in selected)
+                    assert sum(p["format"] == SEQUENCE for p in proofs.values()) == (
+                        {"consume": TOTAL - 2, "damaged": TOTAL - 5}.get(mode, 0))
+                    row["proofs"] = proofs
+                    row["queries"] = sorted(c["history_query_digest"] for c in checks
+                                            if c.get("history_query_digest"))
+                    if phase == "cold":
+                        row["solved"] = sorted(c["history_query_digest"] for c in checks if c.get("solver_check"))
+                        assert len(row["solved"]) == direct
+        records.append(row)
+        print(name, phase, direct, batches, row.get("cache", {}).get("verification_runs", {}), flush=True)
+        return response
+
+    with session(binary, state, store) as (client, _):
+        for name in (*PROVIDERS, FRAMING):
+            path = source if name == FRAMING else PACKAGES / "profiles/linux-framing" / name
+            call(name, "import", "import_package", {"path": str(path)})
+            runs = inspect(client, name)
+            records[-1]["runs"] = len(runs)
+            records[-1]["verified"] = sum(r["status"] == "VERIFIED" for r in runs.values())
+            records[-1]["certificates"] = sum("certificate" in r for r in runs.values())
+            if name == FRAMING:
+                archived = runs
+        args = scope(client.call("open_workspace", {"package_name": FRAMING}))
+        if mode != "publish":
+            call(FRAMING, "cold", "verify_workspace", args)
+            if mode == "damaged":
+                (root / "observations.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
+                validate(records, mode)
+                return
+            call(FRAMING, "warm", "verify_workspace", args)
+        pub = call(FRAMING, "commit", "commit_workspace", args)
+        current = inspect(client, FRAMING)
+        assert archived.items() <= current.items()
+        if mode == "publish":
+            issued = [r for k, r in current.items() if k not in archived and "certificate" in r]
+            assert len(issued) == TOTAL - 1 and all(
+                r["status"] == "VERIFIED" and r["certificate"]["format"] == SEQUENCE for r in issued)
+            output = Path(pub["package_path"])
+            for f in source.iterdir():
+                if f.suffix in (".dump", ".pb") and not f.name.startswith("verification_runs."):
+                    assert f.read_bytes() == (output / f.name).read_bytes(), f.name
+            (root / "source").write_text(str(output))
+    if mode != "publish":
+        with session(binary, state, store) as (client, _):
+            args = scope(client.call("open_workspace", {"package_name": FRAMING}))
+            call(FRAMING, "restart", "verify_workspace", args)
+            inspect(client, FRAMING)
+    (root / "observations.json").write_text(json.dumps(records, indent=2, sort_keys=True) + "\n")
+    validate(records, mode)
+
+
+if __name__ == "__main__":
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("mode", choices=("publish", "baseline", "consume", "damaged"))
+    parser.add_argument("server", type=Path)
+    parser.add_argument("work", type=Path)
+    parser.add_argument("source", type=Path, nargs="?", help="previous two-certificate publication required for publish, otherwise defaults to current framing")
+    parser.add_argument("--store", choices=("sqlite", "file"), default="sqlite")
+    opts = parser.parse_args()
+    if not __debug__:
+        parser.error("assertions required")
+    if opts.mode == "publish" and not opts.source:
+        parser.error("publish requires the previous two-certificate framing package")
+    source = opts.source or PACKAGES / FRAMING
+    run(opts.server.resolve(), opts.work.resolve(), source.resolve(), opts.mode, opts.store)

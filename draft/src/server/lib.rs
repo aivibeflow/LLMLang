@@ -5,6 +5,7 @@ mod boogie_process;
 mod boogie_report;
 mod boogie_verify;
 mod boolean_certificates;
+mod sequence_certificates;
 mod bootstrap_scalar;
 mod bounded_byte_append;
 mod byte_search;
@@ -483,14 +484,54 @@ struct FileResourceChecks {
     stdio_forwards: BTreeMap<String, Value>,
 }
 
+impl Workspace {
+    // The live writer and recovery of a switched publication must agree
+    // on the exact selection checked for this revision. Recovery compares
+    // durable reports, without probing a later artifact environment.
+    fn check_verified_selection(&self, current: &Value) -> Result<()> {
+        if self.program.unified {
+            if let Some(previous) = self.reports.get(&self.revision) {
+                if previous.get("native_candidate").is_some() && previous["native_candidate"] != current["native_candidate"] {
+                    return Err(ServerError::new("VerificationFailed",
+                        "native candidate inputs changed after verification; verify the workspace again"));
+                }
+                if previous["report"]["ok"] == true && current["report"]["ok"] == true
+                    && foreign_tail::selections(previous) != foreign_tail::selections(current)
+                {
+                    return Err(ServerError::new("VerificationFailed",
+                        "native provider selection changed after verification; verify the workspace again"));
+                }
+                if previous["report"]["ok"] == true
+                    && previous["dependency_upgrade"]["providers"]
+                        != current["dependency_upgrade"]["providers"]
+                {
+                    return Err(dependency_upgrade::changed_selection(&self.program, previous, current));
+                }
+            }
+        }
+        Ok(())
+    }
+}
+
 struct RevisionVerification {
     response: Value,
     portable: Option<provider_admission::PortableAttempt>,
 }
 
 impl RevisionVerification {
-    fn record(self, server: &Server, program: &mut Program) -> Result<Value> {
+    fn record(self, server: &Server, workspace: &mut Workspace) -> Result<Value> {
         let Self { mut response, portable } = self;
+        // Both verify and commit can persist a rejected report. Never let a
+        // failed retry erase this revision's last successful foreign selection,
+        // even when the caller did not request a native build candidate.
+        if response["report"]["ok"] != true
+            && workspace.reports.get(&workspace.revision).is_some_and(|previous|
+                previous["report"]["ok"] == true && !foreign_tail::selections(previous).is_empty())
+        {
+            return Err(ServerError::new("VerificationFailed",
+                "native provider dependency verification failed").with_verification(response));
+        }
+        let program = &mut workspace.program;
         if response["dependency_upgrade"]["ok"] == false {
             // No ordinary proof plan ran. Keep the candidate and its
             // verification history intact for the next correction.
@@ -823,16 +864,7 @@ impl Server {
                 cache_stats::journal("verify_workspace", &verification.response["cache_stats"]);
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
-                // Preserve the last successful foreign selection on any
-                // failed retry, even without an explicit native candidate.
-                if verification.response["report"]["ok"] != true
-                    && workspace.reports.get(&args.expected_revision).is_some_and(|previous|
-                        previous["report"]["ok"] == true && !foreign_tail::selections(previous).is_empty())
-                {
-                    return Err(ServerError::new("VerificationFailed",
-                        "native provider dependency verification failed").with_verification(verification.response));
-                }
-                let result = verification.record(self, &mut workspace.program)?;
+                let result = verification.record(self, workspace)?;
                 workspace.reports.insert(args.expected_revision, result.clone());
                 self.store(next)?;
                 Ok(result)
@@ -4789,29 +4821,10 @@ impl Server {
                     "scheduling inputs changed after verification; verify the workspace again"));
             }
         }
-        if program.unified {
-            if let Some(previous) = workspace.reports.get(&args.expected_revision) {
-                if previous.get("native_candidate").is_some() && previous["native_candidate"] != verification.response["native_candidate"] {
-                    return Err(ServerError::new("VerificationFailed",
-                        "native candidate inputs changed after verification; verify the workspace again"));
-                }
-                if previous["report"]["ok"] == true && verification.response["report"]["ok"] == true
-                    && foreign_tail::selections(previous) != foreign_tail::selections(&verification.response)
-                {
-                    return Err(ServerError::new("VerificationFailed",
-                        "native provider selection changed after verification; verify the workspace again"));
-                }
-                if previous["report"]["ok"] == true
-                    && previous["dependency_upgrade"]["providers"]
-                        != verification.response["dependency_upgrade"]["providers"]
-                {
-                    return Err(dependency_upgrade::changed_selection(program, previous, &verification.response));
-                }
-            }
-        }
+        workspace.check_verified_selection(&verification.response)?;
         cache_stats::journal("commit_workspace", &verification.response["cache_stats"]);
         let verification = run_timing::measure("mcp-stage", "commit_workspace/record verification history", || {
-            verification.record(self, &mut workspace.program)
+            verification.record(self, &mut workspace)
         })?;
         workspace.reports.insert(args.expected_revision, verification.clone());
         let report = &verification["report"];
@@ -4972,6 +4985,7 @@ impl Server {
             manifest: package.manifest,
             tables: package.tables,
         };
+        verification_runs::check_identities(&program)?;
         let id = if let Some(pin) = expected {
             run_timing::measure("mcp-stage", "import_package/check snapshot identity", || {
                 let id = snapshot_id(&program)?;
@@ -5271,11 +5285,18 @@ impl Server {
                 return Err(ServerError::new("UnsupportedProfile",
                     "only_features evidence requires the default native scalar artifact and runtime"));
             }
-            capability_graph = members.capability_graph(self, program, target, true)?;
-            // Do not resolve off-target packages or require a draft on disk.
-            if !candidate {
+            // The stored feature index belongs to the active publication.
+            // A candidate can select different exports and a new VersionHash.
+            // Authenticate the base (including its index) against its own
+            // snapshot and derive the candidate graph from the edited rows.
+            if candidate {
+                if let Some((_, base)) = self.active_unified(&program.name)? {
+                    self.check_live_snapshot(base)?;
+                }
+            } else {
                 self.check_live_snapshot(program)?;
             }
+            capability_graph = members.capability_graph(self, program, target, !candidate)?;
             for provider in dependencies.values() {
                 self.check_live_snapshot(provider)?;
             }
@@ -5526,12 +5547,8 @@ impl Server {
             if !workspace.program.unified {
                 continue;
             }
-            // Drafts have no live dump to compare. Replay their own typed
-            // text and the exact inputs to any retained idempotency receipt.
-            for (key, row) in &workspace.program.tables["functions"] {
-                llmlang_spg::semantic_identity::SemanticFunction::from_row(key, row)
-                    .map_err(|e| validation(format!("workspace {id}: {e}")))?;
-            }
+            publication::check_draft_selection(self, &workspace.program)
+                .map_err(|e| validation(format!("workspace {id}: {e}")))?;
             let mut seen = BTreeSet::new();
             for (key, receipt) in &workspace.requests {
                 let revision = receipt.result["revision"].as_u64()
@@ -5851,6 +5868,7 @@ fn check_current_state(state: &State) -> Result<()> {
         .chain(state.workspaces.values().map(|workspace| &workspace.program))
     {
         verification_runs::check_layout(program)?;
+        verification_runs::check_identities(program)?;
     }
     let versions: BTreeSet<_> = state
         .snapshots

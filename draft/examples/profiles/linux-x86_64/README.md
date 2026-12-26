@@ -10,8 +10,9 @@ checks every full version and direct import before building the programs.
 3. Import each program directory here. Build with target `linux-x86_64`,
    passing the restored version and imports as expectations.
 
-The 43-function stdlib extends the 25-function framing selection in one
-workspace revision. The framing and bootstrap applications still select
+The 44-function stdlib extends the 25-function framing selection. The
+[search update](../../../reports/implementation-080-stdlib-consumers.md)
+retains the fallible join and adds position_iter. The framing and bootstrap applications still select
 the original stdlib. The two selections need separate catalogs. Hello
 and Echo previously used different stdlib imports. A caller version
 alone cannot distinguish those builds.
@@ -35,7 +36,9 @@ python3 -B tools/bootstrap/current_linux_examples.py draft/build/server/target/r
 ```
 
 The optional `--regenerate` step reauthors the eight new publications
-with ordinary MCP changes, verification and commit. It compares every
+with ordinary MCP changes, verification and commit. It first recreates
+the prior 43-row selection, then updates the four stdlib imports. Use
+`--author-store sqlite` for SQLite authoring. It compares every
 package file except the two run-specific verification history files.
 Replay clones each package with Git, checks all files, restores the
 ten selections in fresh File and SQLite stores, and writes build

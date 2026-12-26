@@ -301,6 +301,28 @@ def catalog_inventory(base):
     for table, report in publication["tables"].items():
         if sha256((live / (table + ".dump")).read_bytes()).hexdigest() != report["dump"]:
             raise ValueError(f"changed compiler {table} dump")
+    # Both launchers embed historical projector literals. Check the
+    # descriptor archive before exempting its function text from the
+    # raw substring scan. All imports, bindings and obligations stay in it.
+    descriptor = base / "packages/profiles/linux-descriptor-bootstrap" / compiler
+    if sha256((descriptor / "functions.dump").read_bytes()).hexdigest() != (
+            "103fb41d05de005174709d523665f2e28f91a86d279681bcc5ad49acdc723b5b"):
+        raise ValueError("changed descriptor compiler functions dump")
+    variant = archived_function_rows(descriptor)
+    changes = json.loads((base / "reports/implementation-080-descriptor-executables.json").read_bytes())[compiler]["changes"]
+    if (set(changes) != {"run_frame", "main"} or variant.keys() & retired
+            or wire.keys() - variant.keys() != {pins[k]["implementation"] for k in changes}
+            or variant.keys() - wire.keys() != {r["implementation"] for r in changes.values()}):
+        raise ValueError("descriptor compiler replacement inventory drift")
+    for role, change in changes.items():
+        prior = pins[role]["implementation"]
+        text = ("// stdlib " + publication["imports"]["stdlib:native_package"]
+                + " inputs 4f059fa0b74ea4fc10211b95da9c1c2dd1026bfc79e1f9d1e96f7bb703224477\n" + wire[prior][-1])
+        for row in changes.values():
+            text = text.replace(row["previous"], row["implementation"])
+        selected = variant[change["implementation"]]
+        if change["previous"] != prior or selected[-1] != text or selected[1] != change["body"]:
+            raise ValueError(f"{role}: changed descriptor compiler identity")
     decode = independent_decoder()
     totals = Counter()
     detached = {}
@@ -335,7 +357,7 @@ def catalog_inventory(base):
                 for table in ("functions", "bindings", "verification_obligations", "imports"):
                     for block in records(table):
                         raw = decode(MAGIC + block)
-                        if root == live and table == "functions":
+                        if root in (live, descriptor) and table == "functions":
                             # Exact named and semantic projector bytes are pinned above.
                             continue
                         if any(pin.encode() in raw for pin in retired):

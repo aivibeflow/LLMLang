@@ -236,8 +236,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
     } else if ast["body"]["kind"] == crate::named_function_text::record_mutation::KIND {
         crate::named_function_text::record_mutation::canonical(ast)?
     } else if ast["body"]["kind"] == file_buffer::KIND {
-        let (sig,calls) = file_buffer::decode(ast)?;
-        file_buffer::project(sig, &calls)?
+        file_buffer::decode(ast)?;
+        ast.clone()
     } else if ast["body"]["kind"] == ordinary_run_frame::KIND {
         ordinary_run_frame::Frame::from_body(ast)?.canonical_body()?
     } else if ast["body"]["kind"] == ordinary_project_helper::KIND {
@@ -8502,12 +8502,24 @@ pub fn resolve_scalar_package_call<'a>(
     imports: &[crate::unified_imports::Import],
     packages: &'a ScalarPackageCallCatalog,
 ) -> Result<&'a PackageCall> {
-    let candidates: Vec<_> = packages.keys().map(|reference| {
+    resolve_retained_package_call(authored, imports, packages.keys())
+}
+
+/// Resolve a path before the source fragment determines which signature
+/// checker applies. Consider every matching revision, including non-scalars.
+/// This identifies a requirement only. Its prototype and contract must still
+/// be checked against the selected interface before projecting a typed body.
+pub fn resolve_retained_package_call<'a>(
+    authored: &str,
+    imports: &[crate::unified_imports::Import],
+    references: impl Iterator<Item = &'a PackageCall> + Clone,
+) -> Result<&'a PackageCall> {
+    let candidates: Vec<_> = references.clone().map(|reference| {
         reference.validate()?;
         Ok((reference.package_slot.clone(), reference.qualified_interface.clone()))
     }).collect::<Result<Vec<_>>>()?;
     let (slot, interface) = crate::unified_imports::resolve_qualified_interface(authored, imports, &candidates)?;
-    let mut matches = packages.keys().filter(|reference|
+    let mut matches = references.filter(|reference|
         reference.package_slot == slot && reference.qualified_interface == interface);
     let reference = matches.next().ok_or_else(|| invalid("missing exact interface requirement"))?;
     if matches.next().is_some() {

@@ -39,6 +39,39 @@ pub(super) fn check_layout(program: &Program) -> Result<()> {
     Ok(())
 }
 
+// Current MCP publications use the server's versioned evidence identities.
+// Generic SPG fixtures may have opaque run ids. This checks identity only,
+// never whether an imported attempt proves the current verification query.
+pub(super) fn check_identities(program: &Program) -> Result<()> {
+    if !program.unified {
+        return Ok(());
+    }
+    let obligations = &program.tables["verification_obligations"];
+    for (key, row) in obligations {
+        let mut inputs = row.clone();
+        if inputs.as_object_mut().and_then(|fields| fields.remove("obligation_hash"))
+            != Some(json!(key))
+            || hash(&("llmlang-verification-obligation/v1", inputs))? != *key
+        {
+            return Err(super::validation("verification obligation identity mismatch"));
+        }
+    }
+    for (key, row) in &program.tables["verification_runs"] {
+        let field = |name: &str| row[name].as_str()
+            .ok_or_else(|| super::validation(format!("invalid verification run {name}")));
+        let obligation = field("obligation_hash")?;
+        if !obligations.contains_key(obligation) {
+            return Err(super::validation("verification run references a missing obligation"));
+        }
+        if field("run_id")? != key || run_identity(
+            obligation, field("status")?, field("toolchain_digest")?, field("checked_at")?,
+        )? != *key {
+            return Err(super::validation("verification run identity mismatch"));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn migrate_rows(program: &mut Program) -> Result<()> {
     for row in program.tables.get_mut("verification_runs").unwrap().values_mut() {
         if let Some(fields) = row.as_object_mut() {
@@ -716,6 +749,12 @@ fn clear_proof_keys(verification: &mut Value) {
     }
 }
 
+fn run_identity(
+    obligation: &str, status: &str, toolchain: &str, checked_at: &str,
+) -> Result<String> {
+    hash(&("llmlang-verification-run/v2", obligation, status, toolchain, checked_at))
+}
+
 fn run_row(
     obligation_hash: &str,
     status: &str,
@@ -723,9 +762,7 @@ fn run_row(
     checked_at: &str,
     certificate: Option<VerificationCertificate>,
 ) -> Result<(String, Value)> {
-    let run_id = hash(&(
-        "llmlang-verification-run/v2", obligation_hash, status, toolchain_digest, checked_at,
-    ))?;
+    let run_id = run_identity(obligation_hash, status, toolchain_digest, checked_at)?;
     let mut row = json!({
         "run_id": run_id, "obligation_hash": obligation_hash, "status": status,
         "toolchain_digest": toolchain_digest, "checked_at": checked_at,

@@ -90,6 +90,7 @@ def reject_mutations(client, work, path):
         ("package.pb", lambda data: data.replace(PINS["2285"].encode(), PINS["4ed2"].encode())),
         ("functions.index.pb", lambda data: data[:-1] + bytes([data[-1] ^ 1])),
         ("verification_obligations.dump", lambda data: data[:8]),
+        ("verification_runs.dump", lambda data: data[:-1]),
     ):
         bad = work / name / FRAMING
         shutil.copytree(path, bad)
@@ -97,7 +98,7 @@ def reject_mutations(client, work, path):
         changed = change(original)
         assert changed != original
         (bad / name).write_bytes(changed)
-        if name.endswith(".dump"):
+        if name == "verification_obligations.dump":
             (bad / "verification_obligations.index.pb").write_bytes(b"")
         error = client.call("import_package", {"path": str(bad)}, succeeds=False)
         print(name, error["code"], error["message"][:160], flush=True)

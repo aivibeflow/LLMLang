@@ -365,7 +365,18 @@ pub(super) fn check_requirements(
         && !report["dispatch"]["reserved_storage"].is_null()
     {
         let io = serde_json::from_value(report["requirements"].clone())?;
-        let frame = llmlang_spg::canonical_ast::ordinary_run_frame::Frame { io, catalog: ordinary_launcher::selected_catalog(package)? };
+        use llmlang_spg::canonical_ast::ordinary_run_frame::{Catalog, Frame};
+        let selected = ordinary_launcher::selected_catalog(package)?;
+        let catalog = if Catalog::descriptor_source(source) {
+            Catalog::for_inputs(selected.provider().0, llmlang_spg::canonical_ast::ordinary_run_frame::DESCRIPTOR_INPUTS)
+                .map_err(validation)?
+        } else {
+            if source.trim_start().starts_with("// stdlib") && !source.starts_with(&selected.header()) {
+                return Err(validation("incorrect ordinary frame input receipt"));
+            }
+            Catalog::for_version(selected.provider().0).map_err(validation)?
+        };
+        let frame = Frame { io, catalog };
         let named = llmlang_spg::named_function_text::NamedFunctionText::from_ordinary_run_frame(
             source, signature, &frame,
         ).map_err(validation)?;

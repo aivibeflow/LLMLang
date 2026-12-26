@@ -82,8 +82,9 @@ MAIN_HELPER = r'''
 '''
 
 @contextmanager
-def session(server, path, backend="file", *, env=None, request_timeout=480):
-    with daemon(server, "--state-dir", path, "--state-store", backend, env=env, shutdown_timeout=60) as (url, token):
+def session(server, path, backend="file", *, env=None, request_timeout=480, startup_timeout=10):
+    with daemon(server, "--state-dir", path, "--state-store", backend, env=env, shutdown_timeout=60,
+                startup_timeout=startup_timeout) as (url, token):
         with connect_http(url, token=token, timeout=request_timeout) as connection:
             yield TestSession(connection, path)
 

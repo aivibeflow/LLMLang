@@ -283,7 +283,7 @@ def call_references(node):
             yield from call_references(value)
 
 
-def inspect_flow(tables):
+def inspect_requirements(tables):
     flow, provider = tables[FLOW], tables[PACKAGE]
     refs = [r for fn in flow["functions"].values() for r in call_references(fn["semanticBody"])]
     assert len(refs) == len(STEPS)
@@ -295,6 +295,11 @@ def inspect_flow(tables):
         assert r["required_contract_hash"] == api["publicContractHash"]
         assert r["function_signature_hash"] == api["functionSignatureHash"]
         assert flow["interfaces"][key] == api
+
+
+def inspect_flow(tables):
+    inspect_requirements(tables)
+    flow = tables[FLOW]
 
     def implementation(name):
         (api,) = (x for x in flow["interfaces"].values() if x["name"] == FLOW + "." + name)

@@ -173,8 +173,10 @@ fn expr(expr_: &Expr, depth: usize) -> Result<String> {
             Ok(format!("{capture}|{}| {}", args.join(", "), expr(&value.body, depth)?))
         }
         Expr::Lit(syn::ExprLit { attrs, lit: Lit::Float(value) }) if attrs.is_empty() => Ok(value.to_string()),
-        Expr::Lit(syn::ExprLit { attrs, lit: Lit::CStr(value) }) if attrs.is_empty() && value.suffix().is_empty() =>
-            Ok(value.token().to_string()),
+        Expr::Lit(syn::ExprLit { attrs, lit: Lit::CStr(value) }) if attrs.is_empty() => {
+            super::c_literal_bytes(value)?;
+            Ok(value.token().to_string())
+        }
         Expr::Unary(value) if value.attrs.is_empty() && matches!(value.op, syn::UnOp::Neg(_)) =>
             Ok(format!("-{}", expr(&value.expr, depth)?)),
         Expr::Path(value) if value.attrs.is_empty() && value.qself.is_none() => name(&value.path),
@@ -441,5 +443,26 @@ mod tests {
         assert_eq!(render(&parse(original).unwrap()).unwrap(), original);
         let unsupported = r#"{ match ("a", 0) { ("a", 0) => 1, _ => 0 } }"#;
         assert!(render(&parse(unsupported).unwrap()).is_err());
+    }
+}
+
+#[test]
+fn c_literal_source_checks_spelling_and_exact_terminated_bytes() {
+    for (source, bytes) in [
+        (r#"c"/bin/sh""#, &b"/bin/sh\0"[..]),
+        (r#"c"\x2fbin/sh""#, &b"/bin/sh\0"[..]),
+        (r#"c"\xff""#, &b"\xff\0"[..]),
+        (r#"c"""#, &b"\0"[..]),
+    ] {
+        let value = syn::parse_str::<syn::LitCStr>(source).unwrap();
+        assert_eq!(super::c_literal_bytes(&value).unwrap().as_bytes_with_nul(), bytes);
+        let body = parse(&format!("{{ let path = {source}; return 0; }}")).unwrap();
+        let text = render(&body).unwrap();
+        assert!(text.contains(source));
+        check_canonical(&parse(&text).unwrap(), &text).unwrap();
+    }
+    for source in [r#"c"a\0b""#, r#"c"a\x00""#, r#"c"é""#, r#"c"a"tag"#] {
+        assert!(syn::parse_str::<syn::LitCStr>(source).ok()
+            .and_then(|v| super::c_literal_bytes(&v).ok()).is_none(), "{source}");
     }
 }

@@ -201,11 +201,13 @@ impl DirectCallSignature {
             return Err(invalid("invalid direct argument roles or arity"));
         }
         if argument_roles == &[ArgumentRole::Exclusive, ArgumentRole::Shared] {
-            // Only the fresh Some payload can be lent. No call can run
-            // between acquisition and this loan, or retain the view.
-            if !ids.checked_fallible_copy
-                || !matches!(arguments, [Expression::Binding { id: 6 }, Expression::Binding { id: 0 }])
-                || active.get(&0) != Some(&parameters[1])
+            // The complete body check permits only one loan, or two
+            // successive synchronous loans of the same fresh owner.
+            let [Expression::Binding { id: 6 }, Expression::Binding { id }] = arguments else {
+                return Err(invalid("expected the complete guarded append arguments"));
+            };
+            if !ids.checked_fallible_copy || *id > 1
+                || active.get(id) != Some(&parameters[1])
                 || !active.get(&6).is_some_and(|ty| role_compatible(&parameters[0], ty, ArgumentRole::Exclusive))
             {
                 return Err(invalid("expected a fresh exclusive allocation and the complete shared input"));
