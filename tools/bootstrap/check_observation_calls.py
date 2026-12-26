@@ -233,13 +233,14 @@ fn main(){
     subprocess.run([exe], check=True, timeout=30)
 
 
-def run(server, work, store):
+def replay(server, work, store, providers, controls, author, check, witness, initial, added):
+    """Restore each selection in a fresh store and reject the first selection's evidence on the second."""
     with session(server, work / "author", store) as c:
         ws, ids = providers(c)
         controls(c, ws, ids)
-        pub, report = author(c, ws, ids, "ByteVec")
+        pub, report = author(c, ws, ids, initial)
         archive = clean_git_package(work / "first", pub)
-    types = ["ByteVec"]
+    types = [initial]
     ledger = []
     for step in range(2):
         with session(server, work / ("reload" + str(step)), store) as c:
@@ -267,12 +268,17 @@ def run(server, work, store):
             witness(work, built, store, bool(step))
             ledger.append([pub["version_hash"], rows])
             if not step:
-                types.append("I32")
-                pub, report = author(c, reopened, ids, "I32")
+                types.append(added)
+                pub, report = author(c, reopened, ids, added)
                 updated = clean_git_package(work / "updated", pub)
+    stale_receipts(server, work, store, {"stdlib": archive}, {"stdlib": updated}, "stdlib", include_runs=True)
+    return ledger
+
+
+def run(server, work, store):
+    ledger = replay(server, work, store, providers, controls, author, check, witness, "ByteVec", "I32")
     assert ledger[0][1] == ledger[1][1][::2]
     assert len({r[-1] for r in ledger[1][1]}) == 4
-    stale_receipts(server, work, store, {"stdlib": archive}, {"stdlib": updated}, "stdlib", include_runs=True)
     print(store, [r[0] for r in ledger], hashed("adr045-observation-call", ledger))
     return ledger
 

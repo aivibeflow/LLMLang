@@ -5753,6 +5753,9 @@ pub(super) fn lower(
             && llmlang_spg::named_function_text::owned_cursor::signature(
                 &llmlang_spg::FunctionSignature { typed: signature.clone() });
         let native_type = |kind: &Value, parameter: bool| {
+            if !parameter && super::observation_call::covers(row) {
+                return super::observation_call::result(row);
+            }
             if super::owned_event::covers(row) {
                 return if parameter {
                     Ok(parse_quote!(&mut impl core::iter::Iterator<Item = Vec<u8>>))
