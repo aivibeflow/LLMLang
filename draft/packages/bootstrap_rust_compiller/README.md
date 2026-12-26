@@ -188,3 +188,41 @@ python3 -B "$tests/current_compiler_catalog_e2e.py" publish "$server" "$work/hos
 python3 -B "$tests/current_compiler_catalog_e2e.py" check "$server" "$work/replay" \
   --stage0 "$stage0" --authored "$work/hosted/receipt.json"
 ```
+
+## Four verified inputs in a separately sealed self-build
+
+Use the same tools as above from the repository root with a fresh output
+directory. This is one Linux x86-64 File O0 comparison.
+
+```sh
+python3 -B draft/build/server/tests/current_compiler_widths_e2e.py \
+  "$bin/llmlang-server" "$work/widths" --stage0 "$bin/llmlang-stage0" \
+  --self-build-linker draft/build/library/target/debug/examples/link_bootstrap_owned
+```
+
+Ordinary MCP publishes and restores a disposable `scalar_inputs` package.
+Its four exact stored bodies become additional public members of a temporary
+compiler version **before** the archive is sealed. The same implementations,
+signatures, semantic bodies, named bytes and contracts must survive a second
+publication and Git restore. The [comparison receipt](../../build/server/tests/fixtures/compiler_widths.json)
+pins the two package versions, scalar verification query, both sets of body
+and public refinement obligations, shared call obligation, selected members
+and Rust output. The build records the physical seed and handoff digests in
+`selfbuild/receipt.json` for that run. Publication metadata can vary.
+
+The existing hosted callable route supports these typed forms. Stage 1
+rebuilds all 39 selected members and Stage 2 must reproduce the concatenation.
+The original 35 emissions retain their existing digests. Both stages also
+emit the four members separately from the sealed bundle. Each native driver
+checks every U8 input pair for `byte_step` and the exact reverse-argument
+call in `step_reverse`, plus 64 pairs each for U64 absolute difference and
+I32 maximum. Reordering arguments fails the caller contract. Changing them
+under the old archive identity also fails admission.
+
+This exercises a direct implementation and required-contract ticket inside
+one selected compiler version. Neither compiler accepts the independent
+package as a new compilation unit. Supporting that would still require the
+separate authenticated archive and entry ABI described above. The scalar
+proofs are verified, the composed package remains partially verified and
+the native compiler build remains unchecked. No compiler source, runtime
+authority or maintained package selection changes.

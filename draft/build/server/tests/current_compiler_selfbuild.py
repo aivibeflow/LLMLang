@@ -72,7 +72,7 @@ def prepare(linker, work, entry, expected):
     return data
 
 
-def rebuild(root, linker, members, expected, seal, observer):
+def rebuild_owned(root, linker, members, expected, seal):
     """Only the admitted compiler, source bundle, runtime and checks cross the boundary."""
     compiler = root / "stage1"
     bundle = root / "bundle"
@@ -143,6 +143,15 @@ def rebuild(root, linker, members, expected, seal, observer):
     dependencies = (root / "inputs.d").read_text().splitlines()
     assert "stage2: runtime.rs owned.rs" in dependencies, dependencies
     assert digest(source.read_bytes()) == digest(runtime) and owned.read_bytes() == emitted
+    return parts
+
+
+def rebuild(root, linker, members, expected, seal, observer):
+    parts = rebuild_owned(root, linker, members, expected, seal)
+    compiler, stage2, bundle = root / "stage1", root / "stage2", root / "bundle"
+    emitted = b"".join(parts.values())
+    pin = expected["version"]
+    source = root / "runtime.rs"
     for trial in range(2):
         again = run([stage2, bundle], root)
         assert again == emitted
