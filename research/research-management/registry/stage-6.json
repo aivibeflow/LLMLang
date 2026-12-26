@@ -859,8 +859,10 @@
     {
       "id": "os-recovery",
       "goal": "Which service state and external effects can be recovered safely across a change of process generation?",
-      "status": "open",
-      "reports": {},
+      "status": "partial",
+      "reports": {
+        "append-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md"
+      },
       "criteria": [
         {
           "id": "c1",

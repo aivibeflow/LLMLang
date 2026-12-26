@@ -4595,6 +4595,8 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 OS-05 · Shared activation trace and interrupted control check](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/REPORT.md)
   - [RT-38 OS-05 · Prospective amendment for activation evidence](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md)
   - [RT-38 OS-05 · Activation after a shared startup failure](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md)
+- **os-recovery** (partial) — Which service state and external effects can be recovered safely across a change of process generation?
+  - [RT-38 OS-06 · Counter recovery and append replay after process exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md)
 - **ffi-toolchain-coverage** (completed) — Identify the strongest import and export evidence available for each target and linkage mode.
   - [Hosted FFI replay and SDK dependency boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md)
   - [RT-13 Bidirectional hosted FFI build and conformance boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md)
