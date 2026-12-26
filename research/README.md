@@ -226,6 +226,8 @@ The [first hosted ExecSpec receipt](runtime-and-systems/RT-38/X64-EXECSPEC-COLD-
 
 The [T13 sealed contention preflight](language-design/RT-01/RT-01-T13-SEALED-CONTENTION.md) checks ten overlapping scenarios against an independent order and state model.
 
+The [Boolean subterm development traces](formal-verification/RT-07/BOOLEAN-SUBTERMS-01/DEVELOPMENT.md) show how variable decoding can change while the root remains unchanged. Two adapter inputs have since changed. No registered run followed.
+
 The [Boolean history checker repeat](formal-verification/RT-07/BOOLEAN-ROWS-01/REPORT.md) examines the production witness loop and a skipped-valuation control under a fixed evaluator contract.
 
 The [RT-07 profile replay](formal-verification/RT-07/RT-07-PROFILE-REPLAY.md) traces both ordinary certificate formats through six cold history rechecks and individual premise controls. The [Logos binding audit](formal-verification/RT-07/RT-07-LOGOS-BINDING-GATE.md) checks local theorem dependencies and separates the upstream rule proof. The [Lean 4.34 rule audit](formal-verification/RT-07/RT-07-LOGOS-RULE-TRUST.md) tests native decisions, source binding and the limits of the upstream proof build.

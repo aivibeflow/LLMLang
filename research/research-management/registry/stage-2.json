@@ -160,7 +160,8 @@
         "r12": "research/formal-verification/RT-07/RT-07-PROFILE-REPLAY.md",
         "r13": "research/formal-verification/RT-07/RT-07-LOGOS-BINDING-GATE.md",
         "r14": "research/formal-verification/RT-07/RT-07-LOGOS-RULE-TRUST.md",
-        "r15": "research/formal-verification/RT-07/BOOLEAN-ROWS-01/REPORT.md"
+        "r15": "research/formal-verification/RT-07/BOOLEAN-ROWS-01/REPORT.md",
+        "r16": "research/formal-verification/RT-07/BOOLEAN-SUBTERMS-01/DEVELOPMENT.md"
       },
       "criteria": [
         {
@@ -203,7 +204,8 @@
             "r7",
             "r13",
             "r14",
-            "r15"
+            "r15",
+            "r16"
           ]
         }
       ]
