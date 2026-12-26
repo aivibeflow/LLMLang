@@ -47,7 +47,10 @@ encoding rules. Historical inputs retain their own profile and bytes.
 The [live named-body check](draft/reports/implementation-073-075-live-named.md)
 reconciles U018, U026, U030, U031, U035, U038 and U150 with the
 AG-2 and AG-3 requirements. The default daemon can inspect the selected
-graph. The production adoption gate and U147 remain open.
+graph. The [generic sum checks](draft/reports/implementation-073-075-parametric-sums.md)
+extend U005, U008–009, U011–012 and U014 with by-value Option and Result
+declarations and record the remaining edition coverage. The production
+adoption gate and U147 remain open.
 
 The [current readiness evidence ledger](draft/reports/implementation-073-075-readiness.md)
 tracks the remaining criteria, the active Linux dependency and consumer

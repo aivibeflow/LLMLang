@@ -263,10 +263,15 @@ def report(args):
     live_named = ["draft/reports/implementation-073-075-live-named." + ext for ext in ("md", "json")]
     live_named += ["tools/bootstrap/check_live_named_catalog.py", TESTS + "fixtures/framing_readiness.json",
                    SERVER + "inspection.rs", TESTS + "unified_named_writers_e2e.py"]
+    sums = ["draft/reports/implementation-073-075-parametric-sums.md",
+            "draft/reports/implementation-073-075-ast-vocabulary.json",
+            "tools/bootstrap/check_ast_vocabulary.py", "tools/bootstrap/check_parametric_sums.py",
+            "draft/src/library/named_function_text/parametric_sum.rs", SERVER + "structural_result.rs",
+            SERVER + "callable_source.rs", SERVER + "changes.rs"]
     references = {
         "AG-1": [PROFILE, "plan-adr.md"],
-        "AG-2": [SNAPSHOT, "tools/check_unified_coverage.py", SERVER + "named_catalog.rs", *live_named],
-        "AG-3": [SERVER + "lib.rs", "draft/adr/implementation-073-075-ast.md", *controls[:2], *live_named],
+        "AG-2": [SNAPSHOT, "tools/check_unified_coverage.py", SERVER + "named_catalog.rs", *live_named, *sums],
+        "AG-3": [SERVER + "lib.rs", "draft/adr/implementation-073-075-ast.md", *controls[:2], *live_named, *sums],
         "AG-4": projection + controls,
         "AG-5": [codec, release, TESTS + "mcp_upgrade_e2e.py"],
         "AG-6": [DOCS[1], "draft/build/library/proto/storage.proto", *projection, *controls, *live_named],

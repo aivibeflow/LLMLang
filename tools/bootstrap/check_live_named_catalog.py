@@ -131,7 +131,7 @@ def audit(args):
     historical = load(FIXTURES / "package_equivalence_snapshot.json")["rows"]
     historical_bodies = {r["body_hash"] for r in historical if r["status"] == "EQUIVALENT"}
     historical_pins = {r["impl_hash"] for r in historical}
-    rows, bodies = {}, set()
+    rows, bodies, preimages = {}, set(), []
     with daemon(args.production.resolve(), "--state-store", args.store, "--state-dir", args.state,
                 startup_timeout=300, shutdown_timeout=180) as (url, token):
         with connect_http(url, token=token, timeout=900) as connection:
@@ -143,6 +143,8 @@ def audit(args):
                 tables, functions = inspect(client, path, name, package)
                 assert not historical_pins.intersection(functions)
                 bodies.update(r["body_hash"] for r in functions.values())
+                if args.preimages:
+                    preimages.extend(f["canonical_body"] for f in functions.values())
                 if name == FRAMING:
                     pairs = corrected(tables, functions, package, framing)
                 for slot, pin in package["imports"].items():
@@ -159,6 +161,10 @@ def audit(args):
     assert sum(r["rows"] for r in rows.values()) == expected["implementations"]
     assert sum(r["selected"] for r in rows.values()) == expected["selected"]
     assert len(bodies) == 274 and len(bodies & historical_bodies) == 107
+    if args.preimages:
+        with args.preimages.open("x") as output:
+            for tree in preimages:
+                print(json.dumps(tree), file=output)
     return dict(packages=rows, corrected_to_historical=pairs)
 
 
@@ -167,6 +173,7 @@ if __name__ == "__main__":
     for name in ("production", "state", "recovery", "framing", "receipt"):
         parser.add_argument(name, type=Path)
     parser.add_argument("--previous", type=Path, help="also reconcile the numeric and reserved recovery ledgers")
+    parser.add_argument("--preimages", type=Path, help="export canonical bodies for vocabulary comparison")
     parser.add_argument("--store", choices=("file", "sqlite"), default="sqlite")
     args = parser.parse_args()
     if not __debug__:
