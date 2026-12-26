@@ -95,7 +95,9 @@ receipt count. Local SHA-256 identities include build path and debug data.
 ## Stop boundary
 
 The test ELF requires the sel4test-driver CPIO image and booted PC99 kernel.
-This workspace lacked cpio and qemu-system-x86_64. Next qualify one isolated
+At initial compilation cpio and qemu-system-x86_64 were absent. Both were
+subsequently provisioned for the [prospective protocol](protocol.md). After
+coordinator authorization qualify one isolated
 development boot with per-event serial capture and a 120 second deadline.
 Run python3 -B check.py trace on the complete serial log. Reject omissions,
 duplicates, reordered releases, changed balances and sibling substitutions
