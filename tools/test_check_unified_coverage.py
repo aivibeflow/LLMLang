@@ -190,6 +190,20 @@ class CatalogTests(unittest.TestCase):
             with self.assertRaisesRegex(ValueError, "changed compiler verification_runs dump"):
                 catalog_inventory(base)
 
+    def test_reject_retired_framing_binding_in_current_selection(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        binding = Path("bootstrap_spg_framing/bindings.dump")
+        archived = (base / "build/server/tests/fixtures" / binding).read_bytes()
+        live = base / "packages" / binding
+        original = Path.read_bytes
+        with patch.object(Path, "read_bytes", lambda p: archived if p == live else original(p)):
+            with self.assertRaisesRegex(ValueError, "bootstrap_spg_framing: retired implementation pin in bindings"):
+                catalog_inventory(base)
+
     def test_retired_framing_pin_in_live_selection(self):
         import json
         from pathlib import Path

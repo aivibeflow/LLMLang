@@ -296,6 +296,14 @@ def catalog_inventory(base):
             raise ValueError(f"{name}: changed compiler identity")
         if sum(named.count(pin) for pin in retired) != row["historical_literals"]:
             raise ValueError(f"{name}: changed historical literal count")
+    # The compiler receipt above counts historical stdio and compiler
+    # literals only. Retired framing pins have no such exemption.
+    framing = "bootstrap_spg_framing"
+    archive = tests / "fixtures" / framing / "functions.json"
+    retired_framing = {row["implHash"] for row in json.loads(archive.read_bytes())}
+    retired.update(retired_framing)
+    if len(retired_framing) != 55 or len(retired) != 92:
+        raise ValueError("retired bootstrap implementation inventory drift")
     if publication["tables"].keys() != {"functions", "bindings", "verification_obligations", "verification_runs"}:
         raise ValueError("missing compiler table receipt")
     for table, report in publication["tables"].items():
@@ -346,11 +354,6 @@ def catalog_inventory(base):
         if change["previous"] != prior or selected[-1] != text or selected[1] != change["body"]:
             raise ValueError(f"{role}: changed descriptor compiler identity")
     decode = independent_decoder()
-    # Keep compiler literal accounting above scoped to the original fixture.
-    retired.update(r["implHash"] for r in json.loads(
-        (tests / "fixtures/bootstrap_spg_framing/functions.json").read_bytes()))
-    if len(retired) != 92:
-        raise ValueError("retired implementation roster drift")
     totals = Counter()
     bodies, declarations = set(), set()
     detached = {}
@@ -385,10 +388,9 @@ def catalog_inventory(base):
                 for table in ("functions", "bindings", "verification_obligations", "imports"):
                     for block in records(table):
                         raw = decode(MAGIC + block)
-                        if root in (live, descriptor) and table == "functions":
-                            # Exact named and semantic projector bytes are pinned above.
-                            continue
-                        if any(pin.encode() in raw for pin in retired):
+                        projector = root in (live, descriptor) and table == "functions"
+                        forbidden = retired_framing if projector else retired
+                        if any(pin.encode() in raw for pin in forbidden):
                             raise ValueError(f"{label}: retired implementation pin in {table}")
                 named = archived_function_rows(root)
                 if named.keys() & retired:
@@ -410,7 +412,7 @@ def catalog_inventory(base):
                         raise ValueError(f"{label}: unclassified named row {pin}")
                 continue
 
-            if {owner, compiler}.intersection(json.loads((root / "manifest.json").read_bytes())["dependencies"]):
+            if {owner, compiler, framing}.intersection(json.loads((root / "manifest.json").read_bytes())["dependencies"]):
                 raise ValueError(f"{label}: stale V15 selection")
             version = json.loads((root / "package.json").read_bytes())["selection"]["version"]
             selected, = (v["versionHash"] for v in rows("versions") if v["version"] == version)
