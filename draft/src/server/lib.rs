@@ -469,6 +469,7 @@ struct Workspace {
 
 #[derive(Default)]
 struct FileResourceChecks {
+    descriptor_transfers: BTreeMap<String, Value>,
     closes: BTreeMap<String, Value>,
     opens: BTreeMap<String, Value>,
     seeks: BTreeMap<String, Value>,
@@ -1761,6 +1762,7 @@ impl Server {
         }
         let (output, _) = self.native_output_for(program, &mut package.clone(), native::LINUX_X86_64, false,
             RuntimeProfile::Auto, None, #[cfg(test)] None)?;
+        let mut descriptor_transfers = BTreeMap::new();
         for (implementation, row) in resources {
             let expected = match row["canonical_body"]["body"]["kind"].as_str() {
                 Some(llmlang_spg::canonical_ast::dispatch::KIND) => {
@@ -1779,6 +1781,18 @@ impl Server {
             if !output.calls.get(implementation).is_some_and(|calls| calls.len() == expected) {
                 return Err(validation("File resource publication requires its checked operation in the Linux output"));
             }
+            if row["canonical_body"]["body"]["kind"] == "file_acquisition" {
+                // Reconstruct from the owning graph after native assembly checks.
+                let plan = native_resource::stdio_shape::replay_acquisition(
+                    self, program, &program.package(), implementation, row)?;
+                if output.calls.get(implementation) != Some(&BTreeSet::from([plan.call.clone()]))
+                    || output.calls.get(&plan.call.callee_impl_hash) != Some(&BTreeSet::from([plan.raw.clone()])) {
+                    return Err(validation("descriptor transfer lost its exact emitted fcntl path"));
+                }
+                let evidence = native_resource::affine::descriptor_transfer::compose(
+                    implementation, &plan, &output.file_closes, &output.file_seeks)?;
+                descriptor_transfers.insert(implementation.clone(), evidence);
+            }
             if row["canonical_body"]["body"]["kind"] == "file_close"
                 && !output.file_closes.contains_key(implementation)
             {
@@ -1795,7 +1809,7 @@ impl Server {
                 return Err(validation("bootstrap stdio acquisition publication requires assembled caller and selected cleanup evidence"));
             }
         }
-        Ok(FileResourceChecks { opens: output.file_opens, closes: output.file_closes, seeks: output.file_seeks,
+        Ok(FileResourceChecks { descriptor_transfers, opens: output.file_opens, closes: output.file_closes, seeks: output.file_seeks,
             stdio_forwards: output.stdio_forwards })
     }
 
@@ -3513,6 +3527,16 @@ impl Server {
                         check["predicate"] = json!(plan.op.predicate());
                         check["rule_hash"] = plan.proof["rule_hash"].clone();
                         check["errno_adapter"] = plan.proof.clone();
+                        if matches!(plan.op, errno_adapter::Op::Dup | errno_adapter::Op::Dup3) {
+                            // A checked integer conversion cannot mint or displace an owner.
+                            check["descriptor_authority"] = json!({
+                                "status": "UNSUPPORTED", "profile": "linux_file_descriptor",
+                                "scalar_query_hash": plan.proof["query_hash"],
+                                "missing_relation": if plan.op == errno_adapter::Op::Dup3 {
+                                    "atomic_replacement_with_destination_authority"
+                                } else { "fresh_acquisition_from_borrowed_source" },
+                            });
+                        }
                         pointer_origin_checks.push(errno_adapter::origin(row, hash, &plan, &boundaries, check.clone())?);
                         check["status"] = json!("PROVED_UNDER_ASSUMPTION");
                         syscall_checks.push(check);
@@ -4339,6 +4363,7 @@ impl Server {
                     report["report"]["file_cleanup_native_source"] = json!("CHECKED");
                     if acquisitions {
                         report["report"]["file_acquisition_native_source"] = json!("CHECKED_CONDITIONAL");
+                        report["report"]["descriptor_transfers"] = json!(checked.descriptor_transfers);
                     }
                     if reads {
                         report["report"]["file_read_native_source"] = json!("CHECKED_CONDITIONAL");
