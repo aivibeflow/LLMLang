@@ -4587,10 +4587,12 @@ The [registry guide](research/research-management/registry/README.md) explains t
 - **os-resource-domains** (partial) — Can independently replaceable LLMLang components confine authority and account for all delegated resources?
   - [RT-38 OS-02 · Linux descriptor leases and an interrupted ledger check](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-01/REPORT.md)
   - [RT-38 OS-02 · Descriptor ledger qualification on archived traces](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/LEASE-FD-AUDIT-01/REPORT.md)
+  - [CQ-LEASE-01 — Linux descriptor transfer through wrap and peer exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md)
 - **os-async-ipc** (partial) — When do asynchronous protocols improve on a synchronous seL4 call while preserving delivery and buffer ownership?
   - [RT-38 OS-03 · Conditional signalling in a single-slot completion queue](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md)
   - [RT-38 OS-03 · Repeated waits across two generations](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md)
   - [RT-38 OS-03 · A Linux eventfd read can cover 100 completions](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md)
+  - [CQ-LEASE-01 — Linux descriptor transfer through wrap and peer exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md)
 - **os-namespace-routing** (partial) — Can applications customize resource lookup without changing the authority or identity of existing open objects?
   - [RT-38 OS-05 · os-namespace-routing/c1 · protocol 1](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md)
   - [RT-38 OS-05 · Two client roots and translator launches](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md)

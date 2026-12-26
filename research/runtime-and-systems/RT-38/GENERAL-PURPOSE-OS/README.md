@@ -78,7 +78,7 @@ After the basic allocator, compare demand paging, copy-on-write and swap with re
 
 The [Linux descriptor lease study](LEASE-FD-01/REPORT.md) recorded both quota policies through teardown. Its independent checker stopped on reordered evidence, leaving the comparison inconclusive. The [replacement ledger](LEASE-FD-AUDIT-01/REPORT.md) reconciled the eight archived traces and rejected ten original evidence changes plus one missing-field control.
 
-The [paired Linux transfer protocol](CQ-LEASE-01/protocol.md) schedules 10,000 allocation cycles per policy with private descriptors and a separate peer exit.
+The [paired Linux trace](CQ-LEASE-01/REPORT.md) settled 20,002 loans per policy across 10,000 normal epochs and one exit each. Physical frame and capability accounting remain open.
 
 ## OS-03 Asynchronous IPC
 
@@ -119,7 +119,7 @@ The [single-slot model](CQ-ARM-01/REPORT.md) used three conditional signals vers
 
 In the [Linux eventfd prototype](CQ-EVENTFD-01/REPORT.md), one counter read returned 1 for 100 shared replies after producer exit. Using that value as queue depth stranded a reply in a two-slot control.
 
-The [Linux lease and completion protocol](CQ-LEASE-01/protocol.md) adds read-only descriptor transfer, reverse replies, cancellation and supervised peer exit.
+The [Linux lease and completion run](CQ-LEASE-01/REPORT.md) checked reversed replies through 79 wraps per policy and settled two outstanding loans on each peer exit.
 
 ## OS-04 CPU policy and scaling
 
