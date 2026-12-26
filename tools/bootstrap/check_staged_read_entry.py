@@ -246,6 +246,28 @@ def owned_control(c, work):
                       status=check["status"], source=check["boogie_source_sha256"])
 
 
+def published_runs(c):
+    return c.call("inspect_spg", {"package_name": "stdlib", "include_record_graph": True})["tables"]["verification_runs"]
+
+
+def check_constructor_replay(authored, restored, runs):
+    # Authoring generates the witness. The clean import must independently
+    # recheck the very same certificate from this committed package.
+    expected = deepcopy(authored)
+    body, = (r for r in expected["checks"] if r["kind"] == "body_conformance")
+    replay, = (r for r in restored["checks"] if r["kind"] == "body_conformance")
+    assert body["certificate_evidence"]["source"] == "generated"
+    assert "verification_run_reuse" not in body and body["solver_check"] is False
+    run = runs[replay["verification_run_reuse"]["run_id"]]
+    assert run["status"] == "VERIFIED" and run["certificate"] == body["checked_certificate"]
+    body["certificate_evidence"]["source"] = "replayed"
+    body["verification_run_reuse"] = dict(
+        source="package", run_id=run["runId"], obligation_hash=run["obligationHash"],
+        certificate_rechecked=True, solver_check_avoided=True,
+    )
+    assert restored == expected
+
+
 def run(server, base, graph, store):
     work = base / store
     with group.session(server, work, store, request_timeout=600) as c:
@@ -278,6 +300,7 @@ def run(server, base, graph, store):
         path = io.clean_git_package(work / "git-control", pub)
         prepared = packet["startup"]["lowering"]["path"]
         clean, checked = conversion.author(c, work, prepared)
+        runs = published_runs(c)
         print(store, packet["query_hash"], len(failures), flush=True)
     with group.session(server, work, store, request_timeout=600) as c:
         assert replay(c, ws) == packet
@@ -285,7 +308,8 @@ def run(server, base, graph, store):
         restored_graph = dict(graph, stdlib=dict(graph["stdlib"], package_path=clean))
         group.restore(c, restored_graph)
         opened = c.call("open_workspace", {"package_name": "stdlib"})
-        assert conversion.verify_constructor(c, opened, prepared) == checked
+        assert published_runs(c) == runs
+        check_constructor_replay(checked, conversion.verify_constructor(c, opened, prepared), runs)
         checked["version"] = group.VERSIONS["stdlib"]
         checked["native"] = {str(level): conversion.observe(c, work / f"path-O{level}", level,
                                                            restored_graph, prepared) for level in (0, 3)}
