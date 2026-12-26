@@ -186,6 +186,15 @@ fn successful_parts(check: &Value) -> Value {
     Value::Object(proof)
 }
 
+fn procedures_for(check: &Value) -> impl Iterator<Item = &str> {
+    [
+        check["body_procedure"].as_str(),
+        check["refinement_procedure"].as_str(),
+        check["domains"]["provided"]["procedure"].as_str(),
+        check["domains"]["public"]["procedure"].as_str(),
+    ].into_iter().flatten()
+}
+
 fn restore(check: &mut Value, proof: &Value, reused: &mut BTreeSet<String>) -> (usize, usize) {
     if !proof["domains"].is_object() {
         return (0, 0);
@@ -391,6 +400,17 @@ pub(super) fn verify(
                         reused_verified += verified;
                         reused_probes += probes;
                     }
+                    super::ci_trace::record(|| {
+                        use super::ci_trace::{digest, Event};
+                        let expected = procedures_for(check).count();
+                        let decision = match check["reused_procedures"].as_array().map(Vec::len) {
+                            Some(n) if n == expected => "receipt",
+                            Some(_) => "partial",
+                            None => "miss",
+                        };
+                        Some(Event::new("boogie_receipt", (digest(&query)?, key.clone()),
+                            cache.fingerprint().into(), decision, "lookup"))
+                    });
                     keys.insert(name, key);
                 }
             }
@@ -399,15 +419,7 @@ pub(super) fn verify(
     })?;
     let fresh = checks
         .iter()
-        .flat_map(|check| {
-            [
-                check["body_procedure"].as_str(),
-                check["refinement_procedure"].as_str(),
-                check["domains"]["provided"]["procedure"].as_str(),
-                check["domains"]["public"]["procedure"].as_str(),
-            ]
-        })
-        .flatten()
+        .flat_map(procedures_for)
         .filter(|name| !reused.contains(*name))
         .collect::<Vec<_>>();
     if !reused.is_empty() {
@@ -437,6 +449,12 @@ pub(super) fn verify(
     };
     let result =
         boogie_process::run(&json!({"action":"prove", "source":source, "procedures":procedures}));
+    super::ci_trace::record(|| {
+        use super::ci_trace::{digest, Event};
+        Some(Event::new("boogie_batch", (digest(&source)?, digest(&procedures)?),
+            cache.as_ref()?.fingerprint().into(), "submitted",
+            if result["status"] == "complete" { "complete" } else { "other" }))
+    });
     if result["status"] != "complete" {
         report["checks"] = json!(checks);
         return Ok(tool_error(report, &result));

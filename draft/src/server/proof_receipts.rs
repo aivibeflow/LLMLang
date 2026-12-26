@@ -80,6 +80,8 @@ impl ProofReceipts {
         }
     }
 
+    pub fn fingerprint(&self) -> &str { &self.fingerprint }
+
     pub fn key(&self, inputs: &Value) -> Option<String> {
         receipt_key(&self.fingerprint, inputs)
     }

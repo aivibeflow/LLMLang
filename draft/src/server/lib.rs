@@ -11,6 +11,7 @@ mod byte_search;
 mod byte_update;
 pub use bootstrap_scalar::emit_bootstrap_scalar;
 mod cache_stats;
+mod ci_trace;
 mod c_abi;
 mod c_string_proof;
 mod contract_frontend;
@@ -2948,6 +2949,7 @@ impl Server {
     ) -> Result<Value> {
         let stats = (action == "verify" && !cache_stats::active() && cache_stats::journal_enabled())
             .then(cache_stats::Scope::start);
+        let _trace = stats.as_ref().map(|_| ci_trace::Scope::start(None));
         let (domain, step) = if action == "verify" {
             ("llmlang-backend-obligation-input/v1", "workspace obligations")
         } else {
@@ -4356,6 +4358,7 @@ impl Server {
 
     fn verify_revision(&self, args: &RevisionInput, operation: &str) -> Result<RevisionVerification> {
         let stats = cache_stats::Scope::start();
+        let _trace = ci_trace::Scope::start(Some(&args.workspace_id));
         let _probe_scope = boogie_verify::probe::Scope::start();
         let workspace = self.checked_workspace(args)?;
         let program = &workspace.program;

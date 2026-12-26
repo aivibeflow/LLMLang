@@ -64,6 +64,7 @@ def exercise(binary, root, baseline):
     assert set(rows) == {"cold", "warm", "receipt", "import"} and len(set(rows.values())) == 1, rows
     print("obligation, context, query, toolchain", *rows["warm"])
     assert len(journal.read_text().splitlines()) == 5
+    return rows["warm"]
 
 
 if __name__ == "__main__":

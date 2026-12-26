@@ -1,0 +1,759 @@
+{
+  "complete": true,
+  "jobs": {
+    "authoring": {
+      "counts": {
+        "boogie_batches_started": 11,
+        "boogie_records": 28,
+        "certificates_generated": 2,
+        "certificates_rechecked": 2,
+        "certificates_replayed": 2,
+        "generation_hits": 95,
+        "generation_misses": 99,
+        "history_checks_avoided": 7,
+        "history_detail_records": 28,
+        "history_hits": 7,
+        "history_misses": 47,
+        "history_no_candidate": 7,
+        "history_secondary_hits": 2,
+        "history_unadmitted_candidate": 40,
+        "local_rows": 5,
+        "package_checks_avoided": 2,
+        "package_rows": 2,
+        "records": 28,
+        "verdict_hits": 13,
+        "verdict_misses": 120,
+        "z3_started": 53
+      },
+      "coverage": "recorded",
+      "operations": {
+        "commit_workspace": {
+          "boogie_batches_started": 3,
+          "boogie_records": 7,
+          "certificates_generated": 0,
+          "certificates_rechecked": 0,
+          "certificates_replayed": 0,
+          "generation_hits": 28,
+          "generation_misses": 10,
+          "history_checks_avoided": 2,
+          "history_detail_records": 7,
+          "history_hits": 2,
+          "history_misses": 2,
+          "history_no_candidate": 2,
+          "history_secondary_hits": 1,
+          "history_unadmitted_candidate": 0,
+          "local_rows": 2,
+          "package_checks_avoided": 0,
+          "package_rows": 0,
+          "records": 7,
+          "verdict_hits": 5,
+          "verdict_misses": 7,
+          "z3_started": 1
+        },
+        "verify_workspace": {
+          "boogie_batches_started": 8,
+          "boogie_records": 21,
+          "certificates_generated": 2,
+          "certificates_rechecked": 2,
+          "certificates_replayed": 2,
+          "generation_hits": 67,
+          "generation_misses": 89,
+          "history_checks_avoided": 5,
+          "history_detail_records": 21,
+          "history_hits": 5,
+          "history_misses": 45,
+          "history_no_candidate": 5,
+          "history_secondary_hits": 1,
+          "history_unadmitted_candidate": 40,
+          "local_rows": 3,
+          "package_checks_avoided": 2,
+          "package_rows": 2,
+          "records": 21,
+          "verdict_hits": 8,
+          "verdict_misses": 113,
+          "z3_started": 52
+        }
+      }
+    },
+    "numeric": {
+      "counts": {
+        "boogie_batches_started": 0,
+        "boogie_records": 10,
+        "certificates_generated": 0,
+        "certificates_rechecked": 0,
+        "certificates_replayed": 0,
+        "generation_hits": 40,
+        "generation_misses": 18,
+        "history_checks_avoided": 0,
+        "history_detail_records": 10,
+        "history_hits": 0,
+        "history_misses": 0,
+        "history_no_candidate": 0,
+        "history_secondary_hits": 0,
+        "history_unadmitted_candidate": 0,
+        "local_rows": 0,
+        "package_checks_avoided": 0,
+        "package_rows": 0,
+        "records": 10,
+        "verdict_hits": 14,
+        "verdict_misses": 37,
+        "z3_started": 92
+      },
+      "coverage": "recorded",
+      "operations": {
+        "commit_workspace": {
+          "boogie_batches_started": 0,
+          "boogie_records": 3,
+          "certificates_generated": 0,
+          "certificates_rechecked": 0,
+          "certificates_replayed": 0,
+          "generation_hits": 13,
+          "generation_misses": 2,
+          "history_checks_avoided": 0,
+          "history_detail_records": 3,
+          "history_hits": 0,
+          "history_misses": 0,
+          "history_no_candidate": 0,
+          "history_secondary_hits": 0,
+          "history_unadmitted_candidate": 0,
+          "local_rows": 0,
+          "package_checks_avoided": 0,
+          "package_rows": 0,
+          "records": 3,
+          "verdict_hits": 2,
+          "verdict_misses": 9,
+          "z3_started": 28
+        },
+        "verify_workspace": {
+          "boogie_batches_started": 0,
+          "boogie_records": 7,
+          "certificates_generated": 0,
+          "certificates_rechecked": 0,
+          "certificates_replayed": 0,
+          "generation_hits": 27,
+          "generation_misses": 16,
+          "history_checks_avoided": 0,
+          "history_detail_records": 7,
+          "history_hits": 0,
+          "history_misses": 0,
+          "history_no_candidate": 0,
+          "history_secondary_hits": 0,
+          "history_unadmitted_candidate": 0,
+          "local_rows": 0,
+          "package_checks_avoided": 0,
+          "package_rows": 0,
+          "records": 7,
+          "verdict_hits": 12,
+          "verdict_misses": 28,
+          "z3_started": 64
+        }
+      }
+    },
+    "numeric-repeat": {
+      "counts": {
+        "boogie_batches_started": 0,
+        "boogie_records": 3,
+        "certificates_generated": 0,
+        "certificates_rechecked": 0,
+        "certificates_replayed": 0,
+        "generation_hits": 13,
+        "generation_misses": 2,
+        "history_checks_avoided": 0,
+        "history_detail_records": 3,
+        "history_hits": 0,
+        "history_misses": 0,
+        "history_no_candidate": 0,
+        "history_secondary_hits": 0,
+        "history_unadmitted_candidate": 0,
+        "local_rows": 0,
+        "package_checks_avoided": 0,
+        "package_rows": 0,
+        "records": 3,
+        "verdict_hits": 2,
+        "verdict_misses": 6,
+        "z3_started": 15
+      },
+      "coverage": "recorded",
+      "operations": {
+        "commit_workspace": {
+          "boogie_batches_started": 0,
+          "boogie_records": 2,
+          "certificates_generated": 0,
+          "certificates_rechecked": 0,
+          "certificates_replayed": 0,
+          "generation_hits": 9,
+          "generation_misses": 1,
+          "history_checks_avoided": 0,
+          "history_detail_records": 2,
+          "history_hits": 0,
+          "history_misses": 0,
+          "history_no_candidate": 0,
+          "history_secondary_hits": 0,
+          "history_unadmitted_candidate": 0,
+          "local_rows": 0,
+          "package_checks_avoided": 0,
+          "package_rows": 0,
+          "records": 2,
+          "verdict_hits": 2,
+          "verdict_misses": 4,
+          "z3_started": 10
+        },
+        "verify_workspace": {
+          "boogie_batches_started": 0,
+          "boogie_records": 1,
+          "certificates_generated": 0,
+          "certificates_rechecked": 0,
+          "certificates_replayed": 0,
+          "generation_hits": 4,
+          "generation_misses": 1,
+          "history_checks_avoided": 0,
+          "history_detail_records": 1,
+          "history_hits": 0,
+          "history_misses": 0,
+          "history_no_candidate": 0,
+          "history_secondary_hits": 0,
+          "history_unadmitted_candidate": 0,
+          "local_rows": 0,
+          "package_checks_avoided": 0,
+          "package_rows": 0,
+          "records": 1,
+          "verdict_hits": 0,
+          "verdict_misses": 2,
+          "z3_started": 5
+        }
+      }
+    }
+  },
+  "proof_identities": {
+    "breakdown": [
+      {
+        "decision": "submitted",
+        "events": 3,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "commit_workspace",
+        "outcome": "complete",
+        "route": "boogie_batch"
+      },
+      {
+        "decision": "submitted",
+        "events": 6,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "complete",
+        "route": "boogie_batch"
+      },
+      {
+        "decision": "miss",
+        "events": 6,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "commit_workspace",
+        "outcome": "lookup",
+        "route": "boogie_receipt"
+      },
+      {
+        "decision": "receipt",
+        "events": 2,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "commit_workspace",
+        "outcome": "lookup",
+        "route": "boogie_receipt"
+      },
+      {
+        "decision": "miss",
+        "events": 11,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "lookup",
+        "route": "boogie_receipt"
+      },
+      {
+        "decision": "receipt",
+        "events": 4,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "lookup",
+        "route": "boogie_receipt"
+      },
+      {
+        "decision": "package",
+        "events": 2,
+        "intent": "cold",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "boolean_certificate"
+      },
+      {
+        "decision": "unadmitted",
+        "events": 14,
+        "intent": "cold",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "sequence"
+      },
+      {
+        "decision": "certificate_miss",
+        "events": 2,
+        "intent": "negative",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "sequence"
+      },
+      {
+        "decision": "unadmitted",
+        "events": 13,
+        "intent": "negative",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "sequence"
+      },
+      {
+        "decision": "absent",
+        "events": 1,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "commit_workspace",
+        "outcome": "unknown",
+        "route": "sequence"
+      },
+      {
+        "decision": "local",
+        "events": 2,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "commit_workspace",
+        "outcome": "verified",
+        "route": "sequence"
+      },
+      {
+        "decision": "receipt",
+        "events": 1,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "commit_workspace",
+        "outcome": "verified",
+        "route": "sequence"
+      },
+      {
+        "decision": "absent",
+        "events": 4,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "sequence"
+      },
+      {
+        "decision": "local",
+        "events": 3,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "sequence"
+      },
+      {
+        "decision": "receipt",
+        "events": 1,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "sequence"
+      },
+      {
+        "decision": "unadmitted",
+        "events": 4,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "sequence"
+      },
+      {
+        "decision": "started",
+        "events": 16,
+        "intent": "cold",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "unsat",
+        "route": "z3"
+      },
+      {
+        "decision": "started",
+        "events": 17,
+        "intent": "negative",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "unsat",
+        "route": "z3"
+      },
+      {
+        "decision": "started",
+        "events": 1,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "commit_workspace",
+        "outcome": "sat",
+        "route": "z3"
+      },
+      {
+        "decision": "started",
+        "events": 8,
+        "intent": "unspecified",
+        "job": "authoring",
+        "operation": "verify_workspace",
+        "outcome": "unsat",
+        "route": "z3"
+      },
+      {
+        "decision": "miss",
+        "events": 4,
+        "intent": "unspecified",
+        "job": "numeric",
+        "operation": "commit_workspace",
+        "outcome": "rejected",
+        "route": "floating"
+      },
+      {
+        "decision": "miss",
+        "events": 5,
+        "intent": "unspecified",
+        "job": "numeric",
+        "operation": "commit_workspace",
+        "outcome": "verified",
+        "route": "floating"
+      },
+      {
+        "decision": "receipt",
+        "events": 2,
+        "intent": "unspecified",
+        "job": "numeric",
+        "operation": "commit_workspace",
+        "outcome": "verified",
+        "route": "floating"
+      },
+      {
+        "decision": "miss",
+        "events": 20,
+        "intent": "unspecified",
+        "job": "numeric",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "floating"
+      },
+      {
+        "decision": "public_receipt",
+        "events": 2,
+        "intent": "unspecified",
+        "job": "numeric",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "floating"
+      },
+      {
+        "decision": "receipt",
+        "events": 10,
+        "intent": "unspecified",
+        "job": "numeric",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "floating"
+      },
+      {
+        "decision": "started",
+        "events": 17,
+        "intent": "unspecified",
+        "job": "numeric",
+        "operation": "commit_workspace",
+        "outcome": "sat",
+        "route": "z3"
+      },
+      {
+        "decision": "started",
+        "events": 11,
+        "intent": "unspecified",
+        "job": "numeric",
+        "operation": "commit_workspace",
+        "outcome": "unsat",
+        "route": "z3"
+      },
+      {
+        "decision": "started",
+        "events": 30,
+        "intent": "unspecified",
+        "job": "numeric",
+        "operation": "verify_workspace",
+        "outcome": "sat",
+        "route": "z3"
+      },
+      {
+        "decision": "started",
+        "events": 34,
+        "intent": "unspecified",
+        "job": "numeric",
+        "operation": "verify_workspace",
+        "outcome": "unsat",
+        "route": "z3"
+      },
+      {
+        "decision": "miss",
+        "events": 2,
+        "intent": "unspecified",
+        "job": "numeric-repeat",
+        "operation": "commit_workspace",
+        "outcome": "rejected",
+        "route": "floating"
+      },
+      {
+        "decision": "miss",
+        "events": 2,
+        "intent": "unspecified",
+        "job": "numeric-repeat",
+        "operation": "commit_workspace",
+        "outcome": "verified",
+        "route": "floating"
+      },
+      {
+        "decision": "receipt",
+        "events": 2,
+        "intent": "unspecified",
+        "job": "numeric-repeat",
+        "operation": "commit_workspace",
+        "outcome": "verified",
+        "route": "floating"
+      },
+      {
+        "decision": "miss",
+        "events": 2,
+        "intent": "unspecified",
+        "job": "numeric-repeat",
+        "operation": "verify_workspace",
+        "outcome": "verified",
+        "route": "floating"
+      },
+      {
+        "decision": "started",
+        "events": 6,
+        "intent": "unspecified",
+        "job": "numeric-repeat",
+        "operation": "commit_workspace",
+        "outcome": "sat",
+        "route": "z3"
+      },
+      {
+        "decision": "started",
+        "events": 4,
+        "intent": "unspecified",
+        "job": "numeric-repeat",
+        "operation": "commit_workspace",
+        "outcome": "unsat",
+        "route": "z3"
+      },
+      {
+        "decision": "started",
+        "events": 2,
+        "intent": "unspecified",
+        "job": "numeric-repeat",
+        "operation": "verify_workspace",
+        "outcome": "sat",
+        "route": "z3"
+      },
+      {
+        "decision": "started",
+        "events": 3,
+        "intent": "unspecified",
+        "job": "numeric-repeat",
+        "operation": "verify_workspace",
+        "outcome": "unsat",
+        "route": "z3"
+      }
+    ],
+    "coverage": {
+      "dropped": 70,
+      "reported": 41,
+      "unavailable": 0
+    },
+    "examples": [
+      {
+        "context": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "jobs": {
+          "authoring": 3
+        },
+        "obligation": "967f444d6f476615a34f41e666e7c86cc6725c1fc2897868c137038445a53426",
+        "route": "boogie_batch",
+        "toolchain": "12f9919a155059f138ebebe6adf1d8cedddf32b2a0aeb5112b7563ada1add1c0"
+      },
+      {
+        "context": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "jobs": {
+          "authoring": 2
+        },
+        "obligation": "967f444d6f476615a34f41e666e7c86cc6725c1fc2897868c137038445a53426",
+        "route": "boogie_batch",
+        "toolchain": "5a2fbbbfd0b3c554733f3d6f4652c653ecde3bbbc9b9c4066eb89ec3d994af73"
+      },
+      {
+        "context": "5c9ed6fbbd4d2eec84bf70e0f3d0e9e3209e1f44268d4e3188a37c2522753e4b",
+        "jobs": {
+          "authoring": 4
+        },
+        "obligation": "81b7ad75e675f1737ce268e7f37d3549af43eb4f1eb3c364a9d9ab8e4e5b3e62",
+        "route": "boogie_receipt",
+        "toolchain": "12f9919a155059f138ebebe6adf1d8cedddf32b2a0aeb5112b7563ada1add1c0"
+      },
+      {
+        "context": "8d1d8b45380c18b2d868621f1f268d3a1cab7e14aca2f3266b9f7aa172d1f04a",
+        "jobs": {
+          "authoring": 4
+        },
+        "obligation": "81b7ad75e675f1737ce268e7f37d3549af43eb4f1eb3c364a9d9ab8e4e5b3e62",
+        "route": "boogie_receipt",
+        "toolchain": "5a2fbbbfd0b3c554733f3d6f4652c653ecde3bbbc9b9c4066eb89ec3d994af73"
+      },
+      {
+        "context": "3b3088d7c736f53c0876f59dc11729486ea270604c424262fcb20cefafe866de",
+        "jobs": {
+          "authoring": 4
+        },
+        "obligation": "a62ea8e529dbfc3cff5b8f48252b70c01957eba1ff7efb3b1985f3878746a302",
+        "route": "boogie_receipt",
+        "toolchain": "12f9919a155059f138ebebe6adf1d8cedddf32b2a0aeb5112b7563ada1add1c0"
+      },
+      {
+        "context": "aec8ffe89db07184a4a4f3e64747c00363571c6ce450de6c835a2f18eedb8987",
+        "jobs": {
+          "authoring": 4
+        },
+        "obligation": "a62ea8e529dbfc3cff5b8f48252b70c01957eba1ff7efb3b1985f3878746a302",
+        "route": "boogie_receipt",
+        "toolchain": "5a2fbbbfd0b3c554733f3d6f4652c653ecde3bbbc9b9c4066eb89ec3d994af73"
+      },
+      {
+        "context": "2ac3527ab3e84a12626adef8663c616ca97392eacb5933d78168c900b14b1335",
+        "jobs": {
+          "numeric": 3
+        },
+        "obligation": "30284a5170ec6e9e22762f27352ce54e0c559d0e70de1dfd4f58fbc010b2cc76",
+        "route": "floating",
+        "toolchain": "1638cfddefe1cdc85a5ae0f9b60b996ed467fa29c1172af17ba53ab9a27b764d"
+      },
+      {
+        "context": "8bfd4d120ee9f47cb001320b815935f2b40aba94b79174858156157fe231f27d",
+        "jobs": {
+          "numeric-repeat": 2
+        },
+        "obligation": "327ca125d7ec30bf0d38e5bde114ee097c9e0cef3d2d35881eec8dfa3e45f30d",
+        "route": "floating",
+        "toolchain": "dbdea9b3f32204cb15cf9409296ab27d22350bbba32add1e3cf9f770f160a11f"
+      },
+      {
+        "context": "8bfd4d120ee9f47cb001320b815935f2b40aba94b79174858156157fe231f27d",
+        "jobs": {
+          "numeric": 2
+        },
+        "obligation": "327ca125d7ec30bf0d38e5bde114ee097c9e0cef3d2d35881eec8dfa3e45f30d",
+        "route": "floating",
+        "toolchain": "e19db404ff42d051fb9f18a433af5791b71e80eb2320a0368c63846500cc03cc"
+      },
+      {
+        "context": "8bfd4d120ee9f47cb001320b815935f2b40aba94b79174858156157fe231f27d",
+        "jobs": {
+          "numeric": 3
+        },
+        "obligation": "3db0a6a973dbfbecadd67ffddddeecf5eb27c03f7d38b4e2b2d85df79cd198e0",
+        "route": "floating",
+        "toolchain": "1638cfddefe1cdc85a5ae0f9b60b996ed467fa29c1172af17ba53ab9a27b764d"
+      },
+      {
+        "context": "2ac3527ab3e84a12626adef8663c616ca97392eacb5933d78168c900b14b1335",
+        "jobs": {
+          "numeric": 3
+        },
+        "obligation": "701aaec3177c36833b30816664face5ee753d3fa3a25746ec6a469b4acc79e8d",
+        "route": "floating",
+        "toolchain": "1638cfddefe1cdc85a5ae0f9b60b996ed467fa29c1172af17ba53ab9a27b764d"
+      },
+      {
+        "context": "8bfd4d120ee9f47cb001320b815935f2b40aba94b79174858156157fe231f27d",
+        "jobs": {
+          "numeric-repeat": 2
+        },
+        "obligation": "c60d6dbd4d224cf034a36456f58fa6392d961c94ff9394227e0a1c91aab0f007",
+        "route": "floating",
+        "toolchain": "dbdea9b3f32204cb15cf9409296ab27d22350bbba32add1e3cf9f770f160a11f"
+      }
+    ],
+    "routes": {
+      "boogie_batch": {
+        "events": 9,
+        "keys": 6,
+        "repeated_keys": 2
+      },
+      "boogie_receipt": {
+        "events": 23,
+        "keys": 11,
+        "later_reported_reuse": 4,
+        "repeated_keys": 4,
+        "same_workspace_later_operation": 4
+      },
+      "boolean_certificate": {
+        "events": 2,
+        "keys": 2
+      },
+      "floating": {
+        "events": 51,
+        "keys": 37,
+        "later_reported_reuse": 4,
+        "repeated_keys": 9,
+        "same_workspace_later_operation": 4
+      },
+      "sequence": {
+        "events": 45,
+        "keys": 35,
+        "later_reported_reuse": 4,
+        "repeated_keys": 3,
+        "same_workspace_later_operation": 4
+      },
+      "z3": {
+        "cross_job_keys": 9,
+        "events": 149,
+        "keys": 59,
+        "repeated_keys": 46
+      }
+    }
+  },
+  "schema": "llmlang-ci-cache-summary/v1",
+  "total": {
+    "boogie_batches_started": 11,
+    "boogie_records": 41,
+    "certificates_generated": 2,
+    "certificates_rechecked": 2,
+    "certificates_replayed": 2,
+    "generation_hits": 148,
+    "generation_misses": 119,
+    "history_checks_avoided": 7,
+    "history_detail_records": 41,
+    "history_hits": 7,
+    "history_misses": 47,
+    "history_no_candidate": 7,
+    "history_secondary_hits": 2,
+    "history_unadmitted_candidate": 40,
+    "local_rows": 5,
+    "package_checks_avoided": 2,
+    "package_rows": 2,
+    "records": 41,
+    "verdict_hits": 29,
+    "verdict_misses": 163,
+    "z3_started": 160
+  }
+}

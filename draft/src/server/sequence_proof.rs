@@ -3198,10 +3198,12 @@ pub(super) fn solve(
             Clone::clone(result)
         } else {
             let mut saw_candidate = false;
+            let mut saw_certificate = false;
             let cache_hit = history_candidate.is_some_and(|(history, key)| {
                 history.sequence(check, key).any(|run| {
                     saw_candidate = true;
                     if let Some(value) = run.get("certificate") {
+                        saw_certificate = true;
                         if value["format"] == boolean::FORMAT
                             && serde_json::from_value::<VerificationCertificate>(value.clone())
                                 .is_ok_and(|certificate| boolean::replay(wire, key, certificate.payload(), check))
@@ -3239,6 +3241,23 @@ pub(super) fn solve(
                     Outcome::Unknown(reason) => ("UNKNOWN", Some(reason)),
                 }
             };
+            if let Some((history, key)) = history_candidate {
+                super::ci_trace::record(|| {
+                    use super::ci_trace::{digest, Event};
+                    let certificate = check["verification_run_reuse"]["certificate_rechecked"] == true;
+                    let (route, tools, decision) = if certificate {
+                        ("boolean_certificate", digest(&(server, &check["certificate_evidence"]["tools"]))?,
+                         if check["verification_run_reuse"]["source"] == "package" { "package" } else { "local" })
+                    } else {
+                        let decision = if cache_hit { "local" } else if discharged { "receipt" }
+                            else if saw_certificate { "certificate_miss" }
+                            else if saw_candidate { "unadmitted" } else { "absent" };
+                        ("sequence", receipts.as_ref()?.fingerprint().into(), decision)
+                    };
+                    Some(Event::new(route, history.trace_identity(check, Some(key))?, tools, decision,
+                        if result.0 == "VERIFIED" { "verified" } else { "unknown" }))
+                });
+            }
             queries.insert(wire.to_owned(), result.clone());
             result
         };

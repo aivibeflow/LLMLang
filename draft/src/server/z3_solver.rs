@@ -238,8 +238,26 @@ impl Solver {
             remaining.as_millis()
         );
         super::cache_stats::direct_z3_check();
+        let result = self.solve_wire(&script, check_deadline, values, core);
+        // Wait for any requested model or core before measuring. Include
+        // the actual timeout and follow-up request in the backend identity.
+        super::ci_trace::record(|| {
+            use super::ci_trace::{digest, Event};
+            let outcome = match &result {
+                Ok(Outcome::Sat(_)) => "sat",
+                Ok(Outcome::Unsat(_)) => "unsat",
+                Ok(Outcome::Unknown(_)) => "unknown",
+                Err(_) => "error",
+            };
+            Some(Event::new("z3", (digest(&assertions)?, digest(&(&script, values))?),
+                digest(self.fingerprint.as_ref()?)?, "started", outcome))
+        });
+        result
+    }
+
+    fn solve_wire(&mut self, script: &str, check_deadline: Instant, values: &[&str], core: bool) -> Result<Outcome> {
         let response =
-            run_timing::measure("solver", "Z3", || self.command(&script, check_deadline))?;
+            run_timing::measure("solver", "Z3", || self.command(script, check_deadline))?;
         let Some(response) = response else {
             return Ok(Outcome::Unknown("verification time limit".into()));
         };

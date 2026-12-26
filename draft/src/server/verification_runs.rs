@@ -204,6 +204,15 @@ impl<'a> History<'a> {
         Ok(Self { program, input, runs, provenance: provenance(server) })
     }
 
+    pub fn trace_identity(&self, check: &Value, sequence: Option<&str>) -> Option<(String, String)> {
+        let (mut row, context) = match sequence {
+            Some(key) => (sequence_row(check), sequence_context(check, key)),
+            None => (state_row(check), state_context(check)),
+        };
+        let id = obligation(&mut row, &context, &self.input).ok()?;
+        Some((id, row["verification_context_hash"].as_str()?.to_owned()))
+    }
+
     pub fn sequence(&self, check: &Value, digest: &str) -> impl Iterator<Item = &'a Value> + '_ {
         self.candidates(sequence_row(check), sequence_context(check, digest))
     }

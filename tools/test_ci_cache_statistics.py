@@ -19,7 +19,61 @@ def sample(*, native_cleanup_proofs=None, operation="verify_workspace", **counte
                        "cache_stats": stats}) + "\n"
 
 
+def traced(workspace="a", context="c", toolchain="d", decision="absent", intent="unspecified"):
+    row = json.loads(sample())
+    event = dict(route="sequence", obligation="b" * 64, context=context * 64, toolchain=toolchain * 64,
+                 decision=decision, outcome="verified")
+    row["trace"] = dict(workspace=workspace * 64, events=[event], intent=intent, dropped=0, unavailable=0)
+    return row
+
+
 class CacheStatisticsTest(unittest.TestCase):
+    def test_identity_repeats_do_not_imply_history_admission(self):
+        with TemporaryDirectory() as root:
+            left, right = Path(root) / "one", Path(root) / "two"
+            rows = [traced(), traced(decision="local"), traced(workspace="f"), traced(context="e"),
+                    traced(toolchain="e"), traced(intent="negative")]
+            rows[-1]["trace"]["dropped"] = 2
+            left.write_text("\n".join(map(json.dumps, rows)))
+            right.write_text(sample() + json.dumps(traced(intent="cold")))
+            result = summarise([("one", left), ("two", right), ("absent", Path(root) / "missing")], {})
+            self.assertFalse(result["complete"])
+            detail = result["proof_identities"]
+            self.assertEqual(detail["coverage"], dict(reported=7, legacy=1, dropped=2, unavailable=0))
+            self.assertEqual(detail["routes"]["sequence"], dict(
+                keys=3, repeated_keys=1, cross_job_keys=1, same_workspace_later_operation=2, later_reported_reuse=1, events=7))
+            self.assertEqual(detail["examples"][0]["jobs"], {"one": 4, "two": 1})
+            self.assertEqual({e["intent"] for e in detail["breakdown"]}, {"cold", "negative", "unspecified"})
+            self.assertEqual(result["total"]["history_hits"], 0)
+            self.assertIn("Cross-job keys", markdown(result))
+
+    def test_malformed_optional_traces_do_not_erase_counters_or_echo_content(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "bad"
+            rows = [traced() for _ in range(6)]
+            rows[0]["trace"]["events"][0]["decision"] = "secret"
+            rows[1]["trace"]["events"][0]["context"] = "secret"
+            rows[2]["trace"]["events"] *= 33
+            rows[3]["trace"]["events"][0]["route"] = []
+            rows[4]["trace"]["unavailable"] = True
+            rows[5]["trace"]["intent"] = "secret"
+            path.write_text("\n".join(map(json.dumps, rows)))
+            result = summarise([("test", path)], {})
+            self.assertEqual(result["total"]["records"], 6)
+            self.assertEqual(result["proof_identities"]["coverage"], {"invalid": 6})
+            self.assertNotIn("secret", json.dumps(result))
+            self.assertNotIn("secret", markdown(result))
+
+    def test_summary_cap_counts_omitted_observations(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as root, patch("ci_proof_trace.MAX_EVENTS", 1):
+            path = Path(root) / "bounded"
+            path.write_text((json.dumps(traced()) + "\n") * 3)
+            result = summarise([("test", path)], {})
+            self.assertEqual(result["proof_identities"]["coverage"]["summary_dropped"], 2)
+            self.assertEqual(result["total"]["records"], 3)
+
+
     def test_boogie_starts_have_separate_coverage(self):
         with TemporaryDirectory() as root:
             path = Path(root) / "batches"

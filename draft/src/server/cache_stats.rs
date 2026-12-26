@@ -161,10 +161,12 @@ pub(super) fn active() -> bool {
 pub(super) fn journal(operation: &str, stats: &Value) {
     let Some(path) = std::env::var_os("LLMLANG_CI_CACHE_JOURNAL") else { return };
     let Some(counts) = CURRENT.get() else { return };
-    let line = format!("{}\n", json!({
+    let mut entry = json!({
         "schema": "llmlang-ci-cache-stats/v1", "operation": operation, "cache_stats": stats,
         "history_misses": counts.history_misses,
-    }));
+    });
+    super::ci_trace::attach(&mut entry);
+    let line = format!("{entry}\n");
     if let Err(error) = OpenOptions::new().create(true).append(true).open(path)
         .and_then(|mut file| file.write_all(line.as_bytes()))
     {

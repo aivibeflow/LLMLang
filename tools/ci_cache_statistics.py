@@ -6,6 +6,11 @@ import json
 import os
 from pathlib import Path
 
+if __package__:
+    from . import ci_proof_trace
+else:
+    import ci_proof_trace
+
 FIELDS = {
     "generation_hits": ("generation", "hits"),
     "generation_misses": ("generation", "misses"),
@@ -24,7 +29,7 @@ FIELDS = {
 }
 
 
-def journal(path):
+def journal(path, observations=None):
     counts = collections.Counter()
     native = collections.Counter()
     operations = collections.defaultdict(collections.Counter)
@@ -71,6 +76,8 @@ def journal(path):
                         raise ValueError(f"invalid counter: native_cleanup_proofs.{key}")
                     native[key] += value
                 native["reported_records"] += 1
+            if observations is not None:
+                observations.add(entry, op)
             values["records"] = 1
             counts.update(values)
             operations[op].update(values)
@@ -89,6 +96,7 @@ def native_metrics(native, records):
 
 def summarise(jobs, results):
     summary = {}
+    traces = {}
     total = collections.Counter()
     native_total = collections.Counter()
     for name, path in jobs:
@@ -98,7 +106,9 @@ def summarise(jobs, results):
         if isinstance(conclusion, dict):
             conclusion = conclusion.get("result")
         try:
-            counts, operations, native = journal(path)
+            observations = ci_proof_trace.Observations()
+            counts, operations, native = journal(path, observations)
+            traces[name] = observations
         except (OSError, ValueError, UnicodeError, KeyError, TypeError) as error:
             summary[name] = {"coverage": "missing", "reason": str(error)}
             continue
@@ -116,6 +126,7 @@ def summarise(jobs, results):
               "jobs": summary, "total": dict(total)}
     if native_total["reported_records"]:
         result["native_cleanup_proofs"] = native_metrics(native_total, total["records"])
+    result["proof_identities"] = ci_proof_trace.aggregate(traces)
     return result
 
 
@@ -158,6 +169,8 @@ def markdown(summary):
         "the history hit rate is admitted lookups divided by attempted history lookups, "
         "not a percentage of every CI check. Missing journals are not zeros.",
     ]
+    if "proof_identities" in summary:
+        lines.extend(ci_proof_trace.render(summary["proof_identities"]))
     if summary["total"].get("boogie_records"):
         total = summary["total"]
         lines += ["", f"Boogie batches started (separate from direct Z3): {total['boogie_batches_started']} "

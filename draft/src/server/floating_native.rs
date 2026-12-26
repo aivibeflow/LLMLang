@@ -940,14 +940,33 @@ pub(super) fn run(
             allow_public_contracts: true,
         };
         let key = cache.as_ref().and_then(|cache| cache.key(job));
+        let trace = |row: &Value, decision| {
+            super::ci_trace::record(|| {
+                use super::ci_trace::{digest, status, Event};
+                let cache = cache.as_ref()?;
+                let context = digest(&(&cache.semantics, &row["bound_premises"],
+                    &row["direct_summaries"], &row["summarized_bodies"], &row["primitive_assumptions"]))?;
+                Some(Event::new("floating", (digest(job)?, context), cache.scope.clone(),
+                    decision, status(row)))
+            });
+        };
+        let mut miss = "miss";
         if let (Some(cache), Some(key)) = (&cache, &key) {
-            if let Some(mut proof) = super::cache_stats::verdict(cache.read(key).filter(|row| current_premises(row, &evidence))) {
+            let proof = cache.read(key).filter(|row| {
+                let current = current_premises(row, &evidence);
+                if !current {
+                    miss = "stale_premises";
+                }
+                current
+            });
+            if let Some(mut proof) = super::cache_stats::verdict(proof) {
                 let extra_cases = proof.as_object_mut().and_then(|row| row.remove("dense_case_count"))
                     .and_then(|count| count.as_u64()).and_then(|count| u32::try_from(count).ok()).unwrap_or(0);
                 deadline = (deadline + EXTRA_CASE_TIME.saturating_mul(extra_cases)).min(started + MAX_FAMILY_TIME);
                 proof["reused"] = json!(true);
                 remember_verified_body(&mut verified_bodies, &mut public_bodies, &proof);
                 remember_refinement(&mut verified_refinements, &proof);
+                trace(&proof, "receipt");
                 checks.push(proof);
                 continue;
             }
@@ -962,6 +981,7 @@ pub(super) fn run(
             if hit {
                 let proof = input.reused_row(job);
                 remember_verified_body(&mut verified_bodies, &mut public_bodies, &proof);
+                trace(&proof, "public_receipt");
                 checks.push(proof);
                 continue;
             }
@@ -1032,6 +1052,7 @@ pub(super) fn run(
             }
             remember_verified_body(&mut verified_bodies, &mut public_bodies, &row);
             remember_refinement(&mut verified_refinements, &row);
+            trace(&row, if row["reused"] == true { "public_receipt" } else { miss });
             checks.push(row);
         }
     }

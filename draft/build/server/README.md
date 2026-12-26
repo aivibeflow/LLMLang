@@ -157,6 +157,26 @@ python3 -B draft/build/server/tests/verification_history_misses.py \
 See the [wave9 focused replay](../../reports/implementation-069-ci-history-misses.md)
 for the coverage and interpretation of the counters.
 
+#### Bounded proof identity diagnostics
+
+With `LLMLANG_CI_CACHE_JOURNAL` set, the existing artifact also carries
+the first 32 diagnostic events per verification. Set
+`LLMLANG_CI_CACHE_TRACE=0` to retain only the original counters. For a
+dedicated test daemon, `cold` or `negative` explicitly marks the fixture
+intent. All other values mean unspecified. A miss or rejection alone
+does not establish intent. Mixed-purpose daemons should stay unspecified.
+Changes to environment variables can change conservative local proof
+fingerprints. Keep the environment stable within each measured replay.
+
+`tools/ci_cache_statistics.py` reports repeated keys, cross-job keys,
+and later occurrences in the same daemon workspace. JSON includes route,
+fixture intent, operation, decisions and outcomes. It retains up to
+8,192 events per job and up to 12 example keys. It counts dropped,
+unavailable, malformed and legacy detail separately. Counter totals and
+admission still use the original verifier paths. See the
+[focused example](../../reports/implementation-069-ci-proof-identities.md)
+for identity definitions, limitations and reproduction.
+
 ### Apple Silicon file and stream I/O
 
 Install the macOS Command Line Tools and make the native Rust toolchain,
