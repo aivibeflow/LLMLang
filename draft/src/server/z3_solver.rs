@@ -247,7 +247,7 @@ impl Solver {
             remaining.as_millis()
         );
         super::cache_stats::direct_z3_check();
-        let result = self.solve_wire(&script, check_deadline, values, core);
+        let result = self.solve_wire(&script, check_deadline, values, core, mathematical);
         // Wait for any requested model or core before measuring. Include
         // the actual timeout and follow-up request in the backend identity.
         super::ci_trace::record(|| {
@@ -264,7 +264,7 @@ impl Solver {
         result
     }
 
-    fn solve_wire(&mut self, script: &str, check_deadline: Instant, values: &[&str], core: bool) -> Result<Outcome> {
+    fn solve_wire(&mut self, script: &str, check_deadline: Instant, values: &[&str], core: bool, mathematical: bool) -> Result<Outcome> {
         let response =
             run_timing::measure("solver", "Z3", || self.command(script, check_deadline))?;
         let Some(response) = response else {
