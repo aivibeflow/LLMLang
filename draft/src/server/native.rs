@@ -468,7 +468,7 @@ pub(super) struct CallBindings {
     pub file_acquisitions: BTreeMap<String, super::native_resource::stdio_shape::NativeAcquisition>,
     pub file_closes: BTreeMap<String, super::native_resource::affine::owned_close::NativeClose>,
     pub file_opens: BTreeMap<String, super::file_open_native::Plan>,
-    pub imported_c_strings: BTreeMap<String, ([ResolvedCall; 2], llmlang_spg::canonical_ast::PackageCall)>,
+    pub imported_byte_constructions: BTreeMap<String, (Vec<ResolvedCall>, llmlang_spg::canonical_ast::PackageCall)>,
     pub file_seeks: BTreeMap<String, super::file_seek_native::admission::AdmissionInput>,
     pub file_transfers: BTreeMap<String, super::read_prefix::NativeFileTransfer>,
     pub file_write_loops: BTreeMap<String, super::write_all::Plan>,
@@ -3594,6 +3594,18 @@ fn lower_body_inner(
     let sequence_profile = super::unified_source::SequenceProfile::decode(&row["canonical_body"]);
     let row = if let Some(profile) = sequence_profile {
         let source = super::unified_source::sequence_source(package, row, profile)?;
+        if profile.name == "stdlib.position_iter" {
+            // The checked named source consumes the first absent event. Its
+            // cursor is a language USize even on a narrower host (ADR-045).
+            return Ok((parse_quote!({
+                let mut index = 0u64;
+                for item in value {
+                    if predicate(item) { return Some(index); }
+                    index = index.checked_add(1).expect("iterator position overflow");
+                }
+                None
+            }), BTreeSet::new()));
+        }
         sequence_row = {
             let mut typed = row.clone();
             typed["canonical_body"] = Value::String(source);
@@ -4429,7 +4441,7 @@ pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Re
     if !(version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && llmlang_spg::function_signature_text(signature).ok()
             .and_then(|sig| super::unified_source::SequenceProfile::recognize(&sig))
-            .is_some_and(|profile| profile.name == "stdlib.position"))
+            .is_some_and(|profile| matches!(profile.name, "stdlib.position" | "stdlib.position_iter")))
     {
         signature_rust_type(version, &signature["result"], false, &variables)?;
     }

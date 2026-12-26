@@ -1510,7 +1510,7 @@ impl Server {
                 }
             }
             if owned_c_string::covers(function)
-                && (name != "stdlib.cstring_from_bytes" || program.name != "stdlib"
+                && (name != (if owned_c_string::is_join(function) { "stdlib.join" } else { "stdlib.cstring_from_bytes" }) || program.name != "stdlib"
                     || interface["public_contract_hash"] != function["provided_contract_hash"]
                     || llmlang_spg::target_scope(binding).map_err(validation)? != native::LINUX_X86_64
                     || program.native_export(interface_hash).is_some())
@@ -1952,7 +1952,7 @@ impl Server {
                     // Reopen the exact owner before selecting its byte helpers at lowering.
                     if owner.name != program.name && owned_c_string::covers(row) && members.reaches(implementation) {
                         let checked = owned_c_string::checked_row(&owner.package(), row)?;
-                        if catalog.imported_c_strings.insert(implementation.clone(), checked).is_some() {
+                        if catalog.imported_byte_constructions.insert(implementation.clone(), checked).is_some() {
                             return Err(validation("ambiguous C-string provider owner"));
                         }
                     }

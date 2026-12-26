@@ -290,11 +290,12 @@ pub struct Profile {
     pub predicate: &'static str,
     operation: Option<Operation>,
 }
-const PROFILES:[Profile;8]=[
+const PROFILES:[Profile;9]=[
     Profile { name: "stdlib.iter", signature: "<T>(value: Sequence<T>) -> Iterator<Shared<T>>", predicate: "enumerates_slice(value)", operation: Some(Operation::SharedCursor) },
     Profile { name: "stdlib.iter_mut", signature: "<T>(value: MutSequence<T>) -> Iterator<Exclusive<T>>", predicate: "enumerates_mut_slice(value)", operation: Some(Operation::ExclusiveCursor) },
     Profile { name: "stdlib.next", signature: "<T>(value: MutIterator<T>) -> Option<T>", predicate: "first_iterator_event(value)", operation: Some(Operation::Advance) },
     Profile { name: "stdlib.position", signature: "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Option<USize>", predicate: "first_observation(value, predicate)", operation: Some(Operation::SlicePosition) },
+    Profile { name: "stdlib.position_iter", signature: "<T>(value: MutIterator<T>, predicate: CallableMut<T,Bool>) -> Option<USize>", predicate: "first_observation(value, predicate)", operation: Some(Operation::IteratorPosition) },
     Profile { name: "stdlib.filter", signature: "<T>(value: Iterator<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<T>", predicate: "filters_in_order(value, predicate)", operation: Some(Operation::Filter) },
     Profile { name: "stdlib.split", signature: "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<Sequence<T>>", predicate: "splits_slice(value, predicate)", operation: Some(Operation::Split) },
     Profile { name: "stdlib.zip", signature: "<T, U>(left: Iterator<T>, right: IntoIterator<U>) -> Iterator<Pair<T,U>>", predicate: "pairs_in_order(left, right)", operation: Some(Operation::Zip) },
@@ -322,8 +323,11 @@ impl Profile {
         body["kind"] = json!(KIND);
         body["signature"] = json!(self.signature);
         body["ensures"] = json!(self.predicate);
-        if matches!(self.operation, Some(Operation::SlicePosition)) {
+        if matches!(self.operation, Some(Operation::SlicePosition | Operation::IteratorPosition)) {
             body["result"] = json!("Option<USize>");
+        }
+        if matches!(self.operation, Some(Operation::IteratorPosition)) {
+            body["semantics"]["increment_overflow"] = json!("trap");
         }
         ast
     }
@@ -358,5 +362,22 @@ impl Profile {
             record_field_type: None,
             record_constructor_type_hash: None,
         })
+    }
+}
+
+#[test]
+fn current_position_iter_separates_historical_and_checked_forms() {
+    let profile = Profile::recognize("<T>(value: MutIterator<T>, predicate: CallableMut<T,Bool>) -> Option<USize>").unwrap();
+    let source = "{ let mut index: USize = 0; for item in value { if predicate(item) { return Some(index); } index = index + 1; } None }";
+    let old = source.replace("USize", "Usize");
+    let legacy = Operation::IteratorPosition.project(&old).unwrap();
+    assert_eq!(legacy["body"]["result"], "Option<Usize>");
+    assert!(Profile::decode(&legacy).is_none());
+    assert!(profile.named(&old).is_err());
+    assert!(profile.named(source).is_ok());
+    assert_eq!(profile.body()["body"]["semantics"]["increment_overflow"], "trap");
+    assert_eq!(profile.body()["body"]["result"], "Option<USize>");
+    for (from, to) in [("index + 1", "index + 2"), ("predicate(item)", "predicate(&item)"), ("Some(index)", "None")] {
+        assert!(profile.named(&source.replace(from, to)).is_err());
     }
 }

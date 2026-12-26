@@ -159,9 +159,10 @@ pub(super) fn review(partition: &Value, plan: &Value) -> Result<Value> {
         ],
         "errno_suffix":"unspecified",
         "checks":obligations()?,
+        "conditional_prefix_induction":prefix_induction()?,
         "admission":false
     });
-    packet["query_hash"] = json!(hash(&("llmlang-read-exact-outside-loan/v1", &packet))?);
+    packet["query_hash"] = json!(hash(&("llmlang-read-exact-outside-loan/v2", &packet))?);
     Ok(packet)
 }
 
@@ -211,4 +212,87 @@ fn unchanged_bytes_do_not_establish_foreign_release() -> Result<()> {
         }
     }
     Ok(())
+}
+
+// Inductive step for an arbitrary byte in the original destination. The ghost
+// history records only observed positive returns in order. At entry p=0 the
+// invariant is empty. At p=n it covers the entire request. It says nothing
+// about the contents of any still unreported suffix.
+fn prefix_induction() -> Result<Value> {
+    use crate::z3_solver::{Outcome, Solver};
+    use std::time::{Duration, Instant};
+    let mut solver = Solver::spawn()?;
+    let mut results = BTreeMap::new();
+    for (path, guard) in [
+        ("progress", "(> r 0)"),
+        ("eof", "(= r 0)"),
+        ("retry", "(= r (- 4))"),
+        ("error", "(and (< r 0) (distinct r (- 4)))"),
+    ] {
+        for (case, premises, goal, sat) in [
+            (
+                "preserve",
+                "(and (=> immediate (not outside)) (not retained) (not interference))",
+                "(and (< i (+ base progress)) (distinct later expected))",
+                false,
+            ),
+            (
+                "missing_frame",
+                "(and (not retained) (not interference))",
+                "(and (< i lo) (distinct later expected))",
+                true,
+            ),
+            (
+                "overreported_count",
+                "(and (=> immediate (not outside)) (not retained) (not interference))",
+                "(and (= i (+ base progress)) (distinct later expected))",
+                true,
+            ),
+        ] {
+            let query = format!(
+                "{STEP}
+(declare-const history (_ BitVec 8))
+(declare-const unreported (_ BitVec 8))
+(assert (and (<= base i) (< i hi) {guard} {premises}))
+(assert (=> (< i lo) (= before history)))
+(define-fun expected () (_ BitVec 8)
+  (ite (< i lo) history (ite (< i (+ lo r)) after unreported)))
+(assert {goal})"
+            );
+            let answer =
+                solver.check(&query, &[], false, Instant::now() + Duration::from_secs(5))?;
+            if !matches!(
+                (answer, sat),
+                (Outcome::Sat(_), true) | (Outcome::Unsat(_), false)
+            ) {
+                return Err(validation(format!(
+                    "bad read_exact induction {path}/{case}"
+                )));
+            }
+            results.insert(
+                format!("{path}/{case}"),
+                json!({"query":hash(&query)?,"result":if sat {"sat"} else {"unsat"}}),
+            );
+        }
+    }
+    Ok(json!(results))
+}
+
+#[test]
+fn accumulated_prefix_is_conditional_on_every_return() -> Result<()> {
+    assert_eq!(prefix_induction()?.as_object().unwrap().len(), 12);
+    Ok(())
+}
+
+#[test]
+#[ignore = "requires LLMLANG_RESIDUAL_CATALOG from check_linux_stdlib_closure.py"]
+fn residual_linux_read_exact_returns() -> Result<()> {
+    let temp = tempfile::tempdir()?;
+    let mut server = Server::open(&temp.path().join("state"))?;
+    let bytes = restore(
+        &mut server,
+        "LLMLANG_RESIDUAL_CATALOG",
+        "fda3e677bb767ab27d9b95501ff9e922da9f118988ad8070e31b64b6d27fa1b2",
+    )?;
+    check_loop(&server, bytes)
 }

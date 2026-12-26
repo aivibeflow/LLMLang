@@ -1,0 +1,410 @@
+{
+  "admission": false,
+  "assumptions": [
+    "native_linux_x86_64",
+    "no_return_interposition"
+  ],
+  "checks": {
+    "eof/deferred_write": {
+      "query": "749b37759eaad09ff5c2199c43bc36c79ca45dd7317884d28c3d4b816fdeccc3",
+      "result": "sat"
+    },
+    "eof/frame": {
+      "query": "1a17e00a1a05991e5838cf2ff057cfdc6be8ce13626c4c3973b47b36c553d0a1",
+      "result": "unsat"
+    },
+    "eof/interfering_write": {
+      "query": "25e466f70ad5e82e6261da35ff2d4109dc7c77e602d4b7c331d89330257f08be",
+      "result": "sat"
+    },
+    "eof/unbounded_write": {
+      "query": "3e06f7a05eab32e5a9a86dfdad18f8cded04d4cde76a424f2f6dc4f72d4bb13a",
+      "result": "sat"
+    },
+    "error/deferred_write": {
+      "query": "c0e628f38b685fc632346ad2625ce3f815551cce3029c34c7d7af311bef1a671",
+      "result": "sat"
+    },
+    "error/dirty_suffix": {
+      "query": "3879b30073ae542e722ebde76fcbf9a1b032b9711d42ab778db5a8bbfd0b3739",
+      "result": "sat"
+    },
+    "error/frame": {
+      "query": "05016997b875374c07c24d02fca01c25cd83612e0c38f4982ec477113a95f502",
+      "result": "unsat"
+    },
+    "error/interfering_write": {
+      "query": "6064c943a838d5827e8a60ce53cd6f13131867503ac3d81e367a6fd62bd21ba6",
+      "result": "sat"
+    },
+    "error/unbounded_write": {
+      "query": "da72c3da704a0d5735bb527a6421f2c63e4e346b5363f77e9bcb41feec2454e0",
+      "result": "sat"
+    },
+    "progress/deferred_write": {
+      "query": "a378e816d37e52fda79356899a617c520c0b5856712b847f6327e6ece2e595f2",
+      "result": "sat"
+    },
+    "progress/frame": {
+      "query": "4907e5bbe06613ed9ab0fb35c4d146b1193efa919995a315de2b20e80250c814",
+      "result": "unsat"
+    },
+    "progress/interfering_write": {
+      "query": "4528ba29a6482a63fb09bb01307ba75685522f85ad9d2f5c09273ad5c34372ad",
+      "result": "sat"
+    },
+    "progress/unbounded_write": {
+      "query": "e17afe68dc6a87cf48d2f58636fd406db80375b8ec235a6aa07ed4c7b6f0edf8",
+      "result": "sat"
+    },
+    "retry/deferred_write": {
+      "query": "494b1e16d66173925bd7c28d1caa1c05495f78e5ded92741b55de33346a9232f",
+      "result": "sat"
+    },
+    "retry/dirty_suffix": {
+      "query": "8c93cc790bb9919506a87674bb6633dc77c8d2974fdd516589d3fd701562f351",
+      "result": "sat"
+    },
+    "retry/frame": {
+      "query": "010b2bb3ba2412bdc409704d54a52e600351361f6341839c512a6152e622172e",
+      "result": "unsat"
+    },
+    "retry/interfering_write": {
+      "query": "bfccc748896092bb07f8f34eeaa3fd8e66783c379e4c21df4029467248fd5f7b",
+      "result": "sat"
+    },
+    "retry/unbounded_write": {
+      "query": "ce0fd6b01fc390329ea70a9edd59116f0ae71df500ae5898754045306ba13b7f",
+      "result": "sat"
+    }
+  },
+  "conditional_prefix_induction": {
+    "eof/missing_frame": {
+      "query": "35e622addc5421515fae5a30e4d5f0b2aa37a9d207ad96a18fa71d3ef163453a",
+      "result": "sat"
+    },
+    "eof/overreported_count": {
+      "query": "5752d671e4b0566121a1de0d02eb71fc3527feff0a2d0ddf4753fcaccd4e07e2",
+      "result": "sat"
+    },
+    "eof/preserve": {
+      "query": "440bcc6ce9a9a71595f8463b12bfce3eca46c7461780fff1cb830975db42a379",
+      "result": "unsat"
+    },
+    "error/missing_frame": {
+      "query": "ab71fc2cdc3ab91373f4614a2367ffe03429f49ea7803642373e87d8edd160d1",
+      "result": "sat"
+    },
+    "error/overreported_count": {
+      "query": "879be7493fb2375df938f7ec3c0c86c018d762a7dd1a9493c232c842a4dcc818",
+      "result": "sat"
+    },
+    "error/preserve": {
+      "query": "c8e0eb8fe5aef32c926fda099a6cdebf6bd645b96aead58ea203c12c12043193",
+      "result": "unsat"
+    },
+    "progress/missing_frame": {
+      "query": "0b9c0e8463afef452f92f3ef61706d8c1109f34e7f23b630d51d08c2c00ce54c",
+      "result": "sat"
+    },
+    "progress/overreported_count": {
+      "query": "07b366846bad715ddd4bd945f60a33dc84a1ce2c8cf87c044974a7fad80de214",
+      "result": "sat"
+    },
+    "progress/preserve": {
+      "query": "055f66bb35d5781364851063959d0036bb523b266a9888f57a3e567d1043ca5b",
+      "result": "unsat"
+    },
+    "retry/missing_frame": {
+      "query": "7f943b6cbcdc9b7f421718dfb09260f36baee33370f8e9a9f80af52024c00a17",
+      "result": "sat"
+    },
+    "retry/overreported_count": {
+      "query": "03e317d0ea4264dee8b6d96e8f52c8b449d87a6fcd6adfb252b4ad1e87322439",
+      "result": "sat"
+    },
+    "retry/preserve": {
+      "query": "bb671663cd5f458cbe723fd4458268fda41478cb4c53816052f38237cc52069a",
+      "result": "unsat"
+    }
+  },
+  "errno_suffix": "unspecified",
+  "partition": {
+    "all_return_earlier_prefix_preservation": "unproved",
+    "bounds_source": "/exclusive_loan/arithmetic",
+    "foreign_nonretention_and_noninterference": "unproved",
+    "nominal_outcome_ends_typed_loan": true,
+    "partition_certificate": {
+      "obligations": [
+        {
+          "conclusion": {
+            "coefficients": [
+              0,
+              0,
+              0
+            ],
+            "upper": -1
+          },
+          "name": "parts_cannot_overlap",
+          "premises": [
+            {
+              "coefficients": [
+                0,
+                -1,
+                1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                0,
+                1,
+                -1
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            0,
+            1
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              0,
+              0,
+              0
+            ],
+            "upper": -1
+          },
+          "name": "parent_index_cannot_miss_both_parts",
+          "premises": [
+            {
+              "coefficients": [
+                0,
+                -1,
+                1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                0,
+                1,
+                -1
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            1,
+            0
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              -1,
+              0,
+              1
+            ],
+            "upper": -1
+          },
+          "name": "left_part_stays_below_upper",
+          "premises": [
+            {
+              "coefficients": [
+                0,
+                -1,
+                1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                -1,
+                1,
+                0
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            0,
+            1
+          ]
+        },
+        {
+          "conclusion": {
+            "coefficients": [
+              0,
+              0,
+              0
+            ],
+            "upper": -1
+          },
+          "name": "cut_at_upper_leaves_no_right_index",
+          "premises": [
+            {
+              "coefficients": [
+                0,
+                1,
+                -1
+              ],
+              "upper": 0
+            },
+            {
+              "coefficients": [
+                -1,
+                0,
+                1
+              ],
+              "upper": -1
+            },
+            {
+              "coefficients": [
+                1,
+                -1,
+                0
+              ],
+              "upper": 0
+            }
+          ],
+          "steps": [
+            0,
+            1,
+            2
+          ]
+        }
+      ],
+      "variables": [
+        "upper",
+        "cut",
+        "index"
+      ]
+    },
+    "preserves_logical_region_identity": "same_parameter_on_entry_and_retry",
+    "publication_admission": "pending",
+    "query_hash": "99dde5dc50fbf8906a7715c52098162751d50ff005c6eae447a5ec65a328ad9f",
+    "reader_native_query_hash": "8e6934ec3589554f40451cb8665a8b8fc8b2a3cbb77a21e6a07968ec1a95276b",
+    "reader_source_query_hash": "345b98ff27ba5f7d4968272e6c81f348f778f67444ae90a9b722b36af4207451",
+    "region": {
+      "accumulated": "[0,p)",
+      "call_loan": "[p,L)",
+      "parameter": 1,
+      "whole": "[0,L)"
+    },
+    "return_paths": [
+      {
+        "call": false,
+        "case": "guard_false",
+        "cursor": "p=L",
+        "this_step_writes": "none"
+      },
+      {
+        "case": "wrapper_invalid_access",
+        "cursor": "p",
+        "syscall": false,
+        "this_call_buffer": "unchanged"
+      },
+      {
+        "case": "wrapper_empty_request",
+        "reachable": false,
+        "reason": "p<L implies nonempty loan",
+        "syscall": false
+      },
+      {
+        "case": "raw_positive_count",
+        "cursor": "p+c",
+        "outside_loan": "unproved",
+        "syscall": true,
+        "within_loan": {
+          "potentially_written": "[p,p+c)",
+          "unchanged": "[p+c,L)"
+        }
+      },
+      {
+        "case": "raw_zero",
+        "cursor": "p",
+        "outside_loan": "unproved",
+        "syscall": true,
+        "within_loan": "unchanged"
+      },
+      {
+        "case": "raw_interrupted",
+        "cursor": "p",
+        "next": "retry",
+        "outside_loan": "unproved",
+        "syscall": true,
+        "within_loan": "unproved"
+      },
+      {
+        "case": "raw_other_errno",
+        "cursor": "p",
+        "next": "return_cause",
+        "outside_loan": "unproved",
+        "syscall": true,
+        "within_loan": "unproved"
+      }
+    ],
+    "staged_query_hash": "9160f2c58dac7ee5a3cde0635eece75be20b2975117c9be9619a5815f94f676c",
+    "status": "CHECKED_LOGICAL_REGION_PARTITION_CONDITIONAL_READER",
+    "target": [
+      "x86_64",
+      "linux"
+    ],
+    "termination": "unproved",
+    "whole_loop_prefix_contents": "unproved"
+  },
+  "primitive_edge": {
+    "binding": {
+      "binding_arch": "x86_64",
+      "binding_os": "linux",
+      "interface": {
+        "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+        "name": "builtin.syscall",
+        "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      },
+      "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+      "target_arch": "x86_64",
+      "target_os": "linux"
+    },
+    "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+    "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+  },
+  "query_hash": "a5cc02cf4c270e8fbeabbd221592230b6bf50295e946f7ee9517d945ad8c6692",
+  "reader": {
+    "contract": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907",
+    "implementation": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e"
+  },
+  "required_on_all_returns": [
+    "writes confined to [base+p,base+n)",
+    "no retained access or deferred work after the synchronous loan",
+    "no concurrent, alias, signal or external mutation between observations"
+  ],
+  "scope": "same live allocation, original destination [base,base+n), p<n",
+  "status": "CONDITIONAL_ONLY_PENDING_FOREIGN_FRAME",
+  "syscall_edge": {
+    "binding": {
+      "binding_arch": "x86_64",
+      "binding_os": "linux",
+      "interface": {
+        "interface_hash": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+        "name": "syscalls.read",
+        "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "provider_inputs_hash": "3f60fc90b89834fe45eff63a2d2dec429b3d556349c72b94355ee9122c4494da",
+      "target_arch": "x86_64",
+      "target_os": "linux"
+    },
+    "callee_impl_hash": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+    "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+  },
+  "target": [
+    "x86_64",
+    "linux"
+  ]
+}

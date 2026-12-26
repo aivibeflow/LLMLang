@@ -2217,6 +2217,9 @@ impl NamedFunctionText {
         if let Some(body) = self.layout_size_body()? {
             return Ok(serde_json::to_value(body)?);
         }
+        if self.scalar_signature.as_deref() == Some(crate::canonical_ast::byte_join::SIGNATURE) {
+            return crate::canonical_ast::byte_join::replay(self);
+        }
         if let Some(body) = self.c_string_body()? {
             return Ok(body);
         }

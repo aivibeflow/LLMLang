@@ -146,7 +146,43 @@ def extended(client, work, base, *, echo=False):
     size.save(work / "extended.json", dict(stages=stages, publications=[pub, *helpers, *entries]))
 
 
-def recover(client, work, previous, root, stage0, *, numeric=False, echo=False):
+def refresh_stdio(server, previous, work):
+    """Reissue the two hosted consumer obligations bound to native source evidence."""
+    original = catalog.checked_baseline(previous)
+    selected = {}
+    for name in (*catalog.providers, linux.roster.HELLO, linux.roster.STDIO):
+        row = original[name]["current"]
+        assert row["version_hash"] == linux.SELECTION[name][0]
+        selected[name] = dict(package_name=name, package_path=previous / "linux" / name,
+                              version_hash=row["version_hash"], imports=row["imports"])
+    with frames.graph_session(server, work / "author", "file") as client:
+        linux.roster.restore(client, {name: selected[name] for name in catalog.providers})
+        for name in (linux.roster.HELLO, linux.roster.STDIO):
+            error = client.call("import_package", {"path": str(selected[name]["package_path"])}, succeeds=False)
+            assert error == {"code": "ValidationFailed",
+                             "message": "call obligations disagree with the resolved source"}, error
+        stdlib = selected["stdlib"]
+        hello, _, rules = linux.roster.author_hello(client, stdlib)
+        assert len(rules) == 5
+        inputs = io.build(client, stdlib, False)["build_inputs"]
+        forwards, proofs = linux.stdio.author_forwards(
+            client, dict(stdlib, build_inputs={"O0": inputs}),
+            linux.roster.package_tables(client, "stdlib"), linux.stdio.archive_sources())
+        assert len(proofs) == 4
+        for pub in (hello, forwards):
+            name = pub["package_name"]
+            prior = selected[name]
+            assert all(pub[key] == prior[key] for key in ("version_hash", "imports"))
+            old = io.archive_files(prior["package_path"])
+            new = io.archive_files(Path(pub["package_path"]))
+            assert old.keys() == new.keys()
+            changed = {k for k in old if old[k] != new[k]}
+            assert changed == io.HISTORY_FILES | {"verification_obligations.dump", "verification_obligations.index.pb"}
+            print("Reissued", name, pub["version_hash"], catalog.semantics(Path(pub["package_path"])), flush=True)
+        recipe.export_catalog(work, [hello, forwards])
+
+
+def recover(client, work, previous, root, stage0, *, numeric=False, echo=False, refreshed=None):
     import check_linux_arithmetic as arithmetic
     import check_linux_numeric_entries as entries
     import check_linux_raw_write as raw
@@ -160,6 +196,11 @@ def recover(client, work, previous, root, stage0, *, numeric=False, echo=False):
     for name in chosen:
         path = previous / "linux" / name
         row = original[name]["current"]
+        if refreshed and name in (linux.roster.HELLO, linux.roster.STDIO):
+            path = refreshed / "packages" / name / "@unified"
+            fresh = size.read(refreshed / "replay.json")["publications"][name]
+            assert fresh["archive_files"] == io.archive_files(path)
+            assert all(fresh[k] == row[k] for k in ("version_hash", "imports"))
         if name in catalog.providers:
             assert catalog.semantics(path) == catalog.BASE_FILES[name]
         pin, count, _ = linux.SELECTION[name]
@@ -370,6 +411,7 @@ def main():
     parser.add_argument("--previous", type=Path)
     parser.add_argument("--stage0", type=Path)
     parser.add_argument("--lane-archive", type=Path)
+    parser.add_argument("--refreshed", type=Path)
     args = parser.parse_args()
     if not __debug__:
         parser.error("receipt checks require assertions")
@@ -377,6 +419,8 @@ def main():
     if args.action == "summary":
         return summarize(work, args.server, args.lane_archive)
     work.mkdir(exist_ok=True)
+    if args.action == "refresh_stdio":
+        return refresh_stdio(args.server.resolve(), args.previous.resolve(), work)
     with frames.graph_session(args.server.resolve(), work / "state", args.store) as client:
         if args.action in ("numbers", "resume"):
             return (numbers if args.action == "numbers" else verify_numbers)(client, work)
@@ -384,7 +428,7 @@ def main():
             return extended(client, work, args.base.resolve(), echo=True)
         if args.action in ("recover", "numeric", "reserved"):
             return recover(client, work, args.previous.resolve(), work.parent, args.stage0,
-                           numeric=args.action == "numeric", echo=args.action == "reserved")
+                           numeric=args.action == "numeric", echo=args.action == "reserved", refreshed=args.refreshed)
         actions = (framing, launcher, consumers, extended, raw_guard)
         return {fn.__name__: fn for fn in actions}[args.action](client, work, args.base.resolve())
 

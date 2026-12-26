@@ -2570,7 +2570,7 @@ pub(super) fn job(
             "stdlib.position" => &["slice::len"],
             "stdlib.filter" => &[ITERATOR_FROM_FN],
             "stdlib.zip" => &[ITERATOR_FROM_FN, ITERATOR_INTO_ITER],
-            "stdlib.next" | "stdlib.and_then" => &[],
+            "stdlib.next" | "stdlib.position_iter" | "stdlib.and_then" => &[],
             _ => return Ok(None),
         };
         if !needed.iter().all(|name| super::native::collection_operation_is_intrinsic(name, &package.manifest.language_version, catalog)) {
@@ -2580,6 +2580,7 @@ pub(super) fn job(
             "stdlib.iter" => shared_cursor_conditions(&source, "value")?,
             "stdlib.iter_mut" => mutable_cursor_conditions(&source, "value")?,
             "stdlib.next" => first_event_conditions(&source, "value")?,
+            "stdlib.position_iter" => iterator_observation_conditions(&source, "value", "predicate")?,
             "stdlib.position" => first_observation_conditions(&source, "value", Observation::Callback("predicate"))?,
             "stdlib.split" => split_conditions(&source, "value", "predicate")?,
             "stdlib.filter" => return super::filter_proof::job(&signature, &source, implementation, check, rules),
@@ -2610,6 +2611,19 @@ pub(super) fn job(
         let (calls, _) = super::owned_c_string::checked_row(package, row)?;
         super::owned_c_string::select(package, catalog, calls)?;
         let source = row["named_text"]["text"].as_str().ok_or_else(unsupported)?;
+        if super::owned_c_string::is_join(row) {
+            // Only after strict current-edition projection, reuse the checked
+            // two-pass traversal over the internal size spelling.
+            let mut result = byte_join_job(package, implementation, check, rules, &signature,
+                &source.replace("USize", "Usize"), boundaries, catalog)?;
+            if let Some(job) = &mut result {
+                let (append, _, append_rule) = proof_provider(package, catalog, "stdlib::append_bytes")?;
+                job["join_providers"] = json!([{
+                    "implementation_hash": append, "rule_hash": append_rule["rule_hash"]
+                }]);
+            }
+            return Ok(result);
+        }
         return c_string_job(package, implementation, check, rule, &signature, source, boundaries, catalog);
     }
     if let ([rule], Some(catalog), Some(_)) = (rules, catalog, super::owned_text::form(row)) {
@@ -3122,7 +3136,8 @@ pub(super) fn solve(
         // These provider dependencies are discharged by attach after the solver
         // reports are assembled. Leave them on the ordinary proof path.
         let history_key = (check["kind"] == "body_conformance"
-            && check.get("framing_providers").is_none() && check.get("c_string_providers").is_none())
+            && check.get("framing_providers").is_none() && check.get("c_string_providers").is_none()
+            && check.get("join_providers").is_none())
             .then(|| boolean::key(manifest, wire)).flatten();
         let history_candidate = history.zip(history_key.as_deref());
         let receipt = receipts.as_ref().and_then(|cache| {
@@ -3211,7 +3226,7 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         checks[index]["reason"] = json!("a required diagnostic provider lacks an exact body proof");
     }
     let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
-        let providers = check["c_string_providers"].as_array()?;
+        let providers = check["c_string_providers"].as_array().or_else(|| check["join_providers"].as_array())?;
         (check["status"] == "VERIFIED" && !providers.iter().all(|provider| {
             checks.iter().any(|receipt| {
                 receipt["status"] == "VERIFIED" && receipt["kind"] == "body_conformance"
@@ -3222,7 +3237,11 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
     }).collect();
     for index in missing {
         checks[index]["status"] = json!("UNKNOWN");
-        checks[index]["reason"] = json!("a required C-string provider lacks an exact body proof");
+        checks[index]["reason"] = if checks[index].get("join_providers").is_some() {
+            json!("byte join lacks the exact append body proof")
+        } else {
+            json!("a required C-string provider lacks an exact body proof")
+        };
     }
     reply["report"]["sequence_solver"] = checks[0]["solver"].clone();
     if reply["ok"] == true {
@@ -3341,5 +3360,24 @@ fn checked_first_iterator_event() {
     for body in ["return None;", "continue;", "break;", ""] {
         let source = format!("{{ for item in value {{ {body} }} None }}");
         assert!(matches!(verify(&source), Outcome::Sat(_)), "{source}");
+    }
+}
+
+#[test]
+fn join_needs_the_selected_append_body_proof() {
+    let join = json!({"kind":"body_conformance", "implementation_hash":"join", "status":"VERIFIED",
+        "join_providers":[{"implementation_hash":"append", "rule_hash":"frame"}]});
+    for (implementation, rule, kind, accepted) in [
+        ("append", "frame", "body_conformance", true),
+        ("other", "frame", "body_conformance", false),
+        ("append", "wrong", "body_conformance", false),
+        ("append", "frame", "public_refinement", false),
+    ] {
+        let mut reply = json!({"ok":true,"report":{}});
+        let provider = json!({"kind":kind,"implementation_hash":implementation,"rule_hash":rule,"status":"VERIFIED"});
+        attach(&mut reply, vec![join.clone(), provider]);
+        assert_eq!(reply["ok"], accepted);
+        assert_eq!(reply["report"]["sequence_checks"][0]["status"],
+                   if accepted { "VERIFIED" } else { "UNKNOWN" });
     }
 }

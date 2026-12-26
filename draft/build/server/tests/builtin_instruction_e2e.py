@@ -11,6 +11,7 @@ from unified_guarded_float_e2e import author, rows, session, native
 from unified_libm_simd import simd_oracle
 from unified_libm_lanes import check_lanes, lane_ops
 from builtin_instruction_registry import proposals, REGISTRY, sha
+from libm_instruction_review import boundaries, context
 
 
 def route_providers(ops):
@@ -105,6 +106,7 @@ def consumer(client, version, report, tables, ops, current):
     print("Consumer",result["status"],len(result["primitive_boundaries"]),len(result["floating_checks"]),len(result["sequence_checks"]))
     registered = json.loads(REGISTRY.read_text())["providers"]
     observed = {}
+    boundaries(result["primitive_boundaries"], context())
     for row in result["primitive_boundaries"]:
         pin = row["implementation_hash"]
         review = row["primitive_contract"]["instruction_review"]

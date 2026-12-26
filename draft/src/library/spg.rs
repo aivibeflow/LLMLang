@@ -882,12 +882,12 @@ fn check_semantic_record(
                 if function.canonical_body["body"]["kind"] == canonical_ast::bootstrap_stdio::KIND {
                     return Err(invalid("functions: archived bootstrap stdio is available only for comparison"));
                 }
-                if function.canonical_body["body"]["kind"] == "checked_c_string"
+                if matches!(function.canonical_body["body"]["kind"].as_str(), Some("checked_c_string" | canonical_ast::byte_join::KIND))
                     && (manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
                         || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
                         || function.named_text.is_none())
                 {
-                    return Err(invalid("functions: checked C-string requires exact named Linux x86-64 source"));
+                    return Err(invalid("functions: checked byte construction requires exact named Linux x86-64 source"));
                 }
                 if function.canonical_body["body"]["kind"] == canonical_ast::errno_adapter::KIND {
                     let (op, _) = canonical_ast::errno_adapter::Op::decode(&function.canonical_body)?;

@@ -1,0 +1,227 @@
+"""Build and recover the returning-ByteVec stdlib profile via ordinary MCP."""
+import argparse
+from pathlib import Path
+import subprocess
+
+import active_size_closure as active
+import check_linux_arithmetic as arithmetic
+import check_linux_checked_integer as checked
+import check_linux_iterators as iterators
+import check_linux_result as portable
+from unified_cycle_e2e import verify
+from unified_first_block_e2e import archived, stock_body, package_tables
+
+io = active.io
+size = active.size
+frames = active.frames
+ROLES = ("and_then", "position_iter", "join")
+MUTATIONS = {
+    "position_iter": [("Some(index)", "None"), ("index + 1", "index + 2"),
+                      ("predicate(item)", "predicate(&item)")],
+    "join": [("output, separator", "output, 0u8"), ("&mut output, value", "&output, value"),
+             ("capacity + count", "capacity"), ("into_values(output)", "into_values(&output)")],
+    "and_then": [("other(item)", "None"), ("other(item)", "other(&item)")],
+}
+
+
+def operations(role):
+    signature, source, predicate = iterators.provider(role)
+    author = io.linux_function if role == "join" else io.public_function
+    return [dict(io.PLAIN, rules=[dict(kind="ensures", predicate=predicate)]),
+            *author("stdlib", role, signature, source)]
+
+
+def refuse_read_exact(client, ws):
+    signature, body, contract = stock_body("f6b04326d0dd27a4d97620f5e6db2e840b4063a1eea3e97f685f10afb3a10496")
+    # Rebind the historical File and TransferError layouts to this edition.
+    def current(text):
+        return (text.replace("b696c03cf5606543546a390abcc5e9ae1c8aff95d2b5482c293ae75ba6c437ae",
+                             "123cf93420a8b078daad5c5c1ef8ee9e8b12ccc231260263a8dc777552d70909")
+                    .replace("8d4877a2a761915f823c768bbc0aec04b211a6fb56f1257baec5ca1f6b39eb8f",
+                             "352142371c90d3c8ba641b4865c19352641d95d1e3817189c227a78268f577dd")
+                    .replace("Usize", "USize"))
+    fn, _, _ = io.linux_function("stdlib", "read_exact", current(signature), current(body))
+    fn["provided_contract"] = contract
+    error = io.apply(client, ws, "read-exact", [fn], succeeds=False)
+    assert error == {"code": "ValidationFailed", "message": "unsupported structural Result body: Result branch has an unexpected statement"}, error
+    print("read_exact", error, flush=True)
+    return error["message"]
+
+
+def author(client, base, work):
+    providers, _, _ = frames.linux_providers(client, base)
+    arithmetic.author(client, "stdlib")
+    portable.author(client)
+    portable.portable_operations(client, combined=True)
+    before = checked.author(client, True)
+    assert before["version_hash"] == "f96461741c526807ab4eed20ccc1bde2ffbaa566769be0078d93f5aa0713db39"
+    refusals = {}
+    ws = client.call("open_workspace", dict(package_name="stdlib"))
+    refusals["read_exact"] = refuse_read_exact(client, ws)
+    for role in ROLES:
+        rule, fn, api, bind = operations(role)
+        for i, (old, new) in enumerate(MUTATIONS[role]):
+            assert old in fn["canonical_body"]
+            wrong = dict(fn, canonical_body=fn["canonical_body"].replace(old, new))
+            label = role + str(i)
+            error = io.apply(client, ws, label, [rule, wrong, api, bind], succeeds=False)
+            assert error["code"] == "ValidationFailed", error
+            refusals[label] = error["message"]
+        if role == "and_then":
+            error = io.apply(client, ws, "empty", [io.PLAIN, fn, api, bind], succeeds=False)
+            assert error["message"] == "missing exact sequence provider postcondition", error
+            refusals["empty"] = error["message"]
+    assert client.call("inspect_workspace", {"workspace_id": ws["workspace_id"]})["revision"] == ws["revision"]
+    intermediate = iterators.author(client, True)
+    ws = client.call("open_workspace", dict(package_name="stdlib"))
+    pins = {}
+    for role in ROLES[1:]:
+        ws = io.apply(client, ws, role, operations(role))
+        pins[role] = ws["identities"][role]
+        print(role, pins[role], flush=True)
+    initial = verify(client, ws)
+    warm = verify(client, ws)
+    report = warm["report"]["report"]
+    assert report["status"] == "PARTIALLY_VERIFIED"
+    assert warm["cache_stats"]["verdicts"]["hits"] > 0
+    assert warm["cache_stats"]["verdicts"]["misses"] == 0
+    pub = io.publish(client, ws)
+    tables = package_tables(client, "stdlib")
+    proofs = {}
+    for role in ROLES:
+        api, = [a for a in tables["interfaces"].values() if a["name"] == "stdlib." + role]
+        binding, = [b for b in tables["bindings"].values() if b["interfaceHash"] == api["interfaceHash"]]
+        pin = binding["implHash"]
+        assert pins.setdefault(role, pin) == pin
+        original, = [a for a in archived("interfaces") if a["name"] == api["name"]]
+        assert (original["publicContractHash"] == api["publicContractHash"]) == (role != "and_then")
+        checks = [c for c in report["sequence_checks"] if c["implementation_hash"] == pin]
+        assert sorted((c["kind"], c["status"]) for c in checks) == [
+            ("body_conformance", "VERIFIED"), ("public_refinement", "VERIFIED")]
+        assert all(c["contract_hash"] == api["publicContractHash"] for c in checks)
+        assert all(bool(c.get("primitive_assumptions")) == (role == "join") for c in checks)
+        def identities(rows):
+            fields = ("contract_hash", "rule_hash", "interface_hash", "history_query_digest",
+                      "primitive_assumptions", "join_providers")
+            return {c["kind"]: {k: c[k] for k in fields if k in c}
+                    for c in rows if c["implementation_hash"] == pin}
+        proofs[role] = identities(checks)
+        assert proofs[role] == identities(initial["report"]["report"]["sequence_checks"])
+        assert all(c["solver_check"] is False for c in checks)
+        if role != "join":
+            assert proofs[role]["body_conformance"]["history_query_digest"]
+        else:
+            append = tables["functions"][pin]["semanticBody"]["body"]["copy"]["reference"]["impl_hash"]
+            for check in checks:
+                provider, = check["join_providers"]
+                assert provider["implementation_hash"] == append
+                assert any(c["implementation_hash"] == append and c["kind"] == "body_conformance"
+                           and c["rule_hash"] == provider["rule_hash"] and c["status"] == "VERIFIED"
+                           for c in report["sequence_checks"])
+            assert all(c["primitive_assumptions"] == [
+                "sha256:2d5141700a92157923ad70d2b46e1cd39774133a3df2449fe0da9d0bfa6501af"] for c in checks)
+    active.recipe.export_catalog(work, [*providers[:2], pub])
+    print("Committed", pub["version_hash"], flush=True)
+    return dict(pins=pins, proofs=proofs, refusals=refusals, previous=intermediate["version_hash"],
+                initial=initial["cache_stats"], warm=warm["cache_stats"])
+
+
+def witness(folder, built):
+    imports = "".join(f"use restored::{built['exports']['stdlib.'+name]} as {name};\n" for name in ROLES)
+    source = imports + r"""
+fn main() {
+    let mut calls = 0;
+    let mut take = |x:Box<i32>| { calls+=1; Some(*x+1) };
+    assert_eq!(and_then::<Box<i32>,i32>(None,&mut take),None);
+    assert_eq!(and_then::<Box<i32>,i32>(Some(Box::new(2)),&mut take),Some(3));
+    assert_eq!(calls,1);
+    for n in 0..=12 {
+        for stop in 0..=n {
+            let mut it=(0..n).map(Box::new);
+            let mut seen=Vec::new();
+            let result: Option<u64>=position_iter::<Box<i32>>(&mut it,|x|{seen.push(*x);*x==stop});
+            assert_eq!(result,(stop<n).then_some(stop as u64));
+            assert_eq!(seen,(0..n.min(stop+1)).collect::<Vec<_>>());
+            assert_eq!(it.next().map(|x|*x),(stop+1<n).then_some(stop+1));
+        }
+    }
+    let mut gap = [Some(1),None,Some(3)].into_iter();
+    let mut it=std::iter::from_fn(||gap.next().flatten());
+    assert_eq!(position_iter::<i32>(&mut it,|x|x==3),None);
+    assert_eq!(it.next(),Some(3));
+    for parts in [vec![],vec![vec![]],vec![vec![],vec![],vec![]],
+                  vec![vec![],vec![0,255],vec![1],vec![]],vec![vec![1;10000],vec![42]]] {
+        for sep in 0..=255u8 {
+            let mut result=join(&parts,sep).unwrap();
+            assert_eq!(result,parts.join(&sep));
+            result.push(1);
+            assert_eq!(result.len(),parts.join(&sep).len()+1);
+        }
+    }
+}
+"""
+    subprocess.run([io.compile_witness(folder, built, "O0", "residual", source)], timeout=30, check=True)
+
+
+def recover(server, root, store, evidence, expected=None):
+    folder = root / store
+    folder.mkdir()
+    graph = {}
+    catalog = root / "catalog"
+    publications = size.read(catalog / "replay.json")["publications"]
+    for name in ("builtin", "syscalls", "stdlib"):
+        path = catalog / "packages" / name / "@unified"
+        item = publications[name]
+        assert item["archive_files"] == io.archive_files(path)
+        graph[name] = dict(item, package_name=name, package_path=path)
+    item = graph["stdlib"]
+    with frames.graph_session(server, folder / "state", store) as client:
+        active.linux.roster.restore(client, graph)
+        active.catalog.refuse(client, item, expected_version_hash=evidence["previous"])
+        active.catalog.refuse(client, item, expected_imports={})
+        built = io.build(client, item, False, expected)
+        assert built["verification_status"] == "unchecked"
+        row = active.catalog.check_rows(client, item, built)
+        for edge in row["build_inputs"]["resolved_dependencies"]:
+            dependency = graph[edge["library"]]
+            assert (edge["version_hash"], edge["imports"]) == (dependency["version_hash"], dependency["imports"])
+        assert len(row["implementations"]) == 44 and len(row["selected"]) == 42
+        assert set(evidence["pins"].values()) <= set(row["selected"])
+        assert "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e" in row["selected"]
+        assert set(active.catalog.GENERIC_PINS.values()) <= set(row["implementations"])
+        historical = {api["name"] for api in archived("interfaces") if any(
+            b["interfaceHash"] == api["interfaceHash"] and b["os"] in ("", "linux") for b in archived("bindings"))}
+        current = {api["name"] for api in package_tables(client, "stdlib")["interfaces"].values()
+                   if api["name"].startswith("stdlib.")}
+        assert historical - current == {"stdlib.io.read_exact"}
+        assert current - historical == {"stdlib.result_ok"}
+        witness(folder, built)
+        print(store, len(historical), len(current), row["version_hash"], flush=True)
+        return row
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("server", type=Path)
+    parser.add_argument("catalog", type=Path)
+    parser.add_argument("work", type=Path)
+    args = parser.parse_args()
+    if not __debug__:
+        parser.error("assertions required")
+    server = args.server.resolve()
+    root = args.work.resolve()
+    root.mkdir()
+    with frames.graph_session(server, root / "author", "file") as client:
+        evidence = author(client, args.catalog.resolve(), root)
+    size.save(root / "author.json", evidence)
+    row = recover(server, root, "file", evidence)
+    assert row == recover(server, root, "sqlite", evidence, row["build_inputs"])
+    evidence.update(version=row["version_hash"], imports=row["imports"],
+                    selected=row["selected"], implementations=row["implementations"],
+                    build_inputs=active.catalog.fingerprint(row["build_inputs"]),
+                    semantic_files=row["semantic_files_sha256"], verification_status=row["verification_status"])
+    size.save(root / "summary.json", evidence)
+
+
+if __name__ == "__main__":
+    main()

@@ -341,8 +341,8 @@ GENERIC_PINS = {
 # is a different publication even when it has the same interface name.
 GENERIC_REFUSALS = {
     "and_then": ("ValidationFailed", "missing exact sequence provider postcondition"),
-    "position_iter": ("InvalidArguments", "the unified profile does not admit the Option<USize> type"),
-    "join": ("InvalidArguments", "the unified profile does not admit the ByteVec type"),
+    # ByteVec join now requires the reviewed Linux trap and append provider.
+    "join": ("ValidationFailed", "byte join requires its exact rule and Linux x86-64 scope"),
 }
 
 
@@ -390,11 +390,24 @@ def generics(binary, work, store):
                 assert result["code"] == code and result["message"] == reason, result
                 refusals[role] = {"original": original, "reason": reason}
         assert refusals.keys() == GENERIC_REFUSALS.keys()
+        # Keep the frozen twelve-row profile. Test the newly admitted iterator
+        # in its own workspace so the historical publication remains reproducible.
+        from check_linux_iterators import provider
+        sig, body, predicate = provider("position_iter")
         assert verify(client, workspace)["report"]["report"]["status"] == "VERIFIED"
         pub = io.publish(client, workspace)
         assert pub["version_hash"] == GENERIC_VERSION and pub["imports"] == {}
         recipe.export_catalog(work, [pub])
         size.save(work / "refusals.json", refusals)
+        probe = client.call("open_workspace", {"package_name": "stdlib"})
+        rule = dict(io.PLAIN, rules=[dict(kind="ensures", predicate=predicate)])
+        ops = io.public_function("stdlib", "position_iter", sig, body)
+        wrong = dict(ops[0], canonical_body=body.replace("Some(index)", "None"))
+        rejected = io.apply(client, probe, "wrong-index", [rule, wrong, *ops[1:]], succeeds=False)
+        assert rejected["message"] == "changed borrowed iterator source or progress rule"
+        trial = io.apply(client, probe, "index", [rule, *ops])
+        assert trial["identities"]["position_iter"] == "98ffd638e86aa16a997b72dc63bf399ef37583eea80b355a2ca8236f040070f4"
+        assert verify(client, trial)["report"]["report"]["status"] == "VERIFIED"
 
 
 def controls(binary, base, work):

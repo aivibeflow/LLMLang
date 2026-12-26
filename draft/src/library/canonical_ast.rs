@@ -20,6 +20,7 @@ pub mod darwin_file_close;
 pub mod darwin_file_open;
 pub mod darwin_file_transfer;
 pub mod darwin_stdio_acquisition;
+pub mod byte_join;
 pub mod c_string;
 pub mod errno_framing;
 pub mod errno_access_archive;
@@ -299,6 +300,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         framing_stdout::canonical_body(ast)?
     } else if ast["body"]["kind"] == framing_read_file::KIND {
         framing_read_file::canonical_body(ast)?
+    } else if ast["body"]["kind"] == byte_join::KIND {
+        byte_join::canonical(ast)?
     } else if ast["body"]["kind"] == "checked_c_string" {
         c_string::canonical_active_body(ast)?
     } else if ast["body"]["kind"] == "file_acquisition" {
