@@ -261,16 +261,27 @@ fn stage(server: &Server, owner: &Program, ops: &Value) -> Result<Value> {
     // The retained nominal cleanup is a semantic requirement. It is
     // deliberately absent from the explicit package-call links.
     let cleanup = &report["lexical_check"]["source"]["bindings"]["cleanup"];
+    // Semantic requirements have no executable caller. Require the same
+    // exact cleanup in the helper's own closure, independent of walk order.
+    let helper_walk = publication::verification_members(
+        server,
+        owner,
+        native::LINUX_X86_64,
+        &BTreeSet::from([helper.as_str()]),
+    )?;
     let indirect: Vec<_> = graph
         .requirements
         .iter()
-        .filter(|(_, from, call, to)| graph.links.get(&(from.clone(), call.clone())) != Some(to))
+        .filter(|(_, from, call, to)| {
+            from.as_ref().and_then(|id| graph.links.get(&(id.clone(), call.clone()))) != Some(to)
+        })
         .collect();
     let [(package, from, call, to)] = indirect.as_slice() else {
         return Err(validation("missing or ambiguous scoped cleanup"));
     };
     if package != &owner.name
-        || from != &helper
+        || from.is_some()
+        || !helper_walk.requirements.contains(indirect[0])
         || call.package_slot != "stdlib"
         || call.qualified_interface != "stdlib.File.dispose"
         || call.required_interface_hash != cleanup["interface"]
