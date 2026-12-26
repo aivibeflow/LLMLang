@@ -11,7 +11,11 @@ use crate::{
 use quote::ToTokens;
 use syn::{parse_quote, Block, Ident, Pat, Stmt};
 
+mod exits;
+
 pub enum Operation {
+    Choose,
+    Transfer,
     Pop,
     ForwardAllocation,
     ForwardVector,
@@ -20,6 +24,8 @@ pub enum Operation {
 }
 
 pub(super) enum Context {
+    Choose([Ident; 3]),
+    Transfer([Ident; 4]),
     Array,
     Owner(Ident, Owner),
 }
@@ -34,6 +40,9 @@ pub(super) fn context(signature: &str) -> Option<Context> {
     if signature == "() -> Iterator<U8>" {
         return Some(Context::Array);
     }
+    if let Some(kind) = exits::context(signature) {
+        return Some(kind);
+    }
     let (name, tail) = signature.strip_prefix('(')?.split_once(": ")?;
     let kind = match tail {
         "\"&mut Allocation<U8>\") -> Option<U8>" => Owner::Pop,
@@ -45,19 +54,24 @@ pub(super) fn context(signature: &str) -> Option<Context> {
 }
 
 pub fn signature(declaration: &FunctionSignature) -> bool {
-    matches!(
-        declaration.typed["result"].as_str(),
-        Some("Iterator<U8>" | "Option<U8>")
-    ) && ["type_parameters", "callable_kind", "safety"]
-        .iter()
-        .all(|key| declaration.typed.get(*key).is_none())
+    (declaration.typed["result"].get("result").is_some()
+        || matches!(
+            declaration.typed["result"].as_str(),
+            Some("Iterator<U8>" | "Option<U8>")
+        ))
+        && ["type_parameters", "callable_kind", "safety"]
+            .iter()
+            .all(|key| declaration.typed.get(*key).is_none())
         && crate::function_signature_text(&declaration.typed).is_ok_and(|s| context(&s).is_some())
 }
 
 pub(super) fn project(block: &Block, context: &Context) -> Result<(ScalarBody, Operation)> {
     let reject = || invalid("expected exact exclusive allocation pop or consuming byte iterator");
-    let Context::Owner(input, kind) = context else {
-        return project_array(block);
+    let (input, kind) = match context {
+        Context::Owner(input, kind) => (input, kind),
+        Context::Array => return project_array(block),
+        Context::Choose(args) => return exits::choose(block, args),
+        Context::Transfer(args) => return exits::transfer(block, args),
     };
     if input.to_string().starts_with("r#") {
         return Err(reject());
@@ -101,15 +115,6 @@ pub(super) fn project(block: &Block, context: &Context) -> Result<(ScalarBody, O
             if state == input || state.to_string().starts_with("r#") {
                 return Err(reject());
             }
-            let pull = E::Closure {
-                captures: vec![AuthoredCapture {
-                    name: state.to_string(),
-                    mode: CaptureMode::Owned,
-                }],
-                parameters: vec![],
-                result: option,
-                statements: vec![S::Return(E::Pop { owner: name(state) })],
-            };
             (
                 parse_quote!({
                     let mut #state: Allocation<U8> = #input;
@@ -122,9 +127,7 @@ pub(super) fn project(block: &Block, context: &Context) -> Result<(ScalarBody, O
                         ty: owner.clone(),
                         initializer: *name(input),
                     },
-                    S::Return(E::FromFn {
-                        pull: Box::new(pull),
-                    }),
+                    S::Return(reverse(state, option)),
                 ],
                 Operation::Reverse,
             )
@@ -149,6 +152,22 @@ pub(super) fn project(block: &Block, context: &Context) -> Result<(ScalarBody, O
         ScalarBody::normalize(&[(input.to_string(), owner)], result, &statements)?,
         op,
     ))
+}
+
+fn reverse(state: &Ident, option: BodyType) -> E {
+    let name = |id: &Ident| Box::new(E::Name(id.to_string()));
+    let pull = E::Closure {
+        captures: vec![AuthoredCapture {
+            name: state.to_string(),
+            mode: CaptureMode::Owned,
+        }],
+        parameters: vec![],
+        result: option,
+        statements: vec![S::Return(E::Pop { owner: name(state) })],
+    };
+    E::FromFn {
+        pull: Box::new(pull),
+    }
 }
 
 fn project_array(block: &Block) -> Result<(ScalarBody, Operation)> {
