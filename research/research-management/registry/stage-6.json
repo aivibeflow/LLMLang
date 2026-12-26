@@ -881,7 +881,7 @@
     {
       "id": "os-recovery",
       "goal": "Which service state and external effects can be recovered safely across a change of process generation?",
-      "status": "partial",
+      "status": "completed",
       "reports": {
         "append-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md",
         "append-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md",
@@ -899,19 +899,21 @@
         "gap-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/REPORT.md",
         "c2-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/C2-REVIEW.md",
         "matched-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/protocol.md",
-        "matched-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/REPORT.md"
+        "matched-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/REPORT.md",
+        "c1-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/C1-REVIEW.md"
       },
       "criteria": [
         {
           "id": "c1",
           "test": "Compare cold restart, reconstruction, checkpoint, journal, replica and planned migration on a counter and a device operation. Reconstruct retained state and rollback from independent logs.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "append-results",
             "quarantine-setup",
             "quarantine-v2-results",
             "handoff-results",
-            "matched-results"
+            "matched-results",
+            "c1-review"
           ]
         },
         {

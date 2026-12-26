@@ -322,6 +322,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [OS-05 amended activation results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md) — the archived and fresh traces each passed 14 mutation checks.
 - [OS-05 live lookup costs](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REPORT.md) — caching saved 120 central or 148 delegated packets per history, with mixed elapsed costs.
 - [OS-06 journal and handoff results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/REPORT.md) — a lagging standby missed an acknowledged effect while planned migration transferred the settled prefix.
+- [OS-06 matched policy review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/C1-REVIEW.md) — c1 met for the counter and terminal workloads, completing the serial Linux recovery study.
 - [OS-06 matched recovery results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/REPORT.md) — three policies retained the full state on both subjects. The lagging replica lost one operation from service state.
 - [OS-06 matched recovery protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/protocol.md) — compare six policies after the same three acknowledgements on a counter and a private terminal.
 - [OS-06 recovery and retry review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/C2-REVIEW.md) — c2 met for serial private Linux processes, with uncertainty after replacement and a duplicate in the blind retry control.

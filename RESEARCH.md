@@ -4609,7 +4609,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 OS-05 · Review of translator routing and lookup costs](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/REVIEW.md)
   - [RT-38 OS-05 · Live namespace routes and retained Linux descriptors](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REPORT.md)
   - [RT-38 OS-05 · Review of live lookup and retained grants](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REVIEW.md)
-- **os-recovery** (partial) — Which service state and external effects can be recovered safely across a change of process generation?
+- **os-recovery** (completed) — Which service state and external effects can be recovered safely across a change of process generation?
   - [RT-38 OS-06 · Counter recovery and append replay after process exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md)
   - [RT-38 OS-06 · Recovering a counter after an unacknowledged append](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md)
   - [RT-38 OS-06 · Quarantine before counter reconstruction](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-QUARANTINE-C1/protocol.md)
@@ -4627,6 +4627,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [OS-06 · Recovery and bounded retry review](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/C2-REVIEW.md)
   - [OS-06-MATCHED-C1 · Six recovery policies for a counter and a terminal](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/protocol.md)
   - [OS-06 · Six recovery policies at one acknowledged boundary](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/REPORT.md)
+  - [OS-06 · Review of the six recovery policies](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/C1-REVIEW.md)
 - **ffi-toolchain-coverage** (completed) — Identify the strongest import and export evidence available for each target and linkage mode.
   - [Hosted FFI replay and SDK dependency boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-HOSTED-CLOSURE-RECHECK.md)
   - [RT-13 Bidirectional hosted FFI build and conformance boundaries](research/compiler-and-translation/RT-13/RT-13-FFI-BIDIRECTIONAL-HOSTED-CONFORMANCE-2026-11-25.md)
