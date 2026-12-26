@@ -1,6 +1,6 @@
 //! Typed workspace changes and their canonical identities.
 #[path = "foreign_loan.rs"]
-mod foreign_loan;
+pub(super) mod foreign_loan;
 #[path = "fixed_output_diagnostic.rs"]
 mod fixed_output_diagnostic;
 mod checked_callback;
@@ -22,7 +22,7 @@ use std::collections::{BTreeMap, BTreeSet};
 
 type Result<T> = std::result::Result<T, ServerError>;
 
-#[derive(Clone, Debug, Default, Deserialize, Serialize)]
+#[derive(Clone, Debug, Default, Deserialize, Serialize, PartialEq)]
 #[serde(deny_unknown_fields)]
 pub(crate) struct Selection {
     /// Version label of the selected binding set.
@@ -1716,6 +1716,9 @@ pub(super) fn put_unified_function(
     let dependent = !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty();
     if let Ok(tail) = syn::parse_str::<SyscallTail>(source) {
         if tail.main == "builtin::syscall" && (dependent || matches!(tail.number, 2 | 3 | 4 | 5 | 8 | 32 | 72 | 74 | 77 | 91 | 257 | 292)) {
+            if matches!(tail.number, 32 | 74 | 77 | 91 | 292) && owner != "syscalls" {
+                return Err(invalid("scalar syscall requires the syscalls owner"));
+            }
             let (ast, named) = project_unified_scoped_syscall(package, parsed, &tail, (arch, os))?;
             return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), Some(named));
         }
@@ -1853,7 +1856,7 @@ pub(super) fn put_unified_function(
     }
     if owner == "libc" && source.contains("libc_task_errno_slot") {
         let prototype = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
-        let op = super::errno_adapter::Op::recognize(&prototype)
+        let op = super::errno_adapter::Op::recognize(&prototype, source)
             .ok_or_else(|| invalid(format!("invalid errno prototype {prototype}")))?;
         super::errno_adapter::contract(package, op, provided, (arch, os))?;
         let calls = op.roles().into_iter().map(|role| {
@@ -1872,6 +1875,12 @@ pub(super) fn put_unified_function(
             let text = op.named(source).map_err(crate::validation)?;
             return stage_unified_function(package, parsed, op.body(), provided, (arch, os), Some(text));
         }
+    }
+    if llmlang_spg::named_function_text::owned_cursor::signature(parsed) {
+        super::byte_reservation::check_contract(package, provided, (arch, os))?;
+        let (text, body, _) = llmlang_spg::named_function_text::owned_cursor::author(source, parsed)
+            .map_err(crate::validation)?;
+        return stage_unified_function(package, parsed, serde_json::to_value(body)?, provided, (arch, os), Some(text));
     }
     if llmlang_spg::named_function_text::byte_reservation_signature(parsed) {
         super::byte_reservation::check_contract(package, provided, (arch, os))?;
@@ -1896,6 +1905,10 @@ pub(super) fn put_unified_function(
     }
     if llmlang_spg::canonical_ast::owned_text::Form::of_signature(parsed).is_some() {
         let (text, body) = super::owned_text::project(package, parsed, provided, source, (arch, os))?;
+        return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
+    }
+    if llmlang_spg::named_function_text::sum_call::candidate(&parsed.typed, source) {
+        let (text, body) = super::sum_call::author(package, owner, parsed, provided, source, (arch, os))?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
     }
     if llmlang_spg::named_function_text::record_call::candidate(&parsed.typed, source) {
@@ -1946,7 +1959,8 @@ pub(super) fn put_unified_function(
             provided, (arch, os), Some(text));
     }
     if super::structural_result::covers_sum_try(&parsed.typed) {
-        let (text, body) = super::structural_result::project_sum_try(package, parsed, provided, source)?;
+        let source = super::structural_result::calls::pin_local(package, owner, source)?;
+        let (text, body) = super::structural_result::project_sum_try(package, parsed, provided, &source, None)?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
     }
@@ -2463,20 +2477,16 @@ fn put_scalar_function(
     } else {
         None
     };
+    // Parameter types determine the width of writes to local copies and
+    // check package-call arguments without collapsing the callable kind.
+    let tags: Vec<(String, String)> = parameters.iter().map(|(name, kind)| {
+        (name.clone(), serde_json::to_value(kind).unwrap().as_str().expect("scalar tag").to_owned())
+    }).collect();
     let ir = match &requirement {
-        Some(context) => {
-            // The caller's scalar parameters type the package-call arguments;
-            // the tags come from the row's own surface without collapsing the
-            // callable kind, so a suspending caller lowers its qualified calls
-            // exactly like a synchronous one.
-            let tags: Vec<(String, String)> = parameters.iter().map(|(name, kind)| {
-                (name.clone(), serde_json::to_value(kind).unwrap().as_str().expect("scalar tag").to_owned())
-            }).collect();
-            super::scalar_source::lower_with_requirements(
-                source, &package.manifest.language_version, &tags, context, true,
-            )?
-        }
-        None => super::scalar_source::lower_unified(source, &package.manifest.language_version)?,
+        Some(context) => super::scalar_source::lower_with_requirements(
+            source, &package.manifest.language_version, &tags, context, true,
+        )?,
+        None => super::scalar_source::lower_typed(source, &package.manifest.language_version, &tags)?,
     };
     if let Some(record) = returned_layout_size(&ir) {
         if parsed.callable_kind() == llmlang_spg::CallableKind::Suspending {
@@ -2558,15 +2568,14 @@ fn stage_unified_function(
     function.named_text = named_text;
     let identity = function.impl_hash.clone();
     let row = function.to_row().map_err(crate::validation)?;
-    // ADR-074 idempotent insertion (plan 096): an existing FUNCTIONS row
-    // under the same immutable identity is reused only when its immutable
-    // content matches exactly; the existing identity is returned and no
-    // second row is staged, and a conflicting payload under an existing
-    // identity fails closed.
+    // Only a proposal inside this workspace may reuse its already
+    // staged spelling. Keep the actual stored row for inspection, proof
+    // and discovery. Import and catalog indexing still require exact bytes.
     if let Some(existing) = package.tables["functions"].get(&identity) {
-        // An already stored AST is the immutable representation
-        // for that identity. Reuse it only when every semantic field agrees.
-        if existing != &row && !super::unified_source::same_with_existing_ast(existing, &row) {
+        if existing != &row
+            && !super::unified_source::same_with_existing_ast(existing, &row)
+            && !function.reuses_named_row(existing).unwrap_or(false)
+        {
             return Err(invalid("conflicting immutable implementation"));
         }
         return Ok(identity);
@@ -2783,6 +2792,19 @@ fn put(
                         (arch.as_str(), os.as_str()),
                     );
                 }
+                // Resolve ADR-066 names in the selected package context before
+                // the record reader computes the immutable semantic body.
+                let resolved;
+                let canonical_body = if let Some(source) = canonical_body.as_str().filter(|source| {
+                    source.contains("constant") && (parsed.typed["result"]["struct_impl_hash"].is_string()
+                        || parsed.typed["result"]["result"][0]["struct_impl_hash"].is_string()
+                        || llmlang_spg::named_function_text::record_mutation::candidate(&parsed.typed,source))
+                }) {
+                    resolved = visit_authored_constants(source, &catalog.constants, &mut |reference| {
+                        locals.resolve(reference, Table::Constants).map(Some)
+                    })?.map(Value::String);
+                    resolved.as_ref().unwrap_or(canonical_body)
+                } else { canonical_body };
                 return put_unified_function(
                     owner, package, &parsed, &canonical_body, c_import.is_some(), &provided,
                     (arch.as_str(), os.as_str()),

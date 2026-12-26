@@ -19,7 +19,7 @@ from bootstrap_spg_framing_e2e import (
     MAGIC, canonical_row_digest, frames, logical_dump_row, projected_index, protobuf_field,
     verification_obligation_record,
 )
-from mcp_e2e import DRAFT, local, scope
+from mcp_e2e import local, scope
 from unified_cycle_e2e import publish, verify
 from unified_first_block_e2e import package_tables
 from unified_stdlib_byte_sequence_e2e import clean_git_package
@@ -33,7 +33,7 @@ OPERANDS = {"stdin": "", "stdout": "", "read": "file, dst", "write_all": "file, 
 
 
 def archive_sources():
-    archive = DRAFT / "packages" / OWNER
+    archive = Path(__file__).resolve().parent / "fixtures" / OWNER
     rows = json.loads((archive / "functions.json").read_text())
     return {
         name: next(row["canonicalBody"] for row in rows

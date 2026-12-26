@@ -105,7 +105,7 @@ pub(super) fn compare(package: &Package, bootstrap: &Bootstrap, file: &syn::File
 #[test]
 fn shipped_manifest_dispatch_keeps_all_profiles_and_length_guard() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let source = package.tables["functions"][MANIFEST]["canonical_body"].as_str()
         .ok_or_else(|| validation("missing framing dependency manifest source"))?;
     let original = candidate(&package, source)?;

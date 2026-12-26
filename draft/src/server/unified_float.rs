@@ -138,7 +138,11 @@ pub(super) fn references(package: &Package, row: &Value) -> Result<Value> {
             "floating projection differs from stored function",
         ));
     }
-    let mut pins = Vec::new();
+    let mut pins = if uses_conversion(row) {
+        conversion_pins(package, &text.text)?
+    } else {
+        Vec::new()
+    };
     for entry in text.scalar_references {
         let ScalarReference::FloatDirect { reference, .. } = entry else {
             return Err(validation("invalid floating call"));
@@ -146,4 +150,97 @@ pub(super) fn references(package: &Package, row: &Value) -> Result<Value> {
         pins.push(json!({"callee_impl_hash":reference.impl_hash,"required_contract_hash":reference.required_contract_hash}));
     }
     Ok(Value::Array(pins))
+}
+
+// These are ordinary calls, not intrinsic operations. The projection erases
+// the truncation call, so recover BOTH edges from the replayed proof reader.
+// The current portable libm selection is checked against numerical_plan in
+// the MCP test. A pin never substitutes for the provider's proof.
+pub(super) fn uses_conversion(row: &Value) -> bool {
+    row["named_text"]["text"].as_str().is_some_and(|s| s.contains("libm::"))
+        && source(row).is_some()
+}
+
+fn conversion_names(source: &str) -> Result<std::collections::BTreeSet<String>> {
+    fn collect(ir: &Value, names: &mut std::collections::BTreeSet<String>) {
+        if let Some(items) = ir.as_array() {
+            if let [tag, name, _, _] = items.as_slice() {
+                if tag == "call" {
+                    if let Some(op) = name.as_str().and_then(|s| s.strip_prefix("libm::")) {
+                        names.insert(op.into());
+                    }
+                }
+            }
+            for item in items {
+                collect(item, names);
+            }
+        }
+    }
+    let syntax = syn::parse_str(source).map_err(validation)?;
+    let ir = float_verification::block(&syntax, Tail::Function, Reader::ProofFragment)
+        .ok_or_else(|| validation("invalid F80 conversion"))?;
+    let mut names = std::collections::BTreeSet::new();
+    collect(&ir, &mut names);
+    Ok(names)
+}
+
+fn reviewed() -> Result<Value> {
+    Ok(serde_json::from_str(include_str!("f80_conversion_pins.json"))?)
+}
+
+// The native and proof readers share this catalog. A platform override
+// could make authoring resolution differ from emission on another target.
+pub(super) fn check_catalog(
+    row: &Value,
+    catalog: &super::native::Catalog,
+    functions: &llmlang_spg::Rows,
+) -> Result<()> {
+    let reviewed = reviewed()?;
+    let text = source(row).ok_or_else(|| validation("missing conversion source"))?;
+    for name in conversion_names(text)? {
+        let bad = || validation(format!("wrong portable F80 binding for libm::{name}"));
+        let pin = reviewed[&name].as_str().ok_or_else(bad)?;
+        let provider = functions.get(pin).ok_or_else(bad)?;
+        let binding = catalog.get(&format!("libm.{name}")).ok_or_else(bad)?;
+        let targets = &binding.implementations;
+        if targets.len() != 1
+            || targets.get("").is_none_or(|os| {
+                os.len() != 1 || os.get("").map(String::as_str) != Some(pin)
+            })
+            || provider["provided_contract_hash"] != binding.pin.required_contract_hash
+            || llmlang_spg::target_scope(provider).map_err(validation)? != ("", "")
+        {
+            return Err(bad());
+        }
+    }
+    Ok(())
+}
+
+fn conversion_pins(package: &Package, source: &str) -> Result<Vec<Value>> {
+    let reviewed = reviewed()?;
+    conversion_names(source)?.into_iter().map(|name| {
+        let bad = || validation(format!("missing exact portable libm::{name} provider"));
+        let pin = reviewed[&name].as_str().ok_or_else(bad)?;
+        let provider = package.tables["functions"].get(pin).ok_or_else(bad)?;
+        let required = provider["provided_contract_hash"].as_str().ok_or_else(bad)?;
+        if self::source(provider).is_none()
+            || llmlang_spg::target_scope(provider).map_err(validation)? != ("", "")
+        {
+            return Err(bad());
+        }
+        super::changes::check_exact_function_contract(package, required)?;
+        Ok(json!({"callee_impl_hash":pin, "required_contract_hash":required}))
+    }).collect()
+}
+
+pub(super) fn selected(
+    owner: &str,
+    package: &Package,
+    row: &Value,
+    bindings: &super::native::CallBindings,
+) -> Result<std::collections::BTreeSet<super::obligations::ResolvedCall>> {
+    let text = source(row).ok_or_else(|| validation("missing conversion source"))?;
+    let mut projected = row.clone();
+    projected["canonical_body"] = json!(text);
+    super::native::resolved_calls(owner, package, &projected, bindings)
 }

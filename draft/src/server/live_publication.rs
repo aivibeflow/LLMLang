@@ -135,6 +135,81 @@ impl Server {
         self.check_replacement(program, observed.as_ref())
     }
 
+    /// The journal carries a whole state, but the writer may activate only
+    /// one slot. Reconstruct that transition from the durable predecessor,
+    /// including supersession and the optional committing workspace. If
+    /// storage already advanced, replay must be an exact no-op.
+    pub(super) fn check_pending_transition(&self, pending: &PendingCommit, program: &Program) -> Result<()> {
+        let id = &pending.catalog_key;
+        let next = &pending.state;
+        if &self.state == next {
+            return Ok(());
+        }
+        let mut expected = self.state.clone();
+        expected.activate(id, program.clone());
+        let mut committed = false;
+        for (key, after) in &next.workspaces {
+            if after.committed.as_ref() != Some(id) || expected.workspaces.get(key) == Some(after) {
+                continue;
+            }
+            let before = self.state.workspaces.get(key)
+                .ok_or_else(|| validation("journal has no committing workspace"))?;
+            if committed || before.committed.is_some() || before.superseded {
+                return Err(validation("invalid journal workspace transition"));
+            }
+            self.check_workspace_base(before)?;
+            let mut workspace = before.clone();
+            workspace.committed = Some(id.clone());
+            // Verification may append evidence, never rewrite prior history
+            // or change the revision's source, selection or request receipts.
+            for table in ["verification_runs", "verification_obligations"] {
+                let rows = &program.tables[table];
+                if workspace.program.tables[table].iter().any(|(k, v)| rows.get(k) != Some(v)) {
+                    return Err(validation("journal changed verification history"));
+                }
+                workspace.program.tables.insert(table.into(), rows.clone());
+            }
+            let report = after.reports.get(&before.revision)
+                .ok_or_else(|| validation("journal missing revision report"))?;
+            if report["workspace_id"] != *key || report["revision"] != before.revision
+                || report["dependency_upgrade"]["ok"] == false
+                || !Self::successful_commit_report(&report["report"])
+            {
+                return Err(validation("journal missing successful commit verification"));
+            }
+            let mut recorded = BTreeSet::new();
+            if let Some(ids) = report.get("run_ids") {
+                let ids = ids.as_array().ok_or_else(|| validation("invalid journal run IDs"))?;
+                for run in ids {
+                    let id = run.as_str().ok_or_else(|| validation("invalid journal run ID"))?;
+                    recorded.insert(id);
+                    let run = program.tables["verification_runs"].get(id)
+                        .ok_or_else(|| validation("journal missing verification run"))?;
+                    if !run["obligation_hash"].as_str().is_some_and(|key|
+                        program.tables["verification_obligations"].contains_key(key)) {
+                        return Err(validation("journal missing verification obligation"));
+                    }
+                }
+            }
+            if program.tables["verification_runs"].keys().any(|id|
+                !before.program.tables["verification_runs"].contains_key(id)
+                    && !recorded.contains(id.as_str()))
+            {
+                return Err(validation("journal omitted a new verification run"));
+            }
+            workspace.reports.insert(before.revision, report.clone());
+            if workspace.program != *program {
+                return Err(validation("journal publication differs from committing revision"));
+            }
+            expected.workspaces.insert(key.clone(), workspace);
+            committed = true;
+        }
+        if &expected != next {
+            return Err(validation("journal changes unrelated catalog or workspace state"));
+        }
+        Ok(())
+    }
+
     /// A shared write path for committed packages and unified imports. All
     /// fallible index work finishes before the transaction touches disk.
     pub(super) fn persist_publication(

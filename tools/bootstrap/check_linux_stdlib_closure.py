@@ -31,7 +31,7 @@ def operations(role):
             *author("stdlib", role, signature, source)]
 
 
-def refuse_read_exact(client, ws):
+def refuse_read_exact(client, ws, *, expected_site=None):
     signature, body, contract = stock_body("f6b04326d0dd27a4d97620f5e6db2e840b4063a1eea3e97f685f10afb3a10496")
     # Rebind the historical File and TransferError layouts to this edition.
     def current(text):
@@ -43,7 +43,39 @@ def refuse_read_exact(client, ws):
     fn, _, _ = io.linux_function("stdlib", "read_exact", current(signature), current(body))
     fn["provided_contract"] = contract
     error = io.apply(client, ws, "read-exact", [fn], succeeds=False)
+    from check_linux_loans import check_digest, check_review, stale_imports
+    evidence = error.pop("verification")
     assert error == {"code": "ValidationFailed", "message": "read_exact requires all-return suffix confinement, release and isolation evidence"}, error
+    review, site = evidence["loan_review"], evidence["site"]
+    check_review(review, "read")
+    check_digest("linux-read-exact-loan/v1", site)
+    assert site["review_query"] == review["query_hash"]
+    assert site["reader"]["impl_hash"] == "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e"
+    assert site["receiver"] == dict(parameter=0, role="exclusive_file")
+    assert site["destination"] == dict(parameter=1, role="exclusive_suffix", range="[base+p,base+n)")
+    assert site["errno_suffix"] == "unspecified"
+    bounds = site["conditional_bounds"]
+    assert bounds["status"] == "CONDITIONAL_ARITHMETIC_ONLY"
+    assert bounds["variables"] == ["base", "progress", "length"]
+    limit = (1 << 63) - 1
+    def vector(row):
+        assert set(row) == {"coefficients", "upper"}
+        return [*row["coefficients"], row["upper"]]
+    premises = list(map(vector, bounds["premises"]))
+    assert premises == [[-1,0,0,0],[0,-1,0,0],[0,1,-1,-1],[0,0,1,16384],[1,0,1,limit]]
+    assert [vector(row) for _,row in bounds["consequences"]] == [
+        [-1,-1,0,0],[1,1,0,limit-1],[0,1,-1,-1],[0,-1,1,16384],[0,0,1,limit]]
+    for terms, goal in bounds["consequences"]:
+        assert all(0 <= i < len(premises) for i in terms)
+        assert [sum(premises[i][j] for i in terms) for j in range(4)] == vector(goal)
+    assert bounds["required_entry"] and bounds["required_provider"]
+    if expected_site is not None:
+        assert site["query_hash"] == expected_site
+    from check_memory_read_exact import local_suffix
+    reborrow = dict(fn, canonical_body=local_suffix(fn["canonical_body"]))
+    second = io.apply(client, ws, "read-exact-reborrow", [reborrow], succeeds=False)
+    assert second == dict(error, verification=evidence), second
+    stale_imports(client, ws, "read-exact", [fn])
     print("read_exact", error, flush=True)
     return error["message"]
 

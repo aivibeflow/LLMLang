@@ -1,0 +1,458 @@
+//! ADR-046. One explicit, closed application of a by-value sum declaration.
+//! Persist the abstract signature with the reference. Replay never infers
+//! an argument from either the parameter slots or the expected result.
+use super::{
+    compound, parametric_sum, record_call::Reference, NamedFunctionText, ScalarReference,
+    TEXT_VERSION,
+};
+use crate::{
+    canonical_ast::{parse_body_type_annotation_in, BodyType, DirectCall, RecordCallSignature},
+    invalid, Result,
+};
+use serde::{Deserialize, Serialize};
+use serde_json::{json, Value};
+use syn::{Expr, GenericArgument, PathArguments, Stmt, Type};
+
+pub const KIND: &str = "parametric_sum_call";
+
+pub fn scalar(t: &str) -> bool {
+    matches!(
+        t,
+        "Bool" | "U8" | "I8" | "I16" | "U16" | "I32" | "U32" | "I64" | "U64" | "ByteVec"
+    )
+}
+
+pub fn prototype(sig: &Value) -> Result<RecordCallSignature> {
+    if !parametric_sum::covers(sig) {
+        return Err(invalid("expected an abstract by-value sum provider"));
+    }
+    let vars = sig["type_parameters"]
+        .as_array()
+        .unwrap()
+        .iter()
+        .map(|v| v.as_str().unwrap().to_owned())
+        .collect::<Vec<_>>();
+    let ty =
+        |v: &Value| parse_body_type_annotation_in(&v.as_str().unwrap().replace(',', ", "), &vars);
+    let signature = RecordCallSignature {
+        parameters: sig["parameters"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .map(|p| ty(&p["type"]))
+            .collect::<Result<_>>()?,
+        result: ty(&sig["result"])?,
+    };
+    if arity(&signature)? != vars.len() {
+        return Err(invalid("unused generic sum type binder"));
+    }
+    Ok(signature)
+}
+
+fn arity(sig: &RecordCallSignature) -> Result<usize> {
+    let mut used = [false; 2];
+    let mut sum = false;
+    let mut var = |t: &BodyType| match t {
+        BodyType::TypeVar { name } if name == "T" => {
+            used[0] = true;
+            Ok(())
+        }
+        BodyType::TypeVar { name } if name == "U" => {
+            used[1] = true;
+            Ok(())
+        }
+        _ => Err(invalid("expected an abstract sum type variable")),
+    };
+    for t in sig.parameters.iter().chain([&sig.result]) {
+        match t {
+            BodyType::Option(inner) => {
+                sum = true;
+                var(inner)?;
+            }
+            BodyType::Result(ok, err) if matches!((&**ok,&**err),(BodyType::TypeVar{name:a},BodyType::TypeVar{name:b}) if a=="T" && b=="U") =>
+            {
+                sum = true;
+                var(ok)?;
+                var(err)?;
+            }
+            _ => var(t)?,
+        }
+    }
+    if !sum || !used[0] {
+        return Err(invalid("invalid abstract sum signature"));
+    }
+    Ok(if used[1] { 2 } else { 1 })
+}
+
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Call {
+    kind: String,
+    reference: Reference,
+    signature: RecordCallSignature,
+    type_arguments: Vec<String>,
+    arguments: Vec<usize>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    interface: Option<String>,
+}
+#[derive(Serialize, Deserialize)]
+#[serde(deny_unknown_fields)]
+struct Body {
+    kind: String,
+    parameters: Vec<String>,
+    result: String,
+    call: Call,
+}
+
+fn identifier(id: &str) -> bool {
+    id.is_ascii()
+        && !id.starts_with("r#")
+        && syn::parse_str::<syn::Ident>(id).is_ok()
+        && !matches!(id, "self" | "Some" | "None" | "Ok" | "Err")
+}
+
+impl Body {
+    fn ast(&self) -> Result<Value> {
+        let c = &self.call;
+        if self.kind != KIND
+            || arity(&c.signature)? != c.type_arguments.len()
+            || !c.type_arguments.iter().all(|a| scalar(a))
+        {
+            return Err(invalid(
+                "explicit sum type arguments must be complete and concrete",
+            ));
+        }
+        match (&c.reference, c.kind.as_str(), &c.interface) {
+            (Reference::Direct(r), "direct_call", None) => r.validate()?,
+            (Reference::Direct(r), "interface_call", Some(name))
+                if name.split('.').count() == 2 && name.split('.').all(identifier) =>
+            {
+                r.validate()?
+            }
+            (Reference::Package(r), "package_call", None) => r.validate()?,
+            _ => return Err(invalid("inconsistent generic sum call reference")),
+        }
+        let specialize = |t: &BodyType| -> Result<String> {
+            let var = |ty: &BodyType| match ty {
+                BodyType::TypeVar { name } => Ok(&c.type_arguments[usize::from(name == "U")]),
+                _ => Err(invalid("expected a type variable")),
+            };
+            Ok(match t {
+                BodyType::Option(v) => format!("Option<{}>", var(v)?),
+                BodyType::Result(a, b) => format!("Result<{},{}>", var(a)?, var(b)?),
+                _ => var(t)?.clone(),
+            })
+        };
+        if c.arguments.len() != c.signature.parameters.len()
+            || self.parameters.len() != c.arguments.len()
+        {
+            return Err(invalid("explicit sum call requires one slot per parameter"));
+        }
+        let mut moved = std::collections::BTreeSet::new();
+        for (index, t) in c.arguments.iter().zip(&c.signature.parameters) {
+            if !moved.insert(*index) {
+                return Err(invalid("sum call cannot move a slot twice"));
+            }
+            if self.parameters.get(*index) != Some(&specialize(t)?) {
+                return Err(invalid("sum argument disagrees with explicit substitution"));
+            }
+        }
+        if self.result != specialize(&c.signature.result)? {
+            return Err(invalid("sum result disagrees with explicit substitution"));
+        }
+        Ok(json!({"encoding_version":1,"body":self}))
+    }
+}
+pub(crate) fn canonical(ast: &Value) -> Result<Value> {
+    serde_json::from_value::<Body>(ast["body"].clone())?.ast()
+}
+
+pub struct Site {
+    pub name: Option<String>,
+    pub direct: Option<DirectCall>,
+    pub types: Vec<String>,
+    pub arguments: Vec<String>,
+}
+
+pub fn candidate(sig: &Value, source: &str) -> bool {
+    if sig.get("type_parameters").is_some() || !source.contains("::") || source.len() > 8192 {
+        return false;
+    }
+    // Leave builtins, including register assembly with its own type arguments,
+    // and the exact record specialization path to their original checkers.
+    let sum = |t: &Value| {
+        t.as_str()
+            .is_some_and(|s| s.starts_with("Option<") || s.starts_with("Result<"))
+    };
+    (sum(&sig["result"])
+        || sig["parameters"]
+            .as_array()
+            .is_some_and(|p| p.iter().any(|v| sum(&v["type"]))))
+        && parse(source).is_ok()
+}
+
+pub fn parse(source: &str) -> Result<Site> {
+    let bad = || invalid("expected one explicit generic sum tail call");
+    if source.len() > 8192 {
+        return Err(bad());
+    }
+    let block = compound::parse(source)?;
+    let [Stmt::Expr(Expr::Call(c), None)] = block.stmts.as_slice() else {
+        return Err(bad());
+    };
+    let Expr::Path(p) = c.func.as_ref() else {
+        return Err(bad());
+    };
+    if !c.attrs.is_empty()
+        || !p.attrs.is_empty()
+        || p.qself.is_some()
+        || p.path.leading_colon.is_some()
+    {
+        return Err(bad());
+    }
+    let seg = &p.path.segments;
+    let last = seg.last().ok_or_else(bad)?;
+    let PathArguments::AngleBracketed(args) = &last.arguments else {
+        return Err(bad());
+    };
+    if args.colon2_token.is_none() || args.args.is_empty() {
+        return Err(bad());
+    }
+    let types = args
+        .args
+        .iter()
+        .map(|arg| match arg {
+            GenericArgument::Type(Type::Path(t)) if t.qself.is_none() => t
+                .path
+                .get_ident()
+                .map(ToString::to_string)
+                .filter(|n| scalar(n))
+                .ok_or_else(bad),
+            _ => Err(bad()),
+        })
+        .collect::<Result<Vec<_>>>()?;
+    let mut inputs = c.args.iter();
+    let (name, direct) = match seg.len() {
+        1 if last.ident == "call" => {
+            let mut pin = || match inputs.next() {
+                Some(Expr::Lit(l)) if l.attrs.is_empty() => match &l.lit {
+                    syn::Lit::Str(s) if s.suffix().is_empty() => Ok(s.value()),
+                    _ => Err(bad()),
+                },
+                _ => Err(bad()),
+            };
+            let r = DirectCall {
+                impl_hash: pin()?,
+                required_contract_hash: pin()?,
+            };
+            r.validate()?;
+            (None, Some(r))
+        }
+        2 if seg[0].arguments.is_empty()
+            && seg.iter().all(|s| identifier(&s.ident.to_string())) =>
+        {
+            (Some(format!("{}.{}", seg[0].ident, last.ident)), None)
+        }
+        _ => return Err(bad()),
+    };
+    let arguments = inputs
+        .map(|a| match a {
+            Expr::Path(v) if v.attrs.is_empty() && v.qself.is_none() => v
+                .path
+                .get_ident()
+                .map(ToString::to_string)
+                .filter(|s| identifier(s))
+                .ok_or_else(bad),
+            _ => Err(bad()),
+        })
+        .collect::<Result<Vec<_>>>()?;
+    Ok(Site {
+        name,
+        direct,
+        types,
+        arguments,
+    })
+}
+
+pub fn project(
+    sig: &Value,
+    source: &str,
+    reference: Reference,
+    signature: RecordCallSignature,
+) -> Result<(NamedFunctionText, Value)> {
+    let site = parse(source)?;
+    let bad = || invalid("invalid generic sum caller signature or reference");
+    if ["type_parameters", "safety", "callable_kind"]
+        .iter()
+        .any(|k| sig.get(k).is_some())
+    {
+        return Err(bad());
+    }
+    let params = sig["parameters"].as_array().ok_or_else(bad)?;
+    let mut inputs = site.arguments.clone();
+    let (kind, path, interface, wire) = match &reference {
+        Reference::Direct(r) => {
+            let wire = ScalarReference::RecordDirect {
+                reference: r.clone(),
+                signature: signature.clone(),
+            };
+            if let Some(d) = site.direct {
+                if d != *r {
+                    return Err(bad());
+                }
+                inputs.splice(
+                    0..0,
+                    [
+                        format!("{:?}", r.impl_hash),
+                        format!("{:?}", r.required_contract_hash),
+                    ],
+                );
+                ("direct_call", "call".into(), None, wire)
+            } else {
+                let name = site.name.ok_or_else(bad)?;
+                ("interface_call", name.replace('.', "::"), Some(name), wire)
+            }
+        }
+        Reference::Package(r) if site.name.as_deref() == Some(&r.qualified_interface) => (
+            "package_call",
+            r.qualified_interface.replace('.', "::"),
+            None,
+            ScalarReference::RecordPackage {
+                reference: r.clone(),
+                signature: signature.clone(),
+            },
+        ),
+        _ => return Err(bad()),
+    };
+    let text = format!(
+        "{{\n    {path}::<{}>({})\n}}",
+        site.types.join(", "),
+        inputs.join(", ")
+    );
+    let body = Body {
+        kind: KIND.into(),
+        parameters: params
+            .iter()
+            .map(|p| p["type"].as_str().map(String::from).ok_or_else(bad))
+            .collect::<Result<_>>()?,
+        result: sig["result"].as_str().ok_or_else(bad)?.to_owned(),
+        call: Call {
+            kind: kind.into(),
+            interface,
+            reference,
+            signature,
+            type_arguments: site.types,
+            arguments: site
+                .arguments
+                .iter()
+                .map(|a| params.iter().position(|p| p["name"] == *a).ok_or_else(bad))
+                .collect::<Result<_>>()?,
+        },
+    };
+    let named = NamedFunctionText {
+        version: TEXT_VERSION,
+        text,
+        scalar_signature: Some(crate::function_signature_text(sig)?),
+        scalar_references: vec![wire],
+        primitive_reference: None,
+        adapter_reference: None,
+        vector_clone_trap: None,
+        package_references: vec![],
+        record_field_type: None,
+        record_constructor_type_hash: None,
+    };
+    Ok((named, body.ast()?))
+}
+
+pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
+    let Some(s) = &named.scalar_signature else {
+        return Ok(None);
+    };
+    if !named.text.contains("::<") {
+        return Ok(None);
+    }
+    let (r, signature) = match named.scalar_references.as_slice() {
+        [ScalarReference::RecordDirect {
+            reference,
+            signature,
+        }] => (Reference::Direct(reference.clone()), signature),
+        [ScalarReference::RecordPackage {
+            reference,
+            signature,
+        }] => (Reference::Package(reference.clone()), signature),
+        _ => return Ok(None),
+    };
+    if arity(signature).is_err() {
+        return Ok(None);
+    }
+    let sig = crate::signature::decode_signature(s)?;
+    let (expected, body) = project(&sig, &named.text, r, signature.clone())?;
+    if expected != *named {
+        return Err(invalid("generic sum text or metadata mismatch"));
+    }
+    Ok(Some(body))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::{
+        canonical_ast::{decode_body, encode_body},
+        signature::decode_signature,
+    };
+
+    #[test]
+    fn explicit_application_checks_order_slots_and_metadata_on_replay() {
+        let sig = decode_signature("(error: I64, value: Option<U8>) -> Result<U8,I64>").unwrap();
+        let provider = decode_signature(
+            "<Element, Problem>(value: Option<Element>, error: Problem) -> Result<Element,Problem>",
+        )
+        .unwrap();
+        let reference = Reference::Direct(DirectCall {
+            impl_hash: "a".repeat(64),
+            required_contract_hash: "b".repeat(64),
+        });
+        let (mut named, tree) = project(
+            &sig,
+            "{ options::ok_or::<U8,I64>(value,error) }",
+            reference,
+            prototype(&provider).unwrap(),
+        )
+        .unwrap();
+        assert_eq!(tree["body"]["call"]["arguments"], json!([1, 0]));
+        assert_eq!(decode_body(&encode_body(&tree).unwrap()).unwrap(), tree);
+        assert_eq!(replay(&named).unwrap(), Some(tree.clone()));
+        for (key, bad) in [
+            ("arguments", json!([1, 1])),
+            ("arguments", json!([0, 1])),
+            ("arguments", json!([1, 2])),
+            ("type_arguments", json!(["I64", "U8"])),
+            ("type_arguments", json!(["U8"])),
+            ("type_arguments", json!(["U8", "_"])),
+            ("receiver", json!(0)),
+        ] {
+            let mut edited = tree.clone();
+            edited["body"]["call"][key] = bad;
+            assert!(encode_body(&edited).is_err());
+        }
+        named.text = named.text.replace("U8, I64", "I64, U8");
+        assert!(replay(&named).is_err());
+    }
+
+    #[test]
+    fn no_method_inference_or_borrowed_application() {
+        for text in [
+            "{ opt::present(value) }",
+            "{ opt::present::<_>(value) }",
+            "{ opt::present::<T>(value) }",
+            "{ opt::present::<I64>(&value) }",
+            "{ value.present::<I64>() }",
+            "{ opt::present::<I64>(self) }",
+            "{ let bound = value.present; bound() }",
+        ] {
+            assert!(parse(text).is_err(), "{text}");
+        }
+        let scalar = decode_signature("(input: I64) -> I64").unwrap();
+        assert!(!candidate(&scalar, "{ builtin::cast::<I64>(input) }"));
+    }
+}

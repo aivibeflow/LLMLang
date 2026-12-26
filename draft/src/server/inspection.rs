@@ -91,14 +91,11 @@ impl Server {
             }
         }
 
-        // A resolved view must witness the exact persisted inputs. Keep raw
-        // workspace diagnostics available even for incomplete drafts.
+        // Even a single raw table includes the resolved call graph and
+        // publication inputs. Authenticate the root and every provider
+        // before exposing them. Incomplete drafts retain raw diagnostics.
         if published && program.unified {
-            if selection.include_record_graph || matches!(selection.mode, Mode::Inline) {
-                self.check_live_inputs(program)?;
-            } else if table.is_none() || table == Some("functions") {
-                self.check_live_snapshot(program)?;
-            }
+            self.check_live_inputs(program)?;
         }
         let inline = match selection.mode {
             Mode::Raw => None,
@@ -481,4 +478,32 @@ fn call_graph<'a>(program: &'a Program, dependencies: impl Iterator<Item = &'a P
     }
     let nodes: Vec<_> = labels.into_values().collect();
     Ok(json!({"nodes": nodes, "edges": edges}))
+}
+
+/// A filtered table still carries the call graph of the selected publication.
+#[test]
+fn raw_table_inspection_rechecks_stored_root_and_provider() -> Result<()> {
+    use std::{fs, path::Path};
+    let state = crate::tests::private_state_directory();
+    let mut server = Server::open(state.path())?;
+    let providers = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/profiles/linux-framing");
+    for name in ["builtin", "syscalls"] {
+        server.call("import_package", json!({"path": providers.join(name)}))?;
+    }
+    let request = json!({"package_name": "syscalls", "table": "versions"});
+    let before = server.call("inspect_spg", request.clone())?;
+    assert!(before["call_graph"].is_object());
+    for name in ["builtin", "syscalls"] {
+        let path = state.path().join("packages").join(name).join("@unified/manifest.pb");
+        let original = fs::read(&path)?;
+        let mut malformed = original.clone();
+        malformed.extend([0x78, 1]); // Unknown protobuf field.
+        fs::write(&path, malformed)?;
+        let error = server.call("inspect_spg", request.clone()).unwrap_err();
+        assert_eq!(error.code, "ValidationFailed");
+        assert!(error.message.contains(&format!("live publication {name}")));
+        fs::write(&path, original)?;
+        assert_eq!(server.call("inspect_spg", request.clone())?, before);
+    }
+    Ok(())
 }

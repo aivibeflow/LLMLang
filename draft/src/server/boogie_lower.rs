@@ -318,6 +318,21 @@ impl Procedure<'_> {
             [_, operator, left, right] if kind == "bin" => {
                 let operator = text(operator)?;
                 let (left, kind) = self.emit(left, names, out)?;
+                // Keep every RHS operation (including calls, proof narrowing,
+                // and semantic errors) on its evaluating edge. The left
+                // value already supplies the result on the skipping edge.
+                if matches!(operator, "&&" | "||") {
+                    if kind != "bool" { return Err(unsupported("expected Bool guard")); }
+                    let result = self.local("bool");
+                    out.push(format!("{result} := {left};"));
+                    let negate = if operator == "||" { "!" } else { "" };
+                    out.push(format!("if ({negate}{result}) {{"));
+                    let (right, right_type) = self.emit(right, names, out)?;
+                    if right_type != "bool" { return Err(unsupported("expected Bool operand")); }
+                    out.push(format!("{result} := {right};"));
+                    out.push("}".into());
+                    return Ok((result, kind));
+                }
                 let (right, right_type) = self.emit(right, names, out)?;
                 if kind != right_type {
                     return Err(unsupported("inconsistent operand types"));
@@ -363,6 +378,15 @@ impl Procedure<'_> {
                     let target = self.local(&kind);
                     out.push(format!("{target} := {value};"));
                     names.insert(text(name)?.into(), (target, kind));
+                }
+                [tag, name, expr] if tag == "assign" => {
+                    // Branch maps share the outer local's Boogie storage.
+                    // Complete all RHS checks before updating that storage.
+                    let (target, ty) = names.get(text(name)?)
+                        .ok_or_else(|| unsupported("missing assignment local"))?;
+                    let (value, kind) = self.emit(expr, &names, out)?;
+                    if *ty != kind { return Err(unsupported("assignment type mismatch")); }
+                    out.push(format!("{target} := {value};"));
                 }
                 [tag, expr] if tag == "return" => {
                     let (result, _) = self.emit(expr, &names, out)?;

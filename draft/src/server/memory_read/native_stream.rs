@@ -56,7 +56,7 @@ pub(crate) fn calls(
     if !looping {
         return Ok(BTreeSet::new());
     }
-    let pin = provider(p, row)?;
+    let pin = provider(p, row)?.reader;
     let binding = catalog
         .get("stdlib.io.read")
         .ok_or_else(|| validation("missing memory reader binding"))?;
@@ -119,7 +119,7 @@ pub(crate) fn lower(p: &Package, row: &Value, looping: bool) -> Result<CheckedRo
     let (_, layout, _) = structural_result::record_layout(p, ast::MEMORY, "memory stream", false)?;
     let mut layouts = BTreeMap::from([(ast::MEMORY.to_owned(), layout)]);
     let reader = if looping {
-        let pin = provider(p, row)?;
+        let pin = provider(p, row)?.reader;
         let cause = &ast::signature(false)["result"]["result"][1]["constant_hash"];
         let layout = crate::write_all::transfer_layout(p, ast::TRANSFER, cause.as_str().unwrap())?;
         layouts.insert(ast::TRANSFER.into(), layout);
@@ -163,16 +163,16 @@ pub(crate) fn require_proof(p: &Package, id: &str, report: &Value) -> Result<()>
             .find(|r| r["contract_hash"] == ast::PREFIX)
             .ok_or_else(fail)?;
         json!({"kind":"body_conformance","implementation_hash":id,"contract_hash":ast::PREFIX,
-            "rule_hash":rule["rule_hash"],"query_digest":hash(&provider_conditions(id,row)?)?})
+            "rule_hash":rule["rule_hash"],"query_digest":hash(&provider_conditions(p,id)?)?})
     };
     expected["status"] = json!("VERIFIED");
-    let mut matching = report["sequence_checks"]
-        .as_array()
-        .ok_or_else(fail)?
+    let checks = report["sequence_checks"].as_array().ok_or_else(fail)?;
+    let mut matching = checks
         .iter()
         .filter(|c| c["implementation_hash"] == id && c["kind"] == expected["kind"]);
     let proof = matching.next().ok_or_else(fail)?;
-    if matching.next().is_some()
+    if (kind(row) == Some(true) && !dependencies_verified(proof, checks))
+        || matching.next().is_some()
         || proof.get("primitive_assumptions").is_some()
         || !expected
             .as_object()
@@ -200,6 +200,63 @@ fn reject_stale_native_stream_proofs() -> Result<()> {
     let report = &verified["report"]["report"];
     let p = server.active_unified("stdlib")?.unwrap().1.package();
     assert_eq!(p.tables["functions"].len(), 2);
+    // Exercise both consumers on the real cold publication and warm proof.
+    // Even a byte-for-byte unchanged loop receipt must lose its verdict
+    // when its provider is missing, conditional, ambiguous or damaged.
+    let checks = report["sequence_checks"].as_array().unwrap();
+    let reader = checks
+        .iter()
+        .position(|c| c["kind"] == "body_conformance")
+        .unwrap();
+    let exact = checks
+        .iter()
+        .position(|c| c["kind"] == "read_exact_induction")
+        .unwrap();
+    let loop_id = checks[exact]["implementation_hash"].as_str().unwrap();
+    let reject = |rows: Vec<Value>| {
+        let mut reply = json!({"ok":true,"report":{}});
+        assert!(require_proof(&p, loop_id, &json!({"sequence_checks":rows})).is_err());
+        crate::sequence_proof::attach(&mut reply, rows);
+        assert_eq!(reply["ok"], false);
+        assert!(reply["report"]["sequence_checks"]
+            .as_array()
+            .unwrap()
+            .iter()
+            .any(|c| c["kind"] == "read_exact_induction" && c["status"] == "UNKNOWN"));
+    };
+    let mut missing = checks.clone();
+    missing.remove(reader);
+    reject(missing);
+    let mut duplicate = checks.clone();
+    duplicate.push(checks[reader].clone());
+    reject(duplicate);
+    for field in [
+        "status",
+        "kind",
+        "implementation_hash",
+        "rule_hash",
+        "contract_hash",
+        "predicate",
+        "query_digest",
+        "primitive_assumptions",
+        "solver",
+    ] {
+        let mut changed = checks.clone();
+        changed[reader][field] = json!("stale");
+        reject(changed);
+    }
+    for field in [
+        "read_providers",
+        "loan",
+        "obligation_hash",
+        "plan",
+        "arithmetic_certificate",
+        "query_digest",
+    ] {
+        let mut changed = checks.clone();
+        changed[exact].as_object_mut().unwrap().remove(field);
+        reject(changed);
+    }
     for (id, row) in &p.tables["functions"] {
         require_proof(&p, id, report)?;
         let (kind, fields) = if kind(row).unwrap() {
@@ -210,6 +267,7 @@ fn reject_stale_native_stream_proofs() -> Result<()> {
                     "plan",
                     "read_providers",
                     "arithmetic_certificate",
+                    "loan",
                 ],
             )
         } else {

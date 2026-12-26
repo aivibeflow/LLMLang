@@ -19,6 +19,7 @@ use syn::{parse_quote, Block};
 
 const BUILTIN: &str = "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc";
 const SYSCALLS: &str = "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d";
+const SCALARS: &str = "dcecb5001e22b5c8fb927ef3f2d7534e9821c000b38639c1a5ad29eb9a0ad008";
 const TARGET: native::Target<'static> = native::LINUX_X86_64;
 pub(super) fn covers(row: &Value) -> bool {
     row["canonical_body"]["body"]["kind"] == KIND
@@ -71,6 +72,37 @@ fn error_bounds() -> Result<Value> {
     Ok(json!({"guard":guard,"stored":"-raw","unchanged":[[i64::MIN,-4096],[0,i64::MAX]]}))
 }
 
+/// Check the success cast against the exact selected scalar domain. The
+/// encoded errors are disjoint from success and covered by error_bounds.
+fn scalar_bounds(review: &Value, op: Op) -> Result<Value> {
+    use super::linear_certificate::{implies, Inequality};
+    let rule = &review["conditional_scalar"]["rule"];
+    let fd = matches!(op, Op::Dup | Op::Dup3);
+    let maximum = if fd { i32::MAX } else { 0 };
+    if rule["state"] != "recorded"
+        || rule["syscall"].as_str() != op.syscall().and_then(|s| s.strip_prefix("syscalls."))
+        || rule["outcome"]
+            != json!({"kind":"value_range","min_success":0,"max_success":maximum,"can_fail":true,"meaning":if fd {"file_descriptor"} else {"status"}})
+    {
+        return Err(validation("wrong scalar errno domain"));
+    }
+    let bound = |sign, upper| Inequality {
+        coefficients: [sign, 0, 0],
+        upper,
+    };
+    let success = [bound(-1, 0), bound(1, maximum.into())];
+    if !implies(&success, &[0], bound(-1, 0)) || !implies(&success, &[1], bound(1, i32::MAX.into()))
+    {
+        return Err(validation("unproved descriptor narrowing"));
+    }
+    let mut proof = error_bounds()?;
+    proof["caller_premises"] =
+        json!(["exclusive_current_errno_slot", "no_intervening_slot_change"]);
+    proof["unchanged"] = json!([[0, maximum]]);
+    proof["success"] = json!({"premises":success,"result":"raw as I32","errno":"unchanged"});
+    Ok(proof)
+}
+
 fn descriptor(server: &Server, provider: &Program, id: &str, op: Op) -> Result<Value> {
     let row = &provider.tables["functions"][id];
     let requirement = dependent_syscall::scoped_requirement(&row["canonical_body"])?
@@ -92,6 +124,11 @@ fn descriptor(server: &Server, provider: &Program, id: &str, op: Op) -> Result<V
             syscall_contracts::is_recorded_close_effect(&reviewed["conditional_descriptor"])?
         }
         Op::Seek => reviewed["conditional_seek"]["rule"]["syscall"] == "lseek",
+        Op::Dup | Op::Dup3 | Op::Fsync | Op::Ftruncate | Op::Fchmod => {
+            // The full range check is attached to the caller query below.
+            reviewed["conditional_scalar"]["rule"]["syscall"].as_str()
+                == op.syscall().and_then(|name| name.strip_prefix("syscalls."))
+        }
         _ => false,
     };
     let (key, edge) = obligations::compatibility_row(
@@ -150,7 +187,14 @@ pub(super) fn derive(
         let expected = if slot == "builtin" {
             (BUILTIN, json!({}))
         } else {
-            (SYSCALLS, json!({"builtin:native_package":BUILTIN}))
+            (
+                if matches!(op, Op::Close | Op::Seek) {
+                    SYSCALLS
+                } else {
+                    SCALARS
+                },
+                json!({"builtin:native_package":BUILTIN}),
+            )
         };
         if import.version.is_none()
             || inputs["version_hash"] != expected.0
@@ -212,7 +256,14 @@ pub(super) fn derive(
             binding: Some(binding.resolved_dependent_binding(TARGET, &inputs)?),
         });
     }
-    let mut proof = json!({"status":"CHECKED_CONDITIONAL","rule_hash":rule,"operation":op.name(),"calls":calls,"providers":evidence,"assumptions":assumptions,"selector":["non_null_task","fallback_non_null_thread"],"bounds":op.syscall().map(|_|error_bounds()).transpose()?});
+    let bounds = match op {
+        Op::Close | Op::Seek => Some(error_bounds()?),
+        Op::Dup | Op::Dup3 | Op::Fsync | Op::Ftruncate | Op::Fchmod => {
+            Some(scalar_bounds(&evidence[0], op)?)
+        }
+        _ => None,
+    };
+    let mut proof = json!({"status":"CHECKED_CONDITIONAL","rule_hash":rule,"operation":op.name(),"calls":calls,"providers":evidence,"assumptions":assumptions,"selector":["non_null_task","fallback_non_null_thread"],"bounds":bounds});
     let query = hash(&("llmlang-errno-adapter/v1", TARGET, &function, &proof))?;
     proof["query_hash"] = json!(query);
     let mut edges = BTreeMap::new();
@@ -277,17 +328,20 @@ impl Plan {
             Op::Location => parse_quote!({Ok(#active)}),
             Op::Get => parse_quote!({let slot=#active;Ok(unsafe{*slot})}),
             Op::Set => parse_quote!({let slot=#active;unsafe{*slot=value;}Ok(())}),
-            Op::Close | Op::Seek => {
+            _ => {
                 let provider = symbol(0);
-                let call: syn::Expr = if self.op == Op::Close {
-                    parse_quote!(#provider(fd as u32)?)
-                } else {
-                    parse_quote!(#provider(fd as u32,offset,whence as u32)?)
+                let call: syn::Expr = match self.op {
+                    Op::Close | Op::Dup | Op::Fsync => parse_quote!(#provider(fd as u32)?),
+                    Op::Seek => parse_quote!(#provider(fd as u32,offset,whence as u32)?),
+                    Op::Dup3 => parse_quote!(#provider(oldfd as u32,newfd as u32,flags)?),
+                    Op::Fchmod => parse_quote!(#provider(fd as u32,mode as u16)?),
+                    Op::Ftruncate => parse_quote!(#provider(fd as u32,length)?),
+                    _ => unreachable!(),
                 };
-                let success: syn::Expr = if self.op == Op::Close {
-                    parse_quote!(0i32)
-                } else {
-                    parse_quote!(raw)
+                let success: syn::Expr = match self.op {
+                    Op::Close => parse_quote!(0i32),
+                    Op::Seek => parse_quote!(raw),
+                    _ => parse_quote!(raw as i32),
                 };
                 parse_quote!({let raw=#call;if raw>=-4095i64&&raw<0i64{let slot=#active;unsafe{*slot=(-raw) as i32;}Ok(-1)}else{Ok(#success)}})
             }
@@ -323,11 +377,15 @@ impl Plan {
             Op::Location => format!("{{Ok({slot})}}"),
             Op::Get => format!("{{let slot={slot};Ok(unsafe{{*slot}})}}"),
             Op::Set => format!("{{let slot={slot};unsafe{{*slot=value;}}Ok(())}}"),
-            Op::Seek | Op::Close => {
-                let (operands, result) = if self.op == Op::Seek {
-                    ("fd as u32,offset,whence as u32", "raw")
-                } else {
-                    ("fd as u32", "0i32")
+            _ => {
+                let (operands, result) = match self.op {
+                    Op::Seek => ("fd as u32,offset,whence as u32", "raw"),
+                    Op::Close => ("fd as u32", "0i32"),
+                    Op::Dup | Op::Fsync => ("fd as u32", "raw as i32"),
+                    Op::Dup3 => ("oldfd as u32,newfd as u32,flags", "raw as i32"),
+                    Op::Ftruncate => ("fd as u32,length", "raw as i32"),
+                    Op::Fchmod => ("fd as u32,mode as u16", "raw as i32"),
+                    _ => unreachable!(),
                 };
                 format!("{{let raw={}({operands})?;if raw >= -4095i64 && raw < 0i64 {{let slot={slot};unsafe{{*slot=(-raw) as i32;}}Ok(-1)}}else{{Ok({result})}}}}",pins[0])
             }
@@ -362,7 +420,7 @@ pub(super) fn origin(
     };
     let slot = match plan.op {
         Op::Location => &scope.block,
-        Op::Get | Op::Set | Op::Seek | Op::Close => {
+        _ => {
             let stmts = if plan.op.syscall().is_some() {
                 let [Stmt::Local(_), Stmt::Expr(Expr::If(branch), None)] =
                     scope.block.stmts.as_slice()
@@ -385,8 +443,7 @@ pub(super) fn origin(
                 Op::Get => parse_quote!({let slot=#block; *slot}),
                 Op::Set => parse_quote!({let slot=#block; *slot=value;}),
                 Op::Seek => parse_quote!({let slot=#block; *slot=(-raw) as I32; -1i64}),
-                Op::Close => parse_quote!({let slot=#block; *slot=(-raw) as I32; -1i32}),
-                Op::Location => unreachable!(),
+                _ => parse_quote!({let slot=#block; *slot=(-raw) as I32; -1i32}),
             };
             if actual.to_token_stream().to_string() != expected.to_token_stream().to_string() {
                 return Err(validation("changed current slot access"));

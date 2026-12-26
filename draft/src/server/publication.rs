@@ -368,14 +368,18 @@ fn owner_pins(owner: &Program) -> Result<OwnerPins> {
 /// Keep construction private to the gate which replays the implication.
 #[derive(Default)]
 pub(super) struct CallbackSelections(
-    BTreeMap<(String, PackageCall), (String, obligations::ResolvedBinding)>
+    BTreeMap<(String, PackageCall), (String, obligations::ResolvedBinding, Option<Value>)>
 );
 
 impl CallbackSelections {
     pub(super) fn admits(&self, site: &(String, PackageCall), selected: &str,
         binding: &obligations::ResolvedBinding) -> bool
     {
-        self.0.get(site).is_some_and(|(id, checked)| id == selected && checked == binding)
+        self.0.get(site).is_some_and(|(id, checked, _)| id == selected && checked == binding)
+    }
+
+    pub(super) fn admits_record(&self, site: &(String, PackageCall), replay: &Value) -> bool {
+        self.0.get(site).and_then(|(_, _, proof)| proof.as_ref()) == Some(replay)
     }
 }
 
@@ -1049,11 +1053,12 @@ fn visit_requirements(
                     // Never substitute a changed public revision on prototype
                     // equality alone. Replay the upgrade gate against the old
                     // caller-owned requirement and this target's pinned body.
+                    let mut record_proof = None;
                     if llmlang_spg::checked_callback::record_operand(&owner.package()
                         .function_signature(function).map_err(validation)?.typed).is_some() {
-                        super::dependency_upgrade::callbacks::records::selection(&owner.package(),&provider.package(),
+                        record_proof = Some(super::dependency_upgrade::callbacks::records::selection(&owner.package(),&provider.package(),
                             reference,&provider.tables["functions"][selected.implementation_hash],
-                            &selected.pin.required_contract_hash)?;
+                            &selected.pin.required_contract_hash)?);
                     } else if selected.interface_hash != reference.required_interface_hash {
                         super::dependency_upgrade::prove(server, owner, reference, provider,
                             selected.implementation_hash, &selected.pin.required_contract_hash, &mut json!({}))?;
@@ -1066,7 +1071,7 @@ fn visit_requirements(
                     let signature = provider.package().function_signature(row).map_err(validation)?;
                     llmlang_spg::checked_callback::check_provider(&publication_view(server,provider)?, &function, &signature.typed, &pin).map_err(validation)?;
                     let site = (impl_hash.to_owned(), reference.clone());
-                    let checked = (hash.to_owned(), selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?);
+                    let checked = (hash.to_owned(), selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?, record_proof);
                     if members.callbacks.0.insert(site, checked.clone()).is_some_and(|old| old != checked) {
                         return Err(validation("ambiguous selected callback authorization"));
                     }
@@ -1089,7 +1094,7 @@ fn visit_requirements(
                 || super::startup_frame::ordinary_output::covers(function)
                 || super::startup_frame::project_helper::covers(function)
                 || super::startup_frame::ordinary_launcher::covers(function)
-                || super::record_call::covers(function)
+                || super::record_call::tail(function)
                 || super::foreign_tail::covers(function)
                 || function["canonical_body"]["body"]["kind"] == "checked_apply"
                 || super::native::dependent_tail::is_body(&function["canonical_body"])

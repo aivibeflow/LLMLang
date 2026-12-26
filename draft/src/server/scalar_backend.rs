@@ -243,7 +243,7 @@ fn explicit_conversions<'a>(
 ) -> Result<()> {
     for statement in body {
         match list(statement)? {
-            [tag, binding, value] if tag == "let" => {
+            [tag, binding, value] if tag == "let" || tag == "let_mut" => {
                 if let Some([tag, _, level, _, _, _]) = value.as_array().map(Vec::as_slice) {
                     if tag == "integer_conversion"
                         && matches!(level.as_str(), Some("runtime" | "disable"))
@@ -326,6 +326,9 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
         let mut pins = BTreeSet::new();
         call_pins(&row["canonical_body"], &mut pins)?;
         for (callee, required) in pins {
+            if functions.get(callee).is_some_and(|target| target.get("sum_source_signature").is_some()) {
+                return Err(invalid("private sum proof components cannot form a scalar call boundary"));
+            }
             pairs.insert((callee, required));
             calls.push(json!({
                 "caller_impl_hash": caller, "callee_impl_hash": callee,
@@ -384,6 +387,9 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
                 let rules = contracts
                     .get(pin)
                     .ok_or_else(|| invalid(format!("missing function contract {pin}")))?;
+                if let Some(source) = row.get("sum_source_signature") {
+                    super::structural_result::proof::check_clauses(source, rules)?;
+                }
                 if row["scalar_total"] == true && rules.iter().any(|rule| {
                     matches!(rule["kind"].as_str(), Some("requires" | "error_declaration"))
                 }) {

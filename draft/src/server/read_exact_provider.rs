@@ -296,3 +296,50 @@ fn residual_linux_read_exact_returns() -> Result<()> {
     )?;
     check_loop(&server, bytes)
 }
+
+// The successful frame compares adjacent observations. A failed attempt
+// may change a suffix byte which is never reported, even after a later
+// successful short read followed by EOF. Model both retry -> EOF and
+// retry -> short -> EOF without changing the historical review queries.
+#[test]
+fn retry_then_eof_preserves_reported_history_only() -> Result<()> {
+    use crate::z3_solver::{Outcome, Solver};
+    use std::time::{Duration, Instant};
+    let mut solver = Solver::spawn()?;
+    for next_call in ["(= k 0)", "(> k 0)"] {
+        for (goal, sat) in [
+            ("(and (< i lo) (distinct before final_byte))", false),
+            ("(and (>= i hi) (distinct before final_byte))", false),
+            (
+                "(and (>= i cut) (< i hi) (distinct before final_byte))",
+                true,
+            ),
+            ("(distinct reported (+ p k))", false),
+        ] {
+            let query = format!(
+                "{STEP}
+(assert (and (> p 0) (= r (- 4)) (=> immediate (not outside))
+             (not retained) (not interference)))
+(declare-const k Int)
+(assert (and {next_call} (< k (- n progress))))
+(define-fun cut () Int (+ base progress k))
+(declare-const next_byte (_ BitVec 8))
+(assert (=> (or (< i lo) (>= i cut)) (= next_byte later)))
+; EOF preserves the state at its own entry.
+(define-fun final_byte () (_ BitVec 8) next_byte)
+(define-fun reported () Int (+ progress k))
+(assert {goal})"
+            );
+            let outcome =
+                solver.check(&query, &[], false, Instant::now() + Duration::from_secs(5))?;
+            assert!(
+                matches!(
+                    (outcome, sat),
+                    (Outcome::Sat(_), true) | (Outcome::Unsat(_), false)
+                ),
+                "{next_call} {goal}"
+            );
+        }
+    }
+    Ok(())
+}

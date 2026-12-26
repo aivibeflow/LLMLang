@@ -95,7 +95,7 @@ pub(super) fn compare(package: &Package, bootstrap: &Bootstrap, file: &syn::File
 #[test]
 fn archived_map_entry_keeps_ordered_prefix_and_value_calls() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     check_archive(&package, &bootstrap, &file)?;
@@ -136,7 +136,7 @@ fn archived_map_entry_matches_string_and_unsigned_wire_examples() -> Result<()> 
     use super::{native_projection::PACKAGES, Server};
     use std::{path::Path, process::Command};
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let entry = native::source_symbol(ENTRY);
     let driver = quote::quote! {

@@ -271,12 +271,12 @@ def author(client, catalog, report, expected, *, executable=True, refusals=False
 
 @contextmanager
 def graph_session(server, state, store):
-    with daemon(server, "--state-store", store, "--state-dir", state, shutdown_timeout=180) as (url, token):
+    with daemon(server, "--state-store", store, "--state-dir", state, startup_timeout=300, shutdown_timeout=180) as (url, token):
         with connect_http(url, token=token, timeout=900) as connected:
             yield TestSession(connected, state)
 
 
-def exercise(server, catalog, stage0, work, output, expected=None, *, executable=True, bundle=None, refusals=False):
+def exercise(server, catalog, stage0, work, output, expected=None, *, executable=True, bundle=None, refusals=False, export=None):
     report = inventory()
     if refusals:
         from framing_contract_pins import PINS as edition
@@ -315,6 +315,11 @@ def exercise(server, catalog, stage0, work, output, expected=None, *, executable
         else:
             witness(work, built, historical)
         print("recovered and executed", report["version"], flush=True)
+    if export:
+        import shutil
+        export.mkdir()
+        for publication, path in checkouts:
+            shutil.copytree(path, export / publication["package_name"])
     if output:
         output.write_text(json.dumps(report, indent=2, sort_keys=True) + "\n")
 
@@ -324,6 +329,7 @@ if __name__ == "__main__":
     parser.add_argument("server", type=Path)
     parser.add_argument("catalog", type=Path)
     parser.add_argument("stage0", type=Path)
+    parser.add_argument("--export", type=Path, help="Save the four validated archives in a new directory")
     parser.add_argument("--prior", type=Path, help="Batch callers using a previous report and recheck every supplied pin")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--bundle", type=Path, help="Pinned v3 historical stage0 catalog and package directories")
@@ -346,4 +352,4 @@ if __name__ == "__main__":
         exercise(args.server.resolve(strict=True), args.catalog.resolve(strict=True),
                  args.stage0.resolve(strict=True), Path(tmp), args.output,
                  json.loads(args.prior.read_bytes())["active_pins"] if args.prior else None,
-                 executable=not args.helpers_only, bundle=args.bundle, refusals=args.refusals)
+                 executable=not args.helpers_only, bundle=args.bundle, refusals=args.refusals, export=args.export)

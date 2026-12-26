@@ -51,14 +51,21 @@ pub(super) fn is_total_source(package: &Package, row: &Value) -> bool {
 }
 
 pub(super) fn lower(source: &str, language_version: &str) -> Result<Value> {
-    lower_source(source, language_version, SourceContext::default())
+    lower_source(source, language_version, SourceContext::default(), &[])
 }
 
+#[cfg(test)]
 pub(super) fn lower_unified(source: &str, language_version: &str) -> Result<Value> {
-    lower_source(source, language_version, SourceContext { active_size: true, calls: None })
+    lower_typed(source, language_version, &[])
 }
 
-fn lower_source(source: &str, language_version: &str, context: SourceContext<'_>) -> Result<Value> {
+pub(super) fn lower_typed(source: &str, language_version: &str, parameters: &[(String, String)]) -> Result<Value> {
+    lower_source(source, language_version, SourceContext { active_size: true, calls: None }, parameters)
+}
+
+fn lower_source(
+    source: &str, language_version: &str, context: SourceContext<'_>, parameters: &[(String, String)],
+) -> Result<Value> {
     let syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
     let block = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         total_body(&syntax).unwrap_or(&syntax)
@@ -68,7 +75,8 @@ fn lower_source(source: &str, language_version: &str, context: SourceContext<'_>
     if block.stmts.is_empty() {
         return Err(diagnostic(block.span(), "expected a nonempty function body"));
     }
-    Ok(json!(statements_with_calls(block, context)?))
+    let widths = parameters.iter().filter(|(_, tag)| rust_integer(tag).is_some()).cloned().collect();
+    Ok(json!(scoped_statements(block, context, widths)?))
 }
 
 /// Experimental canonical projection of the resolved scalar source boundary.
@@ -609,7 +617,7 @@ pub(super) fn lower_with_requirements(
     active_size: bool,
 ) -> Result<Value> {
     let calls = Some(QualifiedCalls { imports: &context.imports, packages: &context.packages });
-    let ir = lower_source(source, language_version, SourceContext { active_size, calls })?;
+    let ir = lower_source(source, language_version, SourceContext { active_size, calls }, parameters)?;
     check_package_call_arguments(&ir, parameters, context)?;
     Ok(ir)
 }
@@ -620,14 +628,14 @@ fn ir_type(
     value: &Value, types: &BTreeMap<String, String>, context: &RequirementContext,
 ) -> Option<String> {
     match value.as_array().map(Vec::as_slice) {
-        Some([tag, _]) if tag == "bool" => Some("bool".into()),
+        Some([tag, _]) if tag == "bool" || tag == "not" => Some("bool".into()),
         Some([tag, _]) if tag == "i64" => Some("i64".into()),
         Some([tag, _]) if tag.as_str().and_then(rust_integer).is_some() => {
             Some(tag.as_str().unwrap_or_default().to_owned())
         }
         Some([tag, name]) if tag == "var" => types.get(name.as_str()?).cloned(),
         Some([tag, operator, left, _]) if tag == "bin" => {
-            if matches!(operator.as_str(), Some("==" | "!=" | "<" | "<=" | ">" | ">=")) {
+            if matches!(operator.as_str(), Some("&&" | "||" | "==" | "!=" | "<" | "<=" | ">" | ">=")) {
                 Some("bool".into())
             } else {
                 ir_type(left, types, context)
@@ -652,7 +660,8 @@ fn check_package_call_arguments(
 ) -> Result<()> {
     fn walk(value: &Value, types: &mut BTreeMap<String, String>, context: &RequirementContext) -> Result<()> {
         match value.as_array().map(Vec::as_slice) {
-            Some([tag, name, initializer]) if tag == "let" => {
+            Some([tag, name, initializer]) if matches!(tag.as_str(),
+                Some("let" | "let_bool" | "let_mut" | "let_mut_bool")) => {
                 walk(initializer, types, context)?;
                 if let Some(kind) = ir_type(initializer, types, context) {
                     let name = name.as_str().ok_or_else(|| validation("missing scalar binding"))?;
@@ -664,8 +673,8 @@ fn check_package_call_arguments(
             Some([tag, _]) if tag == "fail" => Ok(()),
             Some([tag, condition, yes, no]) if tag == "if" => {
                 walk(condition, types, context)?;
-                walk(yes, types, context)?;
-                walk(no, types, context)
+                walk(yes, &mut types.clone(), context)?;
+                walk(no, &mut types.clone(), context)
             }
             Some(items) => {
                 for item in items {
@@ -720,10 +729,57 @@ fn statements(block: &Block) -> Result<Vec<Value>> {
 }
 
 fn statements_with_calls(block: &Block, context: SourceContext<'_>) -> Result<Vec<Value>> {
-    block.stmts.iter().map(|stmt| statement(stmt, context)).collect()
+    scoped_statements(block, context, BTreeMap::new())
 }
 
-fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
+// The ordinary scalar grammar defaults unsuffixed integers to I64. A write
+// with a known integer place can instead type a bare RHS literal from the
+// place, as in the existing callable-source assignment adapter. Never
+// reinterpret an explicit suffix or turn a mismatched update into a cast.
+type LocalWidths = BTreeMap<String, String>;
+
+fn scoped_statements(block: &Block, context: SourceContext<'_>, mut widths: LocalWidths) -> Result<Vec<Value>> {
+    block.stmts.iter().map(|stmt| {
+        let ir = statement(stmt, context, &widths)?;
+        if context.active_size && matches!(stmt, Stmt::Local(_)) {
+            let name = ir[1].as_str().ok_or_else(|| validation("missing scalar binding"))?;
+            let init = &ir[2];
+            let kind = if init[0] == "var" {
+                init[1].as_str().and_then(|name| widths.get(name)).cloned()
+            } else {
+                let tag = if init[0] == "integer_conversion" { &init[1] } else { &init[0] };
+                tag.as_str().filter(|kind| rust_integer(kind).is_some()).map(str::to_owned)
+            };
+            widths.remove(name);
+            if let Some(kind) = kind { widths.insert(name.to_owned(), kind); }
+        }
+        Ok(ir)
+    }).collect()
+}
+
+fn assignment_literal(expr: &Expr, width: &str, read: &Value, value: &mut Value) -> Result<()> {
+    match expr {
+        Expr::Paren(group) => assignment_literal(&group.expr, width, read, value)?,
+        Expr::Lit(syn::ExprLit { lit: Lit::Int(number), .. }) if number.suffix().is_empty() => {
+            let typed = LitInt::new(&format!("{number}{width}"), number.span());
+            *value = integer(&typed, false, true)?;
+        }
+        // A handwritten expansion of x += 1 must resolve exactly like
+        // its compound spelling, including any grouping parentheses.
+        Expr::Binary(binary) if matches!(binary.op,
+            BinOp::Add(_) | BinOp::Sub(_) | BinOp::Mul(_) | BinOp::Div(_)) => {
+            if value[2] == *read {
+                assignment_literal(&binary.right, width, read, &mut value[3])?;
+            } else if value[3] == *read {
+                assignment_literal(&binary.left, width, read, &mut value[2])?;
+            }
+        }
+        _ => {}
+    }
+    Ok(())
+}
+
+fn statement(stmt: &Stmt, context: SourceContext<'_>, widths: &LocalWidths) -> Result<Value> {
     match stmt {
         Stmt::Local(local) if local.attrs.is_empty() => {
             let (pattern, target) = if let Pat::Type(typed) = &local.pat {
@@ -732,7 +788,9 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
                         .path
                         .get_ident()
                         .and_then(|name| {
-                            if context.active_size {
+                            if context.active_size && name == "Bool" {
+                                Some("bool")
+                            } else if context.active_size {
                                 llmlang_spg::target_word::conversion_tag(&name.to_string())
                             } else {
                                 llmlang_spg::scalar_integer_kind(&name.to_string())
@@ -750,24 +808,30 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
             let Pat::Ident(name) = pattern else {
                 return Err(diagnostic(
                     local.pat.span(),
-                    "expected an immutable local name",
+                    "expected a scalar local name",
                 ));
             };
             if name.by_ref.is_some()
-                || name.mutability.is_some()
+                || (!context.active_size && name.mutability.is_some())
                 || name.subpat.is_some()
                 || name.ident.to_string().starts_with("r#")
             {
                 return Err(diagnostic(
                     name.span(),
-                    "expected a plain immutable local name",
+                    "expected a plain scalar local name",
                 ));
             }
+            let mutable = name.mutability.is_some();
             let init = local
                 .init
                 .as_ref()
                 .filter(|init| init.diverge.is_none())
                 .ok_or_else(|| diagnostic(local.span(), "expected one local initializer"))?;
+            if target == Some("bool") {
+                let value = expression_with_calls(&init.expr, context)?;
+                let tag = if mutable { "let_mut_bool" } else { "let_bool" };
+                return Ok(json!([tag, name.ident.to_string(), value]));
+            }
             let value = if let Some(target) = target {
                 if context.active_size && matches!(init.expr.as_ref(), Expr::Cast(_)) {
                     let cast = expression_with_calls(&init.expr, context)?;
@@ -781,7 +845,37 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
             } else {
                 expression_with_calls(&init.expr, context)?
             };
-            Ok(json!(["let", name.ident.to_string(), value]))
+            let tag = if mutable { "let_mut" } else { "let" };
+            Ok(json!([tag, name.ident.to_string(), value]))
+        }
+        Stmt::Expr(expr @ (Expr::Assign(_) | Expr::Binary(_)), Some(_)) if context.active_size => {
+            let (place, op, rhs) = match expr {
+                Expr::Assign(assign) if assign.attrs.is_empty() =>
+                    (&assign.left, None, &assign.right),
+                Expr::Binary(binary) if binary.attrs.is_empty() => {
+                    let op = match binary.op {
+                        BinOp::AddAssign(_) => "+",
+                        BinOp::SubAssign(_) => "-",
+                        BinOp::MulAssign(_) => "*",
+                        BinOp::DivAssign(_) => "/",
+                        _ => return Err(diagnostic(expr.span(), "expected checked scalar assignment")),
+                    };
+                    (&binary.left, Some(op), &binary.right)
+                }
+                _ => return Err(diagnostic(expr.span(), "unsupported assignment")),
+            };
+            let read = expression_with_calls(place, context)?;
+            if read[0] != "var" {
+                return Err(diagnostic(place.span(), "expected a scalar local"));
+            }
+            let mut value = expression_with_calls(rhs, context)?;
+            if let Some(width) = read[1].as_str().and_then(|name| widths.get(name)) {
+                assignment_literal(rhs, width, &read, &mut value)?;
+            }
+            if let Some(op) = op {
+                value = json!(["bin", op, read, value]);
+            }
+            Ok(json!(["assign", read[1], value]))
         }
         Stmt::Expr(Expr::Return(value), Some(_)) if value.attrs.is_empty() => {
             let value = value
@@ -805,7 +899,17 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>) -> Result<Value> {
             }
             Ok(json!(["return", expression_with_calls(value, context)?]))
         }
-        Stmt::Expr(Expr::If(branch), None) => branch_statement(branch, context),
+        Stmt::Expr(Expr::If(branch), None) => branch_statement(branch, context, widths),
+        // The ordinary stdlib predicates use a tail expression. Keep the
+        // historical scalar statement grammar and non-predicate tails closed.
+        Stmt::Expr(value, None) if context.active_size => {
+            let ir = expression_with_calls(value, context)?;
+            if ir[0] == "not" || (ir[0] == "bin" && matches!(ir[1].as_str(), Some("&&" | "||"))) {
+                Ok(json!(["return", ir]))
+            } else {
+                Err(diagnostic(value.span(), "expected let, return, or if"))
+            }
+        }
         _ => Err(diagnostic(stmt.span(), "expected let, return, or if")),
     }
 }
@@ -900,6 +1004,11 @@ fn integer_conversion(
 }
 
 pub(super) fn requires_narrowing_proof(body: &Value) -> bool {
+    // Exact direct and package calls store arguments in an object. A proof
+    // conversion beneath a short-circuit argument still needs its own VC.
+    if let Some(arguments) = body.get("arguments") {
+        return requires_narrowing_proof(arguments);
+    }
     body.as_array().is_some_and(|items| {
         (items.first().and_then(Value::as_str) == Some("integer_conversion")
             && items.get(2).and_then(Value::as_str) == Some("proof"))
@@ -907,7 +1016,7 @@ pub(super) fn requires_narrowing_proof(body: &Value) -> bool {
     })
 }
 
-fn branch_statement(branch: &ExprIf, context: SourceContext<'_>) -> Result<Value> {
+fn branch_statement(branch: &ExprIf, context: SourceContext<'_>, widths: &LocalWidths) -> Result<Value> {
     if !branch.attrs.is_empty() || branch.then_branch.stmts.is_empty() {
         return Err(diagnostic(
             branch.span(),
@@ -916,16 +1025,16 @@ fn branch_statement(branch: &ExprIf, context: SourceContext<'_>) -> Result<Value
     }
     let otherwise = match branch.else_branch.as_ref().map(|(_, body)| body.as_ref()) {
         None => Vec::new(),
-        Some(Expr::If(nested)) => vec![branch_statement(nested, context)?],
+        Some(Expr::If(nested)) => vec![branch_statement(nested, context, widths)?],
         Some(Expr::Block(body)) if body.attrs.is_empty() && body.label.is_none() => {
-            statements_with_calls(&body.block, context)?
+            scoped_statements(&body.block, context, widths.clone())?
         }
         Some(body) => return Err(diagnostic(body.span(), "expected else block")),
     };
     Ok(json!([
         "if",
         expression_with_calls(&branch.cond, context)?,
-        statements_with_calls(&branch.then_branch, context)?,
+        scoped_statements(&branch.then_branch, context, widths.clone())?,
         otherwise
     ]))
 }
@@ -1030,6 +1139,10 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
                 "unary minus requires an integer literal",
             ))
         }
+        Expr::Unary(unary) if context.active_size && unary.attrs.is_empty()
+            && matches!(unary.op, UnOp::Not(_)) => {
+            Ok(json!(["not", expression_with_calls(&unary.expr, context)?]))
+        }
         Expr::Cast(cast) if context.active_size && cast.attrs.is_empty() => {
             let name = match cast.ty.as_ref() {
                 syn::Type::Path(path) if path.qself.is_none() => path.path.get_ident(),
@@ -1061,6 +1174,8 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
                 BinOp::Le(_) => "<=",
                 BinOp::Gt(_) => ">",
                 BinOp::Ge(_) => ">=",
+                BinOp::And(_) if context.active_size => "&&",
+                BinOp::Or(_) if context.active_size => "||",
                 _ => return Err(diagnostic(binary.op.span(), "unsupported scalar operator")),
             };
             Ok(json!([
@@ -1230,7 +1345,7 @@ pub(super) fn compile_with_polls(body: &Value, mut polls: super::unified_computa
                             dividend.checked_div(divisor).ok_or(LlmlangError::ArithmeticOverflow)?
                         }));
                     }
-                    Some("==" | "!=" | "<" | "<=" | ">" | ">=") => {
+                    Some("&&" | "||" | "==" | "!=" | "<" | "<=" | ">" | ">=") => {
                         let op: TokenStream = op.as_str().unwrap().parse().map_err(validation)?;
                         return Ok(quote!((#left) #op (#right)));
                     }
@@ -1258,10 +1373,16 @@ pub(super) fn compile_with_polls(body: &Value, mut polls: super::unified_computa
             .iter()
             .enumerate()
             .map(|(index, stmt)| match stmt.as_array().map(Vec::as_slice) {
-                Some([tag, name, value]) if tag == "let" => {
+                Some([tag, name, value]) if tag == "assign" => {
+                    let name = local_name(name)?;
+                    let value = operand(value)?;
+                    Ok(quote!(#name = #value;))
+                }
+                Some([tag, name, value]) if tag == "let" || tag == "let_mut" => {
+                    let mutable = (tag == "let_mut").then(|| quote!(mut));
                     let name = local_name(name)?;
                     let value = expression(value, polls.remove(&index))?;
-                    Ok(quote!(let #name = #value;))
+                    Ok(quote!(let #mutable #name = #value;))
                 }
                 Some([tag, value]) if tag == "return" => {
                     let value = expression(value, polls.remove(&index))?;

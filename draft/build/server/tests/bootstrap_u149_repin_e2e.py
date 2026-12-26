@@ -12,7 +12,7 @@ import tempfile
 from bootstrap_scalar_own_validator_e2e import observe_functions
 from bootstrap_scalar_recursive_emitter_e2e import pins
 from bootstrap_scalar_recursive_validator_e2e import VALIDATOR_PROJECTORS
-from bootstrap_spg_framing_e2e import make_byte_observer
+from bootstrap_spg_framing_e2e import historical_package, make_byte_observer
 from bootstrap_u149_projector_gate_e2e import (
     COMPILER, ENTRY, PACKAGES, STDLIB_ARCHIVE, TARGET, function_hash, invoke, obsolete_pin_closure,
 )
@@ -490,7 +490,7 @@ def main():
             work = Path(root) / f"o{level}"
             work.mkdir()
             with session(args.server.resolve(strict=True), work / "state") as client:
-                imports = {name: client.call("import_package", {"path": str(PACKAGES / name)})
+                imports = {name: client.call("import_package", {"path": str(historical_package(name))})
                            for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing")}
                 graph = client.call("inspect_spg", {"snapshot_id": imports[COMPILER]["snapshot_id"], "mode": "raw"})
                 carriers, closure = obsolete_pin_closure(graph["tables"]["functions"])

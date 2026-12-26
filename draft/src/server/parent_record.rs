@@ -1,5 +1,6 @@
 //! Check one logical parent occurrence against both its declared revision and
 //! its physical slot. Repeated declarations in a diamond have distinct paths.
+mod expressions;
 use super::{
     changes, native, native_record, structural_result::CheckedRow, validation, Package, Result,
 };
@@ -53,13 +54,55 @@ impl Plan<'_> {
             .ok_or_else(|| validation("missing selected parent type"))
     }
 
+    fn operation(&mut self, d: &llmlang_spg::structure::Declaration, pin: &str,
+        layout: &str, exact: &ExactLayout, path: &[String]) -> Result<()> {
+        if let Some(operation) = &d.cleanup {
+            // Complete 2.5.8.1.1 owners run their operation before
+            // recursively dropping parents and own fields in layout order.
+            if d.resource.is_some() || d.contract_hash.is_none() {
+                return Err(validation("only static non-resource cleanup is modeled"));
+            }
+            let name = format!("{}.{operation}", d.name);
+            let empty = changes::contract_identity(
+                &self.package.manifest,
+                "function",
+                &Value::Null,
+                std::iter::empty(),
+            )?;
+            let provider = super::decimal_write::provider(self.package, &name, &empty)?;
+            if provider["canonical_body"]["body"]["kind"]
+                != llmlang_spg::named_function_text::record_mutation::KIND
+            {
+                return Err(validation("unmodeled parent cleanup provider"));
+            }
+            let signature = self.package.function_signature(provider).map_err(validation)?;
+            if signature.typed["parameters"][0]["name"] != "self"
+                || llmlang_spg::structure::receiver_type(&signature.typed["parameters"][0]["type"])
+                    != Some((pin, llmlang_spg::structure::ReceiverMode::Exclusive))
+            {
+                return Err(validation("cleanup must borrow this exact receiver exclusively"));
+            }
+            let (_, job) = super::record_mutation::checked(self.package, provider)?;
+            if job["cleanup_provider"] != true
+                || (job["rules"][0]["struct_impl_hash"] != pin && job["struct_impl_hash"] != pin)
+            {
+                return Err(validation("wrong exact parent cleanup operation"));
+            }
+            self.cleanups
+                .push(json!({"component_path":path,"struct_impl_hash":pin,
+                "callee_impl_hash":provider["impl_hash"],"required_contract_hash":empty,
+                "type_hash":exact.type_hash().map_err(validation)?,"layout_hash":layout}));
+        }
+        Ok(())
+    }
+
     fn construct(
         &mut self,
         node: &Initializer,
         pin: &str,
         layout: &str,
         path: &mut Vec<String>,
-    ) -> Result<BTreeMap<String, i64>> {
+    ) -> Result<BTreeMap<String, Value>> {
         let Initializer::Record {
             struct_impl_hash,
             members,
@@ -81,36 +124,7 @@ impl Plan<'_> {
                 "stale parent declaration or layout at {path:?}"
             )));
         }
-        if let Some(operation) = &d.cleanup {
-            // Complete 2.5.8.1.1 owners run their operation before
-            // recursively dropping parents and own fields in layout order.
-            if d.resource.is_some() || d.contract_hash.is_none() {
-                return Err(validation("only static non-resource cleanup is modeled"));
-            }
-            let name = format!("{}.{operation}", d.name);
-            let empty = changes::contract_identity(
-                &self.package.manifest,
-                "function",
-                &Value::Null,
-                std::iter::empty(),
-            )?;
-            let provider = super::decimal_write::provider(self.package, &name, &empty)?;
-            if provider["canonical_body"]["body"]["kind"]
-                != llmlang_spg::named_function_text::record_mutation::KIND
-            {
-                return Err(validation("unmodeled parent cleanup provider"));
-            }
-            let (_, job) = super::record_mutation::checked(self.package, provider)?;
-            if job["cleanup_provider"] != true
-                || (job["rules"][0]["struct_impl_hash"] != pin && job["struct_impl_hash"] != pin)
-            {
-                return Err(validation("wrong exact parent cleanup operation"));
-            }
-            self.cleanups
-                .push(json!({"component_path":path,"struct_impl_hash":pin,
-                "callee_impl_hash":provider["impl_hash"],"required_contract_hash":empty,
-                "type_hash":exact.type_hash().map_err(validation)?,"layout_hash":layout}));
-        }
+        self.operation(&d, pin, layout, &exact, path)?;
         if d.resource.is_some()
             || d.variants.is_some()
             || members.len() != d.parents.len() + d.fields.len()
@@ -154,18 +168,28 @@ impl Plan<'_> {
                 }
                 continue;
             }
-            let Initializer::I64(value) = value else {
-                return Err(validation("expected direct I64 initializer"));
+            if let MemberType::Constant {constant_hash} = &field.kind {
+                let Initializer::Variant {constant_hash: selected, name:variant} = value else {
+                    return Err(validation("expected named unit enum variant"));
+                };
+                if *name != field.name || selected != constant_hash {
+                    return Err(validation("wrong nominal record enum or field"));
+                }
+                fields.insert(name.clone(),json!(expressions::ordinal(self.package,selected,variant)?));
+                continue;
+            }
+            let (kind, literal) = match value {
+                Initializer::I64(n) => ("I64",json!(n)),
+                Initializer::Bool(v) => ("Bool",json!(v)),
+                Initializer::Pod(n) => n.typed(exact.target_abi_profile()).map_err(validation)?,
+                _ => return Err(validation("expected a scalar initializer")),
             };
-            if &field.name != name
-                || field.kind != MemberType::Scalar("I64".into())
+            if &field.name != name || field.kind != MemberType::Scalar(kind.into())
                 || exact.field_byte_order(name) != ByteOrder::Host
             {
-                return Err(validation(
-                    "initialize host I64 fields in declaration order",
-                ));
+                return Err(validation("initialize host-order fields with exact types in declaration order"));
             }
-            fields.insert(name.clone(), *value);
+            fields.insert(name.clone(), literal);
         }
         if let Some(contract) = d.contract_hash {
             let state = self.package.tables["contracts"]
@@ -531,6 +555,7 @@ pub(super) fn project(
         &node
     };
     plan.construct(complete, root, &layout, &mut Vec::new())?;
+    lower_word_literals(&mut syntax, plan.used[root].target_abi_profile())?;
     for job in &mut plan.jobs {
         if let Some(call) = &evidence {
             job["initializer_call"] = call.clone();
@@ -626,9 +651,9 @@ pub(super) fn mutation(
 ) -> Result<(CheckedRow, Value)> {
     use llmlang_spg::{
         named_function_text::record_mutation::Step,
-        structure::{receiver_type, CopyPolicy},
+        structure::{receiver_type, ReceiverMode},
     };
-    let (root, _) =
+    let (root, mode) =
         receiver_type(&body.parameters[0]).ok_or_else(|| validation("expected parent owner"))?;
     let mut plan = Plan {
         package,
@@ -638,21 +663,23 @@ pub(super) fn mutation(
         cleanups: Vec::new(),
     };
     let root_layout = plan.selected(&native_record::declaration(package, root)?.name)?;
+    let direct = projections.is_empty() && (body.qualified() || cleanup);
+    let abi = plan.available.get(&root_layout).ok_or_else(|| validation("missing root layout"))?
+        .target_abi_profile().clone();
     let mut pending = vec![(root.to_owned(), root_layout.clone(), Vec::<String>::new())];
-    let mut fields = std::collections::BTreeSet::new();
+    let mut fields = BTreeMap::new();
     let mut scopes = Vec::new();
     while let Some((pin, layout, path)) = pending.pop() {
         let decl = native_record::declaration(package, &pin)?;
         let exact = plan
             .available
             .get(&layout)
-            .ok_or_else(|| validation("missing parent mutation layout"))?;
+            .ok_or_else(|| validation("missing parent mutation layout"))?.clone();
         if exact.declaration_hash() != pin
             || plan.selected(&decl.name)? != layout
             // Projected arguments are checked reborrows. Only the scalar
             // leaves are copied, even when their containing owner is linear.
-            || (!cleanup && decl.cleanup.is_some())
-            || (!cleanup && projections.is_empty() && decl.copy_policy != CopyPolicy::Copyable)
+            || (!cleanup && !direct && decl.cleanup.is_some())
             || (cleanup && path.is_empty() && decl.cleanup.is_none())
             || decl.resource.is_some()
             || decl.variants.is_some()
@@ -661,7 +688,10 @@ pub(super) fn mutation(
                 "parent mutation requires compatible selected parent layouts",
             ));
         }
-        for field in decl.fields {
+        if direct && !cleanup {
+            plan.operation(&decl, &pin, &layout, &exact, &path)?;
+        }
+        for field in decl.fields.into_iter().rev() {
             if let MemberType::Structure { struct_impl_hash } = field.kind {
                 let nested = exact
                     .nested_layout_hash(&field.name)
@@ -671,14 +701,22 @@ pub(super) fn mutation(
                 pending.push((struct_impl_hash, nested.to_owned(), key));
                 continue;
             }
-            if field.kind != MemberType::Scalar("I64".into())
-                || exact.field_byte_order(&field.name) != ByteOrder::Host
+            if let MemberType::Constant {constant_hash} = field.kind {
+                expressions::variants(package,&constant_hash)?;
+                let mut key = path.clone();
+                key.push(field.name);
+                fields.insert(key,constant_hash);
+                continue;
+            }
+            let MemberType::Scalar(kind) = field.kind else { return Err(validation("expected a scalar leaf")); };
+            if exact.field_byte_order(&field.name) != ByteOrder::Host || exact.target_abi_profile() != &abi
+                || !(llmlang_spg::scalar_integer_kind(&kind).is_some() || matches!(kind.as_str(),"Bool"|"IWord"|"UWord"))
             {
-                return Err(validation("parent mutation requires host I64 fields"));
+                return Err(validation("expected host-order Boolean or integer field on the selected ABI"));
             }
             let mut key = path.clone();
             key.push(field.name);
-            fields.insert(key);
+            fields.insert(key,kind);
         }
         for parent in decl.parents.into_iter().rev() {
             let nested = exact
@@ -727,43 +765,110 @@ pub(super) fn mutation(
                 .clone()
         };
         path.push(field.into());
-        if !fields.contains(&path) {
+        if !fields.contains_key(&path) {
             return Err(validation("unknown projected record field"));
         }
         Ok(path)
     };
     use llmlang_spg::named_function_text::record_mutation::Read;
-    for step in &body.steps {
-        match step {
-            Step::ParentWrite { path, value } if projections.is_empty() && !cleanup => {
-                if !fields.contains(path) {
-                    return Err(validation("unknown parent field path"));
+    let mut early = None;
+    let mut error = None;
+    let mut reads = Vec::new();
+    let mut calculations = Vec::new();
+    if direct {
+        // Local bindings snapshot the scalar at this write position.
+        // Keeping only the path would reread a later value after a swap.
+        let mut locals = Vec::<Value>::new();
+        let check_path = |path: &[String]| fields.get(path).ok_or_else(|| validation("unknown parent field path"));
+        let mut inputs = expressions::Inputs {
+            package, parameters:body.parameters.len(), fields:&fields, abi:&abi,
+            reads:&mut reads, calculations:&mut calculations, branch:"both",
+        };
+        let scalar_result = body.result.is_string() && body.result != "Unit";
+        for step in &body.steps {
+            let (path, mut input) = match step {
+                Step::Bind(v) => {
+                    let frozen = inputs.read(v, &locals, writes.len())?;
+                    locals.push(frozen);
+                    continue;
                 }
-                writes.push(json!({"path":path,"value":value}));
-            }
-            Step::Write { slot, field, value } => {
-                let path = place(*slot, field)?;
-                writes.push(match value {
-                    Read::I64(v) => json!({"path":path,"value":v}),
-                    Read::Field { slot, field } if !cleanup => {
-                        json!({"path":path,"source":place(*slot,field)?})
+                Step::ReturnIf {value,..} => {
+                    inputs.branch = "early";
+                    if scalar_result && inputs.read(value, &locals, writes.len())?["kind"] != body.result {
+                        return Err(validation("wrong early result field type"));
                     }
-                    _ => {
-                        return Err(validation(
-                            "expected direct I64 write or projected field read",
-                        ))
-                    }
-                });
+                    if let Read::Error(code) = value { error = Some(*code); }
+                    early = Some(writes.len());
+                    inputs.branch = "normal";
+                    continue;
+                }
+                Step::ParentWrite {path,value} => (path.clone(),json!({"value":value,"kind":"I64"})),
+                Step::WritePath {path,value} => (path.clone(),inputs.read(value,&locals,writes.len())?),
+                Step::Write {slot:0,field,value} => (vec![field.clone()],inputs.read(value,&locals,writes.len())?),
+                _ => return Err(validation("unexpected second record root")),
+            };
+            if input["kind"] != *check_path(&path)? {
+                return Err(validation("record write requires exact scalar identity"));
             }
-            _ => return Err(validation("expected direct projected writes")),
+            input["path"] = json!(path);
+            writes.push(input);
+        }
+        if scalar_result && inputs.read(&body.returned, &locals, writes.len())?["kind"] != body.result {
+            return Err(validation("wrong result field type"));
+        }
+    } else {
+        for step in &body.steps {
+            match step {
+                Step::ParentWrite { path, value } if projections.is_empty() && !cleanup => {
+                    if fields.get(path).is_none_or(|ty| ty != "I64") {
+                        return Err(validation("expected I64 parent field"));
+                    }
+                    writes.push(json!({"path":path,"value":value}));
+                }
+                Step::Write { slot, field, value } => {
+                    let path = place(*slot, field)?;
+                    writes.push(match value {
+                        Read::I64(v) if fields[&path] == "I64" => json!({"path":path,"value":v}),
+                        Read::Field { slot, field } if !cleanup => {
+                            let source = place(*slot,field)?;
+                            if fields[&source] != fields[&path] { return Err(validation("projected field types differ")); }
+                            json!({"path":path,"source":source})
+                        }
+                        _ => {
+                            return Err(validation(
+                                "expected direct I64 write or projected field read",
+                            ))
+                        }
+                    });
+                }
+                _ => return Err(validation("expected direct projected writes")),
+            }
         }
     }
+    let mut syntax = syntax;
+    lower_word_literals(&mut syntax, &abi)?;
     let root_type = plan.used[root].type_hash().map_err(validation)?;
     if !scopes.iter().any(|s| s["struct_impl_hash"] == root) {
         return Err(validation("missing enclosing structure invariant"));
     }
-    let job = json!({"struct_impl_hash":root,"root_type_hash":root_type,"root_layout_hash":root_layout,"signature":{"roles":[]},
+    let mut job = json!({"struct_impl_hash":root,"root_type_hash":root_type,"root_layout_hash":root_layout,"signature":{"roles":[]},
         "composed_mutation":{"scopes":scopes,"writes":writes,"explicit_parent":true,"disjoint_parent_writes":writes.len()>1}});
+    if direct {
+        if !calculations.is_empty() { job["calculations"] = json!(calculations); }
+        if let Some(at) = early { job["early_exit_after"] = json!(at); }
+        if writes.is_empty() {
+            job["composed_mutation"]["observe"] = json!({"reads":reads.iter().map(|r| &r["source"]).collect::<Vec<_>>()});
+        }
+        if let Some(code) = error { job["early_error"] = json!(code); }
+        if !cleanup && !plan.cleanups.is_empty() {
+            job["selected_cleanups"] = json!(plan.cleanups);
+            job["owner_exit"] = json!(match mode {
+                ReceiverMode::Owned if body.result == body.parameters[0] || error.is_some() => "transfer",
+                ReceiverMode::Owned => "destroy",
+                _ => "borrow",
+            });
+        }
+    }
     Ok((
         CheckedRow {
             body: syntax,
@@ -771,4 +876,60 @@ pub(super) fn mutation(
         },
         job,
     ))
+}
+
+// The named readers only admit checked word casts. Preserve them in
+// identity and change their type names solely in the native syntax copy.
+fn lower_word_literals(block: &mut syn::Block, abi: &llmlang_spg::structure_layout::TargetAbiProfile) -> Result<()> {
+    struct Lower<'a>(&'a llmlang_spg::structure_layout::TargetAbiProfile, bool);
+    impl syn::visit_mut::VisitMut for Lower<'_> {
+        fn visit_expr_cast_mut(&mut self, cast: &mut syn::ExprCast) {
+            let syn::Type::Path(path) = cast.ty.as_ref() else { self.1 = true; return; };
+            let Some(name) = path.path.get_ident() else { self.1 = true; return; };
+            let target = name.to_string();
+            self.visit_expr_mut(&mut cast.expr);
+            let kind = match target.as_str() {
+                "I64" => Ok("I64"),
+                "U64" => Ok("U64"),
+                _ => llmlang_spg::target_word::record_scalar(self.0, &target),
+            };
+            let Ok(kind) = kind else {
+                self.1 = true;
+                return;
+            };
+            cast.ty = Box::new(syn::parse_str(&kind.to_ascii_lowercase()).expect("fixed integer spelling"));
+        }
+    }
+    let mut lower = Lower(abi,false);
+    syn::visit_mut::VisitMut::visit_block_mut(&mut lower,block);
+    if lower.1 { return Err(validation("unresolved record conversion")); }
+    Ok(())
+}
+
+pub(super) fn word_fields(row: &Value) -> bool {
+    row["canonical_declaration"]["fields"].as_array().is_some_and(|fields|
+        fields.iter().any(|f| matches!(f["type"].as_str(),Some("IWord"|"UWord"))))
+}
+
+// The current exact record profile admits only Linux x86-64. Do not
+// infer an ABI from the host or from a scalar cross-build selection.
+pub(super) fn word_scope(package: &Package) -> Result<Option<Value>> {
+    let structures = &package.tables["structures"];
+    if !structures.values().any(word_fields) { return Ok(None); }
+    let layouts = changes::exact_layouts(package, &[])?;
+    let mut subjects = BTreeMap::new();
+    let mut profile = None;
+    for (hash,layout) in layouts {
+        if !word_fields(&structures[layout.declaration_hash()]) { continue; }
+        let abi = layout.target_abi_profile();
+        if profile.as_ref().is_some_and(|prior| prior != abi) {
+            return Err(validation("ambiguous record word ABI"));
+        }
+        profile = Some(abi.clone());
+        subjects.insert(hash,layout.declaration_hash().to_owned());
+    }
+    let Some(abi) = profile else { return Ok(None); };
+    let layout = abi.word_layout().map_err(validation)?;
+    Ok(Some(json!({"target_abi_profile":abi,"word_bits":layout.width.bits(),
+        "alignment_bytes":layout.alignment_bytes,"size_bytes":layout.size_bytes(),"layouts":subjects})))
 }

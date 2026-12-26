@@ -8,6 +8,7 @@ import shutil
 import subprocess
 import tempfile
 
+from bootstrap_spg_framing_e2e import historical_package
 PACKAGES = Path(__file__).resolve().parents[3] / "packages"
 PROFILE = "llmlang.stage0.linux-x86_64.v1"
 FREESTANDING_PROFILE = "llmlang.stage0.linux-x86_64.freestanding.v1"
@@ -148,7 +149,7 @@ def main():
 
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("stage0", type=Path)
-    parser.add_argument("kernel", type=Path, nargs="?", default=PACKAGES / COMPILER)
+    parser.add_argument("kernel", type=Path, nargs="?", default=historical_package(COMPILER))
     parser.add_argument("--multi-binding-kernel", type=Path)
     parser.add_argument("--packages", type=Path, default=PACKAGES,
                         help="dependency package directory for the selected kernel")

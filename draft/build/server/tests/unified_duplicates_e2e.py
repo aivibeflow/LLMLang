@@ -181,7 +181,7 @@ def exercise(binary, state, store="file"):
         check_stricter_contract(client)
         package = create(client, "duplicates")
         batch = request(
-            package, "original", proposal("z", body), proposal("a", same_names),
+            package, "original", proposal("z", alternate), proposal("a", same_names),
             {"op": "put_interface", "id": "api", "name": "duplicates.value",
              "signature": "() -> I32", "public_contract": local("plain")},
             {"op": "bind", "interface": local("api"), "implementation": local("z"),
@@ -195,6 +195,12 @@ def exercise(binary, state, store="file"):
         assert "context" not in row
         assert client.call("apply_change_set", batch) == staged
         assert staged["revision"] == 1
+        # The existing dependency resolver stages ready ID "a" first. A
+        # later-resolved alias cannot rewrite that row, even when its
+        # request position precedes "a". Warnings follow proposal order.
+        rows = client.call("inspect_spg", {"workspace_id": package["workspace_id"],
+                                          "mode": "raw"})["tables"]["functions"]
+        assert set(rows) == {identity} and rows[identity]["canonicalBody"] == body
 
         # A separate workspace cannot see these staged proposals, even
         # when both the body and implementation identities coincide.
@@ -226,7 +232,7 @@ def exercise(binary, state, store="file"):
         candidates(strict, {identity: "incompatible", linux: "incompatible"})
         changed = strict["identities"]["strict_copy"]
         assert changed not in {identity, linux}
-        repeated = request(strict, "fresh", proposal("again", body))
+        repeated = request(strict, "fresh", proposal("again", alternate))
         result = client.call("apply_change_set", repeated)
         assert result["identities"]["again"] == identity
         candidates(result, {**exact, linux: "not_checked", changed: "incompatible"})

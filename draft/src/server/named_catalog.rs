@@ -78,7 +78,12 @@ fn named_lowering_catalog() -> crate::Result<()> {
     let mut programs = Vec::new();
     for parent in ["packages", "examples"] {
         for entry in std::fs::read_dir(root.join(parent)).unwrap() {
-            let path = entry.unwrap().path();
+            let entry = entry.unwrap();
+            let path = if parent == "packages" && entry.file_name() == crate::framing_projection::OWNER {
+                crate::native_projection::archive_path(crate::framing_projection::OWNER)
+            } else {
+                entry.path()
+            };
             if !path.join("functions.json").is_file() {
                 continue;
             }

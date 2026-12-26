@@ -41,6 +41,7 @@ mod compound;
 pub mod byte_program;
 mod byte_copy;
 mod byte_reservation;
+pub mod owned_cursor;
 pub use byte_reservation::signature as byte_reservation_signature;
 mod file_acquisition;
 mod file_transfer;
@@ -100,6 +101,7 @@ pub mod record_mutation;
 pub mod parent_record;
 pub mod parametric_move;
 pub mod parametric_sum;
+pub mod sum_call;
 pub mod record_call;
 pub use record_constructor::returned_literal as record_constructor_literal;
 mod record_field;
@@ -744,7 +746,10 @@ impl NamedFunctionText {
         let syntax = compound::parse(source)?;
         let Ok(text) = compound::render(&syntax) else { return Ok(None); };
         let replay = compound::parse(&text)?;
-        let Ok(body) = context.body(&replay) else { return Ok(None); };
+        let refs = if matches!(context, context::Context::SumTry { .. }) {
+            ordinary_scalar::references(&serde_json::to_value(expected)?)?
+        } else { Vec::new() };
+        let Ok(body) = context.with_references(&replay, &refs) else { return Ok(None); };
         if body != expected.body {
             return Err(invalid("named compound text changes its checked typed AST"));
         }
@@ -756,7 +761,7 @@ impl NamedFunctionText {
             vector_clone_trap: None,
             package_references: Vec::new(),
             scalar_signature: Some(signature),
-            scalar_references: Vec::new(),
+            scalar_references: refs,
             record_field_type: None,
             record_constructor_type_hash: None,
         }))
@@ -2157,7 +2162,7 @@ impl NamedFunctionText {
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
         if self.package_references.iter().any(|r| r.qualified_interface == crate::canonical_ast::errno_adapter::TASK) {
-            let op = self.scalar_signature.as_deref().and_then(crate::canonical_ast::errno_adapter::Op::recognize)
+            let op = self.scalar_signature.as_deref().and_then(|sig| crate::canonical_ast::errno_adapter::Op::recognize(sig, &self.text))
                 .ok_or_else(|| invalid("invalid errno prototype"))?;
             let (named, body) = op.project(&self.text, self.package_references.clone())?;
             if *self != named { return Err(invalid("invalid errno metadata")); }
@@ -2182,6 +2187,7 @@ impl NamedFunctionText {
         }
         if self.checked_forward() { return self.checked_forward_body(contract); }
         if let Some(body) = record_call::replay(self)? { return Ok(body); }
+        if let Some(body) = sum_call::replay(self)? { return Ok(body); }
         if let Some(body) = parametric_sum::replay(self)? { return Ok(body); }
         if let Some(body) = parametric_move::replay(self)? { return Ok(body); }
         if let Some(body) = parent_record::replay(self)? { return Ok(body); }
@@ -2294,14 +2300,11 @@ impl NamedFunctionText {
                 return self.checked_integer(contract);
             }
             if let Some(context) = context::Context::parse(signature)? {
-                if !self.scalar_references.is_empty() {
-                    return Err(invalid("named compound body cannot have scalar references"));
-                }
                 let syntax = compound::parse(&self.text)?;
                 compound::check_canonical(&syntax, &self.text)?;
                 return Ok(serde_json::to_value(AstEnvelope {
                     encoding_version: crate::canonical_ast::AST_ENCODING_VERSION,
-                    body: context.body(&syntax)?,
+                    body: context.with_references(&syntax, &self.scalar_references)?,
                 })?);
             }
             if let Some(body) = self.portable_total(signature, contract)? {
@@ -2363,7 +2366,7 @@ impl NamedFunctionText {
     }
 
     pub(crate) fn check_signature(&self, signature: &FunctionSignature) -> Result<()> {
-        if parametric_sum::replay(self)?.is_some() {
+        if sum_call::replay(self)?.is_some() || parametric_sum::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("generic sum named signature mismatch"));
             }

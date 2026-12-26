@@ -44,7 +44,7 @@ fn decimal_parser_controls_preserve_width_order_and_bounds() -> Result<()> {
         bootstrap_calls, bootstrap_tokens::OWNER, callable_source, framing_projection,
         native_projection::PACKAGES, Server,
     };
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?
         .0
         .package();
     let imports = bootstrap_calls::byte_vectors(&package)?;
@@ -105,7 +105,7 @@ fn historical_zero_array_initializers_preserve_elements_and_length() -> Result<(
         native_projection::PACKAGES, Server,
     };
     use quote::quote;
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?
         .0
         .package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;

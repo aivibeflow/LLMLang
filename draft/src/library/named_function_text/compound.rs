@@ -74,6 +74,14 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
                     }).collect::<Result<Vec<_>>>()?;
                     (typed.pat.as_ref(), format!(": {}", tuple(&items)))
                 }
+                Pat::Type(typed) if typed.attrs.is_empty() && matches!(&*typed.ty, Type::Array(_)) => {
+                    let Type::Array(array) = typed.ty.as_ref() else { unreachable!() };
+                    if !matches!(&*array.elem, Type::Path(ty) if ty.qself.is_none() && ty.path.is_ident("U8"))
+                        || !matches!(array.len, Expr::Lit(syn::ExprLit { lit: Lit::Int(_), .. })) {
+                        return Err(invalid("expected a fixed byte array"));
+                    }
+                    (typed.pat.as_ref(), format!(": [U8; {}]", expr(&array.len, depth)?))
+                }
                 Pat::Type(typed) if typed.attrs.is_empty() => {
                     let Type::Path(ty) = typed.ty.as_ref() else { return Err(invalid("expected a named compound type")); };
                     if ty.qself.is_some() {
@@ -128,7 +136,7 @@ fn render_statement(statement: &Stmt, depth: usize) -> Result<String> {
         }
         Stmt::Expr(Expr::Assign(update), Some(_)) if update.attrs.is_empty() =>
             Ok(format!("{} = {};", expr(&update.left, depth)?, expr(&update.right, depth)?)),
-        Stmt::Expr(value @ (Expr::Break(_) | Expr::Continue(_) | Expr::Binary(_) | Expr::Unsafe(_)), Some(_)) =>
+        Stmt::Expr(value @ (Expr::Break(_) | Expr::Continue(_) | Expr::Binary(_) | Expr::Unsafe(_) | Expr::Try(_)), Some(_)) =>
             Ok(format!("{};", expr(value, depth)?)),
         Stmt::Expr(Expr::Call(call), Some(_)) => Ok(format!("{};", expr(&Expr::Call(call.clone()), depth)?)),
         Stmt::Expr(value, None) => expr(value, depth),
@@ -150,6 +158,13 @@ fn expr(expr_: &Expr, depth: usize) -> Result<String> {
         }
         Expr::Continue(value) if value.attrs.is_empty() =>
             Ok(value.label.as_ref().map(|name| format!("continue {name}")).unwrap_or_else(|| "continue".into())),
+        Expr::Closure(value) if value.attrs.is_empty() && value.lifetimes.is_none()
+            && value.constness.is_none() && value.movability.is_none() && value.asyncness.is_none()
+            && value.capture.is_some() && value.inputs.is_empty()
+            && matches!(&value.output, syn::ReturnType::Type(_, ty)
+                if quote::quote!(#ty).to_string() == quote::quote!(Option<U8>).to_string()) => {
+            Ok(format!("move || -> Option<U8> {}", expr(&value.body, depth)?))
+        }
         Expr::Closure(value) if value.attrs.is_empty() && value.lifetimes.is_none()
             && value.constness.is_none() && value.movability.is_none() && value.asyncness.is_none()
             && matches!(value.output, syn::ReturnType::Default) => {

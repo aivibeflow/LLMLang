@@ -422,6 +422,19 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
                     ),
                     "callee-precondition" => {
                         let alias = field(&evidence["invalid_call"], "callee")?;
+                        // Bodyless package calls have only a retained interface,
+                        // never a local implementation identity.
+                        if let Some(key) = evidence["invalid_call"]["interface_hash"].as_str() {
+                            let interface = row(package, "interfaces", key)?;
+                            let required = field(&evidence["invalid_call"], "required_contract_hash")?;
+                            if interface["public_contract_hash"] != required || evidence["status"] != "confirmed-contract" {
+                                return Err(super::validation("stale public call witness"));
+                            }
+                            let mut failure = resolved_failure(package, report, identity, kind, "required", required, evidence)?;
+                            failure["required_interface"] = interface.clone();
+                            failures.push(failure);
+                            continue;
+                        }
                         let callee = &report["identities"][alias];
                         (
                             "required",

@@ -144,7 +144,7 @@ pub(super) fn project_prefix_rewrite(
     project_body(package, signature, source, imports, true, "USize")
 }
 
-fn project_body(
+pub(super) fn project_body(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
     source: &str,
@@ -295,7 +295,8 @@ fn project_body_with_syntax(
     }
     let spelling = signature.typed["result"].as_str()
         .ok_or_else(|| validation("unsupported result type in the callable-source projection"))?;
-    let parametric_sum = active && llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed);
+    let parametric_sum = active && (llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed)
+        || super::structural_result::covers_sum_try(&signature.typed));
     let expanded = match type_parameters.as_slice() {
         [ok, err] if parametric_sum && spelling == format!("Result<{ok},{err}>") =>
             Some(format!("Result<{ok}, {err}>")),
@@ -307,7 +308,7 @@ fn project_body_with_syntax(
         archived_simd_words,
         package, imports, bootstrap_comparison, size_cast, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
-        callable_effects, type_parameters, parametric_sum,
+        callable_effects, type_parameters, parametric_sum, sum_guard_seen: false,
     };
     let mut returns = Vec::new();
     let statements = lower.statements(&syntax.stmts, true, &mut returns)?;
@@ -501,6 +502,7 @@ struct Lower<'a> {
     /// and a use outside them fails closed.
     type_parameters: Vec<String>,
     parametric_sum: bool,
+    sum_guard_seen: bool,
     error: Option<super::ServerError>,
     /// Whether the body belongs to the callable-effects fragment: awaits,
     /// callback calls, closures, direct pins and the trap boundary admit
@@ -790,6 +792,7 @@ impl Lower<'_> {
                         // An observable discard of one admitted form.
                         match unparenthesized(expr) {
                             Expr::Call(_) | Expr::Await(_) | Expr::Closure(_) => {}
+                            Expr::Try(_) if self.parametric_sum => {}
                             _ => return Err(diagnostic(expr.span(),
                                 "only calls, awaits and closures are admitted as discarded statements")),
                         }
@@ -1019,17 +1022,26 @@ impl Lower<'_> {
         Ok((AuthoredExpression::ValueMatch { ty: ty.clone(), scrutinee: Box::new(scrutinee), arms }, ty))
     }
 
-    /// Two exhaustive, unguarded sum constructors. Each bound payload
+    /// Two exhaustive constructors optionally preceded by a Boolean guard. Each bound payload
     /// lives only in its own arm.
     fn tail_sum_match(
         &mut self, branch: &syn::ExprMatch, returns: &mut Vec<BodyType>,
     ) -> Result<AuthoredStatement> {
         let unsupported = || diagnostic(branch.span(),
             "expected a tail match with Some(item)/None or Ok(item)/Err(_) arms");
-        let [hit, miss] = branch.arms.as_slice() else { return Err(unsupported()); };
-        if !branch.attrs.is_empty() || branch.arms.iter().any(|arm| {
-            !arm.attrs.is_empty() || arm.guard.is_some()
-        }) {
+        let (guarded, hit, miss) = match branch.arms.as_slice() {
+            [hit, miss] => (None, hit, miss),
+            [first, hit, miss] if self.parametric_sum && self.type_parameters.is_empty()
+                && first.guard.is_some() && !self.sum_guard_seen => {
+                // v1 duplicates the suffix for fallthrough. Bound it before normalization.
+                self.sum_guard_seen = true;
+                (Some(first), hit, miss)
+            }
+            _ => return Err(unsupported()),
+        };
+        if !branch.attrs.is_empty() || branch.arms.iter().any(|arm| !arm.attrs.is_empty())
+            || hit.guard.is_some() || miss.guard.is_some()
+        {
             return Err(unsupported());
         }
         let (scrutinee, ty) = self.expr(&branch.expr)?;
@@ -1062,28 +1074,47 @@ impl Lower<'_> {
                 self.sum_pattern(&miss.pat)?,
             _ => return Err(unsupported()),
         };
-        let (name, bound) = Self::pattern_binding_type(&pattern, &ty).ok_or_else(unsupported)?;
-        self.slots.push(BTreeMap::new());
-        self.declare(&name, Slot { ty: bound, mutable: false, callback: None });
-        let result = self.result.clone();
-        let success = self.expr_in(&hit.body, Some(&result));
-        self.slots.pop();
-        let (success, hit_type) = success?;
-        self.slots.push(BTreeMap::new());
-        if let Some((name, bound)) = Self::pattern_binding_type(&fallback, &ty) {
-            self.declare(&name, Slot { ty: bound, mutable: false, callback: None });
+        let mut arms = Vec::new();
+        if let Some(first) = guarded {
+            arms.push(self.sum_arm(first, self.sum_pattern(&first.pat)?, &ty, returns)?);
         }
-        let failure = self.expr_in(&miss.body, Some(&result));
-        self.slots.pop();
-        let (failure, miss_type) = failure?;
-        returns.extend([hit_type, miss_type]);
-        let arm = |pattern, value| AuthoredMatchArm {
-            pattern, guard: None, statements: vec![AuthoredStatement::Return(value)],
+        arms.push(self.sum_arm(hit, pattern, &ty, returns)?);
+        arms.push(self.sum_arm(miss, fallback, &ty, returns)?);
+        Ok(AuthoredStatement::Match { scrutinee, arms })
+    }
+
+    fn sum_arm(&mut self, arm: &syn::Arm, pattern: AuthoredPattern, ty: &BodyType,
+        returns: &mut Vec<BodyType>) -> Result<AuthoredMatchArm> {
+        self.slots.push(BTreeMap::new());
+        let binding = Self::pattern_binding_type(&pattern, ty);
+        if let Some((name, bound)) = &binding {
+            self.declare(name, Slot { ty: bound.clone(), mutable: false, callback: None });
+        }
+        let guard = if let Some((_, test)) = &arm.guard {
+            let bad = || diagnostic(test.span(), "expected a Boolean success payload guard");
+            let Some((name, BodyType::Scalar(ScalarType::Bool))) = binding else { return Err(bad()) };
+            let (value, _) = self.expr(test)?;
+            if !matches!(&pattern, AuthoredPattern::Some(_) | AuthoredPattern::Ok(_))
+                || !matches!(&value, AuthoredExpression::Name(id) if *id == name)
+            {
+                return Err(bad());
+            }
+            Some(value)
+        } else { None };
+        let statements = match arm.body.as_ref() {
+            Expr::Block(block) if self.parametric_sum && block.attrs.is_empty() && block.label.is_none() =>
+                self.statements(&block.block.stmts, true, returns)?,
+            Expr::Match(nested) if self.parametric_sum => vec![self.tail_sum_match(nested, returns)?],
+            expr @ Expr::Return(_) if self.parametric_sum =>
+                self.statements(&[Stmt::Expr(expr.clone(), None)], true, returns)?,
+            expr => {
+                let (value, ty) = self.expr_in(expr, Some(&self.result.clone()))?;
+                returns.push(ty);
+                vec![AuthoredStatement::Return(value)]
+            }
         };
-        Ok(AuthoredStatement::Match {
-            scrutinee,
-            arms: vec![arm(pattern, success), arm(fallback, failure)],
-        })
+        self.slots.pop();
+        Ok(AuthoredMatchArm { pattern, guard, statements })
     }
 
     /// Lower one `if let` over a closed sum: the constructor match whose
@@ -2360,6 +2391,27 @@ impl Lower<'_> {
         // reader we may only select one unambiguous portable binding.
         let mut interfaces = self.package.tables["interfaces"].iter()
             .filter(|(_, row)| row["name"].as_str() == Some(qualified));
+        if self.parametric_sum && self.type_parameters.is_empty() {
+            let reference = self.imports.get(qualified)
+                .ok_or_else(|| validation("missing exact sum package requirement"))?.clone();
+            let signature = canonical::scalar_signature_from_row(&self.package.manifest,
+                &reference.function_signature_hash, &self.package.tables["function_signatures"]).map_err(validation)?;
+            if call.args.len() != signature.parameters.len() {
+                return Err(validation("sum package argument count mismatch"));
+            }
+            let mut arguments = Vec::new();
+            for (arg, expected) in call.args.iter().zip(&signature.parameters) {
+                let (value, ty) = self.expr(arg)?;
+                if ty != BodyType::Scalar(*expected) {
+                    return Err(validation("sum package argument type mismatch"));
+                }
+                arguments.push(value);
+            }
+            let result = BodyType::Scalar(signature.result);
+            return Ok((AuthoredExpression::PackageCall {
+                reference, signature: canonical::PackageCallSignature::Scalar(signature), arguments,
+            }, result));
+        }
         if let Some(reference) = self.imports.get(qualified) {
             let declared = if self.package.is_unified_profile() {
                 matches!((interfaces.next(), interfaces.next()), (Some((key, _)), None)
@@ -2981,6 +3033,20 @@ impl Lower<'_> {
     }
 
     fn unary(&mut self, unary: &syn::ExprUnary) -> Result<(AuthoredExpression, BodyType)> {
+        // A signed literal is one I64 value, including MIN, whose
+        // positive magnitude is not representable as an I64.
+        if self.package.is_unified_profile() && self.callable_kind == ScalarCallableKind::Async
+            && unary.attrs.is_empty() && matches!(unary.op, UnOp::Neg(_))
+        {
+            if let Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(number) }) = unary.expr.as_ref() {
+                if attrs.is_empty() && matches!(number.suffix(), "" | "i64") {
+                    let magnitude = number.base10_parse::<u64>().map_err(validation)?;
+                    let value = i64::try_from(-i128::from(magnitude))
+                        .map_err(|_| diagnostic(unary.span(), "signed scalar literal out of range"))?;
+                    return Ok((AuthoredExpression::I64(value), BodyType::Scalar(ScalarType::I64)));
+                }
+            }
+        }
         let (operand, ty) = self.expr(&unary.expr)?;
         match unary.op {
             UnOp::Not(_) => {
@@ -4389,7 +4455,7 @@ mod tests {
     #[test]
     fn shipped_renderer_selects_a_complete_static_view_on_a_bool_binding() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4442,7 +4508,7 @@ mod tests {
     #[test]
     fn shipped_renderer_header_keeps_ordered_tuple_observations() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4529,7 +4595,7 @@ mod tests {
         }
 
         let package = llmlang_spg::load(
-            &std::path::Path::new(crate::native_projection::PACKAGES).join("bootstrap_rust_compiller"),
+            &std::path::Path::new(crate::native_projection::PACKAGES).join(crate::bootstrap_tokens::ARCHIVE),
             llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
             llmlang_spg::LoadOptions::default(),
         ).unwrap();
@@ -4562,7 +4628,7 @@ mod tests {
     #[test]
     fn archived_renderer_keeps_record_stride_and_inner_unit_measure() {
         let package = llmlang_spg::load(
-            &std::path::Path::new(crate::native_projection::PACKAGES).join("bootstrap_rust_compiller"),
+            &std::path::Path::new(crate::native_projection::PACKAGES).join(crate::bootstrap_tokens::ARCHIVE),
             llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
             llmlang_spg::LoadOptions::default(),
         ).unwrap();
@@ -4590,7 +4656,7 @@ mod tests {
     #[test]
     fn renderer_operation_match_preserves_the_early_empty_return() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4672,7 +4738,7 @@ mod tests {
     #[test]
     fn renderer_byte_conditions_preserve_operator_and_size_branches() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4729,7 +4795,7 @@ mod tests {
     #[test]
     fn renderer_annotation_match_preserves_guards_and_fallthrough() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4870,7 +4936,7 @@ mod tests {
     #[test]
     fn shipped_renderer_hex_digits_keep_the_typed_unsigned_remainder() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4928,7 +4994,7 @@ mod tests {
         use llmlang_spg::canonical_ast::{ACTIVE_BOOTSTRAP_SIGNED_READ, BOOTSTRAP_LENGTH_CONTRACT};
         let old_reader = "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c";
         let archived: Vec<serde_json::Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let layout = archived.iter().find(|row| {
             row["implHash"].as_str().is_some_and(|pin| pin.starts_with("5719c493"))
@@ -5030,7 +5096,7 @@ mod tests {
             }
         }
         let rows: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let archived = |prefix: &str| rows.iter().find(|row| {
             row["implHash"].as_str().unwrap().starts_with(prefix)
@@ -5107,7 +5173,7 @@ mod tests {
         };
         let historical_layout = "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274";
         let rows: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let archived = |prefix: &str| rows.iter().find(|row| {
             row["implHash"].as_str().unwrap().starts_with(prefix)

@@ -223,6 +223,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
     } else if ast["body"]["kind"] == dispatch::KIND {
         dispatch::decode(ast)?;
         ast.clone()
+    } else if ast["body"]["kind"] == crate::named_function_text::sum_call::KIND {
+        crate::named_function_text::sum_call::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::record_call::KIND {
         crate::named_function_text::record_call::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::parent_record::KIND {
@@ -1814,6 +1816,7 @@ pub struct ClosureParameter {
 }
 
 mod cold;
+mod counted_computation;
 mod guarded_float;
 pub use guarded_float::GuardedFloat;
 
@@ -8805,6 +8808,18 @@ pub fn project_scalar_ir_with_references(
     packages: &ScalarPackageCallCatalog,
     layouts: &ScalarLayoutQueryCatalog,
 ) -> Result<ScalarBody> {
+    project_named_scalar(parameters, result, ir, calls, packages, layouts, false)
+}
+
+pub(crate) fn project_named_scalar(
+    parameters: &[(String, ScalarType)],
+    result: ScalarType,
+    ir: &Value,
+    calls: &ScalarCallCatalog,
+    packages: &ScalarPackageCallCatalog,
+    layouts: &ScalarLayoutQueryCatalog,
+    counted: bool,
+) -> Result<ScalarBody> {
     let mut types = BTreeMap::new();
     for (name, ty) in parameters {
         if types.insert(name.clone(), *ty).is_some() {
@@ -8911,9 +8926,26 @@ pub fn project_scalar_ir_with_references(
                     source, target, mode, operand: Box::new(operand),
                 }, target))
             }
+            Some([tag, inner]) if tag == "not" => {
+                let (operand, ty) = expr(inner, types, calls, packages, layouts)?;
+                if ty != ScalarType::Bool { return Err(invalid("logical negation requires Bool")); }
+                Ok((AuthoredExpression::LogicalNot { operand: Box::new(operand) }, ScalarType::Bool))
+            }
             Some([tag, operator, left, right]) if tag == "bin" => {
                 let (left, left_type) = expr(left, types, calls, packages, layouts)?;
                 let (right, right_type) = expr(right, types, calls, packages, layouts)?;
+                if operator == "&&" || operator == "||" {
+                    if left_type != ScalarType::Bool || right_type != ScalarType::Bool {
+                        return Err(invalid("logical operands must both be Bool"));
+                    }
+                    let (left, right) = (Box::new(left), Box::new(right));
+                    let logical = if operator == "&&" {
+                        AuthoredExpression::LogicalAnd { left, right }
+                    } else {
+                        AuthoredExpression::LogicalOr { left, right }
+                    };
+                    return Ok((logical, ScalarType::Bool));
+                }
                 if let Some(operator) = CheckedArithmetic::from_ir(operator) {
                     let result = operator.result_type(left_type, right_type)?;
                     return Ok((AuthoredExpression::CheckedArithmetic {
@@ -8933,7 +8965,9 @@ pub fn project_scalar_ir_with_references(
     }
     fn block(
         ir: &Value,
+        counted: bool,
         mut types: BTreeMap<String, ScalarType>,
+        mut writable: BTreeSet<String>,
         calls: &ScalarCallCatalog,
         packages: &ScalarPackageCallCatalog,
         layouts: &ScalarLayoutQueryCatalog,
@@ -8942,11 +8976,44 @@ pub fn project_scalar_ir_with_references(
         let mut authored = Vec::with_capacity(items.len());
         for item in items {
             authored.push(match item.as_array().map(Vec::as_slice) {
-                Some([tag, name, value]) if tag == "let" => {
+                Some([tag, condition, body]) if counted && tag == "while" => AuthoredStatement::While {
+                    condition: expr(condition, &types, calls, packages, layouts)?.0,
+                    body: block(body, true, types.clone(), writable.clone(), calls, packages, layouts)?,
+                },
+                Some([tag, name, value]) if counted && tag == "assign" => AuthoredStatement::Assign {
+                    place: AuthoredPlace::Local(name.as_str().ok_or_else(|| invalid("invalid counter"))?.into()),
+                    compound: None,
+                    value: expr(value, &types, calls, packages, layouts)?.0,
+                },
+                Some([tag]) if counted && tag == "break" => AuthoredStatement::Break,
+                Some([tag]) if counted && tag == "continue" => AuthoredStatement::Continue,
+                Some([tag, name, value]) if matches!(tag.as_str(),
+                    Some("let" | "let_bool" | "let_mut" | "let_mut_bool")) => {
                     let name = name.as_str().ok_or_else(|| invalid("invalid local name"))?;
                     let (initializer, ty) = expr(value, &types, calls, packages, layouts)?;
+                    if (tag == "let_bool" || tag == "let_mut_bool") && ty != ScalarType::Bool {
+                        return Err(invalid("expected a Bool initializer"));
+                    }
+                    // Mutability authorizes source writes. Identity records
+                    // the resolved binding, type and actual write sequence.
+                    if tag == "let_mut" || tag == "let_mut_bool" {
+                        writable.insert(name.into());
+                    } else {
+                        writable.remove(name);
+                    }
                     types.insert(name.into(), ty);
                     AuthoredStatement::Let { name: name.into(), ty: BodyType::Scalar(ty), initializer }
+                }
+                Some([tag, name, value]) if tag == "assign" => {
+                    let name = name.as_str().filter(|name| writable.contains(*name))
+                        .ok_or_else(|| invalid("assignment requires a live mutable scalar local"))?;
+                    let (value, ty) = expr(value, &types, calls, packages, layouts)?;
+                    if types.get(name) != Some(&ty) {
+                        return Err(invalid("scalar assignment type mismatch"));
+                    }
+                    AuthoredStatement::Assign {
+                        place: AuthoredPlace::Local(name.into()), compound: None, value,
+                    }
                 }
                 Some([tag, value]) if tag == "return" => {
                     AuthoredStatement::Return(expr(value, &types, calls, packages, layouts)?.0)
@@ -8955,8 +9022,8 @@ pub fn project_scalar_ir_with_references(
                 Some([tag, condition, then_branch, else_branch]) if tag == "if" => {
                     AuthoredStatement::If {
                         condition: expr(condition, &types, calls, packages, layouts)?.0,
-                        then_branch: block(then_branch, types.clone(), calls, packages, layouts)?,
-                        else_branch: block(else_branch, types.clone(), calls, packages, layouts)?,
+                        then_branch: block(then_branch, counted, types.clone(), writable.clone(), calls, packages, layouts)?,
+                        else_branch: block(else_branch, counted, types.clone(), writable.clone(), calls, packages, layouts)?,
                     }
                 }
                 _ => return Err(invalid("unsupported scalar IR statement for experimental AST")),
@@ -8964,7 +9031,7 @@ pub fn project_scalar_ir_with_references(
         }
         Ok(authored)
     }
-    let authored = block(ir, types, calls, packages, layouts)?;
+    let authored = block(ir, counted, types, BTreeSet::new(), calls, packages, layouts)?;
     let typed = parameters.iter().map(|(name, ty)| (name.clone(), BodyType::Scalar(*ty)))
         .collect::<Vec<_>>();
     ScalarBody::normalize(&typed, BodyType::Scalar(result), &authored)
@@ -9452,7 +9519,7 @@ fn integer_kind(tag: &str) -> Option<ScalarType> {
 /// The `libm::to_<int>_f80` (proof) and `libm::try_to_<int>_f80` (checked)
 /// conversion spellings over the eight fixed-width integer targets. The
 /// float-kind `to_*_f80` projections are casts and stay outside this mapping.
-fn f80_conversion_spelling(name: &str) -> Option<(ScalarType, F80ConversionMode)> {
+pub(crate) fn f80_conversion_spelling(name: &str) -> Option<(ScalarType, F80ConversionMode)> {
     let rest = name.strip_prefix("libm::")?.strip_suffix("_f80")?;
     let (direction, kind) = rest.rsplit_once('_')?;
     let ty = integer_kind(&kind.to_ascii_uppercase())?;

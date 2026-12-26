@@ -13,6 +13,8 @@ use llmlang_spg::{canonical_ast::ScalarBody, named_function_text::framing_scan_b
 use quote::{quote, ToTokens};
 use std::{collections::BTreeMap, path::Path};
 
+/// V15 comparison input, outside the active package catalog.
+pub(super) const ARCHIVE: &str = "../build/server/tests/fixtures/bootstrap_spg_framing";
 pub(super) const OWNER: &str = "bootstrap_spg_framing";
 pub(super) const HEX: &str = "a4a69c6cb551d3c3675afeae00a15f7e6c730d00656da5b21c37ad2bcbbcbf2c";
 pub(super) use llmlang_spg::canonical_ast::BOOTSTRAP_IDENTIFIER as IDENT;
@@ -301,7 +303,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 
 #[test]
 fn shipped_private_validators_agree() -> Result<()> {
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let pairs = compare(&package)?;
     assert_eq!(pairs.len(), 50);
     assert_eq!(
@@ -349,7 +351,7 @@ fn shipped_private_validators_agree() -> Result<()> {
 
 #[test]
 fn changed_bounds_alphabet_case_or_call_edges_are_rejected() -> Result<()> {
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let mut output = lower(&package)?;
     let file = syn::parse_file(&output.source).map_err(validation)?;
     for (id, from, to) in [
@@ -387,7 +389,7 @@ fn changed_bounds_alphabet_case_or_call_edges_are_rejected() -> Result<()> {
 /// Replay the eight historical gaps with the original package bindings.
 #[test]
 fn named_framing_gap_references_match_stored_obligations() -> Result<()> {
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let pairs = audit(&package, &bootstrap, &file)?;

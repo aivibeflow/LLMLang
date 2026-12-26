@@ -12,6 +12,11 @@ from libc_fixtures import export, publish_package, publish_scoped_errno
 from run_timing import step
 
 
+# Reuse these exact authored workers in the current scalar publication.
+LOCAL_LEAF = ("async (value: I64) -> I64", "{ value + 4i64 }")
+SCOPED_CHILD = ("async () -> I64", "{ 41i64 }")
+
+
 def function(name, signature, body):
     return {"op": "put_function", "id": name, "signature": signature,
             "canonical_body": body, "provided_contract": local("plain")}
@@ -39,7 +44,7 @@ def author(client, builtin, libc):
     ]
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "local-queue", [
         *common,
-        function("leaf", "async (value: I64) -> I64", "{ value + 4i64 }"), *bind("leaf"),
+        function("leaf", *LOCAL_LEAF), *bind("leaf"),
         function("left", "async (state: AtomicRef<I64>, held: I64) -> I64", """{
             if builtin::atomic_exchange_i64(state, 1i64, SeqCst) != 0i64 { return -1i64; }
             builtin::task_yield().await;
@@ -927,7 +932,7 @@ def check_scoped_movable_join_source(executable, root):
             return client.call(tool, args)
 
         app = publish_package(verified_call, "scoped_movable_join", {"builtin": builtin}, [
-            *export("child", "async () -> I64", "{ 41i64 }"),
+            *export("child", *SCOPED_CHILD),
             *export("join_for", "async (child: MovableChildI64Mut, trace: AtomicRef<I64>) -> I64", """{
                 let view = builtin::task_movable_child_completion(child);
                 builtin::atomic_store_i64(trace, 1i64, SeqCst);

@@ -115,6 +115,23 @@ pub(super) fn project(sig: &FunctionSignature, source: &str) -> Result<(String, 
             statements: vec![S::Return { value }],
         };
         let binding = |id| Box::new(E::Binding { id });
+        // Keep builtin forwarding a typed package call. Only a local
+        // libm call to that exact forwarder has this block-operation form.
+        if matches!(lane, U8 | I16) && !source.contains("builtin::simd_") {
+            let suffix = if lane == U8 { "u8x16" } else { "i16x8" };
+            admit(
+                &format!("(a: {vector}, b: {vector}) -> {vector}"),
+                &format!("{{ libm::simd_add_sat_{suffix}(a, b) }}"),
+                leaf(
+                    vec![ty.clone(); 2],
+                    E::SimdAddSat {
+                        ty: ty.clone(),
+                        left: binding(0),
+                        right: binding(1),
+                    },
+                ),
+            )?;
+        }
         for op in ops {
             let template = format!("{op} {{dst}}, {{src}}");
             admit(

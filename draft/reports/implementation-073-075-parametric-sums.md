@@ -46,8 +46,8 @@ behavioral claim. Native status is unchecked. The independent Rust clients
 supply explicit arguments to the emitted exports. The separate existing
 parent specialization test exercises two explicit LLMLang record instances
 with different exact calls, contract checks and refused substitutions.
-Ordinary LLMLang specialization of these new generic sums remains engineering
-work. A call with missing arguments and one with a placeholder both fail
+The [follow-up caller checks](implementation-073-075-sum-calls.md) cover
+closed LLMLang specializations separately. A call with missing arguments and one with a placeholder both fail
 in the restricted grammar. Neither is evidence of successful call resolution.
 The two new publications are separate probes outside the 274/262 selection.
 
@@ -77,7 +77,8 @@ tests and specialized encodings can exercise the same behavior.
 | Missing spellings | Next check |
 | --- | --- |
 | `allocation_pop`, `from_fn`, `into_iter` | Exercise ownership, cursor consumption, element moves and cleanup on all exits |
-| `await`, `closure`, `method_call` | Join existing effect and receiver tests to exact captures, lifetimes, suspension and call contexts |
+| `await`, `closure` | Join existing effect tests to exact captures, lifetimes, suspension and call contexts |
+| `method_call` | Legacy comparison and refusal under ADR-054. Preserve historical behavior and hashes. Reject dot and bound-method calls in the adopting edition |
 | `try`, `fail` | Distinguish explicit sum propagation from the checked scalar error channel and specialized loop encodings |
 | `f80_to_integer`, `float_negate`, `simd_add_sat` | Check exact conversion, rounding, sign bits, lane type and target on the supported native paths |
 | `u128` | Keep comparison-only or retired forms out of ordinary admission. Absence does not authorize old arithmetic |

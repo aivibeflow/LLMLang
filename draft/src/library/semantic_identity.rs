@@ -175,6 +175,22 @@ impl SemanticFunction {
         Ok(function)
     }
 
+    /// ADR-074 authoring only. Both named ASTs must independently replay
+    /// to the same projection. The sole permitted difference is the rendered
+    /// text itself. Compare the complete row including all reference sidecars
+    /// and signature context. Never use this for competing stored objects.
+    pub fn reuses_named_row(&self, existing: &Value) -> Result<bool> {
+        let Some(proposal) = &self.named_text else { return Ok(false) };
+        self.validate()?;
+        let mut retained = Self::from_row(&self.impl_hash, existing)?;
+        if serde_json::to_value(&retained)? != *existing {
+            return Err(invalid("noncanonical retained function row"));
+        }
+        let Some(text) = &mut retained.named_text else { return Ok(false) };
+        text.text.clone_from(&proposal.text);
+        Ok(&retained == self)
+    }
+
     pub fn to_row(&self) -> Result<Value> {
         self.validate()?;
         Ok(serde_json::to_value(self)?)
@@ -279,11 +295,6 @@ impl FunctionIndex {
     // Keep these helpers private. Only the unchanged value from a checked
     // entry point can cross this boundary, never a cached hash or prior row.
     fn insert_validated(&mut self, function: SemanticFunction) -> Result<Option<DuplicateWarning>> {
-        if let Some(old) = self.functions.get(&function.impl_hash) {
-            if old != &function {
-                return Err(invalid("conflicting immutable implementation"));
-            }
-        }
         let warning = self.warning_validated(&function)?;
         self.bodies.insert(&function.body_hash, &function.impl_hash)?;
         self.functions.entry(function.impl_hash.clone()).or_insert(function);
@@ -309,6 +320,11 @@ impl FunctionIndex {
     }
 
     fn warning_validated(&self, function: &SemanticFunction) -> Result<Option<DuplicateWarning>> {
+        // A query cannot advertise a competing stored representation as
+        // proven reusable. Local authoring resolves aliases before discovery.
+        if self.functions.get(&function.impl_hash).is_some_and(|old| old != function) {
+            return Err(invalid("conflicting immutable implementation"));
+        }
         let mut candidates = Vec::new();
         for hash in self.bodies.candidates(&function.body_hash) {
             let row = self.functions.get(hash).ok_or_else(|| invalid("inconsistent body index"))?;

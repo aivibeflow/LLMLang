@@ -166,7 +166,7 @@ impl ExactLayout {
             .iter()
             .map(|parent| parent.name.as_str())
             .chain(declaration.fields.iter().map(|field| field.name.as_str()));
-        for (name, member) in names.zip(declaration.record_members()?) {
+        for (name, member) in names.zip(declaration.members_for_layout(true)?) {
             let mut field = options.remove(name).unwrap_or_default();
             if field.byte_order.is_some()
                 && !matches!(&member, MemberType::Scalar(kind) if matches!(kind.as_str(), "U16" | "U32" | "U64"))
@@ -185,9 +185,14 @@ impl ExactLayout {
                             "scalar field {name} cannot select a nested layout"
                         )));
                     }
-                    c_scalar_type(kind)
-                        .map(|(_, size, alignment)| (size, alignment))
-                        .ok_or_else(|| invalid(format!("unsupported exact layout scalar {kind}")))?
+                    if matches!(kind.as_str(), "IWord" | "UWord") {
+                        let geometry = profile.word_layout()?;
+                        (geometry.size_bytes().into(), geometry.alignment_bytes.into())
+                    } else {
+                        c_scalar_type(kind)
+                            .map(|(_, size, alignment)| (size, alignment))
+                            .ok_or_else(|| invalid(format!("unsupported exact layout scalar {kind}")))?
+                    }
                 }
                 MemberType::FixedArray { fixed_array } => {
                     if field.layout_hash.is_some() {
@@ -296,7 +301,7 @@ pub fn exact_declaration_row(
     mut identity_of: impl FnMut(&str) -> Result<String>,
 ) -> Result<Value> {
     let shape = declaration
-        .record_members()?
+        .members_for_layout(true)?
         .into_iter()
         .map(|member| {
             Ok(match member {
@@ -471,6 +476,10 @@ fn admit_structure_rows(tables: &Tables, unified: bool) -> Result<BTreeMap<Strin
         .collect::<Result<BTreeMap<_, _>>>()?;
     let contracts = table("contracts")?;
     let constants = table("constants")?;
+    if !unified && declarations.values().any(|d| d.fields.iter().any(|field|
+        matches!(&field.kind, MemberType::Scalar(kind) if matches!(kind.as_str(),"IWord"|"UWord")))) {
+        return Err(invalid("word fields require unified exact-layout declarations"));
+    }
     let arrays_present = declarations.values().any(has_fixed_array);
     if arrays_present && !unified {
         return Err(invalid("fixed structure arrays require unified exact-layout declarations"));
@@ -750,6 +759,28 @@ mod tests {
 
     fn options(source: &str) -> FieldLayouts {
         serde_json::from_str(source).unwrap()
+    }
+
+    #[test]
+    fn record_words_keep_names_and_selected_geometry() -> Result<()> {
+        let mut shapes = BTreeSet::new();
+        for kind in ["IWord","UWord","I64","U64"] {
+            let d = declaration("Slot",vec![scalar("tag","U8"),scalar("number",kind)]);
+            let row = exact_declaration_row(&d, |_| unreachable!())?;
+            assert!(shapes.insert(row["identity_hash"].as_str().unwrap().to_owned()));
+            let pin = row["struct_impl_hash"].as_str().unwrap();
+            let layout = ExactLayout::derive_record(pin,&d,profile(),options("{}"),|_| None)?;
+            assert_eq!(layout.geometry().field_offsets,vec![0,8]);
+            assert_eq!((layout.geometry().size,layout.geometry().alignment),(16,8));
+            if kind.ends_with("Word") {
+                assert!(d.record_members().is_err());
+                assert!(crate::c_scalar_type(kind).is_none());
+                let detached = TargetAbiProfile::for_word_target(("i686","linux"))?;
+                // Scalar metadata alone cannot authorize a cross-target aggregate.
+                assert!(ExactLayout::derive_record(pin,&d,detached,options("{}"),|_|None).is_err());
+            }
+        }
+        Ok(())
     }
 
     #[test]

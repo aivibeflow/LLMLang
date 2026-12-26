@@ -30,12 +30,31 @@ pub(super) fn lower(
     let input = argument(&signature, 0)?;
     let forwarding = checked::identity_shape(&signature);
     if transform {
+        use llmlang_spg::checked_record_transform as transform;
+        let root = checked::record_operand(&signature).ok_or_else(|| validation("missing callback record"))?;
+        transform::validate(&package.tables, root, ast).map_err(validation)?;
         let kind = library_type(&package.manifest.language_version,&signature["result"],false)?;
         let mut members = Vec::new();
         for (dest,source) in llmlang_spg::checked_record_transform::fields(ast).map_err(validation)? {
             let key = super::super::native_record::field_ident(&dest)?;
-            let value = super::super::native_record::field_ident(&source)?;
-            members.push(quote::quote!(#key: #input.#value));
+            let value = match source {
+                transform::Projection::Copy(name) => {
+                    let field = super::super::native_record::field_ident(&name)?;
+                    quote::quote!(#input.#field)
+                }
+                transform::Projection::Rebuild { record, fields } => {
+                    let ty = library_type(&package.manifest.language_version,
+                        &serde_json::json!({"struct_impl_hash":record}), false)?;
+                    let mut parts = Vec::new();
+                    for (out, from) in fields {
+                        let out = super::super::native_record::field_ident(&out)?;
+                        let from = super::super::native_record::field_ident(&from)?;
+                        parts.push(quote::quote!(#out: #input.#key.#from));
+                    }
+                    quote::quote!(#ty { #(#parts),* })
+                }
+            };
+            members.push(quote::quote!(#key: #value));
         }
         return Ok(Some((parse_quote!({ Ok(#kind { #(#members),* }) }), BTreeSet::new())));
     }
@@ -96,8 +115,12 @@ pub(super) fn lower(
                 let public = &edge.binding.as_ref()
                     .ok_or_else(|| validation("missing record provider binding"))?
                     .interface.required_contract_hash;
-                super::super::dependency_upgrade::callbacks::records::selection(
+                let replay = super::super::dependency_upgrade::callbacks::records::selection(
                     package, package, reference, function, public)?;
+                let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing callback site"))?;
+                if !bindings.callbacks.admits_record(&(caller.to_owned(), reference.clone()), &replay) {
+                    return Err(validation("linked callback differs from selected record proof"));
+                }
             } else {
                 super::super::dependency_upgrade::callbacks::identity_leaf(package, function)?;
             }

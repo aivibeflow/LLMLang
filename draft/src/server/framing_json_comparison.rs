@@ -98,7 +98,7 @@ pub(super) fn compare(package: &Package, bootstrap: &Bootstrap, file: &syn::File
 fn shipped_framing_json_keeps_escape_order_and_validation_pin() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
     use std::path::Path;
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let references = requirements(&package, &bootstrap)?;

@@ -163,7 +163,7 @@ pub(super) fn compare(package: &Package, bootstrap: &Bootstrap, file: &syn::File
 #[test]
 fn archived_literal_renderer_keeps_checked_payload_and_digit_order() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     check_archive(&package, &bootstrap, &file)?;
@@ -187,7 +187,7 @@ fn archived_literal_renderer_keeps_checked_payload_and_digit_order() -> Result<(
 fn archived_literal_renderer_matches_wire_and_decimal_examples() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
     use std::{path::Path, process::Command};
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let renderer = native::source_symbol(LITERAL);
     let driver = quote! {

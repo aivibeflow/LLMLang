@@ -3,7 +3,7 @@
 use super::{
     framing_projection::emitted,
     native,
-    native_projection::PACKAGES,
+    native_projection::archive_path,
     obligations,
     stdio_entry_projection::{load_dependencies, STDLIB},
     validation, Package, Result, Server,
@@ -11,7 +11,7 @@ use super::{
 use llmlang_spg::{canonical_ast::AST_ENCODING_VERSION, semantic_identity::body_hash};
 use quote::{format_ident, quote, ToTokens};
 use serde_json::{json, Value};
-use std::{collections::BTreeMap, path::Path};
+use std::collections::BTreeMap;
 use syn::{parse_quote, File, ItemFn};
 
 const OWNER: &str = "bootstrap_scalar_stdio";
@@ -89,7 +89,7 @@ const WRAPPERS: [Wrapper; 4] = [
 
 /// Resolve all bound wrappers and compare their emitted edge set with the archived obligations.
 fn lower(package: &Package) -> Result<native::Output> {
-    let (program, snapshot) = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?;
+    let (program, snapshot) = Server::load_snapshot(&archive_path(OWNER))?;
     if snapshot != SNAPSHOT
         || program.unified
         || program.manifest != package.manifest
@@ -289,7 +289,7 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
 fn archived_scalar_stdio_forwards_exact_results_loans_and_effects() -> Result<()> {
     use std::{fs, process::Command};
 
-    let program = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0;
+    let program = Server::load_snapshot(&archive_path(OWNER))?.0;
     let package = program.package();
     let output = lower(&package)?;
     let file = syn::parse_file(&output.source).map_err(validation)?;

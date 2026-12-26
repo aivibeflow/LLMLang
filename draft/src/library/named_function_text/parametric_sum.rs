@@ -1,7 +1,7 @@
 //! Closed, by-value sum declarations (ADR-046). No instance capabilities.
-//! Each arm transfers at most one live slot. Matching consumes the
+//! Each transfer consumes one live slot. Matching consumes the
 //! scrutinee, and each payload is local to its own arm.
-use super::{compound, NamedFunctionText, TEXT_VERSION};
+use super::{compound, NamedFunctionText, ScalarReference, TEXT_VERSION};
 use crate::canonical_ast::{
     parse_unified_body_type_annotation_in as annotation, AstEnvelope, AuthoredExpression as Expr,
     AuthoredMatchArm, AuthoredPattern as Pattern, AuthoredStatement as Stmt, BodyType, ScalarBody,
@@ -51,7 +51,7 @@ pub fn covers(sig: &Value) -> bool {
     supported(sig).is_some()
 }
 
-fn name(value: &str) -> Result<String> {
+pub(super) fn name(value: &str) -> Result<String> {
     if value.starts_with("r#")
         || matches!(value, "Some" | "None" | "Ok" | "Err" | "Option" | "Result")
         || syn::parse_str::<syn::Ident>(value).is_err()
@@ -74,8 +74,94 @@ fn slot(expr: &Syntax) -> Result<String> {
 
 type Slots = Vec<(String, BodyType)>;
 
-fn value(expr: &Syntax, result: &BodyType, slots: &Slots) -> Result<Expr> {
-    let moved = |input, expected: &BodyType| {
+// A failed try returns the original error or None. On success the sum
+// is consumed, and only its payload can enter the continuation.
+fn propagation(expr: &Syntax, result: &BodyType, slots: &mut Slots) -> Result<(Expr, BodyType)> {
+    let bad = || invalid("propagation requires a live slot of the exact result sum type");
+    let Syntax::Try(attempt) = expr else { return Err(bad()) };
+    if !attempt.attrs.is_empty() {
+        return Err(bad());
+    }
+    let id = slot(&attempt.expr)?;
+    let index = slots.iter().rposition(|(key, _)| key == &id).ok_or_else(bad)?;
+    let (_, ty) = slots.remove(index);
+    if &ty != result {
+        return Err(bad());
+    }
+    let payload = match ty {
+        BodyType::Option(t) | BodyType::Result(t, _) => *t,
+        _ => return Err(bad()),
+    };
+    Ok((Expr::Try { operand: Box::new(Expr::Name(id)) }, payload))
+}
+
+// Restrict the prefix to immutable moves out of sums and explicit
+// discard. A name cannot hide a consumed parameter and resurrect it.
+pub(super) fn sequence_with(refs: &[ScalarReference], block: &syn::Block, result: &BodyType, mut slots: Slots) -> Result<Vec<Stmt>> {
+    let bad = || invalid("expected immutable sum propagation followed by a tail result");
+    let (last, prefix) = block.stmts.split_last().ok_or_else(bad)?;
+    let mut names = slots.iter().map(|(id, _)| id.clone()).collect::<std::collections::BTreeSet<_>>();
+    let mut statements = Vec::new();
+    for statement in prefix {
+        statements.push(match statement {
+            syn::Stmt::Local(local) if local.attrs.is_empty() => {
+                let Pat::Ident(binding) = &local.pat else { return Err(bad()) };
+                let init = local.init.as_ref().ok_or_else(bad)?;
+                let id = name(&binding.ident.to_string())?;
+                if !binding.attrs.is_empty() || binding.by_ref.is_some() || binding.subpat.is_some()
+                    || binding.mutability.is_some() || init.diverge.is_some() || !names.insert(id.clone())
+                {
+                    return Err(bad());
+                }
+                let (initializer, ty) = match init.expr.as_ref() {
+                    Syntax::Call(call) if !refs.is_empty() => scalar_call(call, refs, &mut slots)?,
+                    Syntax::Path(_) => {
+                        let source = slot(&init.expr)?;
+                        let index = slots.iter().rposition(|(key, _)| key == &source).ok_or_else(bad)?;
+                        let (_, ty) = slots.remove(index);
+                        if ty != crate::canonical_ast::parse_body_type_annotation("ByteVec")? {
+                            return Err(bad());
+                        }
+                        (Expr::Name(source), ty)
+                    }
+                    _ => propagation(&init.expr, result, &mut slots)?,
+                };
+                slots.push((id.clone(), ty.clone()));
+                Stmt::Let { name: id, ty, initializer }
+            }
+            syn::Stmt::Expr(expr, Some(_)) =>
+                Stmt::Discard(propagation(expr, result, &mut slots)?.0),
+            _ => return Err(bad()),
+        });
+    }
+    statements.push(match last {
+        syn::Stmt::Expr(Syntax::Return(output), _) if output.attrs.is_empty() =>
+            Stmt::Return(value(refs, output.expr.as_deref().ok_or_else(bad)?, result, &slots)?),
+        syn::Stmt::Expr(expr, None) => tail(refs, expr, result, slots)?,
+        _ => return Err(bad()),
+    });
+    Ok(statements)
+}
+
+fn arm_body(refs: &[ScalarReference], expr: &Syntax, result: &BodyType, slots: Slots) -> Result<Vec<Stmt>> {
+    match expr {
+        Syntax::Block(block) if block.attrs.is_empty() && block.label.is_none() =>
+            sequence_with(refs, &block.block, result, slots),
+        Syntax::Return(output) if output.attrs.is_empty() =>
+            Ok(vec![Stmt::Return(value(refs, output.expr.as_deref().ok_or_else(|| invalid("missing arm return"))?, result, &slots)?)]),
+        _ => Ok(vec![tail(refs, expr, result, slots)?]),
+    }
+}
+
+fn value(refs: &[ScalarReference], expr: &Syntax, result: &BodyType, slots: &Slots) -> Result<Expr> {
+    let moved = |input: &Syntax, expected: &BodyType| {
+        if matches!(input, Syntax::Try(_)) {
+            let (attempt, payload) = propagation(input, result, &mut slots.clone())?;
+            if payload != *expected {
+                return Err(invalid("propagated success payload has the wrong type"));
+            }
+            return Ok(attempt);
+        }
         let id = slot(input)?;
         if slots.iter().rev().find(|(k, _)| k == &id).map(|(_, ty)| ty) != Some(expected) {
             return Err(invalid(
@@ -94,6 +180,11 @@ fn value(expr: &Syntax, result: &BodyType, slots: &Slots) -> Result<Expr> {
         }
     }
     if let Syntax::Call(call) = expr {
+        if !refs.is_empty() && matches!(result, BodyType::Scalar(_)) {
+            let (call, ty) = scalar_call(call, refs, &mut slots.clone())?;
+            if &ty != result { return Err(invalid("wrong sum observer result")); }
+            return Ok(call);
+        }
         if let Syntax::Path(path) = call.func.as_ref() {
             if call.attrs.is_empty()
                 && path.attrs.is_empty()
@@ -126,43 +217,45 @@ fn value(expr: &Syntax, result: &BodyType, slots: &Slots) -> Result<Expr> {
     moved(expr, result)
 }
 
-fn tail(expr: &Syntax, result: &BodyType, mut slots: Slots) -> Result<Stmt> {
+fn tail(refs: &[ScalarReference], expr: &Syntax, result: &BodyType, mut slots: Slots) -> Result<Stmt> {
     let Syntax::Match(branch) = expr else {
-        return Ok(Stmt::Return(value(expr, result, &slots)?));
+        return Ok(Stmt::Return(value(refs, expr, result, &slots)?));
     };
     let bad = || invalid("expected exhaustive by-value Some/None or Ok/Err arms");
-    let [hit, miss] = branch.arms.as_slice() else {
-        return Err(bad());
+    let (guarded, hit, miss) = match branch.arms.as_slice() {
+        [hit, miss] => (None, hit, miss),
+        [first, hit, miss] if first.guard.is_some() => (Some(first), hit, miss),
+        _ => return Err(bad()),
     };
-    if !branch.attrs.is_empty()
-        || branch
-            .arms
-            .iter()
-            .any(|a| !a.attrs.is_empty() || a.guard.is_some())
+    if !branch.attrs.is_empty() || branch.arms.iter().any(|a| !a.attrs.is_empty())
+        || hit.guard.is_some() || miss.guard.is_some()
     {
         return Err(bad());
     }
     let id = slot(&branch.expr)?;
-    let index = slots.iter().position(|(k, _)| k == &id).ok_or_else(bad)?;
+    let index = slots.iter().rposition(|(k, _)| k == &id).ok_or_else(bad)?;
     let (_, ty) = slots.remove(index);
-    let Pat::TupleStruct(pat) = &hit.pat else {
-        return Err(bad());
-    };
-    let Some(Pat::Ident(item)) = pat.elems.first() else {
-        return Err(bad());
-    };
-    if !pat.attrs.is_empty()
-        || pat.qself.is_some()
-        || pat.elems.len() != 1
-        || !item.attrs.is_empty()
-        || item.by_ref.is_some()
-        || item.mutability.is_some()
-        || item.subpat.is_some()
-    {
-        return Err(bad());
+    let (pat, item) = success_pattern(&hit.pat)?;
+    let mut arms = Vec::new();
+    if let Some(first) = guarded {
+        let (constructor, local) = success_pattern(&first.pat)?;
+        let (_, test) = first.guard.as_ref().ok_or_else(bad)?;
+        let bool_ty = BodyType::Scalar(crate::canonical_ast::ScalarType::Bool);
+        if slot(test)? != local {
+            return Err(bad());
+        }
+        let binding = Box::new(Pattern::Binding(local.clone()));
+        let pattern = match &ty {
+            BodyType::Option(t) if **t == bool_ty && constructor.path.is_ident("Some") => Pattern::Some(binding),
+            BodyType::Result(t, _) if **t == bool_ty && constructor.path.is_ident("Ok") => Pattern::Ok(binding),
+            _ => return Err(bad()),
+        };
+        let mut scope = slots.clone();
+        scope.push((local.clone(), bool_ty));
+        arms.push(AuthoredMatchArm {
+            pattern, guard: Some(Expr::Name(local)), statements: arm_body(refs, &first.body, result, scope)?,
+        });
     }
-    let ident = &item.ident;
-    let item = name(&ident.to_string())?;
     let binding = Box::new(Pattern::Binding(item.clone()));
     let base = slots.len();
     let (payload, success, failure) = match ty {
@@ -202,21 +295,84 @@ fn tail(expr: &Syntax, result: &BodyType, mut slots: Slots) -> Result<Stmt> {
         }
         _ => return Err(bad()),
     };
-    let fallback = value(&miss.body, result, &slots)?;
+    let fallback = arm_body(refs, &miss.body, result, slots.clone())?;
     slots.truncate(base);
     slots.push((item, *payload));
-    let arm = |pattern, v| AuthoredMatchArm {
-        pattern,
-        guard: None,
-        statements: vec![Stmt::Return(v)],
+    let arm = |pattern, statements| AuthoredMatchArm { pattern, guard: None, statements };
+    arms.push(arm(success, arm_body(refs, &hit.body, result, slots)?));
+    arms.push(arm(failure, fallback));
+    Ok(Stmt::Match { scrutinee: Expr::Name(id), arms })
+}
+
+// Only exact, ordinary scalar calls on live slots. Type arguments and
+// capabilities of a generic binder never enter this concrete route.
+fn scalar_call(call: &syn::ExprCall, refs: &[ScalarReference], slots: &mut Slots) -> Result<(Expr, BodyType)> {
+    let bad = || invalid("expected one retained scalar call on live arguments");
+    let Syntax::Path(path) = call.func.as_ref() else { return Err(bad()) };
+    if !call.attrs.is_empty() || !path.attrs.is_empty() || path.qself.is_some()
+        || path.path.leading_colon.is_some() || path.path.segments.iter().any(|s| !s.arguments.is_empty())
+    {
+        return Err(bad());
+    }
+    let mut args = call.args.iter();
+    let mut matches = if path.path.is_ident("call") {
+        let mut hash = || match args.next() {
+            Some(Syntax::Lit(syn::ExprLit { attrs, lit: syn::Lit::Str(s), .. }))
+                if attrs.is_empty() && s.suffix().is_empty() => Ok(s.value()),
+            _ => Err(bad()),
+        };
+        let (pin, contract) = (hash()?, hash()?);
+        refs.iter().filter(|r| matches!(r, ScalarReference::Direct { reference, .. }
+            if reference.impl_hash == pin && reference.required_contract_hash == contract)).collect::<Vec<_>>()
+    } else {
+        let name = path.path.segments.iter().map(|s| s.ident.to_string()).collect::<Vec<_>>().join(".");
+        refs.iter().filter(|r| matches!(r, ScalarReference::Package { reference, .. }
+            if reference.qualified_interface == name)).collect::<Vec<_>>()
     };
-    Ok(Stmt::Match {
-        scrutinee: Expr::Name(id),
-        arms: vec![
-            arm(success, value(&hit.body, result, &slots)?),
-            arm(failure, fallback),
-        ],
-    })
+    if matches.len() != 1 { return Err(bad()); }
+    let entry = matches.pop().ok_or_else(bad)?;
+    let (ScalarReference::Direct { signature, .. } | ScalarReference::Package { signature, .. }) = entry
+        else { return Err(bad()) };
+    if args.len() != signature.parameters.len() { return Err(bad()); }
+    let mut arguments = Vec::new();
+    for (arg, kind) in args.zip(&signature.parameters) {
+        let id = slot(arg)?;
+        let index = slots.iter().rposition(|(key, _)| key == &id).ok_or_else(bad)?;
+        if slots.remove(index).1 != BodyType::Scalar(*kind) { return Err(bad()); }
+        arguments.push(Expr::Name(id));
+    }
+    let result = BodyType::Scalar(signature.result);
+    let expr = match entry {
+        ScalarReference::Direct { reference, signature } => Expr::DirectCall {
+            reference: reference.clone(), signature: signature.clone().into(), arguments,
+        },
+        ScalarReference::Package { reference, signature } => Expr::PackageCall {
+            reference: reference.clone(), signature: crate::canonical_ast::PackageCallSignature::Scalar(signature.clone()), arguments,
+        },
+        _ => return Err(bad()),
+    };
+    Ok((expr, result))
+}
+
+fn success_pattern(pattern: &Pat) -> Result<(&syn::PatTupleStruct, String)> {
+    let bad = || invalid("expected exhaustive by-value Some/None or Ok/Err arms");
+    let Pat::TupleStruct(pat) = pattern else {
+        return Err(bad());
+    };
+    let Some(Pat::Ident(item)) = pat.elems.first() else {
+        return Err(bad());
+    };
+    if !pat.attrs.is_empty()
+        || pat.qself.is_some()
+        || pat.elems.len() != 1
+        || !item.attrs.is_empty()
+        || item.by_ref.is_some()
+        || item.mutability.is_some()
+        || item.subpat.is_some()
+    {
+        return Err(bad());
+    }
+    Ok((pat, name(&item.ident.to_string())?))
 }
 
 pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, AstEnvelope)> {
@@ -252,11 +408,8 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, AstEnvel
         return Err(invalid("generic sum body exceeds text budget"));
     }
     let syntax = compound::parse(source)?;
-    let [syn::Stmt::Expr(expr, None)] = syntax.stmts.as_slice() else {
-        return Err(invalid("expected one generic sum tail expression"));
-    };
-    let statement = tail(expr, &result, parameters.clone())?;
-    let body = ScalarBody::normalize(&parameters, result, &[statement])?;
+    let statements = sequence_with(&[], &syntax, &result, parameters.clone())?;
+    let body = ScalarBody::normalize(&parameters, result, &statements)?;
     let named = NamedFunctionText {
         version: TEXT_VERSION,
         text: compound::render(&syntax)?,
@@ -300,6 +453,21 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn propagation_names_and_failure_order_replay() {
+        let sig = crate::signature::decode_signature(
+            "<T, E>(a: Result<T,E>, b: Result<T,E>) -> Result<T,E>",
+        ).unwrap();
+        let (mut named, body) = project(&sig, "{ let x = a?; b?; Ok(x) }").unwrap();
+        assert_eq!(replay(&named).unwrap(), Some(serde_json::to_value(&body).unwrap()));
+        let (_, renamed) = project(&sig, "{ let kept = a?; b?; Ok(kept) }").unwrap();
+        let (_, reordered) = project(&sig, "{ b?; let x = a?; Ok(x) }").unwrap();
+        assert_eq!(body, renamed);
+        assert_ne!(body.body.body_hash().unwrap(), reordered.body.body_hash().unwrap());
+        named.text = named.text.replace("b?;", "a?;");
+        assert!(replay(&named).is_err());
+    }
 
     #[test]
     fn generic_sum_roundtrip_preserves_names_and_binds_positions() {

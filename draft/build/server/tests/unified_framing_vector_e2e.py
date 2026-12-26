@@ -11,7 +11,7 @@ from tempfile import TemporaryDirectory
 
 from bootstrap_length_reference import header_hash
 from bootstrap_order_reference import comparator_hash
-from bootstrap_spg_framing_e2e import MAX_COMPRESSED, MAX_RAW, frames
+from bootstrap_spg_framing_e2e import MAX_COMPRESSED, MAX_RAW, frames, historical_package
 from mcp_e2e import DRAFT, local
 from stage0_kernel_e2e import emit, prepare_bundle
 from unified_cycle_e2e import publish, verify
@@ -38,7 +38,7 @@ PLAIN = {"op": "put_contract", "id": "plain", "rules": []}
 
 
 def rows(package, table):
-    return json.loads((DRAFT / "packages" / package / f"{table}.json").read_bytes())
+    return json.loads((historical_package(package) / f"{table}.json").read_bytes())
 
 
 def source(package, pin):
@@ -197,7 +197,7 @@ def header_cases():
         return int.from_bytes(blob[:8], "little")
 
     cases = [record[:40] for name in ("functions.dump", "function_signatures.dump")
-             for record in frames((DRAFT / "packages" / FRAMING / name).read_bytes())]
+             for record in frames((historical_package(FRAMING) / name).read_bytes())]
     count = len(cases)
     assert count > 1
     standard = bytes(range(32))
@@ -451,7 +451,7 @@ def exercise_renderer_choice(server, work):
 
 def historical_sources(stage0, work, *, record_pins=None, wrappers=""):
     bundle = work / "bundle"
-    index = prepare_bundle(bundle, DRAFT / "packages" / FRAMING)
+    index = prepare_bundle(bundle, historical_package(FRAMING))
     entry = next(row for row in rows(FRAMING, "interfaces") if row["name"] == f"{FRAMING}.main")
     pin, = (row["implHash"] for row in rows(FRAMING, "bindings") if row["interfaceHash"] == entry["interfaceHash"])
     selection = work / "selection.json"
@@ -490,7 +490,7 @@ def exercise(server, stage0, work):
     check_framing_graph()
     cases, archived_frames = header_cases()
     case_table = ",\n".join(f"(&{list(data)}, {expected}u64)" for data, expected in cases)
-    compiler = DRAFT / "packages" / "bootstrap_rust_compiller" / "function_signatures.json"
+    compiler = historical_package("bootstrap_rust_compiller") / "function_signatures.json"
     catalog = "".join(sorted({row["functionSignatureHash"] for row in json.loads(compiler.read_bytes())}))
     historical = historical_sources(stage0, work)
     target = {**BUILD, "package_name": FRAMING}

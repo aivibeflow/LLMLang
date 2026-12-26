@@ -35,6 +35,26 @@ int32_t exchange_task_worker_errno(int32_t value)
     return previous;
 }
 
+/* Keep loader work outside every task and fiber execution interval.
+ * Only the accessor is shared. Resolve the active slot anew on each call. */
+static void *library;
+static int32_t *(*locate)(void);
+
+__attribute__((constructor)) static void open_test_libc(void)
+{
+    const char *path = getenv("LLMLANG_TEST_LIBC_PATH");
+    assert(path != NULL);
+    library = dlopen(path, RTLD_NOW | RTLD_LOCAL);
+    assert(library != NULL);
+    locate = dlsym(library, "llmlang_c_errno_location");
+    assert(locate != NULL);
+}
+
+__attribute__((destructor)) static void close_test_libc(void)
+{
+    assert(dlclose(library) == 0);
+}
+
 static int32_t update_current_errno(int32_t *slot, int32_t expected, int32_t replacement,
                                     bool worker_fallback)
 {
@@ -42,13 +62,6 @@ static int32_t update_current_errno(int32_t *slot, int32_t expected, int32_t rep
     int32_t worker = task_errno_worker_id(0);
     int *worker_slot = __llmlang_context_v1_thread_errno_slot();
     int worker_before = *worker_slot;
-    const char *path = getenv("LLMLANG_TEST_LIBC_PATH");
-    assert(path != NULL);
-    void *library = dlopen(path, RTLD_NOW | RTLD_LOCAL);
-    assert(library != NULL);
-    int32_t *(*locate)(void) = dlsym(library, "llmlang_c_errno_location");
-    assert(locate != NULL);
-
     int32_t *active = locate();
     assert(active != NULL && active == slot && active != &errno);
     assert((active == worker_slot) == worker_fallback);
@@ -56,14 +69,13 @@ static int32_t update_current_errno(int32_t *slot, int32_t expected, int32_t rep
     errno = EDOM;
     *active = replacement;
     assert(locate() == active && errno == EDOM);
-    assert(dlclose(library) == 0);
     assert(task_errno_worker_id(0) == worker);
     assert(*worker_slot == (worker_fallback ? replacement : worker_before));
     errno = host_before;
     return worker;
 }
 
-static int32_t update_task_errno(int32_t *slot, int32_t expected, int32_t replacement)
+int32_t update_task_errno(int32_t *slot, int32_t expected, int32_t replacement)
 {
     return update_current_errno(slot, expected, replacement, false);
 }

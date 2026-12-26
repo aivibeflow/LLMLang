@@ -13,7 +13,7 @@ from bootstrap_scalar_call_projection_e2e import observe
 from bootstrap_scalar_e2e import COMPILER, COMPILER_BINDINGS, COMPILER_SNAPSHOT, PACKAGES, kernel, run_rust
 from bootstrap_scalar_own_guard_e2e import project, publish_exact_slice
 from bootstrap_scalar_own_read_e2e import SIGNATURE as READ_SIGNATURE, check_source_rejections
-from bootstrap_spg_framing_e2e import make_byte_observer
+from bootstrap_spg_framing_e2e import historical_package, make_byte_observer
 from mcp_e2e import server, shutdown_suite_daemons
 
 
@@ -237,7 +237,7 @@ def main():
         try:
             with server(host, work / "state") as client:
                 for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing"):
-                    published = client.call("import_package", {"path": str(PACKAGES / name)})
+                    published = client.call("import_package", {"path": str(historical_package(name))})
                     if name == COMPILER:
                         assert published["snapshot_id"] == COMPILER_SNAPSHOT
                     if name == "bootstrap_spg_framing":

@@ -279,7 +279,7 @@ def main():
                     name: client.call("import_package", {"path": str(PACKAGES / name)})
                     for name in ("builtin", "syscalls", "darwin_io", "stdlib", "bootstrap_scalar")
                 }
-                provider = client.call("import_package", {"path": str(PACKAGES / "bootstrap_scalar_stdio")})
+                provider = client.call("import_package", {"path": str(Path(__file__).resolve().parent / "fixtures/bootstrap_scalar_stdio")})
                 reader_snapshot = client.call("import_package", {
                     "path": str(reader / "draft/packages/bootstrap_spg_framing"),
                 })

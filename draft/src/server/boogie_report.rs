@@ -282,10 +282,50 @@ impl Replayer<'_> {
         if let Some(callee) = expected {
             let declaration = &self.contracts[callee];
             if let Some(identity) = declaration["declaration_identity"].as_str() {
-                if !self.program["functions"][callee].is_null() || !completed.is_empty() {
+                if !self.program["functions"][callee].is_null() {
                     return Err("public call replay needs an explicit input and a bodyless declaration".into());
                 }
                 let public = &declaration["public"]["ir"];
+                if callee == format!("interface_{identity}") && function["body"].as_array()
+                    .is_some_and(|body| body.iter().any(|statement| statement[0] == "if"))
+                {
+                    // Boogie can omit payloads discarded by propagation.
+                    // Never rely on a completed value for a guard, argument,
+                    // or entry assumption. Check the whole typed IR, even
+                    // paths the witness will not take.
+                    for symbol in completed.iter() {
+                        let index = symbol.strip_prefix("arg_").and_then(|s| s.parse::<usize>().ok())
+                            .ok_or("unknown completed public call input")?;
+                        let slot = function["params"][index][0].as_str().ok_or("missing input slot")?;
+                        if mentions(&function["body"], slot) || mentions(&provided["requires"], slot) {
+                            return Err("public call replay needs explicit referenced inputs".into());
+                        }
+                    }
+                    let values = scalar_replay::first_public_call(self.program, name, &arguments, callee, identity)?;
+                    let params = public["parameters"].as_array().ok_or("missing public parameters")?;
+                    if params.len() != values.len() { return Err("public arity mismatch".into()); }
+                    let mut inputs = Map::new();
+                    for (param, (value, ty)) in params.iter().zip(values) {
+                        let key = param["name"].as_str().ok_or("missing public parameter")?;
+                        if !matches!((param["type"].as_str(), ty.as_str()),
+                            (Some("Bool"), "bool") | (Some("I32"), "i32"))
+                            || inputs.insert(key.into(), value).is_some()
+                        {
+                            return Err("invalid forwarded public parameter".into());
+                        }
+                    }
+                    row["kind"] = json!("callee-precondition");
+                    if !holds(&public["requires"], &inputs)? {
+                        row["invalid_call"] = json!({
+                            "callee":callee, "arguments":inputs,
+                            "interface_hash":declaration["interface_hash"],
+                            "required_contract_hash":declaration["required_contract_hash"],
+                        });
+                        row["status"] = json!("confirmed-contract");
+                    }
+                    return Ok(());
+                }
+                if !completed.is_empty() { return Err("missing explicit forwarded input".into()); }
                 return replay_forwarded_precondition(function, callee, identity, public, &arguments, row);
             }
         }
@@ -328,6 +368,15 @@ impl Replayer<'_> {
             }
         }
         Ok(())
+    }
+}
+
+fn mentions(term: &Value, slot: &str) -> bool {
+    match term {
+        Value::String(name) => name == slot,
+        Value::Array(items) => items.iter().any(|item| mentions(item, slot)),
+        Value::Object(fields) => fields.contains_key(slot) || fields.values().any(|item| mentions(item, slot)),
+        _ => false,
     }
 }
 
@@ -543,6 +592,15 @@ mod tests {
         }
         assert_eq!(witness(&program, "refinement", &message, "0")["status"], "unconfirmed");
         assert_eq!(witness(&program, "body", "postcondition failed", "0")["status"], "unconfirmed");
+        let mut branch = program.clone();
+        branch["schema"] = json!("llmlang-spg/v1");
+        branch["functions"]["portable_caller"]["body"] = json!([["if",
+            ["bin","==",["var","value"],["i32",0]], body, [["return",["var","value"]]]]]);
+        assert_eq!(witness(&branch, "body", &message, "0")["status"], "confirmed-contract");
+        assert_eq!(witness(&branch, "body", &message, "1")["status"], "unconfirmed");
+        assert_eq!(witness(&branch, "body", &message, "")["status"], "unconfirmed");
+        branch["functions"]["portable_caller"]["body"][0][2][0][1][3] = json!("stale");
+        assert_eq!(witness(&branch, "body", &message, "0")["status"], "unconfirmed");
         program["functions"]["portable_caller"]["body"][0][1][2][0] = json!(["i32", 0]);
         assert_eq!(witness(&program, "body", &message, "0")["status"], "unconfirmed");
     }

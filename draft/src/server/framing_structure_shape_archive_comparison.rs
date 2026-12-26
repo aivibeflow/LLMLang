@@ -292,7 +292,7 @@ fn archived_structure_shape_preserves_material_and_expected_type() -> Result<()>
     use quote::quote;
     use std::{fs, process::Command};
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?
         .0
         .package();
     compare(&package)?;
@@ -406,7 +406,7 @@ fn archived_structure_shape_preserves_material_and_expected_type() -> Result<()>
 #[test]
 fn archived_identity_named_replay_matches_native() -> Result<()> {
     use llmlang_spg::canonical_ast::framing_identity_archive::project;
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::framing_projection::ARCHIVE))?.0.package();
     let (bootstrap, stdlib) = lower(&package)?;
     check_archive(&package, &stdlib, &bootstrap)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;

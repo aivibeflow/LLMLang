@@ -78,13 +78,67 @@ pub(super) fn project(
             named
                 .replay_file_read_exact_candidate(&p.manifest, sig, pin, &transfer)
                 .map_err(validation)?;
+            use super::changes::foreign_loan::{pending, Role};
+            const FILE_READ: &str =
+                "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e";
+            llmlang_spg::semantic_identity::SemanticFunction::from_row(&pin.impl_hash, row)
+                .map_err(validation)?;
+            if pin.impl_hash != FILE_READ {
+                return Err(validation("stale Linux File loan provider"));
+            }
+            let review = pending(p, Role::Read, &transfer.call)?;
+            let mut site = json!({
+                "reader":pin, "source":named, "signature":sig.typed,
+                "receiver":{"parameter":0,"role":"exclusive_file"},
+                "destination":{"parameter":1,"role":"exclusive_suffix","range":"[base+p,base+n)"},
+                "progress":"only positive reported bytes", "errno_suffix":"unspecified",
+                "review_query":review["query_hash"],
+                "conditional_bounds":file_suffix_bounds()?,
+            });
+            site["query_hash"] = json!(hash(&("linux-read-exact-loan/v1", &site))?);
             return Err(validation(
                 "read_exact requires all-return suffix confinement, release and isolation evidence",
-            ));
+            )
+            .with_verification(json!({"loan_review":review,"site":site})));
         }
-        check(p, row, false)?;
+        ReadPlan::checked(p, pin.clone())?;
     }
     ast::project(sig, source, reader, false).map_err(validation)
+}
+
+// The unbounded File signature cannot guarantee the profile bound.
+// Check the arithmetic conditional on the entry requirements, without
+// treating the bound, owner lifetime or release as established.
+fn file_suffix_bounds() -> Result<Value> {
+    use crate::linear_certificate::{implies, Inequality};
+    let max = super::changes::foreign_loan::REVIEW_MAX_COUNT as i128;
+    let row = |coefficients, upper| Inequality { coefficients, upper };
+    let limit = i128::from(i64::MAX);
+    let premises = [
+        row([-1, 0, 0], 0),  // 0 <= base
+        row([0, -1, 0], 0),  // 0 <= progress
+        row([0, 1, -1], -1), // loop guard
+        row([0, 0, 1], max),
+        row([1, 0, 1], limit),
+    ];
+    let goals = [
+        (vec![0, 1], row([-1, -1, 0], 0)),  // nonnegative start
+        (vec![2, 4], row([1, 1, 0], limit - 1)), // representable start
+        (vec![2], row([0, 1, -1], -1)), // positive count
+        (vec![1, 3], row([0, -1, 1], max)), // count within profile
+        (vec![0, 4], row([0, 0, 1], limit)),
+    ];
+    if !goals.iter().all(|(terms, goal)| implies(&premises, terms, *goal)) {
+        return Err(validation("invalid conditional File suffix arithmetic"));
+    }
+    Ok(json!({
+        "status":"CONDITIONAL_ARITHMETIC_ONLY", "variables":["base","progress","length"],
+        "premises":premises, "consequences":goals,
+        "required_entry":[format!("length <= {max}"),"live initialized exclusive destination through observation",
+            "receiver, result and errno storage disjoint from destination",
+            "stable regular ramfs descriptor and no interference"],
+        "required_provider":["confine every store including errors","release before retry or exit"],
+    }))
 }
 
 fn check(p: &Package, row: &Value, looping: bool) -> Result<()> {
@@ -118,14 +172,13 @@ fn check(p: &Package, row: &Value, looping: bool) -> Result<()> {
     Ok(())
 }
 
-fn provider(p: &Package, row: &Value) -> Result<DirectCall> {
+fn provider(p: &Package, row: &Value) -> Result<ReadPlan> {
     check(p, row, true)?;
     let pin = selected(p)?;
     if row["canonical_body"]["body"]["reader"]["reference"] != json!(pin) {
         return Err(validation("stale read_exact reader"));
     }
-    check(p, &p.tables["functions"][&pin.impl_hash], false)?;
-    Ok(pin)
+    ReadPlan::checked(p, pin)
 }
 
 // Derived only after strict source replay. A receiver step reads one of
@@ -152,7 +205,16 @@ struct ReadPlan {
 }
 
 impl ReadPlan {
-    fn new(row: &Value, reader: DirectCall) -> Result<Self> {
+    // No caller-supplied branch flags or provider summaries. Reconstruct the
+    // whole closed source before extracting a store for a proof or cache hit.
+    fn checked(p: &Package, reader: DirectCall) -> Result<Self> {
+        let row = p.tables["functions"]
+            .get(&reader.impl_hash)
+            .filter(|_| reader.required_contract_hash == ast::PREFIX)
+            .ok_or_else(|| validation("missing exact loan provider"))?;
+        llmlang_spg::semantic_identity::SemanticFunction::from_row(&reader.impl_hash, row)
+            .map_err(validation)?;
+        check(p, row, false)?;
         let field = match row["canonical_body"]["body"]["branches"][4][1]["store"]["field"].as_str()
         {
             Some("byte") => ByteField::Byte,
@@ -185,9 +247,9 @@ impl ReadPlan {
     }
 }
 
-pub(super) fn provider_conditions(id: &str, row: &Value) -> Result<String> {
-    ReadPlan::new(
-        row,
+pub(super) fn provider_conditions(p: &Package, id: &str) -> Result<String> {
+    ReadPlan::checked(
+        p,
         DirectCall {
             impl_hash: id.into(),
             required_contract_hash: ast::PREFIX.into(),
@@ -197,7 +259,8 @@ pub(super) fn provider_conditions(id: &str, row: &Value) -> Result<String> {
 }
 
 pub(super) fn obligation(p: &Package, id: &str, row: &Value) -> Result<(String, Value)> {
-    let pin = provider(p, row)?;
+    let plan = provider(p, row)?;
+    let pin = &plan.reader;
     let call = ResolvedCall {
         callee_impl_hash: pin.impl_hash.clone(),
         required_contract_hash: ast::PREFIX.into(),
@@ -207,7 +270,7 @@ pub(super) fn obligation(p: &Package, id: &str, row: &Value) -> Result<(String, 
     edge["verification_context_hash"] = json!(hash(&(
         "llmlang-memory-read-exact/v1",
         &edge["verification_context_hash"],
-        ReadPlan::new(&p.tables["functions"][&pin.impl_hash], pin.clone())?,
+        &plan,
         &row["body_hash"]
     ))?);
     edge.as_object_mut().unwrap().remove("obligation_hash");
@@ -234,7 +297,8 @@ pub(super) fn validate(
 }
 
 pub(super) fn loop_job(p: &Package, id: &str, row: &Value) -> Result<Value> {
-    let pin = provider(p, row)?;
+    let plan = provider(p, row)?;
+    let pin = &plan.reader;
     let (key, edge) = obligation(p, id, row)?;
     if p.tables["verification_obligations"].get(&key) != Some(&edge) {
         return Err(validation("missing exact memory stream obligation"));
@@ -251,15 +315,84 @@ pub(super) fn loop_job(p: &Package, id: &str, row: &Value) -> Result<Value> {
     {
         return Err(validation("wrong stream prefix rule"));
     }
-    let plan = ReadPlan::new(&p.tables["functions"][&pin.impl_hash], pin.clone())?;
     let conditions = plan.conditions(true)?;
-    Ok(json!({
+    let mut job = json!({
         "kind":"read_exact_induction", "implementation_hash":id, "contract_hash":PLAIN,
         "obligation_hash":key, "plan":plan,
         "read_providers":[{"implementation_hash":pin.impl_hash,"rule_hash":rule["rule_hash"]}],
         "arithmetic_certificate":super::write_all::check_induction()?,
         "query_digest":hash(&conditions)?, "conditions":conditions
-    }))
+    });
+    job["loan"] = loan(&job)?;
+    Ok(job)
+}
+
+// A derived call-site fact, never an entry capability supplied by the client.
+// Both typed declarations and the entire five-arm provider have already been
+// reprojected. The receiver contains only scalars. The result contains no
+// borrow and the sole store on progress targets byte zero of this reborrow.
+fn loan(job: &Value) -> Result<Value> {
+    let mut proof = json!({
+        "target":native::LINUX_X86_64,
+        "entry":ast::signature(true)["parameters"],
+        "receiver":0, "destination":1, "range":"[transferred,length)",
+        "entry_requires":"initialized disjoint exclusive arguments",
+        "progress_store":"dst[transferred]", "other_returns":"no destination store",
+        "release":"before match, including retry",
+        "reader_query":hash(&format!("{STEP}{POST}"))?
+    });
+    proof["site_hash"] = json!(hash(&(
+        "llmlang-memory-read-loan/v1",
+        &job["implementation_hash"],
+        &job["obligation_hash"],
+        &job["plan"],
+        &job["read_providers"],
+        &job["arithmetic_certificate"],
+        &job["query_digest"],
+        &proof
+    ))?);
+    Ok(proof)
+}
+
+// Called after solving (including receipt reuse). Never use a matching
+// refinement, an assumed contract or a second conflicting row as a body proof.
+pub(super) fn dependencies_verified(job: &Value, checks: &[Value]) -> bool {
+    let Some([required]) = job["read_providers"].as_array().map(Vec::as_slice) else {
+        return false;
+    };
+    let id = &required["implementation_hash"];
+    let mut bodies = checks
+        .iter()
+        .filter(|c| c["kind"] == "body_conformance" && c["implementation_hash"] == *id);
+    let Some(body) = bodies.next() else {
+        return false;
+    };
+    bodies.next().is_none()
+        && job["kind"] == "read_exact_induction"
+        && job["contract_hash"] == PLAIN
+        && job.get("primitive_assumptions").is_none()
+        && job["plan"]["reader"] == json!({"impl_hash":id,"required_contract_hash":ast::PREFIX})
+        && [
+            &job["implementation_hash"],
+            &job["obligation_hash"],
+            id,
+            &required["rule_hash"],
+        ]
+        .iter()
+        .all(|v| {
+            v.as_str()
+                .is_some_and(|s| llmlang_spg::check_hash(s).is_ok())
+        })
+        && hash(&format!("{STEP}{LOOP}")).is_ok_and(|h| job["query_digest"] == h)
+        && loan(job).is_ok_and(|expected| job["loan"] == expected)
+        && body["status"] == "VERIFIED"
+        && body["contract_hash"] == ast::PREFIX
+        && body["predicate"] == super::syscall_contracts::READ_PREFIX
+        && body["rule_hash"] == required["rule_hash"]
+        && body["query_digest"] == job["loan"]["reader_query"]
+        && body.get("primitive_assumptions").is_none()
+        && body["solver"].is_object()
+        && body["solver"] == job["solver"]
 }
 
 // A scalar-only exclusive receiver and a single exclusive suffix are the only
@@ -367,23 +500,13 @@ mod tests {
     }
 
     #[test]
-    fn missing_changed_or_inconclusive_reader_does_not_discharge_a_cached_loop() {
-        let loop_check = json!({"kind":"read_exact_induction","status":"VERIFIED","solver_check":false,
-            "read_providers":[{"implementation_hash":"reader","rule_hash":"prefix"}]});
-        for (id, rule, status, ok) in [
-            ("reader", "prefix", "VERIFIED", true),
-            ("old", "prefix", "VERIFIED", false),
-            ("reader", "other", "VERIFIED", false),
-            ("reader", "prefix", "UNKNOWN", false),
-        ] {
-            let provider = json!({"kind":"body_conformance","status":status,"implementation_hash":id,"rule_hash":rule});
+    fn empty_reader_roster_cannot_discharge_a_cached_loop() {
+        for providers in [Value::Null, json!([]), json!({})] {
+            let job = json!({"kind":"read_exact_induction","status":"VERIFIED","read_providers":providers});
             let mut reply = json!({"ok":true,"report":{}});
-            super::super::sequence_proof::attach(&mut reply, vec![loop_check.clone(), provider]);
-            assert_eq!(reply["ok"], ok);
-            assert_eq!(
-                reply["report"]["sequence_checks"][0]["status"] == "VERIFIED",
-                ok
-            );
+            super::super::sequence_proof::attach(&mut reply, vec![job]);
+            assert_eq!(reply["ok"], false);
+            assert_eq!(reply["report"]["sequence_checks"][0]["status"], "UNKNOWN");
         }
     }
 }

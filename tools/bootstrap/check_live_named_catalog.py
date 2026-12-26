@@ -34,7 +34,7 @@ def corrected(tables, inline, package, framing):
     check_edges(tables, framing)
     assert [list(edge) for edge in framing["active_edges"]] == expected
     edges, vectors = (Counter(edge[0] for edge in framing[k]) for k in ("active_edges", "vector_proofs"))
-    archived = {r["implHash"]: r for r in load(DRAFT / "packages" / FRAMING / "functions.json")}
+    archived = {r["implHash"]: r for r in load(FIXTURES / FRAMING / "functions.json")}
     pairs = {}
     for key, item in fixture["rows"].items():
         before, after = item["original"], item["active"]

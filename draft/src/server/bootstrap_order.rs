@@ -69,7 +69,7 @@ pub(super) fn compare_order(
 #[test]
 fn byte_order_keeps_signed_results_and_both_length_arms() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(framing_projection::OWNER))?
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(framing_projection::ARCHIVE))?
         .0
         .package();
     let row = &package.tables["functions"][ORDER];
@@ -126,7 +126,7 @@ fn historical_byte_range_match_subtrees_keep_the_index_and_exact_fallback() -> R
             visit_mut::visit_expr_match_mut(self, branch);
         }
     }
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?
         .0
         .package();
     let boot = framing_projection::lower_entry(OWNER, &package)?;
@@ -266,10 +266,10 @@ fn proposed_range_if_preserves_single_read_and_fallback_in_the_byte_domain() {
 
 #[test]
 fn projector_platform_choice_preserves_bounded_views_and_short_circuit_order() -> Result<()> {
-    use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+    use super::{native_projection::PACKAGES, Server};
     use serde_json::json;
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
     let raw: syn::Block = syn::parse_str(row["canonical_body"].as_str().unwrap()).map_err(validation)?;
     let platform = raw.stmts.iter().find_map(|statement| match statement {
@@ -316,7 +316,7 @@ fn projector_platform_choice_preserves_bounded_views_and_short_circuit_order() -
 
 #[test]
 fn projector_compares_the_borrowed_source_signature_as_exact_bytes() -> Result<()> {
-    use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+    use super::{native_projection::PACKAGES, Server};
     use syn::visit_mut::{self, VisitMut};
 
     #[derive(Default)]
@@ -334,7 +334,7 @@ fn projector_compares_the_borrowed_source_signature_as_exact_bytes() -> Result<(
         }
     }
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
     let mut raw: syn::Block = syn::parse_str(row["canonical_body"].as_str().unwrap()).map_err(validation)?;
     let mut guard = SignatureGuard::default();
@@ -359,12 +359,12 @@ fn projector_compares_the_borrowed_source_signature_as_exact_bytes() -> Result<(
 
 #[test]
 fn projector_leaf_call_retains_the_exact_provider_and_shared_body() -> Result<()> {
-    use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+    use super::{native_projection::PACKAGES, Server};
     use llmlang_spg::canonical_ast::BOOTSTRAP_LENGTH_CONTRACT;
 
     const LEAF: &str = "d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26";
     const OTHER: &str = "085319a7ec07a29227c9e628076f0a42bd3e182910a1d9c4c562fb846b3ee7b6";
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
     let source = row["canonical_body"].as_str().expect("historical projector source");
     let call = format!(r#"return call("{LEAF}", "{BOOTSTRAP_LENGTH_CONTRACT}", body);"#);
@@ -387,10 +387,10 @@ fn projector_leaf_call_retains_the_exact_provider_and_shared_body() -> Result<()
 
 #[test]
 fn projector_borrows_its_four_byte_guard_array_exclusively() -> Result<()> {
-    use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+    use super::{native_projection::PACKAGES, Server};
     use llmlang_spg::canonical_ast::{BOOTSTRAP_GUARD_OPERANDS, BOOTSTRAP_LENGTH_CONTRACT};
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
     let source = row["canonical_body"].as_str().expect("historical projector source");
     let call = format!(r#"call("{BOOTSTRAP_GUARD_OPERANDS}", "{BOOTSTRAP_LENGTH_CONTRACT}", body, &mut operands[..])"#);
@@ -419,9 +419,9 @@ fn projector_borrows_its_four_byte_guard_array_exclusively() -> Result<()> {
 
 #[test]
 fn full_projector_keeps_every_frame_byte_after_the_guard() -> Result<()> {
-    use super::{bootstrap_calls, bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+    use super::{bootstrap_calls, native_projection::PACKAGES, Server};
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
     let source = row["canonical_body"].as_str().expect("historical projector source");
     let imports = bootstrap_calls::byte_vectors(&package)?;
@@ -447,9 +447,9 @@ fn full_projector_keeps_every_frame_byte_after_the_guard() -> Result<()> {
 
 #[test]
 fn projector_keeps_the_link_window_as_the_right_operand() -> Result<()> {
-    use super::{bootstrap_tokens::OWNER, native_projection::PACKAGES, Server};
+    use super::{native_projection::PACKAGES, Server};
 
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let row = &package.tables["functions"]["3f6971a5ebc9e96b7cc94b585a44592ab9b6feea39e5c503915f3ecedaae50d5"];
     let source = row["canonical_body"].as_str().expect("historical projector source");
     let comparison = "implementation == &links[..64]";
@@ -583,7 +583,7 @@ pub(super) fn compare_search(
 fn exact_framing_binary_search_projects_the_shared_window_and_loop_measure() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
     let package = Server::load_snapshot(
-        &std::path::Path::new(PACKAGES).join(framing_projection::OWNER),
+        &std::path::Path::new(PACKAGES).join(framing_projection::ARCHIVE),
     )?.0.package();
     let row = &package.tables["functions"][SEARCH];
     let signature = package.function_signature(row).map_err(validation)?;

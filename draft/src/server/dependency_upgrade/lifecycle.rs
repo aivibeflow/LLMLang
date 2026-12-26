@@ -54,6 +54,9 @@ pub(super) fn check_in(
     views: Option<&publication::Views>,
 ) -> Result<BTreeMap<String, String>> {
     let mut contexts = BTreeMap::new();
+    if let Some(candidate) = replacement {
+        callbacks::retained::incoming(server, owner, candidate)?;
+    }
     let incoming_limits = replacement.is_some()
         && owner.tables["contract_rules"]
             .values()

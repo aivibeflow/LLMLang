@@ -1,5 +1,6 @@
 """Check the inventory against published bodies, independently of its generator."""
 import argparse
+from hashlib import sha256
 from collections import Counter
 import json
 from pathlib import Path
@@ -78,6 +79,150 @@ def bootstrap_gaps(inventory):
     return {"first_diagnostics": diagnostics, "candidate_only": candidates}
 
 
+def framing_replacements(base, rows):
+    """Check the binary roster, without crediting a correction as equivalence."""
+    tests = base / "build/server/tests"
+    sys.path.insert(0, str(tests))
+    try:
+        from bootstrap_current_unified_boundary_e2e import archived_function_rows
+        from framing_contract_pins import PINS
+    finally:
+        sys.path.remove(str(tests))
+    label = "packages/bootstrap_spg_framing"
+    original = {r["impl_hash"]: r for r in rows if r["package"] == label}
+    current = archived_function_rows(base / label)
+    fixture = json.loads((tests / "fixtures/framing_readiness.json").read_bytes())
+    if (len(original) != 55 or len(PINS) != len(current) or len(current) != 55
+            or {pin[:4] for pin in original} != PINS.keys()
+            or set(PINS.values()) != current.keys() or current.keys() & original.keys()):
+        raise ValueError("framing replacement inventory drift")
+    gaps = {pin for pin, r in original.items() if r["status"] in GAPS}
+    if len(gaps) != 5 or {pin[:4] for pin in gaps} != fixture["rows"].keys():
+        raise ValueError("unaccounted framing refusal")
+    for key, pair in fixture["rows"].items():
+        active = pair["active"]
+        if (pair["original"]["implHash"] not in gaps or not pair["original"]["implHash"].startswith(key)
+                or PINS[key] != active["implHash"]
+                or current[PINS[key]][:5] != tuple(active[k] for k in (
+                    "functionSignatureHash", "bodyHash", "providedContractHash", "arch", "os"))):
+            raise ValueError("incorrect replacement for " + key)
+    return {"retired": len(original), "current": len(current), "corrected_refusals": len(gaps)}
+
+
+def catalog_inventory(base):
+    """Count stored occurrences per selection, including independent provider profiles."""
+    tests = base / "build/server/tests"
+    sys.path.insert(0, str(tests))
+    try:
+        from bootstrap_current_unified_boundary_e2e import archived_function_rows
+        from bootstrap_spg_framing_e2e import MAGIC, canonical_row_digest, frames, independent_decoder, logical_dump_row
+    finally:
+        sys.path.remove(str(tests))
+
+    owner = "bootstrap_scalar_stdio"
+    fixture = tests / "fixtures" / owner
+    retired = {r["implHash"] for r in json.loads((fixture / "functions.json").read_bytes())}
+    proofs = json.loads((tests / "fixtures/stdio_proofs.json").read_bytes())
+    current = archived_function_rows(base / "packages" / owner)
+    if (len(retired) != 4 or len(current) != 4 or retired.intersection(current)
+            or proofs.keys() != {"stdin", "stdout", "read", "write_all"}
+            or {p["implementation"] for p in proofs.values()} != current.keys()):
+        raise ValueError("stdio replacement inventory drift")
+
+    compiler = "bootstrap_rust_compiller"
+    archive = tests / "fixtures" / compiler
+    original = {row["implHash"] for row in json.loads((archive / "functions.json").read_bytes())}
+    publication = json.loads((tests / "fixtures/compiler_publication.json").read_bytes())
+    pins = publication["rows"]
+    live = base / "packages" / compiler
+    wire = archived_function_rows(live)
+    if (len(original) != 33 or len(wire) != len(pins) or len(wire) != 35
+            or {row["prior"] for row in pins.values() if row["prior"]} != original
+            or {row["implementation"] for row in pins.values()} != wire.keys()
+            or wire.keys() & original):
+        raise ValueError("compiler replacement inventory drift")
+    retired.update(original)
+    for name, row in pins.items():
+        _, body, contract, _, _, named = wire[row["implementation"]]
+        if (body, contract, sha256(named.encode()).hexdigest()) != (row["body"], row["contract"], row["named"]):
+            raise ValueError(f"{name}: changed compiler identity")
+        if sum(named.count(pin) for pin in retired) != row["historical_literals"]:
+            raise ValueError(f"{name}: changed historical literal count")
+    if publication["tables"].keys() != {"functions", "bindings", "verification_obligations", "verification_runs"}:
+        raise ValueError("missing compiler table receipt")
+    for table, report in publication["tables"].items():
+        if sha256((live / (table + ".dump")).read_bytes()).hexdigest() != report["dump"]:
+            raise ValueError(f"changed compiler {table} dump")
+    decode = independent_decoder()
+    totals = Counter()
+    detached = {}
+    for tree in ("packages", "examples"):
+        for path in sorted((base / tree).rglob("functions.dump")):
+            root = path.parent
+            label = root.relative_to(base).as_posix()
+
+            def records(table):
+                return list(frames((root / (table + ".dump")).read_bytes()))
+
+            def rows(table):
+                items = json.loads((root / (table + ".json")).read_bytes())
+                stored = Counter(block[8:40] for block in records(table))
+                for item in items:
+                    logical = logical_dump_row(item)
+                    if table == "bindings":
+                        key = ":".join(item[field] for field in ("versionHash", "interfaceHash", "arch", "os"))
+                    else:
+                        key = item[{"versions": "versionHash", "functions": "implHash",
+                                    "verification_obligations": "obligationHash"}[table]]
+                    body = item.get("canonicalBody")
+                    if isinstance(body, dict) and "foreign" in body:
+                        logical["canonical_body"] = {"foreign": logical_dump_row(body["foreign"])}
+                    stored[canonical_row_digest(key, logical)] -= 1
+                if any(stored.values()):
+                    raise ValueError(f"{label}: {table} row digests differ from dump")
+                return items
+
+            totals["roots"] += 1
+            if (root / "manifest.pb").is_file():
+                for table in ("functions", "bindings", "verification_obligations", "imports"):
+                    for block in records(table):
+                        raw = decode(MAGIC + block)
+                        if root == live and table == "functions":
+                            # Exact named and semantic projector bytes are pinned above.
+                            continue
+                        if any(pin.encode() in raw for pin in retired):
+                            raise ValueError(f"{label}: retired implementation pin in {table}")
+                totals["unified"] += len(records("functions"))
+                continue
+
+            if {owner, compiler}.intersection(json.loads((root / "manifest.json").read_bytes())["dependencies"]):
+                raise ValueError(f"{label}: stale V15 selection")
+            version = json.loads((root / "package.json").read_bytes())["selection"]["version"]
+            selected, = (v["versionHash"] for v in rows("versions") if v["version"] == version)
+            functions = rows("functions")
+            local = {row["implHash"] for row in functions}
+            bound = {row["implHash"] for row in rows("bindings") if row["versionHash"] == selected}
+            if not bound <= local or len(local) != len(functions) or local & retired:
+                raise ValueError(f"{label}: invalid function roster")
+            edges = [(row["callerImplHash"], row["calleeImplHash"]) for row in rows("verification_obligations")
+                     if row["kind"] == "call_compatibility"]
+            if any(callee in retired for _, callee in edges):
+                raise ValueError(f"{label}: stale implementation call")
+            reached = set(bound)
+            while extra := {dst for src, dst in edges if src in reached and dst in local} - reached:
+                reached.update(extra)
+            totals["bound"] += len(bound)
+            totals["private"] += len(reached - bound)
+            if local - reached:
+                detached[label] = sorted(local - reached)
+            for row in functions:
+                body = row.get("canonicalBody")
+                if isinstance(body, str) and any(pin in body for pin in retired):
+                    raise ValueError(f"{label}: unexpected historical implementation in labeled body")
+    return dict(totals, detached=detached, compiler_replaced=len(original),
+                stdio_replaced=len(proofs))
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--bootstrap-gaps", action="store_true",
@@ -86,24 +231,29 @@ def main():
                         help="fail on any body without matching canonical projections")
     args = parser.parse_args()
     base = ROOT / "draft"
-    sources = (
+    sources = [
         (path.parent.relative_to(base).as_posix(), row)
         for directory in ("examples", "packages")
         for path in sorted((base / directory).glob("*/functions.json"))
         for row in json.loads(path.read_text(encoding="utf-8"))
-    )
+    ]
     try:
+        for owner in ("bootstrap_spg_framing", "bootstrap_scalar_stdio", "bootstrap_rust_compiller"):
+            fixture = SNAPSHOT.parent / owner / "functions.json"
+            sources.extend(("packages/" + owner, row) for row in json.loads(fixture.read_bytes()))
         rows = json.loads(SNAPSHOT.read_text(encoding="utf-8"))["rows"]
         counts, gaps = account(sources, rows)
         probes = bootstrap_gaps(rows)
+        framing = framing_replacements(base, rows)
+        catalog = catalog_inventory(base)
     except (ValueError, KeyError, TypeError, OSError) as exc:
         sys.exit(f"Invalid unified coverage evidence — {exc}")
-    summary = {"rows": sum(counts.values()), "status": counts, "gaps": gaps}
+    summary = {"rows": sum(counts.values()), "status": counts, "gaps": gaps, "framing": framing, "catalog": catalog}
     if args.bootstrap_gaps:
         summary["bootstrap"] = probes
     print(json.dumps(summary, sort_keys=True))
     if args.require_complete and gaps:
-        sys.exit(f"AG-2/AG-3 blocked by {sum(gaps.values())} unconfirmed executable bodies")
+        sys.exit(f"{sum(gaps.values())} historical comparisons lack equivalence. Corrections are checked separately.")
 
 
 if __name__ == "__main__":

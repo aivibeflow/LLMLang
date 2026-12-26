@@ -6,6 +6,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_spg_framing_e2e import historical_package
 from bootstrap_scalar_e2e import COMPILER, COMPILER_BINDINGS, COMPILER_CONTRACT, PACKAGES
 from bootstrap_scalar_own_frame_loop_e2e import emit as project
 from bootstrap_spg_framing_e2e import field_bytes
@@ -18,7 +19,7 @@ CAPACITY_LSX = bytes.fromhex("4c535802700000000070010000003c01000000620206000063
 
 def emit_compiler(stage0, work):
     bundle = work / "bundle"
-    index = prepare_bundle(bundle, PACKAGES / COMPILER)
+    index = prepare_bundle(bundle, historical_package(COMPILER))
     selection = work / "bindings.json"
     selection.write_text(json.dumps({
         "entry_point": f"{COMPILER}.main",
@@ -31,7 +32,7 @@ def emit_compiler(stage0, work):
 
 
 def exercise(stage0, work):
-    compiler = PACKAGES / COMPILER
+    compiler = historical_package(COMPILER)
     rows = {row["implHash"]: row for row in json.loads((compiler / "functions.json").read_bytes())}
     signatures = {row["functionSignatureHash"]: row["functionSignatureContent"]
                   for row in json.loads((compiler / "function_signatures.json").read_bytes())}

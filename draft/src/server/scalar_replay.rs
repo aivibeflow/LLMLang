@@ -48,12 +48,14 @@ pub(super) enum ReplayError {
         value: Value,
     },
     Semantic(String),
+    PublicCall(Vec<(Value, String)>),
 }
 
 impl ReplayError {
     pub(super) fn diagnostic(&self) -> String {
         match self {
             Self::Diagnostic(diagnostic) | Self::Semantic(diagnostic) => diagnostic.clone(),
+            Self::PublicCall(_) => "stopped at public call".into(),
             Self::Narrowing {
                 value,
                 line,
@@ -87,6 +89,7 @@ type Locals<'a> = BTreeMap<&'a str, Typed<'a>>;
 struct Interpreter<'a, F> {
     functions: &'a Map<String, Value>,
     observe: F,
+    stop: Option<(&'a str, &'a str)>,
     steps: usize,
 }
 
@@ -179,6 +182,17 @@ where
             }
             [tag, symbol, left, right] if tag == "bin" => {
                 let left = self.expression(left, locals, caller, depth + 1)?;
+                if symbol == "&&" || symbol == "||" {
+                    let (Scalar::Boolean(value), "bool") = left else {
+                        return Err(invalid("expected Bool guard"));
+                    };
+                    if value == (symbol == "||") { return Ok(left); }
+                    let result = self.expression(right, locals, caller, depth + 1)?;
+                    if !matches!(result, (Scalar::Boolean(_), "bool")) {
+                        return Err(invalid("expected Bool operand"));
+                    }
+                    return Ok(result);
+                }
                 let right = self.expression(right, locals, caller, depth + 1)?;
                 self.binary(name(symbol)?, left, right)
             }
@@ -221,6 +235,21 @@ where
             }
             [tag, callee, arguments, pin] if tag == "call" => {
                 let callee = name(callee)?;
+                if let Some((expected, identity)) = self.stop {
+                    // Stop before the first provider. Do not fabricate a result,
+                    // execute another dependency or accept a different pin.
+                    if callee != expected || pin != identity || self.functions.contains_key(callee) {
+                        return Err(invalid("unexpected call before public precondition"));
+                    }
+                    let mut inputs = Vec::new();
+                    for arg in list(arguments)? {
+                        let [tag, binding] = list(arg)? else { return Err(invalid("expected forwarded slot")); };
+                        if tag != "var" { return Err(invalid("expected forwarded slot")); }
+                        let (value, ty) = locals.get(name(binding)?).ok_or_else(|| invalid("missing forwarded slot"))?;
+                        inputs.push((value.as_json(), ty.to_string()));
+                    }
+                    return Err(ReplayError::PublicCall(inputs));
+                }
                 let function = self
                     .functions
                     .get(callee)
@@ -266,6 +295,13 @@ where
                         self.expression(expression, locals, caller, depth + 1)?,
                     );
                 }
+                [tag, binding, expression] if tag == "assign" => {
+                    let value = self.expression(expression, locals, caller, depth + 1)?;
+                    let slot = locals.get_mut(name(binding)?)
+                        .ok_or_else(|| invalid("missing assignment target"))?;
+                    if slot.1 != value.1 { return Err(invalid("assignment type mismatch")); }
+                    *slot = value;
+                }
                 [tag, expression] if tag == "return" => {
                     return self
                         .expression(expression, locals, caller, depth + 1)
@@ -281,11 +317,12 @@ where
                         return Err(invalid("SPG branch condition must be bool"));
                     };
                     let branch = if condition { then } else { otherwise };
-                    if let Some(outcome) =
-                        self.block(branch, &mut locals.clone(), caller, depth + 1)?
-                    {
+                    let mut scope = locals.clone();
+                    if let Some(outcome) = self.block(branch, &mut scope, caller, depth + 1)? {
                         return Ok(Some(outcome));
                     }
+                    // Only already-live bindings can cross the join.
+                    for (key, value) in locals.iter_mut() { *value = scope[key]; }
                 }
                 _ => return Err(invalid(format!("unsupported SPG statement {statement}"))),
             }
@@ -337,6 +374,25 @@ pub(super) fn evaluate(
     arguments: &Map<String, Value>,
     observe: impl FnMut(&str, &str, &[Value]) -> Result<(), ReplayError>,
 ) -> Result<Value, ReplayError> {
+    run(program, target, arguments, observe, None)
+}
+
+pub(super) fn first_public_call(
+    program: &Value, target: &str, arguments: &Map<String, Value>,
+    callee: &str, identity: &str,
+) -> Result<Vec<(Value, String)>, String> {
+    match run(program, target, arguments, |_, _, _| Ok(()), Some((callee, identity))) {
+        Err(ReplayError::PublicCall(values)) => Ok(values),
+        Err(error) => Err(error.diagnostic()),
+        Ok(_) => Err("public call was not reached".into()),
+    }
+}
+
+fn run(
+    program: &Value, target: &str, arguments: &Map<String, Value>,
+    observe: impl FnMut(&str, &str, &[Value]) -> Result<(), ReplayError>,
+    stop: Option<(&str, &str)>,
+) -> Result<Value, ReplayError> {
     if program["schema"] != "llmlang-spg/v1" {
         return Err(invalid("unsupported SPG schema"));
     }
@@ -349,6 +405,7 @@ pub(super) fn evaluate(
     let mut interpreter = Interpreter {
         functions,
         observe,
+        stop,
         steps: 0,
     };
     let mut values = Vec::new();
@@ -366,5 +423,32 @@ pub(super) fn evaluate(
         Ok((value, _)) => Ok(json!({"value": value.as_json(), "error": null})),
         Err(ReplayError::Semantic(error)) => Ok(json!({"value": null, "error":error})),
         Err(error) => Err(error),
+    }
+}
+
+#[test]
+fn logical_witnesses_observe_only_evaluated_calls_in_order() {
+    let call = |name: &str, value: bool| json!(["call", name, [["bool", value]], name]);
+    let identity = |name: &str| json!({
+        "impl_hash": name, "params": [["x", "bool"]], "result": "bool",
+        "body": [["return", ["var", "x"]]],
+    });
+    for (a, b, expected) in [
+        (false, false, vec!["a", "c"]),
+        (true, false, vec!["a", "b", "c"]),
+        (true, true, vec!["a", "b"]),
+    ] {
+        let program = json!({"schema": "llmlang-spg/v1", "functions": {
+            "a": identity("a"), "b": identity("b"), "c": identity("c"),
+            "root": {"params": [], "result": "bool", "body": [["return",
+                ["bin", "||", ["bin", "&&", call("a", a), call("b", b)], call("c", false)]]]},
+        }});
+        let mut observed = Vec::new();
+        let result = evaluate(&program, "root", &Map::new(), |_, callee, _| {
+            observed.push(callee.to_owned());
+            Ok(())
+        }).unwrap_or_else(|error| panic!("{}", error.diagnostic()));
+        assert_eq!(observed, expected);
+        assert_eq!(result, json!({"error": null, "value": a && b}));
     }
 }

@@ -20,7 +20,7 @@ pub(super) fn check(
 ) -> Result<()> {
     let packages = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
     let original = llmlang_spg::load(
-        &packages.join(COMPILER),
+        &packages.join(crate::bootstrap_tokens::ARCHIVE),
         crate::VERSIONS,
         llmlang_spg::LoadOptions::default(),
     )

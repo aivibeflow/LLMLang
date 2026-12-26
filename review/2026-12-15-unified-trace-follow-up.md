@@ -390,7 +390,7 @@ An independent U018 check at
 reopens the archived source and exact callee prototypes for three
 `expected a complete byte view or Usize input` refusals. Positions
 are one-based within the stored canonical bodies. The caller and
-callee prefixes below are expanded in the reproduction test. [Archive](../draft/packages/bootstrap_spg_framing/functions.json)
+callee prefixes below are expanded in the reproduction test. [Archive](../draft/build/server/tests/fixtures/bootstrap_spg_framing/functions.json)
 · [Coverage snapshot](../draft/build/server/tests/fixtures/package_equivalence_snapshot.json)
 · [Focused checks](../draft/build/library/tests/framing_borrowed_arguments.rs)
 

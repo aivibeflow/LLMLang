@@ -411,6 +411,10 @@ impl Declaration {
     }
 
     pub(crate) fn record_members(&self) -> Result<Vec<MemberType>> {
+        self.members_for_layout(false)
+    }
+
+    pub(crate) fn members_for_layout(&self, words: bool) -> Result<Vec<MemberType>> {
         if self.name.rsplit_once('.').is_none() || !self.name.split('.').all(identifier) {
             return Err(invalid("structure name must be qualified"));
         }
@@ -457,7 +461,8 @@ impl Declaration {
         }).chain(self.fields.iter().map(|field| field.kind.clone())).collect();
         for member in &members {
             match member {
-                MemberType::Scalar(kind) if super::c_scalar_type(kind).is_none() => {
+                MemberType::Scalar(kind) if super::c_scalar_type(kind).is_none()
+                    && !(words && matches!(kind.as_str(), "IWord" | "UWord")) => {
                     return Err(invalid(format!("unsupported structure field type {kind}")));
                 }
                 MemberType::FixedArray { fixed_array } => { fixed_array.c_geometry()?; }
