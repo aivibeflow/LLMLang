@@ -209,6 +209,11 @@ def controls(c,ws,ids,releases):
         if i:
             assert int(failed[0]["before"]["whole_value"]) > 0 and int(failed[0]["after"]["whole_value"]) == 0
         assert c.call("commit_workspace",scope(staged),succeeds=False)["code"] == "VerificationFailed"
+        if key == "cleanup":
+            from unified_parameter_discovery import exact, query
+            params = [exact("Bool"),exact({"struct_impl_hash":ids["whole"]},"value")]
+            assert query(c,scope(staged),params)["matches"]
+            assert not query(c,scope(staged),params,runtime_profile="auto")["matches"]
         print(key,"invariant rejected")
 
 
@@ -283,6 +288,16 @@ def exercise(server,work):
             assert c.call("inspect_spg",dict(package_name="nested",mode="raw"))["tables"]["functions"] == rows
             ws = c.call("open_workspace",dict(package_name="nested"))
             assert c.call("verify_workspace",scope(ws))["report"]["ok"]
+            from unified_parameter_discovery import exact, query
+            params = [exact("Bool"),exact({"struct_impl_hash":ids["whole"]},"value")]
+            required = ["lang.cleanup","lang.type.i64","lang.type.u64"]
+            def find(features):
+                return query(c,dict(package_name="nested"),params,runtime_profile="auto",only_features=features)["matches"]
+            for feature in required:
+                assert not find([f for f in required if f!=feature])
+            matches = find(required)
+            assert {r["impl_hash"] for r in matches} == {ids["finish"],ids["fallible"]},matches
+            assert all(r["eligibility"]["required_features"] == required for r in matches)
             for level in (0,3):
                 args = dict(package_name="nested",target="linux-x86_64",optimize=bool(level),
                             expected_version_hash=pub["version_hash"])

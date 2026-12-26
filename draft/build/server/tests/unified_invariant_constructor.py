@@ -132,6 +132,9 @@ def combined_checks(client):
             else:
                 assert all(row["status"] == "VERIFIED" for row in rows), report
         assert response["report"]["ok"] == (fails is None)
+        from unified_parameter_discovery import query, exact
+        rows = query(client,scope(draft),[exact("U64")]*2,runtime_profile="auto")["matches"]
+        assert [r["impl_hash"] for r in rows] == ([] if fails else [draft["identities"]["make"]]),rows
         client.call("commit_workspace", scope(draft), succeeds=fails is None)
         if not fails:
             client.call("build_package", {"package_name": name, "target": "linux-x86_64"})

@@ -4,11 +4,14 @@
 use super::*;
 use llmlang_spg::{
     constant::Declaration,
+    named_function_text::record_call::{Body as Forward, Reference},
     named_function_text::{
         parent_record::Pod,
         record_mutation::{self as syntax, Read, Step},
     },
     structure::{receiver_type, MemberType},
+    structure_layout::TargetAbiProfile,
+    target_word::{uses_words, WordReceipt},
 };
 
 type Features = BTreeSet<&'static str>;
@@ -22,6 +25,14 @@ fn unsupported() -> ServerError {
 
 fn scalar(kind: &str, features: &mut Features) -> Result<()> {
     match kind {
+        "IWord" | "UWord" => {
+            let abi =
+                TargetAbiProfile::for_native_target(native::LINUX_X86_64).map_err(validation)?;
+            scalar(
+                llmlang_spg::target_word::record_scalar(&abi, kind).map_err(validation)?,
+                features,
+            )?;
+        }
         "I64" => {
             features.insert("lang.type.i64");
         }
@@ -44,7 +55,7 @@ fn layout(
         return Ok(());
     }
     let decl = native_record::declaration(package, pin)?;
-    if decl.cleanup.is_some() || decl.resource.is_some() || decl.variants.is_some() {
+    if decl.resource.is_some() || decl.variants.is_some() {
         return Err(unsupported());
     }
     for parent in decl.parents {
@@ -79,9 +90,9 @@ fn read(expr: &Read, features: &mut Features) -> Result<()> {
     match expr {
         Read::I64(_) => scalar("I64", features)?,
         Read::Pod(Pod::U64(_)) => scalar("U64", features)?,
-        Read::Pod(n) if n.is_word() => return Err(unsupported()),
-        Read::WordCast { .. } => return Err(unsupported()),
-        Read::FixedCast { value, target, .. } => {
+        Read::Pod(Pod::I64AsIWord(_)) => scalar("I64", features)?,
+        Read::Pod(Pod::U64AsUWord(_)) => scalar("U64", features)?,
+        Read::WordCast { value, target } | Read::FixedCast { value, target, .. } => {
             scalar(target, features)?;
             read(value, features)?;
         }
@@ -114,6 +125,15 @@ fn read(expr: &Read, features: &mut Features) -> Result<()> {
 
 pub(super) enum Subject {
     Record,
+    Constructor,
+    Release,
+    Owned {
+        sequence: Value,
+        early: bool,
+        transfer: bool,
+    },
+    Forward(Reference),
+    Word(WordReceipt),
     Sum(Value),
 }
 
@@ -124,7 +144,10 @@ pub(super) fn direct(
 ) -> Result<Option<Subject>> {
     let record = row["canonical_body"]["body"]["kind"] == syntax::KIND;
     let sum = structural_result::proof::signature(package, row)?;
-    if !record && sum.is_none() {
+    let constructor = row["named_text"]["record_constructor_type_hash"].is_string();
+    let forward = record_call::covers(row);
+    let word = uses_words(&row["canonical_body"]);
+    if !record && sum.is_none() && !constructor && !forward && !word {
         return Ok(None);
     }
     let typed = package.function_signature(row).map_err(validation)?;
@@ -149,17 +172,58 @@ pub(super) fn direct(
         let (_, body) = structural_result::proof::project(package, row, &signature)?;
         return Ok(Some(Subject::Sum(body)));
     }
-    let (_, job) = record_mutation::checked(package, row)?;
-    if job["cleanup_provider"] == true
-        || job["selected_cleanups"]
+    if constructor || forward {
+        if llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64 {
+            return Err(unsupported());
+        }
+        let mut seen = BTreeSet::new();
+        let params = typed.typed["parameters"]
             .as_array()
-            .is_some_and(|v| !v.is_empty())
-    {
-        return Err(unsupported());
+            .ok_or_else(unsupported)?;
+        for ty in params
+            .iter()
+            .map(|p| &p["type"])
+            .chain([&typed.typed["result"]])
+        {
+            if let Some((pin, _)) = receiver_type(ty) {
+                layout(package, pin, &mut seen, features)?;
+            } else {
+                scalar(ty.as_str().ok_or_else(unsupported)?, features)?;
+            }
+        }
+        if forward {
+            // Imported implementations are resolved only by the selected walk.
+            let body: Forward = serde_json::from_value(row["canonical_body"]["body"].clone())?;
+            if body.ast().map_err(validation)? != row["canonical_body"] {
+                return Err(unsupported());
+            }
+            return Ok(Some(Subject::Forward(body.call.reference)));
+        }
+        structural_result::checked_row(package, row)?.ok_or_else(unsupported)?;
+        let ast = unified_source::decode_row(package, row)?;
+        state_verification::unified_construction(&ast.body, params).ok_or_else(unsupported)?;
+        for stmt in ast.body.statements {
+            use llmlang_spg::canonical_ast::{BodyType, Statement};
+            if let Statement::Let {
+                ty: ty @ BodyType::Scalar(_),
+                ..
+            } = stmt
+            {
+                scalar(&ty.unified_annotation().map_err(validation)?, features)?;
+            }
+        }
+        return Ok(Some(Subject::Constructor));
     }
+    if word && !record {
+        return word_subject(package, row, features).map(Some);
+    }
+    let (_, job) = record_mutation::checked(package, row)?;
     let body: syntax::Body = serde_json::from_value(row["canonical_body"]["body"].clone())?;
     let mut seen = BTreeSet::new();
     for ty in body.parameters.iter().chain([&body.result]) {
+        if ty["result"] == json!([body.parameters[0], "I32"]) && job["early_error"].is_number() {
+            continue;
+        }
         if let Some((pin, _)) = receiver_type(ty) {
             layout(package, pin, &mut seen, features)?;
         } else {
@@ -176,7 +240,123 @@ pub(super) fn direct(
         }
     }
     read(&body.returned, features)?;
+    if job["cleanup_provider"] == true {
+        return Ok(Some(Subject::Release));
+    }
+    if job["selected_cleanups"]
+        .as_array()
+        .is_some_and(|rows| !rows.is_empty())
+    {
+        if job["owner_exit"] != "destroy"
+            && !(job["owner_exit"] == "transfer" && job["early_error"].is_number())
+        {
+            return Err(unsupported());
+        }
+        features.insert("lang.cleanup");
+        return Ok(Some(Subject::Owned {
+            sequence: job["selected_cleanups"].clone(),
+            early: job["early_exit_after"].is_number(),
+            transfer: job["owner_exit"] == "transfer",
+        }));
+    }
     Ok(Some(Subject::Record))
+}
+
+// Keep a single direct index only when every admitted ABI gives the same
+// feature set. Every portable instance still needs its own proof.
+fn word_subject(package: &Package, row: &Value, features: &mut Features) -> Result<Subject> {
+    let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+    let mut selected = None;
+    for target in [native::LINUX_X86_64, native::LINUX_I686] {
+        if !llmlang_spg::target_matches(scope, target) {
+            continue;
+        }
+        let abi = TargetAbiProfile::for_word_target(target).map_err(validation)?;
+        let receipt = WordReceipt::derive(
+            row["impl_hash"].as_str().ok_or_else(unsupported)?,
+            &row["canonical_body"],
+            &abi,
+        )
+        .map_err(validation)?;
+        let mut signature = scalar_source::proof_signature(package, row)
+            .map_err(validation)?
+            .typed;
+        receipt
+            .specialize_signature(&mut signature)
+            .map_err(validation)?;
+        let (params, result) = scalar_backend::signature(&signature)?;
+        let mut direct = Features::new();
+        for ty in params.iter().map(|(_, t)| *t).chain([result]) {
+            scalar(&ty.to_ascii_uppercase(), &mut direct)?;
+        }
+        let mut body = unified_source::scalar_ir(package, row)?;
+        receipt.specialize_ir(&mut body).map_err(validation)?;
+        intermediates(&body, &mut direct)?;
+        if target == native::LINUX_X86_64 {
+            selected = Some(Subject::Word(receipt));
+            *features = direct;
+        } else if direct != *features {
+            return Err(unsupported());
+        }
+    }
+    selected.ok_or_else(unsupported)
+}
+
+pub(super) fn forward_target<'a>(
+    server: &'a Server,
+    owner: &'a Program,
+    root: &str,
+    reference: &Reference,
+    target: native::Target<'_>,
+    links: &mut BTreeMap<(String, PackageCall), String>,
+) -> Result<(&'a Program, String)> {
+    match reference {
+        Reference::Direct(edge) => Ok((owner, edge.impl_hash.clone())),
+        Reference::Package(edge) => {
+            let (_, provider) = server
+                .active_unified(&edge.package_slot)?
+                .ok_or_else(unsupported)?;
+            if native_pins(owner)?
+                .get(&edge.package_slot)
+                .and_then(Option::as_deref)
+                != Some(Server::unified_version_hash(provider)?)
+            {
+                return Err(validation("stale record provider pin"));
+            }
+            let selection = publication::select_package_binding(
+                provider,
+                edge,
+                &edge.qualified_interface,
+                target,
+            )?;
+            let id = selection.implementation_hash;
+            if selection.pin.interface_hash != edge.required_interface_hash
+                || selection.pin.required_contract_hash != edge.required_contract_hash
+            {
+                return Err(unsupported());
+            }
+            let binding =
+                selection.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
+            let resolved = obligations::ResolvedCall {
+                callee_impl_hash: id.into(),
+                required_contract_hash: edge.required_contract_hash.clone(),
+                binding: Some(binding),
+            };
+            let contract = &edge.required_contract_hash;
+            let (key, expected) = obligations::compatibility_row(
+                &owner.manifest,
+                root,
+                contract,
+                contract,
+                &resolved,
+            )?;
+            if owner.tables["verification_obligations"].get(&key) != Some(&expected) {
+                return Err(validation("changed record application obligation"));
+            }
+            links.insert((root.into(), edge.clone()), id.into());
+            Ok((provider, id.into()))
+        }
+    }
 }
 
 pub(super) fn prove(
@@ -190,40 +370,195 @@ pub(super) fn prove(
     if matches!(subject, Subject::Sum(_)) {
         return super::super::prove_provider_in(server, owner, root, public, deps);
     }
-    // A mutation is not scalar IR. Require reflexive empty function
-    // refinement and positive state checks for the exact implementation.
+    if let Subject::Word(receipt) = subject {
+        let package = server.combine_selected(owner, deps)?;
+        let plan = server.prepare_selected_backend(
+            "verify",
+            owner,
+            &package,
+            Some(&BTreeSet::from([root])),
+            deps,
+            true,
+        )?;
+        let result = server.check_plan(
+            "verify",
+            &plan,
+            &package,
+            None,
+            &plan.unsupported.iter().collect::<Vec<_>>(),
+        )?;
+        let report = &result["report"];
+        let provided = &owner.tables["functions"][root]["provided_contract_hash"];
+        let checks = report["word_checks"].as_array().ok_or_else(unsupported)?;
+        if result["ok"] != true
+            || report["status"] != "VERIFIED"
+            || !provider_admission::verified_exact_provider(report, root, provided, public)
+            || !checks.iter().any(|c| c["inputs"][root] == json!(receipt))
+            || checks.iter().any(|c| {
+                c["status"] != "VERIFIED"
+                    || !c["boogie_source_sha256"].is_string()
+                    || !c["checks"].as_array().is_some_and(|rows| {
+                        !rows.is_empty()
+                            && rows
+                                .iter()
+                                .all(|r| r["body"] == "verified" && r["refinement"] == "verified")
+                    })
+            })
+        {
+            return Err(unsupported());
+        }
+        let instances = checks
+            .iter()
+            .map(|c| (&c["inputs"], &c["boogie_source_sha256"]))
+            .collect::<Vec<_>>();
+        return Ok(json!({"word_instances":instances,"tools":report["tools"]}));
+    }
+    // Only identical provided and public contracts yield reflexive
+    // refinement. Functional constructor claims get separate solver jobs.
     let row = &owner.tables["functions"][root];
-    if row["provided_contract_hash"] != public
-        || owner.tables["contract_rules"]
-            .values()
-            .any(|r| r["contract_hash"] == public)
-    {
+    if row["provided_contract_hash"] != public {
         return Err(unsupported());
     }
+    let rules = owner.tables["contract_rules"]
+        .values()
+        .filter(|r| r["contract_hash"] == public)
+        .collect::<Vec<_>>();
+    let claim = match rules.as_slice() {
+        [] => None,
+        [rule]
+            if matches!(subject, Subject::Constructor) && record_result::is_record_result(rule) =>
+        {
+            Some(*rule)
+        }
+        _ => return Err(unsupported()),
+    };
     let package = server.combine_selected(owner, deps)?;
-    let roots = BTreeSet::from([root]);
+    let mut callee = None;
+    let mut provider_proof = Value::Null;
+    if let Subject::Forward(reference) = subject {
+        let (provider, id) = forward_target(
+            server,
+            owner,
+            root,
+            reference,
+            native::LINUX_X86_64,
+            &mut BTreeMap::new(),
+        )?;
+        let checked = record_call::checked(&package, row)?;
+        if checked.call.callee_impl_hash != id || checked.call.required_contract_hash != public {
+            return Err(unsupported());
+        }
+        provider_proof = prove(
+            server,
+            provider,
+            &id,
+            public,
+            &BTreeMap::new(),
+            &Subject::Record,
+        )?;
+        callee = Some(id);
+    }
+    // Generated Drop calls are not explicit scalar call edges. Include
+    // the same release implementations as the native verification roots.
+    let mut roots = BTreeSet::from([root]);
+    if let Subject::Owned { sequence, .. } = subject {
+        for op in sequence.as_array().ok_or_else(unsupported)? {
+            roots.insert(op["callee_impl_hash"].as_str().ok_or_else(unsupported)?);
+        }
+    }
     let plan =
         server.prepare_selected_backend("verify", owner, &package, Some(&roots), deps, false)?;
     let unsupported_rows = plan.unsupported.iter().collect::<Vec<_>>();
     let result = server.check_plan("verify", &plan, &package, None, &unsupported_rows)?;
     let report = &result["report"];
+    if let Some(rule) = claim {
+        let results = report["record_result_checks"]
+            .as_array()
+            .ok_or_else(unsupported)?;
+        if results.is_empty()
+            || results.iter().any(|r| {
+                r["status"] != "VERIFIED"
+                    || r["implementation_hash"] != root
+                    || r["contract_hash"] != public
+                    || r["rule_hash"] != rule["rule_hash"]
+            })
+        {
+            return Err(unsupported());
+        }
+    }
+    let construction = matches!(subject, Subject::Constructor);
+    let section = if construction {
+        "state_construction_checks"
+    } else {
+        "state_mutation_checks"
+    };
+    let checks = report[section].as_array().ok_or_else(unsupported)?;
+    let selected = checks
+        .iter()
+        .filter(|c| c["implementation_hash"] == root)
+        .collect::<Vec<_>>();
     if result["ok"] != true
         || report["status"] != "VERIFIED"
-        || !report["state_mutation_checks"]
-            .as_array()
-            .is_some_and(|checks| {
-                !checks.is_empty()
-                    && checks
-                        .iter()
-                        .all(|c| c["implementation_hash"] == root && c["status"] == "VERIFIED")
-            })
+        || selected.is_empty()
+        || checks.iter().any(|c| c["status"] != "VERIFIED")
+        || selected.iter().any(|c| {
+            if construction {
+                let pin = &row["named_text"]["record_constructor_type_hash"];
+                c["type_hash"] != *pin
+                    || c["layout_hash"]
+                        != package.tables["structure_types"][pin.as_str().unwrap()]["layout_hash"]
+            } else {
+                c["callee_impl_hash"].as_str() != callee.as_deref()
+            }
+        })
     {
         return Err(ServerError::new(
             "VerificationFailed",
-            "missing exact concrete mutation proof",
+            "missing exact concrete state proof",
         ));
     }
-    Ok(json!({"contract":public,"solver":report["state_solver"],"request":hash(&plan.request)?}))
+    if let Subject::Owned {
+        sequence,
+        early,
+        transfer,
+    } = subject
+    {
+        // Every selected provider must itself discharge its state jobs.
+        for op in sequence.as_array().ok_or_else(unsupported)? {
+            if op["required_contract_hash"] != public
+                || !checks.iter().any(|c| {
+                    c["implementation_hash"] == op["callee_impl_hash"] && c["status"] == "VERIFIED"
+                })
+            {
+                return Err(unsupported());
+            }
+        }
+        if *early
+            && ["early", "normal"]
+                .iter()
+                .any(|exit| !selected.iter().any(|c| c["exit"] == *exit))
+        {
+            return Err(unsupported());
+        }
+        for check in &selected {
+            let moves = *transfer && check["exit"] == "normal";
+            if check["selected_cleanups"] != *sequence
+                || if moves {
+                    check["owner_exit"] != "transfer" || check.get("cleanup_sequence").is_some()
+                } else {
+                    check["owner_exit"] != "destroy" || check["cleanup_sequence"] != *sequence
+                }
+            {
+                return Err(unsupported());
+            }
+        }
+    }
+    let mut proof =
+        json!({"contract":public,"solver":report["state_solver"],"request":hash(&plan.request)?});
+    if callee.is_some() {
+        proof["provider"] = provider_proof;
+    }
+    Ok(proof)
 }
 
 // Inventory known_features alone intentionally omits unclassified rows.
@@ -260,4 +595,48 @@ pub(super) fn complete(
         }
     }
     Ok(contexts == facts.analysis_contexts)
+}
+
+// Derive expected layout receipts from the checked source independently of
+// the emitted unit, including nested records reached by generated releases.
+pub(super) fn verify_layouts(
+    package: &Package,
+    output: &native::Output,
+    target: native::Target<'_>,
+) -> Result<()> {
+    let abi = TargetAbiProfile::for_native_target(target).map_err(validation)?;
+    let mut receipts = BTreeMap::new();
+    for id in output.calls.keys() {
+        let row = &package.tables["functions"][id];
+        let projection = structural_result::checked_row(package, row)?.ok_or_else(unsupported)?;
+        if projection
+            .layouts
+            .values()
+            .any(|l| l.target_abi_profile() != &abi)
+        {
+            return Err(unsupported());
+        }
+        if projection
+            .layouts
+            .keys()
+            .any(|pin| parent_record::word_fields(&package.tables["structures"][pin]))
+        {
+            let layouts = projection
+                .layouts
+                .iter()
+                .map(|(pin, l)| (pin.clone(), l.layout_hash().into()))
+                .collect();
+            receipts.insert(
+                id.clone(),
+                WordReceipt::record(id, &row["canonical_body"], &abi, layouts)
+                    .map_err(validation)?,
+            );
+        }
+    }
+    if receipts != output.words {
+        return Err(validation(
+            "emitted record word receipts differ from verified layouts",
+        ));
+    }
+    Ok(())
 }

@@ -3331,6 +3331,7 @@ impl VisitMut for Lower<'_> {
 
 pub(super) struct Output {
     pub words: BTreeMap<String, llmlang_spg::target_word::WordReceipt>,
+    pub record_cleanups: BTreeMap<String, String>,
     pub scalar_runtime_free: bool,
     pub source: String,
     pub executable: bool,
@@ -6016,6 +6017,7 @@ pub(super) fn lower(
         package, &translation_unit, &resolved_calls, exports, &symbols, bindings, target,
     )?;
     Ok(Output {
+        record_cleanups: cleanups,
         scalar_runtime_free: requirements.builtins.is_empty()
             && !requirements.requires_std && !requirements.host_threads && !requirements.host_pthreads
             && !requirements.local_tasks && !requirements.stackful && !requirements.managed_regions

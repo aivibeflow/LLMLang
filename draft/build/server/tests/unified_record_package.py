@@ -88,6 +88,20 @@ fn main() {{
 }}""")
 
 
+def eligible(client, expected):
+    from unified_parameter_discovery import exact, query
+    scope = dict(package_name="consumer")
+    params = [exact({"struct_impl_hash":expected})]*2
+    opts = dict(runtime_profile="auto",only_features=["lang.type.i64"])
+    assert not query(client,scope,params,**dict(opts,only_features=[]))["matches"]
+    rows = query(client,scope,params,**opts)["matches"]
+    assert {r["interface_name"] for r in rows} == {"consumer.copyfrom","points.replace"},rows
+    result, = [r for r in rows if r["interface_name"] == "consumer.copyfrom"]
+    assert result["function_signature_content"].index("dst") < result["function_signature_content"].index("src")
+    assert result["eligibility"]["required_features"] == ["lang.type.i64"]
+    return result
+
+
 def exercise(server, work):
     with session(server, work / "author") as client:
         branches(client, work)
@@ -120,7 +134,14 @@ def exercise(server, work):
         apply(client, consumer, "wrongpromise",
               imported + [stronger, dict(require, public_contract=local("stronger"))], succeeds=False)
         retained = apply(client, consumer, "require", imported + [require])
-        caller = forward(retained, "consumer", "copyfrom", "", "shared", "{ points::replace(&*src, &mut *dst) }")
+        from unified_parameter_discovery import exact, query, TOOL, LINUX
+        params = [exact({"struct_impl_hash":base["identities"]["range"]})]*2
+        opts = dict(runtime_profile="auto",only_features=["lang.type.i64"])
+        selected, = query(client,scope(retained),params,**opts)["matches"]
+        sig = selected["function_signature_content"]
+        assert sig.index("source") < sig.index("dest") and selected["impl_hash"] == provider["identities"]["replace"]
+        name = selected["interface_name"].replace(".","::")
+        caller = forward(retained, "consumer", "copyfrom", "", "shared", "{ "+name+"(&*src, &mut *dst) }")
         alias = forward(retained, "consumer", "copyfrom", "", "exclusive",
                         "{ points::replace(&mut *src, &mut *dst) }")
         refusal = apply(client, retained, "mode", alias, succeeds=False)
@@ -129,6 +150,9 @@ def exercise(server, work):
         assert draft["identities"]["copyfrom"] == "694860d339e435c39bafc8a8c2eec8b6328457930d785f09c8d2e12cf531a4eb"
         before = verify(client, draft, provider["identities"]["replace"])
         original = client.call("commit_workspace", scope(draft))
+        prior = eligible(client,base["identities"]["range"])
+        selection = dict(package_name="consumer")
+        cursor = query(client,selection,params,limit=1,**opts)["next_cursor"]
         witness(client, work, 42)
         changed = client.call("open_workspace", {"package_name": "points"})
         replacement = operation(base, "points", COPY.replace("return previous;", "return dest.low;"))
@@ -136,6 +160,8 @@ def exercise(server, work):
         updated = apply(client, changed, "update", replacement)
         second = client.call("commit_workspace", scope(updated))
         assert first["version_hash"] != second["version_hash"]
+        request = dict(scope=selection,parameters=params,target=LINUX,**opts)
+        assert client.call(TOOL,request,succeeds=False)["code"] == "MissingDependency"
         changed = client.call("open_workspace", {"package_name": "consumer"})
         current = apply(client, changed, "repin", [pin(second["version_hash"]), caller[0]])
         assert draft["identities"]["copyfrom"] == current["identities"]["copyfrom"]
@@ -145,10 +171,17 @@ def exercise(server, work):
         # VersionHash binds the local public surface. The import selection
         # and the exact proof context both changed independently of it.
         assert published["version_hash"] == original["version_hash"]
-    with session(server, work / "cold", "sqlite") as client:
-        for package in [second, published]:
-            assert client.call("import_package", {"path": package["package_path"]})["version_hash"] == package["version_hash"]
-        witness(client, work, 99)
+        assert client.call(TOOL,dict(request,cursor=cursor),succeeds=False)["code"] == "InvalidArguments"
+        latest = eligible(client,base["identities"]["range"])
+        assert prior["impl_hash"] == latest["impl_hash"]
+        for key in ("capability_graph_digest","verification_context_hash"):
+            assert prior["eligibility"][key] != latest["eligibility"][key]
+    for backend in ("file","sqlite"):
+        with session(server, work / ("cold_"+backend), backend) as client:
+            for package in [second, published]:
+                assert client.call("import_package", {"path": package["package_path"]})["version_hash"] == package["version_hash"]
+            assert eligible(client,base["identities"]["range"]) == latest
+            witness(client, work, 99)
 
 
 if __name__ == "__main__":
