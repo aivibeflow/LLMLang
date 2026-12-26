@@ -3228,11 +3228,8 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         return;
     }
     let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
-        let providers = check.get("read_providers")?.as_array()?;
-        (!providers.iter().all(|provider| checks.iter().any(|receipt|
-            receipt["status"] == "VERIFIED" && receipt["kind"] == "body_conformance"
-            && receipt["implementation_hash"] == provider["implementation_hash"]
-            && receipt["rule_hash"] == provider["rule_hash"]))).then_some(index)
+        ((check["kind"] == "read_exact_induction" || check.get("read_providers").is_some())
+            && !super::memory_read::dependencies_verified(check, &checks)).then_some(index)
     }).collect();
     for index in missing {
         checks[index]["status"] = json!("UNKNOWN");
