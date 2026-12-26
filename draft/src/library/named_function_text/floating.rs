@@ -232,7 +232,8 @@ fn expression(expr: &Expr) -> Option<Value> {
                     let name = format!("libm::{op}");
                     if op != op.to_ascii_lowercase()
                         || (!matches!(op.as_str(), "trunc_f80" | "truncl")
-                            && ast::f80_conversion_spelling(&name).is_none())
+                            && ast::f80_conversion_spelling(&name).is_none()
+                            && ast::f80_widening_spelling(&name).is_none())
                     {
                         return None;
                     }
@@ -530,6 +531,25 @@ mod tests {
         text.text = old;
         text.scalar_references.clear();
         assert!(text.project(&contract).is_err());
+    }
+
+    #[test]
+    fn named_integer_widening_retains_declared_operand_width() {
+        for ty in ["I8", "I16", "I32", "I64", "U8", "U16", "U32", "U64"] {
+            let tag = ty.to_ascii_lowercase();
+            let source = format!("{{ libm::from_{tag}_f80(x) }}");
+            let syntax = syn::parse_str(&source).unwrap();
+            let project = |kind| {
+                NamedFunctionText::from_floating(&sig(kind, "F80"), &syntax, &FloatCallCatalog::new())
+            };
+            let (text, ast) = project(ty).unwrap();
+            let projected = text.project(&"cd".repeat(32)).unwrap();
+            assert_eq!(projected, serde_json::to_value(ast).unwrap());
+            assert_eq!(projected["body"]["statements"][0]["value"], json!({
+                "kind":"f80_from_integer","ty":tag,"operand":{"kind":"binding","id":0}
+            }));
+            assert!(project(if ty == "U8" { "I8" } else { "U8" }).is_err());
+        }
     }
 
     #[test]
