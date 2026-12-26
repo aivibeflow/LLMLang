@@ -589,13 +589,13 @@ fn unified_draft_reopen_checks_declaration_keys_and_selected_layouts() {
                 "unified": true,
             })).unwrap();
             let id = ws["workspace_id"].as_str().unwrap();
-            server.call("apply_change_set", json!({
+            let staged = server.call("apply_change_set", json!({
                 "workspace_id": id, "expected_revision": 0, "idempotency_key": "records",
                 "operations": operations,
             })).unwrap();
-            id.to_owned()
+            (id.to_owned(), staged)
         };
-        let net = author("linux_net", json!([
+        let (net, _) = author("linux_net", json!([
             {"op":"put_structure","id":"address","name":"linux_net.SockaddrIn","parents":[],
              "copy_policy":"copyable","fields":[{"name":"family","type":"U16"},{"name":"port","type":"U16"},
                 {"name":"address","type":"U32"},{"name":"padding_first","type":"U32"},
@@ -615,16 +615,26 @@ fn unified_draft_reopen_checks_declaration_keys_and_selected_layouts() {
             {"op":"put_export","interface":{"local":"api"},
              "declaration":{"abi":"linux-x86_64-sysv","symbol":"llmlang_c_exact_value"}}
         ]));
-        let data = author("slots", json!([
-            {"op":"put_structure","id":"s","name":"slots.State","parents":[],"copy_policy":"copyable",
-             "fields":[{"name":"n","type":"I8"}]},
-            {"op":"put_static_variable","id":"slot","name":"counter","structure":{"local":"s"},
-             "canonical_initializer":"State { n: 1 }"}
-        ]));
-        let limits = author("limits", json!([
+        let (limits, _) = author("limits", json!([
             {"op":"put_constant","name":"limits.limit","id":"limit","type":"I32","value":"17"},
             {"op":"put_import","library":"pending_provider","type":"native_package"}
         ]));
+        use crate::changes::initializer_fixture;
+        let mut declarations = initializer_fixture::declarations();
+        declarations.insert(0, json!({"op":"put_structure","id":"state","name":"slots.State",
+            "parents":[],"copy_policy":"copyable","fields":[{"name":"n","type":"I8"}]}));
+        let (data, staged) = author("slots", json!(declarations));
+        let pin = staged["identities"]["state"].as_str().unwrap();
+        let contract = staged["identities"]["empty"].as_str().unwrap();
+        let init = server.call("apply_change_set", json!({
+            "workspace_id": data, "expected_revision": staged["revision"], "idempotency_key": "init",
+            "operations": [initializer_fixture::constructor(pin, "n: 1i8", contract)],
+        })).unwrap();
+        let function = init["identities"]["init"].as_str().unwrap();
+        server.call("apply_change_set", json!({
+            "workspace_id": data, "expected_revision": init["revision"], "idempotency_key": "slot",
+            "operations": [initializer_fixture::slot(pin, function, contract)],
+        })).unwrap();
         let saved = server.state.clone();
         drop(server);
         server = Server::open_with_store(root, store).unwrap();
@@ -635,7 +645,7 @@ fn unified_draft_reopen_checks_declaration_keys_and_selected_layouts() {
             (&net, "structure_types", "layout_hash", json!("2".repeat(64))),
             (&net, "structure_bindings", "target_abi_profile", json!({"abi":target["abi"],"version":2})),
             (&net, "exports", "declaration", json!({"abi":target["abi"],"symbol":"llmlang_c_other"})),
-            (&data, "static_variables", "canonical_initializer", json!("State { n: 2 }")),
+            (&data, "static_variables", "canonical_initializer", json!(initializer_fixture::call(function, &"3".repeat(64)))),
             (&limits, "constants", "name", json!("limits.changed")),
         ] {
             for damage in ["key", "content", "missing", "unknown"] {

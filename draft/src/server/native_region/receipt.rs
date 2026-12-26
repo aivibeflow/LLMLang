@@ -13,7 +13,7 @@ fn exact_runtime_receipt_reads_only_its_live_handle() {
     let generated=Command::new("python3").args(["-B","-c",r#"
 import json, runpy, sys
 m=runpy.run_path(sys.argv[1])
-print(json.dumps([list(m["declarations"](exact=True)),m["transfer_contract"](),m["transfer_body"]("DOMAIN","LEDGER")]))
+print(json.dumps([list(m["declarations"]()),m["transfer_contract"](),m["transfer_body"]("DOMAIN","LEDGER")]))
 "#]).arg(concat!(env!("CARGO_MANIFEST_DIR"),"/../../examples/0010-balance-transfer/managed.py")).output().unwrap();
     assert!(
         generated.status.success(),
