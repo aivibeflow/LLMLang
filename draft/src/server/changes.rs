@@ -5,7 +5,7 @@ pub(super) mod foreign_loan;
 mod fixed_output_diagnostic;
 mod checked_callback;
 mod darwin_file;
-mod application_abi;
+pub(super) mod application_abi;
 
 use crate::{native, native_record, scalar_source, ServerError};
 use llmlang_spg::{

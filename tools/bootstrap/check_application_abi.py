@@ -131,7 +131,7 @@ def graph_at(directory):
     return graph
 
 
-def memory(c, tables):
+def memory(c, tables, probe=None):
     data = {}
 
     def inspect(client, ws, ops, diagnostic):
@@ -149,6 +149,8 @@ def memory(c, tables):
 
         result = reject("whole-array", candidate)
         mem = result["pipe_memory"]
+        if probe is not None:
+            probe(client, ws, ops, candidate, diagnostic, result)
         scope = "llmlang-conditional-pipe-memory/v1"
         q = mem["query"]
         assert matches(mem, q, scope)
@@ -179,7 +181,7 @@ def memory(c, tables):
         for i, (old, new) in enumerate(edits):
             assert old in candidate, (old, candidate)
             failure = reject("whole-edit-" + str(i), candidate.replace(old, new, 1))
-            assert not {"pipe_memory", "descriptor_ownership"} & failure.keys()
+            assert not {"pipe_memory", "descriptor_ownership", "pipe_lowering"} & failure.keys()
         stale = deepcopy(mem)
         stale["query"]["source_hash"] = diagnostic["linux_frame"]["source_hash"]
         stale["query_hash"] = digest([scope, stale["query"]])

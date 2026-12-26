@@ -12681,6 +12681,15 @@ caller shape and failure paths. The archived one-element loan remains
 insufficient. No process-wide restart exclusion, raw provider contract,
 additional M here, P, dup/dup3 replacement or application admission follows.
 
+### U123–127 Private typed pipe comparison
+
+Base `45ff9813ba7be9f33e2f2629e03c65199066619c`. The
+[whole-loan comparison](draft/reports/implementation-074-pipe-lowering.md)
+checks proposed pipe2 and poll operands with selected read, write, close
+and raw primitive emission inside a refused caller. No package selects
+these two proposed providers. The [dispatch decision](draft/reports/implementation-074-pipe-dispatch-proposal.md)
+remains pending. A closed comparison cannot certify a deployed process.
+
 ### U123–127 File transfer progress and pre-transfer interruption
 
 Base `5c8d8e4e2ca953580e2c459f3c84ebeb8436fa85`. The

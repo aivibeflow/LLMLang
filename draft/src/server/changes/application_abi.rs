@@ -14,7 +14,7 @@ const REQUIRED: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb93
 const INTERFACE: &str = "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d";
 const SIGNATURE: &str = "5b53e40873ea7f6caa58df1c20539be37d31eae4bd0f3a318416c5ede81de014";
 
-fn project(name: &str, signature: &str, source: &str) -> Option<Value> {
+pub(crate) fn project(name: &str, signature: &str, source: &str) -> Option<Value> {
     let tail = syn::parse_str::<SyscallTail>(source).ok()?;
     let (prototype,meaning,effects):(&str,&str,&[&str])=match (name,tail.number) {
         ("pipe2",293) => (

@@ -14,6 +14,8 @@ use syn::{parse_quote, Block, Expr, ExprLit, Lit, Stmt};
 
 #[path = "pipe_memory.rs"]
 mod pipe_memory;
+#[path = "pipe_lowering.rs"]
+mod pipe_lowering;
 
 const CONSTRUCTOR: &str = "linux_net.sockaddr_in_loopback";
 const SIZE: &str = "linux_net.sockaddr_in_size";
@@ -289,6 +291,8 @@ pub(super) fn preflight(package: &Package, source: &str) -> Result<()> {
     let mut diagnostic = json!({"linux_frame":frame});
     if role == "pipe2" && frame["exclusive_pair_loan"] == true {
         diagnostic["pipe_memory"] = pipe_memory::review(&frame)?;
+        diagnostic["pipe_requirements"] = pipe_lowering::requirements(package)
+            .unwrap_or_else(|e|json!({"status":"REJECTED","message":e.message}));
     }
     if matches!(role, "pipe2" | "getsockname") {
         let mut evidence = super::native_resource::affine::application_descriptor::conditional(
@@ -349,6 +353,10 @@ fn layout(server: &Server, owner: &Program, frame: &Value) -> Result<Value> {
 }
 
 pub(super) fn with_layout(server: &Server, owner: &Program, mut error: ServerError) -> ServerError {
+    if let Some(report) = error.verification.as_deref_mut().filter(|v| v.get("pipe_memory").is_some()) {
+        report["pipe_lowering"] = pipe_lowering::review(server, owner, report)
+            .unwrap_or_else(|e|json!({"status":"REJECTED","message":e.message}));
+    }
     if let Some(frame) = error.verification.as_deref_mut().and_then(|v|v.get_mut("linux_frame")) {
         if frame["kind"] == "socket" {
             let selected = layout(server, owner, frame)
