@@ -10,7 +10,7 @@ from time import monotonic_ns
 from mcp_e2e import TestSession, connect_http, scope
 from mcp_test_daemon import daemon
 
-FRAMING_PACKAGE_HITS = 28
+FRAMING_PACKAGE_HITS = 46
 CATALOG = Path(__file__).resolve().parents[3] / "reports/implementation-073-075-live-named.json"
 
 

@@ -2,6 +2,7 @@
 //! sequence queries. Only a freshly lowered wire may enter the checker.
 //! A ground predicate that does not reduce is a free Boolean atom. This
 //! over-approximates the integer models, even for dependent predicates.
+mod cuts;
 use std::collections::{BTreeMap, BTreeSet};
 
 type Id = usize;
@@ -28,6 +29,7 @@ struct Terms {
     bindings: BTreeMap<String, Id>,
     functions: BTreeSet<String>,
     fuel: usize,
+    extended: bool,
 }
 
 use Node::*;
@@ -231,6 +233,21 @@ impl Terms {
                     Some(lt)
                 }
             }
+            ("+" | "-", [a, b, c]) if self.extended && ints => {
+                let first = self.apply(op, &[*a, *b])?;
+                self.apply(op, &[first, *c])
+            }
+            ("<" | "<=", [a, b, c, d]) if self.extended && ints => {
+                let x = self.apply(op, &[*a, *b])?;
+                let y = self.apply(op, &[*b, *c])?;
+                let z = self.apply(op, &[*c, *d])?;
+                self.and(&[x, y, z])
+            }
+            ("<", [a, b, c]) if self.extended && ints => {
+                let x = self.less(*a, *b)?;
+                let y = self.less(*b, *c)?;
+                self.and(&[x, y])
+            }
             ("+" | "*", [x, y]) if ints => {
                 if let (Number(a), Number(b)) = (&self.nodes[*x], &self.nodes[*y]) {
                     let n = if op == "+" {
@@ -267,6 +284,22 @@ impl Terms {
         match t.next()? {
             "(" => {
                 let op = t.next()?;
+                if self.extended && op == "let" {
+                    // Only the single non-shadowing local used by the index emitter.
+                    if [t.next()?, t.next()?, t.next()?] != ["(", "(", "next"]
+                        || self.bindings.contains_key("next")
+                    {
+                        return None;
+                    }
+                    let value = self.term(t, depth + 1)?;
+                    if [t.next()?, t.next()?] != [")", ")"] {
+                        return None;
+                    }
+                    self.bindings.insert("next".into(), value);
+                    let body = self.term(t, depth + 1)?;
+                    self.bindings.remove("next");
+                    return (t.next()? == ")").then_some(body);
+                }
                 let mut args = Vec::new();
                 while *t.peek()? != ")" {
                     if args.len() >= 256 {
@@ -283,16 +316,24 @@ impl Terms {
                 if let Some(&id) = self.bindings.get(name) {
                     return Some(id);
                 }
-                let n = name.parse::<i64>().ok()?;
+                let n = if self.extended && !name.starts_with('-') {
+                    i128::from(name.parse::<u64>().ok()?)
+                } else {
+                    i128::from(name.parse::<i64>().ok()?)
+                };
                 if n.to_string() != name {
                     return None;
                 }
-                self.intern(Number(n.into()))
+                self.intern(Number(n))
             }
         }
     }
 
     fn parse(wire: &str) -> Option<(Self, Vec<Id>)> {
+        Self::parse_mode(wire, false)
+    }
+
+    fn parse_mode(wire: &str, extended: bool) -> Option<(Self, Vec<Id>)> {
         if wire.len() > 16384 || !wire.is_ascii() {
             return None;
         }
@@ -300,11 +341,13 @@ impl Terms {
         let mut t = text.split_ascii_whitespace().peekable();
         let mut pool = Self {
             fuel: 65536,
+            extended,
             ..Self::default()
         };
         pool.intern(Bool(false))?;
         pool.intern(Bool(true))?;
         let mut assertions = Vec::new();
+        let mut aliases = 0;
         while t.peek().is_some() {
             if t.next()? != "(" {
                 return None;
@@ -317,7 +360,7 @@ impl Terms {
                     }
                     assertions.push(x)
                 }
-                decl @ ("declare-const" | "declare-fun") => {
+                decl @ ("declare-const" | "declare-fun" | "define-fun") => {
                     let name = t.next()?;
                     if name.len() > 64
                         || !name.as_bytes().first()?.is_ascii_alphabetic()
@@ -347,13 +390,27 @@ impl Terms {
                     {
                         return None;
                     }
-                    if decl == "declare-const" {
+                    if decl != "declare-fun" {
+                        if decl == "define-fun" {
+                            aliases += 1;
+                            if !extended || aliases > 8 || t.next()? != "(" || t.next()? != ")" {
+                                return None;
+                            }
+                        }
                         let sort = match t.next()? {
                             "Int" => false,
                             "Bool" => true,
                             _ => return None,
                         };
-                        let id = pool.intern(Symbol(name.into(), sort))?;
+                        let id = if decl == "define-fun" {
+                            let value = pool.term(&mut t, 48)?;
+                            if pool.boolean(value) != sort {
+                                return None;
+                            }
+                            value
+                        } else {
+                            pool.intern(Symbol(name.into(), sort))?
+                        };
                         pool.bindings.insert(name.into(), id);
                     } else {
                         if !name.starts_with("at")
@@ -480,6 +537,7 @@ impl Terms {
     }
 }
 
+pub(super) const FRAGMENTS: &str = "llmlang-sequence-fragments/v1";
 pub(super) const FORMAT: &str = "llmlang-sequence-valuation/v1";
 use llmlang_spg::VerificationCertificate;
 use serde_json::{json, Value};
@@ -494,11 +552,22 @@ fn checked(wire: &str, key: &str, payload: &[u8]) -> Option<()> {
     pool.check(&claims, proof)
 }
 
-fn annotate(key: &str, certificate: &VerificationCertificate, source: &str, check: &mut Value) {
+fn annotate(
+    key: &str,
+    certificate: &VerificationCertificate,
+    source: &str,
+    fragments: bool,
+    check: &mut Value,
+) {
+    let (format, checker) = if fragments {
+        (FRAGMENTS, "native-sequence-fragments/v1")
+    } else {
+        (FORMAT, "native-sequence-valuation/v1")
+    };
     check["checked_certificate"] = json!(certificate);
     check["certificate_evidence"] = json!({
         "query_digest": key, "source": source,
-        "tools":{"format":FORMAT,"checker":"native-sequence-valuation/v1"}
+        "tools":{"format":format,"checker":checker}
     });
 }
 
@@ -506,29 +575,45 @@ pub(super) fn replay(
     wire: &str,
     key: &str,
     certificate: &VerificationCertificate,
+    fragments: bool,
     check: &mut Value,
 ) -> bool {
-    if checked(wire, key, certificate.payload()).is_none() {
+    let valid = if fragments {
+        certificate
+            .payload()
+            .strip_prefix(key.as_bytes())
+            .and_then(|proof| cuts::verify(wire, proof))
+    } else {
+        checked(wire, key, certificate.payload())
+    };
+    if valid.is_none() {
         return false;
     }
-    annotate(key, certificate, "replayed", check);
+    annotate(key, certificate, "replayed", fragments, check);
     true
 }
 
 pub(super) fn record(wire: &str, key: &str, check: &mut Value) {
-    let Some((pool, claims)) = Terms::parse(wire) else {
-        return;
-    };
-    let Some(proof) = pool.issue(&claims) else {
+    let previous = Terms::parse(wire).and_then(|(pool, claims)| pool.issue(&claims));
+    let fragments = previous.is_none();
+    let Some(proof) = previous.or_else(|| cuts::certificate(wire)) else {
         return;
     };
     let mut payload = key.as_bytes().to_vec();
-    payload.extend(proof);
-    if checked(wire, key, &payload).is_none() {
-        return;
-    }
-    if let Ok(Some(certificate)) = VerificationCertificate::for_local_run(FORMAT, &payload) {
-        annotate(key, &certificate, "generated", check);
+    payload.extend(&proof);
+    let format = if fragments {
+        if cuts::verify(wire, &proof).is_none() {
+            return;
+        }
+        FRAGMENTS
+    } else {
+        if checked(wire, key, &payload).is_none() {
+            return;
+        }
+        FORMAT
+    };
+    if let Ok(Some(certificate)) = VerificationCertificate::for_local_run(format, &payload) {
+        annotate(key, &certificate, "generated", fragments, check);
     }
 }
 

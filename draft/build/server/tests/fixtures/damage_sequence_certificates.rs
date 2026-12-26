@@ -12,24 +12,17 @@ fn main() {
     let runs = package.tables.get_mut("verification_runs").unwrap();
     let ids: Vec<_> = runs
         .iter()
-        .filter(|(_, r)| r["certificate"]["format"] == "llmlang-sequence-valuation/v1")
+        .filter(|(_, r)| r["certificate"]["format"] == "llmlang-sequence-fragments/v1")
         .map(|(id, _)| id.clone())
         .collect();
-    assert_eq!(ids.len(), 27);
-    // One exact wire has two run rows. Damage only singletons so all
-    // three changed rows must independently fall back to proof search.
+    assert_eq!(ids.len(), 18);
+    // Choose three nontrivial cut traces with a first derivation.
     let ids: Vec<_> = ids
-        .iter()
-        .filter(|a| {
-            ids.iter()
-                .filter(|b| runs[*a]["certificate"] == runs[*b]["certificate"])
-                .count()
-                == 1
-        })
-        .cloned()
+        .into_iter()
+        .filter(|id| runs[id]["certificate"]["payload"].as_str().unwrap().len() > 240)
         .collect();
-    assert_eq!(ids.len(), 25);
-    // Exchange two complete proofs and invalidate the first witness of
+    assert!(ids.len() >= 3);
+    // Exchange two complete proofs and invalidate the first branch size of
     // a third while retaining its exact query prefix.
     let a = runs[&ids[0]]["certificate"].clone();
     let b = runs[&ids[1]]["certificate"].clone();
@@ -38,7 +31,7 @@ fn main() {
     runs.get_mut(&ids[1]).unwrap()["certificate"] = a;
     let payload = &mut runs.get_mut(&ids[2]).unwrap()["certificate"]["payload"];
     let mut encoded = payload.as_str().unwrap().to_owned();
-    // The first witness starts at byte 65. Base64 positions 87 and 88
+    // The first branch starts at byte 65. Base64 positions 87 and 88
     // cover its low 6 and high 6 bits, leaving the prefix intact.
     encoded.replace_range(87..89, "//");
     *payload = encoded.into();

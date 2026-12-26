@@ -3166,7 +3166,7 @@ pub(super) fn solve(
             let cache_hit = history_candidate.is_some_and(|(history, key)| {
                 history.sequence(check, key).any(|run| {
                     if let Some(value) = run.get("certificate") {
-                        let Some(format @ (boolean::FORMAT | sequence::FORMAT)) = value["format"].as_str() else {
+                        let Some(format @ (boolean::FORMAT | sequence::FORMAT | sequence::FRAGMENTS)) = value["format"].as_str() else {
                             return false;
                         };
                         let Ok(certificate) = serde_json::from_value::<VerificationCertificate>(value.clone()) else {
@@ -3175,7 +3175,7 @@ pub(super) fn solve(
                         let accepted = if format == boolean::FORMAT {
                             boolean::replay(wire, key, certificate.payload(), check)
                         } else {
-                            sequence::replay(wire, key, &certificate, check)
+                            sequence::replay(wire, key, &certificate, format == sequence::FRAGMENTS, check)
                         };
                         if accepted {
                             history.certificate_hit(check, run);
