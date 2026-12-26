@@ -11833,3 +11833,11 @@ scalar calls with a retained non-scalar requirement. All five complete
 application changes still fail before typed body admission on both stores.
 The temporary local probes leave the selected products, foreign authority
 and independent presentation decision unchanged.
+
+### U005, U008, U009 and U012 syscall source boundaries
+
+The [follow-up replay](draft/reports/implementation-074-syscall-shapes.md)
+checks the 8192-byte type before bounded expansion, both ordered pathname
+conversions, C-string bytes and the first unqualified unsafe operations.
+The existing scalar proof limit and foreign authority gates remain in
+force. No complete application acquired a unified typed body.

@@ -13,7 +13,7 @@ use llmlang_spg::{
 use serde_json::{json, Value};
 use syn::parse_quote;
 
-const CONTRACT: &str = "39cf0682270133c09d7e3c11c2317291fe299581c404d75b242bf4fb2bd560f6";
+pub(super) const CONTRACT: &str = "39cf0682270133c09d7e3c11c2317291fe299581c404d75b242bf4fb2bd560f6";
 
 /// Recognize the hosted byte constructions that require the exact append helper.
 pub(super) fn covers(row: &Value) -> bool {

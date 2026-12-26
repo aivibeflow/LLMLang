@@ -1680,7 +1680,7 @@ pub(super) fn put_unified_function(
         let (named, canonical) = super::stream_dispatch::author(package, &sig, source, provided)?;
         return stage_unified_function(package, parsed, canonical, provided, (arch, os), Some(named));
     }
-    if llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed).is_some() {
+    if let Some(parameter) = llmlang_spg::named_function_text::launch_args_parameter(&parsed.typed) {
         if (arch, os) != native::LINUX_X86_64 {
             return Err(invalid("LaunchArgs dispatch requires explicit Linux x86-64 scope"));
         }
@@ -1696,6 +1696,7 @@ pub(super) fn put_unified_function(
         }
         super::startup_frame::launcher_receive::preflight(owner, package, &parsed.typed, source, provided)?;
         let source = super::launch_arguments::resolve_source(package, source)?;
+        super::launch_arguments::check_path_prefix(package, parameter, &source)?;
         let text = llmlang_spg::named_function_text::NamedFunctionText::from_launch_arguments(&source, parsed)
             .map_err(crate::validation)?;
         let body = text.launch_arguments_body().map_err(crate::validation)?

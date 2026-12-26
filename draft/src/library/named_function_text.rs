@@ -38,6 +38,16 @@ mod call_projector;
 mod shared_order;
 mod byte_control;
 mod compound;
+
+/// Decode the source operand only. A C literal does not by itself select
+/// a parameter ABI, an owned conversion or a call duration.
+pub fn c_literal_bytes(value: &syn::LitCStr) -> Result<std::ffi::CString> {
+    let spelling = value.token().to_string();
+    if !value.suffix().is_empty() || !spelling.bytes().all(|b| (32..=126).contains(&b)) {
+        return Err(invalid("expected unsuffixed printable ASCII C-string source"));
+    }
+    Ok(value.value())
+}
 pub mod byte_program;
 mod byte_copy;
 mod byte_reservation;
