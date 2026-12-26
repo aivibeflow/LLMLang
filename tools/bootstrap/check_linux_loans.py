@@ -293,12 +293,16 @@ def main():
     if a.file_control:
         from check_linux_stdlib_closure import refuse_read_exact
         from bootstrap_current_unified_regenerate import OPEN_STDLIB
-        with session(server, work / "file-control") as c:
-            providers(c, catalog)
-            publication = c.call("import_package", dict(path=str(catalog / "packages/stdlib/@unified")))
-            assert publication["version_hash"] == OPEN_STDLIB
-            assert publication["imports"] == {k + ":native_package": v for k, v in BASE.items()}
-            refuse_read_exact(c, c.call("open_workspace", dict(package_name="stdlib")))
+        for backend in ("file", "sqlite"):
+            with session(server, work / ("file-control-" + backend), backend) as c:
+                providers(c, catalog)
+                publication = c.call("import_package", dict(path=str(catalog / "packages/stdlib/@unified")))
+                assert publication["version_hash"] == OPEN_STDLIB
+                assert publication["imports"] == {k + ":native_package": v for k, v in BASE.items()}
+                refuse_read_exact(
+                    c, c.call("open_workspace", dict(package_name="stdlib")),
+                    expected_site="531ac1443dc6ab19d2d3f74ae67c19ad93711d0e4a30280adbc0fb9321c344cb",
+                )
     if a.libc:
         checkout = a.libc.resolve()
     else:

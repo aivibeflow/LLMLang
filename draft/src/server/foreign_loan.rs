@@ -8,6 +8,7 @@ use llmlang_spg::{canonical_ast::PackageCall, FunctionSignature};
 use quote::ToTokens;
 use serde_json::json;
 
+pub(crate) const REVIEW_MAX_COUNT: usize = 16384;
 const VERSION: &str = "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d";
 const SETTER: &str = "2bce5495193319104bc541d4f3d22dbec3b2b77083eb25b092f3b06883d2fbde";
 
@@ -86,7 +87,7 @@ pub(crate) fn pending(
     let applicability = match role {
         Role::Read | Role::Write => json!({
             "descriptor":"stable regular ramfs, buffered synchronous, no mappings",
-            "count_parameter":2, "max_count":16384
+            "count_parameter":2, "max_count":REVIEW_MAX_COUNT
         }),
         Role::Openat => json!({
             "directory":"AT_FDCWD in stable ramfs directory, one ordinary component",

@@ -92,7 +92,8 @@ pub(super) fn project(
                 "receiver":{"parameter":0,"role":"exclusive_file"},
                 "destination":{"parameter":1,"role":"exclusive_suffix","range":"[base+p,base+n)"},
                 "progress":"only positive reported bytes", "errno_suffix":"unspecified",
-                "review_query":review["query_hash"]
+                "review_query":review["query_hash"],
+                "conditional_bounds":file_suffix_bounds()?,
             });
             site["query_hash"] = json!(hash(&("linux-read-exact-loan/v1", &site))?);
             return Err(validation(
@@ -103,6 +104,41 @@ pub(super) fn project(
         ReadPlan::checked(p, pin.clone())?;
     }
     ast::project(sig, source, reader, false).map_err(validation)
+}
+
+// The unbounded File signature cannot guarantee the profile bound.
+// Check the arithmetic conditional on the entry requirements, without
+// treating the bound, owner lifetime or release as established.
+fn file_suffix_bounds() -> Result<Value> {
+    use crate::linear_certificate::{implies, Inequality};
+    let max = super::changes::foreign_loan::REVIEW_MAX_COUNT as i128;
+    let row = |coefficients, upper| Inequality { coefficients, upper };
+    let limit = i128::from(i64::MAX);
+    let premises = [
+        row([-1, 0, 0], 0),  // 0 <= base
+        row([0, -1, 0], 0),  // 0 <= progress
+        row([0, 1, -1], -1), // loop guard
+        row([0, 0, 1], max),
+        row([1, 0, 1], limit),
+    ];
+    let goals = [
+        (vec![0, 1], row([-1, -1, 0], 0)),  // nonnegative start
+        (vec![2, 4], row([1, 1, 0], limit - 1)), // representable start
+        (vec![2], row([0, 1, -1], -1)), // positive count
+        (vec![1, 3], row([0, -1, 1], max)), // count within profile
+        (vec![0, 4], row([0, 0, 1], limit)),
+    ];
+    if !goals.iter().all(|(terms, goal)| implies(&premises, terms, *goal)) {
+        return Err(validation("invalid conditional File suffix arithmetic"));
+    }
+    Ok(json!({
+        "status":"CONDITIONAL_ARITHMETIC_ONLY", "variables":["base","progress","length"],
+        "premises":premises, "consequences":goals,
+        "required_entry":[format!("length <= {max}"),"live initialized exclusive destination through observation",
+            "receiver, result and errno storage disjoint from destination",
+            "stable regular ramfs descriptor and no interference"],
+        "required_provider":["confine every store including errors","release before retry or exit"],
+    }))
 }
 
 fn check(p: &Package, row: &Value, looping: bool) -> Result<()> {
