@@ -1155,7 +1155,7 @@ fn tools() -> Vec<Value> {
                 &["profile", "evidence", "commands", "wire", "rows", "cursor"],
                 false,
             ),
-            object(),
+            json!({"type": "object"}),
         ),
         tool(
             "create_package",
