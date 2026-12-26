@@ -3063,9 +3063,12 @@ impl Server {
         let scoped = if linux_executable && program.unified && native_context.is_none()
             && selected.is_some() && roots.is_some() && action == "verify"
             && !plan.sequence_checks.is_empty()
-            && program.tables["verification_runs"].values().any(|r| r.get("certificate").is_some())
+            && std::iter::once(program).chain(dependencies.values().copied())
+                .any(|p| p.tables["verification_runs"].values().any(|r| r.get("certificate").is_some()))
         {
-            Some(verification_runs::History::selected_certificates(self, program, dependencies)?)
+            Some(verification_runs::History::selected_output(
+                self, program, dependencies, package, &plan.sequence_checks,
+            )?)
         } else {
             None
         };
@@ -4220,7 +4223,7 @@ impl Server {
         let uses_run_history = !plan.sequence_checks.is_empty()
             || plan.request["state_construction_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty());
         let history = history_program.filter(|_| uses_run_history)
-            .map(|program| verification_runs::History::open(self, program)).transpose()?;
+            .map(|program| verification_runs::History::open(self, program, package, &plan.sequence_checks)).transpose()?;
         let mut sequence_checks = plan.sequence_checks.clone();
         if !sequence_checks.is_empty() {
             self.with_z3_solver(|solver| sequence_proof::solve(

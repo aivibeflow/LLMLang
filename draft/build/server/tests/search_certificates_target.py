@@ -1,0 +1,177 @@
+"""Exercise checked first-byte induction on the selected Linux stdlib via HTTP MCP."""
+import argparse
+from base64 import b64decode
+from collections import Counter
+from hashlib import sha256
+import json
+import os
+from pathlib import Path
+
+from framing_certificates_target import FRAGMENTS, SEARCH, inspect
+from package_certificates_target import queries_sent, traced_z3
+from stdlib_certificates_target import ROOT, HISTORY, files
+from verification_maintained_cache import session, scope, digest
+
+KEY = SEARCH
+
+
+def run(binary, root, store, source, mode):
+    root.mkdir(parents=True)
+    journal = root / "journal"
+    os.environ["LLMLANG_TIMING_JOURNAL"] = str(journal)
+    wrapper, logs = traced_z3(root)
+    os.environ["Z3"] = str(wrapper)
+    evidence = dict(mode=mode, store=store, server=sha256(binary.read_bytes()).hexdigest(),
+                    archive=digest(files(source)), phases=[])
+    state = root / "state"
+
+    def call(phase, op, args):
+        journal.write_text("")
+        reply = client.call(op, args)
+        counts = Counter()
+        for event in map(json.loads, journal.read_text().splitlines()):
+            if event["category"] == "solver":
+                counts[event["step"]] += event.get("count", 1)
+        row = dict(phase=phase, starts=counts["Z3"], batches=counts["Boogie and Z3"])
+        if "cache_stats" in reply:
+            stats = reply["cache_stats"]
+            assert stats["direct_z3_checks_started"] == row["starts"]
+            row.update(history=stats["verification_runs"], certificates=stats["certificates"])
+        if op == "verify_workspace":
+            report = reply["report"]["report"]
+            assert reply["report"]["ok"]
+            row.update(status=report["status"], projection=digest(reply["publication_projection"]))
+            checks = report["sequence_checks"]
+            row["checks"] = digest([{k: c.get(k) for k in (
+                "implementation_hash", "kind", "rule_hash", "history_query_digest", "status")} for c in checks])
+            selected, = (c for c in checks if c.get("history_query_digest") == KEY)
+            row["target"] = {k: selected.get(k) for k in (
+                "implementation_hash", "rule_hash", "predicate", "status", "solver_check",
+                "verification_run_reuse")}
+        evidence["phases"].append(row)
+        print(phase, row, flush=True)
+        return reply
+
+    with session(binary, state, store) as (client, _):
+        for name in ("builtin", "syscalls"):
+            call(name, "import_package", {"path": str(ROOT / name)})
+        imported = call("import", "import_package", {"path": str(source)})
+        evidence["version"] = imported["version_hash"]
+        old = inspect(client, "stdlib")
+        evidence["rows"] = len(old)
+        manifest = client.call("inspect_spg", {"package_name": "stdlib"})["manifest"]
+        evidence["import_wires"] = sorted(queries_sent(logs, manifest))
+        args = scope(client.call("open_workspace", {"package_name": "stdlib"}))
+        if mode != "publish":
+            call("cold", "verify_workspace", args)
+            call("warm", "verify_workspace", args)
+        pub = call("commit", "commit_workspace", args)
+        new = inspect(client, "stdlib")
+        assert pub["version_hash"] == imported["version_hash"] and old.items() <= new.items()
+        if mode == "publish":
+            dst = Path(pub["package_path"])
+            before, after = files(source), files(dst)
+            assert before.keys() == after.keys()
+            assert {k for k in before if before[k] != after[k]} == HISTORY
+            issued = {}
+            for k, r in new.items():
+                if k in old or "certificate" not in r:
+                    continue
+                cert = r["certificate"]
+                payload = b64decode(cert["payload"], validate=True)
+                assert cert["format"] == FRAGMENTS and r["status"] == "VERIFIED"
+                issued[k] = dict(query=payload[:64].decode(), selector=payload[64],
+                                 size=len(payload), digest=sha256(payload).hexdigest(),
+                                 obligation=r["obligationHash"])
+            print(len(new), issued, flush=True)
+            target, = (r for r in issued.values() if r["selector"] == 6)
+            assert target["query"] == KEY and target["size"] == 1162
+            evidence.update(issued=issued, publication=digest(after), after=len(new))
+            (root / "source").write_text(str(dst))
+    if mode != "publish":
+        with session(binary, state, store) as (client, _):
+            args = scope(client.call("open_workspace", {"package_name": "stdlib"}))
+            call("restart", "verify_workspace", args)
+            inspect(client, "stdlib")
+    evidence["wires"] = sorted(queries_sent(logs, manifest))
+    (root / "data.json").write_text(json.dumps(evidence, indent=2, sort_keys=True) + "\n")
+
+
+def compare(root):
+    producer = json.loads((root / "publish/data.json").read_bytes())
+    changed, = (root / "changed").read_text().splitlines()
+    issued = producer["issued"][changed]
+    assert issued["query"] == KEY and issued["selector"] == 6
+    assert producer["rows"] == 178 and producer["after"] == 216
+    records = {}
+    semantics = set()
+    for mode in ("previous", "consume", "damaged"):
+        hits = 8 if mode == "consume" else 7
+        expected = None
+        for store in ("file", "sqlite"):
+            r = json.loads((root / f"{mode}-{store}/data.json").read_bytes())
+            assert r.pop("store") == store and r["mode"] == mode
+            assert (r["archive"] == producer["publication"]) == (mode != "damaged")
+            assert r["version"] == producer["version"] and r["rows"] == producer["after"]
+            assert (r["server"] == producer["server"]) == (mode != "previous")
+            assert len(r["import_wires"]) == 10 - hits
+            assert [v["phase"] for v in r["phases"]] == [
+                "builtin", "syscalls", "import", "cold", "warm", "commit", "restart"]
+            assert [v["starts"] for v in r["phases"]] == [0, 0, 10 - hits, 3, 0, 0, 0]
+            assert not any(v["batches"] for v in r["phases"])
+            for row in r["phases"][3:]:
+                history = row["history"]
+                local = int(mode == "damaged" and row["phase"] != "cold")
+                assert history["local_rows"] == local
+                assert history["package_rows"] == hits
+                assert history["certificates_rechecked"] == hits + local
+                assert history["package_solver_checks_avoided"] == hits
+                assert row["certificates"]["replayed"] == hits + local
+                if row["phase"] == "commit":
+                    continue
+                t = row["target"]
+                assert row["status"] == "PARTIALLY_VERIFIED"
+                assert t["status"] == "VERIFIED" and t["predicate"] == "first_byte(bytes, needle)"
+                semantics.add((row["checks"], row["projection"], t["implementation_hash"], t["rule_hash"]))
+                if mode == "consume":
+                    assert t["verification_run_reuse"] == dict(
+                        source="package", certificate_rechecked=True, solver_check_avoided=True,
+                        obligation_hash=issued["obligation"], run_id=changed)
+                    assert not t["solver_check"]
+                elif local:
+                    # Local run IDs include creation time. Require an actual
+                    # new row, then compare its proof identity across stores.
+                    reuse = t["verification_run_reuse"]
+                    run_id = reuse.pop("run_id")
+                    assert len(run_id) == 64 and run_id != changed
+                    assert reuse == dict(source="local", certificate_rechecked=True,
+                                         solver_check_avoided=True, obligation_hash=issued["obligation"])
+                else:
+                    assert t["verification_run_reuse"] is None
+            if expected is not None:
+                assert expected == r
+            expected = r
+        records[mode] = expected
+    assert len(semantics) == 1
+    for field in ("wires", "import_wires"):
+        old = set(records["previous"][field])
+        assert old == set(records["damaged"][field])
+        assert KEY in old and old - {KEY} == set(records["consume"][field])
+    (root / "paired.json").write_text(json.dumps(dict(publish=producer, paired=records),
+                                                   sort_keys=True, indent=2) + "\n")
+
+
+if __name__ == "__main__":
+    p = argparse.ArgumentParser(description=__doc__)
+    p.add_argument("mode", choices=["publish", "previous", "consume", "damaged", "compare"])
+    p.add_argument("binary", type=Path, nargs="?")
+    p.add_argument("root", type=Path)
+    p.add_argument("--store", choices=["file", "sqlite"], default="sqlite")
+    p.add_argument("--source", type=Path, default=ROOT / "stdlib")
+    a = p.parse_args()
+    if not __debug__:
+        p.error("assertions required")
+    if a.mode == "compare":
+        compare(a.root)
+    else:
+        run(a.binary.resolve(), a.root.resolve(), a.store, a.source.resolve(), a.mode)

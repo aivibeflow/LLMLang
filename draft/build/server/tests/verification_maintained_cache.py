@@ -48,23 +48,26 @@ def check_reuse(row, framing_certificates=0):
     events = row["events"]
     assert stats["boogie_batches_started"] == events.get("solver/Boogie and Z3", [0])[0]
     assert stats["direct_z3_checks_started"] == events.get("solver/Z3", [0])[0]
+    # Keep root-only coverage distinct from the two independently replayed
+    # provider obligations reported in the linked workspace.
+    linked = 2 if framing_certificates == FRAMING_PACKAGE_HITS else 0
     if framing_certificates and row["package"] == "bootstrap_spg_framing" and row["phase"] == "cold":
         runs = stats["verification_runs"]
         assert stats["direct_z3_checks_started"] == 52 - framing_certificates, row
         # Count the selected stdlib replays in lookups only.
-        nested = 2 if framing_certificates == PREVIOUS_HITS else 7
-        hits = framing_certificates + nested
+        nested = 2 if framing_certificates == PREVIOUS_HITS else 16
+        hits = framing_certificates + linked + nested
         assert runs["local_rows"] == 0, row
-        assert runs["lookups"] == {"hits": hits, "misses": 68 - hits}, row
-        assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates, row
-        assert runs["package_solver_checks_avoided"] == framing_certificates, row
+        assert runs["lookups"] == {"hits": hits, "misses": (71 if linked else 68) - hits}, row
+        assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates + linked, row
+        assert runs["package_solver_checks_avoided"] == framing_certificates + linked, row
     if row["phase"] in ("warm", "commit", "restart"):
         assert stats["direct_z3_checks_started"] == stats["boogie_batches_started"] == 0, row
         if row["package"] == "bootstrap_spg_framing":
             runs = stats["verification_runs"]
-            assert runs["solver_checks_avoided"] == 52, row
+            assert runs["solver_checks_avoided"] == 52 + linked, row
             assert runs["local_rows"] == 52 - framing_certificates, row
-            assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates, row
+            assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates + linked, row
             if row["phase"] == "restart":
                 assert stats["generation_disk"]["hits"] > 0, row
 
