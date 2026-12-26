@@ -37,7 +37,7 @@ pub(super) fn candidate(named: &NamedFunctionText, block: &syn::Block) -> bool {
         })
 }
 fn bad() -> crate::Error {
-    invalid("expected each owned parameter exactly once in a complete parent initializer")
+    invalid("expected each owned parameter exactly once in a complete record initializer")
 }
 pub(super) fn project(sig: &Value, block: &syn::Block) -> Result<Option<Initializer>> {
     let args = sig["parameters"].as_array().ok_or_else(bad)?;
