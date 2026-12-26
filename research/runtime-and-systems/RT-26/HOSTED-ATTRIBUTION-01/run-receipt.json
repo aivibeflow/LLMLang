@@ -1,0 +1,17 @@
+{
+  "argv": [
+    "timeout",
+    "1500",
+    "python3",
+    "-B",
+    "research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/run.py",
+    "31c54d8cc96ca4ebf829cd887995b9e169d557a3",
+    "/workspace/c3registered"
+  ],
+  "elapsed_ns": 24138646359,
+  "exit": 0,
+  "stdout": "",
+  "stderr": "",
+  "cwd": "/workspace/c3",
+  "cargo_home": "/workspace/c3private"
+}

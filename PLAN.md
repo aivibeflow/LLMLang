@@ -739,6 +739,7 @@ For runtime integration, implement native threads and TLS, then validate the com
   The [TCP cancelled offload replay](research/runtime-and-systems/RT-26/RT-26-TCP-CANCELLED-OFFLOAD.md) checks a native executor acknowledgment, socket arrival and dequeue, and separate quota experiment receipts. Maintained transport settlement stays open.
   The [quota reachability audit](research/runtime-and-systems/RT-26/EXECUTOR-PRODUCTION-QUOTA-REACHABILITY-01/REPORT.md) distinguishes real test-only ledger wiring from the ordinary admission and published read paths.
   The [host executor trial](research/runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/REPORT.md) retained credit after cancellation and charged the matching result once. Provider coverage and interval accounting remain open.
+  The [hosted socket trial](research/runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/REPORT.md) traced 96 delegated jobs and 288 worker intervals. Ordinary published read attribution remains open.
   [Study `runtime-budget-settlement`](research/research-management/registry/stage-5.json)
 
 ## 5.3 POSIX architecture and conformance

@@ -10,6 +10,8 @@ The [guarded publication protocol](semantic-representation/RT-35/GUARDED-PUBLICA
 
 The [RT-26 host executor trial](runtime-and-systems/RT-26/HOSTED-SHARED-DELIVERY-01/REPORT.md) kept three bytes reserved through cancellation in all eight cancelled cases. Claiming the result spent two bytes once. Discard spent none.
 
+The [RT-26 socket trial](runtime-and-systems/RT-26/HOSTED-ATTRIBUTION-01/REPORT.md) separated delivery, dequeue and sampled buffer coverage across 96 hosted jobs.
+
 The [T03 to T05 transition protocol](language-design/RT-01/T05-TRANSITION-01/PROTOCOL.md) tests whether a published checkout can move to shared pricing and whether a local policy copy can be detected despite identical outputs. The [registered migration](language-design/RT-01/T05-TRANSITION-01/REPORT.md) distinguished both call targets across matching native output streams.
 
 The [RT-11 private action exchange](toolchain-and-collaboration/RT-11/PRIVATE-ACTION-EXCHANGE-01/REPORT.md) saved ten compiler launches on one trusted host. All 26 delivered pairs matched, but total RPC time increased in both series.
