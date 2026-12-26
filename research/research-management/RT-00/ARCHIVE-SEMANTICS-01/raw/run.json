@@ -1,0 +1,49 @@
+{
+  "head": "274e707f3a41549b5ee1b613d0c576313626018c",
+  "tree": "79c9b9e1e9bca8e36d80f3fcc296a108d88a8331",
+  "host": "Linux 6.18.64 x86_64",
+  "ref": "274e707f3a41549b5ee1b613d0c576313626018c\trefs/pull/1102/head",
+  "versions": {
+    "cc": "cc (Debian 14.2.0-19) 14.2.0",
+    "ld": "GNU ld (GNU Binutils for Debian) 2.44",
+    "ar": "GNU ar (GNU Binutils for Debian) 2.44",
+    "objdump": "GNU objdump (GNU Binutils for Debian) 2.44",
+    "python3": "Python 3.12.16",
+    "git": "git version 2.56.1",
+    "gzip": "gzip 1.13",
+    "timeout": "timeout (GNU coreutils) 9.7"
+  },
+  "attempts": [
+    {
+      "command": [
+        "timeout",
+        "120",
+        "python3",
+        "-B",
+        "research/research-management/RT-00/ARCHIVE-SEMANTICS-01/run.py",
+        "registered"
+      ],
+      "start_ns": 1798305095752514355,
+      "elapsed_ns": 18324054388,
+      "exit": 0,
+      "native.jsonl": "91dcaa345953f06dfb9930bd2b48896aa5f572ba6206d08d8226470f740658bb",
+      "native.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    },
+    {
+      "command": [
+        "timeout",
+        "120",
+        "python3",
+        "-B",
+        "research/research-management/RT-00/ARCHIVE-SEMANTICS-01/check.py",
+        "registered",
+        "../rt00-1102-raw/native.jsonl"
+      ],
+      "start_ns": 1798305114087844610,
+      "elapsed_ns": 5185775758,
+      "exit": 0,
+      "verdicts.jsonl": "72ff7a76abd62dd76cd67054b398897ebe9d31082e6c3fe30757f8e816c3b646",
+      "verdicts.stderr": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  ]
+}

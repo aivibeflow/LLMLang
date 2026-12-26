@@ -28,6 +28,8 @@ The [semantic representation audit](research-management/RT-00/RT-00-SEMANTIC-RES
 
 The [compiler and remaining corpus audit](research-management/RT-00/RT-00-COMPILER-RESIDUAL.md) assigns the remaining 249 reports. Across nine partitions, all 2,074 residual reports, 163,132 outstanding lines and 8,266 supporting paths have assignments. That audit left 404 digest fields unverified. Corpus c3 and c4 remain open because coverage of distinct embedded claims still needs independent review.
 
+The [RT-11 archive replay](research-management/RT-00/ARCHIVE-SEMANTICS-01/REPORT.md) links two archived provider implementations across 30 deliveries and checks seven claims against native calls and recorded exports. Both corpus criteria remain open.
+
 The [paired CSV inventory](research-management/RT-00/CSV-CLAIMS-01/REPORT.md) finds 67,464 matching replies with differing state across 2,757,426 archived pairs. Whole-corpus claim review remains open.
 
 The [embedded evidence audit](research-management/RT-00/RT-00-EMBEDDED.md) traces 7,709 fields across 149 receipts. It confirms 121 against bytes and identifies 521 unresolved inputs or outputs and 7,067 digest-map entries. Archived observations reproduce the missing retrieval cutoff, but the server binary remains unauthenticated.
