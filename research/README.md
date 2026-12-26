@@ -322,6 +322,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [OS-05 amended activation results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md) — the archived and fresh traces each passed 14 mutation checks.
 - [OS-05 live lookup cost protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-COST-01/protocol.md) — compare cold, warm and invalidated opens across four routing and cache configurations.
 - [OS-06 journal and handoff results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-HANDOFF-C1/REPORT.md) — a lagging standby missed an acknowledged effect while planned migration transferred the settled prefix.
+- [OS-06 recovery and retry review](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/C2-REVIEW.md) — c2 met for serial private Linux processes, with uncertainty after replacement and a duplicate in the blind retry control.
 - [OS-06 process exit results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/REPORT.md) — five replacements completed new work while four prior outcomes remained ambiguous.
 - [OS-06 process exit protocol](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/protocol.md) — distinguish an unresolved effect from successful service restoration after losing the process cache.
 - [OS-06 retry results](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-RETRY-C2/REPORT.md) — the same acknowledgement accompanied one keyed effect and two blind effects.

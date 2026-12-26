@@ -890,7 +890,8 @@
         "retry-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-RETRY-C2/protocol.md",
         "retry-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-RETRY-C2/REPORT.md",
         "gap-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/protocol.md",
-        "gap-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/REPORT.md"
+        "gap-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/REPORT.md",
+        "c2-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/C2-REVIEW.md"
       },
       "criteria": [
         {
@@ -907,11 +908,12 @@
         {
           "id": "c2",
           "test": "Inject failures before and after effects and replies, stalled progress and stale generations. Check retry limits, ambiguous outcomes, service recovery time and resource settlement against a separate effect ledger.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "progress-results",
             "retry-results",
-            "gap-results"
+            "gap-results",
+            "c2-review"
           ]
         }
       ]
