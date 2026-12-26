@@ -1,4 +1,4 @@
-//! Closed synchronous in-memory stream. Both methods are source-only.
+//! Closed synchronous in-memory stream.
 //! Its exclusive scalar record has no address, handle, callbacks or cleanup.
 use super::{file_read_exact_candidate as exact, DirectCall, AST_ENCODING_VERSION};
 use crate::{

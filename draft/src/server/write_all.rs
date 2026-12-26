@@ -217,7 +217,7 @@ fn check(
             "File write_all receiver or error enum differs from its writer",
         ));
     }
-    let error_layout = check_error(&package, &operation)?;
+    let error_layout = transfer_layout(&package, &operation.error, &operation.cause)?;
     let writer = read_prefix::derive(server, owner, &operation.writer.impl_hash, writer_row)?;
     let outcome = &writer.evidence["outcomes"];
     let transfer = &writer.evidence["provider_correspondence"]["conditional_transfer"];
@@ -252,8 +252,8 @@ fn check(
 }
 
 /// Match the error record and ensure the retry pattern is a unit variant of the same cause.
-fn check_error(package: &Package, operation: &FileWriteAll) -> Result<ExactLayout> {
-    let record = native_record::declaration(package, &operation.error)?;
+pub(super) fn transfer_layout(package: &Package, error: &str, io_error: &str) -> Result<ExactLayout> {
+    let record = native_record::declaration(package, error)?;
     let [cause, transferred] = record.fields.as_slice() else {
         return Err(validation("wrong TransferError members"));
     };
@@ -264,24 +264,24 @@ fn check_error(package: &Package, operation: &FileWriteAll) -> Result<ExactLayou
         || record.contract_hash.is_some()
         || cause.name != "cause"
         || transferred.name != "transferred"
-        || !matches!(&cause.kind, MemberType::Constant { constant_hash } if constant_hash == &operation.cause)
+        || !matches!(&cause.kind, MemberType::Constant { constant_hash } if constant_hash == io_error)
         || !matches!(&transferred.kind, MemberType::Scalar(scalar) if scalar == "U64")
     {
         return Err(validation(
-            "File write_all requires the exact TransferError cause and U64 count",
+            "transfer loop requires the exact TransferError cause and U64 count",
         ));
     }
     let llmlang_spg::constant::Declaration::Enum { variants, .. } =
-        super::native_constant::declaration(package, &operation.cause)?
+        super::native_constant::declaration(package, io_error)?
     else {
-        return Err(validation("File write_all cause must be an enum"));
+        return Err(validation("transfer loop cause must be an enum"));
     };
     if !variants
         .iter()
         .any(|variant| variant.name == "Interrupted" && variant.payload.is_empty())
     {
         return Err(validation(
-            "File write_all requires its exact unit Interrupted variant",
+            "transfer loop requires its exact unit Interrupted variant",
         ));
     }
     let abi = TargetAbiProfile {
@@ -289,7 +289,7 @@ fn check_error(package: &Package, operation: &FileWriteAll) -> Result<ExactLayou
         version: 1,
     };
     let expected = ExactLayout::derive_record_with_enums(
-        &operation.error,
+        error,
         &record,
         abi,
         Default::default(),
@@ -306,10 +306,10 @@ fn check_error(package: &Package, operation: &FileWriteAll) -> Result<ExactLayou
     let selected = package.tables["structure_types"]
         .get(&type_hash)
         .and_then(|row| row["layout_hash"].as_str())
-        .ok_or_else(|| validation("File write_all requires its exact TransferError type"))?;
+        .ok_or_else(|| validation("transfer loop requires its exact TransferError type"))?;
     if super::changes::exact_layouts(package, &[])?.get(selected) != Some(&expected) {
         return Err(validation(
-            "File write_all requires the host-order TransferError layout",
+            "transfer loop requires the host-order TransferError layout",
         ));
     }
     Ok(expected)

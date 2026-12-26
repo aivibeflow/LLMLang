@@ -3942,7 +3942,9 @@ fn lower_body_inner(
                     return Err(validation("record suffix requires the intrinsic slice::len"));
                 }
             }
-            return Ok((outcome.body, BTreeSet::new()));
+            let calls = super::structural_result::selected_calls(package, row, bindings, target)?;
+            pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+            return Ok((outcome.body, calls));
         }
         if let Some(calls) = super::frame_layout::checked_row(package, row)? {
             pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));

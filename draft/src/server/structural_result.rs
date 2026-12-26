@@ -445,6 +445,9 @@ pub(super) struct CheckedRow {
 
 pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<CheckedRow>> {
     let signature = package.function_signature(row).map_err(validation)?;
+    if let Some(looping) = super::memory_read::kind(row) {
+        return super::memory_read::native_stream::lower(package, row, looping).map(Some);
+    }
     if super::record_call::covers(row) {
         return Ok(Some(super::record_call::checked(package, row)?.outcome));
     }
@@ -544,4 +547,15 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
         body: block,
         layouts,
     }))
+}
+
+/// Structural results normally have no local calls. The checked synchronous
+/// loop carries one, resolved against the same catalog as the emitted body.
+pub(super) fn selected_calls(
+    package: &Package, row: &Value, bindings: &native::CallBindings, target: native::Target<'_>,
+) -> Result<std::collections::BTreeSet<super::obligations::ResolvedCall>> {
+    if let Some(looping) = super::memory_read::kind(row) {
+        return super::memory_read::native_stream::calls(package, row, bindings, target, looping);
+    }
+    Ok(Default::default())
 }

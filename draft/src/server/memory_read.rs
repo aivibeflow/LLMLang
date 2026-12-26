@@ -10,6 +10,7 @@ use llmlang_spg::named_function_text::NamedFunctionText;
 use serde_json::{json, Value};
 
 use ast::PLAIN;
+pub(super) mod native_stream;
 pub(super) fn kind(row: &Value) -> Option<bool> {
     match row["canonical_body"]["body"]["kind"].as_str()? {
         ast::EXACT => Some(true),

@@ -1,5 +1,7 @@
-"""Ordinary source proofs for a synchronous, exclusive, in-memory read loop."""
+"""Ordinary source proofs and production library calls for a synchronous, exclusive, in-memory read loop."""
 import argparse
+from copy import deepcopy
+import active_size_closure as active
 from pathlib import Path
 import shutil
 import subprocess
@@ -7,7 +9,7 @@ import subprocess
 from active_size_closure import frames, io, size
 from mcp_e2e import local
 from unified_cycle_e2e import create, verify, publish
-from unified_first_block_e2e import archived, stock_body, package_tables
+from unified_first_block_e2e import archived, stock_body
 
 ERROR = "1388b92c579697fab97647513904002f7b4e2e13f70940381f8bf22e67f228c7"
 OUTCOME = "6b3eb99b6c42b13151ac028368e4bf6b4f2629f4e2a5572c55ae49c169a2ff47"
@@ -126,65 +128,87 @@ def check(client, ws):
                 certificate=loop["arithmetic_certificate"], cache=result["cache_stats"])
 
 
-def observe(client, folder, checked, member):
-    """Run the two actual stored texts against a closed-form stream oracle."""
-    tables = package_tables(client, "stdlib")
-    source = tables["functions"]
-    reader = source[checked["reader"]]["canonicalBody"]
-    loop = source[checked["loop"]]["canonicalBody"]
-    # Only the closed syntax common to this LLMLang profile and Rust.
-    # The host harness supplies the names and checks both direct-call pins.
-    harness = r"""
-#![allow(non_camel_case_types)]
-type USize = usize;
-type U64 = u64;
-mod slice {pub fn len(x: &[u8]) -> usize { x.len() }}
-#[derive(Debug,PartialEq)] enum Outcome {Bytes(u64), Eof, EmptyRequest}
-#[derive(Debug,PartialEq)] enum Cause {InvalidAccess, Interrupted, UnexpectedEof}
-#[derive(Debug,PartialEq)] struct Failure {cause:Cause,transferred:u64}
-struct Input {remaining:u64,interrupt_at:u64,fail_at:u64,byte:u8,other:u8}
-fn read(file:&mut Input,dst:&mut [u8])->Result<Outcome,Cause> READER_BODY
-fn call(pin:&str,contract:&str,file:&mut Input,dst:&mut [u8])->Result<Outcome,Cause>{
-    assert_eq!((pin,contract),("READER_PIN","CONTRACT_PIN"));
-    read(file,dst)
+def observe(folder, built, memory, member, level):
+    """Link only calls to the public exports. No stored body is copied into this oracle."""
+    exports = built["exports"]
+    harness = f"""
+use restored::Record_{memory} as Input;
+use restored::Record_{TRANSFER} as Failure;
+use restored::Constant_{ERROR} as Cause;
+use restored::Constant_{OUTCOME} as Outcome;
+use restored::{exports["stdlib.io.read"]} as read;
+use restored::{exports["stdlib.io.read_exact"]} as exact;
+""" + r"""
+fn case(n:usize,remaining:u64,interrupt_at:u64,fail_at:u64) {
+    let mut f=Input{remaining,interrupt_at,fail_at,byte:0,other:255};
+    let mut one=f;
+    let mut buf=vec![0xa5;n+2];
+    let mut single=buf.clone();
+    let returned=read(&mut one,&mut single[1..1+n]);
+    let expected=if n==0 {Ok(Outcome::EmptyRequest)}
+        else if remaining==0 {Ok(Outcome::Eof)}
+        else if remaining==interrupt_at {Err(Cause::Interrupted)}
+        else if remaining==fail_at {Err(Cause::InvalidAccess)}
+        else {Ok(Outcome::Bytes(1))};
+    assert_eq!(returned,expected);
+    let progress=matches!(expected,Ok(Outcome::Bytes(1)));
+    assert_eq!(one.remaining,remaining-u64::from(progress));
+    assert_eq!(one.interrupt_at,if expected==Err(Cause::Interrupted){0}else{interrupt_at});
+    let mut oracle=buf.clone();
+    if progress {oracle[1]=f.MEMBER;}
+    assert_eq!(single,oracle);
+    let available=if fail_at>0 && fail_at<=remaining {remaining-fail_at} else {remaining};
+    let count=available.min(n as u64);
+    let result:Result<(),Failure>=exact(&mut f,&mut buf[1..1+n]);
+    let cause=if count==remaining {Cause::UnexpectedEof} else {Cause::InvalidAccess};
+    assert_eq!(result.map_err(|err|(err.cause,err.transferred)),
+               if count==n as u64 {Ok(())} else {Err((cause,count))});
+    assert_eq!(f.remaining,remaining-count);
+    let hit=interrupt_at>0 && interrupt_at<=remaining && remaining-interrupt_at<n as u64 && remaining-interrupt_at<=available;
+    assert_eq!(f.interrupt_at,if hit {0} else {interrupt_at});
+    assert_eq!((f.byte,f.other,f.fail_at),(0,255,fail_at));
+    oracle.fill(0xa5);
+    oracle[1..1+count as usize].fill(f.MEMBER);
+    assert_eq!(buf,oracle);
 }
-fn exact(file:&mut Input,dst:&mut [u8])->Result<(),Failure> LOOP_BODY
 fn main(){
-    for n in 0..=6u64 {for remaining in 0..=6u64 {
-        for interrupt_at in 0..=7u64 {for fail_at in 0..=7u64 {
-            let mut f=Input{remaining,interrupt_at,fail_at,byte:17,other:239};
-            let mut buf=[0xa5;8];
-            let expected=if fail_at>0 && fail_at<=remaining {remaining-fail_at} else {remaining};
-            let count=expected.min(n);
-            let result=exact(&mut f,&mut buf[1..1+n as usize]);
-            let cause=if count==remaining {Cause::UnexpectedEof} else {Cause::InvalidAccess};
-            assert_eq!(result,if count==n {Ok(())} else {Err(Failure{cause,transferred:count})});
-            assert_eq!(f.remaining,remaining-count);
-            let hit=interrupt_at>0 && interrupt_at<=remaining && remaining-interrupt_at<n && remaining-interrupt_at<=expected;
-            assert_eq!(f.interrupt_at,if hit {0} else {interrupt_at});
-            let mut oracle=[0xa5;8];
-            oracle[1..1+count as usize].fill(f.MEMBER);
-            assert_eq!(buf,oracle);
+    for n in 0..=6 {for remaining in 0..=6 {
+        for interrupt_at in 0..=7 {for fail_at in 0..=7 {
+            case(n,remaining,interrupt_at,fail_at);
         }}
     }}
+    for n in [0,1,255,256,4097,65537] {
+        for rem in [n as u64,u32::MAX as u64+1,u64::MAX] {
+            case(n,rem,rem,0);
+            case(n,rem,rem.saturating_sub(1),rem.saturating_sub(1));
+            case(n,rem,rem,rem.saturating_sub(n.saturating_sub(1) as u64));
+        }
+    }
 }
 """
-    for old, new in [("READER_BODY", reader), ("LOOP_BODY", loop), ("READER_PIN", checked["reader"]),
-                     ("CONTRACT_PIN", PREFIX), ("MEMBER", member), ("Constant_"+ERROR, "Cause"),
-                     ("Constant_"+OUTCOME, "Outcome"), ("Record_"+TRANSFER, "Failure")]:
-        assert old in harness
-        harness = harness.replace(old, new)
-    path = folder / "oracle.rs"
-    path.write_text(harness)
-    binary = folder / "oracle"
-    subprocess.run(["rustc", "--edition=2021", path, "-o", binary], check=True, timeout=60)
-    subprocess.run([binary], check=True, timeout=10)
-    return {"cases": 7*7*8*8, "source": size.digest(path)}
+    program = harness.replace("MEMBER", member)
+    binary = io.compile_witness(folder, built, level, "memory", program)
+    subprocess.run([binary], check=True, timeout=30)
+    return dict(cases_per_export=7*7*8*8+6*3*3, library=size.digest(Path(built["artifact"])),
+                executable=size.digest(binary), inputs=built["build_inputs"], status=built["verification_status"])
+
+
+def build(client, folder, pub, memory, checked, member, level, expected=None):
+    optimize = level == "O3"
+    built = io.build(client, pub, optimize, expected)
+    assert built["verification_status"] == "unchecked"
+    row = active.catalog.check_rows(client, dict(pub, package_path=Path(pub["package_path"])), built)
+    assert sorted([checked["reader"], checked["loop"]]) == row["selected"] == row["implementations"]
+    assert row["version_hash"] == pub["version_hash"]
+    inputs = built["build_inputs"]
+    assert inputs["optimize"] == optimize and inputs["target"] == "linux-x86_64"
+    assert not inputs["imports"] and not inputs["resolved_dependencies"]
+    assert io.build(client, pub, optimize, inputs)["build_inputs"] == inputs
+    return observe(folder, built, memory, member, level)
 
 
 def linux_control(server, root, catalog):
     """Reopen the prior 44-row publication and preserve its exact Linux selection."""
-    import active_size_closure as active
     from check_linux_stdlib_closure import refuse_read_exact
     pubs = size.read(catalog / "replay.json")["publications"]
     graph = {name: dict(pubs[name], package_name=name, package_path=catalog / "packages" / name / "@unified")
@@ -224,12 +248,22 @@ def main():
         warm = check(client, ws)
         pub = publish(client, ws)
         archive = io.clean_git_package(root / "snapshot", pub)
+        pub["package_path"] = archive
     assert initial["cache"]["direct_z3_checks_started"] == 2
     assert warm["cache"]["direct_z3_checks_started"] == 0
     assert warm["cache"]["verdicts"] == {"hits": 2, "misses": 0}
     result = dict(server=size.digest(server), memory=memory, version=pub["version_hash"],
                   initial=initial, warm=warm["cache"])
+    previous = size.read(Path(__file__).resolve().parents[2] / "draft/reports/implementation-080-read-exact.json")
+    assert previous["version"] == result["version"]
     for store in ("file", "sqlite"):
+        directory = root / (store + "_first")
+        with frames.graph_session(server, directory, store) as client:
+            assert client.call("import_package", {"path": str(archive)})["version_hash"] == pub["version_hash"]
+            assert not list((directory / "proof-cache").glob("*"))
+            built = io.build(client, pub, False)
+            assert len(list((directory / "proof-cache").glob("*"))) == 2
+            result[store+"_first"] = active.catalog.fingerprint(built["build_inputs"])
         with frames.graph_session(server, root / store, store) as client:
             imported = client.call("import_package", {"path": str(archive)})
             assert imported["version_hash"] == pub["version_hash"]
@@ -239,10 +273,21 @@ def main():
             for key in ("reader", "loop", "edge", "certificate", "reader_query", "loop_query", "plan"):
                 assert cold[key] == warm[key] == initial[key]
             result[store] = cold["cache"]
-            error = client.call("build_package", dict(package_name="stdlib", target="linux-x86_64",
+            result[store+"_native"] = {}
+            for level in ("O0", "O3"):
+                expected = result["file_native"][level]["inputs"] if store == "sqlite" else None
+                result[store+"_native"][level] = build(client, root / store, pub, memory, cold, "byte", level, expected)
+            active.catalog.refuse(client, pub, expected_version_hash="0"*64)
+            active.catalog.refuse(client, pub, expected_build_inputs=result[store+"_native"]["O3"]["inputs"])
+            error = client.call("build_package", dict(package_name="stdlib", target="linux-i686",
                 optimize=False, expected_version_hash=pub["version_hash"], expected_imports={}), succeeds=False)
-            assert error == dict(code="ValidationFailed", message="memory stream has only source verification, no native lowering"), error
-            result["build"] = error
+            assert error["code"] == "MissingImplementation" and "(i686, linux)" in error["message"], error
+            stale_inputs = deepcopy(result[store+"_native"]["O0"]["inputs"])
+            assert result[store+"_first"] == active.catalog.fingerprint(stale_inputs)
+            binding, = [b for b in stale_inputs["bindings"] if b["impl_hash"] == cold["reader"]]
+            binding["impl_hash"] = cold["loop"]
+            active.catalog.refuse(client, pub, expected_build_inputs=stale_inputs)
+            result["target"] = error
     # Reuse the actual cache in both an unchanged control and a second publication.
     for member in ("byte", "other"):
         directory = root / member
@@ -257,8 +302,10 @@ def main():
             pub2 = publish(client, ws)
             assert (pub2["version_hash"] != pub["version_hash"]) == different
             result[member] = dict(version=pub2["version_hash"], **changed)
-            result[member]["observation"] = observe(client, directory, changed, member)
             if different:
+                active.catalog.refuse(client, pub2, expected_version_hash=pub["version_hash"])
+                active.catalog.refuse(client, pub2, expected_build_inputs=result["file_native"]["O0"]["inputs"])
+                result[member]["native"] = build(client, directory, pub2, memory, changed, member, "O0")
                 swapped = root / "swapped"
                 shutil.copytree(archive, swapped)
                 for suffix in ("dump", "index.pb"):

@@ -139,7 +139,18 @@ pub(super) fn rows(package: &Package, calls: &CallsByCaller) -> Result<BTreeMap<
         if !package.tables["contracts"].contains_key(caller_provided) {
             return Err(validation("missing caller contract"));
         }
-        let factory = super::parent_record::factory(&package.tables["functions"][caller])?;
+        let row = &package.tables["functions"][caller];
+        if super::memory_read::kind(row) == Some(true) {
+            let (key, edge) = super::memory_read::obligation(package, caller, row)?;
+            if calls.len() != 1 || !calls.iter().any(|call| call.binding.is_none()
+                && edge["callee_impl_hash"] == call.callee_impl_hash
+                && edge["caller_required_contract_hash"] == call.required_contract_hash) {
+                return Err(validation("emitted read_exact call differs from the selected obligation"));
+            }
+            rows.insert(key, edge);
+            continue;
+        }
+        let factory = super::parent_record::factory(row)?;
         for call in calls {
             let callee = &call.callee_impl_hash;
             let required = &call.required_contract_hash;

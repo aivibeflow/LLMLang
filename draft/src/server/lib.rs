@@ -1958,7 +1958,10 @@ impl Server {
             for owner in std::iter::once(program).chain(dependencies.values().copied()) {
                 for (implementation, row) in &owner.tables["functions"] {
                     if memory_read::kind(row).is_some() && members.reaches(implementation) {
-                        return Err(validation("memory stream has only source verification, no native lowering"));
+                        if owner.name != program.name || target != native::LINUX_X86_64 {
+                            return Err(validation("memory stream requires its local Linux x86-64 owner"));
+                        }
+                        memory_read::native_stream::replay(owner, implementation, row)?;
                     }
                     // Imported rows lose their package-local bindings in the linked tables.
                     // Reopen the exact owner before selecting its byte helpers at lowering.
@@ -2157,7 +2160,10 @@ impl Server {
         let needs_existing_proofs = output.requires_state_verification
             || !managed_requirements.is_empty() || !total_requirements.is_empty()
             || !generic_requirements.is_empty() || requires_proof()?;
+        let streams = emitted.iter().copied().filter(|id|
+            memory_read::kind(&package.tables["functions"][*id]).is_some()).collect::<BTreeSet<_>>();
         let scoped_proof_roots = current_errno_requirements.iter().copied()
+            .chain(streams.iter().copied())
             .chain(buffer_requirements.iter().map(|(implementation, _)| *implementation))
             .chain(integral_admission.roots())
             .chain(guarded_floats.iter().copied())
@@ -2173,6 +2179,9 @@ impl Server {
             let report = self.backend_with_native_cleanup(
                 "verify", program, package, Some(roots), cleanup, proof_dependencies, context.as_ref(),
             )?;
+            for &id in &streams {
+                memory_read::native_stream::require_proof(package, id, &report["report"])?;
+            }
             let missing_state_evidence = output.requires_state_verification
                 && ["state_construction_checks", "state_mutation_checks"].iter().all(|section| {
                     !report["report"][*section].as_array().is_some_and(|checks| !checks.is_empty())
