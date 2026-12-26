@@ -893,7 +893,8 @@
         "retry-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-RETRY-C2/REPORT.md",
         "gap-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/protocol.md",
         "gap-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/REPORT.md",
-        "c2-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/C2-REVIEW.md"
+        "c2-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-GAP-C2/C2-REVIEW.md",
+        "matched-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-MATCHED-C1/protocol.md"
       },
       "criteria": [
         {

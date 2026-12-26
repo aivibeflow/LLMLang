@@ -1,0 +1,7 @@
+{
+  "subjects": {"counter": ["2", "5", "11"], "tty": ["AX", "bravo", "Z9!"]},
+  "policies": ["cold", "rebuild", "checkpoint", "journal", "replica", "migration"],
+  "checkpoint_after": 1,
+  "replicate_through": 2,
+  "query_delta": 7
+}
