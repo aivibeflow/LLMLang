@@ -270,7 +270,7 @@
       "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
       "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
     },
-    "inputs": "7ff286b40e94a85568b00cbaaa22f0508ffe89e7e6df81eed341d8ae58177731",
+    "inputs": "d60e1bd6715336428d52266ecdeb6470602ecf85811b220a9df815d2d44fdd70",
     "obligations": 28,
     "proofs": {
       "boogie_source_sha256": "67c9feba35848b3574ba7eba3f59075b52bce7c6556024c91722b20dd14152c8",
@@ -907,7 +907,7 @@
       "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
       "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
     },
-    "inputs": "9018ab1ae0e7e9dc8dadb1e90af14e77fe524cd3b8176deee7179e59bc0ae200",
+    "inputs": "a38f27cf414f19c94dd5aad54637811229dd490e29bb015abc9712e48156833e",
     "obligations": 102,
     "proofs": {
       "boogie_source_sha256": "9b124f1f6e0c322feb1caf50f8979a1abcae95383acf96ba66122648b9fcd5df",
@@ -953,7 +953,7 @@
       "contracts.index.pb": "cb959a85aee473c0393299fe90484b6d2af2cbcb4206c12e0742ef7096156f17",
       "exports.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
       "exports.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
-      "function_features.pb": "72fd91f52c70949c600f586db9463ca551a3dfdbc93ad7a47138653f4ff06a6d",
+      "function_features.pb": "7bafce1b10b38f71d07d8d4e24c1da44436cc72f3503c897b5d86634667a3b7f",
       "function_signatures.dump": "5b92ad4fced2ad82700ccb4a7cfa73bfb497e7ff3f5c2a56afcdc31845b0bd1f",
       "function_signatures.index.pb": "2fe79745c4040be377657d18bdd61213af299632822f721273c7a89a339bf8b0",
       "functions.dump": "a7484213d5988bffbeb0636e87bb610037c801d9c6ee8e4900903fcea4554632",
@@ -1103,7 +1103,7 @@
     "imports": {
       "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
     },
-    "inputs": "90b750f166f751a936af37329ab3b021062c41ca32fb430de519bb499728d707",
+    "inputs": "f4bd65ba5117e0647518d75f79c977fa4cea627d123f531b16abf4e9c6e2c487",
     "obligations": 9,
     "proofs": {
       "ordinary_transfers": "658f9790903b9a8ca775a7facf237bcc9374fe74287fd053b16cc8dea95c9711",

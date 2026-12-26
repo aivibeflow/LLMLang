@@ -431,7 +431,7 @@ fn intermediates(ir: &Value, features: &mut BTreeSet<&'static str>) -> Result<()
             }
             Some("usize") => {
                 return Err(validation(
-                    "callback intermediate requires a target word profile",
+                    "unsupported callback intermediate type USize (fixed 64-bit)",
                 ))
             }
             _ => {}
