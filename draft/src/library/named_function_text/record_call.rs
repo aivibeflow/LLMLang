@@ -77,6 +77,8 @@ impl Body {
         let mut slots = std::collections::BTreeSet::new();
         let mut owner = None;
         let copies = self.parameters.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1;
+        let shared_sources = self.parameters.iter().all(|p| p["borrow"]=="shared")
+            && self.result["struct_impl_hash"].is_string();
         let mut layouts = std::collections::BTreeMap::new();
         let mut declarations = std::collections::BTreeMap::new();
         let projected = !self.call.projections.is_empty();
@@ -152,8 +154,8 @@ impl Body {
                 return Err(invalid("missing exact record argument type"));
             };
             crate::check_hash(layout)?;
-            if copies {
-                if projected || mode != ReceiverMode::Owned
+            if copies || shared_sources {
+                if projected || (copies && mode != ReceiverMode::Owned)
                     || layouts.insert(pin, layout).is_some_and(|prior| prior != layout)
                     || declarations.insert(layout, pin).is_some_and(|prior| prior != pin)
                 {
@@ -165,6 +167,32 @@ impl Body {
             } else if mode == ReceiverMode::Owned {
                 owner = Some((slot, ty));
             }
+        }
+        // A fresh result can differ from every input. Reconcile all
+        // occurrences with the same logical-to-physical mapping.
+        if owner.is_none()
+            && !projected
+            && (shared_sources
+                || copies
+                    && self
+                        .parameters
+                        .iter()
+                        .all(|p| p["struct_impl_hash"].is_string()))
+        {
+            let Some((pin, ReceiverMode::Owned)) = receiver_type(&self.result) else {
+                return Err(invalid("missing constructed result"));
+            };
+            let BodyType::Record(out) = &self.call.signature.result else {
+                return Err(invalid("missing constructed result layout"));
+            };
+            crate::check_hash(pin)?;
+            crate::check_hash(out)?;
+            if layouts.get(pin).is_some_and(|prior| *prior != out)
+                || declarations.get(out).is_some_and(|prior| *prior != pin)
+            {
+                return Err(invalid("inconsistent constructed result layout"));
+            }
+            return Ok(json!({"encoding_version":1,"body":self}));
         }
         if copies && owner.is_none() {
             return Err(invalid("missing exact whole value result type"));

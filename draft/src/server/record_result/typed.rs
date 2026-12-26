@@ -101,12 +101,19 @@ fn guarantee(
 
 pub(crate) fn validate(package: &Package, sig: &Value, rule: &Value) -> Result<()> {
     let (output, _) = shape(package, &sig["result"])?;
-    let arg = &sig["parameters"][0];
-    let (input, _) = shape(package, &arg["type"])?;
-    let types = input
-        .into_iter()
-        .map(|(p, k)| (format!("{}.{p}", arg["name"].as_str().unwrap()), k))
-        .collect();
+    let mut types = Fields::new();
+    for arg in sig["parameters"]
+        .as_array()
+        .ok_or_else(|| validation("missing record_result inputs"))?
+    {
+        let (input, _) = shape(package, source_type(&arg["type"]))?;
+        for (p, k) in input {
+            let name = format!("{}.{p}", arg["name"].as_str().unwrap());
+            if types.insert(name, k).is_some() {
+                return Err(validation("duplicate record_result source"));
+            }
+        }
+    }
     let claim = fields(&rule["predicate"])?.ok_or_else(|| validation("missing record_result"))?;
     guarantee(&claim, &output, &types, &types)?;
     Ok(())
@@ -166,7 +173,7 @@ pub(super) fn job(
                 state_solver::integer_bounds(kind)?;
                 types.insert(name.to_owned(), kind.to_owned());
             } else {
-                let (inputs, rules) = shape(package, &p["type"])?;
+                let (inputs, rules) = shape(package, source_type(&p["type"]))?;
                 for (path, k) in inputs {
                     types.insert(format!("{name}.{path}"), k);
                 }
@@ -275,8 +282,10 @@ pub(super) fn job(
             .find(|j| j["construction"]["component_path"] == json!([]))
             .ok_or_else(|| validation("missing root construction"))?;
         let mut input = premises["input"].clone();
-        for r in input.as_array_mut().unwrap() {
-            r.as_object_mut().unwrap().remove("argument_name");
+        if construction["projected_input"].get("sources").is_none() {
+            for r in input.as_array_mut().unwrap() {
+                r.as_object_mut().unwrap().remove("argument_name");
+            }
         }
         if construction["construction"]["parameters"] != json!(types)
             || construction["projected_input"]["rules"] != input

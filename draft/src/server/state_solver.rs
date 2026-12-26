@@ -726,8 +726,8 @@ fn evaluate_construction(
     let mut script = String::new();
     let arguments = arguments(&mut script, &construction["parameters"])?;
     if let Some(source) = job.get("projected_input") {
-        let name = text(&source["name"])?;
         for rule in list(&source["rules"])? {
+            let name = text(if source.get("sources").is_some() { &rule["argument_name"] } else { &source["name"] })?;
             let invariant = term(&rule["predicate"], &mut |operand| {
                 let path = list(&rule["component_path"])?.iter().chain(list(&operand["path"])?)
                     .map(text).collect::<Result<Vec<_>>>()?;
@@ -1644,7 +1644,11 @@ fn structure_dependencies<'a>(
 ) -> Result<BTreeMap<&'a str, &'a Value>> {
     let mut pending = Vec::new();
     if let Some(source) = job.get("projected_input") {
-        pending.push(text(&source["struct_impl_hash"])?);
+        if let Some(inputs) = source.get("sources") {
+            for input in list(inputs)? { pending.push(text(&input["struct_impl_hash"])?); }
+        } else {
+            pending.push(text(&source["struct_impl_hash"])?);
+        }
     }
     for role in list(&job["signature"]["roles"])? {
         if let Some(revision) = role["shape"]["struct_impl_hash"].as_str() {

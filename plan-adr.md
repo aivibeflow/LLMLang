@@ -12113,3 +12113,9 @@ account separately for unmoved parameters and initialized locals.
 Competing cleanup calls across these scopes or across outstanding
 parameters remain refused pending a specified relative order.
 Parent extraction and implicit conversion remain refused.
+
+[U147 inherited result relations](draft/reports/implementation-074-inherited-relations.md)
+bind each qualified read to its record parameter. Explicit copyable
+construction and direct or pinned forwarding now support multiple
+by-value records or immutable shared sources under the complete
+typed integer mapping. Outstanding cleanup order is unchanged.

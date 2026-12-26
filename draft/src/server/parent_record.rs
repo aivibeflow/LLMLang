@@ -586,7 +586,7 @@ pub(super) fn project(
     } else {
         node
     };
-    if relation && !matches!(&node, Initializer::Projected {guard:false,..}) {
+    if relation && !matches!(&node, Initializer::Projected {guard:false,..} | Initializer::Sources {..}) {
         return Err(validation("typed record_result needs a direct projected constructor"));
     }
     if relation {
@@ -594,6 +594,9 @@ pub(super) fn project(
     }
     if let Some(owners) = owners {
         plan.assemble(root, &layout, owners, complete, failure)?;
+    } else if let Initializer::Sources { value, .. } = complete {
+        if !relation { return Err(validation("multiple record sources require record_result")); }
+        plan.sources(sig, root, &layout, value)?;
     } else if let Initializer::Projected { struct_impl_hash, guard, value } = complete {
         plan.projected(sig, root, &layout, struct_impl_hash, *guard, value, &mut syntax, relation)?;
     } else if let Initializer::Conditional { parameters, value } = complete {

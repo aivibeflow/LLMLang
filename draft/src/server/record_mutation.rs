@@ -220,6 +220,11 @@ pub(super) fn result_call_plan(
     result: &Value,
     syntax: syn::Block,
 ) -> Result<(CheckedRow, Value)> {
+    if !inputs.is_empty() && inputs.iter().all(|ty|ty["borrow"]=="shared") {
+        let shapes = inputs.iter().map(|ty|super::record_result::source_type(ty).clone()).collect::<Vec<_>>();
+        return composed_values(package,&shapes,result,None,syntax)?
+            .ok_or_else(||validation("missing shared record result components"));
+    }
     if inputs.len() == 1 && inputs[0]["struct_impl_hash"].is_string() {
         return composed_values(package, inputs, result, None, syntax)?
             .ok_or_else(|| validation("missing typed result components"));

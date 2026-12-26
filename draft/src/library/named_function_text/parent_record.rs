@@ -52,6 +52,8 @@ impl Pod {
 pub enum Initializer {
     Assembly { owners: Vec<String>, value: Box<Initializer> },
     Projected { struct_impl_hash: String, guard: bool, value: Box<Initializer> },
+    Sources { parameters: Vec<Value>, value: Box<Initializer> },
+    SourceField { slot: usize, path: Vec<String> },
     Physical(Vec<String>),
     DirectField(String),
     Arithmetic { op: String, left: Box<Initializer>, right: Box<Initializer> },
@@ -189,7 +191,7 @@ impl Initializer {
         }
     }
     fn validate(&self, prefix: usize) -> Result<()> {
-        if matches!(self, Self::Assembly {..} | Self::Projected {..} | Self::Arithmetic {..} | Self::Guarded {..} | Self::Apply {..} | Self::Physical(_) | Self::DirectField(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
+        if matches!(self, Self::Sources {..} | Self::SourceField {..} | Self::Assembly {..} | Self::Projected {..} | Self::Arithmetic {..} | Self::Guarded {..} | Self::Apply {..} | Self::Physical(_) | Self::DirectField(_) | Self::Conditional {..} | Self::Choice {..} | Self::Input(_)) {
             return Err(invalid("unscoped conditional initializer"));
         }
         if let Self::Payload {values,..} = self {
@@ -260,6 +262,10 @@ impl Initializer {
         crate::check_hash(ty)?;
         if let Self::Assembly { owners, value } = self {
             assembly::validate(owners, value)?;
+            return Ok(json!({"encoding_version":1,"body":{"kind":KIND,"type_hash":ty,"initializer":self}}));
+        }
+        if let Self::Sources { parameters, value } = self {
+            choices::validate_sources(parameters, value)?;
             return Ok(json!({"encoding_version":1,"body":{"kind":KIND,"type_hash":ty,"initializer":self}}));
         }
         if let Self::Projected { struct_impl_hash, guard, value } = self {
@@ -548,7 +554,7 @@ fn guarded(
 /// A projected ancestor can itself have no parents. Dispatch only when a
 /// record parameter supplies a field read within an explicit literal.
 pub fn projection_candidate(sig: &Value, source: &str) -> bool {
-    sig["parameters"][0]["type"]["struct_impl_hash"].is_string()
+    crate::structure::receiver_type(&sig["parameters"][0]["type"]).is_some()
         && compound::parse(source).is_ok_and(|b| choices::projection(&b).is_some())
 }
 
@@ -571,7 +577,7 @@ pub fn project_with_factory(
     let syntax = compound::parse(source)?;
     let factory = match (factory_site(source)?, refs) {
         (None, []) => None,
-        (None, _) if choices::projection(&syntax).is_some() && sig["parameters"][0]["type"]["struct_impl_hash"].is_string()
+        (None, _) if choices::projection(&syntax).is_some() && crate::structure::receiver_type(&sig["parameters"][0]["type"]).is_some()
             && refs.iter().all(|r| matches!(r,ScalarReference::Direct{..})) => None,
         (
             Some(mut site),
@@ -621,7 +627,7 @@ pub fn project_with_factory(
         node
     } else if sig["result"]["result"].is_array() {
         guarded(sig, &syntax, factory, &[])?
-    } else if let Some(e) = choices::projection(&syntax).filter(|_| sig["parameters"][0]["type"]["struct_impl_hash"].is_string()) {
+    } else if let Some(e) = choices::projection(&syntax).filter(|_| crate::structure::receiver_type(&sig["parameters"][0]["type"]).is_some()) {
         if factory.is_some() { return Err(invalid("projected construction cannot call a factory")); }
         choices::project_fields(sig, e, refs)?
     } else if let Some(e) = choices::candidate(&syntax) {
