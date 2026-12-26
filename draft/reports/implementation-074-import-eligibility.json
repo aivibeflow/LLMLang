@@ -1,0 +1,341 @@
+{
+  "callers": {
+    "empty_contract": 33,
+    "scalar": 9,
+    "sequence": 99
+  },
+  "checks": 487,
+  "occurrences": 474,
+  "primitive_runtime": "sha256:9c83722deecf7c41f9c24e87369bbba914d114a2a40b03c39997b54321252361",
+  "receipt": "af175b0e94d1a9d32dbece601cc389bd88ebd954abef0a560fb10f28016ea64b",
+  "roots": {
+    "packages/bootstrap_rust_compiller": {
+      "providers": {
+        "stdlib.append_bytes": {
+          "assumptions": [],
+          "boundary": "bc548e5269d3a48766a8d90353606c29176abbff7bdea8bba79f41358b72c6ac",
+          "checks": 97,
+          "implementation": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+          "interface": "856efef74fc6d92729efd8524186e7b9a6efee6bcc8bb657df434cf51008bbbc",
+          "kind": "sequence",
+          "name": "stdlib.append_bytes",
+          "occurrences": 97,
+          "provider": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+          "receipt": "f9818b7ec8b2ba933d94c230b29b86e31eba44cd7a513806771f960467576977",
+          "required": "531a0d6392db57590c802b73207d45fad215f9df1dd2465c4cd1b0b9d9a4f127",
+          "signature": "b44041fcca68f564d2162dd694c6f219bce3d360f2250b10584592765c3eb553",
+          "triples": 1
+        },
+        "stdlib.extend_from_slice": {
+          "assumptions": [],
+          "boundary": "d1a31588dc03922396bdc73ab193c6f8cdc28400ef1de1ab7c0d6aa2a8341bf3",
+          "checks": 81,
+          "implementation": "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc",
+          "interface": "753a626d778bd2fdd30834e3cd0a5d3fb9764e8ca16c74b49198e0260aa8955e",
+          "kind": "sequence",
+          "name": "stdlib.extend_from_slice",
+          "occurrences": 81,
+          "provider": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+          "receipt": "943517519dfea89e23f7529e20dd4cb348079887160031c7bd60dec4e0760c41",
+          "required": "c1a92bcb814947fea9a792e3da58c59f46d457ea22f7cb3419f28fca68a4a08c",
+          "signature": "1c868a1b9c782b1736a53640039707febbb1019c304390a71cac47c544fe0fb0",
+          "triples": 13
+        },
+        "stdlib.to_vec": {
+          "assumptions": [
+            "sha256:f38a4a532d5b604cd8a3d35b61ee1d781a81f2b1fe4b28b134e3ebd433ff44cf"
+          ],
+          "boundary": "beac9efeb2b8b30fce07b0049810a54c0d054227c43534854e7f2f9462880744",
+          "checks": 162,
+          "implementation": "2586a4057dfe353139650e34f95ac01cb28ed18d4efc279fd853a9e82444f628",
+          "interface": "1260b76f1700370cfa3da65dbfb70ca0c530f0e9832ff35d10b07676c260d50b",
+          "kind": "sequence_with_abort",
+          "name": "stdlib.to_vec",
+          "occurrences": 162,
+          "provider": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+          "receipt": "30cee4ebc3ff1ffb2ff03252a881656eb62421cb1ba3bbfa6013f39a7f618cf3",
+          "required": "77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f",
+          "signature": "e4cba34dc9aac60b92da6b8798ad5d8a28b66dd19335857acf4d2ed1a7d1147f",
+          "triples": 16
+        }
+      },
+      "status": "PARTIALLY_VERIFIED",
+      "version": "316b7414f7158e8aa24baf338015e2122d25689f54409987a2faf3f59c1a6e8d"
+    },
+    "packages/bootstrap_spg_framing": {
+      "providers": {
+        "stdlib.extend_from_slice": {
+          "assumptions": [],
+          "boundary": "d1a31588dc03922396bdc73ab193c6f8cdc28400ef1de1ab7c0d6aa2a8341bf3",
+          "checks": 39,
+          "implementation": "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc",
+          "interface": "753a626d778bd2fdd30834e3cd0a5d3fb9764e8ca16c74b49198e0260aa8955e",
+          "kind": "sequence",
+          "name": "stdlib.extend_from_slice",
+          "occurrences": 39,
+          "provider": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+          "receipt": "505bc9be1fe670cb86d84b6a5af4216ebf757875be61dbb8c9a85229962ff51f",
+          "required": "c1a92bcb814947fea9a792e3da58c59f46d457ea22f7cb3419f28fca68a4a08c",
+          "signature": "1c868a1b9c782b1736a53640039707febbb1019c304390a71cac47c544fe0fb0",
+          "triples": 29
+        },
+        "stdlib.push_value": {
+          "assumptions": [],
+          "boundary": "52312f8a3212e75767ce7850f0c65f77c8ee65f2ab98913871fb7d25d2ef92ad",
+          "checks": 29,
+          "implementation": "eb4f54d3cf9b690ded8d7dd3fb711368d07a0ef2411b1ab89174a8e15497d159",
+          "interface": "da68e209401299be3c2f1389cc89141826eed7c3ac894a5bcbdcecf62a1cf95f",
+          "kind": "sequence",
+          "name": "stdlib.push_value",
+          "occurrences": 29,
+          "provider": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+          "receipt": "884837b020ba2b16f19b7825d6b41723fb6b050b9e46ff1ecde038f2fcffaac3",
+          "required": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+          "signature": "ce24e1f1be9278e71215da70f87cd544b29f9f68b4fd8c489ec4af59b2e6f8b8",
+          "triples": 26
+        },
+        "stdlib.to_vec": {
+          "assumptions": [
+            "sha256:f38a4a532d5b604cd8a3d35b61ee1d781a81f2b1fe4b28b134e3ebd433ff44cf"
+          ],
+          "boundary": "beac9efeb2b8b30fce07b0049810a54c0d054227c43534854e7f2f9462880744",
+          "checks": 32,
+          "implementation": "2586a4057dfe353139650e34f95ac01cb28ed18d4efc279fd853a9e82444f628",
+          "interface": "1260b76f1700370cfa3da65dbfb70ca0c530f0e9832ff35d10b07676c260d50b",
+          "kind": "sequence_with_abort",
+          "name": "stdlib.to_vec",
+          "occurrences": 32,
+          "provider": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+          "receipt": "0bf4146d1ac8227311a7f46e0a6953f21f70fb05dae2ee498eaac7da430cfdaf",
+          "required": "77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f",
+          "signature": "e4cba34dc9aac60b92da6b8798ad5d8a28b66dd19335857acf4d2ed1a7d1147f",
+          "triples": 31
+        }
+      },
+      "status": "PARTIALLY_VERIFIED",
+      "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a"
+    },
+    "packages/profiles/linux-core/stdlib": {
+      "providers": {
+        "builtin.trap": {
+          "assumptions": [
+            "sha256:f38a4a532d5b604cd8a3d35b61ee1d781a81f2b1fe4b28b134e3ebd433ff44cf"
+          ],
+          "boundary": "409bdfd9f265b08d9ae8da47b775b86842a9e7ab9299bd903026046b9950f7f0",
+          "checks": 9,
+          "implementation": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2",
+          "interface": "bade2269c9d12db483a36295cf56f9864b34f66e8fbfe33777a5e12b08acaeb7",
+          "kind": "assumed_abort",
+          "name": "builtin.trap",
+          "occurrences": 9,
+          "provider": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+          "receipt": "7f63b7745fe06817523b7fb370c3439bcfe7ec61f47906947ad646c91f82a15d",
+          "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "signature": "67794dc3f92b5bfd0be9780ae6796e04eeeb621090d64fa0551deba9965a8de3",
+          "triples": 6
+        }
+      },
+      "status": "PARTIALLY_VERIFIED",
+      "version": "fda3e677bb767ab27d9b95501ff9e922da9f118988ad8070e31b64b6d27fa1b2"
+    },
+    "packages/profiles/linux-examples/stdlib": {
+      "providers": {
+        "builtin.trap": {
+          "assumptions": [
+            "sha256:f38a4a532d5b604cd8a3d35b61ee1d781a81f2b1fe4b28b134e3ebd433ff44cf"
+          ],
+          "boundary": "409bdfd9f265b08d9ae8da47b775b86842a9e7ab9299bd903026046b9950f7f0",
+          "checks": 8,
+          "implementation": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2",
+          "interface": "bade2269c9d12db483a36295cf56f9864b34f66e8fbfe33777a5e12b08acaeb7",
+          "kind": "assumed_abort",
+          "name": "builtin.trap",
+          "occurrences": 8,
+          "provider": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+          "receipt": "d33b6a33f05d551a55887f4de36f59d3c1b1c68482dbcb90b11bd1c0934bdb50",
+          "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "signature": "67794dc3f92b5bfd0be9780ae6796e04eeeb621090d64fa0551deba9965a8de3",
+          "triples": 5
+        }
+      },
+      "status": "PARTIALLY_VERIFIED",
+      "version": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+    },
+    "packages/profiles/linux-framing/stdlib": {
+      "providers": {
+        "builtin.trap": {
+          "assumptions": [
+            "sha256:f38a4a532d5b604cd8a3d35b61ee1d781a81f2b1fe4b28b134e3ebd433ff44cf"
+          ],
+          "boundary": "409bdfd9f265b08d9ae8da47b775b86842a9e7ab9299bd903026046b9950f7f0",
+          "checks": 8,
+          "implementation": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2",
+          "interface": "bade2269c9d12db483a36295cf56f9864b34f66e8fbfe33777a5e12b08acaeb7",
+          "kind": "assumed_abort",
+          "name": "builtin.trap",
+          "occurrences": 8,
+          "provider": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+          "receipt": "d33b6a33f05d551a55887f4de36f59d3c1b1c68482dbcb90b11bd1c0934bdb50",
+          "required": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "signature": "67794dc3f92b5bfd0be9780ae6796e04eeeb621090d64fa0551deba9965a8de3",
+          "triples": 5
+        }
+      },
+      "status": "PARTIALLY_VERIFIED",
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+    },
+    "packages/profiles/linux-syscall-examples/pipe_frame": {
+      "providers": {
+        "syscall_example_ops.pipe_result": {
+          "assumptions": [],
+          "boundary": "f55ad698f2cd9714dfbed03ea6edb3832732e937e39faddad3c18d4e17177274",
+          "checks": 1,
+          "implementation": "25e0db4fb2006139fa046e814c9721a36d96ffed363e64cbf990241994cd1005",
+          "interface": "f8baf59a376b02a138ebca09209dae489c1b863678b6edee9118e58571c60aaa",
+          "kind": "scalar",
+          "name": "syscall_example_ops.pipe_result",
+          "occurrences": 1,
+          "provider": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7",
+          "receipt": "60ddc2ccebee38adad3e712fda64b424747ec63d37da5488d6ba50340e539a99",
+          "required": "cee688bbcce347b41b2e99e2db13d16ccdf5fdaf30cc92ed8935c4d82a569046",
+          "signature": "6314ad8dc7395ebe83341414f071293dcab180f131403e31c4d59e1cc6bf636e",
+          "triples": 1
+        }
+      },
+      "status": "VERIFIED",
+      "version": "927a82b24b237b9dbf145595bbfd8fc35d4323c1a503f0993e03df4743b00ceb"
+    },
+    "packages/profiles/linux-syscall-examples/syscall_entry_flow": {
+      "providers": {
+        "syscall_example_ops.advance": {
+          "assumptions": [],
+          "boundary": "d7a8ca825cd4872825684fa152054418e970694d2d60ca34b1c43c506a1c5efb",
+          "checks": 1,
+          "implementation": "bd3574148e0edc0e0e4f0235239dfa6ba496b8f87fb0cbcfc4d5ebaebbe5759b",
+          "interface": "94c225a36ca725bf334290429c2a1543e804ffb9895c49cbcc82e92321e65e88",
+          "kind": "scalar",
+          "name": "syscall_example_ops.advance",
+          "occurrences": 1,
+          "provider": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7",
+          "receipt": "9b34948df0096149f1fdd54edfbb6e2b4f659406bd643fbb27ae8ff7f68f56b1",
+          "required": "199610a87098b5729d46c29bb39e27ebdc8bb1b003364ba3d2c22859c2ccb5fd",
+          "signature": "267c193171ec30e964b8709aedbc027f7966955ebf813276a1f1ed376537cec9",
+          "triples": 1
+        },
+        "syscall_example_ops.copy_result": {
+          "assumptions": [],
+          "boundary": "17c6d8cf1f7f4642c4f6a5954590fe9d39f414082194225cce80683081ee441f",
+          "checks": 1,
+          "implementation": "24096039a6be11f21010503b0f6a08cc9b6fee7aff5aebacdae27d6f3ca59979",
+          "interface": "ce4862e760baa65c29b728bc1f44ad7370d6981fadd0ecae572c53f0245f0eb5",
+          "kind": "scalar",
+          "name": "syscall_example_ops.copy_result",
+          "occurrences": 1,
+          "provider": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7",
+          "receipt": "1d11d0ca667980e8ccdee5a6ef03b0f2da5e2c4113fe6c31c1fe5ea4185f498c",
+          "required": "0dd56e666b145eaa7ca637d06097290df3c049f8d583625e07d74ae052b13e60",
+          "signature": "bd344fe141ff0620ec8f4dd6185d302753cd3f909a8922d38d656a098f99edb0",
+          "triples": 1
+        },
+        "syscall_example_ops.diagnostic_errno": {
+          "assumptions": [],
+          "boundary": "ea118f16f9604ddc778981397981df787222d2c7e958e6d9c68fa835551d8b91",
+          "checks": 14,
+          "implementation": "c30126f7e1b443a0111b12799132575ff7165a8fbb969faf86d6aaca21e01462",
+          "interface": "8dec63aead85fcc6ec7ae53d90afcc56eeda9d5b1f4194e76c79009d27c836ce",
+          "kind": "scalar",
+          "name": "syscall_example_ops.diagnostic_errno",
+          "occurrences": 1,
+          "provider": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7",
+          "receipt": "ff4ef8471ec66eb9a02eebddc205b73c59c82e28e55392517302114ccfde0572",
+          "required": "256cef459087284564b4562aeb78950b7f1b1f78577a6d44cbe76146b6d065df",
+          "signature": "1217d51f5a148dca1737dcd79ab12d9074467fe375d0a2d23e5a939b72289bb1",
+          "triples": 1
+        },
+        "syscall_example_ops.pipe_exchange": {
+          "assumptions": [],
+          "boundary": "41a3cdd5ee572d27eac2b494b6c2d9a2b5a2b4afba182db9f8834a1ac943338a",
+          "checks": 1,
+          "implementation": "2c1140967264d4bcde2c89cbb37fc0dabc7a428b8e6d722199e760975c5c46a2",
+          "interface": "aedcb53704ec976e935a20434177a300dbb2a99941093b4f450e18c4454f257d",
+          "kind": "scalar",
+          "name": "syscall_example_ops.pipe_exchange",
+          "occurrences": 1,
+          "provider": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7",
+          "receipt": "aad5c819ac7ebec34fbadf7b51493e84885cbf6010a728eac278d90ddf843b7f",
+          "required": "1e85fbcf048528376f6b0ee12ff90b48c48f82d1dcbec8ed8cb299de481ae01b",
+          "signature": "19c29e1402c2b9ab5d88c4872399f0c841ea01bbed081a9e65edc2c079b8d61c",
+          "triples": 1
+        },
+        "syscall_example_ops.pipe_result": {
+          "assumptions": [],
+          "boundary": "f55ad698f2cd9714dfbed03ea6edb3832732e937e39faddad3c18d4e17177274",
+          "checks": 1,
+          "implementation": "25e0db4fb2006139fa046e814c9721a36d96ffed363e64cbf990241994cd1005",
+          "interface": "f8baf59a376b02a138ebca09209dae489c1b863678b6edee9118e58571c60aaa",
+          "kind": "scalar",
+          "name": "syscall_example_ops.pipe_result",
+          "occurrences": 1,
+          "provider": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7",
+          "receipt": "8b4df4bc4e41ca497eaf53afb12c7f875246671c0a8edbbad957451a38c94ad3",
+          "required": "cee688bbcce347b41b2e99e2db13d16ccdf5fdaf30cc92ed8935c4d82a569046",
+          "signature": "6314ad8dc7395ebe83341414f071293dcab180f131403e31c4d59e1cc6bf636e",
+          "triples": 1
+        },
+        "syscall_example_ops.read_window": {
+          "assumptions": [],
+          "boundary": "976501a5c0af38b82a9c73073c1a7c73d3bb22df51e1db49564024eb607e85da",
+          "checks": 1,
+          "implementation": "11a4ddaf4936268f854df89ee299e0bd256b8cce43e01e383abbb7d52a830a93",
+          "interface": "d160e61d26618fba427cef53196541f2bec9b35acecd5040f639ab67344f0a1e",
+          "kind": "scalar",
+          "name": "syscall_example_ops.read_window",
+          "occurrences": 1,
+          "provider": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7",
+          "receipt": "faa65f71aa362c29d75b18d0dbf4732ffe64cef6f2d99875f9bbc784a545377a",
+          "required": "7413c8bebee9c3f0d94fea2569dbf5fddb57de258d46f784d691eaa072442030",
+          "signature": "c570ac8f5acedcf028b0e7546400c16257420d39aff6c241fd004da0b6eae3be",
+          "triples": 1
+        },
+        "syscall_example_ops.tcp_result": {
+          "assumptions": [],
+          "boundary": "ad466f94b29b6e2e194e9b2b4993e37164f8a1575d5e1a1502e056b58d21b851",
+          "checks": 1,
+          "implementation": "f63fe36f8c137d8b2b36a207517a9a060b792896e4096c9f621629630e736aed",
+          "interface": "41ed586fd34aeb8de8f35112862b37548cdffad4d78951b629220dfb5f32496f",
+          "kind": "scalar",
+          "name": "syscall_example_ops.tcp_result",
+          "occurrences": 1,
+          "provider": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7",
+          "receipt": "986eba3077a9a3ecb50a91c3cc70be82ce7baefd92212b7952814761108e8561",
+          "required": "6cd14ffd790fc0662675cee390545da9b6db704ac62ab28086ee5951279707fd",
+          "signature": "09eb44bbbc2a7060bd6f5626f962f720ca91fb97cb4447f143dd6084ba96ca84",
+          "triples": 1
+        },
+        "syscall_example_ops.wait_result": {
+          "assumptions": [],
+          "boundary": "68e8e314fe2b82b36eae9e83e6e7a77505b5efd1f967de83da79bc0a5b7f5f86",
+          "checks": 1,
+          "implementation": "2c9b4752df4e44fe22db9913c94cd8e13f683375b5126f44ce3ef16516f63a53",
+          "interface": "a9f9dc8515d662281eb944279e4fe233a419cc205ad113f72e58281742479779",
+          "kind": "scalar",
+          "name": "syscall_example_ops.wait_result",
+          "occurrences": 1,
+          "provider": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7",
+          "receipt": "a6950cda3df9d5e0e10cb669302c09cb6390b8d75a93a088c0df60271ae96e6e",
+          "required": "345fe1e5516632d1cfa331f3c87cad1d2fa4680af5d37d32591fa4643546099e",
+          "signature": "ab0fdea6aecfda566500f5bc84165bb62ebb0d304d987d5d999096c1fa6c0467",
+          "triples": 1
+        }
+      },
+      "status": "VERIFIED",
+      "version": "fa962602e203f0cfd73dd1ba107de6790990bd61f28a51d2bdc83c30d3494936"
+    }
+  },
+  "triples": {
+    "assumed_abort": 16,
+    "scalar": 9,
+    "sequence": 69,
+    "sequence_with_abort": 47
+  }
+}
