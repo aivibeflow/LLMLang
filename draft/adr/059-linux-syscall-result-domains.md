@@ -25,6 +25,20 @@ contract, raw primitive, and target ABI. A reachable wrapper without an
 approved matching fact reports `UNSUPPORTED`. Package publication
 preserves the contract rows.
 
+### Descriptor ownership boundary for 0006 and 0008
+
+The 2026-12-26 19:43:49 MSK decision accepts only D of the
+[application proposal](proposal-059-linux-application-roles.md)
+at `fd0f47ac90991fc339db5b570c57fe9698af79f7`.
+[ADR-065](065-affine-resource-contracts.md) governs the conditional
+ownership consequences of independently proven pipe2, socket and accept
+success. A signed raw word, copied output, modeled branch or historical
+wrapper supplies no such evidence. Failure issues no owner. The decision
+adds no syscall fact or provider. Each role still needs its own exact
+correspondence, contracts and target evidence. Foreign memory and process
+authority remain separate. No duplication or replacement operation is
+authorized by this amendment.
+
 ### Unified Linux x86-64 return type
 
 The active unified Linux x86-64 boundary returns ordinary LLMLang

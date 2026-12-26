@@ -1016,6 +1016,26 @@ reconciliation of that acquisition. A copy of the handle is not
 evidence of identity or ownership. This model does not add a
 persistent schema or establish general checker conformance.
 
+For Linux x86-64 application descriptors, independently established
+pipe2 success issues distinct ordered read and write owners. Socket
+success issues a fresh owner and accept success issues a fresh connected
+owner while preserving the listener and client. Failures issue nothing.
+An integer or partial output cannot issue an owner. Each capability
+binds a specific descriptor table, slot and fresh acquisition, even if
+the number is recycled. Moves carry the cleanup debt and restrictions.
+Exclude competing close, duplication, replacement, flag changes, I/O
+and exec. A loan covers only its named operation and ends before a
+conflict. Permit poll or read on the reader, write on the writer, bind
+then listen or connect on an appropriate fresh socket, getsockname or
+accept on a listener, and transfers on connected endpoints. None consumes
+the owner. Invalid protocol state after error permits cleanup only.
+Preserve these dispositions through joins. A returned Linux close
+consumes once even on error. Record any failure, never retry and still
+attempt remaining cleanup. Quarantine unknown disposition without use,
+release or inferred recovery. This ownership rule does not establish
+kernel correspondence, foreign output or loan safety, process semantics,
+duplication or replacement rights, durability or progress.
+
 A synchronous destructor is not necessarily non-blocking. In every
 coroutine, check the selected destructor and recursive member
 cleanup on each reachable exit; do not insert an implicit offload.

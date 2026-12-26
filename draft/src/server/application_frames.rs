@@ -282,7 +282,15 @@ pub(super) fn preflight(package: &Package, source: &str) -> Result<()> {
     };
     frame["source_hash"] = json!(hash(&("llmlang-linux-frame-source/v1",source))?);
     frame["application_admitted"] = json!(false);
-    Err(validation(message).with_verification(json!({"linux_frame":frame})))
+    let mut diagnostic = json!({"linux_frame":frame});
+    if matches!(role, "pipe2" | "getsockname") {
+        let mut evidence = super::native_resource::affine::application_descriptor::conditional(
+            role == "getsockname",
+        )?;
+        evidence["source_hash"] = frame["source_hash"].clone();
+        diagnostic["descriptor_ownership"] = evidence;
+    }
+    Err(validation(message).with_verification(diagnostic))
 }
 
 fn layout(server: &Server, owner: &Program, frame: &Value) -> Result<Value> {

@@ -3,6 +3,7 @@
 //! The caller supplies admitted operations and reachable branch inputs. Source
 //! admission, result matching, and reachability analysis are outside this model.
 
+pub(crate) mod application_descriptor;
 pub(crate) mod checked_release;
 pub(crate) mod cleanup_exit;
 pub(super) mod file_close;

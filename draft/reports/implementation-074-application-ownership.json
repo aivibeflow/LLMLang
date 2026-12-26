@@ -1,0 +1,201 @@
+{
+  "0006": {
+    "conditional": {
+      "assumed_inputs": "abstract_success_or_failure_and_exclusive_table_slots",
+      "conditional_paths": 21,
+      "foreign_memory_checked": false,
+      "issuers": [
+        "pipe2"
+      ],
+      "kernel_issuance_checked": false,
+      "native_correspondence_checked": false,
+      "protected_storage_checked": false,
+      "refused_edits": [
+        [
+          "write(fds[1]",
+          "write(fds[0]"
+        ],
+        [
+          "read(fds[0]",
+          "read(fds[1]"
+        ],
+        [
+          "close(fds[0]",
+          "close(fds[1]"
+        ],
+        [
+          "O_CLOEXEC",
+          "0"
+        ]
+      ],
+      "scope": "ADR-065/D",
+      "source_hash": "5d6d8979f04c339e68962472b685cbe181a83ec0dbbaa90414a86e1ee6a96003"
+    },
+    "missing": [
+      "pipe2",
+      "poll"
+    ],
+    "refusal": "pipe frame still requires pipe2 and poll contracts and descriptor ownership",
+    "selected_imports": {
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    }
+  },
+  "0008": {
+    "conditional": {
+      "assumed_inputs": "abstract_success_or_failure_and_exclusive_table_slots",
+      "conditional_paths": 57,
+      "foreign_memory_checked": false,
+      "issuers": [
+        "socket",
+        "accept"
+      ],
+      "kernel_issuance_checked": false,
+      "native_correspondence_checked": false,
+      "protected_storage_checked": false,
+      "refused_edits": [
+        [
+          "accept(listener,",
+          "accept(client,"
+        ],
+        [
+          "connect(client,",
+          "connect(listener,"
+        ],
+        [
+          "close(listener",
+          "close(client"
+        ],
+        [
+          "client >= 0",
+          "client > 0"
+        ]
+      ],
+      "scope": "ADR-065/D",
+      "source_hash": "e9eff9a521e7f118ca1f8951a63369377ceb5a972b907bdca56037c1d5a7fe25"
+    },
+    "missing": [
+      "socket",
+      "bind",
+      "listen",
+      "getsockname",
+      "connect",
+      "accept"
+    ],
+    "refusal": "socket frame still requires address output bounds, socket contracts and descriptor ownership",
+    "selected_imports": {
+      "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "linux_net": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091",
+      "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    }
+  },
+  "scalar_only": {
+    "disposition": {
+      "boogie_sha256": "be81ca04096dadad651b7f6cfeb44432218e7e5dfdc6a324578b62fc986585cb",
+      "identity": {
+        "implementation_hash": "71bbb170d65756eb95ffaae23c3f40ea9998ea0d6edc89fc0ffd02bfbc521129",
+        "provided_contract_hash": "29cfb3d313b4868804563992f634d01428af172c38cad79aa0542e95dd485996",
+        "required_or_public_contract_hash": "29cfb3d313b4868804563992f634d01428af172c38cad79aa0542e95dd485996"
+      },
+      "post": "((result != 2) == returned) and ((result == 1) == (returned and failed)) and (result == 0 or result == 1 or result == 2)",
+      "rejected": [
+        {
+          "boogie_sha256": "951d6a986d3e6042500ea35b871373f0fde2399cad86db315c528e9d57f90c5a",
+          "errors": 1,
+          "new": "0i32",
+          "old": "2i32"
+        },
+        {
+          "boogie_sha256": "b5e15ab45b3de7356bf010644be87236a358967122c6f5a26aa44c3a5c3862a3",
+          "errors": 1,
+          "new": "0i32",
+          "old": "1i32"
+        }
+      ],
+      "signature": "(returned: Bool, failed: Bool) -> I32",
+      "source": "{ if returned == false { return 2i32; } if failed { return 1i32; } return 0i32; }",
+      "summary": {
+        "errors": 0,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 2
+      }
+    },
+    "instance": {
+      "boogie_sha256": "25bab27a88b51a838e8a76970375a892cceccab8c93eb56c7313b14cc49c0824",
+      "identity": {
+        "implementation_hash": "8672aac76ba19ace79c0a801b6778456eb9c9e6947172ce6bccb30c6b025c5f0",
+        "provided_contract_hash": "255991277bcb8d9c277f093093f51563e6fe124bb1fe96942abc7b1e53475fc1",
+        "required_or_public_contract_hash": "255991277bcb8d9c277f093093f51563e6fe124bb1fe96942abc7b1e53475fc1"
+      },
+      "post": "(result == 0 or result == 1) and ((result == 1) == (table == expected and slot == target and generation == current))",
+      "rejected": [
+        {
+          "boogie_sha256": "eb7808d2711e4de0d135a047b136d5984e869d2b8286ed2fdbe33680ed14f0da",
+          "errors": 1,
+          "new": "table != table",
+          "old": "table != expected"
+        },
+        {
+          "boogie_sha256": "57002df383a6481c61b5d6213087f1b1d00e280a6cbd853b04a480ac12d5fbe0",
+          "errors": 1,
+          "new": "slot != slot",
+          "old": "slot != target"
+        },
+        {
+          "boogie_sha256": "979dcc2d57378aa066bc8a9be43746035c5970b728ef9aeb87485f9638850ef2",
+          "errors": 1,
+          "new": "generation != generation",
+          "old": "generation != current"
+        }
+      ],
+      "signature": "(table: I64, expected: I64, slot: I32, target: I32, generation: I64, current: I64) -> I32",
+      "source": "{ if table != expected || slot != target || generation != current { return 0i32; } return 1i32; }",
+      "summary": {
+        "errors": 0,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 2
+      }
+    },
+    "pair": {
+      "boogie_sha256": "9f1858cc8cb841e4561fad33c34480ba2f7b4c30e6364cc31002bc6d19e8f3d0",
+      "identity": {
+        "implementation_hash": "60ab7778a54376cb0c9048d27c4c0536de64a2af4ac6133b467dbcfd474006c4",
+        "provided_contract_hash": "230d7252c2b3701bd3069bebc62b6c4ec38373ab645ee8886ef6ceb458306b50",
+        "required_or_public_contract_hash": "230d7252c2b3701bd3069bebc62b6c4ec38373ab645ee8886ef6ceb458306b50"
+      },
+      "post": "(result == 0 or result == 1) and ((result == 1) == (issued and reader >= 0 and writer >= 0 and reader != writer))",
+      "rejected": [
+        {
+          "boogie_sha256": "dba3fdbb30ed96d51fed74e070e03ec8598b220e84861cc1e7863db84418beb1",
+          "errors": 1,
+          "new": "issued == true",
+          "old": "issued == false"
+        },
+        {
+          "boogie_sha256": "dd8b1ec3c024fbf73c78c48613a5e311c911a6421625c8092812da86d1b1bbae",
+          "errors": 1,
+          "new": "reader <=",
+          "old": "reader <"
+        },
+        {
+          "boogie_sha256": "07afc94b01e8e9b44127a1400fb80a85be0530738173192433d964cccc3b3345",
+          "errors": 1,
+          "new": "reader <",
+          "old": "writer <"
+        },
+        {
+          "boogie_sha256": "bb725dad00200cbb9dd3cc9ee9c9f234b7f92767e3270ddb1edfd4b2dcf65cee",
+          "errors": 1,
+          "new": "reader != writer",
+          "old": "reader == writer"
+        }
+      ],
+      "signature": "(issued: Bool, reader: I32, writer: I32) -> I32",
+      "source": "{ if issued == false || reader < 0i32 || writer < 0i32 || reader == writer { return 0i32; } return 1i32; }",
+      "summary": {
+        "errors": 0,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 2
+      }
+    }
+  }
+}
