@@ -2099,6 +2099,7 @@ impl Server {
         output.ordinary_launchers = startup_frame::ordinary_launcher::check_program(
             self, program, package, &bindings, &output, target,
         )?;
+        startup_frame::output_spans::check(self, program, &mut output)?;
         if let Some(expected) = expected_native {
             if !program.unified {
                 return Err(invalid("expected_native_resolutions only applies to unified builds"));
