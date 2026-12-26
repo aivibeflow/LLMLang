@@ -2060,3 +2060,55 @@ never cache inputs. Header generation and the normal publication path
 still run. Timing journal category `native-action` reports key computation
 and either hit (restore) or miss (including rustc) with the action digest. This gives no proof
 credit and leaves verification status unchanged.
+
+### Private Linux native action exchange
+
+The optional [RUSTC adapter](native_action_exchange.py) shares one backend
+action between trusted local daemons on a fixed Linux x86-64 build image.
+It recognizes the optimized single-static-import C shared command emitted
+by this server. All other commands use the configured compiler directly.
+Keep the process-local cache off so a local hit cannot skip authorization.
+The server still checks packages, resolves archives, generates the header
+and publishes the build. Only the complete compiler ELF crosses the
+exchange. No proof or caller authority is transferred.
+
+Start the adapter with `--serve DIRECTORY` in a new owner-only directory.
+It listens on IPv4 loopback and writes its ephemeral port to `port`.
+Give each daemon a distinct private file of 32 random bytes and place a
+copy under `DIRECTORY/peers/<id>`, where id is the lowercase SHA-256 hex
+digest of those bytes. Keep the directory private to the trusted operator.
+Supply `policy.json` with arrays `readers` and `publishers` containing
+admitted ids. Replace that file atomically. A producer needs both roles
+to populate a miss. Each authenticated lookup checks the current reader
+and the original publisher. Removing a role denies reuse, and restoring
+the role explicitly reauthorizes existing entries. Restart to clear all
+eight FIFO slots. Concurrent offers preserve the first complete entry.
+
+Set these environment variables separately for each server.
+
+| Setting | Value |
+| --- | --- |
+| RUSTC | Absolute path of the executable adapter |
+| LLMLANG_ACTION_DIR | Absolute exchange directory |
+| LLMLANG_ACTION_KEY | The daemon's private file |
+| LLMLANG_ACTION_COMPILER | Absolute backend executable path |
+| LLMLANG_ACTION_IMAGE | Lowercase SHA-256 of the operator's fixed build image inventory |
+| LLMLANG_ACTION_REGISTRY | Optional ordered registry TOML to compare against the checkout |
+| LLMLANG_ACTION_JOURNAL | Optional private append-only diagnostic path |
+
+Use an immutable checkout and a fixed PATH, sysroot, loader, linker,
+compiler dependencies and startup files. The adapter hashes the server,
+launcher, compiler, emitted Rust, command and staged library inputs and
+binds the operator-supplied image digest. It does not enforce image
+immutability. Eligible compiles run with only PATH and LC_ALL=C and a
+relative source name. Registry mismatch, role denial and revoked entries
+compile locally without publication. Transport or integrity errors fail
+the build. Artifacts larger than 16 MiB stay local.
+
+The exchange uses standard-library HMAC-SHA256 with fresh challenges for
+both directions. Transport is local and unencrypted. Use only on a
+trusted single-user machine with private storage and trusted publishers.
+A publisher can supply executable bytes. This profile supplies no isolation
+against hostile local processes, no distributed trust service and no
+multi-host transport. See the [controlled trial](../../../research/toolchain-and-collaboration/RT-11/PRIVATE-ACTION-EXCHANGE-01/protocol.md)
+for the scope and executable test setup.
