@@ -14,6 +14,8 @@ that materially advance delivery. An open criterion does not require another
 toy model or synthetic comparison when a necessary production capability is
 missing. Record the blocker and implement the prerequisite when feasible or defer.
 
+The [multi-agent development protocol](MULTI-AGENT-DEVELOPMENT.md) governs task selection and ownership across accounts. This plan defines deliverables and evidence, not a grant to start work. Before executing any item, identify its canonical issue and obtain the coordinator's current scoped grant; verify dependencies and respect the protocol's integration, promotion and existing-work transition rules. Plan authority to perform research without seeking a new design decision does not waive coordination or verification.
+
 ## 1. Plan scope
 
 Agents can complete the research programme through the final compatibility audit and recommendations without recruiting participants, requesting decisions or waiting for approval. Start with the [research index](research/README.md), check the [research register](RESEARCH.md) and current [architecture decisions](draft/ARCHITECTURE-DECISIONS.md), then pick the remaining question in the relevant stage. An open issue can describe work already covered by an accepted decision or an experiment.
