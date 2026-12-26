@@ -676,11 +676,25 @@ def main():
     parser.add_argument("--timeout", type=float, default=DEFAULT_TIMEOUT, help="request timeout in seconds")
     parser.add_argument("--stdio", action="store_true", help="bridge stdin/stdout to the daemon")
     endpoint = parser.add_mutually_exclusive_group(required=True)
+    endpoint.add_argument("--boolean-evidence", action="store_true",
+                          help="offline sequence evidence, use capabilities or check -")
     endpoint.add_argument("--url", help="LLMLang daemon MCP endpoint URL")
     endpoint.add_argument("--state-dir", help="state directory whose daemon to ensure and use")
     parser.add_argument("--server", metavar="PATH",
                         help="llmlang-server binary used by --state-dir to start a daemon")
     args = parser.parse_args()
+    if args.boolean_evidence:
+        import boolean_evidence
+        if args.stdio or args.server:
+            parser.error("offline evidence does not use a server")
+        if args.method == "capabilities" and args.params == "{}":
+            print(json.dumps(boolean_evidence.CAPABILITIES))
+            return 0
+        if args.method != "check" or args.params != "-":
+            parser.error("expected capabilities or check -")
+        result = boolean_evidence.request(sys.stdin.buffer.read(65537))
+        print(json.dumps(result))
+        return int(result["status"] not in ("unsat", "sat"))
     if args.stdio:
         if args.method is not None:
             parser.error("--stdio takes no MCP method")
