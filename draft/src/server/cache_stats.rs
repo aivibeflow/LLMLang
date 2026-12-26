@@ -29,6 +29,7 @@ struct Counters {
     native_cleanup_proofs: Lookups,
     direct_z3_checks_started: u64,
     history_lookups: Lookups,
+    projected_input_sat: Lookups,
 }
 
 thread_local! {
@@ -80,6 +81,9 @@ impl Scope {
                 "lookups": counts.history_lookups},
             "direct_z3_checks_started": counts.direct_z3_checks_started,
         });
+        if counts.projected_input_sat.hits + counts.projected_input_sat.misses != 0 {
+            stats["projected_input_sat"] = json!(counts.projected_input_sat);
+        }
         if counts.native_cleanup_proofs.hits != 0 || counts.native_cleanup_proofs.misses != 0 {
             stats["native_cleanup_proofs"] = json!(counts.native_cleanup_proofs);
         }
@@ -123,6 +127,10 @@ pub(super) fn verdict<T>(admitted: Option<T>) -> Option<T> {
 
 pub(super) fn history_lookup(hit: bool) {
     update(|stats| stats.history_lookups.record(hit));
+}
+
+pub(super) fn projected_input_sat(hit: bool) {
+    update(|stats| stats.projected_input_sat.record(hit));
 }
 
 pub(super) fn direct_z3_check() {

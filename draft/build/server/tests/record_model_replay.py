@@ -32,6 +32,7 @@ class Meter:
         assert s["boogie_batches_started"] == 0
         assert s["certificates"] == {"generated": 0, "replayed": 0}
         assert s["verification_runs"]["certificates_rechecked"] == 0
+        assert s.get("projected_input_sat") == {"hits": 2, "misses": 1}, (label, s)
         self.stats[label] = [s["direct_z3_checks_started"], s["verdicts"]["hits"], s["verdicts"]["misses"]]
         if method == "verify_workspace":
             report = result["report"]["report"]
@@ -163,6 +164,8 @@ def traces(filename, stats):
             "other_verdict_hits": hits - (5 - len(models)),
             "verdict_misses": misses,
             "certificate_rechecks": 0,
+            "input_sat_hits": 2,
+            "input_sat_checks": 1,
         }
     return {"requests": results, "model_wires": wires, "warm_construction": construction}
 
@@ -198,7 +201,47 @@ def evidence(filename, measurements):
             "changed.verify",
         ):
             assert item["model_hits"] == 5
-    return dict(**data, **result)
+    before = json.loads(
+        (Path(__file__).resolve().parents[3] / "reports/record-model-replay.json").read_text()
+    )
+    assert all(before[k] == v for k, v in data.items())
+    for k in ("model_wires", "warm_construction"):
+        assert before[k] == result[k]
+    assert rows.keys() == before["requests"].keys()
+    for phase, item in rows.items():
+        old = before["requests"][phase]
+        assert old["direct"] == item["direct"] + 2
+        for k in (
+            "distinct_wires",
+            "model_solves",
+            "model_hits",
+            "other_verdict_hits",
+            "verdict_misses",
+            "certificate_rechecks",
+        ):
+            assert old[k] == item[k], (phase, k)
+        # The three prechecks alternate with the independent occurrence goals.
+        # Arithmetic and body obligations can appear on either side.
+        old_wires = old["other_solves"]
+        new_wires = item["other_solves"]
+        assert any(
+            old_wires[i] == old_wires[i + 2] == old_wires[i + 4]
+            and old_wires[: i + 2] + [old_wires[i + 3]] + old_wires[i + 5 :] == new_wires
+            for i in range(len(old_wires) - 5)
+        ), phase
+    # Record only deltas. All unchanged statement bytes and run identities
+    # remain in the checked baseline above.
+    return {
+        phase: {
+            "before": before["requests"][phase]["direct"],
+            "after": item["direct"],
+            "input_wire": item["other_solves"][0],
+            "projected_input_sat": {"hits": item["input_sat_hits"], "misses": item["input_sat_checks"]},
+            "model_hits": item["model_hits"],
+            "certificate_rechecks": item["certificate_rechecks"],
+        }
+        for phase, item in rows.items()
+    }
 
 
 if __name__ == "__main__":

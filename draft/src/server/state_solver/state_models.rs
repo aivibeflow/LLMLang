@@ -207,6 +207,113 @@ pub(super) fn validate(
     (expected == *row).then_some(())
 }
 
+// One previous SAT model, confined to one evaluate() and its solver.
+// Nothing here authorizes any of the component-specific output goals.
+#[derive(Default)]
+pub(super) struct InputSat(Option<(Value, Vec<Value>)>);
+
+impl InputSat {
+    fn key(
+        job: &Value,
+        script: &str,
+        args: &BTreeMap<String, String>,
+        fingerprint: Option<&Value>,
+    ) -> Option<Value> {
+        let c = &job["construction"];
+        let p = &c["parameters"];
+        let input = &job["projected_input"];
+        if args.len() != 2
+            || args.keys().any(|k| p[k] != "I32")
+            || input.get("calls").is_some()
+            || script.len() > 16384
+            || job.get("record_enums").is_some()
+            || job.get("record_words").is_some()
+        {
+            return None;
+        }
+        Some(json!([
+            fingerprint?,
+            job["implementation_hash"].as_str()?,
+            c["root_struct_impl_hash"].as_str()?,
+            job["root_type_hash"].as_str()?,
+            job["root_layout_hash"].as_str()?,
+            input,
+            p,
+            c["component_inputs"],
+            args,
+            script
+        ]))
+    }
+
+    fn valid(job: &Value, args: &BTreeMap<String, String>, model: &[Value]) -> Option<()> {
+        if args.len() != model.len() {
+            return None;
+        }
+        let source = &job["projected_input"];
+        let name = source["name"].as_str()?;
+        let mut values = BTreeMap::new();
+        for (k, v) in args.keys().zip(model) {
+            values.insert(
+                k.clone(),
+                scalar(job, job["construction"]["parameters"][k].as_str()?, v)?,
+            );
+        }
+        for rule in source["rules"].as_array()? {
+            let prefix: Vec<String> =
+                serde_json::from_value(rule["component_path"].clone()).ok()?;
+            if eval(
+                &rule["predicate"],
+                &mut |role, path| {
+                    if role != "self" {
+                        return None;
+                    }
+                    let full = prefix.iter().cloned().chain(path).collect::<Vec<_>>();
+                    values.get(&format!("{name}.{}", full.join("."))).copied()
+                },
+                64,
+            )? != Bool(true)
+            {
+                return None;
+            }
+        }
+        Some(())
+    }
+
+    pub(super) fn check(
+        &mut self,
+        job: &Value,
+        script: &str,
+        args: &BTreeMap<String, String>,
+        solver: &mut super::Solver,
+        deadline: Instant,
+    ) -> super::Result<bool> {
+        use super::Outcome;
+        let Some(key) = Self::key(job, script, args, solver.fingerprint.as_ref()) else {
+            return Ok(matches!(
+                solver.check(script, &[], false, deadline)?,
+                Outcome::Sat(_)
+            ));
+        };
+        let hit = self
+            .0
+            .as_ref()
+            .is_some_and(|(prior, model)| *prior == key && Self::valid(job, args, model).is_some());
+        crate::cache_stats::projected_input_sat(hit);
+        if hit {
+            return Ok(true);
+        }
+        self.0 = None;
+        let names = args.values().map(String::as_str).collect::<Vec<_>>();
+        let Outcome::Sat(model) = solver.check(script, &names, false, deadline)? else {
+            return Ok(false);
+        };
+        if Self::valid(job, args, &model).is_some() {
+            self.0 = Some((key, model));
+        }
+        Ok(true)
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::super::Cache;
@@ -275,5 +382,63 @@ mod tests {
             *bad.pointer_mut(field).unwrap() = value;
             assert!(!hit(&bad), "{bad}");
         }
+    }
+    #[test]
+    fn projected_sat_binds_ordered_inputs_and_revalidates_each_model() {
+        let mut solver = super::super::Solver::spawn().unwrap();
+        let deadline = Instant::now() + Duration::from_secs(10);
+        let names = ["input.left.x", "input.right.x"];
+        let rules = ["left", "right"].map(|side| {
+            let mut rule = lower();
+            rule["component_path"] = json!([side]);
+            rule
+        });
+        let job = json!({
+            "implementation_hash":"step","root_type_hash":"ty","root_layout_hash":"layout",
+            "projected_input":{"name":"input","struct_impl_hash":"start","rules":rules},
+            "construction":{"root_struct_impl_hash":"finish","component_inputs":names,
+                "parameters":{"input.left.x":"I32","input.right.x":"I32"}}
+        });
+        let mut script = String::new();
+        let args =
+            super::super::arguments(&mut script, &job["construction"]["parameters"]).unwrap();
+        script.push_str("(assert (>= arg_0 (- 20)))\n(assert (>= arg_1 (- 20)))\n");
+        let stats = crate::cache_stats::Scope::start();
+        let mut slot = InputSat::default();
+        let mut check = |slot: &mut InputSat| {
+            assert!(slot
+                .check(&job, &script, &args, &mut solver, deadline)
+                .unwrap());
+        };
+        check(&mut slot);
+        check(&mut slot);
+        for bad in [
+            json!([-21, 0]),
+            json!([0, 2147483648i64]),
+            json!([0]),
+            json!([0, true]),
+        ] {
+            slot.0.as_mut().unwrap().1 = bad.as_array().unwrap().clone();
+            check(&mut slot);
+        }
+        slot.0.as_mut().unwrap().0[0] = json!("other solver");
+        check(&mut slot);
+        let counts = stats.report(&Value::Null);
+        assert_eq!(counts["direct_z3_checks_started"], 6);
+        assert_eq!(counts["projected_input_sat"], json!({"hits":1,"misses":6}));
+        let key =
+            |j: &Value| InputSat::key(j, &script, &args, solver.fingerprint.as_ref()).unwrap();
+        for path in [
+            "/implementation_hash",
+            "/root_layout_hash",
+            "/projected_input/struct_impl_hash",
+            "/projected_input/rules/0/rule_hash",
+            "/construction/component_inputs/1",
+        ] {
+            let mut changed = job.clone();
+            *changed.pointer_mut(path).unwrap() = json!("other");
+            assert_ne!(key(&job), key(&changed));
+        }
+        assert!(InputSat::key(&job, &script, &args, None).is_none());
     }
 }

@@ -730,6 +730,7 @@ fn can_certify_construction(job: &Value) -> bool {
 
 fn evaluate_construction(
     job: &Value,
+    inputs: &mut state_models::InputSat,
     solver: &mut Solver,
     deadline: Instant,
     certificates: Option<&super::proof_certificates::Certificates>,
@@ -748,7 +749,7 @@ fn evaluate_construction(
             })?;
             writeln!(script, "(assert {invariant})").unwrap();
         }
-        if !matches!(solver.check(&script, &[], false, deadline)?, Outcome::Sat(_)) {
+        if !inputs.check(job, &script, &arguments, solver, deadline)? {
             return Err(invalid("cannot establish a satisfiable projected record input"));
         }
     }
@@ -1877,6 +1878,7 @@ pub(super) fn evaluate(
         super::run_timing::measure("backend-detail", "initialize state proof cache", || {
             Cache::open(request, solver)
         })?;
+    let mut inputs = state_models::InputSat::default();
     let mut reused = 0;
     let mut report = json!({});
     let composition_key = super::hash(&(
@@ -1923,7 +1925,7 @@ pub(super) fn evaluate(
                 "state_compatibility_jobs" => {
                     evaluate_compatibility(job, structures, solver, deadline)?
                 }
-                "state_construction_jobs" => evaluate_construction(job, solver, deadline, certificates.as_ref(), history)?,
+                "state_construction_jobs" => evaluate_construction(job, &mut inputs, solver, deadline, certificates.as_ref(), history)?,
                 "record_result_jobs" => evaluate_record_result(job, solver, deadline, closed.as_ref().zip(history), decimal.as_ref().zip(history))?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,

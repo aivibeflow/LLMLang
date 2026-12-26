@@ -1199,6 +1199,12 @@ See the [five signed state queries](../reports/static-state-models.md)
 for local verdict and function certificate accounting.
 See [ordinary record callers](../reports/record-model-replay.md) for
 repinning, changed inputs and recovery with damaged local models.
+When a projected construction checks the same eligible input repeatedly
+in one verification, `cache_stats.projected_input_sat` counts lookups.
+A miss asks Z3 for a fresh model. A hit validates the complete in-memory
+assignment against the current predicates. These counts are separate
+from local verdicts and certificate rechecks. See the
+[request-local example](../reports/record-input-reuse.md).
 Rejected or inconclusive checks remain eligible for a fresh attempt.
 In the verifier report, `reused_obligations` counts reused scalar
 procedures and `reused_checks` counts fully reused scalar checks.

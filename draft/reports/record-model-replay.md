@@ -55,6 +55,10 @@ obligations. This checkpoint changes no verifier authority or product rows.
 
 ## Reproduction
 
+The measurements and commands above and below describe checkpoint
+`be7ee6f4328b475ae64a1a2eca021a60c84ec721`. The current fixture checks
+the [request-local SAT delta](record-input-reuse.md) against that baseline.
+
 Use the [debug server setup](static-initializer-calls.md#reproduction)
 with Z3 4.13.3. Keep the Linux test trace in the temporary directory.
 

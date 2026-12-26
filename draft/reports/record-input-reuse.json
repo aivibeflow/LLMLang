@@ -1,0 +1,167 @@
+{
+  "changed.commit": {
+    "after": 4,
+    "before": 6,
+    "certificate_rechecks": 0,
+    "input_wire": "9e9918ff868182a3b43560e078a0ebfafdc5b464c345544b2736322434863008",
+    "model_hits": 5,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "changed.verify": {
+    "after": 8,
+    "before": 10,
+    "certificate_rechecks": 0,
+    "input_wire": "9e9918ff868182a3b43560e078a0ebfafdc5b464c345544b2736322434863008",
+    "model_hits": 3,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "client.commit": {
+    "after": 4,
+    "before": 6,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 5,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "client.verify": {
+    "after": 14,
+    "before": 16,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 5,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "damaged.verify": {
+    "after": 7,
+    "before": 9,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 2,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "foreign.commit": {
+    "after": 4,
+    "before": 6,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 5,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "foreign.verify": {
+    "after": 20,
+    "before": 22,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 0,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "initial.verify": {
+    "after": 11,
+    "before": 13,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 0,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "pairs.commit": {
+    "after": 4,
+    "before": 6,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 5,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "pairs.verify": {
+    "after": 21,
+    "before": 23,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 0,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "repin.commit": {
+    "after": 4,
+    "before": 6,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 5,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "repin.verify": {
+    "after": 15,
+    "before": 17,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 5,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "restart.commit": {
+    "after": 4,
+    "before": 6,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 5,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "restart.verify": {
+    "after": 4,
+    "before": 6,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 5,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  },
+  "warm.verify": {
+    "after": 4,
+    "before": 6,
+    "certificate_rechecks": 0,
+    "input_wire": "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+    "model_hits": 5,
+    "projected_input_sat": {
+      "hits": 2,
+      "misses": 1
+    }
+  }
+}
