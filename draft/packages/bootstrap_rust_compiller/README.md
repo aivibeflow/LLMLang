@@ -277,7 +277,7 @@ proofs are verified, the composed package remains partially verified and
 the native compiler build remains unchecked. No compiler source, runtime
 authority or maintained package selection changes.
 
-## Can a running compiler select a second package?
+## Can the original archive interface select a second package?
 
 **No for the current hosted archive ABI.** Reuse both sets of Stage 1
 and Stage 2 executables above. The [boundary check](../../build/server/tests/current_compiler_archive_boundary_e2e.py)
@@ -325,35 +325,103 @@ from the independent proof context. These are file comparisons. Supplying
 genuine or forged receipt paths as extra arguments fails the arity check.
 The executable does no independent receipt verification.
 
-### Proposed decision for a separate compilation input
+## Separately verified scalar input
 
-This proposal has no runtime implementation or admission effect. The
-smallest candidate would authorize the trusted publication host to submit
-**one verified callable unit** to an already built compiler. Start with
-the four portable scalar declarations in the comparison receipt on Linux
-x86-64, no imports, no hosted entry, one exact intra-package direct call
-and Rust source output only.
+The owner accepted this restricted input on 26 December 2026. The
+`verified-scalar-host` feature adds one Linux x86-64 MCP tool,
+`emit_verified_scalar_unit`. The original executable cannot authenticate a
+second input. A one-time installation links a new **host adapter** to each
+already generated 35-member Rust unit. It renames only the outer Rust
+entry, delegates existing commands to it and preserves the original archive
+seal and private-selector refusal. No compiler-owned declaration changes.
+The pair is frozen before either input is published. There is no per-input
+rebuild, seed invocation or change to the compiler catalog.
 
-1. Bind the request to the compiler seal, callable profile, target and
-   exact requested package VersionHash. Have the host restore and freeze
-   the input bytes, resolve the public bindings and recheck every applicable
-   obligation and run against that snapshot. Refuse partial or unchecked
-   input. Keep the compiler's own conditional build status separate.
-2. Derive a separate ordered member list from those checked rows. Bind
-   record ranges and digests, signature, body, named text, provided and
-   public contracts, scope, implementation and every required call edge.
-   Define how the host establishes the callee ABI and symbol availability
-   for this unit before emission. Today's checked symbol set belongs to
-   the compiler build. A matching signature alone cannot supply that fact.
-3. Specify a trusted host-to-compiler handoff binding that immutable snapshot
-   and its derived tickets to this invocation. The channel and its
-   authentication are open decisions. A user-supplied path, digest or JSON
-   receipt cannot issue tickets. Preserve the existing private selector
-   refusal and compiler seal. Require complete validation within the
-   existing size budgets before any output.
-4. Require both generations to reproduce the four pinned Rust emissions
-   and native results from the **35-member** build with no embedded input
-   members. Reject swapped snapshots, stale runs, caller or callee changes,
-   cross-version tickets, missing symbols, unsupported forms and partial
-   output. A general package entry ABI and provider closure remain separate
-   decisions.
+From the repository root, use the checked File O0 directory above and the
+same pinned toolchain. The Cargo JSON stream identifies the exact Rust
+dependencies of the adapter. Use a fresh destination.
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked --offline \
+  --manifest-path draft/build/server/Cargo.toml --features verified-scalar-host \
+  --bin llmlang-server --message-format=json > "$work/host-build.jsonl"
+python3 -B draft/build/server/tests/current_verified_scalar_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/check/selfbuild" \
+  "$work/host-build.jsonl" "$work/verified"
+```
+
+### Admission and handoff
+
+The [installer and replay](../../build/server/tests/current_verified_scalar_e2e.py)
+check the original seed, prepared runtime, owned source and unchanged
+631,525-byte self-emission. The trusted operator supplies absolute compiler
+paths in `LLMLANG_VERIFIED_STAGE1` and `LLMLANG_VERIFIED_STAGE2`, with
+matching hashes in their `_SHA256` companions. The installer records these
+hashes and the embedded MCP executable digest in `frozen.json`. A new host
+executable requires a new installation. Protect the executables, controls,
+environment, dependency artifacts, filesystem and process namespace as
+part of this single-principal deployment. This assumes a trusted Linux
+kernel and procfs, normal credentials and no debugger, privileged credential
+forgery, loader injection or control over the trusted processes.
+
+1. MCP accepts only `package_name`, `expected_version_hash`, `stage`
+   (`stage1` or `stage2`), `target` (`linux-x86_64`) and optionally the
+   previous `expected_unit_digest`. The last field checks equality and
+   confers no authority. The [host](../../src/server/verified_scalar.rs)
+   restores the live publication and checks it against the immutable
+   catalog selection. Verification and encoding use that same in-memory
+   program. No input path, Rust source or user-supplied receipt enters
+   the compiler. The snapshot digest commits to the restored program
+   including run history. Physical container encoding is outside this
+   digest. The live SPG reader still checks its records.
+2. Require complete current verification and reproject every body, public
+   refinement and call obligation on a private copy with the ordinary
+   recorder. Require current verified outcomes and matching historical
+   evidence for all IDs. Reject empty rules, unchecked or partial evidence,
+   additional tables, imports, nonportable bindings and program entries.
+   [The unit format](../../src/server/verified_scalar/unit.rs) admits two
+   through four uniquely bound functions with two same-width parameters
+   named `left` and `right` and the same result type, U8, U64 or I32.
+   Leaves use the exact stored comparison and guarded return grammar.
+   Exactly one member calls a selected leaf with reversed parameters.
+3. The unit digest covers ordered binary fields for the package, compiler
+   version, package version, snapshot and evidence, followed by each name,
+   implementation, contract, interface, signature hash, body hash, signature
+   text, named digest, named bytes and authority. Scope is fixed to portable.
+   A closed member roster supplies the symbol definitions. The existing
+   242-byte direct-call ticket binds the implementation, identical required
+   and provided contract and scalar ABI. No external symbols qualify.
+4. The server checks and launches the opened compiler image with empty
+   environment and a private Unix datagram pair. The [channel](../../src/server/verified_scalar/channel.rs)
+   checks the creating parent's credentials and pinned executable around
+   a fresh 32-byte challenge. One datagram binds that challenge, protocol,
+   target, actual compiler image digest and immutable unit. Kernel-supplied
+   sender credentials must match the creator. Truncation or packets above
+   32 KiB fail. Both ends validate the complete unit before the adapter
+   invokes the existing hosted branch. The server privately captures
+   output and checks exit, diagnostics, complete ordered symbol definitions,
+   signatures and direct-call target and operands before returning Rust.
+   The source proof covers LLMLang. The compiler, adapter, Rust runtime and
+   toolchain retain their previous trust status. This is not a theorem of
+   emitted Rust equivalence.
+
+### Focused evidence
+
+| Independently restored unit | Current verified obligations | Identical emitted bytes | Native assertions per generation |
+|---|---:|---:|---:|
+| `scalar_inputs` | 9 | 1,096 | 131,200 |
+| `ordered_gap` | 5 | 542 | 162 |
+
+The second unit returns `right - left` when `left < right` and `right`
+otherwise. Its caller reverses the operands. Neither executable embeds
+any of the six implementation IDs. The first comparison is against the
+four previously sealed member digests. The second uses independently
+computed boundary outcomes. The test records the exact Rust and evidence
+in `inputs-test/results.json`, checks a fresh challenge on every new
+process and rejects stale versions or receipts, unexpected receipt input,
+wrong stage, target or image, unchecked declarations and changed live
+function or verification-run bytes. The channel and decoder tests cover
+nonce, host, stage, size, ticket, truncation, missing symbols, changed
+argument order and partial-output refusals. General package compilation,
+imports, program startup and additional runtime authority remain outside
+this route.

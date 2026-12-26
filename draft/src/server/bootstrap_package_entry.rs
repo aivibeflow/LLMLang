@@ -496,7 +496,7 @@ fn vector_ticket(
     call_ticket(call, abi, qualified)
 }
 
-fn call_ticket(
+pub(super) fn call_ticket(
     call: &crate::obligations::ResolvedCall,
     abi: [u8; 18],
     qualified: Option<(&str, &str)>,
