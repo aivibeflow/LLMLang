@@ -41,6 +41,7 @@ mod compound;
 pub mod byte_program;
 mod byte_copy;
 mod byte_reservation;
+pub mod owned_cursor;
 pub use byte_reservation::signature as byte_reservation_signature;
 mod file_acquisition;
 mod file_transfer;

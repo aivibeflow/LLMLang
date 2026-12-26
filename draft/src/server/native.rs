@@ -3824,6 +3824,14 @@ fn lower_body_inner(
             requirements.requires_std = true;
             return Ok((super::byte_output::lower(op), BTreeSet::new()));
         }
+        if llmlang_spg::named_function_text::owned_cursor::signature(&declaration) {
+            let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte cursor implementation"))?;
+            let catalog = bindings.interfaces.get(implementation)
+                .ok_or_else(|| validation("missing byte cursor binding catalog"))?;
+            let body = super::owned_cursor::lower(package, row, &declaration, catalog)?;
+            requirements.requires_std = true;
+            return Ok((body, BTreeSet::new()));
+        }
         if llmlang_spg::named_function_text::byte_reservation_signature(&declaration) {
             let implementation = row["impl_hash"].as_str().ok_or_else(|| validation("missing byte reservation implementation"))?;
             let catalog = bindings.interfaces.get(implementation)
@@ -5532,7 +5540,16 @@ pub(super) fn lower(
         } else {
             None
         };
+        let owned_cursor = unified && signature["result"] == "Iterator<U8>"
+            && llmlang_spg::named_function_text::owned_cursor::signature(
+                &llmlang_spg::FunctionSignature { typed: signature.clone() });
         let native_type = |kind: &Value, parameter: bool| {
+            if owned_cursor && !parameter {
+                return Ok(parse_quote!(impl ::core::iter::Iterator<Item = u8>));
+            }
+            if owned_cursor && parameter && kind == "ByteVec" {
+                return Ok(parse_quote!(Vec<u8>));
+            }
             if outcome.is_some() && super::structural_result::covers_sum_try(&signature) {
                 return match kind.as_str() {
                     Some("Option<Bool>") => Ok(parse_quote!(Option<bool>)),

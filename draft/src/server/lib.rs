@@ -208,6 +208,7 @@ mod errno_adapter;
 mod byte_output;
 mod numeric_entry;
 mod byte_reservation;
+mod owned_cursor;
 mod primitive_contracts;
 mod proof_certificates;
 mod proof_derivations;
@@ -2499,6 +2500,12 @@ impl Server {
                 if let Some(op) = byte_output::Operation::decode(&row["canonical_body"]) {
                     let catalog = catalogs.interfaces.get(implementation).ok_or_else(|| validation("missing bounded output catalog"))?;
                     byte_output::intrinsics(package, catalog, op)?;
+                }
+                if llmlang_spg::named_function_text::owned_cursor::signature(&signature) {
+                    let catalog = catalogs.interfaces.get(implementation)
+                        .ok_or_else(|| validation("missing byte cursor binding catalog"))?;
+                    let op = owned_cursor::check_row(package, row, &signature)?;
+                    owned_cursor::check_intrinsics(package, catalog, &op)?;
                 }
                 if llmlang_spg::named_function_text::byte_reservation_signature(&signature) {
                     let catalog = catalogs.interfaces.get(implementation)
