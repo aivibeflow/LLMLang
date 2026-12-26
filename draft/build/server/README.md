@@ -112,8 +112,21 @@ to the generated query, typed body, implementation, manifest, role and
 contract rules. Unsupported expressions, exhausted budgets and missing
 certificates confer no permission to publish. The existing signed lookup
 replay still checks the computed index before redirection and both roles.
-Replacing it requires checked coverage of the full preconditions, including
-conversion definedness, pre-redirection bounds and public refinement.
+The generator traces each locally computed index through immutable copies
+and proof conversions to the path at its definition. A later exit cannot
+supply a premise for that earlier bound. General admission still needs
+proof that the actual contract implies the lookup domain, with every
+precondition conversion defined, and a separate public refinement check.
+
+The maintained frame reader has an empty contract. Its existing local
+proof also requires a native sequence certificate for a total lookup over
+the signed request type and all slice lengths. The generator starts with
+type ranges alone. Valid requests require exactly one read of the requested
+byte and its unchanged value. Invalid requests require zero reads and the
+specified negative sentinel. Computed-slot bounds apply to valid requests,
+while evaluation, conversion and load safety apply to all executed paths.
+The server regenerates this evidence before the existing frame checks.
+It grants no modular assumption to layout or validator callers.
 
 Run the independent query and publication controls with Z3 available.
 

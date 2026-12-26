@@ -47,6 +47,12 @@ def exercise(client):
         ("overflow", direct.replace("pos as", "(pos + 9223372036854775807 - 9223372036854775807) as"), 32, "sat"),
         ("wrong_slot", direct.replace("pos as", "(pos - pos) as"), 32, "sat"),
         ("redirect", direct.replace("{ ", "{ if pos > 0 { return -1; } "), 32, "sat"),
+        ("redirected_slot", """{
+            let next = pos + 1;
+            if next >= (slice::len(data) as I64) { return -1; }
+            let alias = next;
+            return 32 * pos + (data[alias as Usize] as I64);
+        }""", 32, "sat"),
         ("local", direct.replace("{ ", "{ let offset = pos + 1 - 1; ").replace("pos as", "offset as"), 32, "unsat"),
     ]:
         report = lookup(client, name, body, multiplier)
@@ -56,6 +62,10 @@ def exercise(client):
         assert {s["kind"] for s in sites if s["path"].startswith("/body/")} >= {
             "evaluation", "conversion", "pre_load", "selection", "loaded", "result",
         }
+        if name == "redirected_slot":
+            origin, = [s for s in sites if s["kind"] == "pre_redirect"]
+            assert origin["path"] == "/body/statements/0/initializer"
+            assert origin["load"].startswith("/body/statements/3/value/")
         # The external verdict is only a differential control on generated VCs.
         verdict = subprocess.run([os.getenv("Z3", "z3"), "-in", "-smt2"], text=True, check=True,
                                  input=report["query"] + "(check-sat)\n", stdout=subprocess.PIPE, timeout=10)

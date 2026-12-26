@@ -67,6 +67,7 @@ pub(super) fn proof_job(package: &Package, pin: &str, row: &Value) -> Result<Opt
     }
     changes::check_exact_function_contract(package, BOOTSTRAP_LENGTH_CONTRACT)?;
     let body = unified_source::decode_row(package, row)?.body;
+    let mut guarded = None;
     let (kind, facts, query) = match pin {
         ACTIVE_BOOTSTRAP_CAPACITY => (
             "checked_frame_capacity",
@@ -78,22 +79,36 @@ pub(super) fn proof_job(package: &Package, pin: &str, row: &Value) -> Result<Opt
             json!(checked_stride(&body).map_err(validation)?),
             STRIDE,
         ),
-        ACTIVE_BOOTSTRAP_SIGNED_READ => (
-            "checked_frame_signed_read",
-            json!(checked_reader(&body).map_err(validation)?),
-            READER,
-        ),
+        ACTIVE_BOOTSTRAP_SIGNED_READ => {
+            let fact = checked_reader(&body).map_err(validation)?;
+            guarded = Some(crate::sequence_proof::typed_index::checked_guarded(
+                &body,
+                i128::from(fact.invalid_result),
+                &json!([
+                    package.manifest.language_version,
+                    pin,
+                    function.function_signature_hash,
+                    function.provided_contract_hash,
+                    function.body_hash
+                ]),
+            )?);
+            ("checked_frame_signed_read", json!(fact), READER)
+        }
         _ => unreachable!(),
     };
     if facts["body_hash"] != function.body_hash {
         return Err(validation("frame helper body identity mismatch"));
     }
-    Ok(Some(json!({
+    let mut job = json!({
         "kind":kind, "implementation_hash":pin,"body_hash":function.body_hash,
         "function_signature_hash":function.function_signature_hash,
         "contract_hash":function.provided_contract_hash, "source_facts":facts,
         "conditions":query,"query_digest":hash(&("llmlang-frame-source/v1",kind,query))?,
-    })))
+    });
+    if let Some(proof) = guarded {
+        job["guarded_lookup"] = proof;
+    }
+    Ok(Some(job))
 }
 
 // The layout's induction uses both normal-return relations. A cached
@@ -134,6 +149,70 @@ mod tests {
     use super::*;
     use crate::z3_solver::{Outcome, Solver};
     use std::time::{Duration, Instant};
+
+    #[test]
+    fn selected_reader_evidence_matches_both_maintained_callers() {
+        let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+            .join("../../packages/bootstrap_rust_compiller");
+        let package = llmlang_spg::load(&root, crate::VERSIONS, Default::default()).unwrap();
+        let functions = &package.tables["functions"];
+        let [_, reader] = crate::frame_layout::checked_row(
+            &package,
+            &functions[llmlang_spg::canonical_ast::ACTIVE_BOOTSTRAP_FRAME_LAYOUT],
+        )
+        .unwrap()
+        .unwrap();
+        let validator = functions
+            .values()
+            .find(|row| crate::frame_validator::ordinary_covers(row))
+            .unwrap();
+        let calls = crate::frame_validator::ordinary_reference_ir(&package, validator).unwrap();
+        assert!(calls.as_array().unwrap().iter().any(|call| {
+            call["callee_impl_hash"] == reader.callee_impl_hash
+                && call["required_contract_hash"] == reader.required_contract_hash
+        }));
+        let pin = &reader.callee_impl_hash;
+        let job = proof_job(&package, pin, &functions[pin]).unwrap().unwrap();
+        assert_eq!(job["contract_hash"], reader.required_contract_hash);
+        let proof = &job["guarded_lookup"];
+        assert_eq!(proof["vc"]["body_hash"], job["body_hash"]);
+        let cert = &proof["evidence"];
+        let key = cert["certificate_evidence"]["query_digest"]
+            .as_str()
+            .unwrap();
+        let expected_key = hash(&(
+            "guarded-lookup/v1",
+            (
+                &package.manifest.language_version,
+                pin,
+                &functions[pin]["function_signature_hash"],
+                &reader.required_contract_hash,
+                &job["body_hash"],
+            ),
+            job["source_facts"]["invalid_result"].as_i64().unwrap(),
+            &proof["vc"],
+        ))
+        .unwrap();
+        assert_eq!(key, expected_key);
+        let wire = proof["vc"]["query"].as_str().unwrap();
+        let certificate = serde_json::from_value(cert["checked_certificate"].clone()).unwrap();
+        let fragments =
+            cert["checked_certificate"]["format"] == crate::sequence_certificates::FRAGMENTS;
+        assert!(crate::sequence_certificates::replay(
+            wire,
+            key,
+            &certificate,
+            fragments,
+            &mut json!({})
+        ));
+        assert!(!crate::sequence_certificates::replay(
+            wire,
+            "stale",
+            &certificate,
+            fragments,
+            &mut json!({})
+        ));
+    }
 
     #[test]
     #[ignore = "requires Z3"]
