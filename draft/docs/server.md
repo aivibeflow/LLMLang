@@ -666,7 +666,13 @@ returns the same readable rows as an optional table export. Historical
 rows use ProtoJSON. Unified `canonicalBody` and `selectedManifest` show
 the decoded logical values. In `inline` mode, function rows include their signature as text
 and typed data, their provided contract with rules, and their
-verification obligations with recorded runs. Pass `table` to narrow the
+verification obligations with recorded runs. For unified foreign declarations,
+`foreign_source` contains the named `signature`, printed `canonical_body`,
+`provided_contract` hash, `arch` and `os`. Add `"op": "put_function"` and a
+local `id` to replay these fields with the same imports and contracts.
+The inline `canonical_body` outside this object remains the semantic envelope.
+
+Pass `table` to narrow the
 returned tables, and add `key` to select one row. The call graph follows
 exact call compatibility obligations from each function in the selected
 package or workspace through reachable callees in pinned dependencies.

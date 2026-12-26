@@ -185,6 +185,49 @@ def check(client, path, version):
     return {"version": version, "rows": rows, "functions": sha256(dump).hexdigest()}
 
 
+def restored_sources(client, evidence):
+    rows = client.call("inspect_spg", {"package_name": OWNER, "mode": "inline",
+                                       "table": "functions"})["tables"]["functions"]
+    sources = {}
+    for name, (_, pin, body_hash, signature_hash) in evidence["rows"].items():
+        row = rows[pin]
+        source = row["foreign_source"]
+        assert row["function_signature_hash"] == signature_hash and row["body_hash"] == body_hash
+        assert source["signature"] == row["function_signature"]["text"]
+        assert source["provided_contract"] == row["provided_contract_hash"]
+        assert row["canonical_body"]["foreign"]["callingConvention"] == "C"
+        assert source["canonical_body"] == row["named_text"]["text"]
+        sources[name.split(".")[-1]] = source
+    assert len(sources) == len(rows) == 10
+    return sources
+
+
+def replay_sources(client, sources, evidence):
+    # Stage the dependencies first so the printed contract hashes resolve.
+    ops = operations(False)
+    setup = [op for op in ops if op["op"] in ("put_import", "put_contract")]
+    workspace = apply(client, create(client, OWNER), "dependencies", setup)
+    functions = [dict(op="put_function", id=key, **source) for key, source in sources.items()]
+    links = [op for op in ops if op["op"] in ("put_interface", "bind")]
+    for op in links:
+        if op["op"] == "put_interface":
+            op["public_contract"] = workspace["identities"][op["public_contract"]["local"]]
+    # A damaged restored declaration cannot fall back to the original ABI.
+    first = functions[0]
+    altered = dict(first, canonical_body=first["canonical_body"].replace('"C"', '"unknown"'))
+    refused = apply(client, workspace, "wrong-convention", [altered], succeeds=False)
+    assert refused["code"] == "ValidationFailed", refused
+    staged = apply(client, workspace, "replay", functions + links)
+    for name, (_, pin, _, _) in evidence["rows"].items():
+        assert staged["identities"][name.split(".")[-1]] == pin
+    verify(client, staged)
+    pub = publish(client, staged)
+    path = Path(pub["package_path"])
+    assert check(client, path, pub["version_hash"]) == evidence
+    for name in ("functions", "function_signatures", "contracts", "imports", "bindings"):
+        assert (path / (name + ".dump")).read_bytes() == (UNIFIED / (name + ".dump")).read_bytes()
+
+
 def run(server, root, store):
     with session(server, root / "author", store) as client:
         rejected = reject(client)
@@ -210,6 +253,9 @@ def run(server, root, store):
             for suffix in (".dump", ".index.pb"):
                 file = name + suffix
                 assert (live / file).read_bytes() == (checkout / file).read_bytes() == (UNIFIED / file).read_bytes()
+        sources = restored_sources(client, evidence)
+    with session(server, root / "replay", store) as client:
+        replay_sources(client, sources, evidence)
     return evidence | {"refused": rejected}
 
 
