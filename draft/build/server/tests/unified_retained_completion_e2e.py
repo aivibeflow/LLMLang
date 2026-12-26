@@ -6,6 +6,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 
 from completion_protocol_checks import digest as canonical
+from settlement_checks import check_settlement
 from mcp_e2e import local, scope
 from unified_completion_contracts_e2e import ORIGINAL, SIG, contract
 from unified_cycle_e2e import publish, verify
@@ -137,6 +138,7 @@ def inspect(report, ids):
     assert len(boundaries) == 9 and all(b["status"] == "ASSUMED" for b in boundaries)
     protocol = report["completion_protocol"]
     assert len(protocol["syntax"]["functions"]) == 33 and protocol["implementation_status"] == "ASSUMED"
+    check_settlement(protocol, boundaries)
     checks = report["concurrency_checks"]
     assert len(checks) == 14
     drivers = []
@@ -219,16 +221,16 @@ def negative(client, ids):
         assert client.call("commit_workspace", scope(ws), succeeds=False)["code"] == "VerificationFailed"
 
 
-def damage(directory, check):
+def damage(directory, check, before="TaskDeadline.drop", after="TaskDeadline.skip"):
     # Keep the protobuf length and recompute the receipt integrity hash.
-    # The reconstructed job must still reject this missing timer cleanup.
-    changed = json.loads(json.dumps(check).replace("TaskDeadline.drop", "TaskDeadline.skip"))
+    # The reconstructed job must still reject the altered evidence.
+    changed = json.loads(json.dumps(check).replace(before, after))
     path, = (p for p in directory.iterdir() if p.is_file() and canonical([p.name, check]).encode() in p.read_bytes())
     raw = path.read_bytes()
     old = canonical([path.name, check])
     new = canonical([path.name, changed])
-    assert b"TaskDeadline.drop" in raw and old != new
-    path.write_bytes(raw.replace(b"TaskDeadline.drop", b"TaskDeadline.skip").replace(old.encode(), new.encode()))
+    assert before.encode() in raw and old != new
+    path.write_bytes(raw.replace(before.encode(), after.encode()).replace(old.encode(), new.encode()))
     return path, raw
 
 
@@ -246,12 +248,18 @@ def exercise(binary, work, store):
         original = verify(client, client.call("open_workspace", {"package_name":NAME}))["report"]["report"]
         assert original["concurrency_checks"] == report["concurrency_checks"]
     path, prior = damage(state/"proof-cache", drivers[0])
-    for expected in (13,14):
+    protocol = report["completion_protocol"]
+    reduced = dict(protocol["model"])
+    del reduced["settlement"]
+    stale, saved = damage(state/"proof-cache", drivers[1], protocol["model_hash"],
+                          canonical([protocol["profile"], reduced]))
+    assert stale != path
+    for expected in (12,14):
         with session(binary, state, store) as client:
             current = verify(client, client.call("open_workspace", {"package_name":NAME}))["report"]["report"]
             assert current["concurrency_checks"] == report["concurrency_checks"]
             assert current["reused_concurrency_checks"] == expected
-            assert path.read_bytes() == prior
+            assert path.read_bytes() == prior and stale.read_bytes() == saved
             if expected == 14:
                 for level in (0,3):
                     built = client.call("build_package", {"package_name":NAME, "target":"linux-x86_64",

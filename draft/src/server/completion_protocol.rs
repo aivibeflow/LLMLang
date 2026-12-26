@@ -7,6 +7,8 @@ use serde_json::{json, Value};
 use std::{collections::BTreeMap, sync::OnceLock};
 use syn::{Block, Expr, ImplItem, Item, Stmt, Type};
 
+mod settlement;
+
 const RUNTIME: &str = include_str!("native_local_tasks.rs");
 const PROFILE: &str = "llmlang.local-pair-protocol/v1";
 const REVIEWED: &str = "af5481977ee0d272fdcc1ec36fcb1cdd04e611bb6ede4584b94204bc485d0da4";
@@ -91,6 +93,17 @@ fn extract(source: &str) -> Result<Value> {
                         if let ImplItem::Fn(f) = method {
                             // A method named drop in an inherent impl is not a
                             // destructor. The method digest alone omits this role.
+                            if owner == "State"
+                                && matches!(
+                                    f.sig.ident.to_string().as_str(),
+                                    "dispatch_slot" | "commit_dispatch" | "settle"
+                                )
+                                && (i.trait_.is_some()
+                                    || !path.path.is_ident("State")
+                                    || path.qself.is_some())
+                            {
+                                return Err(invalid());
+                            }
                             if f.sig.ident == "drop"
                                 && (owner == "CompletionWait" || owner == "TaskDeadline")
                                 && !matches!(&i.trait_, Some((None, path, _)) if path.is_ident("Drop"))
@@ -192,14 +205,17 @@ fn extract(source: &str) -> Result<Value> {
             checks.push("detach")
         }
     }
-    Ok(json!({"source_hash":hash(&digests)?, "functions":digests,
-        "cleanup":cleanup,"priority":priority,"wait":checks}))
+    Ok(
+        json!({"source_hash":hash(&digests)?, "settlement":settlement::derive(&blocks)?, "functions":digests,
+        "cleanup":cleanup,"priority":priority,"wait":checks}),
+    )
 }
 
 // One slot starts live (0) or requested (1). A normal return wins a
 // race with a request if it did not observe cancellation. From cleanup
 // onwards parity distinguishes the normal and cancelled outcomes.
 fn model(source: &Value) -> Result<Value> {
+    settlement::check(&source["settlement"])?;
     let mut edges = vec![
         (0u8, "request", 1u8),
         (0, "return", 2),
@@ -300,7 +316,7 @@ fn model(source: &Value) -> Result<Value> {
         return Err(invalid());
     }
     Ok(
-        json!({"slot_edges":edges,"observations":observations,"terminal":[14,15],
+        json!({"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
         "reachable_pairs":seen.len(),"pair_edges":transitions,"pair_take_from":pair_take}),
     )
 }
@@ -446,6 +462,44 @@ mod tests {
                 ".remove(&(self.expires, 0));",
             ),
             edit("control.target.get().cloned()", "None"),
+        ] {
+            assert!(extract(&changed).is_err());
+        }
+    }
+
+    #[test]
+    fn terminal_dispatch_counterexamples_before_digest_check() {
+        let original = extract(RUNTIME).unwrap();
+        let table = &original["settlement"];
+        settlement::check(table).unwrap();
+        for changed in [
+            edit("interval.generation && slot.worker", "interval.generation || slot.worker"),
+            edit("(DispatchEnd::Terminal, Execution::Cleaning) => false", "(DispatchEnd::Terminal, Execution::Terminal) => false"),
+            edit("(DispatchEnd::Terminal, _) => return None", "(DispatchEnd::Terminal, _) => false"),
+            edit("waiters = std::mem::take(&mut slot.completion_waiters);", ""),
+            edit("waiters = std::mem::take(&mut slot.completion_waiters);", "waiters = std::mem::take(&mut slot.completion_waiters); waiters = std::mem::take(&mut slot.completion_waiters);"),
+            edit("slot.completion_waiters);\n                    Execution::Terminal", "slot.completion_waiters);\n                    Execution::Waiting"),
+            edit("self.outstanding -= 1;", "self.outstanding -= 2;"),
+            edit("Some(waiters)", "Some(BTreeMap::new())"),
+        ] {
+            let extracted = extract(&changed).unwrap();
+            assert_ne!(&extracted["settlement"],table);
+            assert!(settlement::check(&extracted["settlement"]).is_err());
+        }
+        for changed in [
+            edit("impl State {", "impl Other for State {"),
+            edit(
+                "slot.execution = next;",
+                "slot.execution = next; slot.cancel_requested = true;",
+            ),
+            edit(
+                "if let Some(permit) = slot.permit.take() {",
+                "if let Some(permit) = slot.permit.take() { } else {",
+            ),
+            edit(
+                "DispatchEnd::Terminal, None, cpu_ns)",
+                "DispatchEnd::Wait, None, cpu_ns)",
+            ),
         ] {
             assert!(extract(&changed).is_err());
         }
