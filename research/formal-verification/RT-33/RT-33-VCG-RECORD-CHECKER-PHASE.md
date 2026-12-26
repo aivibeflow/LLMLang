@@ -90,3 +90,5 @@ python3 -B "$study/audit.py" "$OUT/replay.json" "$study/qualification.json" "$CA
 ```
 
 The archived audit reproduced byte-for-byte under Python hash seeds 37 and 91 in a clean detached checkout. A [fresh clean replay](VCG-RECORD-CHECKER-PHASE-01/clean-replay.json.gz) repeated all six pairs per arm with identical qualified evidence and gate outcomes. Its timings are kept separate from the registered batch. The transition checker passed with zero new verdicts. The registry checker reported the pending study link (`new report has no study`). Timings and process RSS vary on a fresh run. The captured proof and checker acceptance are scoped to the exact workload. They do not establish general generator or checker soundness.
+
+The subsequent [detached constructor encoding slice](CONSTRUCTION-ENCODER-SLICE-01/REPORT.md) timed the extracted assertion generator independently; it does not fill the missing maintained in-RPC encoding or memory boundary.

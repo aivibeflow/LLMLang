@@ -642,7 +642,8 @@
         "r15": "research/formal-verification/RT-33/CHECKED-INCREMENT-01/REPORT.md",
         "r16": "research/formal-verification/RT-33/VCG-EDIT-PHASE-01/REPORT.md",
         "r17": "research/formal-verification/RT-33/CHECKED-REPLACEMENT-01/REPORT.md",
-        "r18": "research/formal-verification/RT-33/CONSTRUCTION-ENCODER-SLICE-01/PROTOCOL.md"
+        "r18": "research/formal-verification/RT-33/CONSTRUCTION-ENCODER-SLICE-01/PROTOCOL.md",
+        "r19": "research/formal-verification/RT-33/CONSTRUCTION-ENCODER-SLICE-01/REPORT.md"
       },
       "criteria": [
         {
@@ -696,7 +697,8 @@
             "r14",
             "r16",
             "r17",
-            "r18"
+            "r18",
+            "r19"
           ]
         }
       ]

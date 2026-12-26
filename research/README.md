@@ -158,6 +158,8 @@ The [SAT scheduling study](formal-verification/RT-33/SAT-OPT-01/REPORT.md) check
 
 The [RT-03 cleanup study](language-design/RT-03/RT03-TYPED-CANCEL-UNWIND-01/findings.md) follows a returned owner through cancellation and nested cleanup failure. The [RT-33 paired benchmark](formal-verification/RT-33/VCG-FAMILY-MATRIX-01/REPORT.md) compares three command-line projections and measures ordinary construction verification separately.
 
+The [detached construction encoder study](formal-verification/RT-33/CONSTRUCTION-ENCODER-SLICE-01/REPORT.md) measures exact assertion-string extraction on a bounded fixture; full in-server cold/warm serialization and memory remain open.
+
 The [backend route study](formal-verification/RT-33/RT-33-BACKEND-ROUTES.md) compares seeded and fresh verification across 44 paired previews per seed and checks imported package evidence.
 
 The [floating verification study](formal-verification/RT-33/RT-33-SMT-FLOAT-BOUNDARY.md) checks MCP argument rejection and mid-request receipt reuse across five formats.
