@@ -9,6 +9,8 @@ import os
 import shutil
 import subprocess
 
+from jsonschema import Draft202012Validator
+
 from bootstrap_callable_body_e2e import ERROR_ABI, INTERNAL, build
 from bootstrap_stock_launcher_process_e2e import session
 from current_compiler_selfbuild import FIXTURE, digest, run
@@ -88,6 +90,44 @@ fn main() {{
 
 OTHER = "ordered_gap"
 EMIT = "emit_verified_scalar_unit"
+
+
+def checked_emitter(c):
+    (tool,) = [tool for tool in c.request("tools/list")["tools"] if tool["name"] == EMIT]
+    schema = tool["outputSchema"]
+    for spec in (tool["inputSchema"], schema):
+        Draft202012Validator.check_schema(spec)
+    inputs = Draft202012Validator(tool["inputSchema"])
+    outputs = Draft202012Validator(schema)
+    errors = Draft202012Validator({"$defs": schema["$defs"], "$ref": "#/$defs/ToolError"})
+
+    def emit(request, *, succeeds=True, malformed=False):
+        if malformed:
+            assert not succeeds and not inputs.is_valid(request)
+        else:
+            inputs.validate(request)
+        result = c.client.call_tool(EMIT, request)
+        assert result.get("isError", False) == (not succeeds), result
+        value = json.loads(result["content"][0]["text"])
+        if succeeds:
+            # Validate the complete wire response before normalizing run-specific counters.
+            assert value == result["structuredContent"]
+            outputs.validate(value)
+            assert not outputs.is_valid({k: v for k, v in value.items() if k != "cache_stats"})
+            assert not outputs.is_valid(dict(value, extra=True))
+            assert not outputs.is_valid(dict(value, unit_digest="bad"))
+            for invalid in ({"hits": -1, "misses": 0}, {"hits": 0}, {"hits": 0, "misses": 0, "extra": 0}):
+                broken = dict(value["cache_stats"], verdicts=invalid)
+                assert not outputs.is_valid(dict(value, cache_stats=broken))
+        else:
+            assert "structuredContent" not in result
+            assert value == result["_meta"]["llmlang/toolError"]
+            errors.validate(value)
+            assert "rust" not in value
+            assert not errors.is_valid({k: v for k, v in value.items() if k != "code"})
+        return value
+
+    return emit
 
 
 class Unit(NamedTuple):
@@ -215,12 +255,13 @@ def replay(server, env, work, backend, expected, path, original, unchecked, repl
     results = {}
     stats = []
     with session(server, work / "inputs", backend, env=env) as c:
+        emit = checked_emitter(c)
         for directory, wanted in ((path, proof["version"]), (other, version), (bad, bad_version)):
             pub = c.call("import_package", dict(path=str(directory)))
             assert pub["version_hash"] == wanted
 
-        def reject(request):
-            error = c.call(EMIT, request, succeeds=False)
+        def reject(request, *, malformed=False):
+            error = emit(request, succeeds=False, malformed=malformed)
             assert "rust" not in error and error["code"] in (
                 "InvalidArguments",
                 "ValidationFailed",
@@ -233,7 +274,7 @@ def replay(server, env, work, backend, expected, path, original, unchecked, repl
                 request = dict(package_name=name, expected_version_hash=v, target="linux-x86_64", stage=stage)
                 if first:
                     request["expected_unit_digest"] = first["unit_digest"]
-                result = c.call(EMIT, request)
+                result = emit(request)
                 stats.append(result.pop("cache_stats"))
                 evidence = result["evidence"]
                 assert evidence["profile"] == "verified-scalar/v2/linux-x86_64/portable/import-free/ticket242"
@@ -264,12 +305,21 @@ def replay(server, env, work, backend, expected, path, original, unchecked, repl
                     native_output(work, stage, pins, data)
                 print(backend, stage, name, digest(data), len(data), flush=True)
             results[name] = first
+        for stage in ("stage1", "stage2"):
+            valid = dict(request, stage=stage)
+            for delta in (
+                dict(target="macos-aarch64"),
+                dict(stage="external"),
+                dict(receipt=first["evidence"]),
+                dict(expected_version_hash="bad"),
+                dict(expected_unit_digest="bad"),
+                dict(expected_unit_digest=None),
+            ):
+                reject(dict(valid, **delta), malformed=True)
+        reject({k: v for k, v in request.items() if k != "stage"}, malformed=True)
         for delta in (
             dict(expected_version_hash=proof["version"]),
             dict(expected_unit_digest=results[PACKAGE]["unit_digest"]),
-            dict(target="macos-aarch64"),
-            dict(stage="external"),
-            dict(receipt=first["evidence"]),
             dict(
                 package_name="unchecked_gap", expected_version_hash=bad_version, expected_unit_digest="0" * 64
             ),
@@ -287,7 +337,7 @@ def replay(server, env, work, backend, expected, path, original, unchecked, repl
         # nor any provider or verdict may leak across invocation boundaries.
         a = dict(request, package_name=PACKAGE, expected_version_hash=proof["version"])
         reject(a)
-        again = c.call(EMIT, dict(a, expected_unit_digest=results[PACKAGE]["unit_digest"], stage="stage1"))
+        again = emit(dict(a, expected_unit_digest=results[PACKAGE]["unit_digest"], stage="stage1"))
         stats.append(again.pop("cache_stats"))
         assert again == results[PACKAGE]
         # Both state backends expose the same live SPG publication layout.
@@ -301,7 +351,7 @@ def replay(server, env, work, backend, expected, path, original, unchecked, repl
             saved_bytes = disk.read_bytes()
             try:
                 disk.write_bytes(saved_bytes[:-1])
-                error = c.call(EMIT, request, succeeds=False)
+                error = emit(request, succeeds=False)
                 assert "rust" not in error
             finally:
                 disk.write_bytes(saved_bytes)
@@ -316,7 +366,7 @@ def replay(server, env, work, backend, expected, path, original, unchecked, repl
         finally:
             shutil.rmtree(live)
             saved.rename(live)
-        assert c.call(EMIT, request)["rust"] == results[OTHER]["rust"]
+        assert emit(request)["rust"] == results[OTHER]["rust"]
         updated = c.call(
             "import_package", dict(path=str(changed), expected_current=dict(version_hash=version, imports={}))
         )
@@ -326,7 +376,7 @@ def replay(server, env, work, backend, expected, path, original, unchecked, repl
         fresh = dict(
             package_name=OTHER, expected_version_hash=new_version, target="linux-x86_64", stage="stage1"
         )
-        new = c.call(EMIT, fresh)
+        new = emit(fresh)
         stats.append(new.pop("cache_stats"))
         for field in ("snapshot", "version", "query", "obligations", "bindings"):
             assert new["evidence"][field] != results[OTHER]["evidence"][field]
@@ -356,11 +406,12 @@ def replay(server, env, work, backend, expected, path, original, unchecked, repl
         native_output(work, "replacement", new_pins, new["rust"].encode(), replacement=True)
         results["replacement"] = new
     with session(server, work / "inputs", backend, env=env) as c:
-        reopened = c.call(EMIT, dict(fresh, stage="stage2", expected_unit_digest=new["unit_digest"]))
+        emit = checked_emitter(c)
+        reopened = emit(dict(fresh, stage="stage2", expected_unit_digest=new["unit_digest"]))
         stats.append(reopened.pop("cache_stats"))
         assert reopened == dict(new, stage_sha256=env["LLMLANG_VERIFIED_STAGE2_SHA256"])
         native_output(work, "replacement-reopened", new_pins, reopened["rust"].encode(), replacement=True)
-        assert "rust" not in c.call(EMIT, request, succeeds=False)
+        assert "rust" not in emit(request, succeeds=False)
     # Place intact local verdicts under different keys. Unlike changed
     # publication bytes, invalid cache entries must cause fresh solver work.
     receipts = sorted((work / "inputs" / "proof-cache").iterdir())
@@ -370,7 +421,8 @@ def replay(server, env, work, backend, expected, path, original, unchecked, repl
     for r, payload in zip(receipts, payloads[1:] + payloads[:1], strict=True):
         r.write_bytes(payload)
     with session(server, work / "inputs", backend, env=env) as c:
-        recovered = c.call(EMIT, dict(fresh, expected_unit_digest=new["unit_digest"]))
+        emit = checked_emitter(c)
+        recovered = emit(dict(fresh, expected_unit_digest=new["unit_digest"]))
         stats.append(recovered.pop("cache_stats"))
         assert recovered == new
         assert stats[-1]["verdicts"] == dict(hits=0, misses=2)
@@ -382,8 +434,9 @@ def replay(server, env, work, backend, expected, path, original, unchecked, repl
     (work / "cache.json").write_text(json.dumps(stats, indent=2) + "\n")
     wrong = dict(env, LLMLANG_VERIFIED_STAGE1_SHA256=env["LLMLANG_VERIFIED_STAGE2_SHA256"])
     with session(server, work / "wrong-image", backend, env=wrong) as c:
+        emit = checked_emitter(c)
         c.call("import_package", dict(path=str(other)))
-        error = c.call(EMIT, dict(request, stage="stage1"), succeeds=False)
+        error = emit(dict(request, stage="stage1"), succeeds=False)
         assert "rust" not in error and "changed scalar compiler" in error["message"]
     return results
 
