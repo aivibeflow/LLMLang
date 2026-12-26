@@ -123,6 +123,30 @@ python3 -B draft/build/server/tests/package_certificates_target.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
+### Requiring a Boolean replay during preview
+
+An optional `required_boolean_replay` object on `verify_workspace` requires
+a specific rechecked Boolean history entry before the server records a
+preview. Supply the format `llmlang-bool-enumeration/v1` in `format` and
+four lowercase 64-digit hexadecimal fields. Pin `implementation_hash`
+and `obligation_hash` from the intended obligation, `run_id` from its
+verification run and `query_digest` from the first 64 ASCII bytes of the
+decoded certificate payload. Use an independently reviewed source for
+these pins. The server still checks the requested workspace and revision.
+
+A successful gated preview needs an otherwise successful verification
+and exactly one matching verified sequence body check with a replayed
+certificate. An ordinary solver result or regenerated certificate cannot
+satisfy this requirement. Failure returns `RequiredEvidenceMissing`
+before recording the preview. Normal verification and cache operations
+can run before that check. Unknown formats and malformed pins are errors.
+The gate applies only to that request, without changing commit policy or
+the proof requirements for other obligations. Omit the field for the
+ordinary preview behavior.
+
+Run the [development target](tests/required_boolean_replay_target.py)
+with the server executable as its argument, using the tools listed above.
+
 ### Whole-CI cache statistics
 
 Set `LLMLANG_CI_CACHE_JOURNAL` to an output file to record one
