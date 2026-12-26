@@ -54,6 +54,7 @@ mod foreign_tail;
 mod linear_certificate;
 mod frame_helpers;
 mod parser_proof;
+mod emission_proof;
 mod frame_layout;
 mod layout_size;
 mod frame_validator;
@@ -3851,6 +3852,10 @@ impl Server {
                     sequence_checks.push(job);
                 }
                 if let Some(job) = fallible_copy::proof_job(package, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
+                if let Some(job) = emission_proof::job(package, hash, &package.tables["functions"][hash])? {
                     frame_proofs.insert(hash);
                     sequence_checks.push(job);
                 }

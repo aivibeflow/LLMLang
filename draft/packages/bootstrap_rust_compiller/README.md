@@ -55,8 +55,8 @@ python3 -B "$tests/current_compiler_catalog_e2e.py" check "$server" "$work/check
 ## Proof coverage of the maintained 35 members
 
 Reuse the File O0 build record above. The [proof check](../../build/server/tests/current_compiler_proofs_e2e.py)
-imports the maintained packages into a fresh File store and calls
-`verify_workspace` twice. It needs no compiler rebuild. Its `proofs.json`
+imports the maintained packages into fresh File and SQLite stores.
+It verifies after import, after reopen and with misplaced receipts. It needs no compiler rebuild. Its `proofs.json`
 lists each member's implementation, outgoing calls, obligation IDs, stored
 runs and linked evidence where present. The test checks the complete ledger
 digest apart from cache statistics, independently reconstructs all obligation
@@ -83,9 +83,9 @@ Missing specifications do not yield solver verdicts.
 | `capacity`, `stride`, `signed_read` | Three standalone `VERIFIED` source checks on the exact active implementations. The relations below apply to these bodies only. |
 | `field_end`, `scan`, `quoted_pin`, `read_decimal`, `operator`, `binary`, `operand_guard`, `call_operands` | Eight scoped `VERIFIED` parser source checks. See the assumptions and observed token inputs below. |
 | `reserve_output`, `convert_reserved_output` | No standalone behavioral claims for allocation success, failure or ownership transfer. |
-| `authenticated_source`, `command_dispatch`, `command_full`, `command_leaf`, `command_multi`, `emit_join`, `emit_offset`, `emit_read`, `emit_validator`, `guard_dispatch`, `guard_rewrite`, `project_call`, `rewrite_launcher`, `rewrite_prefix`, `rewrite_renderer`, `row_projector` | No standalone behavioral rules for transformation, rejection or output equivalence. |
+| `authenticated_source`, `command_dispatch`, `command_full`, `command_leaf`, `command_multi`, `emit_join`, `emit_offset`, `emit_read`, `emit_validator`, `guard_dispatch`, `guard_rewrite`, `project_call`, `rewrite_launcher`, `rewrite_prefix`, `rewrite_renderer`, `row_projector` | Sixteen scoped `VERIFIED` projection steps. Whole transformation and output equivalence remain open. |
 
-The last two rows account for all 18 `no_behavioral_obligations` entries.
+Only the two allocation helpers remain in `no_behavioral_obligations`.
 The 92 linked edges comprise 53 internal and 39 stdlib calls. All internal
 edges and nine stdlib edges have stored call-compatibility rows. Of these
 62, 59 require an empty contract and have no stored outcome. Two historical
@@ -95,6 +95,88 @@ is `VERIFIED`. Both `main` and `run_frame` to `io.read` are
 `ASSUMED`. The remaining 30 linked edges have no such stored row. These
 are 16 vector clones, 13 vector extensions and the renderer append checked
 in its own capacity evidence.
+
+### Linux projection and write decisions
+
+The [sixteen checks](../../src/server/emission_proof.rs) concern the
+selected Linux x86-64 bodies in this package. Each job checks the exact
+ImplHash, semantic body, signature, scope and empty contract. The retained
+named text must project back to that body. The extractor reads typed
+expressions and call arguments at fixed program points in these pinned
+bodies. It submits a counterexample query for each local relation.
+A changed implementation cannot inherit the job by name or signature.
+
+The reference layouts follow the [documented five-byte records](../../build/server/tests/fixtures/bootstrap_rust_compiller/README.md#historical-frame-formats-and-projection-checkpoints)
+and [two-row projection](../../build/server/tests/fixtures/bootstrap_rust_compiller/README.md#project-a-canonical-pinned-call-into-lsc).
+In particular, the input fields have little-endian lengths. The LSC
+helper length and the four bytes of a numeric constant are big-endian.
+
+A `VERIFIED` result here is a **local lemma**. Inputs are live typed
+slices and bindings on entry to the indicated block. Slice equality,
+matching prefixes, successful parser outputs and decoded fields are
+observations where used. The exact implementations of the eight parsers
+have separate scoped checks below. No empty caller contract supplies a
+parser result, a valid loop invariant or successful allocation. The
+checks place no restrictions on calls through the public interfaces.
+
+| Program points | Relation and boundary |
+|---|---|
+| `guard_dispatch`, `command_dispatch`, `command_full`, `row_projector` | One field step with `0 <= cursor <= n < USize::MAX`. The observed end is either `n + 1` or in `[cursor + 4, n]`. Fields 0, 2, 3 and 6 require 64 lowercase hex bytes. The check covers the byte predicate and takes the all-bytes result as an observation. After eight decoded fields, the gate requires exhaustion, matching implementation, contract and both signatures, and x86_64/linux for mode 4 or two empty fields otherwise. Selection uses body 1 and source signature 7. |
+| `command_dispatch`, `command_full` | Cross-check the exact 20 distinct implementation literals in the selected full handler. With full mode off only zero-based cases 3–5 and 8–14 route directly to it. With full mode on all 20 do. Only case 0 selects launcher mode 4 inside that handler. This does not certify downstream body acceptance. |
+| `project_call` | Fourteen-field step under the same end premise. Pin fields are 0, 2, 3, 6, 8, 9 and 12. On entry to the successful construction tail the requested LSC bytes encode two LSW records with a 19-byte first unit, the selected helper operation, ordered caller arguments and final operation. |
+| `emit_read`, `emit_offset`, `row_projector` | After the respective guards, compare the complete ordered constructor and append arguments against LSR fallback, LSX offset and LSX guard layouts. Dynamic octets are arbitrary live array entries. This checks which entry goes where, independently of whether an earlier parser populated it correctly. |
+| `emit_join`, `emit_validator` | Given valid 256- or 512-byte link tables, the requested name components use consecutive 64-byte implementation and contract windows. Join uses offset, read, read in that order. Validator checks an arbitrary wrapper slot 0–3. |
+| `rewrite_prefix` | Strictly more than 13 bytes and the exact scalar prefix are required. The requested replacement orders implementation before contract and keeps the nonempty suffix. |
+| `authenticated_source`, `command_leaf`, `command_multi`, `guard_rewrite`, `rewrite_launcher`, `rewrite_renderer` | At a replacement decision after any skip, with `0 <= unchanged <= at < limit <= USize::MAX`, use actual table widths and counts. A fitting equal prefix advances by its positive width, partitions the remaining span and cannot cross the limit. Exhausting the table advances by one. This leaves quoted-region scanning, table semantics, splicing and whole-loop induction open. |
+
+The [caller map](../../build/server/tests/current_compiler_emission.py)
+checks 15 incoming edges. `main` calls the two dispatchers, `project_call`,
+`rewrite_prefix` and `row_projector`. The command dispatcher calls full and
+multi, full calls leaf, and the guard dispatcher calls its rewrite. The
+row projector calls four emitters and two rewriters. `authenticated_source`
+has no incoming edge in this selection. Every incoming edge retains the
+empty requirement and its exact call-compatibility identity. The ledger
+also checks every outgoing edge. The 16 vector copies and 13 extensions
+have no stored behavioral result. The lemmas concern requested bytes on
+the normal path, leaving allocation, successful writes, ownership and
+whole-output equivalence open.
+
+The remaining two functions without a local obligation are
+`reserve_output` (fallible allocation and error mapping) and
+`convert_reserved_output` (consumption of a live allocation and transfer
+into a vector). Neither has a selected internal caller. The runtime and
+allocator must still establish those resource effects. No receive or
+write loop changed. An interrupted attempt without transfer advances no
+offset. A later failure need not undo previously written bytes. Eventual
+progress and termination remain unproved.
+
+The solver test checks all 16 original conditions, asks for a countermodel
+to a mutated condition in each, and refuses 16 wrong rows at the retained
+keys. For four frame constructors it also changes a live byte index in
+the typed body. Admission rejects the stale identity. Calling only the
+extractor on that altered tree in the test yields a layout counterexample.
+
+Run these checks with
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked --offline \
+  --manifest-path draft/build/server/Cargo.toml --features verified-scalar-host \
+  --lib -- emission_proof:: --include-ignored
+```
+
+The [native oracle](../../build/server/tests/fixtures/compiler_emission_oracle.rs)
+links the original digest-checked 16 members and eight parser dependencies
+with the existing vector runtime. Its 7,151 comparisons include every
+truncation of 16 guard rows, changed identities, both call orders,
+signed fallback encoding, quoted text, and mutation of each of the 256
+join link bytes. All 33 rows of the digest-checked historical functions
+fixture are byte inputs. The test fixes the ten unconditional and eight
+full-mode rows found there, checks both dispatch modes and rejects changed
+provider inputs. The other two full-handler keys are absent from this
+fixture. The archived validator uses `Usize` and is rejected. A separate
+test vector using `USize` checks the four ordered symbols and mutation
+of each of the 512 link bytes. No archived function or returned text is
+compiled by that test. These finite observations remain unchecked.
 
 ### Parser source checks
 
@@ -184,12 +266,14 @@ and four validator edges retain their original empty requirements. These
 local queries do not create new exported rules or portable history rows.
 The validator keeps its separate linked check.
 
-On the complete File selection, the first workspace check after import
-reused 28 verdicts and ran the capacity and eight parser queries.
-The second reused all 37 verdicts and started no Z3 checks. Neither used
-package history rows for proof. Both
-reproduced ledger digest
-`917d5a3b5425fb36b02a3ac61dd76cfab3b4cd202cef1debe0ba8026f1a81a4b`.
+On each complete selection the first workspace check reused 28 verdicts
+and ran 25 queries (capacity, eight parsers and sixteen projection steps).
+Keeping the toolchain and process environment fixed across daemon restarts
+reused 53 verdicts with zero solver calls. Rotating the 40
+local receipts (15 from import and 25 from verification) among the wrong
+keys forced 40 checks, including every projection lemma. These replays
+used zero package history rows for proof and reproduced ledger digest
+`08f4b39b3ec5ca065cd38c806c2697d87863f048300898bff4bfdfb0b8426a92`.
 
 The four-function MCP replay uses both File and SQLite. Each starts four
 Z3 checks, reuses four verdicts and verifies again after commit and reopen.
