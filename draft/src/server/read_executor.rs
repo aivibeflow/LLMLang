@@ -3,6 +3,7 @@
 #![cfg(all(target_os = "linux", target_arch = "x86_64"))]
 #![allow(dead_code, unexpected_cfgs)]
 
+pub mod read_meter;
 mod mediated_read;
 mod read_quota;
 include!("native_local_tasks.rs");
@@ -81,7 +82,13 @@ pub struct Child<'a> {
 impl Scope<'_> {
     /// Only the owner can submit. Every attempt receives a fresh invocation.
     /// Capacity refusal precedes both scheduler publication and file access.
-    pub fn submit(&self, mut file: File, maximum: usize) -> Result<Child<'_>, Error> {
+    pub fn submit(&self, file: File, maximum: usize) -> Result<Child<'_>, Error> {
+        self.enqueue(file, maximum, None)
+    }
+
+    fn enqueue(&self, mut file: File, maximum: usize, meter: Option<read_meter::Meter>)
+        -> Result<Child<'_>, Error>
+    {
         let invocation = self.next.get();
         self.next.set(invocation.checked_add(1).ok_or(Error::Closed)?);
         let account = self.ledger.child(&self.root, self.ceiling).map_err(|_| Error::Closed)?;
@@ -92,14 +99,21 @@ impl Scope<'_> {
         let (send, result) = mpsc::sync_channel(1);
         let dispatch = Arc::new(OnceLock::new());
         let worker = dispatch.clone();
-        let task = runtime::task_submit_movable_child_i64(self.runtime, async move {
+        let trace = meter.as_ref().map(|m| m.trace.clone());
+        let future = async move {
             let source = thread::current().id();
             if !runtime::task_switch_worker().await {
                 return -1;
             }
             let destination = thread::current().id();
             let outcome = runtime::task_offload_i64(move || {
+                let _span = meter.as_ref().map(|m|
+                    read_meter::Bracket::new(&m.trace, read_meter::Phase::Provider));
                 let ready = job.run_with_receipt(|| {
+                    if let Some(m) = &meter {
+                        worker.set(Dispatch { source, destination, provider: thread::current().id() }).unwrap();
+                        return m.read(&mut file, maximum);
+                    }
                     let mut bytes = Vec::new();
                     if bytes.try_reserve_exact(maximum).is_err() {
                         return Err(PartialReadError { cause: io::ErrorKind::OutOfMemory, prefix: bytes });
@@ -122,7 +136,9 @@ impl Scope<'_> {
                 0i64
             }).await;
             if outcome.is_some() { 0 } else { -1 }
-        }).ok_or(Error::Closed)?;
+        };
+        let task = runtime::submit_observed(self.runtime, future, trace.map(read_meter::observer))
+            .ok_or(Error::Closed)?;
         Ok(Child { task, invocation, dispatch, result, ready: None, cancelled: None })
     }
 
