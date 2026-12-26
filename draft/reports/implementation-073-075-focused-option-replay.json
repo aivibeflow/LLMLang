@@ -1,0 +1,926 @@
+{
+  "base": "985aaea0823dc9d5aedfa484476291b0257f9cb8",
+  "full": [
+    {
+      "binding_target": {
+        "arch": "",
+        "os": ""
+      },
+      "binding_version": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666",
+      "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+      "eligibility": {
+        "capability_graph_digest": "2d9a6cae6070371ed17cc66a7aae5fa2a5a17ce748e803fe9480d159c436548e",
+        "required_features": [
+          "lang.type.f80",
+          "lang.type.u64"
+        ],
+        "verification_context_hash": "123eaf66a2e9603e3aace6f546a61405a29d5dcd40c3877d9c589c867f0af1ae"
+      },
+      "function_signature_content": "(value: F80) -> Option<I16>",
+      "function_signature_hash": "48e3012ff48f46f51778a267a8b59581f9be6e3d5f007f7e1645deee1f864daf",
+      "impl_hash": "add8f32de48c4b97d104af455f828070dd9e4f3a51c40cd9f58d6e4a1ae168ff",
+      "interface_hash": "8afe224bb514638c897966979b79c17138c2982604192cf8517660e16769d7be",
+      "interface_name": "libm.try_to_i16_f80",
+      "package_name": "libm",
+      "version_hash": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666"
+    },
+    {
+      "binding_target": {
+        "arch": "",
+        "os": ""
+      },
+      "binding_version": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666",
+      "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+      "eligibility": {
+        "capability_graph_digest": "bda59dde898ef6a07cba74c48bd9ae34786124218fee9a8455125b5ae565c856",
+        "required_features": [
+          "lang.type.f80",
+          "lang.type.u64"
+        ],
+        "verification_context_hash": "9bef05c8e8b2f03137451ffed387cdac6167fba91ede3f37263b719786917c06"
+      },
+      "function_signature_content": "(value: F80) -> Option<I32>",
+      "function_signature_hash": "488efa5933b3f45e12cefd06cd51f5a52a0241ccc66e90a706bd8ca1797c2c8a",
+      "impl_hash": "be1f011e7de8ca97072f0af8a3a70c73c701507948784fdd50fb66b858bccf2f",
+      "interface_hash": "9e976fa0423af4d77c4e4bb20f078dde0ae1343d34824192f30263b60882384f",
+      "interface_name": "libm.try_to_i32_f80",
+      "package_name": "libm",
+      "version_hash": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666"
+    },
+    {
+      "binding_target": {
+        "arch": "",
+        "os": ""
+      },
+      "binding_version": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666",
+      "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+      "eligibility": {
+        "capability_graph_digest": "ccef3d9d0de2211bbadc1b6f2e31e422d7337546d1329b3827a3a20e4bfe3389",
+        "required_features": [
+          "lang.type.f80",
+          "lang.type.i64",
+          "lang.type.u64"
+        ],
+        "verification_context_hash": "e65e02f47f18c535917ab7776087da455d5ab4058c9d851ff5c6a3c653654125"
+      },
+      "function_signature_content": "(value: F80) -> Option<I64>",
+      "function_signature_hash": "4a963733d3fcb59f78eac07673f8dfaa3a497ee2808bacf4bc26ee54f19be6dd",
+      "impl_hash": "308cf894d025c91276ad96732123d8864134d03bba0a0f7540d01421ce1fa854",
+      "interface_hash": "b0882de86ecc669cd7251ba8781c67e05c28427adf679b6c82d6c6fae0db03de",
+      "interface_name": "libm.try_to_i64_f80",
+      "package_name": "libm",
+      "version_hash": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666"
+    },
+    {
+      "binding_target": {
+        "arch": "",
+        "os": ""
+      },
+      "binding_version": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666",
+      "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+      "eligibility": {
+        "capability_graph_digest": "d3ec878c296bd123d2421f7db63cd0f8b5d59a17d18521b11d9bac5ad8f28b8c",
+        "required_features": [
+          "lang.type.f80",
+          "lang.type.u64"
+        ],
+        "verification_context_hash": "bd31f3b43d8115537e0ffa429c87eb33d86bedabe7ab8e5da5d3c62e832b860b"
+      },
+      "function_signature_content": "(value: F80) -> Option<I8>",
+      "function_signature_hash": "debd7d0f05fe2f93206f3b548ac2d9a06e6102713cfde66bf019a0f7dcc199d2",
+      "impl_hash": "0cc79421ae7590b03c3e8db262cc2f1a2da76d601f5a14b5e63b007f00962672",
+      "interface_hash": "e59110d26d0b59ab977cc22629022b4b37eb71e782559b703edbf93777e36327",
+      "interface_name": "libm.try_to_i8_f80",
+      "package_name": "libm",
+      "version_hash": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666"
+    },
+    {
+      "binding_target": {
+        "arch": "",
+        "os": ""
+      },
+      "binding_version": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666",
+      "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+      "eligibility": {
+        "capability_graph_digest": "7a5e863cff5083d5ffb10de123053dc2e7c3d6151b1ce4f320fe245d7a63db2a",
+        "required_features": [
+          "lang.type.f80",
+          "lang.type.u64"
+        ],
+        "verification_context_hash": "4f7f6d47ba0259ea1aa849973309dc085ea7d4e3e7121c62357b43b468ec5e58"
+      },
+      "function_signature_content": "(value: F80) -> Option<U16>",
+      "function_signature_hash": "87728f11f0bce29ab9d0add37ae91df225ad7f45239880a8aa47385ccacb1376",
+      "impl_hash": "449d0311d6501b9a4f95d20e17f80b5cfb8f320e0f04b033eb91a348758a595c",
+      "interface_hash": "8f7db14009fa670a21b02da30ddc037176b5567760444d488f0d1446ab9a153f",
+      "interface_name": "libm.try_to_u16_f80",
+      "package_name": "libm",
+      "version_hash": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666"
+    },
+    {
+      "binding_target": {
+        "arch": "",
+        "os": ""
+      },
+      "binding_version": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666",
+      "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+      "eligibility": {
+        "capability_graph_digest": "bad215eaff69d4b155ea78e5bd8281af5d0bb497438d9adadaa425045bb84682",
+        "required_features": [
+          "lang.type.f80",
+          "lang.type.u64"
+        ],
+        "verification_context_hash": "820f261d321bc449a4cdf6138cc29e392a74fec68498f613579a3b2e2cbba555"
+      },
+      "function_signature_content": "(value: F80) -> Option<U32>",
+      "function_signature_hash": "9a2a94559f7dec6186ffed09f135c210945bc091329ea84e6929fae04ae6633a",
+      "impl_hash": "e223e829684f382fdb31a3d509243d15cb4bec4ead2c4433354a7d9ab9bade69",
+      "interface_hash": "33537763ade98cb8ee38438e453a9f5dc3f314eefe41eaf59bfb6e88f403662e",
+      "interface_name": "libm.try_to_u32_f80",
+      "package_name": "libm",
+      "version_hash": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666"
+    },
+    {
+      "binding_target": {
+        "arch": "",
+        "os": ""
+      },
+      "binding_version": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666",
+      "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+      "eligibility": {
+        "capability_graph_digest": "d38a43e6a43b85f29164f99d444e2a69419867170c3a13db9bc25dd481fab2c3",
+        "required_features": [
+          "lang.type.f80",
+          "lang.type.u64"
+        ],
+        "verification_context_hash": "fe7ee78a244f88ce3bed66d1a59d0980fd7ab8a795b7c601ac3d2b72e34814f1"
+      },
+      "function_signature_content": "(value: F80) -> Option<U64>",
+      "function_signature_hash": "eea31467b665c21be8f7e782cec59cf78d5c4f394c505e3009cdc871653f5855",
+      "impl_hash": "4cb9abc44221180167bf1d6d4e752661b95f82ddc0bfa5d49eba8ad436911e17",
+      "interface_hash": "83ea355be2752943a904b424d9e17d84ec91714c6d6d5b4f1562016420522611",
+      "interface_name": "libm.try_to_u64_f80",
+      "package_name": "libm",
+      "version_hash": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666"
+    },
+    {
+      "binding_target": {
+        "arch": "",
+        "os": ""
+      },
+      "binding_version": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666",
+      "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+      "eligibility": {
+        "capability_graph_digest": "483107f3cb3564b409664809bbfaa29b4b928d3824fd8cd61faf6ac0858f9c91",
+        "required_features": [
+          "lang.type.f80",
+          "lang.type.u64"
+        ],
+        "verification_context_hash": "b80412857b6a40a7e90e805bbe9a1c81ae4bc678278c3ab1a8fef839f74988a5"
+      },
+      "function_signature_content": "(value: F80) -> Option<U8>",
+      "function_signature_hash": "94fdfb1a83eb05af23c9413e6f4dcbe3e8199e1d04065e819a1b8ed12f58d774",
+      "impl_hash": "2acbe88ae09c84f861b7f32204c80f6a8850b1102781eccb8ba129b75dd12620",
+      "interface_hash": "0acb898cb15485cfd6b28ada88f6f9de417a48ecdedf9ba48fdaa9cc871cac9b",
+      "interface_name": "libm.try_to_u8_f80",
+      "package_name": "libm",
+      "version_hash": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666"
+    }
+  ],
+  "provider_hashes": {
+    "builtin": {
+      "bindings.dump": "a0fed6d6e2a99db5275ee5546ce867230a2ea7bdd01c6a57cbdcbf2808ffd8eb",
+      "function_features.pb": "f7985d3831c3b149ba7a438a6ac161128e4d90696fd361bcd7f7109de5abdf85",
+      "functions.dump": "b2d20b68d87e7dc50a2ede368d9deda9f621a596ff206ed374c2afa1e829826a",
+      "verification_obligations.dump": "bc502bb57edcf1e31a0b9c6c0d350af9fdcf574b793bbf4a27bce6e8e920429e",
+      "verification_obligations.index.pb": "acfe42a3d4969d97314dda13106f636e0a100d65e3ff9043d105b01304c7ea0a",
+      "verification_runs.dump": "847ceaa498722d77cca692736192f3bd10dd54a4e86c3aaf075746c0830e9b34",
+      "verification_runs.index.pb": "165fa758d89c79415ba9b722914a4da0c8bf8c9244c7d3fc99df3f43c8cb6bb1"
+    },
+    "libm": {
+      "bindings.dump": "51526b46f864367cbf5ebc15bc1f4d892ff7e5fb46eb12904932456d7e6745e9",
+      "function_features.pb": "cc4bd4ff434dd63fedbb1c29d07bdc21e7fb7235f8ed18f014be068eb4af7e62",
+      "functions.dump": "60d753201485d4dc1db90f157210b40977fa1641abf2a46a2f3cfe543cc9364f",
+      "verification_obligations.dump": "0829d0a4c08364e1a04e5cf01240364956d3de247419d8354c496a1594cd3b74",
+      "verification_obligations.index.pb": "1310adfe5cbc72af82d4e3a3d7497ae199ba37ec7616ffd44111f04984a02d88",
+      "verification_runs.dump": "4cff5c1c19322e4b6f68fde2cd71eef1c9ff510f979eb18ae980eaccf0ce13fe",
+      "verification_runs.index.pb": "213a7ad34ca4ebade87d53ee497438610c7f68036b6ef5f918c6be9b258f4138"
+    },
+    "stdlib": {
+      "bindings.dump": "f75414028a141c60337880cc960b96aacef4fb8ddeebd594e04223108384a353",
+      "function_features.pb": "a81ed4edbfe785695fdd8dcd163c59507df4569ce8e529b53b253f7b9740b766",
+      "functions.dump": "83566feefec7a64dd3f06caf56e1a6909e51d157a9b80a9d010ab6a34aeb53fc",
+      "verification_obligations.dump": "0e7d984bf445094f9afa1cbdbdd2a3d442f835768c113468bd13a94c3fc8fd9e",
+      "verification_obligations.index.pb": "d6c2ffdf9030931b483fc4e8868c3d2a649e8a74891d98cc04ce4c7f8003e75c",
+      "verification_runs.dump": "bbdcbb0227a6eb4e2559f5d3c48fb1df74c5defd9f859da434a738990b383355",
+      "verification_runs.index.pb": "1e1857a6fa1e72546dacdad0a2fd6da0bc7818769f6bf15900dcb73f3ca13fe0"
+    },
+    "syscalls": {
+      "bindings.dump": "287e318648018bc2c3b42a121188c88450b999f8d3d692d02ac5123a3c153ee5",
+      "function_features.pb": "72fd91f52c70949c600f586db9463ca551a3dfdbc93ad7a47138653f4ff06a6d",
+      "functions.dump": "a7484213d5988bffbeb0636e87bb610037c801d9c6ee8e4900903fcea4554632",
+      "verification_obligations.dump": "3dd00f6b27ff7cb88e7130af4ef67457412b7792223b38744bede4c5ae007b36",
+      "verification_obligations.index.pb": "235a1637dacf4ae1a374dbdb8ec7087b69cfddbe39bae41cdea16969b2860c2e",
+      "verification_runs.dump": "306cfb364b8c12a4cab0ba6bfc40f0468124ed40d5a56bd1bf7fec026b08aa6a",
+      "verification_runs.index.pb": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    }
+  },
+  "selected": {
+    "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+    "libm": "5a9755dcaac7b39d1ff65b0e45958cddb26da50fe8e9ef4ed3b76ffb4a56e666",
+    "stdlib": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+    "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+  },
+  "solver": "Z3 4.13.3",
+  "solver_sha256": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+  "traces": [
+    {
+      "cpu_affinity": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ],
+      "input_changes": {},
+      "label": "baseline",
+      "order": [
+        "file",
+        "sqlite"
+      ],
+      "results": {
+        "file-first": {
+          "count": 7,
+          "elapsed_ms": 15904,
+          "missing": [
+            "libm.try_to_i64_f80"
+          ]
+        },
+        "file-plain": {
+          "count": 8,
+          "elapsed_ms": 189,
+          "missing": []
+        },
+        "file-restart": {
+          "count": 7,
+          "elapsed_ms": 10134,
+          "missing": [
+            "libm.try_to_i64_f80"
+          ]
+        },
+        "file-warm": {
+          "count": 7,
+          "elapsed_ms": 10230,
+          "missing": [
+            "libm.try_to_i64_f80"
+          ]
+        },
+        "file-without-i64": {
+          "count": 7,
+          "elapsed_ms": 4820,
+          "missing": []
+        },
+        "sqlite-first": {
+          "count": 8,
+          "elapsed_ms": 11430,
+          "missing": []
+        },
+        "sqlite-plain": {
+          "count": 8,
+          "elapsed_ms": 52,
+          "missing": []
+        },
+        "sqlite-restart": {
+          "count": 8,
+          "elapsed_ms": 3376,
+          "missing": []
+        },
+        "sqlite-warm": {
+          "count": 8,
+          "elapsed_ms": 3085,
+          "missing": []
+        },
+        "sqlite-without-i64": {
+          "count": 7,
+          "elapsed_ms": 2743,
+          "missing": []
+        }
+      },
+      "server_sha256": "4f9f5485f5acf9166483ea912b88b8bf36c95176061a5417115d27ca1313d6e7"
+    },
+    {
+      "cpu_affinity": [
+        0
+      ],
+      "input_changes": {},
+      "label": "traced2",
+      "order": [
+        "sqlite",
+        "file"
+      ],
+      "results": {
+        "file-first": {
+          "count": 7,
+          "elapsed_ms": 14971,
+          "failed_checks": {
+            "libm.try_to_i64_f80": {
+              "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "diagnostic": "verification time limit",
+              "elapsed_ms": 5058,
+              "implementation_hash": "308cf894d025c91276ad96732123d8864134d03bba0a0f7540d01421ce1fa854",
+              "kind": "body_conformance",
+              "predicate": "checked_integral_conversion(value, result)",
+              "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+              "status": "UNKNOWN"
+            }
+          },
+          "missing": [
+            "libm.try_to_i64_f80"
+          ]
+        },
+        "file-plain": {
+          "count": 8,
+          "elapsed_ms": 65,
+          "missing": []
+        },
+        "file-restart": {
+          "count": 8,
+          "elapsed_ms": 3781,
+          "missing": []
+        },
+        "file-warm": {
+          "count": 8,
+          "elapsed_ms": 8625,
+          "missing": []
+        },
+        "file-without-i64": {
+          "count": 7,
+          "elapsed_ms": 3262,
+          "missing": []
+        },
+        "sqlite-first": {
+          "count": 6,
+          "elapsed_ms": 29049,
+          "failed_checks": {
+            "libm.try_to_i64_f80": {
+              "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "diagnostic": "verification time limit",
+              "elapsed_ms": 5428,
+              "implementation_hash": "308cf894d025c91276ad96732123d8864134d03bba0a0f7540d01421ce1fa854",
+              "kind": "body_conformance",
+              "predicate": "checked_integral_conversion(value, result)",
+              "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+              "status": "UNKNOWN"
+            },
+            "libm.try_to_u64_f80": {
+              "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "diagnostic": "verification time limit",
+              "elapsed_ms": 5247,
+              "implementation_hash": "4cb9abc44221180167bf1d6d4e752661b95f82ddc0bfa5d49eba8ad436911e17",
+              "kind": "body_conformance",
+              "predicate": "checked_integral_conversion(value, result)",
+              "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+              "status": "UNKNOWN"
+            }
+          },
+          "missing": [
+            "libm.try_to_i64_f80",
+            "libm.try_to_u64_f80"
+          ]
+        },
+        "sqlite-plain": {
+          "count": 8,
+          "elapsed_ms": 236,
+          "missing": []
+        },
+        "sqlite-restart": {
+          "count": 7,
+          "elapsed_ms": 15108,
+          "failed_checks": {
+            "libm.try_to_i64_f80": {
+              "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "diagnostic": "verification time limit",
+              "elapsed_ms": 5107,
+              "implementation_hash": "308cf894d025c91276ad96732123d8864134d03bba0a0f7540d01421ce1fa854",
+              "kind": "body_conformance",
+              "predicate": "checked_integral_conversion(value, result)",
+              "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+              "status": "UNKNOWN"
+            }
+          },
+          "missing": [
+            "libm.try_to_i64_f80"
+          ]
+        },
+        "sqlite-warm": {
+          "count": 6,
+          "elapsed_ms": 21517,
+          "failed_checks": {
+            "libm.try_to_i64_f80": {
+              "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "diagnostic": "verification time limit",
+              "elapsed_ms": 5266,
+              "implementation_hash": "308cf894d025c91276ad96732123d8864134d03bba0a0f7540d01421ce1fa854",
+              "kind": "body_conformance",
+              "predicate": "checked_integral_conversion(value, result)",
+              "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+              "status": "UNKNOWN"
+            },
+            "libm.try_to_u64_f80": {
+              "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "diagnostic": "verification time limit",
+              "elapsed_ms": 5239,
+              "implementation_hash": "4cb9abc44221180167bf1d6d4e752661b95f82ddc0bfa5d49eba8ad436911e17",
+              "kind": "body_conformance",
+              "predicate": "checked_integral_conversion(value, result)",
+              "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+              "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+              "status": "UNKNOWN"
+            }
+          },
+          "missing": [
+            "libm.try_to_i64_f80",
+            "libm.try_to_u64_f80"
+          ]
+        },
+        "sqlite-without-i64": {
+          "count": 7,
+          "elapsed_ms": 6513,
+          "missing": []
+        }
+      },
+      "server_sha256": "ba94c216cd750c1e4f2bd11e7ad2604291d5f91dc16576b7fdcd9c9c35f22244"
+    },
+    {
+      "cpu_affinity": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "input_changes": {},
+      "label": "clean",
+      "order": [
+        "file",
+        "sqlite"
+      ],
+      "results": {
+        "file-first": {
+          "count": 8,
+          "elapsed_ms": 16596,
+          "missing": []
+        },
+        "file-plain": {
+          "count": 8,
+          "elapsed_ms": 58,
+          "missing": []
+        },
+        "file-reject-i64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<I64>",
+              "value": {
+                "bits": "0x0000000000000000",
+                "type": "I64"
+              },
+              "variant": "Some"
+            },
+            "value": {
+              "bits": "0xc03e8000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "08b7e6cf31546057da84013af1fe86b625fa39a1a917cfe184dbc3fd1d2e7b9a",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "file-reject-u64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<U64>",
+              "variant": "None"
+            },
+            "value": {
+              "bits": "0x00000000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "ad180c48eb5c26669a5ed1c5a86ec9557a8422c10ec20b0fb0ee237f8b4da133",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "file-restart": {
+          "count": 8,
+          "elapsed_ms": 4505,
+          "missing": []
+        },
+        "file-warm": {
+          "count": 8,
+          "elapsed_ms": 5563,
+          "missing": []
+        },
+        "file-without-i64": {
+          "count": 7,
+          "elapsed_ms": 5187,
+          "missing": []
+        },
+        "sqlite-first": {
+          "count": 8,
+          "elapsed_ms": 12313,
+          "missing": []
+        },
+        "sqlite-plain": {
+          "count": 8,
+          "elapsed_ms": 50,
+          "missing": []
+        },
+        "sqlite-reject-i64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<I64>",
+              "value": {
+                "bits": "0x0000000000000000",
+                "type": "I64"
+              },
+              "variant": "Some"
+            },
+            "value": {
+              "bits": "0xc03e8000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "08b7e6cf31546057da84013af1fe86b625fa39a1a917cfe184dbc3fd1d2e7b9a",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "sqlite-reject-u64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<U64>",
+              "variant": "None"
+            },
+            "value": {
+              "bits": "0x00000000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "ad180c48eb5c26669a5ed1c5a86ec9557a8422c10ec20b0fb0ee237f8b4da133",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "sqlite-restart": {
+          "count": 8,
+          "elapsed_ms": 4289,
+          "missing": []
+        },
+        "sqlite-warm": {
+          "count": 8,
+          "elapsed_ms": 3433,
+          "missing": []
+        },
+        "sqlite-without-i64": {
+          "count": 7,
+          "elapsed_ms": 4376,
+          "missing": []
+        }
+      },
+      "server_sha256": "0965cafd2f65cb92e3b25b29eff4d3457fc0007106023262556586dd3899e256"
+    },
+    {
+      "cpu_affinity": [
+        0
+      ],
+      "input_changes": {},
+      "label": "loaded",
+      "order": [
+        "sqlite",
+        "file"
+      ],
+      "results": {
+        "file-first": {
+          "count": 8,
+          "elapsed_ms": 8392,
+          "missing": []
+        },
+        "file-plain": {
+          "count": 8,
+          "elapsed_ms": 49,
+          "missing": []
+        },
+        "file-reject-i64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<I64>",
+              "value": {
+                "bits": "0x0000000000000000",
+                "type": "I64"
+              },
+              "variant": "Some"
+            },
+            "value": {
+              "bits": "0xc03e8000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "08b7e6cf31546057da84013af1fe86b625fa39a1a917cfe184dbc3fd1d2e7b9a",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "file-reject-u64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<U64>",
+              "variant": "None"
+            },
+            "value": {
+              "bits": "0x00000000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "ad180c48eb5c26669a5ed1c5a86ec9557a8422c10ec20b0fb0ee237f8b4da133",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "file-restart": {
+          "count": 8,
+          "elapsed_ms": 2875,
+          "missing": []
+        },
+        "file-warm": {
+          "count": 8,
+          "elapsed_ms": 2905,
+          "missing": []
+        },
+        "file-without-i64": {
+          "count": 7,
+          "elapsed_ms": 2563,
+          "missing": []
+        },
+        "sqlite-first": {
+          "count": 8,
+          "elapsed_ms": 36495,
+          "missing": []
+        },
+        "sqlite-plain": {
+          "count": 8,
+          "elapsed_ms": 225,
+          "missing": []
+        },
+        "sqlite-reject-i64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<I64>",
+              "value": {
+                "bits": "0x0000000000000000",
+                "type": "I64"
+              },
+              "variant": "Some"
+            },
+            "value": {
+              "bits": "0xc03e8000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "08b7e6cf31546057da84013af1fe86b625fa39a1a917cfe184dbc3fd1d2e7b9a",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "sqlite-reject-u64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<U64>",
+              "variant": "None"
+            },
+            "value": {
+              "bits": "0x00000000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "ad180c48eb5c26669a5ed1c5a86ec9557a8422c10ec20b0fb0ee237f8b4da133",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "sqlite-restart": {
+          "count": 8,
+          "elapsed_ms": 5882,
+          "missing": []
+        },
+        "sqlite-warm": {
+          "count": 8,
+          "elapsed_ms": 6139,
+          "missing": []
+        },
+        "sqlite-without-i64": {
+          "count": 7,
+          "elapsed_ms": 5221,
+          "missing": []
+        }
+      },
+      "server_sha256": "0965cafd2f65cb92e3b25b29eff4d3457fc0007106023262556586dd3899e256"
+    },
+    {
+      "cpu_affinity": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "input_changes": {
+        "libm/verification_runs.dump": "672ee6f5c7cf53268429c65496d0429fcd5ee25cb6e3150f4c0135c27be65270",
+        "libm/verification_runs.index.pb": "3179a139e4d1717228c6c47150491e8198d20b61a6acaf8c39262ad8c4904c83"
+      },
+      "label": "new-author",
+      "order": [
+        "file",
+        "sqlite"
+      ],
+      "results": {
+        "file-first": {
+          "count": 8,
+          "elapsed_ms": 14133,
+          "missing": []
+        },
+        "file-plain": {
+          "count": 8,
+          "elapsed_ms": 59,
+          "missing": []
+        },
+        "file-reject-i64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<I64>",
+              "value": {
+                "bits": "0x0000000000000000",
+                "type": "I64"
+              },
+              "variant": "Some"
+            },
+            "value": {
+              "bits": "0xc03e8000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "08b7e6cf31546057da84013af1fe86b625fa39a1a917cfe184dbc3fd1d2e7b9a",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "file-reject-u64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<U64>",
+              "variant": "None"
+            },
+            "value": {
+              "bits": "0x00000000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "ad180c48eb5c26669a5ed1c5a86ec9557a8422c10ec20b0fb0ee237f8b4da133",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "file-restart": {
+          "count": 8,
+          "elapsed_ms": 5472,
+          "missing": []
+        },
+        "file-warm": {
+          "count": 8,
+          "elapsed_ms": 5129,
+          "missing": []
+        },
+        "file-without-i64": {
+          "count": 7,
+          "elapsed_ms": 6130,
+          "missing": []
+        },
+        "sqlite-first": {
+          "count": 8,
+          "elapsed_ms": 11381,
+          "missing": []
+        },
+        "sqlite-plain": {
+          "count": 8,
+          "elapsed_ms": 54,
+          "missing": []
+        },
+        "sqlite-reject-i64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<I64>",
+              "value": {
+                "bits": "0x0000000000000000",
+                "type": "I64"
+              },
+              "variant": "Some"
+            },
+            "value": {
+              "bits": "0xc03e8000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "08b7e6cf31546057da84013af1fe86b625fa39a1a917cfe184dbc3fd1d2e7b9a",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "sqlite-reject-u64": {
+          "contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "counterexample": {
+            "result": {
+              "type": "Option<U64>",
+              "variant": "None"
+            },
+            "value": {
+              "bits": "0x00000000000000000000",
+              "type": "F80"
+            }
+          },
+          "failed": "body-postcondition",
+          "implementation_hash": "ad180c48eb5c26669a5ed1c5a86ec9557a8422c10ec20b0fb0ee237f8b4da133",
+          "kind": "body_conformance",
+          "predicate": "checked_integral_conversion(value, result)",
+          "provided_contract_hash": "bf36047578ddeee54cfd8ad184fd7db45f08f640b2eabcadeb64f3d2fd5a5769",
+          "rule_hash": "485d2afde7f84185996bc0daf2e2d0e46b5ef0d29a295dec51174ca9a70d04cb",
+          "status": "REJECTED"
+        },
+        "sqlite-restart": {
+          "count": 8,
+          "elapsed_ms": 4571,
+          "missing": []
+        },
+        "sqlite-warm": {
+          "count": 8,
+          "elapsed_ms": 4449,
+          "missing": []
+        },
+        "sqlite-without-i64": {
+          "count": 7,
+          "elapsed_ms": 3305,
+          "missing": []
+        }
+      },
+      "server_sha256": "0965cafd2f65cb92e3b25b29eff4d3457fc0007106023262556586dd3899e256"
+    }
+  ],
+  "without_i64_digest": "790a7ddefc2bb3d9fadf5a425309a1ca2137dc6ec4134c9a29b6b978df0f6b43"
+}
