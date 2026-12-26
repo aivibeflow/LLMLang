@@ -23,6 +23,45 @@ fn place(slot: usize, field: &str) -> String {
     format!("p{slot}_{field}")
 }
 
+/// A component and its ancestors can both constrain the same leaf.
+/// Resolve field operands against the exact physical occurrence. Shared
+/// operands are entry facts and never count as writes.
+pub(super) fn affected(rule: &Value, writes: &[Value]) -> Result<bool> {
+    let slot = rule["parameter_index"]
+        .as_u64()
+        .ok_or_else(|| validation("missing loan origin"))?;
+    let path = |v: &Value| -> Result<Vec<String>> {
+        v.as_array()
+            .ok_or_else(|| validation("missing component path"))?
+            .iter()
+            .map(|s| {
+                s.as_str()
+                    .map(str::to_owned)
+                    .ok_or_else(|| validation("invalid component member"))
+            })
+            .collect()
+    };
+    let prefix = path(&rule["component_path"])?;
+    let mut pending = vec![&rule["predicate"]];
+    while let Some(v) = pending.pop() {
+        match v["op"].as_str() {
+            Some("bool" | "int") => (),
+            Some("binary") => pending.extend([&v["left"], &v["right"]]),
+            Some("not") => pending.push(&v["operand"]),
+            Some("field") => {
+                let mut leaf = prefix.clone();
+                leaf.extend(path(&v["path"])?);
+                let key = format!("p{slot}_{}", leaf.join("."));
+                if writes.iter().any(|w| w[0] == key) {
+                    return Ok(true);
+                }
+            }
+            _ => return Err(validation("unsupported loan invariant")),
+        }
+    }
+    Ok(false)
+}
+
 /// Field keys are generated as p{slot}_{member} by place().
 pub(super) fn phase_reads(mutation: &Value, fields: &[Value], output: bool) -> Result<Vec<Value>> {
     let Some(slot) = mutation["result_slot"].as_u64() else { return Ok(fields.to_vec()) };
@@ -145,6 +184,7 @@ pub(super) fn plan(
     syntax: syn::Block,
     cleanup: bool,
 ) -> Result<(CheckedRow, Value)> {
+    if !cleanup && body.multi_update() { return immutable::update(package,body,syntax); }
     if !cleanup && immutable::applies(package,body)? {
         return immutable::plan(package,body,syntax);
     }
@@ -309,7 +349,7 @@ fn flat_plan(
     let mut steps = Vec::new();
     for step in updates {
         steps.push(match step {
-            Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. } => return Err(validation("mixed parent and flat mutation")),
+            Step::WriteAt { .. } | Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. } => return Err(validation("mixed parent and flat mutation")),
             Step::Bind(read) => {
                 let (ty, value, reads) = input(read, &types)?;
                 let name = format!("v{}", types.len());

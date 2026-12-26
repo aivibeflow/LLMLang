@@ -1436,6 +1436,10 @@ fn evaluate_mutation(
             }
         }) {
             let mut result = base_result(job, rule, "structure_mutation");
+            if let Some(flow) = job.get("loan_update") {
+                if !value_phase && !super::record_mutation::affected(rule,writes)? { continue; }
+                result["loan_update"] = flow.clone();
+            }
             if let Some(flow)=job.get("immutable_exits") {result["immutable_exits"]=flow.clone();}
             if let Some(i) = rule["parameter_index"].as_u64() {
                 // Shared inputs contribute entry facts. Only writes to this
@@ -1465,7 +1469,7 @@ fn evaluate_mutation(
             if let Some(step) = step {
                 result["step"] = json!(step);
             }
-            if value_phase && rule.get("component_path").is_some() {
+            if rule.get("component_path").is_some() {
                 for key in ["component_path", "root_struct_impl_hash", "root_type_hash", "root_layout_hash"] {
                     result[key] = rule[key].clone();
                 }
@@ -1529,6 +1533,12 @@ fn evaluate_mutation(
     let mut reads = Vec::new();
     for (index, assignment) in list(&mutation["steps"])?.iter().enumerate() {
         let step = Some(index + 1);
+        if assignment.get("early_return").is_some() {
+            let mut path_reads = reads.clone();
+            path_reads.extend_from_slice(list(&assignment["reads"])?);
+            boundary("operation_exit",&before,&after,&writes,&path_reads,step,None)?;
+            continue;
+        }
         if let Some(observation) = assignment.get("observe") {
             let footprint = list(&observation["reads"])?;
             reads.extend_from_slice(footprint);
@@ -1600,6 +1610,9 @@ fn evaluate_mutation(
             step,
             None,
         )?;
+    }
+    if let Some(returned) = mutation.get("return_reads") {
+        reads.extend_from_slice(list(returned)?);
     }
     if !writes.is_empty() {
         boundary(

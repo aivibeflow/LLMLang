@@ -551,7 +551,7 @@ fn project(
         let (callee, _) = record_mutation::checked(package, provider)?;
         (callee, serde_json::from_value(provider["canonical_body"]["body"].clone())?)
     };
-    if body.qualified() && (!paths.is_empty() || (!body.immutable_exits()
+    if body.qualified() && (!paths.is_empty() || (!body.immutable_exits() && !body.multi_update()
         && body.steps.iter().any(|s| !matches!(s, Step::ParentWrite { .. })))) {
         return Err(validation("qualified record bodies require their own direct verification"));
     }
@@ -628,8 +628,40 @@ fn project(
     if paths.is_empty() && !public_values {
         for step in &mut body.steps {
             match step {
-                Step::ParentWrite { .. } => {}
-                Step::WritePath { .. } | Step::ReturnIf { .. } => return Err(validation("unsupported projected body")),
+                Step::WriteAt { slot, path, value } => {
+                    remap(value);
+                    *slot = slots[*slot];
+                    if *slot == 0 {
+                        let path = std::mem::take(path);
+                        *step = match value {
+                            Read::I64(n) => Step::ParentWrite { path, value: *n },
+                            _ => Step::WritePath {
+                                path,
+                                value: value.clone(),
+                            },
+                        };
+                    }
+                }
+                Step::ParentWrite { path, value } => {
+                    if slots[0] != 0 {
+                        *step = Step::WriteAt {
+                            slot: slots[0],
+                            path: std::mem::take(path),
+                            value: Read::I64(*value),
+                        };
+                    }
+                }
+                Step::WritePath { path, value } => {
+                    remap(value);
+                    if slots[0] != 0 {
+                        *step = Step::WriteAt {
+                            slot: slots[0],
+                            path: std::mem::take(path),
+                            value: value.clone(),
+                        };
+                    }
+                }
+                Step::ReturnIf { .. } => return Err(validation("unsupported projected body")),
                 Step::Bind(value) => remap(value),
                 Step::Write { slot, value, .. } => {
                     *slot = slots[*slot];

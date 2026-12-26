@@ -25,6 +25,7 @@ pub struct Body {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Step {
     Bind(Read),
+    WriteAt { slot: usize, path: Vec<String>, value: Read },
     WritePath { path: Vec<String>, value: Read },
     ReturnIf { condition: usize, value: Read },
     ParentWrite {
@@ -106,13 +107,112 @@ impl Body {
     }
 
     pub fn qualified(&self) -> bool {
-        matches!(self.result.as_str(), Some("IWord" | "UWord"))
+        self.multi_update()
+            || matches!(self.result.as_str(), Some("IWord" | "UWord"))
             || self.returned.expression()
             || self.steps.iter().any(|step| matches!(step, Step::Write {value,..} | Step::Bind(value) if value.expression()))
             || self.steps.iter().any(|step| matches!(step, Step::Write {value:Read::Pod(n),..} if n.is_word()))
             || matches!(self.returned, Read::Path(_)) || self.steps.iter().any(|s| matches!(s,
             Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. }
             | Step::Bind(Read::Path(_)) | Step::Write { value: Read::Path(_), .. }))
+    }
+
+    /// Multiple concrete roots and a nested place or explicit exit.
+    /// Preserve the existing flat and single-owner encodings.
+    pub fn multi_update(&self) -> bool {
+        let nested = |v: &Read| matches!(v, Read::At { .. } | Read::Path(_));
+        self.parameters.iter().filter_map(receiver_type).count() > 1
+            && self
+                .steps
+                .iter()
+                .any(|s| !matches!(s, Step::Bind(_) | Step::ReturnIf { .. }))
+            && (nested(&self.returned)
+                || self.steps.iter().any(|s| match s {
+                    Step::Bind(v) | Step::Write { value: v, .. } => nested(v),
+                    _ => true,
+                }))
+    }
+
+    fn validate_update(&self) -> Result<()> {
+        let bad = || invalid("expected disjoint record loans and a complete owner on every exit");
+        let mut owner = None;
+        let mut guard = None;
+        for (i, ty) in self.parameters.iter().enumerate() {
+            if ty == "Bool" && i + 1 == self.parameters.len() {
+                guard = Some(i);
+                continue;
+            }
+            let (pin, mode) = receiver_type(ty).ok_or_else(bad)?;
+            crate::check_hash(pin)?;
+            if mode == ReceiverMode::Owned && owner.replace(i).is_some() {
+                return Err(bad());
+            }
+        }
+        let root = |i| self.parameters.get(i).and_then(receiver_type);
+        let valid = |path: &[String]| {
+            path.len() >= 2 && path.iter().all(|s| crate::structure::identifier(s))
+        };
+        let read = |v: &Read, n| match v {
+            Read::Field { slot, field } => {
+                root(*slot).is_some() && crate::structure::identifier(field)
+            }
+            Read::Path(path) => valid(path),
+            Read::At { slot, path } => *slot > 0 && root(*slot).is_some() && valid(path),
+            Read::Slot(i) => (self.parameters.len()..n).contains(i),
+            _ => fixed_literal(v),
+        };
+        let exit = |v: &Read, n| match owner {
+            Some(i) => matches!(v,Read::Slot(j) if *j==i) && self.parameters[i] == self.result,
+            None => {
+                (scalar(&self.result) && read(v, n))
+                    || (self.result == "Unit" && matches!(v, Read::Unit))
+            }
+        };
+        let mut n = self.parameters.len();
+        let mut early = false;
+        let mut wrote = false;
+        for step in &self.steps {
+            let slot = match step {
+                Step::Bind(v) if read(v, n) => {
+                    n += 1;
+                    continue;
+                }
+                Step::ReturnIf { condition, value }
+                    if guard == Some(*condition) && !early && wrote && exit(value, n) =>
+                {
+                    early = true;
+                    continue;
+                }
+                Step::WriteAt { slot, path, value }
+                    if *slot > 0 && valid(path) && read(value, n) =>
+                {
+                    *slot
+                }
+                Step::ParentWrite { path, .. } if valid(path) => 0,
+                Step::WritePath { path, value }
+                    if valid(path) && !matches!(value, Read::I64(_)) && read(value, n) =>
+                {
+                    0
+                }
+                Step::Write { slot, field, value }
+                    if crate::structure::identifier(field) && read(value, n) =>
+                {
+                    *slot
+                }
+                _ => return Err(bad()),
+            };
+            if !matches!(
+                root(slot),
+                Some((_, ReceiverMode::Exclusive | ReceiverMode::Owned))
+            ) {
+                return Err(bad());
+            }
+            wrote = true;
+        }
+        if self.kind != KIND || !wrote || early != guard.is_some() || !exit(&self.returned, n) {
+            return Err(bad());
+        }
+        Ok(())
     }
 
     fn validate_qualified(&self, valid: impl Fn(&str) -> bool) -> Result<()> {
@@ -239,6 +339,7 @@ impl Body {
     }
 
     fn validate(&self) -> Result<()> {
+        if self.multi_update() { return self.validate_update(); }
         if self.immutable_exits() { return Ok(()); }
         let mut owned = None;
         let mut multiple = false;
@@ -587,6 +688,7 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
                             Step::WritePath {path,value:read(&a.right, &names)?}
                         }
                     }
+                    Read::At {slot,path} => Step::WriteAt {slot,path,value:read(&a.right,&names)?},
                     Read::Field {slot,field} => Step::Write {slot,field,value:read(&a.right,&names)?},
                     _ => return Err(bad()),
                 }
@@ -665,6 +767,32 @@ mod tests {
         let pin = json!({"struct_impl_hash":"a".repeat(64)});
         json!({"parameters":[{"name":"a","type":{"borrow":"shared","type":pin}},
                              {"name":"b","type":{"borrow":"exclusive","type":pin}}],"result":"I64"})
+    }
+
+    #[test]
+    fn updates_bind_the_physical_loan_and_guard() -> Result<()> {
+        let ty = json!({"struct_impl_hash":"a".repeat(64)});
+        let sig = json!({"parameters":[{"name":"a","type":{"borrow":"shared","type":ty}},
+            {"name":"b","type":{"borrow":"exclusive","type":ty}},{"name":"flag","type":"Bool"}],"result":"I64"});
+        let source = "{ let old = b.left.id; b.left.id = a.right.id; if flag { return old; } return b.left.id; }";
+        let (text, body) = project(&sig, source)?;
+        let ast = body.ast()?;
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        assert_eq!(text.project(&"b".repeat(64))?, ast);
+        for slot in [0, 2, 3] {
+            let mut forged = ast.clone();
+            forged["body"]["steps"][1]["write_at"]["slot"] = json!(slot);
+            assert!(encode_body(&forged).is_err());
+        }
+        for mutation in [
+            source.replace("b.left.id =", "a.left.id ="),
+            source.replace("if flag", "if old"),
+            source.replace("return old;", "return b;"),
+            source.replace("let old = b.left.id;", "let old = b;"),
+        ] {
+            assert!(project(&sig, &mutation).is_err());
+        }
+        Ok(())
     }
 
     #[test]

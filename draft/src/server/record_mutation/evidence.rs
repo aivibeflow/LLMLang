@@ -22,8 +22,9 @@ fn footprint(
     step: Option<usize>,
     expected: &mut Vec<String>,
     whole: Option<&str>,
+    early: bool,
 ) -> Result<()> {
-    let boundary = if step.is_some() {
+    let boundary = if step.is_some() && !early {
         "write"
     } else {
         "operation_exit"
@@ -98,7 +99,15 @@ fn footprint(
                 }
             }
         }
-        if let Some(flow)=job.get("immutable_exits") {row["immutable_exits"]=flow.clone();}
+        if let Some(flow) = job.get("loan_update") {
+            if whole.is_none() && !affected(rule, writes)? {
+                continue;
+            }
+            row["loan_update"] = flow.clone();
+        }
+        if let Some(flow) = job.get("immutable_exits") {
+            row["immutable_exits"] = flow.clone();
+        }
         expected.push(identity(&row)?);
     }
     Ok(())
@@ -130,7 +139,15 @@ pub(crate) fn check(jobs: &[Value], checks: &[Value]) -> Result<()> {
                 .map(|f| json!([f["name"]]))
                 .collect::<Vec<_>>();
             let inputs = phase_reads(&job["mutation"], &fields, false)?;
-            footprint(job, &[], &inputs, None, &mut expected, Some("whole_input"))?;
+            footprint(
+                job,
+                &[],
+                &inputs,
+                None,
+                &mut expected,
+                Some("whole_input"),
+                false,
+            )?;
             if whole {
                 let outputs = phase_reads(&job["mutation"], &fields, true)?;
                 footprint(
@@ -140,6 +157,7 @@ pub(crate) fn check(jobs: &[Value], checks: &[Value]) -> Result<()> {
                     None,
                     &mut expected,
                     Some("whole_result"),
+                    false,
                 )?;
                 continue;
             }
@@ -148,6 +166,20 @@ pub(crate) fn check(jobs: &[Value], checks: &[Value]) -> Result<()> {
             let inputs = assignment["reads"]
                 .as_array()
                 .ok_or_else(|| validation("missing record reads"))?;
+            if assignment.get("early_return").is_some() {
+                let mut path_reads = reads.clone();
+                path_reads.extend_from_slice(inputs);
+                footprint(
+                    job,
+                    &writes,
+                    &path_reads,
+                    Some(index + 1),
+                    &mut expected,
+                    None,
+                    true,
+                )?;
+                continue;
+            }
             reads.extend_from_slice(inputs);
             if let Some(write) = assignment.get("write") {
                 footprint(
@@ -157,11 +189,19 @@ pub(crate) fn check(jobs: &[Value], checks: &[Value]) -> Result<()> {
                     Some(index + 1),
                     &mut expected,
                     None,
+                    false,
                 )?;
                 writes.push(write.clone());
             }
         }
-        footprint(job, &writes, &reads, None, &mut expected, None)?;
+        if let Some(returned) = job["mutation"].get("return_reads") {
+            reads.extend_from_slice(
+                returned
+                    .as_array()
+                    .ok_or_else(|| validation("missing return reads"))?,
+            );
+        }
+        footprint(job, &writes, &reads, None, &mut expected, None, false)?;
     }
     if implementations.is_empty() {
         return Ok(());
@@ -267,7 +307,8 @@ fn whole_record_checks_bind_both_phases_and_each_occurrence() {
     let jobs = [job];
     check(&jobs, &valid).unwrap();
     let mut transfer = jobs.clone();
-    transfer[0]["immutable_exits"] = json!({"owner":0,"moves":[[0,1]],"origins":[{"exit":"normal","transfer":1}]});
+    transfer[0]["immutable_exits"] =
+        json!({"owner":0,"moves":[[0,1]],"origins":[{"exit":"normal","transfer":1}]});
     assert!(check(&transfer, &valid).is_err());
     let mut moved = valid.clone();
     for row in &mut moved {
@@ -358,4 +399,46 @@ fn whole_child_cannot_reuse_a_sibling_receipt() {
     assert!(check(std::slice::from_ref(&job), &forged).is_err());
     job["rules"][0]["component_path"] = json!(["right"]);
     assert!(check(&[job], &checks).is_err());
+}
+
+#[test]
+fn branch_receipts_bind_loan_exit_and_selected_provider() {
+    let job = json!({
+        "implementation_hash":"caller","loan_update":{"transfer":null},
+        "record_call":{"callee_impl_hash":"selected","argument_slots":[1,0],"guard_value":true},
+        "mutation":{"record_fields":[{"name":"p1_other.base.id","type":"I64"}],
+            "steps":[{"write":["p1_other.base.id"],"reads":[]},{"early_return":2,"reads":[]}]},
+        "rules":[{"kind":"invariant","check_boundary":"operation_exit","parameter_index":1,
+            "predicate":{"op":"field","path":["id"]},"component_path":["other","base"],
+            "root_struct_impl_hash":"child","root_type_hash":"root","root_layout_hash":"outer",
+            "struct_impl_hash":"base","contract_hash":"contract","rule_hash":"rule",
+            "type_hash":"type","layout_hash":"layout"}]
+    });
+    let row = json!({
+        "kind":"structure_mutation","implementation_hash":"caller","status":"VERIFIED",
+        "loan_update":{"transfer":null},"callee_impl_hash":"selected","argument_slots":[1,0],"guard_value":true,
+        "write":["p1_other.base.id"],"writes":[["p1_other.base.id"]],"reads":[],
+        "rule_kind":"invariant","check_boundary":"operation_exit","parameter_index":1,
+        "component_path":["other","base"],"root_struct_impl_hash":"child","root_type_hash":"root",
+        "root_layout_hash":"outer","struct_impl_hash":"base","contract_hash":"contract","rule_hash":"rule",
+        "type_hash":"type","layout_hash":"layout"
+    });
+    let jobs = [job];
+    let mut rows = [row.clone(), row];
+    rows[0]["step"] = json!(2);
+    check(&jobs, &rows).unwrap();
+    assert!(check(&jobs, &rows[1..]).is_err());
+    for (key, value) in [
+        ("step", json!(1)),
+        ("component_path", json!(["left", "base"])),
+        ("root_layout_hash", json!("stale")),
+        ("guard_value", json!(false)),
+        ("argument_slots", json!([0, 1])),
+        ("callee_impl_hash", json!("old")),
+        ("loan_update", json!({"transfer":1})),
+    ] {
+        let mut changed = rows.clone();
+        changed[0][key] = value;
+        assert!(check(&jobs, &changed).is_err(), "{key}");
+    }
 }

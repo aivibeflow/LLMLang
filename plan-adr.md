@@ -12046,3 +12046,8 @@ C08 [immutable record transfers and loan origins](draft/reports/implementation-0
 tracks one live whole owner through local moves and early returns. Qualified
 scalar reads retain argument slots and physical parent paths through guarded
 calls. The exact move sequence and exit origins participate in proof replay.
+
+C08 [qualified updates across record loans](draft/reports/implementation-074-parent-loans.md)
+checks writes against the exact physical component and every affected
+enclosing invariant. Early and normal returns retain separate evidence
+for each changed root, including the unique owner passed back by value.

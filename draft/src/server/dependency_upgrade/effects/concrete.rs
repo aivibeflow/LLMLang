@@ -291,6 +291,7 @@ pub(super) fn direct(
         match step {
             Step::ParentWrite { .. } => scalar("I64", features)?,
             Step::Bind(v)
+            | Step::WriteAt { value: v, .. }
             | Step::WritePath { value: v, .. }
             | Step::ReturnIf { value: v, .. }
             | Step::Write { value: v, .. } => read(v, features)?,

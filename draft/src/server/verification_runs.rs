@@ -195,7 +195,7 @@ pub(super) fn state_context(check: &Value) -> Value {
             }
         }
     }
-    for key in ["immutable_exits", "projected_input_digest", "initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
+    for key in ["loan_update", "immutable_exits", "projected_input_digest", "initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
                 "parent_projection", "component_projection", "callee_step", "certificate_query_digest",
                 "observation_call_chain"] {
         if let Some(value) = check.get(key) {
