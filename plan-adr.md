@@ -11447,3 +11447,80 @@ before running both clean restores at O0 and O3. Foreign assumptions remain
 ASSUMED and native observations unchecked. The Darwin checks are declaration
 and storage evidence only. No shipped selection, ABI, ownership policy or
 cross-catalog presentation rule changed. Broader U150 remains open.
+
+### U150 selected executable text replay
+
+At `4149f852b97d361f3652579381ea5547b3459604` the six wave 6 unified
+publications contain 132 named executable rows. The other 602 labeled rows
+retain their separate selections. The active inventory is independent of
+the historical equivalence classifications in `tools/check_unified_coverage.py`.
+
+| Publication | Rows | Top-level bodies |
+| --- | ---: | --- |
+| linux-framing/builtin | 4 | 4 statement bodies |
+| linux-framing/syscalls | 9 | 9 statement bodies |
+| linux-framing/stdlib | 25 | 7 statement bodies, 18 File, text, C string, decimal and vector bodies |
+| bootstrap_scalar_stdio | 4 | 4 stdio forwards |
+| bootstrap_spg_framing | 55 | 10 statement bodies, 41 checked byte programs, 2 scoped File buffers, 2 stream dispatches |
+| bootstrap_rust_compiller | 35 | 32 statement bodies, run frame, compiler launcher and project helper |
+
+Across these 27 top-level forms, counting each nested node kind once per
+body gives overlapping counts of 45 with `if`, 27 with `while`, 18 with
+`match`, 9 with `break`, 6 with `continue`, 7 with `integer_conversion`,
+2 with `sign_extend_i32`, one with `record_literal` and one with
+`field_access`. There is no selected callback body in these six roots.
+The separate callback checks above still apply.
+
+The original reauthoring failure was the loop at ImplHash prefix
+`2c724c22`. The printer emits the exact writer and required contract in
+a direct call. The authoring path previously required the qualified
+`stdlib::io::write` spelling. Both spellings now require the existing
+same-package Linux writer selection and preserve the exact loop. Storage
+still accepts only canonical pinned text. Missing or changed writer and
+contract literals fail at the same workspace revision. A missing writer
+binding fails even with both correct literals.
+
+The server test removes each subject from FUNCTIONS before replaying its
+text with extra trivia. It compares the full freshly staged row, including
+semantic AST, signature pin, names, references and identities. The stdlib
+wire test exercises all 25 named records, rejects unknown or absent text
+versions, forged hash columns and noncanonical trivia, and rejects 22
+reference removals across five metadata fields. No shipped rows changed.
+
+From `draft/build/server` use the unified-conformance binary and run
+
+```sh
+cargo test --locked --features unified-conformance --lib active_named_reauthor -- --ignored
+cargo test --locked --manifest-path ../library/Cargo.toml --lib -- file_write_all named_function_text:: record::unified_function_wire_tests historical_function_records_keep_their_exact_bytes
+PYTHONPATH=.:tests python3 -B tests/unified_active_named_e2e.py target/debug/llmlang-server
+```
+
+The MCP test checks the VersionHash and each import pin separately,
+independently decodes the LZ4 and named Protobuf records, and computes
+canonical sorted UTF-8 JSON identity bytes and signature, BodyHash and
+ImplHash digests from the restored tables. It compares those identities
+against the wire columns and the results of ordinary `put_function`
+operations with added comments and whitespace. The two stores also
+compare digests of the complete inspected function tables.
+
+The Linux x86-64 framing builds at O0 (File) and O3 (SQLite) both produced
+generated-source SHA-256
+`8278b226b966530446cec224dc4939a9ae2312e229fe69c21c727cbc9fe7bcdc`.
+Each passed 8 valid streams, 20 malformed streams and a failed directory
+read. These native observations remain unchecked. This evidence covers
+only the selected wave 6 forms. Independent same-identity presentation
+conflicts and U150 coverage beyond these forms remain open.
+
+All 132 reauthoring operations matched per store. Both clean restores
+produced the following SHA-256 digests of the sorted compact JSON
+FUNCTIONS inspector tables. These diagnostic digests are separate from
+the language identities.
+
+| Root | Table digest |
+| --- | --- |
+| builtin | `5b98464aa2801b10804385c9f2281ddde1297ad068d9a4946ab7c984c98886d9` |
+| syscalls | `a8914ead5fa5cf68e86b9ca2dc293aa5d675b802fb9c970b2d092cb9b3527139` |
+| stdlib | `5203d3452a3ad2ce4a095fcece680c329af82dcafe8c50d99d2533a71bf23497` |
+| bootstrap_scalar_stdio | `7b1fdadb19f6d06b0be04253da5be69b595e18d26ff258d0db7cc0fdadb2ef8f` |
+| bootstrap_spg_framing | `aa993450c68ff777b915e5d7637091b5983d938322cfa81e237dab511ae1ef86` |
+| bootstrap_rust_compiller | `482598e9974222db4beae5dddb15c16e29fc3aac4aaa1002b8e355232208ad55` |

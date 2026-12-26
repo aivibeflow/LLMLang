@@ -5558,3 +5558,74 @@ mod tests {
         );
     }
 }
+
+/// A successful duplicate put can legitimately reuse a stored presentation.
+/// Remove the subject first so this also checks freshly printed local names,
+/// reference sidecars and ASTs against every selected named record.
+#[test]
+#[ignore = "full wave 6 named publication replay"]
+fn active_named_reauthor() {
+    let root = std::path::Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages");
+    let mut checked = 0;
+    for path in [
+        "profiles/linux-framing/builtin",
+        "profiles/linux-framing/syscalls",
+        "profiles/linux-framing/stdlib",
+        "bootstrap_scalar_stdio",
+        "bootstrap_spg_framing",
+        "bootstrap_rust_compiller",
+    ] {
+        let (program, _) = crate::Server::load_snapshot(&root.join(path)).unwrap();
+        let mut package = program.package();
+        for (pin, row) in &program.tables["functions"] {
+            let sig = package.function_signature(row).unwrap();
+            let source = row["named_text"]["text"].as_str().unwrap();
+            package
+                .tables
+                .get_mut("functions")
+                .unwrap()
+                .remove(pin)
+                .unwrap();
+            let trial = json!(format!(
+                "{{ /* replay */ {}",
+                source.strip_prefix('{').unwrap()
+            ));
+            if row["canonical_body"]["body"]["kind"] == "file_write_all" {
+                // Explicit hash literals never supply a missing local selection.
+                let mut unbound = package.clone();
+                let writer = &row["canonical_body"]["body"]["writer"]["reference"]["impl_hash"];
+                unbound
+                    .tables
+                    .get_mut("bindings")
+                    .unwrap()
+                    .retain(|_, binding| &binding["impl_hash"] != writer);
+                let rejection = put_unified_function(
+                    &program.name,
+                    &mut unbound,
+                    &sig,
+                    &trial,
+                    false,
+                    row["provided_contract_hash"].as_str().unwrap(),
+                    ("x86_64", "linux"),
+                )
+                .unwrap_err();
+                assert!(rejection.message.contains("stdlib.io.write binding"));
+                assert!(!unbound.tables["functions"].contains_key(pin));
+            }
+            let rebuilt = put_unified_function(
+                &program.name,
+                &mut package,
+                &sig,
+                &trial,
+                false,
+                row["provided_contract_hash"].as_str().unwrap(),
+                (row["arch"].as_str().unwrap(), row["os"].as_str().unwrap()),
+            )
+            .unwrap_or_else(|e| panic!("{path} {pin}: {}", e.message));
+            assert_eq!(&rebuilt, pin, "{path}");
+            assert_eq!(&package.tables["functions"][pin], row, "{path} {pin}");
+            checked += 1;
+        }
+    }
+    assert_eq!(checked, 132);
+}
