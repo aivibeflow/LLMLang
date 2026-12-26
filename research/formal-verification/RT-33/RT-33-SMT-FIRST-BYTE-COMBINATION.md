@@ -116,3 +116,5 @@ for additional equality and datatype combinations. Q1–Q4 support
 the scoped reproduction and refusals. Q5 keeps unsupported
 profile and decision boundaries explicit. Hosted Mermaid rendering
 and separate human review remain pending.
+
+A later [production prerequisite review](SMT-COMBINATION-PREREQUISITE.md) identifies the typed input and joint evidence needed for that next test.
