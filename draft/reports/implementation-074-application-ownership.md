@@ -68,3 +68,13 @@ CARGO_PROFILE_RELEASE_OPT_LEVEL=1 CARGO_PROFILE_RELEASE_CODEGEN_UNITS=256 CARGO_
 python3 -Bu tools/bootstrap/check_application_ownership.py draft/build/server/target/release/llmlang-server /tmp/ownership-d
 cmp /tmp/ownership-d/ownership.json draft/reports/implementation-074-application-ownership.json
 ```
+
+The final server built from the code in
+`10cc85af15cb0a64f00b1d2347ce80af6e8b8f04` had SHA-256
+`6564ecdb60eeb8f7d48b6f0e0f0720e459921df673a138ab586cd8dcea3c3804`.
+All 43 focused Rust tests passed, including eight descriptor tests.
+File and SQLite produced identical evidence, matching the preliminary
+paired run byte for byte. Each store verified six checks across three
+private functions and rejected nine altered proofs and 26 source edits.
+The evidence SHA-256 is
+`a9bf7785c96083e3244db9459164c5e655cb4db23ec1afcef2b4c2a3db6cb658`.
