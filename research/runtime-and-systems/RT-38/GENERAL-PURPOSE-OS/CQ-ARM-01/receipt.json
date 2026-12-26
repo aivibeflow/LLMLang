@@ -1,0 +1,32 @@
+{
+  "python": "3.12.16",
+  "runs": [
+    {
+      "command": [
+        "python3",
+        "-B",
+        "replay.py",
+        "cases.json"
+      ],
+      "timeout_seconds": 10,
+      "exit": 0,
+      "stderr": "",
+      "stdout": "raw.jsonl",
+      "sha256": "181073d6ef8177ce0ded2acf870596354c865852e263380c109f442c78a1605b"
+    },
+    {
+      "command": [
+        "python3",
+        "-B",
+        "check.py",
+        "cases.json",
+        "raw.jsonl"
+      ],
+      "timeout_seconds": 10,
+      "exit": 0,
+      "stderr": "",
+      "stdout": "check.json",
+      "sha256": "9460cda32d898bfe0166c87a8a8ba06cd1e767f3e20d8339e9417cd26d6c9f2d"
+    }
+  ]
+}

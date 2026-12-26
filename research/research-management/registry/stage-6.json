@@ -776,14 +776,18 @@
     {
       "id": "os-async-ipc",
       "goal": "When do asynchronous protocols improve on a synchronous seL4 call while preserving delivery and buffer ownership?",
-      "status": "open",
-      "reports": {},
+      "status": "partial",
+      "reports": {
+        "cq1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md"
+      },
       "criteria": [
         {
           "id": "c1",
           "test": "Replay reordered replies, coalesced notifications, wraparound, queue saturation, cancellation and peer death against a separate operation model. Check terminal outcomes, authority transfer and buffer lifetime.",
           "status": "open",
-          "evidence": []
+          "evidence": [
+            "cq1"
+          ]
         },
         {
           "id": "c2",

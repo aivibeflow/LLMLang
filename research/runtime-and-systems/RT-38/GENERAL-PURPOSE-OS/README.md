@@ -111,6 +111,8 @@ The diagram illustrates a legal completion order. The queue holds the count. Not
 
 Sweep 16 B, 4 KiB and 1 MiB at depths 1, 8 and 64. Match useful work and offered concurrency across arms. Charge worker stacks and queue storage separately under the same memory limit. Compare fragmented copies and pre-mapped buffers at sizes requiring them. Separate setup, mapping and steady-state transfer. Record p50/p99/p99.9 latency, useful bytes/s, CPU time per operation, copies, wakeups and retained pages. Keep the simple call where the alternatives show no reliable benefit.
 
+The [single-slot model](CQ-ARM-01/REPORT.md) used three conditional signals versus six unconditional signals across six schedules. Both policies directly woke the client twice. The stock seL4 comparison remains open.
+
 ## OS-04 CPU policy and scaling
 
 **`os-scheduling` · KRN-05, 09, 13, 14.** Mix periodic audio, interactive input and a background build sharing a server. Compare fixed priorities with round robin among equals, a user-level weighted policy and a separate mixed-criticality scheduling (MCS) build. Test a deadline policy with explicit admission control. Include an overloaded run, priority inversion and a blocked high-priority client using a passive server. Track scheduling-context donation and return across reply, timeout and failure.
