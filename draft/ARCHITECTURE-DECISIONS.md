@@ -72,6 +72,7 @@
 - [ADR-082 — Own the Verification IR and verification condition generator](adr/082-native-verification-ir-and-vcg.md) — Accepted on 2026-12-18.
 - [ADR-083 — Self-hosted SAT/SMT solver and certified proof checking](adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) — Accepted on 2026-12-18.
 - [ADR-084 — End-to-end seL4 x86-64 verification research](adr/084-sel4-x64-end-to-end-verification.md) — Proposed.
+- [ADR-085 — Compose function contracts in SPG packages](adr/085-function-contract-composition.md) — Proposed.
 <!-- end ADR list -->
 
 ## Adoption of the unified SPG profile
