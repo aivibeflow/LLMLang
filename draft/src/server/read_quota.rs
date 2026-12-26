@@ -3,7 +3,7 @@
 //! A ledger belongs to one trusted provider and one lifetime of each scope.
 //! The provider reports exact terminal delivery, including bytes exposed with
 //! an error. An interrupted wait or a request to cancel is not such a receipt.
-//! This module is exercised by the server's read_quota test target.
+//! Used by the hosted read executor and the server read_quota test target.
 
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -331,6 +331,13 @@ impl Ledger {
     pub(super) fn observe(&self, scope: &Scope) -> Result<Usage, Error> {
         let state = self.state.lock().unwrap();
         Ok(state.accounts[state.index(scope)?].usage)
+    }
+
+    /// Read holds and settled operation count at the same linearization point.
+    pub(super) fn snapshot(&self, scope: &Scope) -> Result<(Usage, u128), Error> {
+        let state = self.state.lock().unwrap();
+        let account = &state.accounts[state.index(scope)?];
+        Ok((account.usage, account.subtree_operations))
     }
 
     pub(super) fn delivery_observer(

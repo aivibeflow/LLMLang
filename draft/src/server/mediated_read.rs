@@ -135,7 +135,14 @@ impl QueuedRead {
         Ok(Self { ledger: ledger.clone(), reservation: Some(reservation) })
     }
 
-    pub(super) fn run(mut self, provider: impl FnOnce() -> ReadResult) -> Result<ReadWaiter, Error> {
+    pub(super) fn run(self, provider: impl FnOnce() -> ReadResult) -> Result<ReadWaiter, Error> {
+        self.run_with_receipt(provider).map(|(waiter, _, _)| waiter)
+    }
+
+    /// Preserve the exact terminal capability for a retry at the owner boundary.
+    pub(super) fn run_with_receipt(
+        mut self, provider: impl FnOnce() -> ReadResult,
+    ) -> Result<(ReadWaiter, ReadCompletion, TerminalReceipt), Error> {
         let running = start_reserved(&self.ledger, self.reservation.take().unwrap())?;
         let (waiter, completion) = operation(&self.ledger, running);
         let receipt = completion.terminal(provider());
@@ -150,7 +157,7 @@ impl QueuedRead {
             return Err(Error::OversizedResult);
         }
         completion.complete(&receipt)?;
-        Ok(waiter)
+        Ok((waiter, completion, receipt))
     }
 }
 

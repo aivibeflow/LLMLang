@@ -1,0 +1,15 @@
+{
+  "study": "runtime-budget-settlement",
+  "criterion": "c2",
+  "experiment": "HOSTED-SHARED-DELIVERY-01",
+  "base": "1971804039d9f3e81dbcfeb78aa61e2a79f63a50",
+  "ceiling": 5,
+  "maximum": 3,
+  "owner": "OK",
+  "sibling": "BCD",
+  "release_after": "release",
+  "rounds": [
+    [["plain","cancel"],["observed","cancel"],["plain","normal"],["observed","normal"],["plain","discard"],["observed","discard"]],
+    [["observed","discard"],["plain","discard"],["observed","normal"],["plain","normal"],["observed","cancel"],["plain","cancel"]]
+  ]
+}
