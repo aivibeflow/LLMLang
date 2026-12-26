@@ -996,7 +996,7 @@ impl Gate<'_> {
                                     .map(|index| frame::IO_IMPLEMENTATIONS[index])
                             };
                             let selection = obligations::dependent_provider_inputs(version, &inputs["imports"])?;
-                            let catalog = if buffer { frame::Catalog::FileOpen } else if super::startup_frame::ordinary_output::covers(row) {
+                            let catalog = if buffer { super::file_buffer::catalog(&owner_package, row)? } else if super::startup_frame::ordinary_output::covers(row) {
                                 frame::Frame::from_body(&row["canonical_body"]).map_err(validation)?.catalog
                             } else {
                                 llmlang_spg::canonical_ast::ordinary_launcher::catalog(&row["canonical_body"]).map_err(validation)?

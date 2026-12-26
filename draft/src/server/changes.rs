@@ -1675,6 +1675,14 @@ pub(super) fn put_unified_function(
                 let (named, canonical) = super::startup_frame::ordinary_launcher::author(
                     package, parsed, &body, provided,
                 )?;
+                // syn drops comments. Do not let an explicitly supplied receipt
+                // silently disagree with the selected local frame.
+                if source.trim_start().starts_with("// stdlib")
+                    && (!llmlang_spg::canonical_ast::ordinary_run_frame::Catalog::descriptor_source(source)
+                        || !named.text.starts_with("// stdlib"))
+                {
+                    return Err(invalid("incorrect ordinary launcher input receipt"));
+                }
                 return stage_unified_function(package, parsed, canonical, provided, (arch, os), Some(named));
             }
         }
