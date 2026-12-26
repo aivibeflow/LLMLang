@@ -6,7 +6,7 @@ use std::process::ExitCode;
 use llmlang_server::bootstrap;
 
 const USAGE: &str =
-    "Usage: llmlang-stage0 <package-or-bundle-directory> [--binding-selection <file>]";
+    "Usage: llmlang-stage0 <package-or-bundle-directory> [--binding-selection <file> [--emit-bootstrap-seed]]";
 
 fn main() -> ExitCode {
     let args: Vec<_> = std::env::args_os().skip(1).collect();
@@ -18,6 +18,11 @@ fn main() -> ExitCode {
         [path] => bootstrap::emit_rust(Path::new(path)),
         [path, flag, selection] if flag == OsStr::new("--binding-selection") => {
             bootstrap::emit_rust_with_binding_selection(Path::new(path), Path::new(selection))
+        }
+        [path, flag, selection, mode]
+            if flag == OsStr::new("--binding-selection") && mode == OsStr::new("--emit-bootstrap-seed") =>
+        {
+            bootstrap::emit_bootstrap_seed(Path::new(path), Path::new(selection))
         }
         _ => {
             eprintln!("{USAGE}");

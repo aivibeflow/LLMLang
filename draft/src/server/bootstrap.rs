@@ -391,7 +391,7 @@ fn emit_checked_unified_bundle(
     root: &Path,
     bundle: Bundle,
     selection: Option<&BindingSelection>,
-) -> Result<String> {
+) -> Result<(String, Option<Value>)> {
     let (program, id) = bundle.package.load(root, true)?;
     check_edition(&program)?;
     reject_local_tables(&program, CLOSED_LOCAL_TABLES)?;
@@ -442,8 +442,8 @@ fn emit_checked_unified_bundle(
     {
         return Err(validation("checked Stage 0 launcher evidence does not match emitted Rust"));
     }
-    super::bootstrap_package_entry::attach(server, program, &mut output)?;
-    Ok(output.source)
+    let entry = super::bootstrap_package_entry::attach(server, program, &mut output)?;
+    Ok((output.source, entry))
 }
 
 fn emit_bundle(
@@ -457,7 +457,7 @@ fn emit_bundle(
         if !unified {
             return Err(unsupported("checked Stage 0 requires a unified Protobuf bundle"));
         }
-        return emit_checked_unified_bundle(server, root, bundle, selection);
+        return emit_checked_unified_bundle(server, root, bundle, selection).map(|(source, _)| source);
     }
     let freestanding = match bundle.profile.as_str() {
         HOSTED_PROFILE => false,
@@ -504,6 +504,35 @@ fn emit_bundle(
     Ok(output.source)
 }
 
+fn stage0_server() -> Result<(tempfile::TempDir, Server)> {
+    let state = tempfile::Builder::new()
+        .permissions(Permissions::from_mode(0o700))
+        .tempdir()?;
+    let server = Server::open_with_store(state.path(), StateStore::Memory)?;
+    Ok((state, server))
+}
+
+/// Return the checked Rust seed and its archive entry together, before discarding
+/// the private Stage 0 store. A plain executable cannot authorize a self-build.
+pub fn emit_bootstrap_seed(package_dir: &Path, selection: &Path) -> Result<String> {
+    let root = package_dir.canonicalize()?;
+    if root.join(BUNDLE_INDEX).try_exists()? || !root.join(UNIFIED_BUNDLE).try_exists()? {
+        return Err(unsupported("bootstrap seed requires only a unified Protobuf bundle index"));
+    }
+    let bundle: Bundle = crate::read_object(&root.join(UNIFIED_BUNDLE))?;
+    if bundle.profile != CHECKED_UNIFIED_PROFILE {
+        return Err(unsupported("bootstrap seed requires the checked unified profile"));
+    }
+    let selection = read_json(selection)?;
+    let (_state, mut server) = stage0_server()?;
+    let (rust, entry) =
+        emit_checked_unified_bundle(&mut server, &root, bundle, Some(&selection))?;
+    let entry = entry.ok_or_else(|| unsupported("checked launcher has no bootstrap package entry"))?;
+    Ok(serde_json::to_string(&serde_json::json!({
+        "rust": rust, "bootstrap_package_entry": entry, "entry_point": selection.entry_point,
+    }))?)
+}
+
 /// Validate a canonical SPG library or an explicit executable bundle and emit Rust.
 ///
 /// The profiles target Linux x86-64 and use the existing native symbol
@@ -522,10 +551,7 @@ fn emit_rust_with_optional_selection(
     package_dir: &Path,
     selection: Option<&BindingSelection>,
 ) -> Result<String> {
-    let state = tempfile::Builder::new()
-        .permissions(Permissions::from_mode(0o700))
-        .tempdir()?;
-    let mut server = Server::open_with_store(state.path(), StateStore::Memory)?;
+    let (_state, mut server) = stage0_server()?;
     let index = package_dir.join(BUNDLE_INDEX);
     let protobuf = package_dir.join(UNIFIED_BUNDLE);
     let unified = protobuf.try_exists()?;

@@ -409,6 +409,55 @@ complete five-byte chunks. It exercises lengths 0 through 1285 and counts
 Neither these observations nor the source checks establish allocator,
 launcher, operating system, I/O or host termination guarantees.
 
+## Standalone checked Rust seed
+
+For the maintained Linux x86-64 compiler and its three providers, build
+the two host tools with the prepared Rust 1.85.1 dependencies and solver
+tools. From the repository root, use a fresh output path.
+
+```sh
+export RUSTUP_TOOLCHAIN=1.85.1
+target=$(mktemp -d)
+cargo build --locked --offline --target-dir "$target" --manifest-path draft/build/library/Cargo.toml --example link_bootstrap_owned
+cargo build --locked --offline --target-dir "$target" --manifest-path draft/build/server/Cargo.toml --features verified-scalar-host --bin llmlang-stage0
+python3 -B draft/build/server/tests/current_compiler_rust_seed_e2e.py \
+  "$target/debug/llmlang-stage0" "$target/debug/examples/link_bootstrap_owned" "$target/run"
+```
+
+The [directory check](../../build/server/tests/current_compiler_rust_seed_e2e.py)
+clones the actual Git package inputs, derives the root publication and
+binding selection from their stored records, and constructs the checked
+Protobuf bundle. It also rejects an incomplete binding list and checks
+that all three executables refuse a changed provider without writing Rust.
+
+For an existing checked bundle and explicit binding selection, run the
+[rebuild driver](../../../tools/bootstrap/rust_seed_rebuild.py) directly.
+Use a new output path and keep it outside the bundle.
+
+```sh
+python3 -B tools/bootstrap/rust_seed_rebuild.py "$target/debug/llmlang-stage0" \
+  "$target/debug/examples/link_bootstrap_owned" "$target/run/bundle" \
+  "$target/run/selection.json" "$target/rebuild"
+```
+
+The driver asks Stage 0 for `--binding-selection FILE --emit-bootstrap-seed`.
+The JSON response contains `rust`, `entry_point` and `bootstrap_package_entry`
+from the same checked emission. Without the final flag the CLI still
+writes plain Rust. The driver compares the physical archive inventory and
+seed digest with this entry, prepares the runtime, and builds Stage 1.
+Stage 1 and Stage 2 each receive the bundle directory as their sole
+argument. Their unmodified stdout becomes `owned.rs` for the next link,
+alongside the extracted `runtime.rs`. Each link checks the compiler-owned
+roster and hosted commitments and records rustc dependency inputs.
+The final executable must emit the same bytes from the same directory
+before the driver writes `rebuild.json`.
+
+This route needs no MCP daemon, saved compiler output or prior link
+receipt. It trusts the Rust seed, runtime extractor, provider support,
+archive reader and host tools. It checks same-revision source consistency
+within the sealed hosted profile. It does not establish arbitrary package
+admission, native binary reproducibility or a self-hosted runtime.
+
 ## Same-revision self-build
 
 For the maintained File store and Linux x86-64 O0 selection, extend the
