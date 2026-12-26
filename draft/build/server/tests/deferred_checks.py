@@ -101,7 +101,7 @@ def check_deferred(protocol):
         assert receipt_violation(changed)
 
 
-def native_probe():
+def native_probe(fixture="deferred_grant.rs", function="probe_handoff"):
     import os
     from pathlib import Path
     import subprocess
@@ -109,13 +109,13 @@ def native_probe():
 
     here = Path(__file__).resolve()
     runtime = here.parents[3] / "src/server"
-    probe = here.with_name("fixtures") / "deferred_grant.rs"
+    probe = here.with_name("fixtures") / fixture
     prefix, brace, rest = (runtime / "native_local_tasks.rs").read_text().rpartition("}")
     assert brace and not rest.strip()
     with tempfile.TemporaryDirectory() as work:
         src = Path(work) / "probe.rs"
         src.write_text(f'#[path="{runtime / "heavy_policy.rs"}"] mod heavy_policy;\n' +
-                       prefix + probe.read_text() + "}\nfn main(){__llmlang_local_tasks::probe_handoff();}")
+                       prefix + probe.read_text() + "}\nfn main(){__llmlang_local_tasks::" + function + "();}")
         for level in (0, 3):
             exe = Path(work) / f"grant-{level}"
             subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "-Adead_code",

@@ -8,6 +8,7 @@ from tempfile import TemporaryDirectory
 from completion_protocol_checks import digest as canonical
 from settlement_checks import check_settlement
 from deferred_checks import check_deferred
+from entry_checks import check_entry
 from mcp_e2e import local, scope
 from unified_completion_contracts_e2e import ORIGINAL, SIG, contract
 from unified_cycle_e2e import publish, verify
@@ -141,6 +142,7 @@ def inspect(report, ids):
     assert len(protocol["syntax"]["functions"]) == 33 and protocol["implementation_status"] == "ASSUMED"
     check_settlement(protocol, boundaries)
     check_deferred(protocol)
+    check_entry(protocol)
     checks = report["concurrency_checks"]
     assert len(checks) == 14
     drivers = []
@@ -252,7 +254,7 @@ def exercise(binary, work, store):
     path, prior = damage(state/"proof-cache", drivers[0])
     protocol = report["completion_protocol"]
     reduced = dict(protocol["model"])
-    del reduced["deferred"]
+    del reduced["entry"]
     stale, saved = damage(state/"proof-cache", drivers[1], protocol["model_hash"],
                           canonical([protocol["profile"], reduced]))
     assert stale != path

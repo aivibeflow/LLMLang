@@ -8,6 +8,7 @@ use std::{collections::BTreeMap, sync::OnceLock};
 use syn::{Block, Expr, ImplItem, Item, Stmt, Type};
 
 mod deferred;
+mod entry;
 mod handoff;
 mod settlement;
 
@@ -72,8 +73,14 @@ fn project(source: &str, policy: &str) -> Result<Value> {
     let mut digests = BTreeMap::new();
     let mut support = BTreeMap::new();
     let mut extra = BTreeMap::new();
+    let mut owners = BTreeMap::new();
     let mut add = |name: String, block: Block, syntax: String| -> Result<()> {
-        if deferred::LOCAL.contains(&name.as_str()) {
+        if entry::LOCAL.contains(&name.as_str()) {
+            if owners.insert(name.clone(), hash(&syntax)?).is_some() {
+                return Err(invalid());
+            }
+            blocks.insert(name, block);
+        } else if deferred::LOCAL.contains(&name.as_str()) {
             if extra.insert(name.clone(), hash(&syntax)?).is_some() {
                 return Err(invalid());
             }
@@ -110,6 +117,20 @@ fn project(source: &str, policy: &str) -> Result<Value> {
                     for method in i.items {
                         if let ImplItem::Fn(f) = method {
                             let name = format!("{owner}.{}", f.sig.ident);
+                            if entry::LOCAL.contains(&name.as_str()) {
+                                if f.sig.ident == "drop" {
+                                    if !matches!(&i.trait_, Some((None,p,_)) if p.is_ident("Drop"))
+                                        || tokens(&path) != format!("{owner} < '_ >")
+                                    {
+                                        return Err(invalid());
+                                    }
+                                } else if i.trait_.is_some()
+                                    || !path.path.is_ident(owner)
+                                    || path.qself.is_some()
+                                {
+                                    return Err(invalid());
+                                }
+                            }
                             if (deferred::LOCAL.contains(&name.as_str())
                                 || handoff::SUPPORT.contains(&name.as_str())
                                 || (owner == "State" && HELPERS.contains(&name.as_str())))
@@ -141,6 +162,7 @@ fn project(source: &str, policy: &str) -> Result<Value> {
         .chain(HELPERS)
         .chain(handoff::SUPPORT)
         .chain(deferred::LOCAL)
+        .chain(entry::LOCAL)
     {
         if !blocks.contains_key(*name) {
             return Err(invalid());
@@ -228,7 +250,7 @@ fn project(source: &str, policy: &str) -> Result<Value> {
         }
     }
     Ok(
-        json!({"source_hash":hash(&digests)?, "settlement":settlement::derive(&blocks)?, "handoff":handoff::derive(&blocks, support)?, "deferred":deferred::derive(&blocks, extra, &body.block,policy)?, "functions":digests,
+        json!({"source_hash":hash(&digests)?, "settlement":settlement::derive(&blocks)?, "handoff":handoff::derive(&blocks, support)?, "entry":entry::derive(&blocks,owners,&dispatch.body,&body.block,policy)?, "deferred":deferred::derive(&blocks, extra, &body.block,policy)?, "functions":digests,
         "cleanup":cleanup,"priority":priority,"wait":checks}),
     )
 }
@@ -240,6 +262,7 @@ fn model(source: &Value) -> Result<Value> {
     settlement::check(&source["settlement"])?;
     handoff::check(&source["handoff"])?;
     deferred::check(&source["deferred"])?;
+    entry::check(&source["entry"])?;
     let mut edges = vec![
         (0u8, "request", 1u8),
         (0, "return", 2),
@@ -340,7 +363,7 @@ fn model(source: &Value) -> Result<Value> {
         return Err(invalid());
     }
     Ok(
-        json!({"deferred":source["deferred"],"handoff":source["handoff"],"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
+        json!({"entry":source["entry"],"deferred":source["deferred"],"handoff":source["handoff"],"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
         "reachable_pairs":seen.len(),"pair_edges":transitions,"pair_take_from":pair_take}),
     )
 }
@@ -350,6 +373,7 @@ fn review(source: &str) -> Result<Value> {
     let machine = model(&syntax)?;
     if syntax["source_hash"] != REVIEWED
         || hash(&syntax["deferred"]["methods"])? != deferred::REVIEWED
+        || hash(&syntax["entry"]["methods"])? != entry::REVIEWED
     {
         return Err(invalid());
     }
@@ -491,6 +515,75 @@ mod tests {
         ] {
             assert!(extract(&changed).is_err());
         }
+    }
+
+    #[test]
+    fn grant_identity_and_destruction_before_digest_check() {
+        let original = extract(RUNTIME).unwrap();
+        assert_eq!(
+            hash(&original["entry"]["methods"]).unwrap(),
+            entry::REVIEWED
+        );
+        for source in [
+            edit(
+                "self.begin_dispatch(selected.ready_sequence as usize)",
+                "self.begin_dispatch(0)",
+            ),
+            edit("policy_grant = Some(grant.id);", "policy_grant = None;"),
+            edit(
+                "self.heavy_lane.as_mut().unwrap().live += 1;",
+                "self.heavy_lane.as_mut().unwrap().live += 2;",
+            ),
+            edit(
+                "self.initialized.take().into_iter().rev()",
+                "self.initialized.take().into_iter()",
+            ),
+            edit(
+                "self.tearing_down.replace(true)",
+                "self.tearing_down.replace(false)",
+            ),
+            edit("if first_panic.is_none() {", "if first_panic.is_some() {"),
+            edit("|| drop(value)", "|| drop(&value)"),
+            edit(
+                "drop(task.take());",
+                "drop(task.take()); drop(task.take());",
+            ),
+            edit("active.context.locals.clear();", ""),
+            edit(
+                "drop(active);\n                    drop(context.take());",
+                "drop(context.take()); drop(active);",
+            ),
+            edit(
+                "before_handoff_commit(interval);\n                    queue.settle",
+                "queue.settle",
+            ),
+        ] {
+            let syntax = extract(&source).unwrap();
+            assert!(entry::check(&syntax["entry"]).is_err());
+        }
+        let conflict = deferred::POLICY.replace(
+            "live.task == selected.task || live.worker == selected.worker",
+            "live.task == selected.task && live.worker == selected.worker",
+        );
+        let mutated = project(RUNTIME, &conflict).unwrap();
+        assert!(entry::check(&mutated["entry"]).is_err());
+        for source in [
+            edit("impl Drop for ActiveTask<'_>", "impl ActiveTask<'_>"),
+            edit("impl Drop for LocalAccess<'_>", "impl LocalAccess<'_>"),
+            edit("ACTIVE_TASK.set(self.previous);", "ACTIVE_TASK.set(None);"),
+            edit(
+                "ready_sequence: index as u64,",
+                "ready_sequence: task as u64,",
+            ),
+            edit("self.initialized.borrow_mut().push(identity);", ""),
+        ] {
+            assert!(extract(&source).is_err());
+        }
+        assert!(project(
+            RUNTIME,
+            &deferred::POLICY.replace("self.live.insert(grant.id, grant);", "")
+        )
+        .is_err());
     }
 
     #[test]
