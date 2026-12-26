@@ -79,8 +79,10 @@ fn named_lowering_catalog() -> crate::Result<()> {
     for parent in ["packages", "examples"] {
         for entry in std::fs::read_dir(root.join(parent)).unwrap() {
             let entry = entry.unwrap();
-            let path = if parent == "packages" && entry.file_name() == crate::framing_projection::OWNER {
-                crate::native_projection::archive_path(crate::framing_projection::OWNER)
+            // Keep the historical inventory on the same snapshots as native
+            // projection when a live package migrates to unified storage.
+            let path = if parent == "packages" {
+                crate::native_projection::archive_path(entry.file_name().to_str().expect("package name"))
             } else {
                 entry.path()
             };
