@@ -1,0 +1,8 @@
+{
+  "baseline": {"canonicalBody":"{ for alpha in value { return Some(alpha); } None }"},
+  "addition": {"canonicalBody":"{ for beta in value { return Some(beta); } None }"},
+  "drop": {"canonicalBody":"{ for lost in value { return None; } None }"},
+  "repeat": {"canonicalBody":"{ for pulled in value { continue; } None }"},
+  "unsupported": {"canonicalBody":"{ for cell in value { return Some({ cell }); } None }"},
+  "mixed": {"canonicalBody":"{ return 17i32; }"}
+}

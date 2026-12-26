@@ -6,6 +6,7 @@ mod boogie_report;
 mod boogie_verify;
 mod boolean_certificates;
 mod boolean_requirement;
+mod event_inventory;
 pub use boolean_certificates::session as boolean_session;
 mod bootstrap_scalar;
 pub use bootstrap_scalar::emit_bootstrap_scalar;
@@ -543,6 +544,7 @@ impl Server {
             workspace_id: args.workspace_id,
             expected_revision: args.expected_revision,
             run_process_cases: false,
+            event_inventory: None,
         };
         let id = &revision.workspace_id;
         if let Some(receipt) = self.workspace(id)?.requests.get(&args.idempotency_key) {
@@ -2367,6 +2369,14 @@ impl Server {
         let stats = cache_stats::Scope::start();
         let program = &self.checked_workspace(args)?.program;
         let package = self.validate(program)?;
+        let inventory = if args.event_inventory.is_some() {
+            if args.run_process_cases {
+                return Err(invalid("event inventory does not admit process cases"));
+            }
+            Some(self.event_inventory(program, &package, args)?)
+        } else {
+            None
+        };
         let portable = self.verify_portable_call(program, &package)?;
         let mut report = match &portable {
             Some(attempt) => json!({"report": attempt.caller_report}),
@@ -2417,16 +2427,23 @@ impl Server {
             Vec::new()
         };
         let cache_stats = stats.report(&report["report"]);
-        Ok(RevisionVerification { portable, response: json!({
+        let mut response = json!({
             "cache_stats": cache_stats,
             "workspace_id": args.workspace_id,
             "revision": args.expected_revision,
             "report": report,
             "failures": failures,
-        }) })
+        });
+        if let Some(inventory) = inventory {
+            inventory.enforce(&mut response)?;
+        }
+        Ok(RevisionVerification { portable, response })
     }
 
     fn commit(&mut self, args: RevisionInput) -> Result<Value> {
+        if args.event_inventory.as_deref() == Some("inspect") {
+            return Err(invalid("commit requires the preview event inventory digest"));
+        }
         let mut workspace = run_timing::measure("mcp-stage", "commit_workspace/clone candidate", || {
             Ok::<_, ServerError>(self.checked_workspace(&args)?.clone())
         })?;
@@ -2564,8 +2581,11 @@ impl Server {
         self.state = next;
         // A stale journal is safe to replay after state and package publication.
         let _ = self.storage.clear_pending();
-        let response = json!({"snapshot_id": id, "version": version, "package_path": path,
+        let mut response = json!({"snapshot_id": id, "version": version, "package_path": path,
             "revision": args.expected_revision, "cache_stats": verification["cache_stats"]});
+        if let Some(inventory) = verification.get("event_inventory") {
+            response["event_inventory"] = inventory.clone();
+        }
         #[cfg(feature = "issuer-admission")]
         if let Some(decision) = admission {
             let mut result = response;
@@ -3251,6 +3271,8 @@ struct WorkspaceInput {
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
 struct RevisionInput {
+    #[serde(default, deserialize_with = "event_inventory::requested")]
+    event_inventory: Option<String>,
     workspace_id: String,
     expected_revision: u64,
     #[serde(default)]

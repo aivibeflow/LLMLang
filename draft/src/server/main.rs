@@ -822,8 +822,9 @@ fn tools() -> Vec<Value> {
                     "run_process_cases",
                     json!({"type":"boolean","default":false}),
                 ),
+                ("event_inventory", json!({"type":"string","pattern":"^[0-9a-f]{64}$"})),
             ],
-            &["run_process_cases"],
+            &["run_process_cases", "event_inventory"],
             false,
         )
     };
@@ -920,6 +921,7 @@ fn tools() -> Vec<Value> {
             "Verify an exact workspace revision. Optionally require an exact rechecked Boolean run before recording.",
             {
                 let mut schema = mutation();
+                schema["properties"]["event_inventory"]["pattern"] = json!("^(inspect|[0-9a-f]{64})$");
                 let digest = || json!({"type":"string","pattern":"^[a-f0-9]{64}$"});
                 schema["properties"]["required_boolean_replay"] = record(
                     &[
