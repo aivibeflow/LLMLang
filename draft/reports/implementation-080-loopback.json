@@ -1,0 +1,112 @@
+{
+  "handlers": {
+    "syscalls.accept": {
+      "address": "ffffffff81116a30",
+      "archive_impl": "4808942c2916fd3fd0b39a4ba1339f62302c67384bf2ff159e5d0c23c6bfcf80",
+      "number": 43,
+      "size": 21
+    },
+    "syscalls.bind": {
+      "address": "ffffffff811167a0",
+      "archive_impl": "d22d7a26b3c5602e5fd4136226efdccd166021ab5ae05be3832ae0cf2fa1311b",
+      "number": 49,
+      "size": 18
+    },
+    "syscalls.connect": {
+      "address": "ffffffff81116b00",
+      "archive_impl": "702ca0a20c160294aa47a1652f83b14037cec0b97d83ea8a36ab087d087306d5",
+      "number": 42,
+      "size": 18
+    },
+    "syscalls.getsockname": {
+      "address": "ffffffff81116bb0",
+      "archive_impl": "6d4fe3fa6dfa02e5915a06a8adf8e4757ec95301bfe4013d9f84c2fc426b507a",
+      "number": 51,
+      "size": 19
+    },
+    "syscalls.listen": {
+      "address": "ffffffff81116830",
+      "archive_impl": "fa97818ae89eba81f3c44d2db8b03baed9492dd072a49bc48d99d0dc93f47b07",
+      "number": 50,
+      "size": 14
+    },
+    "syscalls.socket": {
+      "address": "ffffffff81116530",
+      "archive_impl": "da76ccebec313bd8cd59bfaf97ff588c7001696d2b1d736549c97835ba8d072c",
+      "number": 41,
+      "size": 17
+    }
+  },
+  "inputs": {
+    "commit": "adc218676eef25575469234709c2d87185ca223a",
+    "files": {
+      "build/.config": "e32330b2901f042c799065315f33659339dfbc213aa0cfb2d1396104630e7200",
+      "build/arch/x86/boot/bzImage": "a8b660709ca747b018ef51223cc7dc86328c32598f553e00ded6b06b5c425a1f",
+      "build/arch/x86/include/generated/asm/syscalls_64.h": "e50062b461bfcda1ab3e1938b5bc250d0fafdbc2334fd00a6bc423b9de59369d",
+      "build/drivers/net/loopback.o": "eb16f3363ea07384fd02094564d1d386472291b83b5ed782de34b5bd43a4d03f",
+      "build/net/ipv4/af_inet.o": "f0186e5cbc1bbc09d071e2a54489d7309b887be345a3ad2e4da646c56f9fa6c1",
+      "build/net/socket.o": "25db79024c159bdda1d53eca868fafddcdafc48d101b119a1b13009bce253555",
+      "build/usr/gen_init_cpio": "741e6e1bc44969483c61ec02c9ffe3d2276b7f3b4b8158bd3cf3542450df3e50",
+      "build/vmlinux": "54591f2172e5bb927e9dd4f836729381ecf7734106248bf83b3996c41dde4dcf",
+      "src/arch/x86/entry/syscall_64.c": "6dcc932ca35b508e9a84a490d7c3d767a37070167b9349a6a59ce13e1da1d737",
+      "src/arch/x86/entry/syscalls/syscall_64.tbl": "980ce3115028c71c5618e7864d262017bde8103bcfe7b413147a14fd312c92ac",
+      "src/drivers/net/loopback.c": "ca2cedb7a18e836feb5c581a24bf5e9d2d69f022e6c60d351bdd754149cf6b77",
+      "src/include/uapi/linux/in.h": "3bb445c8af184c6aaf286ac3e72875e2062b139d2c4229adc0a03ed9db0a628b",
+      "src/net/ipv4/af_inet.c": "4a055450bbb5d8e578ca2f44e4be31e262d1ced7b2fee9b129027b499ec98eac",
+      "src/net/ipv4/devinet.c": "b12b8d8ca7625dfd8492e09ee4fb91170351d5baa63ad3c56a32c3a3ba174349",
+      "src/net/ipv4/tcp.c": "a323a8aa41a10e1e30f5dead2a6be0fed4c7912e27c624ac273e7d5198d7adef",
+      "src/net/socket.c": "26573c98db58359bd892a3db6664efd27674d765db2c6377b2c126e03e54c5e2"
+    },
+    "guest": "9f0c26bfa3ac9c2d1ee7b990e71d35d6d73b9891f950ac3ea968d1d23478f860",
+    "matrix": "cfad6eba8b4ccca37ecc4065c255331809b897b4946217a7646522aa63f3d13b",
+    "profile": "llmlang-loopback-v1",
+    "program": "11d5164939895dbbcaa2e222816466079fd8babf4008b4af0d783c29d33a67bf",
+    "recipe": "dd688089a10d332e01d4533a7855c32300db596fc9bc3a890af5f99f9ae05e6c",
+    "source_archive": "8787cc90ca7740ab7c955b6fad83010dc600f14a6d94511b548703e4f0f40caa",
+    "tools": {
+      "ar": "f8fe09d485b40b1d47c534c96f5cbaaa9148e247aa0494c087104421f48ac5eb",
+      "as": "07dd8551ea0aa065975e4dddb8e1bb7dc308d12d54eca22c3858db79467c7cb9",
+      "bc": "9f396ad00dff938ecfb98613b2802a7fbfa6e76024e931df3e50df872e8a263c",
+      "bison": "39fc36c38e29481dc3be2d08652e0564b9ea9aa297e38ed21ff0da0ff36967e8",
+      "cc1": "02675980109a4a5496cddf67d5286de57942759edc830deaa525e36f9a2a0291",
+      "flex": "2f756d9099e5e926d938e916b342b36f11e209a413e2bbedee059fa4a87560bf",
+      "gcc": "a23ecab8ff08f09ad8c80602c2c5df7f49e09c25905cb8975902e101bf72635f",
+      "gzip": "748e292cdaae29c1dbd3b6407086a27d5062331deb48d2da613d3912347cea5b",
+      "ld": "d2766988b6a1b1d1518cdc09242e726d1f24e151e16410ada3092b11ffd9081b",
+      "libc.a": "679612af043ab6a3eb9af24136b8d0c9ba1e10114f047271386ee7fa37031326",
+      "libgcc.a": "c53c33f587ceaf0fc9a4b6bb5c5437082068f64ac70eb3b7a0d899e7ac5ffd3d",
+      "m4": "24066e3ebc4b7a0eeb33b3d50e108afcfd384f1f01dd1797fa0423d5494cce16",
+      "make": "8a229baf64671988cfb5af43ba3070c6ce7214cf32bcf96155115559d1466fa7",
+      "nm": "ddb55c0685721bf494aa2d090056b8b32a40614ad4464b305896f527d882c3c1",
+      "objcopy": "403f90bbd5d26c8ab9a2ad51f56255b812e8858a83aa8740ee71791071ddb580",
+      "objdump": "96afb8521834982d0e711b5d6e9785252bf82129fb0106b93a6bd54d83fae11f",
+      "tar": "38adf50825f773d353d6bda1a7cd70c22f8877823e44821c1d2bd0a52ddc3871",
+      "xz": "133d08171b67ba0216b26bfd523b91442a91a1a9a253ba016849b85b6f70d088"
+    }
+  },
+  "observations": [
+    "LLM 6.12.0 x86_64",
+    "LLM down EADDRNOTAVAIL",
+    "LLM /tcp0 down 1 0",
+    "LLM /tcp3 down 1 0",
+    "LLM up IPv4 EADDRINUSE copied=4 reported=16",
+    "LLM /tcp0 limit3 1 0",
+    "LLM /tcp0 limit4 1 0",
+    "LLM /tcp0 limit5 1 0",
+    "LLM /tcp0 readonly 1 0",
+    "LLM /tcp0 success 0 19",
+    "LLM /tcp3 limit3 1 0",
+    "LLM /tcp3 limit4 1 0",
+    "LLM /tcp3 limit5 1 0",
+    "LLM /tcp3 readonly 1 0",
+    "LLM /tcp3 success 0 19",
+    "LLM DONE"
+  ],
+  "platform": {
+    "bios": "fc6d2ea888862e6b26d53fb877ab712324726eb8f44eb6baf076c64a31f1c3fb",
+    "init": "17af43ac533f8020b9adfb6158e450d0077df1457dcb980a354a6f09e9410c1a",
+    "linuxboot": "1ecfb26c19da9dc00cdec0d0d738db69aeea4f1231c0c0ffc483ff69b3cda6ce",
+    "linuxboot_dma": "08e33c5b398f5115bcce1312a7144f6b52cd140a4300de9b9a115d243f195983",
+    "qemu": "d3c1a558ad220e77a4412048c8d96b44f8c2b41c7ad2a4ecfe522a4b122fe067"
+  }
+}
