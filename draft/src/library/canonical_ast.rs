@@ -1252,7 +1252,7 @@ fn scalar_annotation_name(ty: ScalarType) -> &'static str {
 /// The admitted sum-nesting bound: strictly deeper nesting fails closed.
 /// It bounds the recursive parser's recursion for adversarial input while
 /// leaving ample room for the admitted constructor forms.
-const MAX_SUM_NESTING: usize = 8;
+pub(crate) const MAX_SUM_NESTING: usize = 8;
 
 /// Parse the annotation-CamelCase spelling of a sum body type:
 /// `Option<payload>` or `Result<ok, err>` with strictly recursive payloads,

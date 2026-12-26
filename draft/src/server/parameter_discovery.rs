@@ -415,9 +415,25 @@ fn identifier(name: &str) -> bool {
 }
 
 fn check_descriptor(package: &Package, kind: &Value) -> Result<()> {
+    // ADR-077 requires the consumer's second slot. A synthetic unary
+    // signature cannot validate this selector. Check only the descriptor
+    // here and resolve both pins on the actual concrete candidate below.
+    if let Some(inner) = kind.get("callable") {
+        if package.is_unified_profile()
+            && package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            && inner.is_object()
+            && llmlang_spg::checked_callback::requirement(kind).is_ok_and(|pin| pin.is_some())
+        {
+            return Ok(());
+        }
+        return Err(invalid("expected an exact checked callable descriptor"));
+    }
     if kind.get("borrow").is_some()
         || kind.as_str().is_some_and(|name| name.starts_with('&'))
-        || !descriptor_shape(kind)
+        // Only the direct C function pointer grammar admits pinned
+        // Structure<record:layout> operands. Keep the outer signature
+        // edition check and reject authored names and nested aliases.
+        || !(descriptor_shape(kind) || llmlang_spg::callback_records(kind).next().is_some())
     {
         return Err(invalid("expected a canonical type descriptor without an outer borrow"));
     }
@@ -553,6 +569,15 @@ fn legacy_borrow(kind: &str) -> Option<(&str, usize)> {
 }
 
 fn resolved_signature_pins(package: &Package, value: &Value) -> bool {
+    if value.get("callable").is_some() {
+        let Ok(Some(pin)) = llmlang_spg::checked_callback::requirement(value) else { return false };
+        return package.tables["contracts"].get(&pin.required_contract_hash)
+            .is_some_and(|row| row["contract_kind"] == "function")
+            && package.function_signature(&json!({"function_signature_hash":pin.signature_hash}))
+                .is_ok_and(|inner| inner.typed.get("type_parameters").is_none()
+                    && inner.typed["parameters"].as_array().is_some_and(|params| params.len() == 1)
+                    && resolved_signature_pins(package, &inner.typed));
+    }
     if value.get("managed_region").is_some() {
         return llmlang_spg::managed_read_type(value).ok().flatten().is_some_and(|handle| {
             package.tables["contracts"].contains_key(handle.domain)
@@ -572,6 +597,11 @@ fn resolved_signature_pins(package: &Package, value: &Value) -> bool {
                 .is_some_and(|row| table != "constants" || row["canonical_declaration"]["kind"] == "enum")
         }),
         Value::Array(items) => items.iter().all(|value| resolved_signature_pins(package, value)),
+        Value::String(_) => llmlang_spg::callback_records(value).all(|(record, layout)| {
+            package.tables["structures"].contains_key(record)
+                && package.tables["structure_layouts"].get(layout)
+                    .is_some_and(|row| row["struct_impl_hash"] == record)
+        }),
         _ => true,
     }
 }
@@ -582,4 +612,41 @@ fn scan_payload_budget_counts_escaped_and_nested_data() {
     let bytes = serde_json::to_vec(&rows).unwrap().len();
     assert_eq!(payload_charge(&rows, bytes), Some(bytes));
     assert_eq!(payload_charge(&rows, bytes - 1), None);
+}
+
+#[test]
+fn discovery_requires_both_callback_pins_and_the_corresponding_layout() {
+    let mut package = Package::empty(llmlang_spg::Manifest {
+        language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+        language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+        dependencies: BTreeMap::new(),
+    }).as_unified_profile().unwrap();
+    let signature = package.stage_function_signature(&json!({
+        "parameters":[{"name":"x","type":"I32"}],"result":"I32"
+    })).unwrap();
+    let contract = "a".repeat(64);
+    let selector = json!({"callable":{"signature_hash":signature,"required_contract_hash":contract}});
+    check_descriptor(&package, &selector).unwrap();
+    assert!(!resolved_signature_pins(&package, &selector));
+    // Isolate membership checks. Full row admission runs in the MCP test.
+    let contracts = package.tables.get_mut("contracts").unwrap();
+    contracts.insert(contract.clone(), json!({"contract_kind":"structure"}));
+    assert!(!resolved_signature_pins(&package, &selector));
+    package.tables.get_mut("contracts").unwrap().insert(contract, json!({"contract_kind":"function"}));
+    assert!(resolved_signature_pins(&package, &selector));
+    package.tables.get_mut("function_signatures").unwrap().remove(&signature);
+    assert!(!resolved_signature_pins(&package, &selector));
+
+    let record = "b".repeat(64);
+    let layout = "c".repeat(64);
+    let descriptor = json!(format!("CFunction<I32,Structure<{record}:{layout}>>"));
+    check_descriptor(&package, &descriptor).unwrap();
+    package.tables.get_mut("structures").unwrap().insert(record.clone(), json!({}));
+    let layouts = package.tables.get_mut("structure_layouts").unwrap();
+    layouts.insert(layout.clone(), json!({"struct_impl_hash":"d".repeat(64)}));
+    assert!(!resolved_signature_pins(&package, &descriptor));
+    package.tables.get_mut("structure_layouts").unwrap().insert(layout, json!({"struct_impl_hash":record}));
+    assert!(resolved_signature_pins(&package, &descriptor));
+    package.tables.get_mut("structures").unwrap().remove(&record);
+    assert!(!resolved_signature_pins(&package, &descriptor));
 }

@@ -1,0 +1,299 @@
+{
+  "186fde4054de2d2ed46ae93f1c2c3bae131a4a96376125c63175603408aa47ba": [
+    {
+      "arguments": [
+        "T"
+      ],
+      "caller": "61493c078dbe19a84de410a9bc9e479f56a22b4aa27ad9814caa6cfdf593a022",
+      "context": "dbbbf850fc8ed2b4ab73420409cfc4043d858838e1882e6a72bb55cc9d2d3efb",
+      "obligation": "d1c7fa946b78af3f6ff97d2835335fb7339f2f12cce23db26c0e96cd453cbb0b",
+      "provider": "d7f7b85def79b07a042fcba7dff78b49ddccb779d91b7a207130cae7846fe766"
+    },
+    {
+      "arguments": [
+        "T"
+      ],
+      "caller": "ff828f99d6552e7a65efa40171a2975e80fa7a2ef939ea5b5cfd83d850176932",
+      "context": "dbbbf850fc8ed2b4ab73420409cfc4043d858838e1882e6a72bb55cc9d2d3efb",
+      "obligation": "0437b2af0501c36d07fa8360dc9d3e059d86b5f49bb016832f70038e9a68a25d",
+      "provider": "d7f7b85def79b07a042fcba7dff78b49ddccb779d91b7a207130cae7846fe766"
+    },
+    {
+      "arguments": [
+        "U",
+        "T"
+      ],
+      "caller": "bf8d8a0a133d29a7617669accbc38b2fb2bc808ebfbcaa7f456a863a17ae6da7",
+      "context": "09483bede65f713f0314ce283f6e3d5728166634883c64ef6a450df8a1f9cd80",
+      "obligation": "4978cf8d3084f50de1711abe9331d198070cdff6e31ad0d7d7597d671860bef9",
+      "provider": "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517"
+    },
+    {
+      "arguments": [
+        "T",
+        "U"
+      ],
+      "caller": "59fdfbb930c487353bcd22ab720c6811fc70955a024d5427d27bc72fa540ecd8",
+      "context": "0ad85dceb0b6f1cdabd9e827fd9f5f02b8ebaeb97260a67b89f312d774ecebdb",
+      "obligation": "4c3ce09528c5dc0b9661e3c2926f102fad6b6825a37cb5fde96f2c3e2eb50c14",
+      "provider": "3d1585f2265be134d309bb18348389416a23671a26cb26ddb23b8eb5301e8e7e"
+    },
+    {
+      "arguments": [
+        "U",
+        "Option<T>"
+      ],
+      "caller": "4af8cc213f4fad02e62714e49deef6812468b5fab9d5a32ebb24266357f6e58b",
+      "context": "3fb48bf948628e4021ed560b02847bf5faa6e0729267f957dad6ee35633ba00e",
+      "obligation": "c060b337c73f802208e6da0785c4ef1b5215b2a7152961d51f4386382ab7f89e",
+      "provider": "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517"
+    },
+    {
+      "arguments": [
+        "U",
+        "Result<T,U>"
+      ],
+      "caller": "28a24cbc1b08d020bf2b19f92db6ee649e0977432194ee006eda3e6ecd1c85e4",
+      "context": "e8c99f849c5a13b26272f153bc611a98a830e7fd359d5d9b1739be53a51914b7",
+      "obligation": "875a3cfebb4b4671ab738d546c71b4e2dc1d8f1675e490e663533a40b7f7d40b",
+      "provider": "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517"
+    },
+    {
+      "arguments": [
+        "Result<I32,U8>"
+      ],
+      "caller": "69574b36f1222eee89f8fde299b7d3aa8abc82b727321af7c5baeffe1b18c5b2",
+      "closed_leaf": [
+        "d7f7b85def79b07a042fcba7dff78b49ddccb779d91b7a207130cae7846fe766",
+        [
+          "Result<I32,U8>"
+        ]
+      ],
+      "context": "d09d994b9afbd73f8a54e039203ea89b9b2905e75dbad9cab4f216ad2d139e91",
+      "dependency_context": "cbaa417937f280b6978075625a8fe138d6eea44a5bf0b463986bd68ca2f955e1",
+      "obligation": "99993aa84699a9b16afa4079926cb520a24d34f0cd39aeeed5c88cb9f14872aa",
+      "provider": "61493c078dbe19a84de410a9bc9e479f56a22b4aa27ad9814caa6cfdf593a022"
+    },
+    {
+      "arguments": [
+        "Option<U8>",
+        "Result<I32,U8>"
+      ],
+      "caller": "e95f5398445115ee4f35d54f9d5e444b0c35f89809795136834ae1a8709aebe7",
+      "closed_leaf": [
+        "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517",
+        [
+          "Result<I32,U8>",
+          "Option<U8>"
+        ]
+      ],
+      "context": "a1496eebe4c91aac07ba4779a0c3a0a21bc83036c430202e20805e05de6666a5",
+      "dependency_context": "7985659ba7faba9a7193c67c09560bc68999f1e7055d84e53894670613fb93de",
+      "obligation": "dd512e6b2991380b092ed5b62c7b2bf2beb553b969ab674e3f1ec4422bf7cbdd",
+      "provider": "bf8d8a0a133d29a7617669accbc38b2fb2bc808ebfbcaa7f456a863a17ae6da7"
+    },
+    {
+      "arguments": [
+        "ByteVec",
+        "Option<Bool>"
+      ],
+      "caller": "d64676142b342a37ab2ebd817fe7e1aea3c37b4945aa18ad0619267a60f813e1",
+      "closed_leaf": [
+        "3d1585f2265be134d309bb18348389416a23671a26cb26ddb23b8eb5301e8e7e",
+        [
+          "ByteVec",
+          "Option<Bool>"
+        ]
+      ],
+      "context": "9e204ed415e12a0669de48c05da9a38041c51f3011cda2a084b88384de40165b",
+      "dependency_context": "5c941dbc0f4f0a8fbdbeeb146128d1481b7de27c8ad10b275bc451626c700dd0",
+      "obligation": "82b1593cd9183bc05b28ddddf9cafc9239239a368508c5f651a4cdd820f810dd",
+      "provider": "59fdfbb930c487353bcd22ab720c6811fc70955a024d5427d27bc72fa540ecd8"
+    },
+    {
+      "arguments": [
+        "Option<Bool>",
+        "U8"
+      ],
+      "caller": "d3dcde8d4175c266bdee06474b9c43a754cead7ad1299194d649b85b9c6bd4b8",
+      "closed_leaf": [
+        "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517",
+        [
+          "U8",
+          "Option<Option<Bool>>"
+        ]
+      ],
+      "context": "92bf5234df24a6dd6bae86363ca3eb08ba704a737b35bdea4cca39c4713a4c55",
+      "dependency_context": "d61e0e8abb62276578734996e76672e460414803b64a235a61ec1d6639666026",
+      "obligation": "89694922782c05d6c084406c5c0f7a9268c7e9795a5bdff654eecbbbe9c71bf4",
+      "provider": "4af8cc213f4fad02e62714e49deef6812468b5fab9d5a32ebb24266357f6e58b"
+    },
+    {
+      "arguments": [
+        "U8",
+        "Option<I32>"
+      ],
+      "caller": "726ba81b5373fc54173e6d4afa0122034b93188056662b6cbe802a968febf480",
+      "closed_leaf": [
+        "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517",
+        [
+          "Option<I32>",
+          "Result<U8,Option<I32>>"
+        ]
+      ],
+      "context": "d5370c9a4f65ba575068723e54254aa70625f373393820fd7ceac6c2c184be78",
+      "dependency_context": "2d31b9dc437109361f282d8c257d10a9ca2850cf0fbfd19541b50c715f1a8ba2",
+      "obligation": "4044ff6e891d658da536574b6ea1725cc17ec9ce6c7b175750ef4a2e5a5a9e6e",
+      "provider": "28a24cbc1b08d020bf2b19f92db6ee649e0977432194ee006eda3e6ecd1c85e4"
+    }
+  ],
+  "3aea524488f3df4e505451e7ca0b444d3102528f7ac136ce3e1366c13021f9ec": [
+    {
+      "arguments": [
+        "T"
+      ],
+      "caller": "048694d906bcfa8b771e572e3b7ad4d46e92158a62bc6315afea3e1fac0f7993",
+      "context": "0a5deefbff9223fea759a1b28925a7516c4f529825462d4001f7d5557eb356f3",
+      "obligation": "8d4197f33b2a6066f68ed39687a9838d5f874c86375f8dabf84ae1f434616d58",
+      "provider": "1f3000cfef5e61818b32a530d576d8dd342988460352041f98fc6f87b128882f"
+    },
+    {
+      "arguments": [
+        "T"
+      ],
+      "caller": "ff828f99d6552e7a65efa40171a2975e80fa7a2ef939ea5b5cfd83d850176932",
+      "context": "25e0eeb51310c1bfb4b09be28fa21dec2ba6fe1369a05380c1df49fffc0676b7",
+      "obligation": "ee7c4eb96998d15f12fb9f800fe5589bbe54f67ac873812af9eb2ae22781226c",
+      "provider": "d7f7b85def79b07a042fcba7dff78b49ddccb779d91b7a207130cae7846fe766"
+    },
+    {
+      "arguments": [
+        "U",
+        "T"
+      ],
+      "caller": "bf8d8a0a133d29a7617669accbc38b2fb2bc808ebfbcaa7f456a863a17ae6da7",
+      "context": "37ca13fe6af01c211ded05dd2dca1f41fbe4e009aa577ef740597d2ed8d22dec",
+      "obligation": "8135cefe66937bee8bb218ae85b1a573a8bea913486ee8221c3555c14a81c00c",
+      "provider": "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517"
+    },
+    {
+      "arguments": [
+        "T",
+        "U"
+      ],
+      "caller": "59fdfbb930c487353bcd22ab720c6811fc70955a024d5427d27bc72fa540ecd8",
+      "context": "0ad85dceb0b6f1cdabd9e827fd9f5f02b8ebaeb97260a67b89f312d774ecebdb",
+      "obligation": "4c3ce09528c5dc0b9661e3c2926f102fad6b6825a37cb5fde96f2c3e2eb50c14",
+      "provider": "3d1585f2265be134d309bb18348389416a23671a26cb26ddb23b8eb5301e8e7e"
+    },
+    {
+      "arguments": [
+        "U",
+        "Option<T>"
+      ],
+      "caller": "4af8cc213f4fad02e62714e49deef6812468b5fab9d5a32ebb24266357f6e58b",
+      "context": "205d677cd6716a64045d5d3338955141b0ec383efdd1a8b40027176ef3e641d6",
+      "obligation": "92882124b8cd9be040d12e38f07e5ecb54d0ac5918ff94a30555c21b06832894",
+      "provider": "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517"
+    },
+    {
+      "arguments": [
+        "U",
+        "Result<T,U>"
+      ],
+      "caller": "28a24cbc1b08d020bf2b19f92db6ee649e0977432194ee006eda3e6ecd1c85e4",
+      "context": "9cfddc30fa355a97974e3363a8cc6ec72f33e8c5a13292c7502056adbe9ef03c",
+      "obligation": "4fcbbbd2a465a01b2fe2d72a769369ccce91af3613110eecd11fb00f4817b51e",
+      "provider": "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517"
+    },
+    {
+      "arguments": [
+        "Result<I32,U8>"
+      ],
+      "caller": "69574b36f1222eee89f8fde299b7d3aa8abc82b727321af7c5baeffe1b18c5b2",
+      "closed_leaf": [
+        "1f3000cfef5e61818b32a530d576d8dd342988460352041f98fc6f87b128882f",
+        [
+          "Result<I32,U8>"
+        ]
+      ],
+      "context": "f479867d966d9df8671ced5c82f0ae74a982ab8d03e11669ae415cf9b09c0ce0",
+      "dependency_context": "f5f3bb90e68109ca3be2dbf37ec19fbf5c7e27e097c26a4bc35178f42cc9db59",
+      "obligation": "3e47b1ea2c1dec9b9c2b3aed51e17b535a4a22f330e87ac5a7fa6dd7683495cd",
+      "provider": "048694d906bcfa8b771e572e3b7ad4d46e92158a62bc6315afea3e1fac0f7993"
+    },
+    {
+      "arguments": [
+        "Option<U8>",
+        "Result<I32,U8>"
+      ],
+      "caller": "e95f5398445115ee4f35d54f9d5e444b0c35f89809795136834ae1a8709aebe7",
+      "closed_leaf": [
+        "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517",
+        [
+          "Result<I32,U8>",
+          "Option<U8>"
+        ]
+      ],
+      "context": "2ccde764d2888444a31c230571e8e033d28207c989112393614f5a83d54e6259",
+      "dependency_context": "a34639819f84222a84abd5f79504013a32e5d10ff6604bb9d4bddf4664ed659a",
+      "obligation": "8e1fcc42c34c7d3ea51568b9ce90ef70a8dcf15678c1a9c88b1a39fdbc23c746",
+      "provider": "bf8d8a0a133d29a7617669accbc38b2fb2bc808ebfbcaa7f456a863a17ae6da7"
+    },
+    {
+      "arguments": [
+        "ByteVec",
+        "Option<Bool>"
+      ],
+      "caller": "d64676142b342a37ab2ebd817fe7e1aea3c37b4945aa18ad0619267a60f813e1",
+      "closed_leaf": [
+        "3d1585f2265be134d309bb18348389416a23671a26cb26ddb23b8eb5301e8e7e",
+        [
+          "ByteVec",
+          "Option<Bool>"
+        ]
+      ],
+      "context": "867f467d281ac53d0ce35e77d2fb82afe2e4108fbe5c10b97803dcfcaef3dfbf",
+      "dependency_context": "184e89c4fc6cbde36a21831bdef8098a691c32f1a417bcd7dbff816a8e98c866",
+      "obligation": "bc9caa9a6cbecdaa6e6e88dac168617b3812faf061d543042505f6f60e463ba8",
+      "provider": "59fdfbb930c487353bcd22ab720c6811fc70955a024d5427d27bc72fa540ecd8"
+    },
+    {
+      "arguments": [
+        "Option<Bool>",
+        "U8"
+      ],
+      "caller": "d3dcde8d4175c266bdee06474b9c43a754cead7ad1299194d649b85b9c6bd4b8",
+      "closed_leaf": [
+        "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517",
+        [
+          "U8",
+          "Option<Option<Bool>>"
+        ]
+      ],
+      "context": "bbae95349921968a480d32f0fbd0e63e9a39809b35a9f38af119679656808d58",
+      "dependency_context": "c08956c9d10c0d84739f1d556d50a79871c94cdb9a6c212d64e2ddded149b3e6",
+      "obligation": "7f9e957a0582886847034d3bbc14a612b1564753d1615893252a92eae2866a91",
+      "provider": "4af8cc213f4fad02e62714e49deef6812468b5fab9d5a32ebb24266357f6e58b"
+    },
+    {
+      "arguments": [
+        "U8",
+        "Option<I32>"
+      ],
+      "caller": "726ba81b5373fc54173e6d4afa0122034b93188056662b6cbe802a968febf480",
+      "closed_leaf": [
+        "e68c437e817953a98e8bc9609e7be85a5b0d9c95e019a07e2deb8f6873181517",
+        [
+          "Option<I32>",
+          "Result<U8,Option<I32>>"
+        ]
+      ],
+      "context": "ff0489f91ca867207aa5c0163f3e460fdce2b933ce6d892e34c605c3d0b2e335",
+      "dependency_context": "2fda405359eb3ed5c5139269501a5e4068a7bbaca1eb865d5144576d09574054",
+      "obligation": "880b5c977ce5d2ce3a2bffc6e1ca57b154e1d70dbf0a0596dc57062677a801d7",
+      "provider": "28a24cbc1b08d020bf2b19f92db6ee649e0977432194ee006eda3e6ecd1c85e4"
+    }
+  ],
+  "client": "24cf5c8b17a8e1363132510451de1ea1a07a9da4faf8abec81e7a5eb41ab0cf1"
+}

@@ -41,7 +41,9 @@ impl BuildRefinements {
         // too, since filtering above hides unexpected callers of a shared
         // declaration. A plan for another provider is not interchangeable.
         for (implementation, receipt) in &output.native_resolutions {
-            for caller in receipt.record_reads.keys()
+            for caller in receipt
+                .record_reads
+                .keys()
                 .chain(receipt.record_callbacks.keys())
                 .chain(receipt.pointer_callbacks.keys())
             {
@@ -80,12 +82,101 @@ pub(super) fn record_obligation(
         obligations::compatibility_row(&owner.manifest, caller, contract, contract, &edge)?
     };
     if owner.tables["verification_obligations"].get(&id) != Some(&expected) {
-        return Err(validation("record call obligation differs from exact provider selection"));
+        return Err(validation(
+            "record call obligation differs from exact provider selection",
+        ));
     }
     Ok((id, expected))
 }
 
-// The single mutation tail is closed over the caller and its exact
+// Follow the exact retained application in each owner. A merged table
+// cannot establish who supplied a receipt or which version was imported.
+pub(super) fn forwarded_sum<'a>(
+    server: &Server,
+    dependencies: &BTreeMap<String, &'a Program>,
+    mut provider: &'a Program,
+    implementation: &str,
+    outer: &Value,
+) -> Result<Value> {
+    let mut pin = implementation.to_owned();
+    let mut args: Vec<String> = serde_json::from_value(outer.clone()).map_err(validation)?;
+    let mut visited = BTreeSet::new();
+    let mut path = Vec::new();
+    loop {
+        if !visited.insert((provider.name.clone(), pin.clone())) {
+            return Err(validation("cyclic selected generic forwarding"));
+        }
+        let row = provider.tables["functions"]
+            .get(&pin)
+            .ok_or_else(|| validation("missing forwarding implementation"))?;
+        if !sum_call::covers(row) {
+            break;
+        }
+        let target = native::LINUX_X86_64;
+        let (next, edge) = if let Some(reference) = record_call::external(row)? {
+            let slot = &reference.package_slot;
+            let next = *dependencies
+                .get(&unified_key(slot))
+                .ok_or_else(|| validation("missing forwarding package"))?;
+            if !next.unified
+                || next.name != *slot
+                || native_pins(provider)?.get(slot).and_then(|v| v.as_deref())
+                    != Some(Server::unified_version_hash(next)?)
+            {
+                return Err(validation("wrong forwarding package or pin"));
+            }
+            let selected = publication::select_package_binding(
+                next,
+                &reference,
+                &reference.qualified_interface,
+                target,
+            )?;
+            if selected.interface_hash != reference.required_interface_hash
+                || selected.pin.required_contract_hash != reference.required_contract_hash
+            {
+                return Err(validation("changed forwarding interface or contract"));
+            }
+            let linked =
+                server.combine_selected(provider, &BTreeMap::from([(next.name.clone(), next)]))?;
+            let mut plan = sum_call::replay(
+                &linked,
+                row,
+                Some((reference, selected.implementation_hash)),
+            )?;
+            plan.call.binding =
+                Some(selected.resolved_dependent_binding(target, &next.publication_inputs()?)?);
+            (next, plan.call)
+        } else {
+            let package = provider.package();
+            let plan = sum_call::replay(&package, row, None)?;
+            let [edge]: [_; 1] = plan
+                .select(&package, &Server::native_catalog(provider)?)?
+                .try_into()
+                .map_err(|_| validation("expected one forwarding edge"))?;
+            (provider, edge)
+        };
+        let contract = &edge.required_contract_hash;
+        let (key, expected) =
+            obligations::sum_instance(&provider.manifest, row, &pin, contract, contract, &edge)?;
+        if provider.tables["verification_obligations"].get(&key) != Some(&expected) {
+            return Err(validation(
+                "forwarding obligation differs from selected provider",
+            ));
+        }
+        args = llmlang_spg::named_function_text::sum_call::compose(&row["canonical_body"], &args)
+            .map_err(validation)?;
+        path.push(json!([expected, args]));
+        pin = edge.callee_impl_hash;
+        provider = next;
+    }
+    match path.len() {
+        0 => Err(validation("missing forwarding evidence")),
+        1 => Ok(path.pop().unwrap()),
+        _ => Ok(json!({"ordered_forwarding":path})),
+    }
+}
+
+// The single application tail is closed over the caller and its exact
 // provider. In particular, during incoming-edge verification the candidate
 // is not yet installed. Resolving the owner's live imports would replay
 // against the displaced version or fail to restore a withdrawn layout.
@@ -96,11 +187,15 @@ pub(super) fn record_plan(
     row: &Value,
     implementation: &str,
 ) -> Result<record_call::Checked> {
-    let linked = server.combine_selected(
-        owner,
-        &BTreeMap::from([(provider.name.clone(), provider)]),
-    )?;
-    let plan = record_call::checked(&linked, row)?;
+    let linked =
+        server.combine_selected(owner, &BTreeMap::from([(provider.name.clone(), provider)]))?;
+    let plan = if sum_call::covers(row) {
+        let reference = record_call::external(row)?
+            .ok_or_else(|| validation("expected a selected generic package edge"))?;
+        sum_call::replay(&linked, row, Some((reference, implementation)))?
+    } else {
+        record_call::checked(&linked, row)?
+    };
     if plan.call.callee_impl_hash != implementation {
         return Err(validation("record mutation differs from selected provider"));
     }
@@ -139,7 +234,7 @@ pub(crate) fn build_refinements(
         }
         if let Some(row) = owner.tables["functions"]
             .get(body)
-            .filter(|row| record_call::covers(row))
+            .filter(|row| record_call::tail(row))
         {
             let function = &provider.tables["functions"][implementation];
             if record_call::external(row)?.as_ref() != Some(call)
@@ -148,11 +243,40 @@ pub(crate) fn build_refinements(
                 || function["provided_contract_hash"] != call.required_contract_hash
                 || row["provided_contract_hash"] != call.required_contract_hash
             {
-                return Err(validation("changed record provider or application contract"));
+                return Err(validation(
+                    "changed record provider or application contract",
+                ));
             }
             let inputs = provider.publication_inputs()?;
             let obligation = record_obligation(owner, body, row, call, &selected, target, &inputs)?;
             let plan = record_plan(server, owner, provider, row, implementation)?;
+            if plan.generic_sum {
+                let args = &row["canonical_body"]["body"]["call"]["type_arguments"];
+                let path = if sum_call::covers(function) {
+                    Some(forwarded_sum(
+                        server,
+                        dependencies,
+                        provider,
+                        implementation,
+                        args,
+                    )?)
+                } else {
+                    None
+                };
+                contexts.insert(hash(&(
+                    "llmlang-selected-sum/v1",
+                    target,
+                    graph_digest,
+                    caller,
+                    Server::unified_version_hash(owner)?,
+                    body,
+                    call,
+                    obligation,
+                    args,
+                    path,
+                ))?);
+                continue;
+            }
             contexts.insert(hash(&(
                 "llmlang-selected-record-mutation/v1",
                 target,

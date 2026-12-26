@@ -5887,7 +5887,9 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             .and_then(|signature| signature["function_signature_content"].as_str())
             .is_some_and(|signature| signature.starts_with('<'));
         if generic {
-            if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
+            if program.unified && sum_call::covers(row) {
+                sum_call::check_declaration(&program.package(), &program.name, row)?;
+            } else if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
                 if !program.unified {
                     return Err(validation("unsupported generic function outside builtin and stdlib"));
                 }

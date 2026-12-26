@@ -375,14 +375,19 @@ fn success_pattern(pattern: &Pat) -> Result<(&syn::PatTupleStruct, String)> {
     Ok((pat, name(&item.ident.to_string())?))
 }
 
-pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, AstEnvelope)> {
-    let vars = supported(sig).ok_or_else(|| invalid("unsupported generic sum signature"))?;
-    for var in &vars {
+pub(super) fn check_binders(vars: &[String]) -> Result<()> {
+    for var in vars {
         name(var)?;
-        if !matches!(annotation(var, &vars)?, BodyType::TypeVar { .. }) {
+        if !matches!(annotation(var, vars)?, BodyType::TypeVar { .. }) {
             return Err(invalid("generic sum binder shadows a built-in type"));
         }
     }
+    Ok(())
+}
+
+pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, AstEnvelope)> {
+    let vars = supported(sig).ok_or_else(|| invalid("unsupported generic sum signature"))?;
+    check_binders(&vars)?;
     let ty = |kind: &Value| {
         annotation(
             &kind
