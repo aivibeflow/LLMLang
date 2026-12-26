@@ -58,7 +58,10 @@ only the cases run.
 
 ## Remaining labeled programs
 
-The driver compares archived call obligations with selected role names.
+The [additional Linux profile](../../../packages/profiles/linux-syscall-examples/README.md)
+publishes local decisions, the diagnostic and the address helpers for
+0004–0008. The five program entries remain gated. This ten-package
+driver compares archived call obligations with selected role names.
 An absent role blocks reuse. A matching name alone proves no contract.
 
 * 0004 and 0005 use the owned result of `libc.errno_message`. The
@@ -68,7 +71,7 @@ An absent role blocks reuse. A matching name alone proves no contract.
   `File.read_exact`, which remains gated.
 * 0006 needs `pipe2` and `poll`. 0007 needs `fork`, `execve`, `exit`
   and `wait4`.
-* 0008 needs the Linux address helpers and `socket`, `bind`, `listen`,
+* 0008 still needs `socket`, `bind`, `listen`,
   `getsockname`, `connect` and `accept`.
 
 The [labeled programs](../../README.md) still supply native builds,
