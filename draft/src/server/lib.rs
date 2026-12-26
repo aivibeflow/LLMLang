@@ -3869,7 +3869,8 @@ impl Server {
                 } else {
                     scalar_source::body(package, row)?.into_owned()
                 };
-                let kind = if (structural_result::calls::present(row) || structural_result::nominal::external(row)?.is_some())
+                let kind = if (structural_result::calls::present(row) || structural_result::nominal::external(row)?.is_some()
+                    || sum_call::covers(row) && llmlang_spg::named_function_text::sum_call::observer_call(&row["canonical_body"]))
                     && structural_result::proof::signature(package, row)?.is_some() {
                     "sum_call"
                 } else if scalar_source::is_total_source(package, row)
@@ -4003,7 +4004,13 @@ impl Server {
             if let Some(signature) = structural_result::proof::signature(package, row)? {
                 let view = tables.get_mut("functions").unwrap().get_mut(hash).unwrap();
                 let (typed, body) = structural_result::proof::project(package, row, &signature)?;
-                if let Some(reference) = structural_result::nominal::external(row)? {
+                if sum_call::covers(row) && structural_result::observer::covers(row, &signature) {
+                    if let Some(reference) = record_call::external(row)? {
+                        dependency_upgrade::declare_observer(package, &reference, &mut package_declarations)?;
+                    } else {
+                        view["checked_observer_call"] = row["canonical_body"]["body"]["call"]["reference"].clone();
+                    }
+                } else if let Some(reference) = structural_result::nominal::external(row)? {
                     dependency_upgrade::declare_nominal(package, &reference, &mut package_declarations)?;
                 } else {
                     dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;

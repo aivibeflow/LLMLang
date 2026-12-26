@@ -11,6 +11,17 @@ use crate::{invalid, Result};
 use serde_json::Value;
 use syn::{Expr as Syntax, Pat};
 
+/// The predicate surface of a sum observer contains only declared,
+/// fixed scalars. All type parameters occur inside a by-value sum.
+pub fn observer(sig: &Value) -> bool {
+    let fixed = |ty: &Value| matches!(ty.as_str(), Some("Bool" | "I32"));
+    fixed(&sig["result"]) && sig["parameters"].as_array().is_some_and(|params|
+        params.iter().any(|p| fixed(&p["type"])) &&
+        params.iter().any(|p| !fixed(&p["type"])) &&
+        params.iter().all(|p| fixed(&p["type"]) ||
+            p["type"].as_str().is_some_and(|t| t.starts_with("Option<") || t.starts_with("Result<"))))
+}
+
 fn supported(sig: &Value) -> Option<Vec<String>> {
     let vars = sig["type_parameters"]
         .as_array()?
@@ -25,6 +36,7 @@ fn supported(sig: &Value) -> Option<Vec<String>> {
     {
         return None;
     }
+    let scalar_result = observer(sig);
     let mut sum = false;
     for kind in sig["parameters"]
         .as_array()?
@@ -33,7 +45,9 @@ fn supported(sig: &Value) -> Option<Vec<String>> {
         .chain([&sig["result"]])
     {
         let text = kind.as_str()?;
-        if vars.iter().any(|v| v == text) {
+        if (scalar_result && matches!(text, "Bool" | "I32"))
+            || (!scalar_result && vars.iter().any(|v| v == text))
+        {
             continue;
         }
         if vars.iter().any(|v| text == format!("Option<{v}>"))

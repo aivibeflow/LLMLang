@@ -1,5 +1,6 @@
 //! Verify named value projections and prepare their native lowering.
 mod propagation;
+pub(super) mod observer;
 pub(super) mod calls;
 pub(super) mod proof;
 pub(super) mod nominal;
@@ -158,8 +159,13 @@ pub(super) fn project_generic_sum(
     package: &Package, signature: &FunctionSignature, provided: &str, source: &str,
 ) -> Result<(NamedFunctionText, AstEnvelope)> {
     changes::check_exact_function_contract(package, provided)?;
-    if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == provided) {
-        return Err(validation("generic sum requires an empty provided contract"));
+    let rules = package.tables["contract_rules"].values().filter(|rule| rule["contract_hash"] == provided).collect::<Vec<_>>();
+    if !rules.is_empty() {
+        if !named_function_text::parametric_sum::observer(&signature.typed) {
+            return Err(validation("generic sum requires an empty provided contract"));
+        }
+        named_function_text::sum_call::prototype(&signature.typed).map_err(validation)?;
+        proof::check_clauses(&signature.typed, &rules)?;
     }
     let (text, envelope) = llmlang_spg::named_function_text::parametric_sum::project(&signature.typed, source)
         .map_err(validation)?;

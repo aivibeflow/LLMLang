@@ -171,12 +171,16 @@ def reject(c, base):
         assert "empty contract" in err["message"], err
 
 
-def stale_receipts(server, work, store, original, current, owner):
+def stale_receipts(server, work, store, original, current, owner, *, include_runs=False):
     stale = work / ("bad_" + owner)
     shutil.copytree(current[owner], stale)
-    for suffix in ("dump", "index.pb"):
-        filename = "verification_obligations." + suffix
-        shutil.copyfile(original[owner] / filename, stale / filename)
+    tables = ["verification_obligations"]
+    if include_runs:
+        tables.append("verification_runs")
+    for table in tables:
+        for suffix in ("dump", "index.pb"):
+            filename = table + "." + suffix
+            shutil.copyfile(original[owner] / filename, stale / filename)
     with session(server, work / ("stale_" + owner), store) as c:
         for name, path in {**original, **current}.items():
             if name == owner:

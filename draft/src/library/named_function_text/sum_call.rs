@@ -6,7 +6,9 @@ use super::{
     TEXT_VERSION,
 };
 use crate::{
-    canonical_ast::{parse_body_type_annotation_in, BodyType, DirectCall, RecordCallSignature},
+    canonical_ast::{
+        parse_body_type_annotation_in, BodyType, DirectCall, RecordCallSignature, ScalarType,
+    },
     invalid, Result,
 };
 use serde::{Deserialize, Serialize};
@@ -104,7 +106,20 @@ pub fn prototype(sig: &Value) -> Result<RecordCallSignature> {
     Ok(signature)
 }
 
+fn fixed(ty: &BodyType) -> bool {
+    matches!(ty, BodyType::Scalar(ScalarType::Bool | ScalarType::I32))
+}
+
+pub fn observer_call(ast: &Value) -> bool {
+    serde_json::from_value::<RecordCallSignature>(ast["body"]["call"]["signature"].clone())
+        .is_ok_and(|sig| fixed(&sig.result) && arity(&sig).is_ok())
+}
+
 fn arity(sig: &RecordCallSignature) -> Result<usize> {
+    let observer = fixed(&sig.result);
+    if observer && !sig.parameters.iter().any(fixed) {
+        return Err(invalid("missing fixed observer input"));
+    }
     let mut used = [false; 2];
     let mut sum = false;
     let mut var = |t: &BodyType| match t {
@@ -130,6 +145,8 @@ fn arity(sig: &RecordCallSignature) -> Result<usize> {
                 var(ok)?;
                 var(err)?;
             }
+            _ if observer && fixed(t) => (),
+            _ if observer => return Err(invalid("abstract observer payload must be inside a sum")),
             _ => var(t)?,
         }
     }
@@ -186,6 +203,7 @@ fn substitute(t: &BodyType, args: &[String]) -> Result<String> {
     Ok(match t {
         BodyType::Option(v) => format!("Option<{}>", var(v)?),
         BodyType::Result(a, b) => format!("Result<{},{}>", var(a)?, var(b)?),
+        _ if fixed(t) => t.unified_annotation()?,
         _ => var(t)?.clone(),
     })
 }
@@ -207,7 +225,8 @@ impl Body {
         };
         let count = arity(&sig)?;
         for arg in &self.call.type_arguments {
-            if substitute(&parse(arg)?, &vars[..count])? != *arg {
+            let ty = parse(arg)?;
+            if fixed(&ty) || substitute(&ty, &vars[..count])? != *arg {
                 return Err(invalid("noncanonical enclosing binder"));
             }
         }

@@ -327,12 +327,17 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
         call_pins(&row["canonical_body"], &mut pins)?;
         for (callee, required) in pins {
             if functions.get(callee).is_some_and(|target| target.get("sum_source_signature").is_some()) {
-                // Only the checked nominal permutation projection can pass a
-                // complete private tuple to the selected nominal match.
-                let reference = &row["checked_nominal_call"];
-                if reference["impl_hash"] != callee || reference["required_contract_hash"] != required
-                    || !llmlang_spg::named_function_text::nominal::covers(&row["sum_source_signature"])
-                    || !llmlang_spg::named_function_text::nominal::covers(&functions[callee]["sum_source_signature"])
+                // The observer projection passes private constructor bits
+                // only along the independently rechecked positional edge.
+                let observer = &row["checked_observer_call"];
+                let nominal = &row["checked_nominal_call"];
+                let matches = |reference: &Value, supports: fn(&Value) -> bool| {
+                    reference["impl_hash"] == callee && reference["required_contract_hash"] == required
+                        && supports(&row["sum_source_signature"])
+                        && supports(&functions[callee]["sum_source_signature"])
+                };
+                if !matches(observer, llmlang_spg::named_function_text::parametric_sum::observer)
+                    && !matches(nominal, llmlang_spg::named_function_text::nominal::covers)
                 {
                     return Err(invalid("private sum proof components cannot form a scalar call boundary"));
                 }
