@@ -21,8 +21,8 @@ def digest(data):
 
 
 @contextmanager
-def session(binary, root, store):
-    with daemon(binary, "--state-store", store, "--state-dir", root,
+def session(binary, root, store, *, env=None):
+    with daemon(binary, "--state-store", store, "--state-dir", root, env=env,
                 startup_timeout=900, shutdown_timeout=180) as (url, token):
         with connect_http(url, token=token, timeout=1800) as connection:
             # This driver owns exactly one daemon child. Track server CPU
