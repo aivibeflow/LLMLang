@@ -136,10 +136,21 @@ impl Candidate {
         result: &mut Value,
         history: &crate::verification_runs::History<'_>,
     ) -> bool {
+        self.replay_inner(result, history, true)
+    }
+
+    fn replay_inner(
+        &self,
+        result: &mut Value,
+        history: &crate::verification_runs::History<'_>,
+        account: bool,
+    ) -> bool {
         result["record_equation_key"] = json!(self.key);
         result["solver_check"] = json!(true);
         let mut hit = None;
+        let mut saw_candidate = false;
         for run in history.decimal(result) {
+            saw_candidate = true;
             let value = &run["certificate"];
             if value["format"] != FORMAT {
                 continue;
@@ -156,15 +167,53 @@ impl Candidate {
                 break;
             }
         }
-        crate::cache_stats::history_lookup(hit.is_some());
-        if let Some((run, cert)) = hit {
+        // This checker has no secondary receipt. Only exact replay
+        // discharges the equation, even when a candidate is present.
+        if account {
+            crate::cache_stats::history_lookup(hit.is_some(), saw_candidate, hit.is_some());
+        }
+        let verified = if let Some((run, cert)) = hit {
             self.annotate(&cert, result, "replayed");
-            history.certificate_hit(result, run);
+            if account {
+                history.certificate_hit(result, run);
+            } else {
+                history.describe_certificate(result, run);
+            }
             result["status"] = json!("VERIFIED");
             result["solver_check"] = json!(false);
-            return true;
+            true
+        } else {
+            false
+        };
+        if !account {
+            return verified;
         }
-        false
+        crate::ci_trace::record(|| {
+            use crate::ci_trace::{digest, Event};
+            let decision = if verified {
+                if result["verification_run_reuse"]["source"] == "package" {
+                    "package"
+                } else {
+                    "local"
+                }
+            } else if saw_candidate {
+                "unadmitted"
+            } else {
+                "absent"
+            };
+            Some(Event::new(
+                "decimal_certificate",
+                history.decimal_trace_identity(result)?,
+                digest(&(
+                    crate::verification_runs::server_digest().ok()?,
+                    FORMAT,
+                    "native-u64-decimal/v1",
+                ))?,
+                decision,
+                if verified { "verified" } else { "fallback" },
+            ))
+        });
+        verified
     }
 
     pub(super) fn issue(&self, result: &mut Value) {
@@ -175,6 +224,29 @@ impl Candidate {
             }
         }
     }
+}
+
+// Rebuild all annotations from the exact request and selected history.
+// A backend response cannot introduce arbitrary fields or turn a stale
+// certificate into a hit. The cache still admits only bare exact rows.
+pub(crate) fn verified(
+    job: &Value,
+    row: &Value,
+    manifest: &Value,
+    history: Option<&crate::verification_runs::History<'_>>,
+) -> bool {
+    if let Some(owner) = history.filter(|h| h.decimal_owner(job)) {
+        if let Some(candidate) = Candidate::new(job, manifest) {
+            let mut expected = job.clone();
+            expected.as_object_mut().unwrap().remove("record_result");
+            if !candidate.replay_inner(&mut expected, owner, false) {
+                expected["status"] = json!("VERIFIED");
+                candidate.issue(&mut expected);
+            }
+            return expected == *row;
+        }
+    }
+    crate::record_result::verified(job, row)
 }
 
 #[cfg(test)]

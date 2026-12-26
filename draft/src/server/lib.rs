@@ -4356,7 +4356,9 @@ impl Server {
                 && reply["report"]["record_result_checks"].as_array().is_none_or(|checks| {
                     checks.len() != request["record_result_jobs"].as_array().unwrap().len()
                         || request["record_result_jobs"].as_array().unwrap().iter().zip(checks)
-                            .any(|(job, check)| !record_result::verified(job, check))
+                            .any(|(job, check)| !state_solver::verified_record_result(
+                                job, check, &request["package"]["manifest"], history.as_ref(),
+                            ))
                 })
             {
                 return Err(ServerError::new("ToolError", "backend omitted required record result proofs"));

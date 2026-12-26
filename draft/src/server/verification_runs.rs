@@ -359,6 +359,12 @@ impl<'a> History<'a> {
                 .is_some_and(|function| function["function_signature_hash"] == SIGNATURE)
     }
 
+    pub fn decimal_trace_identity(&self, check: &Value) -> Option<(String, String)> {
+        let mut row = sequence_row(check);
+        let id = obligation(&mut row, &decimal_context(check), &self.input).ok()?;
+        Some((id, row["verification_context_hash"].as_str()?.to_owned()))
+    }
+
     pub fn decimal(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
         self.candidates(sequence_row(check), decimal_context(check))
     }
@@ -386,6 +392,11 @@ impl<'a> History<'a> {
         super::ci_trace::backend(|b| {
             if local { b.local_certificates += 1; } else { b.package_certificates += 1; }
         });
+        self.describe_certificate(result, run);
+    }
+
+    pub(super) fn describe_certificate(&self, result: &mut Value, run: &Value) {
+        let local = self.marker(run).is_some();
         report_hit(result, run, if local { "local" } else { "package" }, true);
         if let Some(owner) = self.sequence_owner(result) {
             result["verification_run_reuse"]["provider"] = json!(owner.program.name);
@@ -1020,6 +1031,33 @@ mod tests {
             check["record_equation_key"] = json!(query);
             let run = history.decimal(&check).next().expect("fresh role");
             assert_eq!(run["certificate"]["format"], "llmlang-u64-decimal/v1");
+            let (identity, context) = history.decimal_trace_identity(&check).unwrap();
+            assert_eq!(run["obligation_hash"], identity);
+            assert!(!context.is_empty());
+            let mut row = check.clone();
+            row.as_object_mut().unwrap().remove("record_result");
+            row["status"] = json!("VERIFIED");
+            row["solver_check"] = json!(false);
+            row["checked_certificate"] = run["certificate"].clone();
+            row["certificate_evidence"] = json!({
+                "query_digest":query,"wire_digest":"ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11",
+                "source":"replayed","tools":{"format":"llmlang-u64-decimal/v1","checker":"native-u64-decimal/v1"}
+            });
+            history.describe_certificate(&mut row, run);
+            let accepts = |value: &Value| crate::state_solver::verified_record_result(
+                job, value, &plan.request["package"]["manifest"], Some(&history),
+            );
+            assert!(accepts(&row));
+            for field in ["kind", "checked_certificate", "record_equation_key", "unexpected"] {
+                let mut wrong = row.clone();
+                wrong[field] = json!("stale");
+                assert!(!accepts(&wrong), "{field}");
+            }
+            let mut wrong = row.clone();
+            wrong["verification_run_reuse"]["source"] = json!("local");
+            assert!(!accepts(&wrong));
+            row["solver_check"] = json!(true);
+            assert!(!accepts(&row));
             ids.insert(run["obligation_hash"].as_str().unwrap());
             assert!(stale.decimal(&check).next().is_none());
             assert!(incomplete.decimal(&check).next().is_none());
@@ -1056,6 +1094,12 @@ mod tests {
             if check["kind"] != "body_conformance" { continue; }
             let Some(wire) = check["conditions"].as_str() else { continue };
             let key = crate::boolean_certificates::key(&plan.request["package"]["manifest"], wire).unwrap();
+            if check.get("c_string_providers").is_some() {
+                assert_eq!(key, CSTRING);
+                assert_eq!(history.trace_identity(check, Some(&key)).unwrap().0,
+                    "73269a7aed6c84b6213c937137c136178afd0c3824504baa64908efcfc0868b7",
+                    "selected trap assumption and both providers must match the current run");
+            }
             if history.sequence(check, &key).next().is_none() { continue; }
             matches.insert(key.clone());
             matched_rows += 1;

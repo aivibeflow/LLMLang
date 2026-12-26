@@ -15,6 +15,17 @@ from verification_maintained_cache import session, scope, digest
 KEY = SEARCH
 
 
+def current_witness(rows, selector):
+    # The same CString wire was published against two distinct trap assumptions.
+    if selector == 9 and len(rows) == 2:
+        prior = "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2"
+        active = "73269a7aed6c84b6213c937137c136178afd0c3824504baa64908efcfc0868b7"
+        assert {r["obligationHash"] for r in rows} == {prior, active}
+        return next(r for r in rows if r["obligationHash"] == active)
+    only, = rows
+    return only
+
+
 def run(binary, root, store, source, mode, *, key=KEY, selector=6, size=1162):
     root.mkdir(parents=True)
     journal = root / "journal"
@@ -69,8 +80,8 @@ def run(binary, root, store, source, mode, *, key=KEY, selector=6, size=1162):
             prior = client.call("inspect_spg", {"package_name": "stdlib", "include_record_graph": True})["tables"]["verification_obligations"]
         evidence["rows"] = len(old)
         if selector in (7, 9) and mode != "publish":
-            published, = (r for r in old.values() if "certificate" in r
-                          and b64decode(r["certificate"]["payload"], validate=True).startswith(key.encode()))
+            published = current_witness([r for r in old.values() if "certificate" in r
+                          and b64decode(r["certificate"]["payload"], validate=True).startswith(key.encode())], selector)
             body = b64decode(published["certificate"]["payload"], validate=True)
             assert len(body) == size and body[64] == selector
             evidence["witness"] = dict(issuer=published["toolchainDigest"], run=published["runId"],

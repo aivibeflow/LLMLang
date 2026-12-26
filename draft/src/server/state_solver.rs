@@ -1714,6 +1714,7 @@ impl Cache {
 }
 
 mod decimal;
+pub(crate) use decimal::verified as verified_record_result;
 
 fn evaluate_record_result(
     job: &Value, solver: &mut Solver, deadline: Instant,

@@ -3,7 +3,7 @@ import argparse
 import json
 from pathlib import Path
 
-from search_certificates_target import run
+from search_certificates_target import current_witness, run
 from stdlib_certificates_target import ROOT
 
 KEY = "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
@@ -46,8 +46,8 @@ def import_control(binary, work, store, source, wrong):
         assert hits == Counter({"Z3": int(wrong)})
         wires = sorted(queries_sent(logs, manifest))
         assert wires == ([KEY] if wrong else [])
-        run, = [r for r in runs.values() if "certificate" in r
-                and b64decode(r["certificate"]["payload"], validate=True)[64] == 9]
+        run = current_witness([r for r in runs.values() if "certificate" in r
+                and b64decode(r["certificate"]["payload"], validate=True)[64] == 9], 9)
         payload = b64decode(run["certificate"]["payload"], validate=True)
         assert payload[:64].decode() == ("b" + KEY[1:] if wrong else KEY)
         result = dict(store=store, wires=wires, run=run["runId"], obligation=run["obligationHash"],

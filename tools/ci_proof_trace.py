@@ -4,7 +4,7 @@ import re
 
 HEX = re.compile("[0-9a-f]{64}")
 ROUTES = {"z3", "boogie_batch", "boogie_receipt", "floating", "sequence",
-          "boolean_certificate", "alethe_certificate"}
+          "boolean_certificate", "alethe_certificate", "decimal_certificate"}
 DECISIONS = {"started", "submitted", "receipt", "public_receipt", "partial", "miss",
              "local", "package", "absent", "unadmitted", "certificate_miss", "stale_premises"}
 OUTCOMES = {"sat", "unsat", "error", "unknown", "verified", "rejected", "other",
