@@ -1,5 +1,5 @@
 //! Replay the staged read_exact against the combined File provider graph.
-//! The all-return foreign frame remains a separate, unapproved premise.
+//! Archive comparison only. The current File axiom is scoped in memory_read/file_frame.rs.
 use super::*;
 use std::collections::BTreeMap;
 
@@ -54,92 +54,13 @@ pub(super) fn restore(server: &mut Server, variable: &str, stdlib: &str) -> Resu
     Ok(bytes)
 }
 
-// An arbitrary byte i in a live allocation. The caller lends [base+p,base+n).
-// On errno, a write anywhere within that suffix remains possible. No data
-// equality inside it and no absence of deferred access follows from errno.
-const STEP: &str = r#"
-(declare-const size Int)
-(declare-const base Int)
-(declare-const p Int)
-(declare-const n Int)
-(declare-const i Int)
-(declare-const r Int)
-(declare-const retained Bool)
-(declare-const interference Bool)
-(declare-const immediate Bool)
-(declare-const deferred Bool)
-(declare-const before (_ BitVec 8))
-(declare-const after (_ BitVec 8))
-(declare-const later (_ BitVec 8))
-(assert (and (<= 0 base) (<= 0 p) (< p n) (<= (+ base n) size)
-             (<= size 9223372036854775807) (<= 0 i) (< i size)))
-(define-fun lo () Int (+ base p))
-(define-fun hi () Int (+ base n))
-(define-fun outside () Bool (or (< i lo) (>= i hi)))
-(define-fun progress () Int (ite (> r 0) (+ p r) p))
-(assert (and (<= (- 4095) r) (<= r (- n p))))
-(assert (=> (not immediate) (= before after)))
-(assert (=> deferred retained))
-(assert (=> (not (or deferred interference)) (= after later)))
-; Approved success frame only concerns indices in the passed suffix.
-(assert (=> (and (>= r 0) (<= (+ lo r) i) (< i hi)) (= before after)))
-"#;
-
+use crate::memory_read::file_frame::STEP;
 fn obligations() -> Result<Value> {
-    use crate::z3_solver::{Outcome, Solver};
-    use std::time::{Duration, Instant};
-    let mut solver = Solver::spawn()?;
-    let mut queries = BTreeMap::new();
-    for (path, condition) in [
-        ("progress", "(> r 0)"),
-        ("eof", "(= r 0)"),
-        ("retry", "(= r (- 4))"),
-        ("error", "(and (< r 0) (distinct r (- 4)))"),
-    ] {
-        // Model the observation just before the next call or return, before
-        // any subsequent intentional caller mutation. Remove each assumption
-        // separately and demand a real model of prefix corruption.
-        let frame = "(=> immediate (not outside))";
-        let release = "(not retained)";
-        let isolation = "(not interference)";
-        let prefix = "(and (<= base i) (< i lo) (distinct before later))";
-        let violation = "(or (< progress p) (> progress n) (and outside (distinct before later)))";
-        let mut checks = vec![
-            ("frame", frame, release, isolation, violation, false),
-            ("unbounded_write", "true", release, isolation, prefix, true),
-            ("deferred_write", frame, "true", isolation, prefix, true),
-            ("interfering_write", frame, release, "true", prefix, true),
-        ];
-        if matches!(path, "retry" | "error") {
-            checks.push((
-                "dirty_suffix",
-                frame,
-                release,
-                isolation,
-                "(and (not outside) (distinct before later) (= progress p))",
-                true,
-            ));
-        }
-        for (case, a, b, c, goal, satisfiable) in checks {
-            let query = format!("{STEP}\n(assert (and {condition} {a} {b} {c} {goal}))");
-            let result =
-                solver.check(&query, &[], false, Instant::now() + Duration::from_secs(5))?;
-            if !matches!(
-                (result, satisfiable),
-                (Outcome::Sat(_), true) | (Outcome::Unsat(_), false)
-            ) {
-                return Err(validation(format!(
-                    "unexpected read_exact frame result {path}/{case}"
-                )));
-            }
-            queries.insert(
-                format!("{path}/{case}"),
-                json!({"query":hash(&query)?,
-                "result": if satisfiable {"sat"} else {"unsat"}}),
-            );
-        }
-    }
-    Ok(json!(queries))
+    crate::memory_read::file_frame::obligations(&mut crate::z3_solver::Solver::spawn()?)
+}
+
+fn prefix_induction() -> Result<Value> {
+    crate::memory_read::file_frame::prefix_induction(&mut crate::z3_solver::Solver::spawn()?)
 }
 
 pub(super) fn review(partition: &Value, plan: &Value) -> Result<Value> {
@@ -212,70 +133,6 @@ fn unchanged_bytes_do_not_establish_foreign_release() -> Result<()> {
         }
     }
     Ok(())
-}
-
-// Inductive step for an arbitrary byte in the original destination. The ghost
-// history records only observed positive returns in order. At entry p=0 the
-// invariant is empty. At p=n it covers the entire request. It says nothing
-// about the contents of any still unreported suffix.
-fn prefix_induction() -> Result<Value> {
-    use crate::z3_solver::{Outcome, Solver};
-    use std::time::{Duration, Instant};
-    let mut solver = Solver::spawn()?;
-    let mut results = BTreeMap::new();
-    for (path, guard) in [
-        ("progress", "(> r 0)"),
-        ("eof", "(= r 0)"),
-        ("retry", "(= r (- 4))"),
-        ("error", "(and (< r 0) (distinct r (- 4)))"),
-    ] {
-        for (case, premises, goal, sat) in [
-            (
-                "preserve",
-                "(and (=> immediate (not outside)) (not retained) (not interference))",
-                "(and (< i (+ base progress)) (distinct later expected))",
-                false,
-            ),
-            (
-                "missing_frame",
-                "(and (not retained) (not interference))",
-                "(and (< i lo) (distinct later expected))",
-                true,
-            ),
-            (
-                "overreported_count",
-                "(and (=> immediate (not outside)) (not retained) (not interference))",
-                "(and (= i (+ base progress)) (distinct later expected))",
-                true,
-            ),
-        ] {
-            let query = format!(
-                "{STEP}
-(declare-const history (_ BitVec 8))
-(declare-const unreported (_ BitVec 8))
-(assert (and (<= base i) (< i hi) {guard} {premises}))
-(assert (=> (< i lo) (= before history)))
-(define-fun expected () (_ BitVec 8)
-  (ite (< i lo) history (ite (< i (+ lo r)) after unreported)))
-(assert {goal})"
-            );
-            let answer =
-                solver.check(&query, &[], false, Instant::now() + Duration::from_secs(5))?;
-            if !matches!(
-                (answer, sat),
-                (Outcome::Sat(_), true) | (Outcome::Unsat(_), false)
-            ) {
-                return Err(validation(format!(
-                    "bad read_exact induction {path}/{case}"
-                )));
-            }
-            results.insert(
-                format!("{path}/{case}"),
-                json!({"query":hash(&query)?,"result":if sat {"sat"} else {"unsat"}}),
-            );
-        }
-    }
-    Ok(json!(results))
 }
 
 #[test]

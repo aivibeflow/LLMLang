@@ -16,7 +16,7 @@ import current_linux_examples as group
 from check_linux_loans import check_digest
 from check_linux_stdlib_closure import refuse_read_exact
 from check_memory_read_exact import ERROR, OUTCOME
-from unified_cycle_e2e import verify
+from unified_cycle_e2e import verify, publish
 
 io = group.io
 
@@ -124,10 +124,9 @@ def progress(client, ws, fn, evidence):
     site = evidence["site"]
     q = evidence["conditional_progress"]
     check_digest("linux-read-exact-progress/v1", q)
-    assert q["query_hash"] == "5792babfcb5ba85987ac5057c7cc3624698ff06e7f5f36a8dcfec878cf380de0"
     assert q["site_query"] == site["query_hash"]
     assert q["status"] == "CONDITIONAL_SCALAR_ONLY"
-    assert q["interrupted_errno"] == -4 and q["reader_call"] == evidence["loan_review"]["reference"]
+    assert q["interrupted_errno"] == -4 and q["reader_call"] == site["requirement"]
     for key in ("all_return_confinement", "release", "isolation", "errno_contents", "termination"):
         assert q[key] == "unproved"
     body = q["candidate"]["body"]
@@ -162,7 +161,7 @@ def progress(client, ws, fn, evidence):
         assert rejection["code"] in ("ValidationFailed", "InvalidArguments") and "verification" not in rejection
         assert rejection["message"] == "File read_exact changed its exclusive suffix, progress update or outcome branches"
         mutations.append([old, new, rejection["message"]])
-    return dict(site=site, review=evidence["loan_review"]["query_hash"], progress=q, rejected=mutations)
+    return dict(site=site, frame=evidence["returning_frame"], progress=q, rejected=mutations)
 
 
 def check_obligations(client, std, raw, checked):
@@ -269,6 +268,9 @@ def providers(report, std, raw, q):
         assert row["predicate"] == "read_writes_prefix(dst)"
         if row["kind"] == "public_refinement":
             assert row["interface_hash"] == std["read"]["interface"]
+    kernel = q["frame"]["kernel"]
+    assert kernel["provider_query"] == reader["query_hash"]
+    assert kernel["call"] == reader["call"] and kernel["primitive"] == reader["primitive"]
     assert reader["outcomes"]["errno"] == "no_success_frame"
     assert reader["query_hash"] == "345b98ff27ba5f7d4968272e6c81f348f778f67444ae90a9b722b36af4207451"
     assert reader["call"]["binding"]["interface"] == dict(
@@ -354,6 +356,15 @@ def replay(server, root, graph, store):
             observed = observe(work, built, level)
             assert observed == result.setdefault("linux", observed)
             print(store, level, observed["read"], flush=True)
+        committed = publish(client, ws)
+        assert committed["version_hash"] == graph["stdlib"]["version_hash"]
+        assert committed["imports"] == graph["stdlib"]["imports"]
+    with group.session(server, work, store, request_timeout=900) as client:
+        reopened = client.call("open_workspace", dict(package_name="stdlib"))
+        def compare(fn, evidence):
+            assert evidence["returning_frame"] == result["frame"]
+        refuse_read_exact(client, reopened, expected_site=result["site"]["query_hash"], inspect_progress=compare)
+        assert providers(verify(client, reopened)["report"]["report"], std, raw, result) == result["providers"]
     return result
 
 

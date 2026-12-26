@@ -11,6 +11,7 @@ use serde_json::{json, Value};
 
 use ast::PLAIN;
 pub(crate) mod file_progress;
+pub(crate) mod file_frame;
 pub(super) mod native_stream;
 pub(super) fn kind(row: &Value) -> Option<bool> {
     match row["canonical_body"]["body"]["kind"].as_str()? {
@@ -79,7 +80,7 @@ pub(super) fn project(
             let candidate = named
                 .replay_file_read_exact_candidate(&p.manifest, sig, pin, &transfer)
                 .map_err(validation)?;
-            use super::changes::foreign_loan::{pending, Role};
+            use super::changes::foreign_loan::{check_requirement, Role};
             const FILE_READ: &str =
                 "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e";
             llmlang_spg::semantic_identity::SemanticFunction::from_row(&pin.impl_hash, row)
@@ -87,33 +88,32 @@ pub(super) fn project(
             if pin.impl_hash != FILE_READ {
                 return Err(validation("stale Linux File loan provider"));
             }
-            let review = pending(p, Role::Read, &transfer.call)?;
+            check_requirement(p, Role::Read, &transfer.call)?;
             let mut site = json!({
                 "reader":pin, "source":named, "signature":sig.typed,
                 "receiver":{"parameter":0,"role":"exclusive_file"},
                 "destination":{"parameter":1,"role":"exclusive_suffix","range":"[base+p,base+n)"},
                 "progress":"only positive reported bytes", "errno_suffix":"unspecified",
-                "review_query":review["query_hash"],
+                "requirement":transfer.call,
                 "conditional_bounds":file_suffix_bounds()?,
             });
-            site["query_hash"] = json!(hash(&("linux-read-exact-loan/v1", &site))?);
+            site["query_hash"] = json!(hash(&("linux-read-exact-loan/v2", &site))?);
             let progress = file_progress::conditional(&candidate, pin, &transfer, &site["query_hash"])?;
             return Err(validation(
-                "read_exact requires all-return suffix confinement, release and isolation evidence",
+                "read_exact requires caller provenance, exclusive storage, descriptor applicability and observation isolation",
             )
-            .with_verification(json!({"loan_review":review,"site":site,"conditional_progress":progress})));
+            .with_verification(json!({"site":site,"conditional_progress":progress})));
         }
         ReadPlan::checked(p, pin.clone())?;
     }
     ast::project(sig, source, reader, false).map_err(validation)
 }
 
-// The unbounded File signature cannot guarantee the profile bound.
-// Check the arithmetic conditional on the entry requirements, without
-// treating the bound, owner lifetime or release as established.
+// Allocation-relative geometry. The Linux result cap bounds one reported
+// transfer, never the input length. Liveness and provenance are separate.
 fn file_suffix_bounds() -> Result<Value> {
     use crate::linear_certificate::{implies, Inequality};
-    let max = super::changes::foreign_loan::REVIEW_MAX_COUNT as i128;
+    let max = i128::from(i64::MAX);
     let row = |coefficients, upper| Inequality { coefficients, upper };
     let limit = i128::from(i64::MAX);
     let premises = [
@@ -138,7 +138,8 @@ fn file_suffix_bounds() -> Result<Value> {
         "premises":premises, "consequences":goals,
         "required_entry":[format!("length <= {max}"),"live initialized exclusive destination through observation",
             "receiver, result and errno storage disjoint from destination",
-            "stable regular ramfs descriptor and no interference"],
+            "stable applicable synchronous buffered Linux descriptor",
+            "no alias, signal or external interference through observation"],
         "required_provider":["confine every store including errors","release before retry or exit"],
     }))
 }

@@ -43,13 +43,29 @@ def refuse_read_exact(client, ws, *, expected_site=None, inspect_progress=None):
     fn, _, _ = io.linux_function("stdlib", "read_exact", current(signature), current(body))
     fn["provided_contract"] = contract
     error = io.apply(client, ws, "read-exact", [fn], succeeds=False)
-    from check_linux_loans import check_digest, check_review, stale_imports
+    from check_linux_loans import check_digest, stale_imports
     evidence = error.pop("verification")
-    assert error == {"code": "ValidationFailed", "message": "read_exact requires all-return suffix confinement, release and isolation evidence"}, error
-    review, site = evidence["loan_review"], evidence["site"]
-    check_review(review, "read")
-    check_digest("linux-read-exact-loan/v1", site)
-    assert site["review_query"] == review["query_hash"]
+    assert error == {"code": "ValidationFailed", "message": "read_exact requires caller provenance, exclusive storage, descriptor applicability and observation isolation"}, error
+    frame, site = evidence["returning_frame"], evidence["site"]
+    assert frame.get("status") == "CHECKED_CONDITIONAL" and frame["admitted"] is False, frame
+    kernel = frame["kernel"]
+    assert kernel["status"] == "ASSUMED" and kernel["errno_suffix"] == "unspecified"
+    assert kernel["every_normal_return"] == dict(writes_only="[base+p,base+n)", retained=False, deferred=False)
+    assert kernel["errno"] == [-4095, -1] and kernel["success_count_max"] == "min(n-p,0x7ffff000)"
+    assert frame["termination"] == frame["stream_position_and_content_isolation"] == "unproved"
+    assert frame["progress_query"] == evidence["conditional_progress"]["query_hash"]
+    assert frame["fingerprint"] and frame["solver"]
+    check_digest("adr059/synchronous-read/v1", kernel)
+    check_digest("adr060/conditional-read-frame/v1", frame)
+    check_digest("linux-read-exact-loan/v2", site)
+    assert site["requirement"] == evidence["conditional_progress"]["reader_call"]
+    for path in ("progress", "eof", "retry", "error"):
+        for case in ("frame", "unbounded_write", "deferred_write", "interfering_write"):
+            assert frame["checks"][path + "/" + case]["result"] == ("unsat" if case == "frame" else "sat")
+        for case in ("preserve", "missing_frame", "overreported_count"):
+            assert frame["prefix_induction"][path + "/" + case]["result"] == ("unsat" if case == "preserve" else "sat")
+    for path in ("retry", "error"):
+        assert frame["checks"][path + "/dirty_suffix"]["result"] == "sat"
     assert site["reader"]["impl_hash"] == "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e"
     assert site["receiver"] == dict(parameter=0, role="exclusive_file")
     assert site["destination"] == dict(parameter=1, role="exclusive_suffix", range="[base+p,base+n)")
@@ -62,9 +78,9 @@ def refuse_read_exact(client, ws, *, expected_site=None, inspect_progress=None):
         assert set(row) == {"coefficients", "upper"}
         return [*row["coefficients"], row["upper"]]
     premises = list(map(vector, bounds["premises"]))
-    assert premises == [[-1,0,0,0],[0,-1,0,0],[0,1,-1,-1],[0,0,1,16384],[1,0,1,limit]]
+    assert premises == [[-1,0,0,0],[0,-1,0,0],[0,1,-1,-1],[0,0,1,limit],[1,0,1,limit]]
     assert [vector(row) for _,row in bounds["consequences"]] == [
-        [-1,-1,0,0],[1,1,0,limit-1],[0,1,-1,-1],[0,-1,1,16384],[0,0,1,limit]]
+        [-1,-1,0,0],[1,1,0,limit-1],[0,1,-1,-1],[0,-1,1,limit],[0,0,1,limit]]
     for terms, goal in bounds["consequences"]:
         assert all(0 <= i < len(premises) for i in terms)
         assert [sum(premises[i][j] for i in terms) for j in range(4)] == vector(goal)

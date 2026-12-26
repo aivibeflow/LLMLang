@@ -25,6 +25,16 @@ The repository experiments separate global interleavings from per-object coheren
 
 The first safe checking contract is defined by LLMLang. Use conservative alias and provenance assumptions for optimizer lowering when a stronger rule has no source justification. Compatibility with Rust implementation-specific unsafe pointer and reference rules is outside this decision.
 
+For the synchronous Linux read of ADR-059, reborrow only the live
+initialized exclusive suffix. Prove provenance, stable allocation and
+extent, disjoint receiver, result and error storage, descriptor
+applicability and exclusion of conflicting access through observation.
+The parent access stays suspended during the call. The assumed kernel
+release on normal return ends foreign access before matching the owned
+outcome. End the call borrow on every returning branch before retry,
+propagation or completion. This grants no access through arbitrary C
+pointers, ownership transfer, descriptor acquisition or asynchronous loan.
+
 ### Transfer, sharing, pinning, and suspension
 
 Use two compiler-recognized type properties. Syntax for declaring general user constraints is governed by the language's type-system work.

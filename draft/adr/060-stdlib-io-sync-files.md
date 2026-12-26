@@ -81,6 +81,17 @@ successful byte-count and destination effects as assumptions. The
 condition compares destination bytes before and after the call.
 [Exact read continuation evidence](../../research/runtime-and-systems/RT-10/RT-10-POSIX-READ-CONTINUATION-PROOF-2026-11-25.md)
 
+For the exact synchronous Linux provider, ADR-059 supplies an assumed
+all-return boundary in addition to the success-only public rule. With
+the ADR-052 caller obligations, a prefix of length `p` survives even
+on errno. Retry `Interrupted` at exactly the same address and extent
+after release. Only positive reported counts extend the prefix. A failed
+attempt can change any byte in the unreported suffix. The ordered
+concatenation of reported bytes need not cover consecutive stream positions.
+That stronger claim needs separate open-file-description position and
+content isolation, since different descriptor numbers can share an offset.
+No eventual return, finite interruption sequence or retry bound follows.
+
 ### Portable errors
 
 | Variant | Meaning |

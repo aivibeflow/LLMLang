@@ -46,12 +46,12 @@ impl Role {
 
 // Check the local requirements only. Import pins and an interface identify
 // a review subject, never an authenticated implementation or permission.
-pub(crate) fn pending(
+pub(crate) fn check_requirement(
     package: &Package,
     role: Role,
     reference: &PackageCall,
-) -> Result<serde_json::Value> {
-    let (name, interface, implementation) = role.pins();
+) -> Result<()> {
+    let (name, interface, _) = role.pins();
     if pinned_native_import(package, "builtin")?.version.as_deref() != Some(BUILTIN)
         || pinned_native_import(package, "syscalls")?
             .version
@@ -67,6 +67,16 @@ pub(crate) fn pending(
             "raw loan requires exact Linux syscall selection",
         ));
     }
+    Ok(())
+}
+
+pub(crate) fn pending(
+    package: &Package,
+    role: Role,
+    reference: &PackageCall,
+) -> Result<serde_json::Value> {
+    check_requirement(package, role, reference)?;
+    let (_, _, implementation) = role.pins();
     let (access, extent, frame) = match role {
         Role::Read => (
             "WriteBuffer",
