@@ -298,6 +298,56 @@ with connect_http("http://127.0.0.1:8765/mcp") as client:
     })
 ```
 
+### Bounded Boolean sessions in the daemon
+
+The `boolean_session` tool checks explicit Boolean clauses in memory.
+This diagnostic has no authority to verify or publish a workspace. Use the
+same running daemon for every call. Discover the profile first.
+
+```sh
+python3 -B draft/build/server/mcp_client.py --state-dir "$STATE" --server "$SERVER" tools/call \
+  '{"name":"boolean_session","arguments":{"action":"capabilities"}}'
+python3 -B draft/build/server/mcp_client.py --state-dir "$STATE" --server "$SERVER" tools/call \
+  '{"name":"boolean_session","arguments":{"action":"start","profile":"bool-clause/v1","evidence":"model-or-false-indices/v1","rows":8,"commands":[{"declare":1},{"declare":2},{"declare":3},{"assert":[3]},{"check":[-3]}]}}'
+```
+
+In the same tool, submit `{"action":"resume","cursor":"…"}` or
+`{"action":"cancel","cursor":"…"}` using the latest pending cursor.
+A successful resume consumes it, even when the next slice is pending.
+All connections share a single-principal daemon. Keep cursors local.
+At most eight jobs can be pending. They expire 60 seconds from creation
+and are discarded on restart. Each call searches at most four valuations.
+Cancellation is cooperative between calls. Zero through 256 rows are
+available for the whole job. Exhaustion returns `limit` without a verdict.
+
+The [Rust API](../../src/server/boolean_session.rs) exposes
+`llmlang_server::boolean_session::{Jobs, Request, Command}`.
+A caller can keep a default Jobs instance and pass typed requests to
+execute. MCP decodes the same request types. Provide exactly one of
+`commands` or `wire`. A valid start echoes both forms and a digest of the
+profile, evidence, ordered commands and total row budget. Wire is canonical
+ASCII, one command per line separated by LF, without a final newline.
+
+| Command | SMT-LIB fragment |
+| --- | --- |
+| `{"declare":1}` | `(declare-const b1 Bool)` |
+| `{"assert":[1]}` | `(assert b1)` |
+| `{"assert":[-1,2]}` | `(assert (or (not b1) b2))` |
+| `"push"` or `"pop"` | `(push 1)` or `(pop 1)` |
+| `{"check":[]}` | `(check-sat)` |
+| `{"check":[1,-2]}` | `(check-sat-assuming (b1 (not b2)))` |
+
+Declare b1 through bN in order first. Use at most eight variables, eight
+signed literals per nonempty clause or assumption list, 64 commands and
+8192 wire bytes. End with exactly one check. At least one assertion or
+assumption must be active. Unsupported profiles, grammar or evidence
+produce no verdict. Malformed requests can return an MCP tool error.
+SAT returns a Boolean array in declaration order. UNSAT returns a
+zero-based false clause index per valuation, b1 as the low bit. Number
+active assertions first, then assumptions as unit clauses. The daemon
+rechecks these witnesses with the existing Boolean certificate decoder.
+The returned indices are specific to this diagnostic.
+
 ### Offline Boolean evidence inspection
 
 Use Python 3.10+ from the repository root. The client reads one JSON object
