@@ -286,7 +286,7 @@ impl InterfaceBinding {
     }
 }
 
-fn require_function_target(row: &Value, target: Target<'_>) -> Result<()> {
+pub(super) fn require_function_target(row: &Value, target: Target<'_>) -> Result<()> {
     let scope = llmlang_spg::target_scope(row).map_err(validation)?;
     if !llmlang_spg::target_matches(scope, target) {
         return Err(ServerError::new("IncompatibleFunctionTarget", format!(
@@ -4048,6 +4048,11 @@ fn lower_body_inner(
                     return Err(validation("record suffix requires the intrinsic slice::len"));
                 }
             }
+            if super::structural_result::covers_sum_try(&signature.typed) && super::structural_result::calls::present(row) {
+                let (body, calls) = super::structural_result::calls::link(package, row, bindings, target, outcome.body)?;
+                pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+                return Ok((body, calls));
+            }
             let calls = super::structural_result::selected_calls(package, row, bindings, target)?;
             pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
             return Ok((outcome.body, calls));
@@ -5658,6 +5663,7 @@ pub(super) fn lower(
             }
             if outcome.is_some() && super::structural_result::covers_sum_try(&signature) {
                 return match kind.as_str() {
+                    Some("ByteVec") => Ok(parse_quote!(Vec<u8>)),
                     Some("Bool") => Ok(parse_quote!(bool)),
                     Some("I32") => Ok(parse_quote!(i32)),
                     Some("Option<Bool>") => Ok(parse_quote!(Option<bool>)),
@@ -5745,7 +5751,8 @@ pub(super) fn lower(
                 && super::unified_source::SequenceProfile::decode(&row["canonical_body"]).is_none()
                 && !super::unified_source::is_empty_sequence(row)
                 && !utf8_transfer
-                && outcome.is_none()
+                && (outcome.is_none() || (super::structural_result::covers_sum_try(&signature)
+                    && super::structural_result::calls::present(row)))
                 && !super::unified_source::is_vector_extend(row)
                 && row["canonical_body"]["body"]["kind"] != llmlang_spg::named_function_text::parametric_move::KIND
                 && !super::unified_source::is_vector_push(row)

@@ -1959,7 +1959,8 @@ pub(super) fn put_unified_function(
             provided, (arch, os), Some(text));
     }
     if super::structural_result::covers_sum_try(&parsed.typed) {
-        let (text, body) = super::structural_result::project_sum_try(package, parsed, provided, source)?;
+        let source = super::structural_result::calls::pin_local(package, owner, source)?;
+        let (text, body) = super::structural_result::project_sum_try(package, parsed, provided, &source, None)?;
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
     }

@@ -3358,6 +3358,15 @@ impl Server {
                             {
                                 continue;
                             }
+                            if row["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
+                                let (_, job) = record_mutation::checked(package, row)?;
+                                if job["selected_cleanups"].as_array().is_some_and(|sequence|
+                                    sequence.iter().any(|op| op["struct_impl_hash"] == structure)
+                                    && sequence.iter().all(|op| op["callee_impl_hash"].as_str().is_some_and(|pin| checked.contains(pin))))
+                                {
+                                    continue;
+                                }
+                            }
                             state_checks.insert(hash);
                             unsupported.push(json!({
                                 "kind": "structure_cleanup",
@@ -3687,7 +3696,10 @@ impl Server {
                 } else {
                     scalar_source::body(package, row)?.into_owned()
                 };
-                let kind = if scalar_source::is_total_source(package, row)
+                let kind = if structural_result::calls::present(row)
+                    && structural_result::proof::signature(package, row)?.is_some() {
+                    "sum_call"
+                } else if scalar_source::is_total_source(package, row)
                     || unified_source::is_total_row(package, row).unwrap_or(false)
                 {
                     "total_scalar"
@@ -3781,6 +3793,7 @@ impl Server {
             if let Some(signature) = structural_result::proof::signature(package, row)? {
                 let view = tables.get_mut("functions").unwrap().get_mut(hash).unwrap();
                 let (typed, body) = structural_result::proof::project(package, row, &signature)?;
+                dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
                 view["sum_source_signature"] = signature;
                 view["typed_signature"] = typed;
                 view["canonical_body"] = body;

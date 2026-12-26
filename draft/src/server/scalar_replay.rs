@@ -48,12 +48,14 @@ pub(super) enum ReplayError {
         value: Value,
     },
     Semantic(String),
+    PublicCall(Vec<(Value, String)>),
 }
 
 impl ReplayError {
     pub(super) fn diagnostic(&self) -> String {
         match self {
             Self::Diagnostic(diagnostic) | Self::Semantic(diagnostic) => diagnostic.clone(),
+            Self::PublicCall(_) => "stopped at public call".into(),
             Self::Narrowing {
                 value,
                 line,
@@ -87,6 +89,7 @@ type Locals<'a> = BTreeMap<&'a str, Typed<'a>>;
 struct Interpreter<'a, F> {
     functions: &'a Map<String, Value>,
     observe: F,
+    stop: Option<(&'a str, &'a str)>,
     steps: usize,
 }
 
@@ -221,6 +224,21 @@ where
             }
             [tag, callee, arguments, pin] if tag == "call" => {
                 let callee = name(callee)?;
+                if let Some((expected, identity)) = self.stop {
+                    // Stop before the first provider. Do not fabricate a result,
+                    // execute another dependency or accept a different pin.
+                    if callee != expected || pin != identity || self.functions.contains_key(callee) {
+                        return Err(invalid("unexpected call before public precondition"));
+                    }
+                    let mut inputs = Vec::new();
+                    for arg in list(arguments)? {
+                        let [tag, binding] = list(arg)? else { return Err(invalid("expected forwarded slot")); };
+                        if tag != "var" { return Err(invalid("expected forwarded slot")); }
+                        let (value, ty) = locals.get(name(binding)?).ok_or_else(|| invalid("missing forwarded slot"))?;
+                        inputs.push((value.as_json(), ty.to_string()));
+                    }
+                    return Err(ReplayError::PublicCall(inputs));
+                }
                 let function = self
                     .functions
                     .get(callee)
@@ -337,6 +355,25 @@ pub(super) fn evaluate(
     arguments: &Map<String, Value>,
     observe: impl FnMut(&str, &str, &[Value]) -> Result<(), ReplayError>,
 ) -> Result<Value, ReplayError> {
+    run(program, target, arguments, observe, None)
+}
+
+pub(super) fn first_public_call(
+    program: &Value, target: &str, arguments: &Map<String, Value>,
+    callee: &str, identity: &str,
+) -> Result<Vec<(Value, String)>, String> {
+    match run(program, target, arguments, |_, _, _| Ok(()), Some((callee, identity))) {
+        Err(ReplayError::PublicCall(values)) => Ok(values),
+        Err(error) => Err(error.diagnostic()),
+        Ok(_) => Err("public call was not reached".into()),
+    }
+}
+
+fn run(
+    program: &Value, target: &str, arguments: &Map<String, Value>,
+    observe: impl FnMut(&str, &str, &[Value]) -> Result<(), ReplayError>,
+    stop: Option<(&str, &str)>,
+) -> Result<Value, ReplayError> {
     if program["schema"] != "llmlang-spg/v1" {
         return Err(invalid("unsupported SPG schema"));
     }
@@ -349,6 +386,7 @@ pub(super) fn evaluate(
     let mut interpreter = Interpreter {
         functions,
         observe,
+        stop,
         steps: 0,
     };
     let mut values = Vec::new();

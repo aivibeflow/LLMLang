@@ -49,6 +49,7 @@ fn bad() -> crate::ServerError {
 
 #[derive(Clone)]
 enum Slot {
+    Owner,
     Scalar(Value),
     Sum { tag: Value, success: Value, error: Option<Value> },
 }
@@ -78,12 +79,29 @@ fn arm(arm: &MatchArm, slots: &Slots, value: Option<&Value>) -> Result<Value> {
     statements(&arm.statements, local)
 }
 
+fn call(value: &E, slots: &Slots) -> Result<Value> {
+    let (mut node, arguments) = match value {
+        E::DirectCall { reference, arguments, .. } => (json!({
+            "callee_impl_hash":reference.impl_hash, "required_contract_hash":reference.required_contract_hash,
+        }), arguments),
+        E::PackageCall { reference, arguments, .. } => (json!({"package_call":reference}), arguments),
+        _ => return Err(bad()),
+    };
+    node["arguments"] = Value::Array(arguments.iter().map(|arg| match slot(arg, slots)? {
+        Slot::Scalar(term) => Ok(term.clone()),
+        _ => Err(bad()),
+    }).collect::<Result<Vec<_>>>()?);
+    Ok(node)
+}
+
 // Only scalar results are observable. For a sum result use its discriminant
 // internally, including on early exits. Source clauses cannot read it.
 fn returned(value: &E, slots: &Slots) -> Result<Value> {
     Ok(match value {
+        E::DirectCall { .. } | E::PackageCall { .. } => call(value, slots)?,
         E::Binding { .. } => match slot(value, slots)? {
             Slot::Scalar(v) | Slot::Sum { tag: v, .. } => v.clone(),
+            Slot::Owner => return Err(bad()),
         },
         E::Some { operand } | E::Ok { operand } => match operand.as_ref() {
             E::Try { operand } => {
@@ -103,6 +121,18 @@ fn statements(items: &[S], mut slots: Slots) -> Result<Value> {
     let mut path = Vec::new();
     for stmt in prefix {
         let (operand, keep) = match stmt {
+            S::Let { id, initializer: value @ (E::DirectCall { .. } | E::PackageCall { .. }), .. } => {
+                let mut name = format!("leaf_{id}");
+                while slots.values().any(|s| matches!(s, Slot::Scalar(v) if v[1] == name)) { name.push('_'); }
+                path.push(json!(["let", name, call(value, &slots)?]));
+                slots.insert(*id, Slot::Scalar(json!(["var", name])));
+                continue;
+            }
+            S::Let { id, initializer: E::Binding { id: source }, .. } => {
+                if !matches!(slots.remove(source), Some(Slot::Owner)) { return Err(bad()); }
+                slots.insert(*id, Slot::Owner);
+                continue;
+            }
             S::Let { id, initializer: E::Try { operand }, .. } => (operand, Some(*id)),
             S::Discard { value: E::Try { operand } } => (operand, None),
             _ => return Err(bad()),
@@ -159,7 +189,11 @@ pub(crate) fn project(package: &Package, row: &Value, sig: &Value) -> Result<(Va
             params.push(json!([name, kind]));
             json!(["var", name])
         };
-        let slot = if let Some(kind) = scalar(&input["type"]) {
+        let slot = if input["type"] == "ByteVec" {
+            // Ownership is checked on positional IDs before proof projection.
+            // No scalar operation can observe a vector in this fragment.
+            Slot::Owner
+        } else if let Some(kind) = scalar(&input["type"]) {
             Slot::Scalar(variable(input["name"].as_str().ok_or_else(bad)?.to_owned(), kind))
         } else {
             Slot::Sum {
