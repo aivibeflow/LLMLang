@@ -2,6 +2,7 @@
 //! Element and Array values can give them integer codes preserving
 //! equality. No arithmetic observes those values.
 pub(super) mod search;
+pub(super) mod trim;
 pub(super) mod words;
 use super::{cuts, Id, Node::*, Terms};
 use std::collections::BTreeMap;

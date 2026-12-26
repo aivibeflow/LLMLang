@@ -407,6 +407,12 @@ pub(super) fn certificate(wire: &str) -> Option<Vec<u8>> {
     // unsigned lane normalization plus exhaustive Boolean valuation.
     // Selector 6 projects one quantified scan branch at a time and
     // uses the original integer proof rules for every resulting branch.
+    // Selector 7 partitions the finite suffix scan and frame independently.
+    if let Some(trace) = super::ground::trim::issue(wire) {
+        let mut proof = vec![7];
+        proof.extend(trace);
+        return Some(proof);
+    }
     if let Some(trace) = super::ground::search::issue(wire) {
         let mut proof = vec![6];
         proof.extend(trace);
@@ -436,6 +442,9 @@ pub(super) fn legacy_certificate(wire: &str) -> Option<Vec<u8>> {
 }
 
 pub(super) fn verify(wire: &str, proof: &[u8]) -> Option<()> {
+    if let Some(trace) = proof.strip_prefix(&[7]) {
+        return super::ground::trim::check(wire, trace);
+    }
     if let Some(trace) = proof.strip_prefix(&[6]) {
         return super::ground::search::check(wire, trace);
     }

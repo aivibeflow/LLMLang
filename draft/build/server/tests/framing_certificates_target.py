@@ -19,6 +19,7 @@ TOTAL = FRAMING_PACKAGE_HITS
 PRIOR = 46
 GROUND = 50
 HEADER = "640ab87e027b939bcfaae39514e6bd82ca6eb96d5b16154aa2a9e02cd19cfc87"
+TRIM = "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb"
 SEARCH = "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e"
 LINKED = {
     SEARCH,
@@ -46,11 +47,17 @@ def validate(records, mode):
     imports = records[:4]
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
     # The previous reader solved the provider while importing stdlib.
-    nested_hits = {"baseline": 2, "previous": 7}.get(mode, 8)
+    trim = imports[2]["certificates"] == 13
+    if mode == "trim-previous":
+        assert trim
+        mode = "consume"
+        nested_hits = 8
+    else:
+        nested_hits = {"baseline": 2, "previous": 7, "owner-only": 8}.get(mode, 9 if trim else 8)
     linked = mode not in ("baseline", "previous", "owner-only")
     later = 0 if linked else {2: 0, 7: 4, 8: 5}[nested_hits]
     assert [r["direct"] for r in imports] == [0, 0, 10 - nested_hits, later]
-    assert [r["certificates"] for r in imports] == [0, 0, 11, GROUND + 3 if mode == "publish" else TOTAL + 4]
+    assert [r["certificates"] for r in imports] == [0, 0, 13 if trim else 11, GROUND + 3 if mode == "publish" else TOTAL + 4]
     assert not any(r["batches"] for r in records)
     phases = {"publish": ["commit"], "damaged": ["cold"], "word-damaged": ["cold"]}.get(
         mode, ["cold", "warm", "commit", "restart"])
@@ -61,7 +68,7 @@ def validate(records, mode):
                  "previous": 2, "word-damaged": 3}.get(mode, 1)
     # The owner-only reader regenerated append and scan witnesses during
     # framing verification. Both now replay against selected stdlib rows.
-    generated += int(nested_hits == 8)
+    generated += int(nested_hits >= 8)
     providers = 2 if linked else 0
     generated -= providers
     for i, row in enumerate(records[4:]):
@@ -157,7 +164,7 @@ def compare(directory):
     assert len(semantics) == 1
 
 
-def run(binary, root, source, mode, store):
+def run(binary, root, source, mode, store, *, stdlib_path=None):
     root.mkdir(parents=True)
     journal = root / "events"
     os.environ["LLMLANG_TIMING_JOURNAL"] = str(journal)
@@ -171,10 +178,14 @@ def run(binary, root, source, mode, store):
         events = Counter()
         for line in journal.read_text().splitlines():
             event = json.loads(line)
+            if event["category"] == "certificate":
+                events["proof_" + event["status"]] += event.get("count", 1)
             if event["category"] == "solver":
                 events[event["step"]] += event.get("count", 1)
         direct, batches = events["Z3"], events["Boogie and Z3"]
         row = dict(package=name, phase=phase, direct=direct, batches=batches, server=image, store=store)
+        if stdlib_path is not None:
+            row.update(passed=events["proof_passed"], refused=events["proof_failed"])
         if phase in ("import", "commit"):
             expected = INVENTORY[name]
             assert response["version_hash"] == expected["version"] and response["imports"] == expected["imports"]
@@ -238,6 +249,8 @@ def run(binary, root, source, mode, store):
     with session(binary, state, store) as (client, _):
         for name in (*PROVIDERS, FRAMING):
             path = source if name == FRAMING else PACKAGES / "profiles/linux-framing" / name
+            if name == "stdlib" and stdlib_path is not None:
+                path = stdlib_path
             call(name, "import", "import_package", {"path": str(path)})
             runs = inspect(client, name)
             records[-1]["runs"] = len(runs)

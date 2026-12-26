@@ -898,7 +898,7 @@ mod tests {
             if history.sequence(check, &key).next().is_none() { continue; }
             matches.insert(key.clone());
             matched_rows += 1;
-            if key == SEARCH {
+            if key == SEARCH || key == "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb" {
                 let run = history.sequence(check, &key).next().unwrap();
                 let mut changed = program.clone();
                 changed.tables.get_mut("verification_obligations").unwrap()
@@ -914,7 +914,7 @@ mod tests {
                 assert!(history.sequence(&changed, &key).next().is_none());
             }
         }
-        assert_eq!((matched_rows, matches.len()), (9, 8));
+        assert_eq!((matched_rows, matches.len()), (10, 9));
         assert!(matches.contains(SEARCH));
         Ok(())
     }

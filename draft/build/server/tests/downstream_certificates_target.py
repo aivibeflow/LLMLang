@@ -6,7 +6,7 @@ import json
 import os
 from pathlib import Path
 
-from framing_certificates_target import FRAMING, INVENTORY, LINKED, PACKAGES, PROVIDERS, SEARCH, inspect, session, validate
+from framing_certificates_target import FRAMING, INVENTORY, LINKED, PACKAGES, PROVIDERS, SEARCH, TRIM, inspect, session, validate
 from package_certificates_target import queries_sent, traced_z3
 from stdlib_certificates_target import ROOT, files, witnesses
 from verification_maintained_cache import digest
@@ -65,15 +65,22 @@ def compare(directory):
     after, before = damaged["proofs"][changed], intact["proofs"][changed]
     assert after["query"] == before["query"] == SEARCH and after["obligation"] == before["obligation"]
     assert before["digest"] != after["digest"]
-    assert previous["imports"][:3] == intact["imports"][:3]
+    # A refreshed stdlib adds the trim proof. The pre-linked reader
+    # still solves that exact query while importing the provider.
+    trim = int(any(p["query"] == TRIM for p in intact["proofs"].values()))
+    if trim:
+        assert previous["imports"][:2] == intact["imports"][:2]
+        assert set(previous["imports"][2]["queries"]) == set(intact["imports"][2]["queries"]) | {TRIM}
+    else:
+        assert previous["imports"][:3] == intact["imports"][:3]
     old = set(previous["imports"][-1]["queries"])
     assert old == LINKED
     assert old <= {p["query"] for p in intact["proofs"].values()}
     assert set(damaged["imports"][2]["queries"]) == set(intact["imports"][2]["queries"]) | {SEARCH}
     assert not intact["imports"][-1]["queries"] and not damaged["imports"][-1]["queries"]
-    assert [sum(r["starts"] for r in c["imports"]) for c in captures.values()] == [7, 2, 3]
+    assert [sum(r["starts"] for r in c["imports"]) for c in captures.values()] == [7, 2 - trim, 3 - trim]
     key = "certificate/llmlang-sequence-fragments/v1/"
-    for mode, passed, failed in (("prior", 8, 0), ("fresh", 16, 0), ("damaged", 14, 2)):
+    for mode, passed, failed in (("prior", 8, trim), ("fresh", 16 + trim, 0), ("damaged", 14 + trim, 2)):
         events = captures[mode]["imports"][-1]["events"]
         assert events[key + "passed"] == passed and events.get(key + "failed", 0) == failed
     result = dict(stores=["file", "sqlite"], versions={r["name"]: r["version"] for r in previous["imports"]},
