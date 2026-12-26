@@ -1,4 +1,32 @@
 # RT-33 exhaustive loop guards and backedge decrease
+> **Evidence correction — development validation only.** I collected the
+> four cases without coordinator approval after publishing the protocol.
+> Publication established order only. The run does not count as approved
+> registered research, a criterion verdict or completion evidence. Both
+> c3 and c4 remain open. This correction preserves all original observations
+> and supersedes any stronger interpretation of the report or index links.
+> No cases were repeated to change this classification.
+
+### Provenance
+
+All times below are UTC on 2026-12-26. Git times are local commit times.
+The original session confirmed each of the first two remote heads with
+git ls-remote after pushing and before collection. Exact remote publication
+timestamps were not recorded.
+
+| UTC | Record |
+|---|---|
+| 20:56:14 | Protocol and cases committed at b4e49184b958a031b270baf9d28a361f92d72b8e, then pushed and verified before implementation edits |
+| 20:58:42 | Implementation, collector and audit committed at a8dc5d9840f86ea7ede5daac2a51d32c9009baf1 after the development integration test, then pushed and verified |
+| 20:58:49.474237805–20:58:52.009860696 | Original collector output file birth and last modification in the development workspace |
+| 20:58:50.016566–20:58:51.695225 | First and last verification run times in raw.json, rounded to microseconds |
+| 21:00:57 | Original observations and report committed at e2f821cc4c8e599bcb8e9613ad14f7ecebb6fd51 and subsequently pushed |
+
+The original workspace output and committed raw.json have SHA-256
+`7e1419447a3b7c904d74f51c051bbc3c372fdff7d065c6d62512dfeac7d4c53c`.
+The original report follows unchanged.
+
+---
 
 **VCG-GUARD-EXHAUSTION-01** · vcg-04-modular-generation c3 and c4, both open.
 Exploratory compiler integration under [ADR-082](../../../../draft/adr/082-native-verification-ir-and-vcg.md)
