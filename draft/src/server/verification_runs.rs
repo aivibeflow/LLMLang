@@ -237,6 +237,9 @@ impl<'a> History<'a> {
 
     pub fn certificate_hit(&self, result: &mut Value, run: &Value) {
         let local = self.marker(run).is_some();
+        super::ci_trace::backend(|b| {
+            if local { b.local_certificates += 1; } else { b.package_certificates += 1; }
+        });
         report_hit(result, run, if local { "local" } else { "package" }, true);
     }
 
@@ -245,6 +248,7 @@ impl<'a> History<'a> {
             return false;
         }
         let _ = super::cache_stats::verdict(Some(()));
+        super::ci_trace::backend(|b| b.local_verdicts += 1);
         report_hit(result, run, "local", false);
         true
     }
