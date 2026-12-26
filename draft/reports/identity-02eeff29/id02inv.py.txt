@@ -1,0 +1,21 @@
+from named_catalog_inventory import *
+groups=defaultdict(dict)
+locations=defaultdict(list)
+records=defaultdict(set)
+roots=sorted(p.parent for n in ('examples','packages') for p in (DRAFT/n).rglob('manifest.pb'))
+decode=independent_decoder()
+for path in roots:
+ rows=archived_function_rows(path)
+ for raw in table(path,'functions',decode):
+  pin=fields(raw,(1,2,4,5,6,7,8))[0].decode()
+  records[pin].add(sha256(raw).hexdigest())
+  sig,b,c,a,o,t=rows[pin]
+  identity=dict(function_signature_hash=sig,body_hash=b,provided_contract_hash=c)
+  if a or o:identity.update(arch=a,os=o)
+  assert pin==digest('llmlang-implementation/v2',identity)
+  groups[b][pin]=dict(signature=sig,contract=c,arch=a,os=o,source=t)
+  locations[pin].append(str(path.relative_to(DRAFT)))
+assert all(len(v)==1 for v in records.values())
+print(len(roots),sum(map(len,locations.values())),len(records),len(groups),Counter(map(len,locations.values())))
+print(json.dumps({k:v for k,v in groups.items() if len(v)>1},indent=2))
+Path('/tmp/id02inv.json').write_text(json.dumps(dict(bodies=groups,locations=locations),indent=2))

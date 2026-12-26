@@ -105,6 +105,23 @@ from the current named-body evidence.
    Publication and native linkage still apply their full guards.
 
 
+### PR 1069 evidence by revision
+
+[Required CI 52015628531](https://github.com/aivibeflow/LLMLang/actions/runs/52015628531)
+passed on the shared draft at `fd7f66b0`. The isolated
+[07157e88 candidate](https://github.com/aivibeflow/LLMLang/commit/07157e88ff2f47460f351bcdc4baf445cdc0e888)
+has separate local replay evidence and no matching PR run at this checkpoint.
+
+| Revision | Evidence | Scope |
+| --- | --- | --- |
+| Shared · Linux descriptors | [Exact replay](tools/bootstrap/check_linux_descriptors.py) retains the [archive receipt](draft/reports/implementation-080-linux-descriptors.json) and [8bec668b origin](draft/reports/implementation-080-linux-descriptors-origin-8bec668b.json). [Fresh qualification](tools/bootstrap/qualify_linux_descriptors.py) writes `$work/qualified.json` after independent File and SQLite authoring and Git restore. | Keep new attempts bound to the measured tools. The [report](draft/reports/implementation-080-linux-descriptors.md) records partial verification and unchecked native builds. Generic `File.read_exact` still lacks caller evidence. |
+| Shared · [ADR-062](draft/adr/062-package-private-static-variables.md) | [Unified profile tests](draft/build/library/tests/unified_profile.rs) use `AddressStartup::ExactCalls` for cache reload, the 17-table round trip and same-version republication. `inline_address_initializers_are_refused_before_publication` rejects literals. [Independent vectors](tools/check_unified_vectors.py) reconstruct both constructor and required-contract pins. | These fixtures exercise the [current constructor subset](draft/reports/static-initializer-calls.md). General profile admission remains open. |
+| Candidate · provider replacement | `draft/src/server/dependency_upgrade.rs::check_in` uses `Server::replacement_catalog` for incoming and nested proofs. [Repin replay](https://github.com/aivibeflow/LLMLang/blob/07157e88ff2f47460f351bcdc4baf445cdc0e888/draft/build/server/tests/maintained_syscall_repin_e2e.py) checks 11 typed requirements across nine callers in both stores. | A changed capability graph invalidates stale build inputs even with unchanged consumer VersionHash. No qualified release pair was exercised under [ADR-079](#release-and-development-scope). |
+| Candidate · hosted Linux x86-64 | [Seed replay](https://github.com/aivibeflow/LLMLang/blob/07157e88ff2f47460f351bcdc4baf445cdc0e888/draft/build/server/tests/current_compiler_rust_seed_e2e.py) covered 35 members. `tools/bootstrap/rust_seed_rebuild.py` records three links and the common emitted source digest in `$work/build/rebuild.json`. | The [bootstrap plan](plan-bootstrap.md) still requires the C11 owned-buffer allocator contract and full compiler source and self-rebuild. Hosted source agreement alone cannot discharge those gates. |
+
+Keep U141 and U142 for independent review of the completed implementation.
+Recheck Required CI on the exact integrated head before evaluating U147.
+
 ### Canonical function text (150)
 
 The [ADR-074 storage amendment](draft/adr/074-bodyhash-and-duplicate-discovery.md#identity-and-storage)
@@ -11492,6 +11509,35 @@ state or domain limits. Compiling a selected root does not establish
 exhaustive machine or runtime conformance. The independent Linux profile
 still uses ordinary freestanding startup. ADR-032 leaves direct-entry
 profiles open.
+
+**Open prerequisite for structure and domain limits.** At
+`fd7f66b0282b3f53c840b006ae8bd5002171f9e5`, the ordinary
+[server](draft/src/server/lib.rs) runs the scalar gate above through
+`dependency_upgrade::check_in` and repeats verification in `commit_workspace`.
+[MCP `put_contract`](draft/src/server/changes.rs#L2973) authors function
+contracts only. The [SPG graph](draft/src/library/graph.rs#L954) rejects
+`only_features` on any other contract kind with `only_features requires an
+admitted function boundary`.
+
+The read-only review at that revision found no `only_features` clause in
+74 tracked `contract_rules.dump` files searched for the literal name or
+1,115 rules parsed from 30 tracked `contract_rules.json` files. The
+[lifecycle](draft/build/server/tests/unified_lifecycle_repin_e2e.py#L135)
+and [provider](draft/build/server/tests/unified_record_target_repin.py#L186)
+repin tests construct function restrictions separately. This review read
+both tests without running them.
+
+To implement [ADR-076](draft/adr/076-target-profile-capability-bitset.md#the-only_features-contract),
+preserve the typed structure or domain constraints through authoring and
+resolve each governed operation independently at its declared boundary.
+A type reference alone cannot identify which invariants, initialization
+or cleanup apply. For acceptance, use maintained operations through MCP
+authoring, verification, commit and target build. Show that each complete
+closure satisfies every applicable allowlist while an unrelated operation
+on the same type stays outside it. Reject a forbidden transitive or
+implicit cleanup feature with its path. Fail strict admission for an
+applicable rule with an unresolved root, unknown target, incomplete
+summary or missing lowering or runtime evidence.
 
 #### Static storage and cleanup
 
