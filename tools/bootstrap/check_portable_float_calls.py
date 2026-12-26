@@ -29,9 +29,11 @@ def catalog(c):
     for b in t["bindings"].values():
         api = t["interfaces"][b["interfaceHash"]]
         sig = t["function_signatures"][api["functionSignatureHash"]]["functionSignatureContent"]
-        if not re.search("F16|F32|F64", sig) or re.search("F80|F8E", sig):
-            continue
         name = api["name"].removeprefix("libm.")
+        if not re.search("F8E|F16|F32|F64|F80", sig):
+            continue
+        if "F80" in sig and (name.startswith(("from_i", "from_u", "to_i", "to_u", "try_to_", "trunc", "sqrt"))):
+            continue
         assert name not in pins and not b["arch"] and not b["os"]
         pin = b["implHash"]
         pins[name] = [pin, api["publicContractHash"]]
@@ -41,7 +43,7 @@ def catalog(c):
             layer = {}
             layers.append(layer)
         layer[pin] = wrapper(name, sig, t["functions"][pin]["providedContractHash"])
-    assert pins == PINS and len(pins) == 58 and len(layers[0]) == 35
+    assert pins == PINS and len(pins) == 104 and len(layers[0]) == 76
     for group in layers:
         ws = c.call("open_workspace", dict(package_name="libm"))
         edited = apply(c, ws, "named", sum(group.values(), []))
