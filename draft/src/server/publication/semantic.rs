@@ -6,7 +6,7 @@ use llmlang_spg::{Relation, Row};
 #[derive(Default)]
 pub(super) struct Selection {
     pub(super) lifecycle_features: BTreeSet<&'static str>,
-    pub(super) graphs: BTreeMap<String, Graph>,
+    pub(super) graphs: BTreeMap<String, Arc<Graph>>,
     // One signature resolver per unified owner for this target walk. No
     // cross-edition links or mutable catalog state enter a unified view.
     signatures: BTreeMap<String, llmlang_spg::Package>,
@@ -27,13 +27,14 @@ impl Selection {
     /// Only the build's own package exposes all matching structure bindings.
     pub(super) fn expand(
         &mut self,
-        server: &Server,
+        view: Walk<'_>,
         owner: &Program,
         key: &str,
         target: (&str, &str),
         root: Option<&str>,
         interface: Option<&str>,
     ) -> Result<Edges> {
+        let server = view.server;
         let mut edges = Edges::default();
         if !owner.unified {
             return Ok(edges);
@@ -41,7 +42,7 @@ impl Selection {
         let first = !self.graphs.contains_key(key);
         if first {
             self.graphs
-                .insert(key.into(), publication_view(server, owner)?);
+                .insert(key.into(), owner_graph(server, owner, view.views)?);
             // Keep the same Package::function_signature checks (including
             // named text), without cloning every body and run for each root.
             let tables = BTreeMap::from([(

@@ -1,4 +1,4 @@
-"""Measure HTTP verification of reconstructed maintained publications in isolated SQLite stores."""
+"""Measure HTTP verification of reconstructed maintained publications in isolated stores."""
 import argparse
 from contextlib import contextmanager
 from hashlib import sha256
@@ -18,8 +18,8 @@ def digest(data):
 
 
 @contextmanager
-def session(binary, root):
-    with daemon(binary, "--state-store", "sqlite", "--state-dir", root,
+def session(binary, root, store):
+    with daemon(binary, "--state-store", store, "--state-dir", root,
                 startup_timeout=900, shutdown_timeout=180) as (url, token):
         with connect_http(url, token=token, timeout=1800) as connection:
             # This driver owns exactly one daemon child. Track server CPU
@@ -56,7 +56,7 @@ def check_reuse(row):
                 assert stats["generation_disk"]["hits"] > 0, row
 
 
-def run(binary, archives, work, names):
+def run(binary, archives, work, names, store="sqlite"):
     work.mkdir(parents=True)
     journal = work / "timing"
     os.environ["LLMLANG_TIMING_JOURNAL"] = str(journal)
@@ -81,7 +81,7 @@ def run(binary, archives, work, names):
             timing[0] += 1
             timing[1] += event["elapsed_ns"]
         row = dict(package=name, phase=phase, operation=operation, wall_ns=elapsed, cpu_ns=cpu,
-                   events=events, server=image)
+                   events=events, server=image, store=store)
         if operation in ("verify_workspace", "commit_workspace"):
             row["cache"] = reply["cache_stats"]
             check_reuse(row)
@@ -89,6 +89,10 @@ def run(binary, archives, work, names):
             row["ok"] = reply["report"]["ok"]
             row["status"] = reply["report"]["report"]["status"]
             row["projection"] = digest(reply["publication_projection"])
+            if "dependency_upgrade" in reply:
+                gate = reply["dependency_upgrade"]
+                row["dependency_digest"] = digest(gate)
+                row["dependency_checks"] = len(gate["checks"])
         if operation in ("commit_workspace", "import_package"):
             row["version"] = reply["version_hash"]
             assert row["version"] == inventory[name]["version"]
@@ -142,7 +146,7 @@ def run(binary, archives, work, names):
         return args
 
     projections = {}
-    with session(binary, state) as (client, cpu_ns):
+    with session(binary, state, store) as (client, cpu_ns):
         for name in names:
             load(name)
             args = open_args(name, "open")
@@ -150,7 +154,7 @@ def run(binary, archives, work, names):
             assert verify(name, "warm", args) == projections[name]
             record(name, "commit", "commit_workspace", args)
             inspect(name)
-    with session(binary, state) as (client, cpu_ns):
+    with session(binary, state, store) as (client, cpu_ns):
         for name in names:
             args = open_args(name, "reopen")
             assert verify(name, "restart", args) == projections[name]
@@ -162,7 +166,8 @@ if __name__ == "__main__":
     parser.add_argument("archives", type=Path)
     parser.add_argument("work", type=Path)
     parser.add_argument("names", nargs="+")
+    parser.add_argument("--store", choices=("file", "sqlite"), default="sqlite")
     args = parser.parse_args()
     if not __debug__:
         parser.error("assertions required")
-    run(args.server.resolve(), args.archives.resolve(), args.work.resolve(), args.names)
+    run(args.server.resolve(), args.archives.resolve(), args.work.resolve(), args.names, args.store)
