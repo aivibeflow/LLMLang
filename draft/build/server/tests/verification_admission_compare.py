@@ -68,17 +68,23 @@ def measurements(base, candidate):
 def compare(paths):
     traces = [list(map(json.loads, (Path(path) / "requests.jsonl").read_text().splitlines()))
               for path in paths]
-    for trace, store in zip(traces, ("sqlite", "sqlite", "file", "file"), strict=True):
+    stores = ("sqlite", "sqlite", "file", "file")
+    if len(traces) == 2:
+        stores = (traces[0][0]["store"],) * 2
+    for trace, store in zip(traces, stores, strict=True):
         assert trace and all(row["store"] == store for row in trace)
         assert {r["package"] for r in trace if r["phase"] == "cold"} == {
             r["package"] for r in trace if r["phase"] == "restart"} != set()
     writer = None
-    for base, candidate, other_base, other_candidate in zip(*traces, strict=True):
-        assert base["server"] == other_base["server"] != candidate["server"] == other_candidate["server"]
-        for row in (candidate, other_base, other_candidate):
+    images = [trace[0]["server"] for trace in traces[:2]]
+    assert images[0] != images[1]
+    for requests in zip(*traces, strict=True):
+        base = requests[0]
+        for i, row in enumerate(requests):
+            assert row["server"] == images[i % 2]
             assert comparable(row) == comparable(base), (comparable(row), comparable(base))
             assert starts(row) == starts(base), (row["package"], row["phase"])
-        for pair in ((base, candidate), (other_base, other_candidate)):
+        for pair in zip(requests[::2], requests[1::2], strict=True):
             row = measurements(*pair)
             if writer is None:
                 writer = csv.DictWriter(sys.stdout, fieldnames=row, lineterminator="\n")
@@ -87,7 +93,7 @@ def compare(paths):
 
 
 if __name__ == "__main__":
-    if not __debug__ or len(sys.argv) != 5:
-        sys.exit("Use assertions and pass four trace directories in order "
+    if not __debug__ or len(sys.argv) not in (3, 5):
+        sys.exit("Use assertions and pass a base/candidate pair or four trace directories in order "
                  "base-sqlite candidate-sqlite base-file candidate-file")
     compare(sys.argv[1:])
