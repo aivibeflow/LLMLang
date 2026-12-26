@@ -4605,6 +4605,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-38 OS-05 · Prospective amendment for activation evidence](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md)
   - [RT-38 OS-05 · Activation after a shared startup failure](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md)
   - [RT-38 OS-05 · Live namespace routes and retained Linux descriptors](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REPORT.md)
+  - [RT-38 OS-05 · Review of live lookup and retained grants](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REVIEW.md)
 - **os-recovery** (partial) — Which service state and external effects can be recovered safely across a change of process generation?
   - [RT-38 OS-06 · Counter recovery and append replay after process exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/protocol.md)
   - [RT-38 OS-06 · Recovering a counter after an unacknowledged append](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-06-APPEND-C1/REPORT.md)

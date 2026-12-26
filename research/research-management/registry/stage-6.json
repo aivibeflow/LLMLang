@@ -846,7 +846,8 @@
         "activation-trace": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/REPORT.md",
         "activation-v2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/protocol.md",
         "activation-v2-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-V2/REPORT.md",
-        "live-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REPORT.md"
+        "live-results": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REPORT.md",
+        "live-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-LIVE-01/REVIEW.md"
       },
       "criteria": [
         {
@@ -862,10 +863,11 @@
         {
           "id": "c2",
           "test": "Exercise cyclic delegation, parent traversal, symlinks, denied access and rebinding while a file is open. Compare old and new handles, rights and errors with a reference resolver.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "linux2",
-            "live-results"
+            "live-results",
+            "live-review"
           ]
         }
       ]
