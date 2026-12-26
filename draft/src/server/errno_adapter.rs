@@ -341,6 +341,23 @@ fn check_signature(op: Op, symbol: &syn::Ident, item: &syn::ItemFn) -> Result<()
 }
 
 impl Plan {
+    pub(super) fn annotate(&self, hash: &str, check: &mut Value) {
+        check["implementation_hash"] = json!(hash);
+        check["predicate"] = json!(self.op.predicate());
+        check["rule_hash"] = self.proof["rule_hash"].clone();
+        check["errno_adapter"] = self.proof.clone();
+        if matches!(self.op, Op::Dup | Op::Dup3) {
+            // A checked integer conversion cannot mint or displace an owner.
+            check["descriptor_authority"] = json!({
+                "status": "UNSUPPORTED", "profile": "linux_file_descriptor",
+                "scalar_query_hash": self.proof["query_hash"],
+                "missing_relation": if self.op == Op::Dup3 {
+                    "atomic_replacement_with_destination_authority"
+                } else { "fresh_acquisition_from_borrowed_source" },
+            });
+        }
+    }
+
     pub(super) fn lower(
         &self,
         id: &str,

@@ -2354,12 +2354,9 @@ impl Server {
                         && check["implementation_hash"] == *implementation
                 }))
             });
-            let missing_errno_evidence = current_errno_requirements.iter().any(|implementation| {
-                !report["report"]["pointer_origin_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
-                    check["implementation_hash"] == *implementation && check["status"] == "VERIFIED"
-                        && check["kind"] == "body_conformance"
-                }))
-            });
+            let missing_errno_evidence = !pointer_origin::native_errno_evidence(
+                package, &current_errno_requirements, &bindings.errno_adapters, &report["report"],
+            )?;
             let missing_layout_evidence = bindings.layout_sizes.values().any(|plan| !plan.verified(&report["report"]));
             let missing_buffer_evidence = byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
                 || owned_byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
@@ -3738,20 +3735,7 @@ impl Server {
                         if plan.op.syscall().is_some() {
                             platform_premises.extend(proof_platform::Premise::from_check(hash, &check, proof_platform::Fact::LinuxX86_64Syscall));
                         }
-                        check["implementation_hash"] = json!(hash);
-                        check["predicate"] = json!(plan.op.predicate());
-                        check["rule_hash"] = plan.proof["rule_hash"].clone();
-                        check["errno_adapter"] = plan.proof.clone();
-                        if matches!(plan.op, errno_adapter::Op::Dup | errno_adapter::Op::Dup3) {
-                            // A checked integer conversion cannot mint or displace an owner.
-                            check["descriptor_authority"] = json!({
-                                "status": "UNSUPPORTED", "profile": "linux_file_descriptor",
-                                "scalar_query_hash": plan.proof["query_hash"],
-                                "missing_relation": if plan.op == errno_adapter::Op::Dup3 {
-                                    "atomic_replacement_with_destination_authority"
-                                } else { "fresh_acquisition_from_borrowed_source" },
-                            });
-                        }
+                        plan.annotate(hash, &mut check);
                         pointer_origin_checks.push(errno_adapter::origin(package, row, hash, &plan, &boundaries, check.clone())?);
                         check["status"] = json!("PROVED_UNDER_ASSUMPTION");
                         syscall_checks.push(check);

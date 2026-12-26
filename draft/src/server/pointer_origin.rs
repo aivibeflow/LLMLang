@@ -174,12 +174,7 @@ fn acquired_slot(statement: &Stmt) -> Option<(&syn::Ident, &'static str)> {
 // The reference alone says nothing about whether the loader has already
 // materialized TLS. Only accept the registered slot model, with its exact
 // target and runtime identity. A stronger effect cannot ride on this proof.
-fn slot_identity(
-    row: &Value,
-    name: &str,
-    language: &str,
-    registry: &str,
-) -> Option<String> {
+fn slot_identity(row: &Value, name: &str, language: &str, registry: &str) -> Option<String> {
     let model = llmlang_spg::primitive::errno_evidence(name)?;
     let runtime = super::primitive_contracts::runtime_digest().ok()?;
     let pin = row["implementation_hash"].as_str()?;
@@ -200,7 +195,8 @@ fn slot_identity(
         language,
         registry,
         model,
-    )).ok()?;
+    ))
+    .ok()?;
     let identity = format!("sha256:{digest}");
     (row["primitive_contract_hash"] == identity).then_some(identity)
 }
@@ -240,18 +236,21 @@ pub(super) fn current_errno(
         .iter()
         .map(|operation| {
             let name = format!("builtin__{operation}");
-            let mut selected = boundaries.rows.iter().filter(|row| {
-                row["primitive"] == name && records_call_from(row, implementation)
-            });
+            let mut selected = boundaries
+                .rows
+                .iter()
+                .filter(|row| row["primitive"] == name && records_call_from(row, implementation));
             let row = selected.next()?;
             if selected.next().is_some() {
                 return None;
             }
             let function = package.tables["functions"].get(row["implementation_hash"].as_str()?)?;
-            let primitive = super::builtin::errno::primitive(
-                package, function, super::native::LINUX_X86_64,
-            ).ok()??;
-            if primitive.name() != *operation || row["contract_hash"] != function["provided_contract_hash"] {
+            let primitive =
+                super::builtin::errno::primitive(package, function, super::native::LINUX_X86_64)
+                    .ok()??;
+            if primitive.name() != *operation
+                || row["contract_hash"] != function["provided_contract_hash"]
+            {
                 return None;
             }
             slot_identity(
@@ -563,7 +562,8 @@ pub(super) fn check(
             return Ok(None);
         };
         return Ok(
-            current_errno(package, source, implementation, boundaries, &mut evidence).map(|()| evidence),
+            current_errno(package, source, implementation, boundaries, &mut evidence)
+                .map(|()| evidence),
         );
     }
     let Some([first, second]) = signature["parameters"].as_array().map(Vec::as_slice) else {
@@ -639,8 +639,15 @@ fn errno_slot_evidence_rejects_extra_effects_and_stale_context() {
         let model = llmlang_spg::primitive::errno_evidence(&name).unwrap();
         let digest = |model: &Value| {
             let hash = super::hash(&(
-                "llmlang-libc-io-primitive/v1", &target, &pin, runtime, language, &registry, model,
-            )).unwrap();
+                "llmlang-libc-io-primitive/v1",
+                &target,
+                &pin,
+                runtime,
+                language,
+                &registry,
+                model,
+            ))
+            .unwrap();
             json!(format!("sha256:{hash}"))
         };
         let row = json!({
@@ -650,7 +657,11 @@ fn errno_slot_evidence_rejects_extra_effects_and_stale_context() {
         });
         let check = |row: &Value| slot_identity(row, &name, language, &registry);
         assert_eq!(json!(check(&row)), digest(&model));
-        for key in ["primitive_runtime_digest", "primitive_contract_hash", "implementation_hash"] {
+        for key in [
+            "primitive_runtime_digest",
+            "primitive_contract_hash",
+            "implementation_hash",
+        ] {
             let mut changed = row.clone();
             changed[key] = json!("0".repeat(64));
             assert!(check(&changed).is_none());
@@ -674,5 +685,105 @@ fn errno_slot_evidence_rejects_extra_effects_and_stale_context() {
         wrong = row.clone();
         wrong["status"] = json!("VERIFIED");
         assert!(check(&wrong).is_none());
+    }
+}
+
+// Match the entire freshly reconstructed body check. A verified selector
+// alone entails no allocation, scheduling or loader guarantee.
+fn exact_body(report: &Value, section: &str, id: &str, expected: &Value) -> bool {
+    let mut rows = report[section]
+        .as_array()
+        .into_iter()
+        .flatten()
+        .filter(|row| row["kind"] == "body_conformance" && row["implementation_hash"] == id);
+    rows.next() == Some(expected) && rows.next().is_none()
+}
+
+pub(super) fn native_errno_evidence(
+    package: &Package,
+    required: &BTreeSet<&str>,
+    plans: &std::collections::BTreeMap<String, super::errno_adapter::Plan>,
+    report: &Value,
+) -> Result<bool> {
+    if required.is_empty() {
+        return Ok(true);
+    }
+    let Some(rows) = report["primitive_boundaries"].as_array() else {
+        return Ok(false);
+    };
+    let boundaries = Boundaries {
+        rows: rows
+            .iter()
+            .filter(|r| {
+                matches!(
+                    r["primitive"].as_str(),
+                    Some("builtin__libc_task_errno_slot" | "builtin__libc_thread_errno_slot")
+                )
+            })
+            .cloned()
+            .collect(),
+        ..Default::default()
+    };
+    for &id in required {
+        let row = &package.tables["functions"][id];
+        let contract = &row["provided_contract_hash"];
+        let obligation = json!({"kind":"body_conformance","contract_hash":contract});
+        let expected = if super::errno_adapter::covers(row) {
+            let Some(plan) = plans.get(id) else {
+                return Ok(false);
+            };
+            let mut conditional = obligation;
+            plan.annotate(id, &mut conditional);
+            let origin = super::errno_adapter::origin(
+                package,
+                row,
+                id,
+                plan,
+                &boundaries,
+                conditional.clone(),
+            )?;
+            conditional["status"] = json!("PROVED_UNDER_ASSUMPTION");
+            if !exact_body(report, "syscall_checks", id, &conditional) {
+                return Ok(false);
+            }
+            origin
+        } else {
+            let rules = package.tables["contract_rules"]
+                .values()
+                .filter(|r| r["contract_hash"] == *contract)
+                .collect::<Vec<_>>();
+            let Some(origin) = check(package, id, &obligation, &rules, &boundaries)? else {
+                return Ok(false);
+            };
+            origin
+        };
+        if expected["status"] != "VERIFIED"
+            || !exact_body(report, "pointer_origin_checks", id, &expected)
+        {
+            return Ok(false);
+        }
+    }
+    Ok(true)
+}
+
+#[test]
+fn native_errno_requires_exact_body_even_with_verified_status() {
+    let expected = json!({"kind":"body_conformance","implementation_hash":"entry",
+        "status":"VERIFIED","contract_hash":"required","primitive_assumptions":["task","thread"]});
+    let accepts = |rows: Value| exact_body(&json!({"checks":rows}), "checks", "entry", &expected);
+    assert!(accepts(json!([expected])));
+    assert!(!accepts(json!([])));
+    assert!(!accepts(json!([expected, expected])));
+    for (key, value) in [
+        ("contract_hash", json!("stale")),
+        ("kind", json!("public_refinement")),
+        ("primitive_assumptions", json!(["thread", "task"])),
+        ("primitive_assumptions", json!(null)),
+        ("allocation_free", json!(true)),
+        ("nonblocking", json!(true)),
+    ] {
+        let mut changed = expected.clone();
+        changed[key] = value;
+        assert!(!accepts(json!([changed])), "{key}");
     }
 }

@@ -104,12 +104,18 @@ int main(int argc, char **argv) {
     assert(adapter);
     owner = dlopen(argv[2], RTLD_NOLOAD | RTLD_NOW);
     assert(owner);
+#ifdef LLMLANG_ERRNO
+    // Labeled libc has an actual public accessor. Measure through it,
+    // including the wrapper, instead of the observer's private lookup.
+    location = dlsym(adapter, "llmlang_c_errno_location");
+#else
     location = dlsym(owner, "__llmlang_context_v1_errno_location");
+#endif
     thread_slot = dlsym(owner, "__llmlang_context_v1_thread_errno_slot");
     task_slot = dlsym(owner, "__llmlang_context_v1_task_errno_slot");
     duplicate = dlsym(adapter, "llmlang_c_dup");
     assert(location && thread_slot && task_slot && duplicate);
-    assert(dlsym(adapter, "__llmlang_context_v1_errno_location") == (void *)location);
+    assert(dlsym(adapter, "__llmlang_context_v1_thread_errno_slot") == (void *)thread_slot);
     for (int i = 2; i < 4; ++i)
         assert(!pthread_create(&threads[i], NULL, worker, &ids[i]));
     wait_at(&phase);
