@@ -21,17 +21,20 @@ def _pin(subject, wire):
                 obligation_hash=subject.obligation_hash, run_id=subject.run_id, query_digest=key)
 
 
-def _negotiate(client):
+def _negotiate(client, history_rows):
     tools = client.request("tools/list")["tools"]
     schema, = [tool["inputSchema"] for tool in tools if tool["name"] == "verify_workspace"]
     fields = schema["properties"]["required_boolean_replay"]["properties"]
     query = fields["query"]["properties"]
+    if history_rows is not None:
+        require(query.get("history_rows") == {
+            "type": "integer", "minimum": 0, "maximum": 4294967295})
     require(PROOF in fields["format"]["enum"] and PROFILE in query["profile"]["enum"]
             and query["rows"]["maximum"] == 256 and query["wire"]["maxLength"] == 8192)
 
 
 def verify_replay(client, workspace_id, revision, subject, wire, *, query=None,
-                  rows=256, cancelled=lambda: False):
+                  rows=256, history_rows=None, cancelled=lambda: False):
     """Verify a pinned preview and check its returned certificate locally.
 
     A typed Query must agree with the exact, whitespace-sensitive source wire.
@@ -40,6 +43,8 @@ def verify_replay(client, workspace_id, revision, subject, wire, *, query=None,
     """
     require(type(workspace_id) is str and type(revision) is int and revision >= 0)
     require(type(rows) is int and 0 <= rows <= 256)
+    require(history_rows is None or
+            (type(history_rows) is int and 0 <= history_rows <= 4294967295))
     decoded = parse(wire)
     if query is None:
         query = decoded
@@ -47,11 +52,13 @@ def verify_replay(client, workspace_id, revision, subject, wire, *, query=None,
     pin = _pin(subject, wire)
     if cancelled():
         return {"status": "cancelled"}
-    _negotiate(client)
+    _negotiate(client, history_rows)
     if cancelled():
         return {"status": "cancelled"}
     args = dict(workspace_id=workspace_id, expected_revision=revision,
                 required_boolean_replay=dict(pin, query=dict(profile=PROFILE, wire=wire, rows=rows)))
+    if history_rows is not None:
+        args["required_boolean_replay"]["query"]["history_rows"] = history_rows
     reply = client.call_tool("verify_workspace", args)
     if reply["isError"] is True:
         return {"status": "refused", "code": json.loads(reply["content"][0]["text"])["code"]}
@@ -59,6 +66,9 @@ def verify_replay(client, workspace_id, revision, subject, wire, *, query=None,
     result = reply["structuredContent"]
     require(result["workspace_id"] == workspace_id and type(result["revision"]) is int
             and result["revision"] == revision and result["report"]["ok"] is True)
+    if history_rows is not None:
+        used = result["cache_stats"].get("boolean_history_rows")
+        require(type(used) is int and 1 << len(query.names) <= used <= history_rows)
     checks = result["report"]["report"]["sequence_checks"]
     row, = [r for r in checks if r.get("verification_run_reuse", {}).get("run_id") == subject.run_id]
     reuse, evidence = row["verification_run_reuse"], row["certificate_evidence"]
@@ -76,5 +86,7 @@ def verify_replay(client, workspace_id, revision, subject, wire, *, query=None,
     verdict = inspect(query, subject, subject, PROOF, payload, wire=wire,
                       rows=rows, cancelled=cancelled)
     if verdict["status"] == "unsat":
+        if history_rows is not None:
+            verdict["history_rows"] = used
         verdict.update(workspace_id=workspace_id, revision=revision, pin=pin, payload=encoded)
     return verdict

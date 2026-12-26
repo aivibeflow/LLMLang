@@ -22,6 +22,53 @@ struct ReplayQuery {
     profile: String,
     wire: String,
     rows: usize,
+    #[serde(default, deserialize_with = "explicit_limit")]
+    history_rows: Option<u32>,
+}
+
+fn explicit_limit<'de, D: Deserializer<'de>>(d: D) -> std::result::Result<Option<u32>, D::Error> {
+    u32::deserialize(d).map(Some)
+}
+
+// Like cache_stats, all sequence checking is synchronous on the request thread.
+// Keep enforcement separate from diagnostics and restore the scope on every exit.
+thread_local! {
+    static REMAINING: std::cell::Cell<Option<u32>> = const { std::cell::Cell::new(None) };
+}
+
+struct Restore(Option<u32>);
+
+impl Drop for Restore {
+    fn drop(&mut self) {
+        REMAINING.set(self.0);
+    }
+}
+
+pub(super) fn verify(
+    requirement: Option<&Requirement>,
+    run: impl FnOnce() -> Result<super::RevisionVerification>,
+) -> Result<super::RevisionVerification> {
+    let limit = requirement.and_then(|pin| pin.query.as_ref()?.history_rows);
+    let _restore = Restore(REMAINING.replace(limit));
+    let mut verification = run()?;
+    if let Some(limit) = limit {
+        let used = limit - REMAINING.get().expect("active history budget");
+        verification.response["cache_stats"]["boolean_history_rows"] = Value::from(used);
+    }
+    Ok(verification)
+}
+
+// Reserve a whole domain even when a candidate fails its first witness.
+pub(super) fn reserve_history(wire: &str) -> Result<()> {
+    if let Some(left) = REMAINING.get() {
+        if let Some(rows) = super::boolean_certificates::replay_rows(wire) {
+            let remaining = left.checked_sub(rows as u32).ok_or_else(|| {
+                ServerError::new("BooleanHistoryLimit", "insufficient aggregate Boolean history rows")
+            })?;
+            REMAINING.set(Some(remaining));
+        }
+    }
+    Ok(())
 }
 
 // An explicitly null query must never silently drop the caller's budget.

@@ -354,6 +354,7 @@ fn cache_stats_schema() -> Value {
         ("generation", lookups()),
         ("verdicts", lookups()),
         ("native_cleanup_proofs", lookups()),
+        ("boolean_history_rows", count()),
         ("certificates", record(&[("generated", count()), ("replayed", count())], &[], false)),
         ("verification_runs", record(&[
             ("package_rows", count()),
@@ -363,7 +364,7 @@ fn cache_stats_schema() -> Value {
             ("package_solver_checks_avoided", count()),
             ("lookups", lookups()),
         ], &[], false)),
-    ], &["native_cleanup_proofs"], false)
+    ], &["native_cleanup_proofs", "boolean_history_rows"], false)
 }
 
 fn revision() -> Value {
@@ -941,7 +942,8 @@ fn tools() -> Vec<Value> {
                             ("profile", json!({"enum":["sequence-bool/v1"]})),
                             ("wire", json!({"type":"string","maxLength":8192})),
                             ("rows", json!({"type":"integer","minimum":0,"maximum":256})),
-                        ], &[], false)),
+                            ("history_rows", json!({"type":"integer","minimum":0,"maximum":4294967295u32})),
+                        ], &["history_rows"], false)),
                     ],
                     &["query"],
                     false,

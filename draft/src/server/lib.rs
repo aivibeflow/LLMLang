@@ -468,7 +468,9 @@ impl Server {
                         "language_component_registry_digest": manifest.language_component_registry_digest,
                     }))?;
                 }
-                let verification = self.verify_revision(&args)?;
+                let verification = boolean_requirement::verify(
+                    requirement.as_ref(), || self.verify_revision(&args),
+                )?;
                 if let Some(required) = requirement {
                     required.check(&verification.response)?;
                 }

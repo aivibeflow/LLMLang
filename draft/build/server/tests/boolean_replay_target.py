@@ -41,6 +41,10 @@ def main(server):
                 imported = call("import_package", path=str(PACKAGES/package))
             ws = call("open_workspace", snapshot_id=imported["snapshot_id"])
             workspace, revision = ws["workspace_id"], ws["revision"]
+            # Independent expected reservation from both original certificate payloads.
+            total = sum(len(data["payload"]) - 64 for data in subjects.values()
+                        if data["run_id"] in current)
+            assert total == sum(1 << len(q.names) for q in TYPED.values())
             for name, typed in TYPED.items():
                 data = subjects[name].copy()
                 wire, expected = data.pop("wire"), bytes(data.pop("payload"))
@@ -55,6 +59,8 @@ def main(server):
                     assert reply["isError"] is True and "structuredContent" not in reply, str(reply)[:500]
                     assert json.loads(reply["content"][0]["text"])["code"] == code, str(reply)[:500]
 
+                for invalid in (None, True, -1, 1 << 32):
+                    refuse(dict(stream, history_rows=invalid), "InvalidArguments")
                 refuse(None, "InvalidArguments")
                 refuse(dict(stream, profile="bool-clause/v1"), "UnsupportedProfile")
                 refuse(dict(stream, wire=wire+" "), "RequiredEvidenceMissing")
@@ -72,6 +78,12 @@ def main(server):
                         continue
                     raise AssertionError("accepted mismatched inputs")
                 for query in (typed, None):
+                    assert verify_replay(*args, query=query, history_rows=total-1) == {
+                        "status": "refused", "code": "BooleanHistoryLimit"}
+                    bounded = verify_replay(*args, query=query, history_rows=total)
+                    assert bounded["status"] == "unsat" and bounded["history_rows"] == total, bounded
+                    assert base64.b64decode(bounded["payload"], validate=True) == expected
+                    # The next unbounded request must not inherit a depleted meter.
                     result = verify_replay(*args, query=query, rows=stream["rows"])
                     assert result["status"] == "unsat" and result["pin"] == pin, result
                     payload = base64.b64decode(result["payload"], validate=True)

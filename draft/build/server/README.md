@@ -219,13 +219,14 @@ with the server executable as its argument, using the tools listed above.
 A caller can add a `query` object inside `required_boolean_replay`. Inspect
 the `verify_workspace` input schema through `tools/list` first. Require
 the certificate format above and the query profile `sequence-bool/v1`.
-All three query fields are mandatory when the object is present.
+The first three fields are mandatory when the object is present.
 
 | Field | Meaning |
 | --- | --- |
 | `profile` | `sequence-bool/v1` |
 | `wire` | Exact ASCII declarations and assertions from the sequence verifier, including original whitespace |
 | `rows` | Maximum valuations for this certificate, from 0 through 256 |
+| `history_rows` | Optional aggregate valuation budget for Boolean sequence history replay during this revision check, from 0 through 4294967295 |
 
 The daemon parses the original stream with the certificate decoder. It
 checks that the complete domain fits the budget and recomputes the key
@@ -233,8 +234,16 @@ from the workspace language version, component registry digest and exact
 wire before starting verification. A short or excessive budget returns
 `BooleanReplayLimit`. A different wire key returns `RequiredEvidenceMissing`.
 The existing post-verification gate still requires the matching checked run.
-Other obligations, solver time and total workspace cost remain unbounded by
-this option. The separate `boolean_session` clause dialect cannot express
+Pass `history_rows=` to the client to require the aggregate limit as well.
+For every decoded Boolean history candidate with a supported query, the
+daemon reserves the entire valuation domain before replay, including for
+failed witnesses. A shortfall returns `BooleanHistoryLimit` before recording
+the preview, without falling back to solving that candidate. Earlier cache
+writes may persist. Success reports the reserved count in
+`cache_stats.boolean_history_rows` and the client returns `history_rows`.
+Omitting the limit preserves the original behavior. The meter excludes
+file cache checks, new certificate generation, other theories, solver time,
+post-verification reviews and client-side checking. The separate `boolean_session` clause dialect cannot express
 all sequence terms.
 
 Use [verify_replay](boolean_replay.py) with an MCP client, workspace ID,

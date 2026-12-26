@@ -2901,21 +2901,27 @@ pub(super) fn solve(
         let (status, reason) = if let Some(result) = queries.get(wire) {
             Clone::clone(result)
         } else {
-            let cache_hit = history_candidate.is_some_and(|(history, key)| {
-                history.sequence(check, key).any(|run| {
+            let mut cache_hit = false;
+            if let Some((history, key)) = history_candidate {
+                for run in history.sequence(check, key) {
                     if let Some(value) = run.get("certificate") {
-                        if value["format"] == boolean::FORMAT
-                            && serde_json::from_value::<VerificationCertificate>(value.clone())
-                                .is_ok_and(|certificate| boolean::replay(wire, key, certificate.payload(), check))
-                        {
-                            history.certificate_hit(check, run);
-                            return true;
+                        if value["format"] != boolean::FORMAT {
+                            continue;
                         }
-                        return false;
+                        let Ok(certificate) = serde_json::from_value::<VerificationCertificate>(value.clone())
+                        else { continue };
+                        super::boolean_requirement::reserve_history(wire)?;
+                        if boolean::replay(wire, key, certificate.payload(), check) {
+                            history.certificate_hit(check, run);
+                            cache_hit = true;
+                            break;
+                        }
+                    } else if receipt.as_ref().is_some_and(|(_, proof_key)| history.verdict_hit(check, run, proof_key)) {
+                        cache_hit = true;
+                        break;
                     }
-                    receipt.as_ref().is_some_and(|(_, proof_key)| history.verdict_hit(check, run, proof_key))
-                })
-            });
+                }
+            }
             if history_candidate.is_some() {
                 super::cache_stats::history_lookup(cache_hit);
             }
