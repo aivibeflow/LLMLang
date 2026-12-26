@@ -1,7 +1,7 @@
 # Linux File read in a closed caller
 
 Base `ce234a560935ada87e40a377fa12e8d477ffb8c4`.
-[Actual LLMLang source](../../tools/bootstrap/lexical_read.llmlang) ·
+[Actual LLMLang source](../../tools/bootstrap/check_lexical_read.py#L9-L36) ·
 [paired refusal receipt](implementation-074-lexical-read.json) ·
 [conditional provider replay](implementation-074-read-caller.md).
 

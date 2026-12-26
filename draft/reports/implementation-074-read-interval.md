@@ -2,7 +2,7 @@
 
 Base `274686c9a6eedad2ee01e3c0a4120eb6c8614cf6`.
 [Graph receipt](implementation-074-read-interval.json) ·
-[Lexical source](../../tools/bootstrap/lexical_read.llmlang) ·
+[Lexical source](../../tools/bootstrap/check_lexical_read.py#L9-L36) ·
 [Earlier lexical check](implementation-074-lexical-read.md).
 
 The December 26 20:29:10 MSK decision establishes an **ASSUMED**
