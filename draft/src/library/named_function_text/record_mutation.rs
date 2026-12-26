@@ -381,6 +381,12 @@ fn read(e: &Expr, names: &[String]) -> Result<Read> {
     }
 }
 
+fn ordinary_signature(sig: &Value) -> bool {
+    sig.get("type_parameters").is_none()
+        && sig.get("callable_kind").is_none()
+        && sig["safety"] != "unsafe"
+}
+
 pub fn candidate(sig: &Value, source: &str) -> bool {
     let Some(args) = sig["parameters"].as_array() else { return false };
     args.iter().any(|a| receiver_type(&a["type"]).is_some())
@@ -391,7 +397,10 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
                     [Stmt::Expr(e, None)] => Some(e),
                     _ => None,
                 };
-                if arg["type"]["struct_impl_hash"].is_string() && arg["type"] == sig["result"]
+                // Unsafe aggregate forwarders have the same source text but
+                // require the existing typed callback path and its ABI checks.
+                if ordinary_signature(sig)
+                    && arg["type"]["struct_impl_hash"].is_string() && arg["type"] == sig["result"]
                     && matches!(tail, Some(Expr::Path(p)) if arg["name"].as_str().is_some_and(|n| p.path.is_ident(n)))
                 {
                     return true;
@@ -421,10 +430,7 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
 
 pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
     let bad = || invalid("expected straight-line record mutation with explicit disjoint arguments");
-    if sig.get("type_parameters").is_some()
-        || sig.get("callable_kind").is_some()
-        || sig["safety"] == "unsafe"
-    {
+    if !ordinary_signature(sig) {
         return Err(bad());
     }
     let mut names = Vec::new();
@@ -584,6 +590,13 @@ mod tests {
     fn immutable_whole_slot_is_exact() -> Result<()> {
         let ty = json!({"struct_impl_hash":"c".repeat(64)});
         let sig = json!({"parameters":[{"name":"value","type":ty}],"result":ty});
+        for source in ["{ return value; }", "{ value }"] {
+            assert!(candidate(&sig, source));
+            let mut callback = sig.clone();
+            callback["safety"] = json!("unsafe");
+            assert!(!candidate(&callback, source));
+            assert!(project(&callback, source).is_err());
+        }
         let (named, body) = project(&sig, "{ return value; }")?;
         let ast = body.ast()?;
         assert_eq!(ast, Body::whole(&ty)?.ast()?);
