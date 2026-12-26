@@ -107,6 +107,18 @@ fn block(body: &Block, guard: bool) -> Option<Value> {
     Some(json!([locals, tail]))
 }
 
+/// Exact local portable libm roles, including aliases. The second hash is
+/// the public requirement, which can differ from the private body contract.
+/// A projection pin is never evidence of a binding or a successful proof.
+pub fn portable_call(name: &str) -> Option<&'static [String; 2]> {
+    use std::{collections::BTreeMap, sync::LazyLock};
+    static PINS: LazyLock<BTreeMap<String, [String; 2]>> = LazyLock::new(|| {
+        serde_json::from_str(include_str!("portable_float_pins.json"))
+            .expect("portable libm operation pins")
+    });
+    PINS.get(name)
+}
+
 fn expression(expr: &Expr) -> Option<Value> {
     Some(match expr {
         Expr::Path(p) if p.attrs.is_empty() && p.qself.is_none() => {
@@ -209,7 +221,14 @@ fn expression(expr: &Expr) -> Option<Value> {
                     .all(|part| matches!(part.arguments, PathArguments::None))
             {
                 let op = p.path.segments[1].ident.to_string();
-                if p.path.segments[0].ident == "libm" && c.args.len() == 1 {
+                if p.path.segments[0].ident == "libm" {
+                    if let Some([implementation, required]) = portable_call(&op) {
+                        let args = c.args.iter().map(expression).collect::<Option<Vec<_>>>()?;
+                        return Some(json!(["direct_call", implementation, required, args, null]));
+                    }
+                    if c.args.len() != 1 {
+                        return None;
+                    }
                     let name = format!("libm::{op}");
                     if op != op.to_ascii_lowercase()
                         || (!matches!(op.as_str(), "trunc_f80" | "truncl")
@@ -511,6 +530,37 @@ mod tests {
         text.text = old;
         text.scalar_references.clear();
         assert!(text.project(&contract).is_err());
+    }
+
+    #[test]
+    fn named_float_portable_calls_retain_exact_requirements() {
+        let sig = sig("F32", "F32");
+        let [id, public] = portable_call("abs_f32").unwrap();
+        let mut calls = FloatCallCatalog::new();
+        calls.insert((id.clone(), public.clone()), signature(&sig).unwrap());
+        let project = |src: &str| {
+            NamedFunctionText::from_floating(&sig, &syn::parse_str(src).unwrap(), &calls)
+        };
+        let (mut text, ast) = project("{ libm::abs_f32(x) }").unwrap();
+        assert_eq!(text.project(public).unwrap(), serde_json::to_value(&ast).unwrap());
+        assert_eq!(project("{ libm::fabsf(x) }").unwrap().1, ast);
+        for bad in [
+            "{ libm::abs_f32(x,x) }",
+            "{ libm::ABS_F32(x) }",
+            "{ libm::abs_f64(x) }",
+            "{ libm::sqrt_f32(x) }",
+            "{ other::abs_f32(x) }",
+        ] {
+            assert!(project(bad).is_err(), "{bad}");
+        }
+        let ScalarReference::FloatDirect { reference, .. } = &mut text.scalar_references[0]
+        else {
+            panic!("missing exact float reference");
+        };
+        assert_eq!(&reference.impl_hash, id);
+        assert_eq!(&reference.required_contract_hash, public);
+        reference.required_contract_hash = "ab".repeat(32);
+        assert!(text.project(public).is_err());
     }
 
     #[test]
