@@ -168,13 +168,29 @@ pub(crate) fn with_selection(
         .as_deref_mut()
         .filter(|v| v.get("conditional_progress").is_some())
     {
-        report["returning_frame"] = replay(server, owner, report)
-            .unwrap_or_else(|e| json!({"status":"REJECTED","message":e.message}));
+        match replay(server, owner, report) {
+            Ok((frame, plan)) => {
+                report["caller_composition"] = crate::native_resource::affine::read_site::compare(
+                    server,
+                    owner,
+                    &report["site"],
+                    &plan,
+                    &frame,
+                )
+                .unwrap_or_else(|e| json!({"status":"REJECTED","message":e.message}));
+                report["returning_frame"] = frame;
+            }
+            Err(e) => report["returning_frame"] = json!({"status":"REJECTED","message":e.message}),
+        }
     }
     error
 }
 
-fn replay(server: &Server, owner: &Program, report: &Value) -> Result<Value> {
+fn replay(
+    server: &Server,
+    owner: &Program,
+    report: &Value,
+) -> Result<(Value, read_prefix::NativeFileTransfer)> {
     let package = owner.package();
     let pin = super::selected(&package)?;
     let site = &report["site"];
@@ -236,7 +252,7 @@ fn replay(server: &Server, owner: &Program, report: &Value) -> Result<Value> {
         }))
     })?;
     result["query_hash"] = json!(hash(&("adr060/conditional-read-frame/v1", &result))?);
-    Ok(result)
+    Ok((result, plan))
 }
 
 #[test]

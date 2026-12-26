@@ -278,7 +278,7 @@ fn implication(signature: &Value, required: &Value, candidate: &Value) -> Result
 
 pub(super) mod callbacks;
 pub(super) mod effects;
-mod loans;
+pub(crate) mod loans;
 
 pub(super) fn prove(
     server: &Server,

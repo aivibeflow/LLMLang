@@ -298,6 +298,7 @@ mod write_loop;
 mod record_result;
 mod record_values;
 mod memory_read;
+mod read_exact_return_layout;
 mod structural_result;
 mod record_call;
 mod sum_call;

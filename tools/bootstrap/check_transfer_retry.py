@@ -13,6 +13,7 @@ from hashlib import sha256
 from pathlib import Path
 
 import current_linux_examples as group
+from file_read_site import observe_file
 from check_linux_loans import check_digest
 from check_linux_stdlib_closure import refuse_read_exact
 from check_memory_read_exact import ERROR, OUTCOME
@@ -161,7 +162,22 @@ def progress(client, ws, fn, evidence):
         assert rejection["code"] in ("ValidationFailed", "InvalidArguments") and "verification" not in rejection
         assert rejection["message"] == "File read_exact changed its exclusive suffix, progress update or outcome branches"
         mutations.append([old, new, rejection["message"]])
-    return dict(site=site, frame=evidence["returning_frame"], progress=q, rejected=mutations)
+    caller = evidence["caller_composition"]
+    assert caller["status"] == "CONDITIONAL_COMPOSITION" and caller["admitted"] is False, caller
+    check_digest("adr060/file-caller/v1", caller)
+    check_digest("llmlang-read-exact-return-layout/v1", caller["result_layout"])
+    assert caller["frame_query"] == evidence["returning_frame"]["query_hash"]
+    assert caller["ownership"]["backedges"] == ["bytes", "interrupted"]
+    buffer = caller["buffer"]
+    assert not buffer["discharged_at_concrete_entry"] and buffer["site"] == site["query_hash"]
+    assert buffer["loan"]["entry_loan"] == dict(buffer_parameter=1, extent_parameter=2,
+                                              requires="exclusive_writable_range")
+    checks = buffer["geometry"]["queries"]
+    for case in ("extent", "retry", "reborrow", "exit"):
+        assert checks[case]["result"] == "unsat"
+    for case in ("different_allocation", "expired", "aliased", "uninitialized", "off_by_one", "retained"):
+        assert checks[case]["result"] == "sat"
+    return dict(site=site, frame=evidence["returning_frame"], progress=q, caller=caller, rejected=mutations)
 
 
 def check_obligations(client, std, raw, checked):
@@ -292,6 +308,13 @@ def providers(report, std, raw, q):
     opened = report["file_open"][std["open"]["selected"]]
     closed = report["file_close"][std["close"]["selected"]]
     descriptor = "1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7"
+    caller = q["caller"]
+    assert caller["reader"] == std["read"]["selected"] and caller["open"] == std["open"]["selected"]
+    assert caller["close"] == std["close"]["selected"] and caller["open_query"] == opened["query_hash"]
+    assert caller["cleanup"] == opened["cleanup"]
+    assert caller["close_edge"] == closed["query"]["close"] and caller["descriptor_catalog"] == descriptor
+    assert caller["providers"][0][1]["callee_impl_hash"] == raw["openat"]["selected"]
+    assert caller["buffer"]["loan"]["transfer"] == reader["provider_correspondence"]["conditional_transfer"]
     assert opened["status"] == closed["status"] == "CHECKED_CONDITIONAL"
     assert closed["query"]["close_catalog"] == descriptor
     assert closed["query"]["close"]["callee_impl_hash"] == raw["close"]["selected"]
@@ -353,6 +376,10 @@ def replay(server, root, graph, store):
                 assert dict(package_name="stdlib", interface_hash=row["interface"],
                             impl_hash=row["selected"]) in inputs["bindings"]
             result[str(level)] = sha256(json.dumps(inputs, sort_keys=True).encode()).hexdigest()
+            caller_inputs = {key: inputs[key] for key in ("version_hash", "imports")}
+            assert caller_inputs == result["caller"]["provider_inputs"]
+            regular = observe_file(work, built, level)
+            assert regular == result.setdefault("regular", regular)
             observed = observe(work, built, level)
             assert observed == result.setdefault("linux", observed)
             print(store, level, observed["read"], flush=True)
@@ -363,6 +390,7 @@ def replay(server, root, graph, store):
         reopened = client.call("open_workspace", dict(package_name="stdlib"))
         def compare(fn, evidence):
             assert evidence["returning_frame"] == result["frame"]
+            assert evidence["caller_composition"] == result["caller"]
         refuse_read_exact(client, reopened, expected_site=result["site"]["query_hash"], inspect_progress=compare)
         assert providers(verify(client, reopened)["report"]["report"], std, raw, result) == result["providers"]
     return result

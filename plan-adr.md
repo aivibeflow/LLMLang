@@ -12719,6 +12719,12 @@ There is no admitted File loop body or unconditional termination result.
 The archive comparisons above describe their earlier evidence. Raw C
 loans, write, openat and descriptor authority remain separate.
 
+The [caller composition replay](draft/reports/implementation-074-read-caller.md)
+checks selected open/read/close and cleanup, typed WriteBuffer geometry
+and conditional affine reborrows. The scoped caller contract proposed
+there remains pending. No actual entry witness attaches the open result
+and isolated allocation to this generic candidate.
+
 Reproduce in a fresh directory with Linux procfs, ptrace access to the
 test child, strace, Z3 and the normal proof tools. The filtered Rust run
 passed 11 tests and left five fixture-dependent tests ignored. It excludes
