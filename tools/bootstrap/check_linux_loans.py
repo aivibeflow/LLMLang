@@ -272,12 +272,26 @@ use test_slot_close as close;
 """)
     src = work / "loans.rs"
     shutil.copyfile(CHECKED, work / "checked.rs")
-    src.write_text(
-        "\n".join(uses) + "\nmod checked;\n" + Path(__file__).with_name("linux_loan_witness.rs").read_text()
-    )
+    prelude = "\n".join(uses) + "\nmod checked;\n"
+    src.write_text(prelude + Path(__file__).with_name("linux_loan_witness.rs").read_text())
     exe = work / "loans"
     subprocess.run(cmd + [src, "-o", exe], check=True, timeout=60)
     subprocess.run([exe], cwd=work, check=True, timeout=15)
+    return prelude
+
+
+def file_control(server, catalog, work, backend):
+    from check_linux_stdlib_closure import refuse_read_exact
+    from bootstrap_current_unified_regenerate import OPEN_STDLIB
+    with session(server, work / ("file-control-" + backend), backend) as c:
+        providers(c, catalog)
+        publication = c.call("import_package", dict(path=str(catalog / "packages/stdlib/@unified")))
+        assert publication["version_hash"] == OPEN_STDLIB
+        assert publication["imports"] == {k + ":native_package": v for k, v in BASE.items()}
+        refuse_read_exact(
+            c, c.call("open_workspace", dict(package_name="stdlib")),
+            expected_site="531ac1443dc6ab19d2d3f74ae67c19ad93711d0e4a30280adbc0fb9321c344cb",
+        )
 
 
 def main():
@@ -291,18 +305,8 @@ def main():
         p.error("requires assertions")
     server, work, catalog = a.server.resolve(), a.work.resolve(), a.catalog.resolve()
     if a.file_control:
-        from check_linux_stdlib_closure import refuse_read_exact
-        from bootstrap_current_unified_regenerate import OPEN_STDLIB
         for backend in ("file", "sqlite"):
-            with session(server, work / ("file-control-" + backend), backend) as c:
-                providers(c, catalog)
-                publication = c.call("import_package", dict(path=str(catalog / "packages/stdlib/@unified")))
-                assert publication["version_hash"] == OPEN_STDLIB
-                assert publication["imports"] == {k + ":native_package": v for k, v in BASE.items()}
-                refuse_read_exact(
-                    c, c.call("open_workspace", dict(package_name="stdlib")),
-                    expected_site="531ac1443dc6ab19d2d3f74ae67c19ad93711d0e4a30280adbc0fb9321c344cb",
-                )
+            file_control(server, catalog, work, backend)
     if a.libc:
         checkout = a.libc.resolve()
     else:
@@ -310,7 +314,11 @@ def main():
             providers(c, catalog)
             pub = author(c)
         checkout = io.clean_git_package(work, pub)
-    with session(server, work / "cold") as c:
+    cold_replay(server, catalog, work, checkout, "file")
+
+
+def cold_replay(server, catalog, work, checkout, backend):
+    with session(server, work / "cold", backend) as c:
         providers(c, catalog)
         pub = c.call("import_package", dict(path=str(checkout)))
         assert pub["version_hash"] == VERSION
@@ -327,7 +335,7 @@ def main():
         )
         libc = io.build(c, pub, False)
         assert set(libc["exports"]) == {"libc." + r for r in [*EXPECTED, "errno_message"]}
-        native(work, syscalls, libc, plans)
+        return native(work, syscalls, libc, plans)
 
 
 if __name__ == "__main__":
