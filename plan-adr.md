@@ -12004,3 +12004,10 @@ complete mapping, exact contract identity and independent provider
 proof. Signed and nested state invariants continue to work separately.
 Signed or nested function mappings and additional requires clauses
 are outside the specified contract fragment.
+
+U147 [multiple copyable record values](draft/reports/implementation-074-record-multiplicity.md)
+covers repeated and different flat record declarations with per-slot
+invariants, a distinct public result role and exact direct or imported
+bindings. Mixed arguments use the existing unsigned scalar mapping.
+Copy-forbidden arguments cannot enter this path. A public relation
+between record argument fields and results remains unsupported.

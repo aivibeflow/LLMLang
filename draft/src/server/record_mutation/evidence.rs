@@ -37,6 +37,14 @@ fn footprint(
         let index = rule["parameter_index"]
             .as_u64()
             .ok_or_else(|| validation("missing record slot"))?;
+        if let Some(slot) = job["mutation"]["result_slot"].as_u64() {
+            if (whole == Some("whole_input")
+                && Some(index) >= job["mutation"]["input_count"].as_u64())
+                || (whole == Some("whole_result") && index != slot)
+            {
+                continue;
+            }
+        }
         let prefix = format!("p{index}_");
         if whole.is_none()
             && !writes.iter().any(|w| {
@@ -108,17 +116,28 @@ pub(crate) fn check(jobs: &[Value], checks: &[Value]) -> Result<()> {
         let steps = job["mutation"]["steps"]
             .as_array()
             .ok_or_else(|| validation("missing record steps"))?;
-        if job["mutation"]["whole_value"] == true {
+        let whole = job["mutation"]["whole_value"] == true;
+        if whole || job["mutation"].get("result_slot").is_some() {
             let fields = job["mutation"]["record_fields"]
                 .as_array()
                 .ok_or_else(|| validation("missing whole value fields"))?
                 .iter()
                 .map(|f| json!([f["name"]]))
                 .collect::<Vec<_>>();
-            for phase in ["whole_input", "whole_result"] {
-                footprint(job, &[], &fields, None, &mut expected, Some(phase))?;
+            let inputs = phase_reads(&job["mutation"], &fields, false)?;
+            footprint(job, &[], &inputs, None, &mut expected, Some("whole_input"))?;
+            if whole {
+                let outputs = phase_reads(&job["mutation"], &fields, true)?;
+                footprint(
+                    job,
+                    &[],
+                    &outputs,
+                    None,
+                    &mut expected,
+                    Some("whole_result"),
+                )?;
+                continue;
             }
-            continue;
         }
         for (index, assignment) in steps.iter().enumerate() {
             let inputs = assignment["reads"]
@@ -256,5 +275,41 @@ fn whole_record_checks_bind_both_phases_and_each_occurrence() {
         let mut stale = valid.clone();
         stale[1][key] = json!("other");
         assert!(check(&jobs, &stale).is_err(), "{key}");
+    }
+}
+
+#[test]
+fn copies_require_each_input_and_a_distinct_result() {
+    let rules = [0, 2, 3].map(|slot| {
+        json!({
+            "kind":"invariant", "parameter_index":slot, "struct_impl_hash":"part",
+            "contract_hash":"state", "rule_hash":"bound", "type_hash":"ty","layout_hash":"layout"
+        })
+    });
+    let jobs = [json!({
+        "implementation_hash":"caller","rules":rules,
+        "record_call":{"callee_impl_hash":"provider","argument_slots":[2,1,0],"required_contract_hash":"public"},
+        "mutation":{"record_fields":[{"name":"p0_x"},{"name":"p2_x"},{"name":"p3_x"}],
+                    "steps":[],"whole_value":true,"input_count":3,"result_slot":3}
+    })];
+    let valid = [0, 2, 3].map(|slot| json!({
+        "implementation_hash":"caller","callee_impl_hash":"provider","required_contract_hash":"public",
+        "argument_slots":[2,1,0],"parameter_index":slot,
+        "kind":"structure_mutation","rule_kind":"invariant","struct_impl_hash":"part",
+        "contract_hash":"state","rule_hash":"bound","type_hash":"ty","layout_hash":"layout",
+        "status":"VERIFIED","writes":[],
+        "check_boundary":if slot==3 {"whole_result"} else {"whole_input"},
+        "reads":if slot==3 {json!([["p3_x"]])} else {json!([["p0_x"],["p2_x"]])}
+    }));
+    check(&jobs, &valid).unwrap();
+    for (index, key, value) in [
+        (0, "parameter_index", json!(2)),
+        (1, "argument_slots", json!([0, 1, 2])),
+        (2, "parameter_index", json!(0)),
+        (2, "reads", json!([["p0_x"]])),
+    ] {
+        let mut forged = valid.clone();
+        forged[index][key] = value;
+        assert!(check(&jobs, &forged).is_err());
     }
 }

@@ -76,6 +76,9 @@ impl Body {
         }
         let mut slots = std::collections::BTreeSet::new();
         let mut owner = None;
+        let copies = self.parameters.iter().filter(|p| p["struct_impl_hash"].is_string()).count() > 1;
+        let mut layouts = std::collections::BTreeMap::new();
+        let mut declarations = std::collections::BTreeMap::new();
         let projected = !self.call.projections.is_empty();
         let shared = &self.call.shared;
         if !shared.is_empty()
@@ -128,7 +131,7 @@ impl Body {
         {
             if !projected && self.parameters.get(slot).is_some_and(unsigned) {
                 if !slots.insert(slot) || !self.result["struct_impl_hash"].is_string()
-                    || self.parameters.iter().any(|p| !unsigned(p) && *p != self.result)
+                    || self.parameters.iter().any(|p| !unsigned(p) && !p["struct_impl_hash"].is_string())
                     || !self.parameters.contains(&self.result)
                     || crate::canonical_ast::parse_body_type_annotation(self.parameters[slot].as_str().unwrap())? != *ty
                 {
@@ -149,9 +152,22 @@ impl Body {
                 return Err(invalid("missing exact record argument type"));
             };
             crate::check_hash(layout)?;
-            if mode == ReceiverMode::Owned && owner.replace((slot, ty)).is_some() {
-                return Err(invalid("multiple owned record transfers"));
+            if copies {
+                if projected || mode != ReceiverMode::Owned
+                    || layouts.insert(pin, layout).is_some_and(|prior| prior != layout)
+                    || declarations.insert(layout, pin).is_some_and(|prior| prior != pin)
+                {
+                    return Err(invalid("expected consistent whole record value arguments"));
+                }
+                if self.parameters[slot] == self.result {
+                    owner = Some((slot, ty));
+                }
+            } else if mode == ReceiverMode::Owned {
+                owner = Some((slot, ty));
             }
+        }
+        if copies && owner.is_none() {
+            return Err(invalid("missing exact whole value result type"));
         }
         match owner {
             Some((i, ty))
@@ -343,7 +359,7 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
     sig["parameters"].as_array().is_some_and(|args| {
         (sig["result"]["struct_impl_hash"].is_string()
             && args.iter().any(|a| a["type"] == sig["result"])
-            && args.iter().all(|a| a["type"] == sig["result"] || unsigned(&a["type"])))
+            && args.iter().all(|a| a["type"]["struct_impl_hash"].is_string() || unsigned(&a["type"])))
         || !args.is_empty() && receiver_type(&args[0]["type"]).is_some() &&
             args.iter().enumerate().all(|(i,a)|receiver_type(&a["type"]).is_some() || (i+1==args.len() && a["type"]=="Bool"))
     }) && compound::parse(source).is_ok_and(|block| block.stmts.iter().any(|stmt| {
@@ -575,6 +591,40 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
 mod tests {
     use super::*;
     use crate::canonical_ast::{decode_body, encode_body};
+
+    #[test]
+    fn value_slots_preserve_multiplicity_and_exact_layouts() -> Result<()> {
+        let pin = json!({"struct_impl_hash":"a".repeat(64)});
+        let other = json!({"struct_impl_hash":"c".repeat(64)});
+        let sig = json!({"parameters":[{"name":"x","type":pin},{"name":"q","type":other},
+            {"name":"y","type":pin}],"result":pin});
+        let a = BodyType::Record("b".repeat(64));
+        let b = BodyType::Record("d".repeat(64));
+        let signature = RecordCallSignature {
+            parameters: vec![a.clone(), a.clone(), b.clone()], result: a,
+        };
+        let reference = Reference::Direct(DirectCall {
+            impl_hash: "e".repeat(64), required_contract_hash: "f".repeat(64),
+        });
+        let read = |source| project(&sig, source, reference.clone(), signature.clone());
+        let (named, ast) = read("{ return records::pick(y,x,q); }")?;
+        assert_eq!(named.project(&"f".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        assert_ne!(ast, read("{ return records::pick(x,y,q); }")?.1);
+        assert!(read("{ return records::pick(x,x,q); }").is_err());
+        for (path, value) in [
+            ("/body/call/arguments", json!([0,1,2])),
+            ("/body/call/arguments", json!([2,2,1])),
+            ("/body/call/signature/parameters/0", json!(b)),
+            ("/body/call/signature/result", json!(b)),
+            ("/body/parameters/0", json!({"borrow":"shared","type":pin})),
+        ] {
+            let mut forged = ast.clone();
+            *forged.pointer_mut(path).unwrap() = value;
+            assert!(encode_body(&forged).is_err(), "{path}");
+        }
+        Ok(())
+    }
 
     #[test]
     fn record_result_preserves_exact_scalar_slots() -> Result<()> {

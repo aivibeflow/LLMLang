@@ -1370,7 +1370,10 @@ fn evaluate_mutation(
     // an independent value subject only to the selected public invariants.
     let whole = mutation["whole_value"] == true;
     let mut returned = before.clone();
-    if whole && job.get("record_call").is_some() {
+    let result_slot = mutation["result_slot"].as_u64();
+    // Multi-value calls already allocated a separate public result role.
+    // No input is assumed to be the value returned by the callee.
+    if whole && result_slot.is_none() && job.get("record_call").is_some() {
         for (i, field) in list(fields)?.iter().enumerate() {
             returned.insert(text(&field["name"])?.to_owned(),
                 variable(&mut script, format!("result_{i}"), text(&field["type"])?)?);
@@ -1394,8 +1397,17 @@ fn evaluate_mutation(
                         step: Option<usize>,
                         call: Option<(&Value, Option<usize>)>|
      -> Result<()> {
+        let value_phase = matches!(boundary, "whole_input" | "whole_result");
         for rule in rules.iter().filter(|rule| {
-            if whole || boundary == "observation" {
+            if let Some(slot) = result_slot {
+                if boundary == "whole_input" && rule["parameter_index"].as_u64() >= mutation["input_count"].as_u64() {
+                    return false;
+                }
+                if boundary == "whole_result" && rule["parameter_index"] != slot {
+                    return false;
+                }
+            }
+            if value_phase || boundary == "observation" {
                 rule["kind"] == "invariant"
             } else {
                 rule["check_boundary"] == boundary
@@ -1412,7 +1424,7 @@ fn evaluate_mutation(
                     }
                 }
                 let prefix = format!("p{i}_");
-                if !whole && !writes.iter().any(|w| w[0].as_str().is_some_and(|f| f.starts_with(&prefix))) {
+                if !value_phase && !writes.iter().any(|w| w[0].as_str().is_some_and(|f| f.starts_with(&prefix))) {
                     continue;
                 }
                 for key in ["parameter_index", "struct_impl_hash", "type_hash", "layout_hash", "contract_hash"] {
@@ -1435,7 +1447,7 @@ fn evaluate_mutation(
                     result[key] = rule[key].clone();
                 }
             }
-            if whole || boundary == "observation" {
+            if value_phase || boundary == "observation" {
                 result["declared_boundary"] = rule["check_boundary"].clone();
                 result["check_boundary"] = json!(boundary);
             }
@@ -1478,11 +1490,15 @@ fn evaluate_mutation(
         }
         Ok(())
     };
-    if whole {
+    if whole || result_slot.is_some() {
         let fields = before.keys().map(|name| json!([name])).collect::<Vec<_>>();
-        boundary("whole_input", &before, &before, &[], &fields, None, None)?;
-        boundary("whole_result", &before, &returned, &[], &fields, None, None)?;
-        return Ok(reports);
+        let inputs = super::record_mutation::phase_reads(mutation, &fields, false)?;
+        boundary("whole_input", &before, &before, &[], &inputs, None, None)?;
+        if whole {
+            let outputs = super::record_mutation::phase_reads(mutation, &fields, true)?;
+            boundary("whole_result", &before, &returned, &[], &outputs, None, None)?;
+            return Ok(reports);
+        }
     }
     let mut after = before.clone();
     let mut locals = BTreeMap::new();

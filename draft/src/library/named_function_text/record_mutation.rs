@@ -180,15 +180,31 @@ impl Body {
 
     fn validate(&self) -> Result<()> {
         let mut owned = None;
+        let mut multiple = false;
         for (i, t) in self.parameters.iter().enumerate() {
             if let Some((pin, mode)) = receiver_type(t) {
                 crate::check_hash(pin)?;
                 if mode == ReceiverMode::Owned && owned.replace(i).is_some() {
-                    return Err(invalid("one owned record must transfer to the result"));
+                    multiple = true;
                 }
             } else if !scalar(t) {
                 return Err(invalid("expected scalar or exact record argument"));
             }
+        }
+        if multiple {
+            // Syntax identifies the returned slot. Package admission must
+            // prove every declaration copyable before taking this route.
+            let Read::Slot(slot) = self.returned else {
+                return Err(invalid("multiple record inputs require a whole value result"));
+            };
+            if self.parameters.get(slot) != Some(&self.result)
+                || !self.result["struct_impl_hash"].is_string()
+                || self.parameters.iter().any(|p| !p["struct_impl_hash"].is_string() && !scalar(p))
+                || self.steps.iter().any(|s| matches!(s, Step::Write {slot:i,..} if *i != slot))
+            {
+                return Err(invalid("expected a returned copy with disjoint whole inputs"));
+            }
+            owned = Some(slot);
         }
         let mut count = self.parameters.len();
         let mut wrote = false;
@@ -227,7 +243,7 @@ impl Body {
                 }
             }
         }
-        let whole = owned == Some(0) && self.parameters.len() == 1 && self.steps.is_empty();
+        let whole = (multiple || (owned == Some(0) && self.parameters.len() == 1)) && self.steps.is_empty();
         if (!wrote && !whole) || self.kind != KIND {
             return Err(invalid("missing record update"));
         }
@@ -385,14 +401,14 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
     let Some(args) = sig["parameters"].as_array() else { return false };
     args.iter().any(|a| receiver_type(&a["type"]).is_some())
         && compound::parse(source).is_ok_and(|b| {
-            if let [arg] = args.as_slice() {
+            if args.len() == 1 || args.iter().filter(|a| a["type"]["struct_impl_hash"].is_string()).count() > 1 {
                 let tail = match b.stmts.as_slice() {
                     [Stmt::Expr(Expr::Return(r), _)] => r.expr.as_deref(),
                     [Stmt::Expr(e, None)] => Some(e),
                     _ => None,
                 };
-                if arg["type"]["struct_impl_hash"].is_string() && arg["type"] == sig["result"]
-                    && matches!(tail, Some(Expr::Path(p)) if arg["name"].as_str().is_some_and(|n| p.path.is_ident(n)))
+                if args.iter().any(|arg| arg["type"]["struct_impl_hash"].is_string() && arg["type"] == sig["result"]
+                    && matches!(tail, Some(Expr::Path(p)) if arg["name"].as_str().is_some_and(|n| p.path.is_ident(n))))
                 {
                     return true;
                 }

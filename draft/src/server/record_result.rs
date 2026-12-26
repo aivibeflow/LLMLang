@@ -310,7 +310,7 @@ pub(super) fn job(
         let mut actuals = BTreeMap::new();
         for (formal, slot) in signature.typed["parameters"].as_array().unwrap().iter().zip(slots) {
             let i = slot.as_u64().ok_or_else(|| validation("invalid result argument"))? as usize;
-            if formal["type"] == typed["result"] { continue; }
+            if formal["type"]["struct_impl_hash"].is_string() { continue; }
             let arg = typed["parameters"][i]["name"].as_str().ok_or_else(|| validation("missing scalar argument"))?;
             actuals.insert(formal["name"].as_str().unwrap().to_owned(),
                 arguments.get(arg).ok_or_else(|| validation("missing scalar substitution"))?.clone());
@@ -324,11 +324,16 @@ pub(super) fn job(
                 .ok_or_else(|| validation("unsupported public record_result expression"))?;
             values.insert(field.name.clone(), term);
         }
-        public_call = Some(json!({"callee_impl_hash":callee,
+        let result_type = checked.outcome.layouts[record].type_hash().map_err(validation)?;
+        let mut call_info = json!({"callee_impl_hash":callee,
             "required_contract_hash":checked.call.required_contract_hash,
             "argument_slots":slots,"reference":call["reference"],
-            "type_hash":checked.outcome.layouts[record].type_hash().map_err(validation)?,
-            "layout_hash":checked.jobs[0]["rules"][0]["layout_hash"]}));
+            "type_hash":result_type,"layout_hash":package.tables["structure_types"][&result_type]["layout_hash"]});
+        if let Some(slot) = checked.jobs[0]["mutation"].get("result_slot") {
+            call_info["result_slot"] = slot.clone();
+            call_info["parameters"] = call["signature"]["parameters"].clone();
+        }
+        public_call = Some(call_info);
         (values.keys().map(|name| (name.clone(), None)).collect::<Vec<_>>(), values)
     } else if let Some(body) = expression {
         let symbols = (0..body.parameters.len()).map(|i| format!("record_input_{i}")).collect();
