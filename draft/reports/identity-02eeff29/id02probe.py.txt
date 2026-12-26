@@ -1,0 +1,95 @@
+from unified_profile_named_e2e import *
+from unified_duplicates_e2e import session,scope
+from unified_parameter_discovery import exact, query
+from collections import defaultdict
+base=Path("/tmp/id02run")
+base.mkdir(exist_ok=True)
+prod=Path('/tmp/id02prod')
+conf=Path('/tmp/id02conf')
+paths=[PROVIDERS/'builtin',PROVIDERS/'syscalls',DRAFT/'packages/profiles/linux-examples/stdlib',DRAFT/'examples/profiles/linux-x86_64/0002-echo',DRAFT/'packages/profiles/darwin/darwin_io']
+def inspect(client,name):
+ raw=client.call('inspect_spg',dict(package_name=name,mode='raw'))
+ tables=raw['tables']
+ wire=archived_function_rows(next(p for p in paths if p.name==name))
+ check_source_identities(tables,raw['manifest'],wire)
+ return tables,wire
+def search(c):
+ for name,parameters,targets in [('darwin_io',[exact('I32')]*n,['macos-aarch64','linux-x86_64']) for n in (2,3)]+[(n,[exact('Allocation<U8>','exclusive'),exact('Sequence<U8>')],[None,'linux-x86_64','macos-aarch64']) for n in ('stdlib','0002-echo')]:
+  for target in targets:
+   rows=query(c,dict(package_name=name),parameters,target=target)['matches']
+   if name=='darwin_io':
+    expected=[] if target!='macos-aarch64' else (['0e6714ef'] if len(parameters)==2 else ['04f6e12a'])
+   else:expected=['c9272f77' if target=='linux-x86_64' else 'c7d23430']
+   public=[m for m in rows if m.get('interface_name')]
+   assert [m['impl_hash'][:8] for m in public]==expected
+   for m in public:
+    owner=m['package_name']
+    source=next(p for p in paths if p.name==owner)
+    assert m['version_hash']==ROWS[str(source.relative_to(DRAFT))]['version']
+    sig,b,contract,a,o,t=archived_function_rows(source)[m['impl_hash']]
+    assert m['function_signature_hash']==sig
+    assert m['binding_target']==dict(arch=a,os=o)
+   print(name,len(parameters),target,[(m['impl_hash'][:8],m.get('interface_name'),m.get('binding_target')) for m in rows])
+def replay(store):
+ state=base/store
+ with session(conf,state,store) as c:
+  if not c.call('inspect_spg',{})['packages']:
+   for path in paths:
+    pub=c.call('import_package',dict(path=str(path)))
+    print(store,path.name,pub['version_hash'])
+    assert pub['version_hash']==(ROOTS[path.name] if path.name in ['builtin','syscalls'] else ROWS[str(path.relative_to(DRAFT))]['version'])
+  search(c)
+  for name in ('darwin_io','stdlib'):
+   tables,wire=inspect(c,name)
+   ws=c.call('open_workspace',dict(package_name=name))
+   groups=defaultdict(list)
+   for pin,(_,body,*_) in wire.items():groups[body].append(pin)
+   ops=[]
+   for body,pins in groups.items():
+    if len(pins)<2: continue
+    for pin in pins:
+     sig,_,contract,a,o,t=wire[pin]
+     prototype=tables['function_signatures'][sig]['functionSignatureContent']
+     ops.append(dict(op='put_function',id='f'+pin,signature=prototype,canonical_body='/*copy*/ '+t,provided_contract=contract,arch=a,os=o))
+   result=c.call('apply_change_set',{**scope(ws),'idempotency_key':'replay','operations':ops})
+   assert result['identities']=={op['id']:op['id'][1:] for op in ops}
+   for op,d in zip(ops,result['diagnostics'],strict=True):
+    pin=op['id'][1:]
+    assert d['body_hash']==wire[pin][1] and d['code']=='DuplicateFunctionBody'
+    assert [m['impl_hash'] for m in d['candidates']]==sorted(groups[d['body_hash']])
+    for m in d['candidates']:
+     k=m['impl_hash']
+     sig,b,contract,a,o,t=wire[k]
+     assert (m['function_signature_hash'],m['provided_contract_hash'],m['arch'],m['os'])==(sig,contract,a,o)
+     assert m['exact_identity']==(k==pin) and m['context']['package']==name
+     assert m['compatibility']==('proven' if k==pin else 'incompatible' if name=='darwin_io' else 'not_checked')
+    print(pin[:8],[(m['impl_hash'][:8],m['compatibility'],m.get('context',{}).get('interface')) for m in d['candidates']])
+   assert c.call('inspect_spg',dict(workspace_id=ws['workspace_id'],mode='raw'))['tables']['functions']==tables['functions']
+   if name=='stdlib':
+    op=next(op for op in ops if 'let room' in op['canonical_body'])
+    renamed=dict(op,canonical_body=op['canonical_body'].replace('room','remaining'))
+    result=c.call('apply_change_set',{**scope(result),'idempotency_key':'rename','operations':[renamed]})
+    assert result['identities'][op['id']]==op['id'][1:]
+    assert c.call('inspect_spg',dict(workspace_id=ws['workspace_id'],mode='raw'))['tables']['functions']==tables['functions']
+   malformed=dict(ops[0],canonical_body=ops[0]['canonical_body']+' ???')
+   err=c.call('apply_change_set',{**scope(result),'idempotency_key':'refuse','operations':[malformed]},succeeds=False)
+   print('refusal',err)
+   assert c.call('inspect_workspace',dict(workspace_id=ws['workspace_id']))['revision']==result['revision']
+   assert c.call('inspect_spg',dict(workspace_id=ws['workspace_id'],mode='raw'))['tables']['functions']==tables['functions']
+ if prod.exists():
+  with session(prod,state,store) as c:
+   search(c)
+   for name in ('stdlib','darwin_io'):
+    inspect(c,name)
+    error=c.call('open_workspace',dict(package_name=name),succeeds=False)
+    assert error['code']=='UnsupportedProfile' and 'AG-3' in error['message']
+    print(error)
+   error=c.call('apply_change_set',{**scope(result),'idempotency_key':'gated','operations':[renamed]},succeeds=False)
+   assert error['code']=='UnsupportedProfile' and 'AG-3' in error['message']
+   assert c.call('inspect_workspace',dict(workspace_id=ws['workspace_id']))['revision']==result['revision']
+   assert c.call('inspect_spg',dict(workspace_id=ws['workspace_id'],mode='raw'))['tables']['functions']==tables['functions']
+import time
+for i in range(180):
+ if prod.exists() or "error:" in Path("/tmp/id02prodretry.log").read_text():break
+ time.sleep(2)
+for store in sys.argv[1:]:replay(store)
