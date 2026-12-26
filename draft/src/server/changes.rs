@@ -1506,7 +1506,7 @@ pub(super) fn pinned_package_requirement(
 }
 
 /// Read the proposed exact native package pin from the candidate's imports.
-fn pinned_native_import(package: &Package, slot: &str) -> Result<llmlang_spg::unified_imports::Import> {
+pub(super) fn pinned_native_import(package: &Package, slot: &str) -> Result<llmlang_spg::unified_imports::Import> {
     use llmlang_spg::unified_imports::{from_rows, ImportType};
 
     from_rows(&package.tables["imports"], false).map_err(crate::validation)?
@@ -1705,6 +1705,11 @@ pub(super) fn put_unified_function(
         let (named, body) = llmlang_spg::named_function_text::NamedFunctionText::from_echo(source, [stdout, write, join])
             .map_err(crate::validation)?;
         return stage_unified_function(package, parsed, body, provided, (arch, os), Some(named));
+    }
+    if (arch, os) == native::LINUX_X86_64 && names.contains("echo")
+        && llmlang_spg::function_signature_text(&parsed.typed).is_ok_and(|s| s == "() -> ExitStatus")
+    {
+        super::bounded_transfer::echo(package, source)?;
     }
     if names.contains("stdout") && names.contains("write_all")
         && llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)? == "() -> ExitStatus"

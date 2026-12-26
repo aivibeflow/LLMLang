@@ -2,6 +2,7 @@
 
 import argparse
 from copy import deepcopy
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -98,9 +99,8 @@ def refusal(c, ws, label, ops):
 
 
 FIRST_REFUSAL = {
-    "0004": "scalar body line 2, column 22: [U8; 8192] exceeds scalar admission range of 1 to 256 initialized elements",
-    "0005": ("checked pathname inputs args[0] -> source, args[1] -> destination "
-             "require owned result cleanup and a checked continuation"),
+    "0004": "echo transfer still requires standard descriptor rights and application frame evidence",
+    "0005": "copy transfer still requires pathname ownership, descriptor rights and application frame evidence",
     "0006": ("scalar body line 3, column 8: unsafe call pipe2 lacks a qualified selected interface "
              "and checked operand contract"),
     "0007": ("scalar body line 2, column 16: C-string literal (8 bytes including NUL) "
@@ -135,6 +135,12 @@ def prefix_mutations(c, candidate, number, ops):
             ("8192", "18446744073709551615", "exceeds addressable object size"),
         ],
         "0005": [
+            ("args[1]", "args[0]", "ordered pathname arguments"),
+            ("Err(_) => return 2", "Err(_) => return 0", "conversion failure exit 2"),
+            ("AT_FDCWD, destination", "AT_FDCWD, source", "ordered openat operands"),
+            ("O_EXCL", "O_TRUNC", "ordered openat operands"),
+            ("close(input as U32)", "close(output as U32)", "input cleanup on output failure"),
+            ("close(output as U32)", "close(input as U32)", "output then input cleanup"),
             ("args[1]", "args[2]", "pathname argument index exceeds guarded count"),
             ("&args[0]", "&mut args[0]", "expected a checked argument conversion"),
             ("let destination =", "let source =", "shadow a live owned result"),
@@ -144,6 +150,23 @@ def prefix_mutations(c, candidate, number, ops):
         "0007": [(r'c"/bin/sh"', r'c"\x2fbin/sh"', "8 bytes including NUL")],
         "0008": [("socket(", "other_socket(", "unsafe call other_socket lacks")],
     }
+    if number in ("0004", "0005"):
+        mutations[number].extend((old, new, "suffix progress and retry exits") for old, new in (
+            ("&mut buffer, capacity", "&mut buffer, capacity + 1"),
+            ("sent..count", "0..count"),
+            ("count - sent", "count"),
+            ("sent +=", "sent ="),
+            ("written == -EINTR", "written == -1"),
+            ("count == -EINTR", "count == 0"),
+            ("sent < count", "sent <= count"),
+        ))
+    if number == "0005":
+        mutations[number].extend([
+            ("break 'copy 1", "return 1", "suffix progress and retry exits"),
+            ("break 'copy written", "break 'transfer written", "suffix progress and retry exits"),
+            ("if result != 0", "if result == 0", "status priority"),
+            ("break 'transfer output_closed", "break 'transfer input_closed", "status priority"),
+        ])
     for index, (old, new, reason) in enumerate(mutations[number]):
         changed = deepcopy(ops)
         body = changed[0]["canonical_body"]
@@ -151,6 +174,50 @@ def prefix_mutations(c, candidate, number, ops):
         changed[0]["canonical_body"] = body.replace(old, new, 1)
         err = refusal(c, candidate, f"prefix-{number}-{index}", changed)
         assert reason in err["message"], err
+
+
+def check_transfer(name, body, entry_row, report):
+    def digest(value):
+        return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    receipt = deepcopy(report)
+    providers = receipt.pop("providers")
+    expected = providers.pop("query_hash")
+    assert receipt["source_hash"] == digest(["llmlang-transfer-source/v1", body])
+    assert expected == digest(["llmlang-bounded-transfer/v1", ["x86_64", "linux"], name, receipt, providers])
+    assert receipt["copy"] == name.startswith("0005")
+    capacity = 16384 if receipt["copy"] else 8192
+    assert receipt["capacity"] == capacity
+    assert receipt["syscalls_version"] == entry_row["imports"]["syscalls"]
+    assert receipt["application_admitted"] is False
+    assert providers["status"] == "CHECKED_CONDITIONAL", providers
+    assert providers["variables"] == ["sent", "positive_read_count", "written"]
+    assert providers["positive_write_bounds"] == [
+        dict(coefficients=lhs, upper=rhs) for lhs, rhs in (
+            ([-1, 0, 0], 0), ([1, -1, 0], -1), ([0, 1, 0], capacity),
+            ([0, 0, -1], -1), ([1, -1, 1], 0),
+        )
+    ]
+    for role in ("syscalls.read", "syscalls.write"):
+        edge = entry_row["edges"][role]
+        assert receipt["requirements"][role] == dict(
+            package_slot="syscalls", qualified_interface=role, required_interface_hash=edge["interface"],
+            required_contract_hash=edge["public"], function_signature_hash=edge["signature"],
+        )
+        call = providers["calls"][role]
+        assert call["implementation"] == edge["selected"]
+        assert call["binding"]["interface"]["interface_hash"] == edge["interface"]
+        assert edge["provided"] == edge["public"] == call["binding"]["interface"]["required_contract_hash"]
+        correspondence = call["correspondence"]
+        assert correspondence["status"] == "CONDITIONAL"
+        assert correspondence["ordinary_implementation_hash"] == edge["selected"]
+        reading = role == "syscalls.read"
+        frame = dict(kind="preserve_read_suffix", buffer_parameter=1, count_parameter=2)
+        assert correspondence["conditional_transfer"] == dict(
+            buffer_parameter=1, count_parameter=2, requires_writable_buffer=reading,
+            result=dict(errno_range=[-4095, -1], success_cap=0x7ffff000),
+            successful_read_frame=frame if reading else None,
+        )
 
 
 def blocked(c, tables, *, only=None, mutations=False):
@@ -279,11 +346,22 @@ def blocked(c, tables, *, only=None, mutations=False):
                 bare[i].update(io.TARGET)
             error = refusal(c, candidate, "missing-path-pin", [io.PLAIN, *bare])
             assert "requires the exact stdlib.cstring_from_bytes prototype" in error["message"], error
+            for role in ("syscalls.openat", "syscalls.close", "syscalls.read", "syscalls.write"):
+                missing = [op for op in declarations if op.get("name") != role]
+                assert len(missing) + 1 == len(declarations)
+                partial = io.apply(c, io.create(c, "missing_" + role.split(".")[1]), "pins", imports)
+                partial = io.apply(c, partial, "requirements", missing)
+                error = refusal(c, partial, "missing-" + role, [io.PLAIN, *bare])
+                assert f"requires the exact {role} prototype" in error["message"], error
         candidate = io.apply(c, candidate, "requirements", declarations)
         assert all(candidate["identities"][key] == v for key, v in seen.items())
         assert candidate["identities"]["plain"] == fn["providedContractHash"]
         (signature,) = read(path, "function_signatures")
         body = current_spelling(fn["canonicalBody"])
+        # The archived label and break can straddle the first cast in
+        # current_spelling's character-literal pattern. Update just this cast.
+        if path.name.startswith("0004"):
+            body = body.replace("count as Usize;", "count as USize;")
         if path.name[:4] in ("0004", "0005"):
             original = entry(
                 path.name, "main", signature["functionSignatureContent"], body, fn["providedContractHash"]
@@ -318,6 +396,10 @@ def blocked(c, tables, *, only=None, mutations=False):
         err = refusal(c, candidate, path.name, ops)
         assert err["code"] == "ValidationFailed" and err["message"] == FIRST_REFUSAL[path.name[:4]], err
         matrix[path.name]["entry_refusal"] = err["message"]
+        if path.name[:4] in ("0004", "0005"):
+            report = err["verification"]["bounded_transfer"]
+            check_transfer(path.name, body, matrix[path.name], report)
+            matrix[path.name]["transfer"] = report
     return matrix
 
 

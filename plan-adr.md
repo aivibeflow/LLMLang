@@ -12339,3 +12339,120 @@ empty requirements and ten arithmetic calls covered by six selected
 provider body/refinement pairs. Keep all 178 separate call verdicts
 absent. Nine process workspaces retain 115 NOT_RUN attempts regardless
 of archived passes. Optional process execution remains separate.
+
+### U123–127 Linux copy acquisition and cleanup boundary
+
+Starting at `d51c089701f2ad9e0d5b9ebfbfe02a93bdfc1273`, the
+[path preflight](draft/src/server/launch_arguments.rs) checks the ordered
+two conversions, both error exits, the acquisition statements, rollback
+on failure to open the destination and the two close statements following
+the transfer. It requires the retained signatures and public contracts
+for openat and close as well as the existing owned CString conversion.
+This preflight cannot authorize the intervening loop or publish the entry.
+
+The [MCP check](tools/bootstrap/check_copy_paths.py) restores the current
+ordinary Linux graph from clean Git on File and SQLite. It compares the
+three selected binding records against the [entry inventory](draft/reports/implementation-080-entry-matrix.json),
+checks provided versus public contracts and requires the exact pins in
+build inputs. The application stdlib version starts with `7bbedcb4` and
+selects syscall version `e827c23e`. The implementations are
+`7b18c96d…` for cstring_from_bytes, `16ed5b5b…` for openat and
+`7b792bc4…` for close. Both raw syscall contracts are empty. Neither
+grants caller ownership, lifetime or transfer evidence.
+
+The [private Linux witness](tools/bootstrap/copy_paths_witness.rs)
+links the restored providers. It tracks deallocation of each returned
+CString or error vector, checks live addresses at openat and checks
+descriptor closure. Seven cases per store and optimization level cover
+arity, NUL in either path, missing input, existing destination, success
+and a simulated returning transfer error. All 28 passed at O0 and O3.
+The witness models the continuation status without copying bytes. Native
+builds are unchecked. No complete entry or solver proof follows from
+these observations. Paired build inputs matched with local acquisition
+report SHA-256 `ff7034112645741b16382d6f1becc728ad4f7290e752f5e2275658d2f883da2c`.
+
+Both Rust path tests passed. Both stores refused all five complete entries,
+ten changed path or cleanup statements and three missing requirements
+without advancing the rejected workspace revisions. The
+[remaining provider requirements](draft/packages/profiles/linux-syscall-examples/README.md#why-the-five-program-packages-remain-labeled)
+remain in force. Echo and copy require large initialized buffers beyond
+the 256-element scalar limit and all-return transfer evidence. Copy also
+needs a typed ownership and cleanup continuation on every path. Pipe
+needs a two-slot output contract and pollfd layout and frame. Child needs
+C-string argument and environment lifetimes and fork, exec, exit and wait
+continuations. TCP needs the socket family contracts, address conversions,
+in/out length and descriptor cleanup. No new unsafe operations or
+catalog rows were admitted.
+
+```sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --bin llmlang-server
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- launch_arguments::
+python3 -Bu tools/bootstrap/check_copy_paths.py draft/build/server/target/debug/llmlang-server /tmp/wave10-copy-paths
+```
+
+### U123–127 Linux transfer bounds and returning cleanup
+
+The [transfer preflight](draft/src/server/bounded_transfer.rs) extends
+the acquisition check from `f2a42c40262e54b2c56c114bf890ea1027612c3d`.
+For the two existing Linux proposals it checks a fresh zeroed 8192-byte
+echo or 16384-byte copy buffer directly from the repeat, without scalar
+expansion. The general 256-element scalar limit stays in force.
+These checks supersede the first two refusal locations in the
+[earlier projection](draft/reports/implementation-074-syscall-shapes.md).
+Only the exact transfer fragments are recognized, including the current
+`USize` casts. No example or published selection changes.
+
+The selected `e827c23e…` wrappers `syscalls.read` (`ee30be71…`) and
+`syscalls.write` (`65e6369c…`) retain empty public and provided contracts.
+Their dependent parameters are respectively `WriteBuffer<count>` and
+`ReadBuffer<count>`. For each refusal the server reselects the staged
+requirements, replays the [ordinary ABI correspondence](draft/src/server/dependent_syscall.rs)
+and unique primitive obligation, and checks the emitted wrapper. The
+conditional result bound comes from that replay. It gives no successful
+read frame on errno. For a positive read, the [linear checker](draft/src/server/write_loop.rs)
+uses `0 <= sent < count <= capacity` and `1 <= written <= count - sent`.
+The positive update stays inside the read prefix and decreases the
+remaining length. With one byte left, writing two exceeds the prefix
+and writing zero makes no progress. Both counterexamples are tested.
+Retry preserves the offset. Neither repeated EINTR nor the outer stream
+has a termination proof.
+
+After successful acquisition all returning copy paths go through
+output close then input close. Transfer errors take precedence over
+output close errors, then input close errors. Open failure paths keep
+their existing rollback. This is a source control-flow check under live
+buffer and descriptor premises. Typed pathname lifetimes, descriptor
+rights and a complete application frame remain open. No ByteVec,
+foreign loan, unsafe admission, verifier or application authority changes.
+All five full proposals still fail without a workspace revision change.
+
+The [ordinary MCP replay](tools/bootstrap/check_copy_paths.py) checks
+both stores, the five selected build edges, source and query hashes,
+the arithmetic premises and refusal controls. Per store there are nine
+echo mutations, 21 copy mutations and five missing requirements.
+The [private driver](tools/bootstrap/copy_paths_witness.rs) runs the
+two extracted loops against selected unchecked Linux providers. It
+checks deallocation, closed descriptors and exact output bytes. Its
+five echo cases include a real 4096-byte short pipe write followed by
+EAGAIN, EOF, multi-read success, EBADF and ENOSPC. Copy adds a 33281-byte
+success and a real EISDIR read failure. Five other copy cases inject
+retry and a capped write, zero, write and close failures, or close
+statuses after real releases. The earlier seven acquisition controls
+remain separate. No native outcome promotes a verification status.
+
+Reproduce on Linux x86-64 using a fresh directory and the normal
+proof tools on PATH.
+
+```sh
+cargo build --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --bin llmlang-server
+cargo test --locked --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- bounded_transfer:: launch_arguments::
+python3 -Bu tools/bootstrap/check_copy_paths.py draft/build/server/target/debug/llmlang-server /tmp/wave10-transfer
+```
+
+All 76 private cases passed across File and SQLite at O0 and O3.
+The [paired receipt](draft/reports/implementation-074-bounded-transfer.json)
+is the byte-for-byte `acquisition.json` from this command, SHA-256
+`f2a085e108767ef0466475dc2e907914a46e3e9de61c7b849b114d6c73ec05d9`.
+It retains build inputs, exact provider calls, assumptions and the
+unchecked witness source digests. The next application check needs
+the live descriptor and path premises before any entry can be admitted.
