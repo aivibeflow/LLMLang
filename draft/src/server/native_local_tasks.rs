@@ -2519,23 +2519,40 @@ mod __llmlang_local_tasks {
             if switch.is_null() || FOREIGN.get() {
                 return false;
             }
-            let requested = ACTIVE_TASK.get().is_some_and(|context| {
+            let Some(slot) = ACTIVE_TASK.get().and_then(|context| {
                 let context = unsafe { context.as_ref() };
                 let placement = &context.placement;
                 if placement.get() != from || task_has_local_borrow(context) {
-                    return false;
+                    return None;
                 }
                 placement.set(pending);
-                true
-            });
-            if !requested {
+                Some(context.errno.get().addr())
+            }) else {
                 return false;
-            }
+            };
             unsafe {
                 (*switch).waker.as_ref().expect("active fiber waker").wake_by_ref();
                 park(switch);
             }
-            true
+            // A resume alone is not a successful placement. A cancellation
+            // can leave a suspended fiber on its original worker for cleanup.
+            let expected = if from == Placement::Source {
+                Placement::Destination
+            } else {
+                Placement::ReturnedSource
+            };
+            resumed_fiber_on(switch, slot, expected)
+        }
+
+        // Reload TLS on the resuming thread. The suspended frame and boxed
+        // errno slot keep their addresses while TaskContext is re-created.
+        #[inline(never)]
+        fn resumed_fiber_on(switch: *mut Switch, slot: usize, expected: Placement) -> bool {
+            ACTIVE_FIBER.get() == switch && !FOREIGN.get() && ACTIVE_TASK.get().is_some_and(|active| {
+                let context = unsafe { active.as_ref() };
+                context.placement.get() == expected && context.errno.get().addr() == slot
+                    && !task_has_local_borrow(context)
+            })
         }
 
         struct MovableFiber(Fiber<'static>);
@@ -5374,7 +5391,9 @@ mod __llmlang_local_tasks {
     }
 
     pub async fn task_switch_worker() -> bool {
-        let mut requested = false;
+        // Retain queue allocation identity without keeping a completed
+        // queue alive. Slot indices are never recycled within this queue.
+        let mut requested: Option<(Weak<Queue>, usize, usize)> = None;
         poll_fn(|poll| {
             let Some(context) = ACTIVE_TASK.get() else {
                 return Poll::Ready(false);
@@ -5384,20 +5403,24 @@ mod __llmlang_local_tasks {
                 return Poll::Ready(false);
             }
             let placement = &context.placement;
-            match placement.get() {
-                Placement::Source => {
-                    requested = true;
-                    placement.set(Placement::Transfer);
-                    poll.waker().wake_by_ref();
-                    Poll::Pending
+            if let Some((queue, task, slot)) = &requested {
+                if queue.as_ptr() != Arc::as_ptr(&context.queue) || *task != context.task
+                    || *slot != context.errno.get().addr()
+                {
+                    return Poll::Ready(false);
                 }
-                Placement::Destination => Poll::Ready(requested),
-                Placement::Transfer => Poll::Pending,
-                #[cfg(all(test, llmlang_stackful))]
-                Placement::CheckedStackfulTransfer => unreachable!("stackful park in a stackless poll"),
-                Placement::Returning | Placement::ReturnedSource => unreachable!("stackless handoff is one-way"),
-                Placement::Local => Poll::Ready(false),
+                return match placement.get() {
+                    Placement::Transfer => Poll::Pending,
+                    other => Poll::Ready(other == Placement::Destination),
+                };
             }
+            if placement.get() != Placement::Source {
+                return Poll::Ready(false);
+            }
+            requested = Some((Arc::downgrade(&context.queue), context.task, context.errno.get().addr()));
+            placement.set(Placement::Transfer);
+            poll.waker().wake_by_ref();
+            Poll::Pending
         })
         .await
     }
@@ -5405,6 +5428,78 @@ mod __llmlang_local_tasks {
     #[cfg(test)]
     mod tests {
         use super::*;
+
+        #[test]
+        fn worker_switch_is_bound_to_the_requesting_task_and_slot() {
+            // Drive the future directly to inject wrong dispatcher contexts.
+            // Use the same stable errno allocation except for the errno case.
+            for fault in ["queue", "task", "source", "errno", "none"] {
+                let mut owner = TaskContext {
+                    dispatch_end: Cell::new(DispatchEnd::Wait),
+                    #[cfg(llmlang_stackful)]
+                    heavy_dispatch: Cell::new(None),
+                    errno: TaskErrno::Movable(Box::new(UnsafeCell::new(73))),
+                    locals: TaskLocals::default(),
+                    queue: Queue::new(2),
+                    task: 0,
+                    #[cfg(llmlang_stackful)]
+                    cancellation: None,
+                    blocking: None,
+                    placement: Cell::new(Placement::Source),
+                };
+                let mut request = std::pin::pin!(task_switch_worker());
+                let mut poll = Context::from_waker(Waker::noop());
+                let active = owner.enter();
+                assert!(request.as_mut().poll(&mut poll).is_pending());
+                assert!(owner.placement.get() == Placement::Transfer);
+                drop(active);
+                assert!(current_errno().is_none());
+                owner.placement.set(Placement::Destination);
+                match fault {
+                    "queue" => owner.queue = Queue::new(2),
+                    "task" => owner.task = 1,
+                    "source" => owner.placement.set(Placement::Source),
+                    "errno" => owner.errno = TaskErrno::Movable(Box::new(UnsafeCell::new(73))),
+                    _ => (),
+                }
+                let expected = owner.placement.get();
+                let active = owner.enter();
+                assert_eq!(request.as_mut().poll(&mut poll), Poll::Ready(fault == "none"), "{fault}");
+                assert!(owner.placement.get() == expected);
+                drop(active);
+                assert!(current_errno().is_none());
+            }
+        }
+
+        #[cfg(llmlang_stackful)]
+        #[test]
+        fn cancelled_source_resume_is_not_a_successful_worker_switch() {
+            // Inject the recorded request at the scheduler boundary. Public
+            // external requesters still wait for the specified handoff.
+            let origin = std::thread::current().id();
+            let control = Arc::new(MovableFiberCancel::default());
+            let admitted = Arc::clone(&control);
+            let result = unsafe {
+                task_run_cancellable_movable_fiber_i64(&control, move || {
+                    let target = admitted.completion().unwrap();
+                    let slot = current_errno().unwrap();
+                    *slot = 61;
+                    let address = slot.addr();
+                    assert!(request_admitted_task_cancel(&target));
+                    assert!(!request_admitted_task_cancel(&target));
+                    let moved = task_fiber_switch_worker();
+                    assert_eq!(origin, std::thread::current().id());
+                    assert_eq!(current_errno().unwrap().addr(), address);
+                    assert_eq!(*current_errno().unwrap(), 61);
+                    assert!(!task_completion_is_ready(&target));
+                    assert_eq!(task_current_cancel_requested(), Some(true));
+                    Some(i64::from(moved))
+                })
+            };
+            assert_eq!(result, Some(Some(0)));
+            assert!(task_completion_is_ready(&control.completion().unwrap()));
+            assert!(current_errno().is_none());
+        }
 
         // The lease is the only owner of the detached frame. The original
         // scope keeps its slot and receipt until the destination has cleaned up.
