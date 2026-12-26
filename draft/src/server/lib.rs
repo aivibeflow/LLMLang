@@ -2239,7 +2239,7 @@ impl Server {
         let history = history_program.filter(|_| uses_run_history)
             .map(|program| verification_runs::History::open(self, program)).transpose()?;
         let mut sequence_checks = plan.sequence_checks.clone();
-        if !sequence_checks.is_empty() {
+        if !sequence_checks.is_empty() && !sequence_proof::replay_index(package, &mut sequence_checks)? {
             self.with_z3_solver(|solver| sequence_proof::solve(
                 &mut sequence_checks, solver, &self.root.join("proof-cache"),
                 &plan.request["package"]["manifest"], history.as_ref(),
