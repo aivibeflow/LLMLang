@@ -816,8 +816,10 @@
     {
       "id": "os-namespace-routing",
       "goal": "Can applications customize resource lookup without changing the authority or identity of existing open objects?",
-      "status": "open",
-      "reports": {},
+      "status": "partial",
+      "reports": {
+        "protocol1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md"
+      },
       "criteria": [
         {
           "id": "c1",

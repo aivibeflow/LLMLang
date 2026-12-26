@@ -121,6 +121,8 @@ On symmetric multiprocessing (SMP) hardware compare one server with per-core wor
 
 ## OS-05 Namespaces and translators
 
+[Registered model protocol](OS-05-C1/protocol.md) for c1. Both criteria remain open.
+
 **`os-namespace-routing` · KRN-08, 10.** Compare one VFS with [Hurd-style distributed lookup](https://www.gnu.org/software/hurd/hurd/virtual_file_system.html). A translator is a user process that serves a node or subtree. An active binding names a live server. A passive binding stores a launch description. Test concurrent first access, failed activation and cleanup. Constrain the launcher to the binding owner's delegated resources.
 
 Start an absolute lookup from the client's root and a relative lookup from its authorized directory. Each server consumes a prefix, returns a restricted object reference and the unconsumed suffix, or ends the lookup with an error. Bound retries, path expansion and activation depth. After `open`, use the returned object directly for `read`. Remapping a name does not revoke an existing capability.
