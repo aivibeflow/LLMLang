@@ -109,8 +109,11 @@ build and Stage 0 matched on 814,442 seed bytes. Both executables produced
 launcher check. The independent
 solver workload check also expects 31 verdict lookups. The fresh and
 reopened stores each observed 37, with 25 and zero fresh solver checks
-respectively. The cause of these differences is unresolved. No launcher
-pin, proof workload or acceptance criterion was changed.
+respectively. The [paired investigation](c11-qualification.md) traces
+six extra hits to changed stdlib premises and the local launcher difference
+to linked File cleanup evidence. The original archived launcher hash remains
+unreproduced. No launcher pin, proof workload or acceptance criterion was
+changed.
 
 The commands above are expected to fail qualification on that input.
 Run the second check against the retained cold build directory to examine

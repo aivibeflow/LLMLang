@@ -1,0 +1,397 @@
+{
+  "checks": [
+    {
+      "body": "336a094279be774e76fd6c27a46eab1ddfb9346b131a2430253cc0bd1be1613e",
+      "certificate_digest": "258555fdcc6c7455df96951e794e8211dac9e85fc3986ff2c026bd5c0338c5c5",
+      "certificate_query": "c0acdc45fe44b9870b203b26889a9cdf4fb68b5c9d025f0006afde086bc926c0",
+      "contract": "1d4f04babc457977525fa30308c7038cb04bb395a00c43bb1a670a6099536165",
+      "implementation": "164e1cee20656cb18e2bb4ecde0544012071f8af313b13fb3a91c352dd7cd8e4",
+      "integrity": "2ad0fc07d5f3c8f38151ed463911d9f5e19dea467ca7e0b36f6bd8657bf25aaa",
+      "language": "2.5.8.1.1",
+      "new_assumptions": [
+        "sha256:756ac137d8cba75bbdae78dd56693aa5c165dfdea794e06bef58a81dd2fb7750"
+      ],
+      "new_context": "9c617b6a8b809cf37d471a14064e55ea8475bf383af2d44198ff04024b3969a1",
+      "new_obligation": "339898de7a7c5ed805da27f23172295c45c8bad9acb2a359b9cf3faf7ea331f9",
+      "new_query": "5d003fada89754e930fb7fdc99f8c2b0dcfab34cd5f2853855a9dfde9a1c6ab2",
+      "observer_local_key": "6cececd500383bd8bd15de3e91b996a0411832b61331f0cec95a5fc096badeae",
+      "old_assumptions": [
+        "sha256:1a5229bc629d84067252a4e90cb49aca3506cf613a65ef193f544ba421172d17"
+      ],
+      "old_context": "0bd478b191613ccf3c4280f4797005d9233a9d1b74db437a333b9dc1e27426c9",
+      "old_obligation": "f81f1981ade3baf401708edd9afa23655d8021f534151212c604079cc9db0708",
+      "old_query": "b7057e5f62c63e437df664d498891cec4d4765eaf5071f228641218b1c9dd6b2",
+      "old_run": "f3c02eee069b49da3aff6aa674141318efcffb0e98b029e333e413d1d6b0f045",
+      "old_toolchain": "3d43e3123be6348fad6fc4ac46a67bd4c2bba72d89edcc063e0248de6458b337",
+      "predicate": "owns_utf8_copy(value)",
+      "receipt_sha256": "0ebccdc684531627be4b9ea628671bea562da9cb33f17407b209a70f6688e351",
+      "registry": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "rule": "b52af887d432a64b4180f472a4f80e1c519b9bd354247431edc7ed3d68e704c7",
+      "standalone_z3": "unsat",
+      "unmodified_cache_key": "bf8cf4daeda2035e81ada20b2d9b231b9ae9eb35be814c3b32387435c52a8b7c",
+      "unmodified_sequence": {
+        "context": "9c617b6a8b809cf37d471a14064e55ea8475bf383af2d44198ff04024b3969a1",
+        "decision": "absent",
+        "obligation": "339898de7a7c5ed805da27f23172295c45c8bad9acb2a359b9cf3faf7ea331f9",
+        "outcome": "verified",
+        "route": "sequence",
+        "toolchain": "689c73590704022dcfdce955c4e38cf8cb880a78a46c8294ae265cfaa3e2ee8d"
+      },
+      "unmodified_z3": {
+        "context": "a1ee839b69abcff9cdf3365b14e650b3f0ba037212ced75ea31cdfb4d8696d90",
+        "decision": "started",
+        "obligation": "1e1897a9bf31d37e20257d8191b68c03b0521e2e8b31d334b776a79526974fe7",
+        "outcome": "unsat",
+        "route": "z3",
+        "toolchain": "d0a52e29e6b2ed795af54a7983c7316b2d21a30e544267c5c8df94560153ac68"
+      },
+      "verification_hit_indices": [
+        3
+      ],
+      "wire": "(declare-const old_len Int)\n         (declare-const source_len Int)\n         (declare-const capacity Int)\n         (declare-const index Int)\n         (declare-fun before (Int) Int)\n         (declare-fun source (Int) Int)\n         (define-fun start () Int 0)\n         (define-fun end () Int (+ start source_len))\n         (define-fun copied_len () Int (ite (<= source_len (- capacity start)) end start))\n         (define-fun result () Int\n           (ite (< index start) (before index)\n             (ite (< index copied_len) (source (- index start)) 0)))\n         (assert (and (<= 0 old_len) (<= 0 source_len) (<= end capacity)\n                      (<= capacity 18446744073709551615)))\n         (assert (or (distinct copied_len end)\n             (and (<= 0 index) (< index start) (distinct (before index) result))\n             (and (<= start index) (< index end) (distinct (source (- index start)) result))))",
+      "wire_digest": "1e1897a9bf31d37e20257d8191b68c03b0521e2e8b31d334b776a79526974fe7"
+    },
+    {
+      "body": "8f7f4de5f55360562b9a3ccbaa10895008a6e3a797f8cf593dac21f381edcbcd",
+      "certificate_digest": "53c1cd70a0e5674970457c73817c6eb6676ccdc02bae25334cbe4475ee226e25",
+      "certificate_query": "9fe78684ecd8cd950bfce19e7f5a3edb0938e4a146b8bf32a5c4a21896e19bc4",
+      "contract": "77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f",
+      "implementation": "2586a4057dfe353139650e34f95ac01cb28ed18d4efc279fd853a9e82444f628",
+      "integrity": "0b35a190de64ae9ecaa04e51e81690d9e96a1b263f2745442f79b102bc483649",
+      "language": "2.5.8.1.1",
+      "new_assumptions": [
+        "sha256:756ac137d8cba75bbdae78dd56693aa5c165dfdea794e06bef58a81dd2fb7750"
+      ],
+      "new_context": "da2959b55def5b59b4406d7fed350018cef8d2376fc4c5443c0847c889d192dd",
+      "new_obligation": "116646f37bfc90b5e835475c653bc154691765bebde43b0f8b8ed96ca90531e7",
+      "new_query": "25104ecce1633f32536dd40e507059f0236b0ef40a68906e46dcbe885ebe9d98",
+      "observer_local_key": "9f23aacbf51c503ef9cc4ffe85ae1d5dfd027374067d5337565596c7975a6b08",
+      "old_assumptions": [
+        "sha256:1a5229bc629d84067252a4e90cb49aca3506cf613a65ef193f544ba421172d17"
+      ],
+      "old_context": "5f49ed4b66c7d280d76d2807b2ab5fe434b0d65112d7abb7ae1635851db7b714",
+      "old_obligation": "f5480599b118edf8a2ab7de24cdba13beb5373e013bf5621fc50941234b54615",
+      "old_query": "17563cb9f124711d0113ba2a3b3da7929f5359e8fd1e8e60e863943c0233f35d",
+      "old_run": "c50206c73c82e54f2633ce99c8400294b68e598bfaff04176b6b714afb50664b",
+      "old_toolchain": "1e46b4484bc15afcb75693f5a40ea72a61288c8062ebcc71d60fb9bac84e2db1",
+      "predicate": "clones_sequence(value)",
+      "receipt_sha256": "d858014ac97ad8e882c3952b69eb165ffbad8e995f06a69bd35e7b8a63172e04",
+      "registry": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "rule": "c8ce431084948c0da8b3d07cce12c09653ed68448cdff71b9105456d208b194f",
+      "standalone_z3": "unsat",
+      "unmodified_cache_key": "40f4fa5cbd2a5ec539e5b8fe7a1d17f5e3e0f7eb73afcfd3b3225ba06de18588",
+      "unmodified_sequence": {
+        "context": "da2959b55def5b59b4406d7fed350018cef8d2376fc4c5443c0847c889d192dd",
+        "decision": "absent",
+        "obligation": "116646f37bfc90b5e835475c653bc154691765bebde43b0f8b8ed96ca90531e7",
+        "outcome": "verified",
+        "route": "sequence",
+        "toolchain": "689c73590704022dcfdce955c4e38cf8cb880a78a46c8294ae265cfaa3e2ee8d"
+      },
+      "unmodified_z3": {
+        "context": "bae931689bb3ce777c6b3d288546e50a7daa0d9b2485f67aa44f1e95bbdcbe99",
+        "decision": "started",
+        "obligation": "5031cae3c095887ce2fc9171b43c026c8749bb2309dddbb8c4749b897d1f2747",
+        "outcome": "unsat",
+        "route": "z3",
+        "toolchain": "d0a52e29e6b2ed795af54a7983c7316b2d21a30e544267c5c8df94560153ac68"
+      },
+      "verification_hit_indices": [
+        0,
+        4,
+        41,
+        46
+      ],
+      "wire": "(declare-sort Element 0)\n         (declare-const count Int)\n         (declare-const processed Int)\n         (declare-const probe Int)\n         (declare-fun input (Int) Element)\n         (declare-fun clone_at (Int Element) Element)\n         (declare-fun prefix (Int) Element)\n         (declare-fun trace (Int) Int)\n         (define-fun model ((ordinal Int) (source_index Int)) Element (clone_at ordinal (input source_index)))\n         (define-fun after ((i Int)) Element (ite (= i processed) (model processed processed) (prefix i)))\n         (define-fun after_trace ((i Int)) Int (ite (= i processed) processed (trace i)))\n         (assert (and (<= 0 processed count) (<= count 18446744073709551615)))\n         (assert (=> (and (<= 0 probe) (< probe processed))\n           (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))\n         (assert (or\n           (and (< processed count)\n             (not (and (<= (+ processed 1) count)\n                       (=> (and (<= 0 probe) (<= probe processed))\n                           (and (= (after probe) (model probe probe)) (= (after_trace probe) probe))))))\n           (and (= processed count) (<= 0 probe) (< probe count)\n             (not (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))))",
+      "wire_digest": "5031cae3c095887ce2fc9171b43c026c8749bb2309dddbb8c4749b897d1f2747"
+    },
+    {
+      "body": "af0c5e2a958643d104a3a68cc2a7cd9ce9a35e1df2aadc185a28447d6d402d69",
+      "c_string_providers": [
+        {
+          "implementation_hash": "fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc",
+          "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693"
+        },
+        {
+          "implementation_hash": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+          "rule_hash": "466e9296ed3adb4cb705da2d87276e5ee0bc6c61bd5fe66f933daf883c54f0f8"
+        }
+      ],
+      "certificate_digest": "270d4af53650078a38eccddebd572ebb31c22ce4eedd7c4712bc53d9f4bc175b",
+      "certificate_query": "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b",
+      "contract": "39cf0682270133c09d7e3c11c2317291fe299581c404d75b242bf4fb2bd560f6",
+      "implementation": "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b",
+      "integrity": "55d3c79d5028ef55f643c6eb2b33b62d7f28b3339bd3853abbd3fb8522c0f00b",
+      "language": "2.5.8.1.1",
+      "new_assumptions": [
+        "sha256:756ac137d8cba75bbdae78dd56693aa5c165dfdea794e06bef58a81dd2fb7750"
+      ],
+      "new_context": "11b9fa9ec57f634e81838bcefd9e4426e55de9363ed0deea475db34956a0a462",
+      "new_obligation": "cc1bac2ad92a53bc313b3803fecc06cadfcfff788ac6ac64c5f84003c34c0bd2",
+      "new_query": "72398659e985db8c88512135059f2ea0d3d0b3dde0c3978075e3f39848ed6db4",
+      "observer_local_key": "d4df6523c41ac6d7e7076e535b82b3313860c480112b9ae9b8909013cf95e695",
+      "old_assumptions": [
+        "sha256:1a5229bc629d84067252a4e90cb49aca3506cf613a65ef193f544ba421172d17"
+      ],
+      "old_context": "af5999e93ad67b0db0e02c2397c110671621344e3382c0487c8da97c8f8c9f02",
+      "old_obligation": "3c62006c689c767e0b9feb9c4bc033a67fc3357d4d4654b1a270756407253dfa",
+      "old_query": "a4f0e688850c3d8cbd02221fbbabf1153096b6ef748e82014197a1c49d0312ae",
+      "old_run": "cb8c5f7632166d710c92edab32af3ac2becf5dbe52371904aa919ba55977b0ac",
+      "old_toolchain": "759787d86c47f91e203ef8044a78ea681ed2d535cd0e86b92c57145121ec8883",
+      "predicate": "owns_c_string(input)",
+      "receipt_sha256": "918ce83d31425b9c62ed75b2826743d2831f4a0144f40d5f1d6af113303d73e7",
+      "registry": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "rule": "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640",
+      "standalone_z3": "unsat",
+      "unmodified_cache_key": "ea919d94d524ebaddb7fa27a57d0f48690a172b10915dfde48acac3439b908f5",
+      "unmodified_sequence": {
+        "context": "11b9fa9ec57f634e81838bcefd9e4426e55de9363ed0deea475db34956a0a462",
+        "decision": "absent",
+        "obligation": "cc1bac2ad92a53bc313b3803fecc06cadfcfff788ac6ac64c5f84003c34c0bd2",
+        "outcome": "verified",
+        "route": "sequence",
+        "toolchain": "689c73590704022dcfdce955c4e38cf8cb880a78a46c8294ae265cfaa3e2ee8d"
+      },
+      "unmodified_z3": {
+        "context": "05339cfe4709328acc7b72fa43cb20d15af18d4b134f97000d3e83eb4782f6b6",
+        "decision": "started",
+        "obligation": "8cd8bc17c23b80de5bb0f996dcb6f201f731cc2dbad2389b74c368bd57b6811d",
+        "outcome": "unsat",
+        "route": "z3",
+        "toolchain": "d0a52e29e6b2ed795af54a7983c7316b2d21a30e544267c5c8df94560153ac68"
+      },
+      "verification_hit_indices": [
+        6
+      ],
+      "wire": "(declare-const input (Seq Int))\n             (define-fun len () Int (seq.len input))\n             (define-fun capacity () Int (+ len 1))\n             (define-fun copied () (Seq Int) input)\n             (define-fun expected_index () Int (seq.indexof input (seq.unit 0) 0))\n             (define-fun scan_index () Int (seq.indexof input (seq.unit 0) 0))\n             (define-fun error_index () Int (+ scan_index 0))\n             (define-fun terminated () (Seq Int) (seq.++ copied (seq.unit 0)))\n             (define-fun terminated_index () Int\n               (ite (>= expected_index 0) expected_index (ite (= 0 0) len (- 1))))\n             (assert (<= 0 len 9223372036854775807))\n             (assert (or\n               (not (= capacity (+ len 1)))\n               (> len capacity)\n               (not (= copied input))\n               (and (>= scan_index 0)\n                    (or (< expected_index 0) (not (= error_index expected_index))))\n               (and (< scan_index 0)\n                    (or (>= expected_index 0) (> (+ len 1) capacity)\n                        (not (= terminated (seq.++ input (seq.unit 0))))\n                        (not (= terminated_index len))))))",
+      "wire_digest": "8cd8bc17c23b80de5bb0f996dcb6f201f731cc2dbad2389b74c368bd57b6811d"
+    },
+    {
+      "body": "7bb95a08c6570513f00372421840c0de82c06f822abe36e57faa7476378b9bf1",
+      "certificate_digest": "df2212dd63fceda7b5b940ac7ba3b643f4db5eb02df1794ab720becef56c2c86",
+      "certificate_query": "f71cb1d2be7133ad34b428fe03e615cdbc212a5baac7fe4909fedfbd9d8684cf",
+      "contract": "d3ce7cd882347edc8e9e8edde3542f443991975eada82669772ff9dbb67fe2ce",
+      "implementation": "dd703f9854398e1d1d42f7748bd77c3a79d091b1894165c34e7497944c63fd86",
+      "language": "2.5.8.1.1",
+      "new_assumptions": [
+        "sha256:756ac137d8cba75bbdae78dd56693aa5c165dfdea794e06bef58a81dd2fb7750"
+      ],
+      "new_context": "225c4c4b72d0be7fa74071d9b52360a0f5e55b6b7fa0f5be73eba2ba81a53098",
+      "new_obligation": "1816c56901038a52a2ea1695528c83b863aa772dfe9b17fc61308f4498308211",
+      "old_assumptions": [
+        "sha256:1a5229bc629d84067252a4e90cb49aca3506cf613a65ef193f544ba421172d17"
+      ],
+      "old_context": "cd38f2eb5e7785b0c8b54a6a0430a24bfd7049949dfad9ad5124fe30f030cfbb",
+      "old_obligation": "aa053cbfe0bb30792e22344f48c351885b3a5a04ec93be5c31d2d9ff71d12359",
+      "old_query": "245043d692de3e07ac23fdacc49ffeebfe01e9b1703a142c314ceaffaec66aa6",
+      "old_run": "ecfdac821def7f02b43c768aac9e14623a0d2688818e6f62143da06c32d4008c",
+      "old_toolchain": "3d43e3123be6348fad6fc4ac46a67bd4c2bba72d89edcc063e0248de6458b337",
+      "predicate": "appends_utf8(value, other)",
+      "prior_same_wire": "appends_utf8_scalar(value, other)",
+      "registry": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+      "rule": "1ad0613f3b0441d1d2928d63fcaa26dba081d16ef0c7b5872a38d9c77d117f01",
+      "standalone_z3": "unsat",
+      "wire": "(declare-const old_len Int)\n         (declare-const source_len Int)\n         (declare-const capacity Int)\n         (declare-const index Int)\n         (declare-fun before (Int) Int)\n         (declare-fun source (Int) Int)\n         (define-fun start () Int old_len)\n         (define-fun end () Int (+ start source_len))\n         (define-fun copied_len () Int (ite (<= source_len (- capacity start)) end start))\n         (define-fun result () Int\n           (ite (< index start) (before index)\n             (ite (< index copied_len) (source (- index start)) 0)))\n         (assert (and (<= 0 old_len) (<= 0 source_len) (<= end capacity)\n                      (<= capacity 18446744073709551615)))\n         (assert (or (distinct copied_len end)\n             (and (<= 0 index) (< index start) (distinct (before index) result))\n             (and (<= start index) (< index end) (distinct (source (- index start)) result))))",
+      "wire_digest": "f1e5c2b33a4bfe5e26bb718ea8257ffd318fdc2e6445ee1e42ea6cec5651eb82"
+    }
+  ],
+  "cleanup_input_delta": {
+    "2": {
+      "query.close_query": [
+        "639e01eef3edc7c59e4286a7485c0606a699436170c69429383d2f283df72aea",
+        "4eaa147eb0d292f5ac999bfefec4313ef829dbc2f640da9ee0371b9ef5861e4e"
+      ],
+      "query.primitive_contract": [
+        "sha256:754255c949421f7f904414a4b6ff84686a654c9bdb036361d0995ed853aa7963",
+        "sha256:23b2a842da12dca87a21220d362f9c3be1cf7a704cbf7347349af415b4b5b3f7"
+      ],
+      "query_hash": [
+        "a178e084565315a9e935c16247b910aa62ac6d80c7789dc74dbb38b771141616",
+        "73579f2b830221ce76b4b754ce694d00058fb9643d47f50794d5a5b7d80a6ded"
+      ]
+    },
+    "4": {
+      "primitive_contract_hash": [
+        "sha256:754255c949421f7f904414a4b6ff84686a654c9bdb036361d0995ed853aa7963",
+        "sha256:23b2a842da12dca87a21220d362f9c3be1cf7a704cbf7347349af415b4b5b3f7"
+      ],
+      "query_hash": [
+        "639e01eef3edc7c59e4286a7485c0606a699436170c69429383d2f283df72aea",
+        "4eaa147eb0d292f5ac999bfefec4313ef829dbc2f640da9ee0371b9ef5861e4e"
+      ]
+    }
+  },
+  "fixture_launcher": "afc25b983affa5d28babe76ecfee2d3157335298adc91c75d0ce58a6752ee24f",
+  "fixture_sha256": "866f02f618ee137fe7fd9075a5ef3ea31537ca01cf0342e558a96b8e3d81c49f",
+  "frame_subject_delta": {
+    "ownership.cleanup.query_hash": [
+      "8202bce74cd402c3ac4975eda1ca2023392336c212faca4ad5d1bf98e78db3ab",
+      "5983fbd5e715b1f6e1756c537043b34316988655ed825aded782462928d19ea2"
+    ],
+    "ownership.provider_query_hash": [
+      "917d3b522af5b80b077e400b86f92147e61b133b856064e4280d02d0dd14c70d",
+      "301f500027c9633411a6b39e4a92914ca993a78c95cefd2429f1505df0283aa1"
+    ],
+    "ownership.query_hash": [
+      "b45449dd7b5cc3df9bf792c2ec299dbd9891899059187e5fd190c62cdb45c3ea",
+      "60599a4a4fbf148b5e1c3007031c24cbb2ce025c364ca44fd5b550423776fa0e"
+    ],
+    "ownership.stdin.ownership_query_hash": [
+      "bf5663ec3df1a6545e6eed6d4c552535a6a5c73e6db13ccf96e58df32330528f",
+      "b0ea2ff947fcdba98fdfa917879d5d310c192910280a64c1fba0ef05f08960c8"
+    ],
+    "ownership.stdout.ownership_query_hash": [
+      "ab0fcef367601a46d24867a3ec10f533f65755dc150ab9acf79e9f17bd922c20",
+      "68e2cc82a2760e084db165ba80a33fd337bab3a9afe8207d871f0e769619fc20"
+    ],
+    "providers.query_hash": [
+      "917d3b522af5b80b077e400b86f92147e61b133b856064e4280d02d0dd14c70d",
+      "301f500027c9633411a6b39e4a92914ca993a78c95cefd2429f1505df0283aa1"
+    ],
+    "providers.stdin_ownership_query_hash": [
+      "bf5663ec3df1a6545e6eed6d4c552535a6a5c73e6db13ccf96e58df32330528f",
+      "b0ea2ff947fcdba98fdfa917879d5d310c192910280a64c1fba0ef05f08960c8"
+    ],
+    "providers.stdout_ownership_query_hash": [
+      "ab0fcef367601a46d24867a3ec10f533f65755dc150ab9acf79e9f17bd922c20",
+      "68e2cc82a2760e084db165ba80a33fd337bab3a9afe8207d871f0e769619fc20"
+    ]
+  },
+  "linked": [
+    {
+      "cleanup": "8202bce74cd402c3ac4975eda1ca2023392336c212faca4ad5d1bf98e78db3ab",
+      "close_query": "639e01eef3edc7c59e4286a7485c0606a699436170c69429383d2f283df72aea",
+      "compatibility": "a178e084565315a9e935c16247b910aa62ac6d80c7789dc74dbb38b771141616",
+      "frame": "f2d90dce2a1885d6c4ac52b47dd26a5ecb531117dd8f56ab14c277a507e84705",
+      "launcher": "a730ed5aadd555e9c70cc9f761d9fe6fe3a1152945ad8cdf3ecb9b9f92286d0a",
+      "launcher_sha256": "b06a08fe1bfa10076f03dacfccf89cef3294322db4955f0dfa171bcee1516cb9",
+      "premise_observer_sha256": "17908003bcee09d8d28680cd625b2aa8d9b2bb45fa8bf89dde47165d16813a09",
+      "runtime": "sha256:7367d64cde42db0ae7c82eee015bc0c241cd0eb5b38c1e36828f217696613bc7",
+      "syscall": "sha256:754255c949421f7f904414a4b6ff84686a654c9bdb036361d0995ed853aa7963"
+    },
+    {
+      "cleanup": "5983fbd5e715b1f6e1756c537043b34316988655ed825aded782462928d19ea2",
+      "close_query": "4eaa147eb0d292f5ac999bfefec4313ef829dbc2f640da9ee0371b9ef5861e4e",
+      "compatibility": "73579f2b830221ce76b4b754ce694d00058fb9643d47f50794d5a5b7d80a6ded",
+      "frame": "894621d112f90221acf200d14ef71a3654a78b2f91c4c24cf64cbbf5ea819b82",
+      "launcher": "aff5b222fe3fa473c2adc63e8d4668d188889c94f2ff2a72c82be8c220b952d6",
+      "launcher_sha256": "d93da35167c366a01d6138f54878705c85db97b7046541aa3f4b69122a3b1de4",
+      "premise_observer_sha256": "dc058f8bd2460d9a25129eb29fa83a044198302e4db6f7333fc97976ab295e6f",
+      "runtime": "sha256:87c4afbace7910459ea81f0f4c0a70e7404bb4c2d59ea777b213bf80df1e5099",
+      "syscall": "sha256:23b2a842da12dca87a21220d362f9c3be1cf7a704cbf7347349af415b4b5b3f7"
+    }
+  ],
+  "new_binary": "ffa58d2e47662ee0c27e01c54eab307c834f7af271f9c0bdc97656fd28db0ce5",
+  "new_commit": "b2f9ff2e9fd8f9862dfbe08f70a670ae611fb1a9",
+  "new_tree": "dbe8fcddb4180d93d814e3c55d9491146a542231",
+  "old_binary": "e05883fdd2cb32c33cf81081b892651e4c627f8324bd338c7e92ed785a51c727",
+  "old_commit": "90ee6d3c5b28afcc5bced006324dba3356c92752",
+  "old_tree": "8623fa27572993b523b3e95f7e0cfadf3d028c66",
+  "qualification": false,
+  "runs": [
+    {
+      "fingerprint": "9c38ffb66d3804f32e16ef0adbf26c2019d5a853136c79f8adb3fea9083e3b9d",
+      "history": {
+        "certificates_rechecked": 2,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 23,
+          "misses": 0
+        },
+        "package_rows": 2,
+        "package_solver_checks_avoided": 2,
+        "solver_checks_avoided": 2
+      },
+      "hits": {
+        "checked_frame_signed_read": 2,
+        "checked_frame_stride": 2,
+        "frame_spans": 1,
+        "helper_spans": 1
+      },
+      "misses": {
+        "checked_emission_step": 16,
+        "checked_frame_capacity": 1,
+        "checked_parser_source": 8
+      },
+      "observer": "before",
+      "server": "b2c422fab2334c8c93cd34f43db1b6f99b7fc4663e8ab6d4efd1b724d48a6cf1",
+      "solver_starts": 25,
+      "trace_sha256": "ffe8a395cfbdc24640d9e082ed200b2b1765e18d38094ef2c880d01f71c44807",
+      "verification_start": 46,
+      "verification_verdicts": {
+        "hits": 6,
+        "misses": 25
+      }
+    },
+    {
+      "fingerprint": "02ccc7955a96b064f2c53b50e8af97415fe76fa6dd50f5857eaa0343d789f4d2",
+      "history": {
+        "certificates_rechecked": 2,
+        "local_rows": 0,
+        "lookups": {
+          "hits": 16,
+          "misses": 6
+        },
+        "package_rows": 2,
+        "package_solver_checks_avoided": 2,
+        "solver_checks_avoided": 2
+      },
+      "hits": {
+        "checked_frame_signed_read": 2,
+        "checked_frame_stride": 2,
+        "clones_sequence(value)": 4,
+        "frame_spans": 1,
+        "helper_spans": 1,
+        "owns_c_string(input)": 1,
+        "owns_utf8_copy(value)": 1
+      },
+      "misses": {
+        "checked_emission_step": 16,
+        "checked_frame_capacity": 1,
+        "checked_parser_source": 8
+      },
+      "observer": "observer",
+      "server": "b007192ddfc1e7ccbbd2a255483822ff610f60920050664f9526b5138b9ca912",
+      "solver_starts": 25,
+      "trace_sha256": "6d30ba02406adabb4bd0d8451154a2e0a27f6ac0f7cfaa6ef5d4936cc4cdfbf1",
+      "verification_start": 43,
+      "verification_verdicts": {
+        "hits": 12,
+        "misses": 25
+      }
+    }
+  ],
+  "solver": {
+    "executable": "/workspace/deps/bin/z3",
+    "executable_digest": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c",
+    "mapped_files": {
+      "/usr/lib/x86_64-linux-gnu/ld-linux-x86-64.so.2": "c8438e4fde1934e61c88311633f00949ff645d5c04cdb8671fa3d78164d2f307",
+      "/usr/lib/x86_64-linux-gnu/libc.so.6": "9792e3cbb541c8f44c7acf5f14f4022ea62998ecc787d326bed4d8b6547dfd92",
+      "/usr/lib/x86_64-linux-gnu/libgcc_s.so.1": "30c61ab012a4241bed033725a09b61f5fdd3bb7df95ee852d0b096520524c7af",
+      "/usr/lib/x86_64-linux-gnu/libm.so.6": "6d567d53e895273ca14a1f9dc164fc6c8d39aed2f60aa46a733c2784228915f3",
+      "/usr/lib/x86_64-linux-gnu/libpthread.so.0": "85e21f7dba0394411d00959176fd18b470e575b0b05f1f4f41e5636802ce0500",
+      "/usr/lib/x86_64-linux-gnu/libstdc++.so.6.0.33": "972bb2a18b71140dab0240f8a1f68ab3fb1d56bcd4c4f824a91b70888faf5a00",
+      "/workspace/deps/bin/z3": "1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c"
+    },
+    "version": "4.13.3"
+  },
+  "solver_digest": "d0a52e29e6b2ed795af54a7983c7316b2d21a30e544267c5c8df94560153ac68",
+  "unmodified_cache_file_count": 32,
+  "unmodified_journal_sha256": "3ca1dec6ca775085090a35e2589fdae0a06d1d516310534fc1327b3509058c49",
+  "unmodified_stats": [
+    {
+      "starts": 25,
+      "verdicts": {
+        "hits": 12,
+        "misses": 25
+      }
+    },
+    {
+      "starts": 0,
+      "verdicts": {
+        "hits": 37,
+        "misses": 0
+      }
+    }
+  ]
+}
