@@ -203,9 +203,16 @@ fn conversion_names(source: &str) -> Result<std::collections::BTreeSet<String>> 
 }
 
 fn reviewed() -> Result<Value> {
-    Ok(serde_json::from_str(include_str!(
-        "f80_conversion_pins.json"
-    ))?)
+    let mut pins: serde_json::Map<String, Value> =
+        serde_json::from_str(include_str!("f80_conversion_pins.json"))?;
+    let widening: serde_json::Map<String, Value> =
+        serde_json::from_str(include_str!("f80_widening_pins.json"))?;
+    for (name, pin) in widening {
+        if pins.insert(name, pin).is_some() {
+            return Err(validation("duplicate F80 provider"));
+        }
+    }
+    Ok(Value::Object(pins))
 }
 
 // The native and proof readers share this catalog. A platform override

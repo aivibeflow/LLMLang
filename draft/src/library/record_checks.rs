@@ -2,11 +2,15 @@
 //! hit cannot establish package selection, graph membership or a proof.
 use crate::{semantic_identity::SemanticFunction, Result};
 use proc_macro2::TokenStream;
+use std::sync::Arc;
+use crate::graph::Object;
 use std::{cell::RefCell, collections::BTreeMap, time::Instant};
 
 #[derive(Default)]
 struct Scope {
     functions: BTreeMap<String, SemanticFunction>,
+    graph_functions: BTreeMap<String, (Vec<u8>, Arc<Object>)>,
+    graph_bytes: usize,
     signatures: BTreeMap<String, Vec<(serde_json::Value, serde_json::Value)>>,
     signature_count: usize,
     signature_bytes: usize,
@@ -231,6 +235,45 @@ pub(super) fn validate(row: &SemanticFunction, check: impl FnOnce() -> Result<()
     Ok(())
 }
 
+/// Only unified in-memory function objects, never graph edges or membership.
+/// The row key locates a candidate. Full bytes include the manifest, named
+/// sidecars, canonical body, contract and target. Failure to retain a row
+/// leaves the next visit on the ordinary path.
+pub(super) fn graph_function(
+    manifest: &crate::Manifest, key: &str, value: &serde_json::Value,
+    build: impl FnOnce() -> Result<Arc<Object>>,
+    check_links: impl FnOnce(&crate::graph::Row) -> Result<()>,
+) -> Result<Arc<Object>> {
+    const LIMIT: usize = 8 * 1024 * 1024;
+    if !CURRENT.with_borrow(Option::is_some) {
+        return build();
+    }
+    let Ok(bytes) = measure("encode graph function", || serde_json::to_vec(&(manifest, value))) else {
+        return build();
+    };
+    let hit = CURRENT.with_borrow(|scope| {
+        let (input, object) = scope.as_ref()?.graph_functions.get(key)?;
+        (input == &bytes).then(|| object.clone())
+    });
+    if let Some(object) = hit {
+        measure("reuse graph function", || check_links(&object.row))?;
+        return Ok(object);
+    }
+    let object = measure("build graph function", build)?;
+    CURRENT.with_borrow_mut(|scope| {
+        let Some(scope) = scope else { return };
+        // Charge both the input and the decoded row's logical size.
+        let size = bytes.len().saturating_mul(2).saturating_add(key.len());
+        if scope.graph_functions.len() < 512 && size <= LIMIT - scope.graph_bytes
+            && !scope.graph_functions.contains_key(key)
+        {
+            scope.graph_bytes += size;
+            scope.graph_functions.insert(key.to_owned(), (bytes, object.clone()));
+        }
+    });
+    Ok(object)
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -369,6 +412,50 @@ mod tests {
         }, |step, count, _| { stats.insert(step.to_owned(), count); });
         assert_eq!(stats["check named signature"], 4);
         assert!(!stats.contains_key("reuse named signature"));
+    }
+
+    #[test]
+    fn graph_objects_require_exact_inputs_and_fresh_links() {
+        let manifest = crate::Manifest {
+            language_version: "1".into(),
+            language_component_registry_digest: "ab".repeat(32),
+            dependencies: BTreeMap::new(),
+        };
+        let ast = json!({"encoding_version":1,"body":{"parameters":[],"result":"i64",
+            "statements":[{"kind":"return","value":{"kind":"i64","value":42}}]}});
+        let row = SemanticFunction::new(&"ab".repeat(32), ast, &"cd".repeat(32), "", "").unwrap();
+        let key = &row.impl_hash;
+        let input = serde_json::to_value(&row).unwrap();
+        let build = || Ok(Arc::new(Object {
+            table: "functions",
+            storage_key: key.clone(),
+            content_hash: "test".into(),
+            row: crate::graph::Row::UnifiedFunction(row.clone()),
+        }));
+        let reject = || Err(crate::invalid("invalid row"));
+        let fresh = || assert!(graph_function(&manifest, key, &input, reject, |_| Ok(())).is_err());
+        with_record_checks(false, || {
+            fresh();
+            let object = graph_function(&manifest, key, &input, build, |_| Ok(())).unwrap();
+            let hit = graph_function(&manifest, key, &input, reject, |_| Ok(())).unwrap();
+            assert!(Arc::ptr_eq(&object, &hit));
+            assert!(graph_function(&manifest, key, &input, reject,
+                |_| Err(crate::invalid("changed link"))).is_err());
+            let mut changed = manifest.clone();
+            changed.dependencies.insert("dep".into(), "ef".repeat(32));
+            assert!(graph_function(&changed, key, &input, reject, |_| Ok(())).is_err());
+            assert!(graph_function(&manifest, "wrong", &input, reject, |_| Ok(())).is_err());
+            for field in ["canonical_body", "arch", "named_text", "provided_contract_hash"] {
+                let mut other = input.clone();
+                other[field] = json!("changed");
+                assert!(graph_function(&manifest, key, &other, reject, |_| Ok(())).is_err());
+            }
+            with_record_checks(false, fresh, |_, _, _| {});
+            CURRENT.with_borrow_mut(|s| s.as_mut().unwrap().graph_bytes = 8 * 1024 * 1024);
+            graph_function(&manifest, "next", &input, build, |_| Ok(())).unwrap();
+            assert!(graph_function(&manifest, "next", &input, reject, |_| Ok(())).is_err());
+        }, |_, _, _| {});
+        fresh();
     }
 
     #[test]

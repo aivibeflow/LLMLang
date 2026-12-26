@@ -1754,9 +1754,9 @@ pub(super) fn put_unified_function(
                 )?;
                 // syn drops comments. Do not let an explicitly supplied receipt
                 // silently disagree with the selected local frame.
-                if source.trim_start().starts_with("// stdlib")
-                    && (!llmlang_spg::canonical_ast::ordinary_run_frame::Catalog::descriptor_source(source)
-                        || !named.text.starts_with("// stdlib"))
+                use llmlang_spg::canonical_ast::ordinary_run_frame::Catalog;
+                if Catalog::source_receipt(source).map_err(crate::validation)?
+                    .is_some_and(|value| value != Catalog::Descriptor || !Catalog::descriptor_source(&named.text))
                 {
                     return Err(invalid("incorrect ordinary launcher input receipt"));
                 }
@@ -2044,6 +2044,11 @@ pub(super) fn put_unified_function(
             || (declaration.fields.iter().any(|f| matches!(f.kind, llmlang_spg::structure::MemberType::Structure { .. }))
                 && llmlang_spg::named_function_text::parent_record::conditional_candidate(source))
         {
+            let pinned;
+            let source = if llmlang_spg::named_function_text::parent_record::projection_candidate(&parsed.typed, source) {
+                pinned = super::structural_result::calls::pin_local(package, owner, source)?;
+                &pinned
+            } else { source };
             let (text, body, _, _) = super::parent_record::project(package, parsed, provided, source, (arch, os))?;
             return stage_unified_function(package, parsed, body, provided, (arch, os), Some(text));
         }

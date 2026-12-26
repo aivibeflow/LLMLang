@@ -47,7 +47,15 @@ fn run_tool(frame: &Value) -> io::Result<Value> {
             let mut command = Command::new(executable(tool)?);
             command.arg(flag);
             run_timing::measure("backend-detail", &format!("{tool} version"), || {
-                run_command(&mut command)
+                run_counted(&mut command, DEADLINE, MAX_OUTPUT, || {
+                    super::ci_trace::backend(|b| {
+                        if tool == "Boogie" {
+                            b.boogie_version_started += 1;
+                        } else {
+                            b.z3_version_started += 1;
+                        }
+                    });
+                })
             })
         }
         Some("prove") => {
@@ -94,15 +102,15 @@ fn run_tool(frame: &Value) -> io::Result<Value> {
                     DEADLINE,
                     MAX_OUTPUT,
                     super::cache_stats::boogie_batch,
-                )
+                ).inspect(|result| {
+                    super::ci_trace::backend(|b| {
+                        b.batch_process_complete += u64::from(result["status"] == "complete");
+                    });
+                })
             })
         }
         _ => Err(invalid("unexpected solver request")),
     }
-}
-
-fn run_command(command: &mut Command) -> io::Result<Value> {
-    run_bounded(command, DEADLINE, MAX_OUTPUT)
 }
 
 pub(super) fn run_bounded(

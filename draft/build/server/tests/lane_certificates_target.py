@@ -4,7 +4,7 @@ import json
 import os
 from pathlib import Path
 
-from framing_certificates_target import FRAMING, LANE, PACKAGES, run, validate
+from framing_certificates_target import comparable, FRAMING, LANE, PACKAGES, run, validate
 from package_certificates_target import queries_sent, traced_z3
 
 MODES = {"publish": "lane-publish", "previous": "lane-previous", "consume": "consume", "damaged": "lane-damaged"}
@@ -40,8 +40,10 @@ def compare(root):
             assert all(row["store"] == store for row in rows)
             starts = json.loads((work / "queries.json").read_bytes())
             assert len(starts) == sum(row["direct"] for row in rows)
-            assert set(starts) == ({residual} if mode == "consume" else {residual, LANE})
-            assert [row["direct"] for row in rows[:4]] == [0, 0, 1, 0]
+            new_provider = rows[2]["certificates"] in (15, 19) and mode != "previous"
+            expected = set() if new_provider else {residual}
+            assert set(starts) == (expected if mode == "consume" else expected | {LANE})
+            assert [row["direct"] for row in rows[:4]] == [0, 0, len(expected), 0]
             normalized = [dict(row, store=None) for row in rows]
             if mode == "previous":
                 # The old reader can find the local row before or after
@@ -60,13 +62,13 @@ def compare(root):
             histories.add((rows[3]["runs"], rows[3]["verified"], rows[3]["certificates"]))
             assert rows[4]["solved"] == ([] if mode == "consume" else [LANE])
             assert rows[4]["refused"] == int(mode != "consume")
-            assert rows[4]["passed"] == (71 if mode == "consume" else 70)
+            assert rows[4]["passed"] == 70 + int(mode == "consume") + 3 * int(new_provider)
             for row in rows[4:]:
                 if mode == "consume":
-                    check_reuse(dict(row, events={"solver/Z3": [row["direct"]]}), FRAMING_PACKAGE_HITS)
+                    check_reuse(dict(row, events={"solver/Z3": [row["direct"]]}), FRAMING_PACKAGE_HITS, cstring=new_provider)
                 if row["phase"] == "commit":
                     continue
-                identities.add((row["projection"], row["checks"], row["status"], tuple(row["queries"])))
+                identities.add(comparable(row))
                 proofs = dict(row["proofs"])
                 lane = proofs.pop(LANE, None)
                 if mode == "consume":
@@ -75,7 +77,10 @@ def compare(root):
                     result["lane"] = dict(lane, query=LANE)
                 else:
                     assert lane is None
-                others.add(json.dumps([proofs, row["linked_proofs"]], sort_keys=True))
+                linked = dict(row["linked_proofs"])
+                if new_provider:
+                    assert linked.pop(residual)["selector"] == 9
+                others.add(json.dumps([proofs, linked], sort_keys=True))
         assert paired[0] == paired[-1]
         result[mode] = dict(
             server=rows[0]["server"], stores=["sqlite"] if mode == "publish" else ["file", "sqlite"],

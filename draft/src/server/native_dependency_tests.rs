@@ -593,3 +593,64 @@ fn switched_native_commit_preserves_verified_selection() -> Result<()> {
     }
     Ok(())
 }
+
+/// Inventory the ordinary Linux build graph without compiling every dependent.
+/// Load exact checked-in snapshots only in this disposable graph fixture.
+#[cfg(feature = "unified-conformance")]
+#[test]
+#[ignore = "requires the maintained Linux package catalog"]
+fn usize_feature_consumers() -> Result<()> {
+    let root = Path::new(env!("CARGO_MANIFEST_DIR"));
+    let catalog: Value = serde_json::from_slice(
+        &fs::read(root.join("tests/fixtures/maintained_feature_profiles.json")).unwrap(),
+    ).unwrap();
+    let mut report = BTreeMap::new();
+    let target = native::LINUX_X86_64;
+    for paths in catalog["profiles"].as_object().unwrap().values() {
+        let paths = paths.as_array().unwrap();
+        if !paths.iter().any(|p| p.as_str().unwrap().ends_with("/syscalls")) {
+            continue;
+        }
+        let state = private_state_directory();
+        let mut server = Server::open(state.path())?;
+        for path in paths {
+            let path = path.as_str().unwrap();
+            // The independent numerical selection has no syscall dependency.
+            if path.ends_with("/libm") {
+                continue;
+            }
+            let (program, id) = Server::load_snapshot(&root.join("../..").join(path))?;
+            assert_eq!(catalog["pins"][path], Server::unified_version_hash(&program)?);
+            let name = program.name.clone();
+            server.state.activate(&id, program);
+            let program = server.active_unified(&name)?.unwrap().1;
+            let members = publication::target_members(&server, program, target, false)?;
+            let graph = members.capability_graph(&server, program, target, false)?;
+            let mut prior = graph["inventory"].clone();
+            let mut affected = Vec::new();
+            for (owner, info) in prior["owners"].as_object_mut().unwrap() {
+                if !owner.starts_with("syscalls[") {
+                    continue;
+                }
+                for (pin, row) in info["functions"].as_object_mut().unwrap() {
+                    if row["diagnostics"] == json!(["ValidationFailed: unsupported callback intermediate type USize (fixed 64-bit)"]) {
+                        assert_eq!(row["status"], "incomplete");
+                        affected.push(pin.clone());
+                        row["diagnostics"] = json!(["ValidationFailed: callback intermediate requires a target word profile"]);
+                    }
+                }
+            }
+            let old = hash(&("adr-076/selected-graph/v1", &prior))?;
+            assert_eq!(graph["digest"] == old, affected.is_empty());
+            let item = json!({"previous":old, "current":graph["digest"], "affected":affected});
+            if let Some(other) = report.insert(path, item.clone()) {
+                assert_eq!(other, item);
+            }
+        }
+    }
+    let expected: Value = serde_json::from_slice(
+        &fs::read(root.join("tests/fixtures/usize_feature_graphs.json")).unwrap(),
+    ).unwrap();
+    assert_eq!(json!(report), expected);
+    Ok(())
+}

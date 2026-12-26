@@ -1,0 +1,493 @@
+{
+  "format": "llmlang-u64-decimal/v1",
+  "keys": {
+    "body_conformance": "75139bdad926df1e8481f212c280d4f0e292e0f5723bc1f705f6987d9fa3f880",
+    "call_refinement": "606a721e6447b8e108cd6a76cb993850d8cf21a9d75a0d20f58adc414a345aac",
+    "public_refinement": "ac2ba2981a5713a3a2f57164c63833515c50d9951844de7e657735f00d9b4a6d"
+  },
+  "linked_phases": [
+    "builtin",
+    "syscalls",
+    "stdlib",
+    "framing",
+    "cold",
+    "warm",
+    "commit",
+    "restart"
+  ],
+  "owner_phases": [
+    "builtin",
+    "syscalls",
+    "stdlib",
+    "cold",
+    "warm",
+    "commit",
+    "restart"
+  ],
+  "previous": "f3bae1c2a8e5be39571eb8b263d2577421b9d67a6c2ed17ff31bb83a6e7c6292",
+  "projection": "23509f33041368dc4e3b35867096fdd8efe50050b0d3ecf2a1171a0559816004",
+  "publish_phases": [
+    "builtin",
+    "syscalls",
+    "stdlib",
+    "commit"
+  ],
+  "roles": [
+    {
+      "contract_hash": "7acae13825412d0d98d8332c2dd50b2339bfc4d554834df08611aeb393b0a2f7",
+      "implementation_hash": "afaf780cb2106715d9358958447d42490396e8ba30fa2f62e0d6a919f0e85ef8",
+      "kind": "body_conformance",
+      "rule_hash": "54e1f3eb2fcf62f3cb64a10ecb9c525f9021cce7ffafe0c5473f5b7b2788df11",
+      "signature": {
+        "roles": [
+          {
+            "name": "result",
+            "shape": {
+              "struct_impl_hash": "48942927b2643dfce0709bc0d866ff0303151f733d19bc656d0c5ad2337f2706"
+            }
+          }
+        ]
+      },
+      "status": "VERIFIED",
+      "struct_impl_hash": "48942927b2643dfce0709bc0d866ff0303151f733d19bc656d0c5ad2337f2706"
+    },
+    {
+      "contract_hash": "7acae13825412d0d98d8332c2dd50b2339bfc4d554834df08611aeb393b0a2f7",
+      "implementation_hash": "afaf780cb2106715d9358958447d42490396e8ba30fa2f62e0d6a919f0e85ef8",
+      "interface_hash": "29607a5b67bf0f09f129f169fddd6385c4c07cc8b3635819b292b0fc3393eaff",
+      "kind": "public_refinement",
+      "rule_hash": "54e1f3eb2fcf62f3cb64a10ecb9c525f9021cce7ffafe0c5473f5b7b2788df11",
+      "signature": {
+        "roles": [
+          {
+            "name": "result",
+            "shape": {
+              "struct_impl_hash": "48942927b2643dfce0709bc0d866ff0303151f733d19bc656d0c5ad2337f2706"
+            }
+          }
+        ]
+      },
+      "status": "VERIFIED",
+      "struct_impl_hash": "48942927b2643dfce0709bc0d866ff0303151f733d19bc656d0c5ad2337f2706"
+    },
+    {
+      "caller_impl_hash": "5805c14dfdb0cf5972e78f1057432cc9a4a05fdc20babd18d3c9e94f0d2b9b6e",
+      "contract_hash": "7acae13825412d0d98d8332c2dd50b2339bfc4d554834df08611aeb393b0a2f7",
+      "implementation_hash": "afaf780cb2106715d9358958447d42490396e8ba30fa2f62e0d6a919f0e85ef8",
+      "kind": "call_refinement",
+      "rule_hash": "54e1f3eb2fcf62f3cb64a10ecb9c525f9021cce7ffafe0c5473f5b7b2788df11",
+      "signature": {
+        "roles": [
+          {
+            "name": "result",
+            "shape": {
+              "struct_impl_hash": "48942927b2643dfce0709bc0d866ff0303151f733d19bc656d0c5ad2337f2706"
+            }
+          }
+        ]
+      },
+      "status": "VERIFIED",
+      "struct_impl_hash": "48942927b2643dfce0709bc0d866ff0303151f733d19bc656d0c5ad2337f2706"
+    }
+  ],
+  "server": "801894bd29f6a32d2051391b97eb44901fbafc3542d278053ff6279e893b270a",
+  "stores": {
+    "file": {
+      "damaged": {
+        "archive": "27e9db28a03dec8d4b73a6bfa62d3e0be85b9187f73d077c317bc9e5e8674447",
+        "checked": [
+          0,
+          0,
+          0,
+          2,
+          3,
+          3,
+          3
+        ],
+        "obligations": 62,
+        "refused": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "regenerated": {
+          "body_conformance": "a5fa626160ca4d9ab454d920f8716acd2397ec8fa62478f600cad4dfa40194ad"
+        },
+        "runs": 329,
+        "starts": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "linked": {
+        "projection": "a4cc91522851bc95f5c22e246acc0af33f7f223b89d13c106e9a18e72eb9b798",
+        "starts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "status": "PARTIALLY_VERIFIED",
+        "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a"
+      },
+      "owner": {
+        "archive": "0a8c8e2565394c6aa783877b0015a868e6c9f338d052e57a8349119b6b93709d",
+        "checked": [
+          0,
+          0,
+          0,
+          3,
+          3,
+          3,
+          3
+        ],
+        "obligations": 62,
+        "refused": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "regenerated": {},
+        "runs": 329,
+        "starts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "previous": {
+        "archive": "0a8c8e2565394c6aa783877b0015a868e6c9f338d052e57a8349119b6b93709d",
+        "checked": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "obligations": 62,
+        "refused": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "runs": 329,
+        "starts": [
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0
+        ]
+      },
+      "publish": {
+        "archive": "655e169ac734fee2f9e7b4e9a82cd95a0e96c74adc4b656ad467895f56cb7409",
+        "checked": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "issued": {
+          "8409f589b7cc1812dd353b645f0a2adf1521116c2e049de7f6b1bb08fca0bf9a": {
+            "digest": "801cb734f80d8d320f3d18de74338820a431e4f6d882196e04d92fff0e91d6b6",
+            "issuer": "09bd29761751e4ddb20585b406f9764633aa5fb000868121911fed0eaed826e2",
+            "key": "ac2ba2981a5713a3a2f57164c63833515c50d9951844de7e657735f00d9b4a6d",
+            "obligation": "390322a0fa0046073a4123da72bd29d195e82b50d17f7df7b7827d02c583c0ee"
+          },
+          "d0baaa2aa4fe931f7f9cf6dd4e538331cebbb69cf1ae78ba00866b894d578185": {
+            "digest": "2f83c0ec3c183d3fff148b111f8c9477f1d6ea82a3560ec0c3a829b0d7cc1880",
+            "issuer": "09bd29761751e4ddb20585b406f9764633aa5fb000868121911fed0eaed826e2",
+            "key": "75139bdad926df1e8481f212c280d4f0e292e0f5723bc1f705f6987d9fa3f880",
+            "obligation": "124a166d8602812d8e7a8e4bf15e07d60bd96e4da9ab74c8193b75aaa9e00422"
+          },
+          "d0f0f2edb571e530bca13f78407d1b069988c4387fc9eb35f0f3fe3746dbc929": {
+            "digest": "12bc8e531fa171c86e56cd72c5555c43b8538c2eea7a18f1d7647ab44ab93a2f",
+            "issuer": "09bd29761751e4ddb20585b406f9764633aa5fb000868121911fed0eaed826e2",
+            "key": "606a721e6447b8e108cd6a76cb993850d8cf21a9d75a0d20f58adc414a345aac",
+            "obligation": "f3a5e3df92edad5e01cf7f4a49b9bdb0174f33516d3c51a32206cd9d1ea5d60a"
+          }
+        },
+        "obligations": 59,
+        "publication": "7fe4c1a0235b900bb2b39e165b490c3e1b1a37d294fd316e089b21af9b818791",
+        "refused": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "runs": 290,
+        "starts": [
+          0,
+          0,
+          0,
+          3
+        ]
+      },
+      "swap": {
+        "archive": "c2b3e346a441bfb00ac6bccdd17f5775a93907776f3690cfd391eb1ab888ffa6",
+        "checked": [
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ],
+        "obligations": 62,
+        "refused": [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "regenerated": {
+          "body_conformance": "d4d11e0527709f8a877378b4690e1d7ffece06d7c9105619e82f6357f78cd765",
+          "public_refinement": "a2bae7d2b144aff085037197c36625b1ffdadb988afb81211634585e54b19347"
+        },
+        "runs": 329,
+        "starts": [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ]
+      }
+    },
+    "sqlite": {
+      "damaged": {
+        "archive": "27e9db28a03dec8d4b73a6bfa62d3e0be85b9187f73d077c317bc9e5e8674447",
+        "checked": [
+          0,
+          0,
+          0,
+          2,
+          3,
+          3,
+          3
+        ],
+        "obligations": 62,
+        "refused": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ],
+        "regenerated": {
+          "body_conformance": "c08914e8eff917189713248501852ea79a4e01d6e78127baad6ff50b89716bf3"
+        },
+        "runs": 329,
+        "starts": [
+          0,
+          0,
+          0,
+          1,
+          0,
+          0,
+          0
+        ]
+      },
+      "linked": {
+        "projection": "a4cc91522851bc95f5c22e246acc0af33f7f223b89d13c106e9a18e72eb9b798",
+        "starts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "status": "PARTIALLY_VERIFIED",
+        "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a"
+      },
+      "owner": {
+        "archive": "0a8c8e2565394c6aa783877b0015a868e6c9f338d052e57a8349119b6b93709d",
+        "checked": [
+          0,
+          0,
+          0,
+          3,
+          3,
+          3,
+          3
+        ],
+        "obligations": 62,
+        "refused": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "regenerated": {},
+        "runs": 329,
+        "starts": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "previous": {
+        "archive": "0a8c8e2565394c6aa783877b0015a868e6c9f338d052e57a8349119b6b93709d",
+        "checked": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "obligations": 62,
+        "refused": [
+          0,
+          0,
+          0,
+          0,
+          0,
+          0,
+          0
+        ],
+        "runs": 329,
+        "starts": [
+          0,
+          0,
+          0,
+          3,
+          0,
+          0,
+          0
+        ]
+      },
+      "publish": {
+        "archive": "655e169ac734fee2f9e7b4e9a82cd95a0e96c74adc4b656ad467895f56cb7409",
+        "checked": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "issued": {
+          "01ec0a51a154718a0a4db342dfa0b4d3f358776a253f678e2d992299bed8a020": {
+            "digest": "2f83c0ec3c183d3fff148b111f8c9477f1d6ea82a3560ec0c3a829b0d7cc1880",
+            "issuer": "77e848287bdf60ab563b402f491022be5c5be4a8b76d4527543c8a75f495f0ee",
+            "key": "75139bdad926df1e8481f212c280d4f0e292e0f5723bc1f705f6987d9fa3f880",
+            "obligation": "124a166d8602812d8e7a8e4bf15e07d60bd96e4da9ab74c8193b75aaa9e00422"
+          },
+          "9fc81238a3749327df7be28d97cbbf7cd50754eb73a5442fe2a1149a1f082a19": {
+            "digest": "801cb734f80d8d320f3d18de74338820a431e4f6d882196e04d92fff0e91d6b6",
+            "issuer": "77e848287bdf60ab563b402f491022be5c5be4a8b76d4527543c8a75f495f0ee",
+            "key": "ac2ba2981a5713a3a2f57164c63833515c50d9951844de7e657735f00d9b4a6d",
+            "obligation": "390322a0fa0046073a4123da72bd29d195e82b50d17f7df7b7827d02c583c0ee"
+          },
+          "c9cc490384f4866d145be7904402acb3c2c4a817a82496cfe7095fa35a54bcd2": {
+            "digest": "12bc8e531fa171c86e56cd72c5555c43b8538c2eea7a18f1d7647ab44ab93a2f",
+            "issuer": "77e848287bdf60ab563b402f491022be5c5be4a8b76d4527543c8a75f495f0ee",
+            "key": "606a721e6447b8e108cd6a76cb993850d8cf21a9d75a0d20f58adc414a345aac",
+            "obligation": "f3a5e3df92edad5e01cf7f4a49b9bdb0174f33516d3c51a32206cd9d1ea5d60a"
+          }
+        },
+        "obligations": 59,
+        "publication": "0a8c8e2565394c6aa783877b0015a868e6c9f338d052e57a8349119b6b93709d",
+        "refused": [
+          0,
+          0,
+          0,
+          0
+        ],
+        "runs": 290,
+        "starts": [
+          0,
+          0,
+          0,
+          3
+        ]
+      },
+      "swap": {
+        "archive": "c2b3e346a441bfb00ac6bccdd17f5775a93907776f3690cfd391eb1ab888ffa6",
+        "checked": [
+          0,
+          0,
+          0,
+          1,
+          3,
+          3,
+          3
+        ],
+        "obligations": 62,
+        "refused": [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ],
+        "regenerated": {
+          "body_conformance": "dd64b108a9742d4f330ccebce3be52de3826bacbb84b29eb2791dffce28fad35",
+          "public_refinement": "aeb01cbb97bd2865037818ce11a6332f374bd4d24617675b27c23d6f3cbee5c7"
+        },
+        "runs": 329,
+        "starts": [
+          0,
+          0,
+          0,
+          2,
+          0,
+          0,
+          0
+        ]
+      }
+    }
+  },
+  "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+  "wire": "ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11",
+  "witness_bytes": 224
+}

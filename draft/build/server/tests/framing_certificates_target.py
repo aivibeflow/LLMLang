@@ -7,7 +7,7 @@ import json
 import os
 from pathlib import Path
 
-from verification_maintained_cache import CATALOG, FRAMING_PACKAGE_HITS, digest, scope, session
+from verification_maintained_cache import CATALOG, CSTRING, FRAMING_PACKAGE_HITS, comparable_queries, digest, scope, session
 
 PACKAGES = CATALOG.parents[1] / "packages"
 FRAMING = "bootstrap_spg_framing"
@@ -48,19 +48,30 @@ def validate(records, mode):
     imports = records[:4]
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
     # The previous reader solved the provider while importing stdlib.
-    trim = imports[2]["certificates"] == 13
+    # Publication 330 retains the earlier CString certificate alongside
+    # the one bound to the current runtime. Only one can satisfy this job.
+    repinned = imports[2]["runs"] == 330
+    records_present = repinned or imports[2]["certificates"] == 19
+    cstring = records_present or imports[2]["certificates"] == 15
+    before_cstring = mode == "cstring-previous"
+    if before_cstring:
+        assert cstring
+        mode = "consume"
+    trim = cstring or imports[2]["certificates"] == 13
     if mode == "trim-previous":
         assert trim
         mode = "lane-previous"
         nested_hits = 8
     else:
         nested_hits = {"baseline": 2, "previous": 7, "owner-only": 8}.get(mode, 9 if trim else 8)
+    added = int(cstring and not before_cstring and mode in ("consume", "damaged", "word-damaged", "lane-damaged", "lane-publish"))
+    nested_hits += added
     linked = mode not in ("baseline", "previous", "owner-only")
     later = 0 if linked else {2: 0, 7: 4, 8: 5}[nested_hits]
     assert [r["direct"] for r in imports] == [0, 0, 10 - nested_hits, later]
     count = imports[3]["certificates"]
     assert count == {"publish": 53, "lane-publish": 55}.get(mode, 57)
-    assert [r["certificates"] for r in imports[:3]] == [0, 0, 13 if trim else 11]
+    assert [r["certificates"] for r in imports[:3]] == [0, 0, 20 if repinned else 19 if records_present else 15 if cstring else 13 if trim else 11]
     assert not any(r["batches"] for r in records)
     phases = {"lane-publish": ["commit"], "lane-damaged": ["cold"], "publish": ["commit"], "damaged": ["cold"], "word-damaged": ["cold"]}.get(
         mode, ["cold", "warm", "commit", "restart"])
@@ -74,8 +85,8 @@ def validate(records, mode):
     # The owner-only reader regenerated append and scan witnesses during
     # framing verification. Both now replay against selected stdlib rows.
     generated += int(nested_hits >= 8)
-    providers = 2 if linked else 0
-    generated -= providers
+    providers = 2 + added if linked else 0
+    generated -= providers - added
     for i, row in enumerate(records[4:]):
         stats = row["cache"]
         history = stats["verification_runs"]
@@ -83,12 +94,12 @@ def validate(records, mode):
         assert row["direct"] == 52 - avoided
         # Selected output checks also replay selected stdlib proofs.
         # These are nested lookups, outside the framing report itself.
-        nested_misses = 14 - nested_hits
+        nested_misses = 14 + added - nested_hits
         # Three standalone provider checks and five linked output checks.
-        extra = 8 if linked else 0
+        extra = 8 + added if linked else 0
         assert history["lookups"] == {
             "hits": avoided + providers + nested_hits + extra,
-            "misses": 54 - avoided - providers + nested_misses - (5 if linked else 0)}
+            "misses": 54 + added - avoided - providers + nested_misses - (5 if linked else 0)}
         assert history["solver_checks_avoided"] == avoided + providers
         assert history["local_rows"] == avoided - package
         assert history["package_rows"] == history["package_solver_checks_avoided"] == package + providers
@@ -98,7 +109,7 @@ def validate(records, mode):
             assert row["status"] == "PARTIALLY_VERIFIED"
             if linked:
                 assert row["linked_proofs"] == records[4]["linked_proofs"]
-                assert set(row["linked_proofs"]) == {SEARCH, "0564c2d5ea55615a4c6d8867550386d088423abc5ad67861c116af88efaba627"}
+                assert set(row["linked_proofs"]) == ({CSTRING} if added else set()) | {SEARCH, "0564c2d5ea55615a4c6d8867550386d088423abc5ad67861c116af88efaba627"}
             for key in ("projection", "checks", "queries", "proofs"):
                 assert row[key] == records[4][key]
         if row["phase"] == "restart":
@@ -139,6 +150,11 @@ def compare_damaged(directory, paired):
             assert solved == set(rows[-1]["solved"])
 
 
+def comparable(row):
+    return (row["projection"], row["status"], row["comparable_checks"],
+            tuple(q for q in row["queries"] if q != CSTRING))
+
+
 def compare(directory):
     """Check the same six isolated consumer arms and the exact corrupt run IDs."""
     changed = set((directory / "changed").read_text().splitlines())
@@ -153,7 +169,7 @@ def compare(directory):
             stores.append([dict(row, store=None) for row in rows])
             for row in rows:
                 if "projection" in row:
-                    semantics.add(digest([row[k] for k in ("projection", "status", "queries", "checks")]))
+                    semantics.add(comparable(row))
         assert stores[0] == stores[1]
         cold = stores[0][4]
         solves = set(cold["solved"])
@@ -209,6 +225,9 @@ def run(binary, root, source, mode, store, *, stdlib_path=None):
                 checks = report["sequence_checks"]
                 row["checks"] = digest([{k: c.get(k) for k in (
                     "implementation_hash", "kind", "rule_hash", "history_query_digest", "status")} for c in checks])
+                row["comparable_checks"] = digest([{k: c.get(k) for k in (
+                    "implementation_hash", "kind", "rule_hash", "history_query_digest", "status")}
+                    for c in comparable_queries(checks)])
                 selected = [c for c in checks if c["kind"] == "body_conformance" and c["predicate"] in EXPECTED]
                 if name == FRAMING:
                     assert {c["predicate"] for c in selected} == EXPECTED and len(selected) == 2
@@ -260,6 +279,11 @@ def run(binary, root, source, mode, store, *, stdlib_path=None):
                 path = stdlib_path
             call(name, "import", "import_package", {"path": str(path)})
             runs = inspect(client, name)
+            if name == "stdlib" and len(runs) == 330:
+                assert runs["f71f89e97657a0a5f3458dc7305e779c107e065977edd1931160d78168f6445e"]["obligationHash"] == (
+                    "73269a7aed6c84b6213c937137c136178afd0c3824504baa64908efcfc0868b7")
+                assert runs["d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac"]["obligationHash"] == (
+                    "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2")
             records[-1]["runs"] = len(runs)
             records[-1]["verified"] = sum(r["status"] == "VERIFIED" for r in runs.values())
             records[-1]["certificates"] = sum("certificate" in r for r in runs.values())

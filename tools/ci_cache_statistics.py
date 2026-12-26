@@ -29,6 +29,86 @@ FIELDS = {
 }
 
 
+# Optional journal-only details. Trace truncation never affects these counts.
+BACKEND = """
+prepared_hits prepared_misses missing_backend boogie_version_started z3_version_started
+version_reused fingerprint_reused fingerprint_derived receipt_full receipt_partial
+receipt_miss receipt_unavailable procedures_restored procedures_fresh
+scalar_batches_requested refinement_batches_requested batch_process_complete
+z3_sat z3_unsat z3_unknown z3_error package_certificates local_certificates local_verdicts
+""".split()
+
+
+def optional_counts(entry, values):
+    disk = entry["cache_stats"].get("generation_disk")
+    if disk is not None:
+        if isinstance(disk, dict) and all(type(disk.get(k)) is int and disk[k] >= 0 for k in ("hits", "misses")):
+            values.update(generation_disk_records=1, generation_disk_hits=disk["hits"],
+                          generation_disk_misses=disk["misses"])
+        else:
+            values["generation_disk_invalid"] = 1
+    if "backend" not in entry:
+        return
+    b = entry["backend"]
+    starts = values.get("boogie_batches_started")
+    if (not isinstance(b, dict) or starts is None
+            or not all(type(b.get(k)) is int and b[k] >= 0 for k in BACKEND)
+            or sum(b[k] for k in ("z3_sat", "z3_unsat", "z3_unknown", "z3_error")) != values["z3_started"]
+            or not b["batch_process_complete"] <= starts <= (
+                b["scalar_batches_requested"] + b["refinement_batches_requested"])
+            or b["package_certificates"] + b["local_certificates"] + b["local_verdicts"] != values["history_hits"]):
+        values["backend_invalid"] = 1
+        return
+    values.update({k: b[k] for k in BACKEND})
+    values.update(backend_records=1, backend_batches_started=starts)
+
+
+def backend_markdown(total):
+    if not total:
+        return []
+    c = collections.Counter(total)
+    def rate(name):
+        return ratio(c[name + "_hits"], c[name + "_hits"] + c[name + "_misses"])
+
+    lines = ["", "### Cache lookup coverage", "",
+             f"Generation hits {rate('generation')}, including disk restores. "
+             f"Disk hits {rate('generation_disk')} across {c['generation_disk_records']}/{c['records']} operations. "
+             f"Verdict hits {rate('verdict')}. Each denominator is hits plus misses for that lookup family.",
+             f"Reported certificates generated {c['certificates_generated']}, replayed {c['certificates_replayed']}. "
+             "Certificate evidence may overlap history rechecks. A recheck alone is never a verdict hit.",
+             "", f"Backend detail covers {c['backend_records']}/{c['records']} recorded operations "
+             f"({c['backend_invalid']} invalid backend details, {c['generation_disk_invalid']} invalid disk details)."]
+    if not c["backend_records"]:
+        return lines
+
+    lookups = c["receipt_full"] + c["receipt_partial"] + c["receipt_miss"]
+    requested = c["scalar_batches_requested"] + c["refinement_batches_requested"]
+    started = c["backend_batches_started"]
+    lines += [
+        "", "### Backend detail for covered operations", "",
+        "| Measurement | Count or hit rate |", "| --- | --- |",
+        f"| Scalar preparation hits / attempts | {rate('prepared')} |",
+        f"| Missing scalar backend before version probes | {c['missing_backend']} |",
+        f"| Version processes started by scalar verification, Boogie / Z3 | {c['boogie_version_started']} / {c['z3_version_started']} |",
+        f"| Boogie version observations reused | {c['version_reused']} |",
+        f"| Proof scope digest hits / attempts | {ratio(c['fingerprint_reused'], c['fingerprint_reused'] + c['fingerprint_derived'])} |",
+        f"| Full receipt hits / attempted function lookups | {ratio(c['receipt_full'], lookups)} |",
+        f"| Partial receipts / misses / functions without key | {c['receipt_partial']} / {c['receipt_miss']} / {c['receipt_unavailable']} |",
+        f"| Restored / fresh scalar procedures | {c['procedures_restored']} / {c['procedures_fresh']} |",
+        f"| Requested proof batches, scalar / dependency refinement | {c['scalar_batches_requested']} / {c['refinement_batches_requested']} |",
+        f"| Proof processes started / completed | {started} / {c['batch_process_complete']} |",
+        f"| Unstarted / started without completion | {requested - started} / {started - c['batch_process_complete']} |",
+        f"| Direct Z3 checks, SAT / UNSAT / unknown / error | {c['z3_sat']} / {c['z3_unsat']} / {c['z3_unknown']} / {c['z3_error']} |",
+        f"| History hits, package recheck / local recheck / local verdict | {c['package_certificates']} / {c['local_certificates']} / {c['local_verdicts']} |",
+        "",
+        "Direct Z3 counts check attempts, including transport errors. Z3 work inside Boogie is unobserved. "
+        "Process completion includes unsuccessful proofs. Procedures include domain probes. "
+        "Full and partial receipts overlap verdict hits. Unavailable keys are outside the lookup denominator. "
+        "History hits count admissions, while rows above count reported evidence.",
+    ]
+    return lines
+
+
 def journal(path, observations=None):
     counts = collections.Counter()
     native = collections.Counter()
@@ -68,6 +148,7 @@ def journal(path, observations=None):
                         or detail["secondary_hits"] > misses):
                     raise ValueError("inconsistent history miss counters")
                 values["history_detail_records"] = 1
+                values["history_unresolved"] = misses - detail["secondary_hits"]
             if "native_cleanup_proofs" in stats:
                 lookups = stats["native_cleanup_proofs"]
                 for key in ("hits", "misses"):
@@ -76,6 +157,7 @@ def journal(path, observations=None):
                         raise ValueError(f"invalid counter: native_cleanup_proofs.{key}")
                     native[key] += value
                 native["reported_records"] += 1
+            optional_counts(entry, values)
             if observations is not None:
                 observations.add(entry, op)
             values["records"] = 1
@@ -150,7 +232,7 @@ def markdown(summary):
     lines = [
         "## LLMLang verification cache",
         "",
-        "| CI suite | Operations | Direct Z3 starts | Package rows | Local rows | Certificates rechecked | Z3 checks avoided by history | By package rows | History hit rate | Package share of direct Z3 starts + history savings |",
+        "| CI suite | Operations | Direct Z3 checks | Package rows | Local rows | Certificates rechecked | Z3 checks avoided by history | By package rows | History hit rate | Package share of direct Z3 checks + history savings |",
         "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |",
     ]
     for name, row in summary["jobs"].items():
@@ -164,10 +246,9 @@ def markdown(summary):
         lines.append("| " + " | ".join(map(str, (label, *metrics(summary["total"])))) + " |")
     lines += [
         "",
-        "Scope: instrumented LLMLang workspace verify/commit and native build verification in these suites. "
-        "Other CI jobs do not use this runtime cache. Direct Z3 checks exclude Boogie subprocesses; "
-        "the history hit rate is admitted lookups divided by attempted history lookups, "
-        "not a percentage of every CI check. Missing journals are not zeros.",
+        "Coverage includes recorded workspace verify and commit verification passes and independent "
+        "backend verification during builds or imports. Direct Z3 checks exclude Boogie subprocesses. "
+        "The history hit rate divides admissions by attempted history lookups. Missing journals are excluded.",
     ]
     if "proof_identities" in summary:
         lines.extend(ci_proof_trace.render(summary["proof_identities"]))
@@ -175,6 +256,7 @@ def markdown(summary):
         total = summary["total"]
         lines += ["", f"Boogie batches started (separate from direct Z3): {total['boogie_batches_started']} "
                   f"across {total['boogie_records']}/{total['records']} recorded operations with batch counters."]
+    lines.extend(backend_markdown(summary["total"]))
     if summary["total"].get("history_detail_records"):
         lines += [
             "",
@@ -193,7 +275,8 @@ def markdown(summary):
             "",
             "The two candidate columns partition reported history misses. Secondary hits are the "
             "subset discharged by local receipt or certificate replay before the solver path. "
-            "Older records have no breakdown.",
+            f"Remaining misses in covered records {summary['total']['history_unresolved']}. "
+            "These may reach a solver. Older records have no breakdown.",
         ]
     if native := summary.get("native_cleanup_proofs"):
         lines += [

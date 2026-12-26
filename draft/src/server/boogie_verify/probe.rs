@@ -96,9 +96,11 @@ pub(super) fn proof_scope(inputs: ProofInputs) -> Option<String> {
     CURRENT.with_borrow_mut(|request| {
         if let Some((previous, digest)) = request.as_ref().and_then(|r| r.scope.as_ref()) {
             if previous == &inputs {
+                crate::ci_trace::backend(|b| b.fingerprint_reused += 1);
                 return Some(digest.clone());
             }
         }
+        crate::ci_trace::backend(|b| b.fingerprint_derived += 1);
         let digest = crate::hash(&(
             "llmlang-rust-boogie-proof/v2", &inputs.server,
             std::env::consts::ARCH, std::env::consts::OS, &inputs.tools,
@@ -125,6 +127,7 @@ pub(super) fn version(boogie: &Path, z3: &Path, run: impl FnOnce() -> Value) -> 
             CURRENT.with_borrow_mut(|scope| {
                 scope.as_mut().unwrap().observation = Some((old, result.clone()));
             });
+            crate::ci_trace::backend(|b| b.version_reused += 1);
             return result;
         }
     }

@@ -39,7 +39,7 @@ requests on both executables, compares their package emissions and
 executes a projected capacity helper with malformed input controls.
 The process controls also test allocation denial, command projections
 and successful single and paired frames. The standalone Stage 0 output
-is 814,451 bytes. The two resulting processes each emit the same 631,525
+is 814,449 bytes. The two resulting processes each emit the same 631,525
 bytes for the compiler package. These are different stages of translation.
 
 ```sh
@@ -264,7 +264,7 @@ over all 10,698 output bytes. This control confers no current behavioral
 contract on the historical renderer. Its text is never compiled.
 
 The two stores reproduce the same sorted JSON evidence digest
-`1afe51246b69eb506f09c81fea3316cb2a9e2017096bc284ed5832d2cc1ccac3`.
+`2d0d9fcc793fcfd58a1e02f2e5b69d1bf337bd611087428acbeb60ddb305d89f`.
 The harness rejects changed proof identities, body indices, literal tables
 and write order. Each frozen generation independently checks seven
 positive cases and 34 refusals. A Linux driver links only the five distinct
@@ -370,14 +370,17 @@ and four validator edges retain their original empty requirements. These
 local queries do not create new exported rules or portable history rows.
 The validator keeps its separate linked check.
 
-On both stores the integrated workspace reused nine local verdicts and
+On both stores the integrated workspace reused eight local verdicts and
 ran 25 queries (capacity, eight parsers and sixteen projection steps).
-Restarting with the same toolchain and process environment reused all 34
-local verdicts with zero solver calls. Rotating the 31 local receipts
-(six from import and 25 from verification) among the wrong keys forced
-31 checks, including every projection lemma. In all three phases the
+Restarting with the same toolchain and process environment reused all 33
+local verdicts with zero solver calls. The selected CString provider
+now replays a certificate bound to the current trap assumption.
+Rotating the 30 local receipts (five from import and 25 from
+verification) among the wrong keys forced 30 checks, including every projection lemma. In all three phases the
 selected stdlib append certificate was independently replayed against
 the current body, obligation and query. The current ledger digest is
+`0e80093ad90339202f5f54577f3188a18436d29a44f79daffd78243fdfe58c63`.
+The previous runtime assumption, frame query and linked digests gave
 `7e9af3b6d3b444925773db398e53a75b1bb73e6b38acaa9ba58203c86262adfd`.
 The earlier digest
 `08f4b39b3ec5ca065cd38c806c2697d87863f048300898bff4bfdfb0b8426a92`
@@ -453,7 +456,7 @@ pins the handoff and each of the 35 emitted definitions independently.
 The File run restored 49 bindings. The generated `compiler-calls.json`
 accounts for 53 edges within the compiler and 39 to stdlib. The selected
 runtime also depends on four syscall and two builtin bindings. The seed
-Rust was 814,451 bytes, the prepared runtime 194,512 bytes and the owned
+Rust was 814,449 bytes, the prepared runtime 194,510 bytes and the owned
 module 631,525 bytes. Both generations rejected nine altered bundles on
 the check and compile routes, a wrong version and the wrong member scope.
 The tool rejected a changed seed, changed runtime receipt, missing or
@@ -1120,3 +1123,59 @@ The same applies to the host implementation, authentication, snapshot
 integrity and toolchain assumptions above. The check assumes successful
 allocation, conversion and complete I/O. It proves neither termination
 nor native machine-code correctness and grants no new authority.
+
+### Installed scalar launcher acceptance (U128 and U147)
+
+After the translation check, keep the same absolute paths, Cargo
+artifacts, server dep-info and Rust toolchain. Use a fresh output path.
+
+```sh
+python3 -B draft/build/server/tests/current_scalar_acceptance_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/check/selfbuild" \
+  "$work/verified" "$work/host-build.jsonl" \
+  "$work/scalar-semantics/published/checkout/ordered_extent" "$work/scalar-acceptance"
+```
+
+The [audit](../../build/server/tests/current_scalar_acceptance_e2e.py)
+checks the indexed archive against the maintained compiler and framing
+packages, all 35 named members, selected call graph, seed, runtime and
+owned Rust. It lowers the pinned first callable branch of `main` with the
+selected stdout and write_all bindings. A [syntax comparison](../../build/server/tests/fixtures/compiler_launcher_ast.rs)
+requires that entire expression in both the seed closure and the owned
+entry, including error returns, frame and ticket strides and final write.
+It detects all three deliberate changes to those last operations.
+
+The audit reconstructs both adapter sources with the installed issuer,
+checks the actual rustc dependency sets and relinks each into scratch.
+Both images must match the installed bytes. Changing the host requires
+reinstalling both adapters even if compiler sources are unchanged.
+The installer refuses partial or duplicate stage rosters. Cargo records,
+dep-info, source files and the local build environment must be trusted.
+The audit records host input hashes but does not reproduce the host binary.
+
+The MCP tool takes an active package name, exact version, Linux x86-64
+target and stage. Only omission leaves the optional unit digest open.
+Explicit null, positional input, arbitrary bodies, paths and user receipts
+are invalid. The server checks live publication and identities, reprojects
+current verification on a copy and requires exact obligation coverage
+and stored successes. Its digest binds the snapshot, registry, query,
+current toolchain, verification contexts, selected bindings and ordered
+member fields including the checked call ticket. The host releases Rust
+only after clean process completion and exact consumption of the expected
+output. Cache statistics are part of the reply, outside the unit digest.
+
+For `ordered_extent` the audit checks all five obligation contexts and
+reconstructs the packet from archived rows and returned evidence. Cold
+Stage1 and reopened Stage2 on File agree on the complete evidence and
+542 bytes (SHA-256 `3deee6d9ef78a14c20be36f0ae9a9707174dcc1be93da402d961d16a821a1a82`).
+Nine invalid requests per stage must fail. The generated `acceptance.json`
+records this local installation and reply. It grants no authorization.
+
+**Remaining limits.** The translation argument applies to the reviewed
+source rules under the preceding premises. AST agreement and repeatable
+linking do not prove executable simulation. Trusted host, digest, process
+credentials, snapshot and toolchain assumptions remain. Allocation and
+ownership in `reserve_output` and `convert_reserved_output`, complete I/O
+and eventual progress remain premises. The compiler ledger stays
+partially verified and native execution stays unchecked. No imported
+package, general compiler, release or clean bootstrap gate is certified.

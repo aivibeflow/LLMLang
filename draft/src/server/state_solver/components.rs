@@ -98,3 +98,107 @@ pub(super) fn values(
         })
         .collect()
 }
+
+fn operand(v: &Value, symbols: &BTreeMap<String, String>, call: &Value) -> Result<String> {
+    let actuals = list(&call["arguments"])?;
+    if let Some(op) = v.get("operator") {
+        let op = match text(op)? {
+            "==" => "=",
+            "!=" => "distinct",
+            "negate" => "-",
+            t @ ("<" | "<=" | ">" | ">=" | "and" | "or" | "not") => t,
+            _ => return Err(invalid("unknown projected contract operator")),
+        };
+        let args = list(&v["args"])?
+            .iter()
+            .map(|a| operand(a, symbols, call))
+            .collect::<Result<Vec<_>>>()?;
+        return Ok(format!("({op} {})", args.join(" ")));
+    }
+    if let Some(op) = v.get("arithmetic") {
+        let a = operand(&v["left"], symbols, call)?;
+        let b = operand(&v["right"], symbols, call)?;
+        return match text(op)? {
+            t @ ("+"|"-"|"*")=>Ok(format!("({t} {a} {b})")),
+            // Contract quotient is total and truncates toward zero. The
+            // independent checked provider must still exclude division by
+            // zero and MIN/-1. Bind operands once, even for nested terms.
+            "quotient"=>Ok(format!("(let ((qa {a}) (qb {b})) (ite (= qb 0) 0 (let ((q (div (ite (< qa 0) (- qa) qa) (ite (< qb 0) (- qb) qb)))) (ite (= (< qa 0) (< qb 0)) q (- q)))))")),
+            _=>Err(invalid("invalid projected arithmetic")),
+        };
+    }
+    if let Some(n) = v.get("constant") {
+        return constant(n);
+    }
+    if let Some(i) = v["formal"].as_u64() {
+        return value_at(
+            symbols,
+            text(
+                actuals
+                    .get(i as usize)
+                    .ok_or_else(|| invalid("missing projected actual"))?,
+            )?,
+        );
+    }
+    if v["result"] == true {
+        return value_at(symbols, text(&call["result"])?);
+    }
+    Err(invalid("invalid projected call predicate operand"))
+}
+
+// Weakest precondition for the executed call sequence. Fresh, bounded
+// results are universally quantified by the outer counterexample query.
+// A call's guarantee may only discharge goals after its own precondition.
+pub(super) fn call_conditions(
+    construction: &Value,
+    calls: &Value,
+    symbols: &BTreeMap<String, String>,
+    mut goal: String,
+) -> Result<String> {
+    for call in list(calls)?.iter().rev() {
+        let mut guard = String::from("true");
+        for flag in list(&call["guards"])? {
+            let (symbol, take) = if let Some(key) = flag.get("result") {
+                (value_at(symbols, text(key)?)?, &flag["take"])
+            } else {
+                (
+                    value_at(symbols, text(&construction["component_inputs"][1])?)?,
+                    flag,
+                )
+            };
+            let cond = if take == true {
+                symbol
+            } else {
+                format!("(not {symbol})")
+            };
+            guard = format!("(and {guard} {cond})");
+        }
+        let mut pre = String::from("true");
+        let mut post = String::from("true");
+        for rule in list(&call["rules"])? {
+            let term = if let Some(predicate) = rule.get("predicate") {
+                operand(predicate, symbols, call)?
+            } else {
+                let op = match text(&rule["op"])? {
+                    "==" => "=",
+                    "!=" => "distinct",
+                    t @ ("<" | "<=" | ">" | ">=") => t,
+                    _ => return Err(invalid("invalid projected scalar comparison")),
+                };
+                format!(
+                    "({op} {} {})",
+                    operand(&rule["left"], symbols, call)?,
+                    operand(&rule["right"], symbols, call)?
+                )
+            };
+            let out = if rule["post"] == true {
+                &mut post
+            } else {
+                &mut pre
+            };
+            *out = format!("(and {out} {term})");
+        }
+        goal = format!("(and (=> {guard} {pre}) (=> (=> {guard} {post}) {goal}))");
+    }
+    Ok(goal)
+}

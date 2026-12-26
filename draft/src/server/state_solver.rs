@@ -811,6 +811,10 @@ fn evaluate_construction(
         } else {
             vec![("state", &witness), ("arguments", arguments)]
         };
+        if let Some(calls) = job["projected_input"].get("calls") {
+            predicate = components::call_conditions(construction,calls,&arguments,predicate)?;
+            result["projected_calls"] = calls.clone();
+        }
         let certificate_route = certificates.filter(|_| can_certify_construction(job));
         prove_with_certificate(solver, &query, predicate, &models, &mut result, deadline,
             certificate_route, history.filter(|_| job.get("static_revision").is_none()), false)?;
@@ -1603,6 +1607,7 @@ fn projected_rows(job: &Value, rows: &[Value]) -> bool {
     let Some(rules) = job["rules"].as_array() else { return false };
     rows.len() == rules.len() && rows.iter().zip(rules).all(|(row, rule)| {
         row["kind"] == "structure_construction" && row["projected_input_digest"] == pin
+            && row.get("projected_calls") == source.get("calls")
             && row["rule_hash"] == rule["rule_hash"] && row["check_boundary"] == rule["check_boundary"]
             && row["component_path"] == job["construction"]["component_path"]
             && row["root_struct_impl_hash"] == job["construction"]["root_struct_impl_hash"]
@@ -1708,7 +1713,13 @@ impl Cache {
     }
 }
 
-fn evaluate_record_result(job: &Value, solver: &mut Solver, deadline: Instant) -> Result<Vec<Value>> {
+mod decimal;
+pub(crate) use decimal::verified as verified_record_result;
+
+fn evaluate_record_result(
+    job: &Value, solver: &mut Solver, deadline: Instant,
+    candidate: Option<(&decimal::Candidate, &super::verification_runs::History<'_>)>,
+) -> Result<Vec<Value>> {
     let mut result = job.clone();
     let inputs = result.as_object_mut().expect("record result job").remove("record_result")
         .expect("record result proof input");
@@ -1716,9 +1727,15 @@ fn evaluate_record_result(job: &Value, solver: &mut Solver, deadline: Instant) -
         serde_json::from_value::<BTreeMap<String, String>>(inputs[key].clone()).map_err(|error| invalid(error.to_string()))
     });
     let [arguments, fields, expected] = models;
+    if candidate.is_some_and(|(cert, history)| cert.replay(&mut result, history)) {
+        return Ok(vec![result]);
+    }
     prove_with_certificate(solver, text(&inputs["script"])?, text(&inputs["guarantee"])?.into(),
           &[("arguments", &arguments?), ("result", &fields?), ("expected", &expected?)],
           &mut result, deadline, None, None, true)?;
+    if let Some((cert, _)) = candidate {
+        cert.issue(&mut result);
+    }
     Ok(vec![result])
 }
 
@@ -1761,7 +1778,9 @@ pub(super) fn evaluate(
         for job in list(jobs)? {
             // With this route enabled, rebuild the exact query before replay.
             // A whole-job verdict receipt cannot stand in for certificate checking.
-            let certified = section == "state_construction_jobs" && certificates.is_some()
+            let decimal = history.filter(|owner| section == "record_result_jobs" && owner.decimal_owner(job))
+                .and_then(|_| decimal::Candidate::new(job, &request["package"]["manifest"]));
+            let certified = decimal.is_some() || section == "state_construction_jobs" && certificates.is_some()
                 && can_certify_construction(job);
             let key = cache
                 .as_ref()
@@ -1780,7 +1799,7 @@ pub(super) fn evaluate(
                     evaluate_compatibility(&inputs, job, structures, solver, deadline)?
                 }
                 "state_construction_jobs" => evaluate_construction(&inputs, job, solver, deadline, certificates.as_ref(), history)?,
-                "record_result_jobs" => evaluate_record_result(job, solver, deadline)?,
+                "record_result_jobs" => evaluate_record_result(job, solver, deadline, decimal.as_ref().zip(history))?,
                 "state_composition" => evaluate_composition(job, structures, solver, deadline)?,
                 "managed_region_jobs" => evaluate_managed_update(job, solver, deadline)?,
                 _ if job.get("composed_mutation").is_some() => {

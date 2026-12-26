@@ -74,13 +74,10 @@ impl NamedFunctionText {
         signature: &str,
         calls: Vec<PackageCall>,
     ) -> Result<(Self, Value)> {
-        let catalog = if frame::Catalog::descriptor_source(source) {
-            frame::Catalog::Descriptor
-        } else {
-            if source.trim_start().starts_with("// stdlib") {
-                return Err(invalid("unknown File buffer receipt"));
-            }
-            frame::Catalog::FileOpen
+        let catalog = match frame::Catalog::source_receipt(source)? {
+            Some(frame::Catalog::Descriptor) => frame::Catalog::Descriptor,
+            None => frame::Catalog::FileOpen,
+            Some(_) => return Err(invalid("unknown File buffer receipt")),
         };
         let ast = io::project_selected(signature, &calls, catalog)?;
         let block = compound::parse(source)?;
