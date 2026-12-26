@@ -158,3 +158,50 @@ retention or ownership transfer is established.
 ```sh
 python3 -B draft/build/server/tests/unified_aggregate_receipt.py draft/build/server/target/debug/llmlang-server
 ```
+
+## Retaining a native selection across a rejected commit (U090, U133, U134)
+
+A workspace verification can select foreign implementations during
+dependency admission even when the client omits `native_candidate`.
+Previously a failed commit could replace that revision's successful report
+with a rejection. A retry after restart then had no earlier artifact
+identity to compare against. The [recording step](../src/server/lib.rs)
+now applies the same preservation check to verification and commit before
+writing either verification history or workspace state. The failed result
+is returned with its diagnostics. A successful explicit verification can
+still replace the selection.
+
+The [transaction test](../build/server/tests/unified_native_transaction.py)
+publishes a three-caller aggregate callback and reopens the client. It
+runs File with a static-only archive and SQLite with a shared-only object.
+Both environments include the competing linkage form. The test removes
+the selected provider before commit and restarts with a different valid
+provider. Both commits fail. The successful recheck keeps the public
+callback requirement, implication and implementation proof identities.
+Foreign edge obligation hashes stay fixed while their concrete query
+hashes change. This comparison concerns proof identity and makes no claim
+about solver cache hits.
+
+Adding a version report after candidate verification changes the selected
+inputs even when artifact bytes are unchanged. Commit refuses until the
+metadata is reverified. An unsupported Apple target request cannot clear
+the earlier selection. The test compares the raw draft and publication
+tables, including obligations, across failed retries and restarts.
+
+After re-verification the Linux O0 witness executes all three exports.
+An edited candidate can change the VersionHash before publication. Its
+feature index is derived from the edited graph. The stored index is checked
+against the active publication, which is still authenticated independently
+along with every selected provider. Corrupting the live base index blocks
+verification. Restoring it allows the edited candidate to be checked.
+
+Removing the shared-reference C export invalidates the old workspace
+revision. The O3 selection drops precisely that caller's copy and callback
+plans. Replaying either obsolete plan fails. The O3 consumer executes the
+remaining by-value and exclusive-copy exports and checks that the original
+record stays unchanged. These controls retain the existing conditional
+foreign assumptions and do not execute Darwin code.
+
+```sh
+python3 -B draft/build/server/tests/unified_native_transaction.py draft/build/server/target/debug/llmlang-server
+```

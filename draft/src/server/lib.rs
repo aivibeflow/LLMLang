@@ -484,8 +484,19 @@ struct RevisionVerification {
 }
 
 impl RevisionVerification {
-    fn record(self, server: &Server, program: &mut Program) -> Result<Value> {
+    fn record(self, server: &Server, workspace: &mut Workspace) -> Result<Value> {
         let Self { mut response, portable } = self;
+        // Both verify and commit can persist a rejected report. Never let a
+        // failed retry erase this revision's last successful foreign selection,
+        // even when the caller did not request a native build candidate.
+        if response["report"]["ok"] != true
+            && workspace.reports.get(&workspace.revision).is_some_and(|previous|
+                previous["report"]["ok"] == true && !foreign_tail::selections(previous).is_empty())
+        {
+            return Err(ServerError::new("VerificationFailed",
+                "native provider dependency verification failed").with_verification(response));
+        }
+        let program = &mut workspace.program;
         if response["dependency_upgrade"]["ok"] == false {
             // No ordinary proof plan ran. Keep the candidate and its
             // verification history intact for the next correction.
@@ -814,16 +825,7 @@ impl Server {
                 cache_stats::journal("verify_workspace", &verification.response["cache_stats"]);
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
-                // Preserve the last successful foreign selection on any
-                // failed retry, even without an explicit native candidate.
-                if verification.response["report"]["ok"] != true
-                    && workspace.reports.get(&args.expected_revision).is_some_and(|previous|
-                        previous["report"]["ok"] == true && !foreign_tail::selections(previous).is_empty())
-                {
-                    return Err(ServerError::new("VerificationFailed",
-                        "native provider dependency verification failed").with_verification(verification.response));
-                }
-                let result = verification.record(self, &mut workspace.program)?;
+                let result = verification.record(self, workspace)?;
                 workspace.reports.insert(args.expected_revision, result.clone());
                 self.store(next)?;
                 Ok(result)
@@ -4682,7 +4684,7 @@ impl Server {
         }
         cache_stats::journal("commit_workspace", &verification.response["cache_stats"]);
         let verification = run_timing::measure("mcp-stage", "commit_workspace/record verification history", || {
-            verification.record(self, &mut workspace.program)
+            verification.record(self, &mut workspace)
         })?;
         workspace.reports.insert(args.expected_revision, verification.clone());
         let report = &verification["report"];
@@ -5141,11 +5143,18 @@ impl Server {
                 return Err(ServerError::new("UnsupportedProfile",
                     "only_features evidence requires the default native scalar artifact and runtime"));
             }
-            capability_graph = members.capability_graph(self, program, target, true)?;
-            // Do not resolve off-target packages or require a draft on disk.
-            if !candidate {
+            // The stored feature index belongs to the active publication.
+            // A candidate can select different exports and a new VersionHash.
+            // Authenticate the base (including its index) against its own
+            // snapshot and derive the candidate graph from the edited rows.
+            if candidate {
+                if let Some((_, base)) = self.active_unified(&program.name)? {
+                    self.check_live_snapshot(base)?;
+                }
+            } else {
                 self.check_live_snapshot(program)?;
             }
+            capability_graph = members.capability_graph(self, program, target, !candidate)?;
             for provider in dependencies.values() {
                 self.check_live_snapshot(provider)?;
             }
