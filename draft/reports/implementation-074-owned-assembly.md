@@ -171,3 +171,47 @@ apply and three invalid commits per store. O0 normal-path traces
 show no local drops on success, one Minus drop for prefixes 0–2,
 and Tail followed by Minus for prefix 3. These observations exclude
 unwind paths. The earlier ordering refusal controls are superseded by the four-tag case.
+
+### Repeated diamonds across a guarded exit
+
+Run `python3 -B tests/unified_owner_diamond.py target/debug/llmlang-server`
+from draft/build/server with unified-conformance. Four forbidden-copy
+Tag inputs each contain West and East, which each own a physical Base of
+the same declaration. Every node has a static release. For each complete
+Tag, keep Tag, West, West.base, East, East.base in that order. Reverse
+only the order of complete owners at the two failure boundaries.
+
+| Staged inputs | Err(17) complete trees | Calls |
+|---|---|---|
+| b | b,d,c,a | 20 |
+| b,a | a,b,d,c | 20 |
+
+The successful root has its own release before b,a,c,d, for 21 calls.
+The receipt oracle constructs each path independently. Staged owners
+use root-relative paths. Remaining owners use the original parameter
+index and paths relative to that input. All eight Base calls are
+distinct despite selecting a single implementation.
+
+Both stores produced 42 construction checks per verification. Changing
+Base.release from writing 91 to writing 99 invalidated all 42 projected
+input digests without changing either constructor identity. Clean Git
+recovery reproduced each revised digest. The test recomputes semantic
+body and implementation identities for both constructors and all five
+release functions under their empty function contracts and Linux target.
+
+| Selection | Hash |
+|---|---|
+| Package | `6b33ba727ef94dc0925f7e260d06a4d9d4eee27d24f9375a5886616e2b0da30f` |
+| order2 | `8143f5eeb07511b928e923d3770894e5bb2417109aace953379ea778c14441cc` |
+| Earlier Base.release | `13fde2f441b363855231d5f365a759783ca37fa56bff22a368d5b1af0830b4e6` |
+| Revised Base.release | `9cf5f0246cb023e6b4e7002e727287420aaaeafb956b304df5e3caeac881dd47` |
+
+Duplicate use, wrong member order, explicit disposal, a layout in place
+of the declaration and a stale release replacement failed at apply.
+A release that breaks Base's invariant failed verification and commit.
+A stale release in the expected build inputs failed at O0 and O3.
+The unmodified Linux x86-64 builds and separate instrumented replays
+passed on both stores. The replay distinguished every Base by its old
+value and checked the new release value on every call. Native observations
+remain unchecked. The existing order implementation sufficed. No panic,
+unwind or general disposal semantics follow from this fixture.

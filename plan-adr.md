@@ -12130,3 +12130,7 @@ Managed guarded receipt syntax remains outside this work.
 [U147 single release transfer](draft/reports/implementation-074-transfer-release.md)
 binds one static root cleanup across immutable owner moves and a local
 mixed call. The separate fallible consumer checks both exit dispositions.
+
+[U147 repeated diamond cleanup](draft/reports/implementation-074-owned-assembly.md#repeated-diamonds-across-a-guarded-exit)
+checks two mixed failure boundaries, preserving the complete release tree
+of each staged and outstanding owner across an exact Base.release repin.
