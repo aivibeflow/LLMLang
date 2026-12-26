@@ -1716,6 +1716,9 @@ pub(super) fn put_unified_function(
     let dependent = !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty();
     if let Ok(tail) = syn::parse_str::<SyscallTail>(source) {
         if tail.main == "builtin::syscall" && (dependent || matches!(tail.number, 2 | 3 | 4 | 5 | 8 | 32 | 72 | 74 | 77 | 91 | 257 | 292)) {
+            if matches!(tail.number, 32 | 74 | 77 | 91 | 292) && owner != "syscalls" {
+                return Err(invalid("scalar syscall requires the syscalls owner"));
+            }
             let (ast, named) = project_unified_scoped_syscall(package, parsed, &tail, (arch, os))?;
             return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), Some(named));
         }
@@ -1853,7 +1856,7 @@ pub(super) fn put_unified_function(
     }
     if owner == "libc" && source.contains("libc_task_errno_slot") {
         let prototype = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
-        let op = super::errno_adapter::Op::recognize(&prototype)
+        let op = super::errno_adapter::Op::recognize(&prototype, source)
             .ok_or_else(|| invalid(format!("invalid errno prototype {prototype}")))?;
         super::errno_adapter::contract(package, op, provided, (arch, os))?;
         let calls = op.roles().into_iter().map(|role| {

@@ -2154,7 +2154,7 @@ impl NamedFunctionText {
 
     pub(crate) fn project(&self, contract: &str) -> Result<Value> {
         if self.package_references.iter().any(|r| r.qualified_interface == crate::canonical_ast::errno_adapter::TASK) {
-            let op = self.scalar_signature.as_deref().and_then(crate::canonical_ast::errno_adapter::Op::recognize)
+            let op = self.scalar_signature.as_deref().and_then(|sig| crate::canonical_ast::errno_adapter::Op::recognize(sig, &self.text))
                 .ok_or_else(|| invalid("invalid errno prototype"))?;
             let (named, body) = op.project(&self.text, self.package_references.clone())?;
             if *self != named { return Err(invalid("invalid errno metadata")); }
