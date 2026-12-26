@@ -113,6 +113,7 @@ pub(super) fn selected(
     if !expected.is_empty() || !cold.is_empty() {
         return Err(bad());
     }
+    super::completion::local_ownership(&row["canonical_body"]["body"])?;
     Ok(calls)
 }
 

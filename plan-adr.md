@@ -2931,6 +2931,32 @@ PYTHONPATH=.:tests python tests/unified_completion_contracts_e2e.py target/debug
 python tests/completion_protocol_faults.py
 ```
 
+### Local grant settlement and deferred exits (012, 038, 045)
+
+The [follow-up proof](draft/reports/implementation-074-deferred-grant.md)
+checks policy-grant consumption on an isolated terminal handoff, including
+service overflow, and the distinct path for an ordinary task awaiting a
+matching blocking completion. The additional source projection enters the
+receipt model. Both stores regenerate receipts with the earlier model hash.
+All nine registrations remain **ASSUMED**. No completion of U012, U038 or
+U045 follows from these local checks. Scheduling, delivery, synchronization
+and actual frame destruction remain open.
+
+The [entry and destruction checks](draft/reports/implementation-074-grant-entry.md)
+extend this evidence to a stable queue snapshot, conflict-free reservation,
+attachment to the current epoch and reverse task-local cleanup calls.
+In the injected destructor panic case, the first panic resumed after
+both drops. The slot remained Cleaning and held its grant. Recovery
+from unwind and arbitrary destructor behavior remain open.
+
+The [composed lifecycle](draft/reports/implementation-074-lifecycle.md)
+checks four two-slot products over 141 ordinary and 79 heavy local
+states. Under the stated ownership, non-abort and non-unwinding
+premises, a terminal transfer requires completed cleanup and a live
+outstanding slot. A saved exit survives deferral and redispatch.
+The model gives no guarantee that a task will ever be dispatched.
+All nine primitive boundaries remain **ASSUMED**.
+
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
 
 The [implementation notes](draft/adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)

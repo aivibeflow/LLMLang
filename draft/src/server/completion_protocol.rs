@@ -7,6 +7,12 @@ use serde_json::{json, Value};
 use std::{collections::BTreeMap, sync::OnceLock};
 use syn::{Block, Expr, ImplItem, Item, Stmt, Type};
 
+mod deferred;
+mod entry;
+mod handoff;
+mod lifecycle;
+mod settlement;
+
 const RUNTIME: &str = include_str!("native_local_tasks.rs");
 const PROFILE: &str = "llmlang.local-pair-protocol/v1";
 const REVIEWED: &str = "af5481977ee0d272fdcc1ec36fcb1cdd04e611bb6ede4584b94204bc485d0da4";
@@ -59,11 +65,33 @@ fn tokens(node: &impl ToTokens) -> String {
 // Select only immediate module functions and methods. A similarly named
 // helper in the test module cannot supply missing production evidence.
 fn extract(source: &str) -> Result<Value> {
+    project(source, deferred::POLICY)
+}
+
+fn project(source: &str, policy: &str) -> Result<Value> {
     let file = syn::parse_file(source).map_err(|_| invalid())?;
     let mut blocks = BTreeMap::new();
     let mut digests = BTreeMap::new();
+    let mut support = BTreeMap::new();
+    let mut extra = BTreeMap::new();
+    let mut owners = BTreeMap::new();
     let mut add = |name: String, block: Block, syntax: String| -> Result<()> {
-        if OPERATIONS.contains(&name.as_str()) || HELPERS.contains(&name.as_str()) {
+        if entry::LOCAL.contains(&name.as_str()) {
+            if owners.insert(name.clone(), hash(&syntax)?).is_some() {
+                return Err(invalid());
+            }
+            blocks.insert(name, block);
+        } else if deferred::LOCAL.contains(&name.as_str()) {
+            if extra.insert(name.clone(), hash(&syntax)?).is_some() {
+                return Err(invalid());
+            }
+            blocks.insert(name, block);
+        } else if handoff::SUPPORT.contains(&name.as_str()) {
+            if support.insert(name.clone(), hash(&syntax)?).is_some() {
+                return Err(invalid());
+            }
+            blocks.insert(name, block);
+        } else if OPERATIONS.contains(&name.as_str()) || HELPERS.contains(&name.as_str()) {
             if blocks.insert(name.clone(), block).is_some() {
                 return Err(invalid());
             }
@@ -89,8 +117,40 @@ fn extract(source: &str) -> Result<Value> {
                     let owner = &path.path.segments.last().ok_or_else(invalid)?.ident;
                     for method in i.items {
                         if let ImplItem::Fn(f) = method {
+                            let name = format!("{owner}.{}", f.sig.ident);
+                            if entry::LOCAL.contains(&name.as_str()) {
+                                if f.sig.ident == "drop" {
+                                    if !matches!(&i.trait_, Some((None,p,_)) if p.is_ident("Drop"))
+                                        || tokens(&path) != format!("{owner} < '_ >")
+                                    {
+                                        return Err(invalid());
+                                    }
+                                } else if i.trait_.is_some()
+                                    || !path.path.is_ident(owner)
+                                    || path.qself.is_some()
+                                {
+                                    return Err(invalid());
+                                }
+                            }
+                            if (deferred::LOCAL.contains(&name.as_str())
+                                || handoff::SUPPORT.contains(&name.as_str())
+                                || (owner == "State" && HELPERS.contains(&name.as_str())))
+                                && (i.trait_.is_some()
+                                    || !path.path.is_ident(owner)
+                                    || path.qself.is_some())
+                            {
+                                return Err(invalid());
+                            }
+                            // A method named drop in an inherent impl is not a
+                            // destructor. The method digest alone omits this role.
+                            if f.sig.ident == "drop"
+                                && (owner == "CompletionWait" || owner == "TaskDeadline")
+                                && !matches!(&i.trait_, Some((None, path, _)) if path.is_ident("Drop"))
+                            {
+                                return Err(invalid());
+                            }
                             let syntax = tokens(&f);
-                            add(format!("{owner}.{}", f.sig.ident), f.block, syntax)?;
+                            add(name, f.block, syntax)?;
                         }
                     }
                 }
@@ -98,10 +158,44 @@ fn extract(source: &str) -> Result<Value> {
             }
         }
     }
-    for name in OPERATIONS.iter().chain(HELPERS) {
+    for name in OPERATIONS
+        .iter()
+        .chain(HELPERS)
+        .chain(handoff::SUPPORT)
+        .chain(deferred::LOCAL)
+        .chain(entry::LOCAL)
+    {
         if !blocks.contains_key(*name) {
             return Err(invalid());
         }
+    }
+    // The conditional frame obligations refer to these exact owners
+    // and keys. A key may already have been removed by settlement or expiry.
+    // Require a removal attempt with the original key, never a removal count.
+    let wait_drop: Block = syn::parse_quote!({
+        if let Some(registration) = self.registration {
+            let removed = self.completion.queue.state.lock().unwrap().slots[self.completion.task]
+                .completion_waiters
+                .remove(&registration);
+            drop(removed);
+        }
+    });
+    let timer_drop: Block = syn::parse_quote!({
+        if let Some(timer) = self.timer {
+            self.queue
+                .state
+                .lock()
+                .unwrap()
+                .timers
+                .remove(&(self.expires, timer));
+        }
+    });
+    let retained: Block = syn::parse_quote!({ control.target.get().cloned() });
+    if tokens(&blocks["CompletionWait.drop"]) != tokens(&wait_drop)
+        || tokens(&blocks["TaskDeadline.drop"]) != tokens(&timer_drop)
+        || tokens(&blocks["task_completion"]) != tokens(&retained)
+    {
+        return Err(invalid());
     }
     let driver = &blocks["drive_pinned_on"].stmts;
     let [.., Stmt::Expr(Expr::While(dispatch), _), Stmt::Expr(Expr::Path(result), None)] =
@@ -156,14 +250,20 @@ fn extract(source: &str) -> Result<Value> {
             checks.push("detach")
         }
     }
-    Ok(json!({"source_hash":hash(&digests)?, "functions":digests,
-        "cleanup":cleanup,"priority":priority,"wait":checks}))
+    Ok(
+        json!({"source_hash":hash(&digests)?, "suspension":lifecycle::guards(&blocks,outcome)?, "settlement":settlement::derive(&blocks)?, "handoff":handoff::derive(&blocks, support)?, "entry":entry::derive(&blocks,owners,&dispatch.body,&body.block,policy)?, "deferred":deferred::derive(&blocks, extra, &body.block,policy)?, "functions":digests,
+        "cleanup":cleanup,"priority":priority,"wait":checks}),
+    )
 }
 
 // One slot starts live (0) or requested (1). A normal return wins a
 // race with a request if it did not observe cancellation. From cleanup
 // onwards parity distinguishes the normal and cancelled outcomes.
 fn model(source: &Value) -> Result<Value> {
+    settlement::check(&source["settlement"])?;
+    handoff::check(&source["handoff"])?;
+    deferred::check(&source["deferred"])?;
+    entry::check(&source["entry"])?;
     let mut edges = vec![
         (0u8, "request", 1u8),
         (0, "return", 2),
@@ -264,7 +364,7 @@ fn model(source: &Value) -> Result<Value> {
         return Err(invalid());
     }
     Ok(
-        json!({"slot_edges":edges,"observations":observations,"terminal":[14,15],
+        json!({"lifecycle":lifecycle::compose(source)?,"entry":source["entry"],"deferred":source["deferred"],"handoff":source["handoff"],"settlement":source["settlement"],"slot_edges":edges,"observations":observations,"terminal":[14,15],
         "reachable_pairs":seen.len(),"pair_edges":transitions,"pair_take_from":pair_take}),
     )
 }
@@ -272,7 +372,10 @@ fn model(source: &Value) -> Result<Value> {
 fn review(source: &str) -> Result<Value> {
     let syntax = extract(source)?;
     let machine = model(&syntax)?;
-    if syntax["source_hash"] != REVIEWED {
+    if syntax["source_hash"] != REVIEWED
+        || hash(&syntax["deferred"]["methods"])? != deferred::REVIEWED
+        || hash(&syntax["entry"]["methods"])? != entry::REVIEWED
+    {
         return Err(invalid());
     }
     Ok(json!({"profile":PROFILE,"syntax":syntax,"model":machine,
@@ -394,6 +497,307 @@ mod tests {
         let mut source = extract(RUNTIME).unwrap();
         source["priority"] = json!(["timeout", "ready"]);
         assert!(model(&source).is_err());
+    }
+
+    #[test]
+    fn retained_views_require_actual_drop_impls_and_matching_keys() {
+        for changed in [
+            edit(
+                "impl Drop for CompletionWait<'_>",
+                "impl CompletionWait<'_>",
+            ),
+            edit("impl Drop for TaskDeadline", "impl TaskDeadline"),
+            edit(".remove(&registration);", ".remove(&0);"),
+            edit(
+                ".remove(&(self.expires, timer));",
+                ".remove(&(self.expires, 0));",
+            ),
+            edit("control.target.get().cloned()", "None"),
+        ] {
+            assert!(extract(&changed).is_err());
+        }
+    }
+
+    #[test]
+    fn lifecycle_rejects_early_exit_and_lost_suspension() {
+        for source in [
+            edit(
+                "if pending_wake || (slot.cancel_requested",
+                "if pending_wake && (slot.cancel_requested",
+            ),
+            edit(
+                "DispatchEnd::Quantum => Execution::Runnable",
+                "DispatchEnd::Quantum => Execution::Waiting",
+            ),
+            edit(
+                "state.outstanding == 0 && !state.admission_open",
+                "state.outstanding <= 1 && !state.admission_open",
+            ),
+            edit(
+                "if slot.generation != interval.generation",
+                "if slot.generation == interval.generation",
+            ),
+            edit(
+                "queue.state.lock().unwrap().finish_pending(interval, end, None, cpu_ns);",
+                "",
+            ),
+        ] {
+            let input = extract(&source).unwrap();
+            assert!(lifecycle::compose(&input).is_err());
+        }
+        let syntax = extract(RUNTIME).unwrap();
+        let graph = lifecycle::compose(&syntax).unwrap();
+        assert_eq!(graph["ordinary"]["states"].as_array().unwrap().len(), 141);
+        assert_eq!(graph["heavy"]["states"].as_array().unwrap().len(), 79);
+        assert_eq!(graph["products"]["shared"], json!([1073, 2450, 16]));
+        for (index, replacement) in [(0, "clear"), (1, "take_frame"), (5, "sample"), (7, "hook")] {
+            let mut input = syntax.clone();
+            input["entry"]["steps"][index] = json!(replacement);
+            assert!(lifecycle::compose(&input).is_err());
+        }
+        let mut leak = syntax;
+        leak["deferred"]["grant"][0][5] = json!(false);
+        assert!(lifecycle::compose(&leak).is_err());
+    }
+
+    #[test]
+    fn grant_identity_and_destruction_before_digest_check() {
+        let original = extract(RUNTIME).unwrap();
+        assert_eq!(
+            hash(&original["entry"]["methods"]).unwrap(),
+            entry::REVIEWED
+        );
+        for source in [
+            edit(
+                "self.begin_dispatch(selected.ready_sequence as usize)",
+                "self.begin_dispatch(0)",
+            ),
+            edit("policy_grant = Some(grant.id);", "policy_grant = None;"),
+            edit(
+                "self.heavy_lane.as_mut().unwrap().live += 1;",
+                "self.heavy_lane.as_mut().unwrap().live += 2;",
+            ),
+            edit(
+                "self.initialized.take().into_iter().rev()",
+                "self.initialized.take().into_iter()",
+            ),
+            edit(
+                "self.tearing_down.replace(true)",
+                "self.tearing_down.replace(false)",
+            ),
+            edit("if first_panic.is_none() {", "if first_panic.is_some() {"),
+            edit("|| drop(value)", "|| drop(&value)"),
+            edit(
+                "drop(task.take());",
+                "drop(task.take()); drop(task.take());",
+            ),
+            edit("active.context.locals.clear();", ""),
+            edit(
+                "drop(active);\n                    drop(context.take());",
+                "drop(context.take()); drop(active);",
+            ),
+            edit(
+                "before_handoff_commit(interval);\n                    queue.settle",
+                "queue.settle",
+            ),
+        ] {
+            let syntax = extract(&source).unwrap();
+            assert!(entry::check(&syntax["entry"]).is_err());
+        }
+        let conflict = deferred::POLICY.replace(
+            "live.task == selected.task || live.worker == selected.worker",
+            "live.task == selected.task && live.worker == selected.worker",
+        );
+        let mutated = project(RUNTIME, &conflict).unwrap();
+        assert!(entry::check(&mutated["entry"]).is_err());
+        for source in [
+            edit("impl Drop for ActiveTask<'_>", "impl ActiveTask<'_>"),
+            edit("impl Drop for LocalAccess<'_>", "impl LocalAccess<'_>"),
+            edit("ACTIVE_TASK.set(self.previous);", "ACTIVE_TASK.set(None);"),
+            edit(
+                "ready_sequence: index as u64,",
+                "ready_sequence: task as u64,",
+            ),
+            edit("self.initialized.borrow_mut().push(identity);", ""),
+        ] {
+            assert!(extract(&source).is_err());
+        }
+        assert!(project(
+            RUNTIME,
+            &deferred::POLICY.replace("self.live.insert(grant.id, grant);", "")
+        )
+        .is_err());
+    }
+
+    #[test]
+    fn receipt_and_grant_mutations_before_digest_check() {
+        let syntax = extract(RUNTIME).unwrap();
+        assert_eq!(
+            hash(&syntax["deferred"]["methods"]).unwrap(),
+            deferred::REVIEWED
+        );
+        for source in [
+            edit(
+                "call.invocation == invocation && call.receipt.is_none()",
+                "call.receipt.is_none()",
+            ),
+            edit(
+                "Poll::Ready(if slot.cancel_requested { None } else { receipt })",
+                "Poll::Ready(receipt)",
+            ),
+            edit(
+                "DispatchEnd::DeferredExit => Execution::Waiting",
+                "DispatchEnd::DeferredExit => Execution::Runnable",
+            ),
+            edit(
+                "pending_exit[interval.task].take()",
+                "pending_exit[0].take()",
+            ),
+            edit(
+                "pending_exit[interval.task] = Some(value);",
+                "pending_exit[interval.task] = None;",
+            ),
+            edit(
+                "measured.is_none_or(|(_, ns)| policy.settle(id, ns).is_err())",
+                "measured.is_some_and(|(_, ns)| policy.settle(id, ns).is_err())",
+            ),
+        ] {
+            let changed = extract(&source).unwrap();
+            assert!(deferred::check(&changed["deferred"]).is_err());
+        }
+        let changed=deferred::POLICY.replace("group\n                .committed\n                .checked_add(measured_ns)\n                .ok_or(PolicyError::CounterOverflow)?","group.committed.wrapping_add(measured_ns)");
+        assert_ne!(changed, deferred::POLICY);
+        let projected = project(RUNTIME, &changed).unwrap();
+        assert!(deferred::check(&projected["deferred"]).is_err());
+        for source in [
+            edit(
+                "self.next_invocation.checked_add(1)?",
+                "self.next_invocation.wrapping_add(1)",
+            ),
+            edit(
+                "call.deliver_receipt = false;",
+                "call.deliver_receipt = true;",
+            ),
+            edit(
+                "self.runnable.push_back(interval.task);",
+                "self.runnable.push_back(0);",
+            ),
+            edit(
+                r#"policy.discard_after_handoff(id).expect("checked live grant");"#,
+                "",
+            ),
+        ] {
+            assert!(extract(&source).is_err())
+        }
+        for changed in [
+            deferred::POLICY.replace(
+                "measured_ns.saturating_sub(quantum)",
+                "measured_ns.wrapping_sub(quantum)",
+            ),
+            deferred::POLICY.replace("self.live.remove(&id);", ""),
+        ] {
+            assert!(project(RUNTIME, &changed).is_err())
+        }
+    }
+
+    #[test]
+    fn permit_and_cancel_counterexamples_before_digest_check() {
+        let original = extract(RUNTIME).unwrap();
+        let handoff = &original["handoff"];
+        handoff::check(handoff).unwrap();
+        let altered = extract(&edit(
+            "fn blocking_pending(&self)",
+            "#[cfg(test)] fn blocking_pending(&self)",
+        ))
+        .unwrap();
+        assert_eq!(altered["source_hash"], REVIEWED);
+        assert!(handoff::check(&altered["handoff"]).is_err());
+        for changed in [
+            edit("lane.live -= 1;", "lane.live -= 2;"),
+            edit("finish >= permit.last_cpu", "finish > permit.last_cpu"),
+            edit("(finish, finish - start)", "(finish, finish)"),
+            edit(
+                "lane.charged_cpu_ns += u128::from(ns);",
+                "lane.charged_cpu_ns += u128::from(ns); lane.charged_cpu_ns += u128::from(ns);",
+            ),
+            edit(
+                "self.last_heavy_cpu_finish.insert(interval.worker, finish);",
+                "",
+            ),
+            edit(
+                "slot.cancel_requested || slot.execution == Execution::Terminal",
+                "slot.cancel_requested",
+            ),
+            edit(
+                "slot.execution == Execution::Waiting && !slot.blocking_pending()",
+                "slot.execution == Execution::Waiting",
+            ),
+            edit(
+                "if slot.blocking_pending() {",
+                "if !slot.blocking_pending() {",
+            ),
+            edit("slot.blocking = None;", "self.begin_cleanup(interval);"),
+        ] {
+            let projection = extract(&changed).unwrap();
+            assert_ne!(&projection["handoff"], handoff);
+            assert!(handoff::check(&projection["handoff"]).is_err());
+        }
+        for changed in [
+            edit("call.receipt.is_none()", "call.receipt.is_some()"),
+            edit("slot.permit.take() {", "slot.permit.as_ref() {"),
+            edit(
+                "self.finish_pending(interval, DispatchEnd::DeferredExit, None, None);",
+                "",
+            ),
+            edit(
+                "self.running_slot(interval).execution = Execution::Cleaning;",
+                "self.running_slot(interval).execution = Execution::Terminal;",
+            ),
+            edit(
+                "self.last_heavy_cpu_finish.insert(interval.worker, finish);",
+                "self.last_heavy_cpu_finish.insert(Worker::Source, finish);",
+            ),
+        ] {
+            assert!(extract(&changed).is_err());
+        }
+    }
+
+    #[test]
+    fn terminal_dispatch_counterexamples_before_digest_check() {
+        let original = extract(RUNTIME).unwrap();
+        let table = &original["settlement"];
+        settlement::check(table).unwrap();
+        for changed in [
+            edit("interval.generation && slot.worker", "interval.generation || slot.worker"),
+            edit("(DispatchEnd::Terminal, Execution::Cleaning) => false", "(DispatchEnd::Terminal, Execution::Terminal) => false"),
+            edit("(DispatchEnd::Terminal, _) => return None", "(DispatchEnd::Terminal, _) => false"),
+            edit("waiters = std::mem::take(&mut slot.completion_waiters);", ""),
+            edit("waiters = std::mem::take(&mut slot.completion_waiters);", "waiters = std::mem::take(&mut slot.completion_waiters); waiters = std::mem::take(&mut slot.completion_waiters);"),
+            edit("slot.completion_waiters);\n                    Execution::Terminal", "slot.completion_waiters);\n                    Execution::Waiting"),
+            edit("self.outstanding -= 1;", "self.outstanding -= 2;"),
+            edit("Some(waiters)", "Some(BTreeMap::new())"),
+        ] {
+            let extracted = extract(&changed).unwrap();
+            assert_ne!(&extracted["settlement"],table);
+            assert!(settlement::check(&extracted["settlement"]).is_err());
+        }
+        for changed in [
+            edit("impl State {", "impl Other for State {"),
+            edit(
+                "slot.execution = next;",
+                "slot.execution = next; slot.cancel_requested = true;",
+            ),
+            edit(
+                "if let Some(permit) = slot.permit.take() {",
+                "if let Some(permit) = slot.permit.take() { } else {",
+            ),
+            edit(
+                "DispatchEnd::Terminal, None, cpu_ns)",
+                "DispatchEnd::Wait, None, cpu_ns)",
+            ),
+        ] {
+            assert!(extract(&changed).is_err());
+        }
     }
 
     #[test]

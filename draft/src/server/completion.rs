@@ -4,7 +4,9 @@
 //! is monotone, but carries no information about the peer's result.
 use crate::{hosted, native, primitive_contracts::Boundaries, validation, Package, Result};
 use serde_json::{json, Value};
-use std::collections::{BTreeMap, BTreeSet};
+use std::collections::BTreeMap;
+
+mod ownership;
 
 pub(super) const MODEL: &str = "llmlang.hosted-completion.v2";
 
@@ -76,6 +78,10 @@ fn task(body: &Value, before_terminal: bool) -> Result<Returns> {
     } else {
         &[Detached, PreCancelled, Pending, Requested, Terminal]
     };
+    task_from(body, initial, before_terminal)
+}
+
+fn task_from(body: &Value, initial: &[Peer], before_terminal: bool) -> Result<Returns> {
     let mut states: States = initial
         .iter()
         .copied()
@@ -194,39 +200,32 @@ fn task(body: &Value, before_terminal: bool) -> Result<Returns> {
     Ok(returns)
 }
 
-struct Work<'a> {
-    operation: &'a str,
-    control: Option<u64>,
-}
-
 struct Summary {
     normal: Returns,
     before_terminal: Returns,
+    retained: Option<Returns>,
 }
 
-fn worker<'a>(expr: &'a Value, locals: &mut BTreeMap<u64, Work<'a>>) -> Result<Work<'a>> {
-    match expr["kind"].as_str() {
-        Some("move") => locals
-            .remove(&expr["id"].as_u64().ok_or_else(bad)?)
-            .ok_or_else(bad),
-        Some("cold") => Ok(Work {
-            operation: expr["operation"].as_str().ok_or_else(bad)?,
-            control: match expr["arguments"].as_array().ok_or_else(bad)?.as_slice() {
-                [] => None,
-                [arg] => Some(arg["value"]["id"].as_u64().ok_or_else(bad)?),
-                _ => return Err(bad()),
-            },
-        }),
-        _ => Err(bad()),
+pub(super) fn local_ownership(body: &Value) -> Result<()> {
+    match body["mode"].as_str() {
+        Some("driver") => {
+            ownership::pairs(body)?;
+        }
+        Some("task") => {
+            ownership::task(body)?;
+        }
+        Some("scope") => (),
+        _ => return Err(bad()),
     }
+    Ok(())
 }
 
-// The only result-taking boundary here is the synchronous pair runner.
-// None outside the pair denotes non-admission. None inside the settled pair
-// denotes a cancelled task, and never matches a successful I64 pattern.
-fn driver(body: &Value, workers: &BTreeMap<String, Summary>) -> Result<Returns> {
-    let mut locals = BTreeMap::new();
-    let mut attached = BTreeSet::new();
+// Only a matching non-tail pattern continues. Both controls then retain
+// terminal slots even if one outcome was None. A later borrowed view can
+// observe readiness but cannot take either result again.
+fn driver(body: &Value, workers: &BTreeMap<String, Summary>) -> Result<(Returns, Value)> {
+    let mut settled = BTreeMap::new();
+    let mut sites = Vec::new();
     let mut returns = Returns::new();
     let mut exit = |value: &Value, event: &str, confirmed: bool| -> Result<()> {
         let key = if body["result"] == "I64" {
@@ -240,72 +239,78 @@ fn driver(body: &Value, workers: &BTreeMap<String, Summary>) -> Result<Returns> 
             .or_insert_with(|| json!({"event":event,"source_confirmed":confirmed}));
         Ok(())
     };
-    for step in body["statements"].as_array().ok_or_else(bad)? {
-        if step["kind"] == "let" {
-            if step["type"] == "ComputationI64" {
-                let work = worker(&step["initializer"], &mut locals)?;
-                locals.insert(step["id"].as_u64().ok_or_else(bad)?, work);
-            } else if step["type"] != "TaskCancel" {
-                return Err(bad());
-            }
-            continue;
-        }
-        let tail = step["kind"] == "return";
-        let branch = if tail { &step["value"] } else { step };
-        if branch["exit_status"].is_number() && tail {
-            exit(branch, "return", attached.is_empty())?;
-            break;
-        }
-        if branch["kind"] != "pair_result" {
-            return Err(bad());
-        }
-        let args = &branch["value"]["arguments"];
+    let mut continuing = true;
+    for pair in ownership::pairs(body)? {
+        let branch = pair.branch;
+        let fresh = pair.controls[0] != pair.controls[1]
+            && pair.controls.iter().all(|c| !settled.contains_key(c));
         let mut possible = true;
         let mut requires_other = [false; 2];
-        let mut fresh = true;
-        for i in 0..2usize {
-            let control = args[2 * i]["value"]["id"].as_u64().ok_or_else(bad)?;
-            fresh &= attached.insert(control);
-            let work = worker(&args[2 * i + 1], &mut locals)?;
+        let mut slots = vec![];
+        for (i, work) in pair.workers.iter().enumerate() {
             let results = workers.get(work.operation).ok_or_else(bad)?;
+            let previous = work.control.and_then(|c| settled.get(&c).copied());
+            let normal = if previous.is_some() {
+                results.retained.as_ref().ok_or_else(bad)?
+            } else {
+                &results.normal
+            };
             if let Some(expected) = branch["pattern"][i].as_i64() {
-                possible &= results.normal.contains_key(&expected);
+                possible &= normal.contains_key(&expected);
                 if let Some(peer) = work.control {
-                    requires_other[i] = Some(peer) == args[2 * (1 - i)]["value"]["id"].as_u64()
+                    requires_other[i] = peer == pair.controls[1 - i]
                         && !results.before_terminal.contains_key(&expected);
-                    if peer == control && !results.before_terminal.contains_key(&expected) {
+                    if peer == pair.controls[i] && !results.before_terminal.contains_key(&expected)
+                    {
                         possible = false;
                     }
                 }
             }
+            slots.push(
+                json!({"token":work.origin,"moves":work.bindings,"worker":work.operation,
+                "control":pair.controls[i],"capture":work.control,"retained_from":previous}),
+            );
         }
-        if !locals.is_empty() {
-            return Err(bad());
+        if !continuing {
+            continue;
         }
+        let may_match = fresh && possible && requires_other != [true, true];
+        sites.push(
+            json!({"site":pair.site,"slots":slots,"pattern":branch["pattern"],
+            "may_admit":fresh,"may_match":may_match,
+            "on_non_admission":"drop_unpolled_pair","on_settlement":"consume_pair_once"}),
+        );
         exit(
             &branch["unavailable"],
             "not_admitted",
-            attached.len() == 1 && args[0]["value"]["id"] == args[2]["value"]["id"],
+            settled.is_empty() && !fresh,
         )?;
-        if !fresh {
-            break;
+        if fresh {
+            exit(&branch["mismatch"], "settled_mismatch", false)?;
         }
-        exit(&branch["mismatch"], "settled_mismatch", false)?;
-        // Terminal publication follows the worker's return and cleanup.
-        // A match cannot require both publications to precede each other.
-        if !possible || requires_other == [true, true] {
-            break;
-        }
-        if tail {
+        continuing = may_match && !pair.tail;
+        if continuing {
+            if branch["success"]["kind"] != "unit" {
+                return Err(bad());
+            }
+            for control in pair.controls {
+                settled.insert(control, pair.site);
+            }
+        } else if may_match {
             exit(&branch["success"], "settled_match", false)?;
-        } else if branch["success"]["kind"] != "unit" {
-            return Err(bad());
         }
     }
-    if returns.is_empty() || !locals.is_empty() {
+    if continuing {
+        let last = body["statements"]
+            .as_array()
+            .and_then(|s| s.last())
+            .ok_or_else(bad)?;
+        exit(&last["value"], "return", settled.is_empty())?;
+    }
+    if returns.is_empty() {
         return Err(bad());
     }
-    Ok(returns)
+    Ok((returns, json!({"pair_sites":sites})))
 }
 
 pub(super) fn job(
@@ -346,18 +351,25 @@ pub(super) fn job(
         let domain = Summary {
             normal: task(worker_body, false)?,
             before_terminal: task(worker_body, true)?,
+            retained: if worker_body["parameters"] == json!(["TaskCancelRef"]) {
+                Some(task_from(worker_body, &[Terminal], false)?)
+            } else {
+                None
+            },
         };
         selected.insert(
             name.clone(),
             json!({"implementation_hash":id,"interface":binding.pin,
             "body_hash":worker["body_hash"],"provided_contract_hash":worker["provided_contract_hash"],
+            "ownership":ownership::task(worker_body)?,
+            "retained_terminal_results":domain.retained.as_ref().map(|r| r.keys().collect::<Vec<_>>()),
             "before_peer_terminal":domain.before_terminal.keys().collect::<Vec<_>>(),
             "normal_results":domain.normal.keys().collect::<Vec<_>>() }),
         );
         domains.insert(name.clone(), domain);
     }
-    let returns = match body["mode"].as_str() {
-        Some("task") => task(body, false)?,
+    let (returns, ownership) = match body["mode"].as_str() {
+        Some("task") => (task(body, false)?, ownership::task(body)?),
         Some("driver") => driver(body, &domains)?,
         _ => return Err(bad()),
     };
@@ -407,7 +419,7 @@ pub(super) fn job(
     proof["implementation_hash"] = json!(implementation);
     proof["target"] = json!({"arch":"x86_64","os":"linux"});
     proof["completion"] = json!({"body_hash":row["body_hash"],"mode":body["mode"],"result_type":body["result"],"workers":selected,
-        "domain":returns,"result_access":if body["mode"]=="driver"{"settled_pair"}else{"readiness_only"},
+        "ownership_profile":"llmlang.hosted-local-ownership/v1","ownership":ownership,"domain":returns,"result_access":if body["mode"]=="driver"{"settled_pair"}else{"readiness_only"},
         "cancelled_waiter_returns_value":false,"progress_assumed":false});
     proof["primitive_assumptions"] = json!(assumptions);
     proof["rules"] = json!(rules);
