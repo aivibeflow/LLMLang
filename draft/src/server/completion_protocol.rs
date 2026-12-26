@@ -476,6 +476,7 @@ mod tests {
     #[test]
     fn queue_scope_rejects_lock_and_callback_changes() {
         for source in [
+            edit("state.preparing_batch = false;","state.preparing_batch = true;"),
             edit(
                 "drop(state);\n            drop(previous);",
                 "drop(previous); drop(state);",
@@ -540,6 +541,22 @@ mod tests {
         let mut source = extract(RUNTIME).unwrap();
         source["priority"] = json!(["timeout", "ready"]);
         assert!(model(&source).is_err());
+    }
+
+    #[test]
+    fn capture_domains_require_the_reviewed_pair_attachment_and_order() {
+        for changed in [
+            edit("std::ptr::eq(first_control, second_control)", "false"),
+            edit("second_control.target.get().is_some()", "false"),
+            edit("[first_control, second_control].into_iter().enumerate()",
+                 "[second_control, first_control].into_iter().enumerate()"),
+            edit("queue: Arc::clone(&queue),\n                    task\n",
+                 "queue: Arc::clone(&queue), task: 0\n"),
+            edit("let queue = cancellable_pair(first_control, second_control)?;",
+                 "let queue = cancellable_pair(second_control, first_control)?;"),
+        ] {
+            assert!(review(&changed).is_err());
+        }
     }
 
     #[test]

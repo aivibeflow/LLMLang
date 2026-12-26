@@ -1,6 +1,7 @@
 """Check ADR-062 construction and selective proof reuse over ordinary HTTP MCP."""
 
 import argparse
+import base64
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
@@ -94,6 +95,16 @@ def exercise(binary, state, store, certificates):
             repaired, _, _ = check(client, work, 0, ids["bound"], ids["slot"])
             assert repaired["solver_check"] and repaired["certificate_evidence"]["source"] == "generated"
         initial = publish(client, work)
+        if certificates:
+            # Static revisions have no caller implementation. Never attach
+            # their checked Alethe proof to the unrelated value() function.
+            proof = first["checked_certificate"]
+            assert proof == repeat["checked_certificate"] == repaired["checked_certificate"]
+            size = len(base64.b64decode(proof["payload"], validate=True))
+            assert 0 < size < 10_000
+            tables = client.call("inspect_spg", {"package_name": OWNER, "mode": "raw"})["tables"]
+            assert all(r.get("certificate") != proof for r in tables["verification_runs"].values())
+            print("static local only", store, first["static_revision"], first["certificate_query_digest"], size)
         work = client.call("open_workspace", {"package_name": OWNER})
         bad = client.call("apply_change_set", {**scope(work), "idempotency_key": "invalid",
                           "operations": [slot(-1, ids["slot"], ids["state"])]}, succeeds=False)

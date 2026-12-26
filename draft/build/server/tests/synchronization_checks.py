@@ -10,7 +10,7 @@ def check_synchronization(protocol):
     model = protocol["model"]["synchronization"]
     assert model["profile"] == "llmlang.queue-scope/v1"
     assert model["regions"] == protocol["syntax"]["synchronization"]
-    assert model["regions"]["wrappers"] == "4a42c0a76c8dd17d4bffca18d132aab1da2f7c66f3041912b72d49a3da1420bc"
+    assert model["regions"]["wrappers"] == "751af3d5238695e0823c7fc3f7922eb40b8ff518be653c2b40feeed05f1964b0"
     assert all(model["regions"][k] is True for k in ("register", "cancel", "next", "publish", "driver"))
     expected = set()
     for events in ("pdtu", "prdtu"):

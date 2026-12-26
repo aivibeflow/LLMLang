@@ -196,12 +196,9 @@ pub(super) fn sum_instance(
     manifest: &Manifest, row: &Value, caller: &str, caller_provided: &str, callee_provided: &str,
     call: &ResolvedCall,
 ) -> Result<(String, Value)> {
-    let args = &row["canonical_body"]["body"]["call"]["type_arguments"];
-    if !args.as_array().is_some_and(|a| (1..=2).contains(&a.len()) && a.iter().all(|t|
-        t.as_str().is_some_and(llmlang_spg::named_function_text::sum_call::scalar))) {
-        return Err(validation("missing explicit sum instance"));
-    }
-    compatibility_instance(manifest, caller, caller_provided, callee_provided, call, Some(args.clone()))
+    let args = llmlang_spg::named_function_text::sum_call::checked_arguments(&row["canonical_body"])
+        .map_err(validation)?;
+    compatibility_instance(manifest, caller, caller_provided, callee_provided, call, Some(json!(args)))
 }
 
 fn compatibility_instance(

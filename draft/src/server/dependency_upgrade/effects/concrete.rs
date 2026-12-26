@@ -116,6 +116,7 @@ fn read(expr: &Read, features: &mut Features) -> Result<()> {
         | Read::OkOwner(_)
         | Read::Error(_)
         | Read::Path(_)
+        | Read::At { .. }
         | Read::Field { .. }
         | Read::Variant { .. }
         | Read::Unit => (),
@@ -290,6 +291,7 @@ pub(super) fn direct(
         match step {
             Step::ParentWrite { .. } => scalar("I64", features)?,
             Step::Bind(v)
+            | Step::WriteAt { value: v, .. }
             | Step::WritePath { value: v, .. }
             | Step::ReturnIf { value: v, .. }
             | Step::Write { value: v, .. } => read(v, features)?,

@@ -50,6 +50,24 @@ def frame_checks(report, rows, table):
             assert check["function_signature_hash"] == table["functions"][pin]["functionSignatureHash"]
             assert check["source_facts"]["body_hash"] == check["body_hash"]
         result[role] = {k: v for k, v in check.items() if k not in ("solver", "solver_check")}
+    # The isolated leaves and selected package have different obligations.
+    # Compare the entire checked certificate, wire and query across both,
+    # and check provenance in the original reply before comparing facts.
+    proof = result["layout"]
+    evidence = dict(proof["certificate_evidence"])
+    hit = proof.pop("verification_run_reuse", None)
+    (item,) = [c for c in report["sequence_checks"] if c["kind"] == "checked_frame_layout"]
+    if item["solver_check"]:
+        assert hit is None
+        assert evidence.pop("source") == "generated"
+    elif hit is None:
+        # A changed workspace can replay the wire without a history hit.
+        assert evidence.pop("source") == "replayed"
+    else:
+        assert evidence.pop("source") == "replayed"
+        assert hit["source"] in ("local", "package")
+        assert hit["certificate_rechecked"] and hit["solver_check_avoided"]
+    proof["certificate_evidence"] = evidence
     assert len({c["query_digest"] for c in result.values()}) == 4
     capacity = result["capacity"]["source_facts"]
     assert capacity == dict(
@@ -130,7 +148,10 @@ def isolated(server, work, table, rows, backend="file"):
         warm = verify(client, ws)
         assert cold["cache_stats"]["direct_z3_checks_started"] == 4
         assert warm["cache_stats"]["direct_z3_checks_started"] == 0
-        assert warm["cache_stats"]["verdicts"]["hits"] == 4
+        assert warm["cache_stats"]["verdicts"] == dict(hits=3, misses=0)
+        history = warm["cache_stats"]["verification_runs"]
+        assert history["local_rows"] == history["certificates_rechecked"] == 1
+        assert history["package_rows"] == 0 and history["solver_checks_avoided"] == 1
         facts = layout(cold["report"]["report"], rows)
         assert layout(warm["report"]["report"], rows) == facts
         checks = frame_checks(cold["report"]["report"], rows, table)
@@ -260,7 +281,7 @@ def ledger(build, tables, reply, expected, facts):
     assert layout(report, rows) == facts["layout"]
     assert frame_checks(report, rows, table) == facts["checks"]
     assert parser_checks(report, rows, table) == facts["parser"]
-    assert len(reply["run_ids"]) == 3
+    assert len(reply["run_ids"]) == 4
     runs = defaultdict(list)
     for run_id, run in table["verification_runs"].items():
         assert (
@@ -275,14 +296,32 @@ def ledger(build, tables, reply, expected, facts):
             )
         )
         runs[run["obligationHash"]].append(run)
+    # The layout theorem is a local body proof. It does not supply an
+    # extra call edge, nor can a matching remote provider replace it.
+    (layout_proof,) = [c for c in report["sequence_checks"] if c["kind"] == "checked_frame_layout"]
+    hit = layout_proof["verification_run_reuse"]
+    assert hit["source"] == "package" and hit["certificate_rechecked"] and hit["solver_check_avoided"]
+    layout_key = hit["obligation_hash"]
+    (run,) = runs.pop(layout_key)
+    assert run["runId"] == hit["run_id"] and run["status"] == "VERIFIED"
+    assert run["certificate"] == layout_proof["checked_certificate"]
+    assert run["certificate"]["format"] == "llmlang-frame-offsets/v1"
+    receipt = layout_proof["certificate_evidence"]
+    assert receipt["source"] == "replayed"
+    assert receipt["wire_digest"] == "f09036c3f46a280bbf317dca948e2f8f7bb5092946c100a02709d515fa9a6e31"
+    assert receipt["query_digest"] == layout_proof["history_query_digest"]
     subjects = {}
     for key, o in table["verification_obligations"].items():
+        if key == layout_key:
+            assert o["obligationHash"] == key and o["kind"] == "body_conformance"
+            assert o["callerImplHash"] == rows["layout"]["implementation"]
+            continue
         assert key == o["obligationHash"] and o["kind"] == "call_compatibility"
         subjects[o["callerImplHash"], o["calleeImplHash"], o["callerRequiredContractHash"]] = key
-    assert len(subjects) == len(table["verification_obligations"]) == 62
-    assert len(runs) == 3 and all(len(v) == 2 for v in runs.values())
+    assert len(subjects) == 62 and len(table["verification_obligations"]) == 63
+    assert len(runs) == 3 and all(len(v) == 3 for v in runs.values())
     assert set(runs) <= set(subjects.values())
-    assert len(table["verification_runs"]) == 6
+    assert len(table["verification_runs"]) == 10
     external = {
         b["implHash"]: tables["stdlib"]["interfaces"][b["interfaceHash"]]["name"]
         for b in tables["stdlib"]["bindings"].values()
@@ -427,6 +466,7 @@ def ledger(build, tables, reply, expected, facts):
         native=build["verification_status"],
         members=members,
         source_facts=dict(**facts["layout"], capacity=facts["checks"]["capacity"]["source_facts"]),
+        layout_certificate=dict(obligation=layout_key, run=hit["run_id"], receipt=receipt),
         layout_result=facts["checks"]["layout"]["result_rule"],
         assumed=primitive["primitive_contract_hash"],
     )
@@ -462,9 +502,9 @@ def current_replay(server, state, backend, expected):
 
 
 def misplaced(server, state, backend, prior):
-    # Include both the five import receipts and the 25 workspace receipts.
+    # Include both the four import receipts and the 25 workspace receipts.
     files = sorted(set((state / "proof-cache").iterdir()) - prior)
-    assert len(files) == 5 + 1 + len(PARSER) + len(EMISSION)
+    assert len(files) == 4 + 1 + len(PARSER) + len(EMISSION)
     values = [f.read_bytes() for f in files]
     assert len(set(values)) == len(files)
     for path, wrong in zip(files, values[1:] + values[:1], strict=True):
@@ -496,11 +536,11 @@ def check_recovery(reply):
     solved = {
         c.get("role", c["kind"]) for c in reply["report"]["report"]["sequence_checks"] if c["solver_check"]
     }
-    assert solved == {*PARSER, *EMISSION, *("checked_frame_" + role for role in FRAME)}
-    assert stats["direct_z3_checks_started"] == 30
-    assert stats["verdicts"] == dict(hits=3, misses=30)
-    assert stats["verification_runs"]["package_rows"] == stats["verification_runs"]["certificates_rechecked"] == 1
-    assert stats["verification_runs"]["lookups"] == dict(hits=20, misses=0)
+    assert solved == {*PARSER, *EMISSION, *("checked_frame_" + role for role in FRAME if role != "layout")}
+    assert stats["direct_z3_checks_started"] == 29
+    assert stats["verdicts"] == dict(hits=2, misses=29)
+    assert stats["verification_runs"]["package_rows"] == stats["verification_runs"]["certificates_rechecked"] == 2
+    assert stats["verification_runs"]["lookups"] == dict(hits=23, misses=0)
 
 
 def save(work, build, tables, replies, expected, facts):
@@ -508,7 +548,7 @@ def save(work, build, tables, replies, expected, facts):
     assert records[0] == records[1]
     assert (
         digest(json.dumps(records[0], sort_keys=True).encode())
-        == "0e80093ad90339202f5f54577f3188a18436d29a44f79daffd78243fdfe58c63"
+        == "11eeb5994d02da1e351c2a3d2c4c7067f0a5483f63040868ab525e3086738288"
     )
     for i, reply in enumerate(replies):
         check_solver_work(reply, i == 0)
@@ -516,7 +556,7 @@ def save(work, build, tables, replies, expected, facts):
         json.dumps(dict(**records[0], cache=[r["cache_stats"] for r in replies]), sort_keys=True, indent=2)
         + "\n"
     )
-    print("35 selected members, 92 linked calls, 62 stored obligations, 6 historical runs")
+    print("35 selected members, 92 linked calls, 63 stored obligations, 10 historical runs")
 
     return records[0]
 
@@ -526,9 +566,9 @@ def check_solver_work(r, fresh):
     solved = {c.get("role", c["kind"]) for c in r["report"]["report"]["sequence_checks"] if c["solver_check"]}
     assert solved == ({"checked_frame_capacity", *PARSER, *EMISSION} if fresh else set())
     assert stats["direct_z3_checks_started"] == len(solved)
-    assert stats["verdicts"] == dict(hits=33 - len(solved), misses=len(solved))
-    assert stats["verification_runs"]["package_rows"] == stats["verification_runs"]["certificates_rechecked"] == 1
-    assert stats["verification_runs"]["lookups"] == dict(hits=20, misses=0)
+    assert stats["verdicts"] == dict(hits=31 - len(solved), misses=len(solved))
+    assert stats["verification_runs"]["package_rows"] == stats["verification_runs"]["certificates_rechecked"] == 2
+    assert stats["verification_runs"]["lookups"] == dict(hits=23, misses=0)
 
 
 def native_frame(work, owned):

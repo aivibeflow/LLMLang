@@ -233,6 +233,10 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         crate::named_function_text::record_call::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::parent_record::KIND {
         crate::named_function_text::parent_record::canonical(ast)?
+    } else if ast["body"]["kind"] == crate::named_function_text::managed_read::KIND {
+        crate::named_function_text::managed_read::canonical(ast)?
+    } else if ast["body"]["kind"] == crate::named_function_text::managed::KIND {
+        crate::named_function_text::managed::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::record_mutation::KIND {
         crate::named_function_text::record_mutation::canonical(ast)?
     } else if ast["body"]["kind"] == file_buffer::KIND {
@@ -1252,7 +1256,7 @@ fn scalar_annotation_name(ty: ScalarType) -> &'static str {
 /// The admitted sum-nesting bound: strictly deeper nesting fails closed.
 /// It bounds the recursive parser's recursion for adversarial input while
 /// leaving ample room for the admitted constructor forms.
-const MAX_SUM_NESTING: usize = 8;
+pub(crate) const MAX_SUM_NESTING: usize = 8;
 
 /// Parse the annotation-CamelCase spelling of a sum body type:
 /// `Option<payload>` or `Result<ok, err>` with strictly recursive payloads,

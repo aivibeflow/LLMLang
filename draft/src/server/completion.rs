@@ -4,7 +4,7 @@
 //! is monotone, but carries no information about the peer's result.
 use crate::{hosted, native, primitive_contracts::Boundaries, validation, Package, Result};
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 mod ownership;
 
@@ -101,7 +101,10 @@ fn task_from(body: &Value, initial: &[Peer], before_terminal: bool) -> Result<Re
         let mut next = States::new();
         for (prior, path) in states {
             for &peer in prior.successors() {
-                if before_terminal && peer == Terminal {
+                // The initial set is also the invariant for this capture.
+                // A separate local control cannot acquire a target while the
+                // synchronous driver is inside this pair.
+                if !initial.contains(&peer) || before_terminal && peer == Terminal {
                     continue;
                 }
                 let mut trace = path.clone();
@@ -203,7 +206,28 @@ fn task_from(body: &Value, initial: &[Peer], before_terminal: bool) -> Result<Re
 struct Summary {
     normal: Returns,
     before_terminal: Returns,
-    retained: Option<Returns>,
+    captures: Option<Captures>,
+}
+
+// Only a successful admission attaches both controls before either poll.
+// The current slot cannot publish until after its own return and cleanup.
+// A different slot can advance even when its cancellation was requested.
+struct Captures {
+    own: Returns,
+    peer: Returns,
+    detached: Returns,
+    retained: Returns,
+}
+
+impl Captures {
+    fn new(body: &Value) -> Result<Self> {
+        Ok(Self {
+            own: task_from(body, &[Pending, Requested], true)?,
+            peer: task_from(body, &[Pending, Requested, Terminal], false)?,
+            detached: task_from(body, &[Detached, PreCancelled], false)?,
+            retained: task_from(body, &[Terminal], false)?,
+        })
+    }
 }
 
 pub(super) fn local_ownership(body: &Value) -> Result<()> {
@@ -250,24 +274,23 @@ fn driver(body: &Value, workers: &BTreeMap<String, Summary>) -> Result<(Returns,
         for (i, work) in pair.workers.iter().enumerate() {
             let results = workers.get(work.operation).ok_or_else(bad)?;
             let previous = work.control.and_then(|c| settled.get(&c).copied());
-            let normal = if previous.is_some() {
-                results.retained.as_ref().ok_or_else(bad)?
-            } else {
-                &results.normal
+            let (kind, normal) = match (work.control, &results.captures) {
+                (None, None) => ("none", &results.normal),
+                (Some(_), Some(c)) if previous.is_some() => ("retained", &c.retained),
+                (Some(id), Some(c)) if id == pair.controls[i] => ("own", &c.own),
+                (Some(id), Some(c)) if id == pair.controls[1 - i] => ("peer", &c.peer),
+                (Some(_), Some(c)) => ("detached", &c.detached),
+                _ => return Err(bad()),
             };
             if let Some(expected) = branch["pattern"][i].as_i64() {
                 possible &= normal.contains_key(&expected);
-                if let Some(peer) = work.control {
-                    requires_other[i] = peer == pair.controls[1 - i]
-                        && !results.before_terminal.contains_key(&expected);
-                    if peer == pair.controls[i] && !results.before_terminal.contains_key(&expected)
-                    {
-                        possible = false;
-                    }
+                if let Some(c) = &results.captures {
+                    requires_other[i] = kind == "peer" && !c.own.contains_key(&expected);
                 }
             }
             slots.push(
                 json!({"token":work.origin,"moves":work.bindings,"worker":work.operation,
+                "capture_kind":kind,"if_admitted_results":normal.keys().collect::<Vec<_>>(),
                 "control":pair.controls[i],"capture":work.control,"retained_from":previous}),
             );
         }
@@ -351,8 +374,8 @@ pub(super) fn job(
         let domain = Summary {
             normal: task(worker_body, false)?,
             before_terminal: task(worker_body, true)?,
-            retained: if worker_body["parameters"] == json!(["TaskCancelRef"]) {
-                Some(task_from(worker_body, &[Terminal], false)?)
+            captures: if worker_body["parameters"] == json!(["TaskCancelRef"]) {
+                Some(Captures::new(worker_body)?)
             } else {
                 None
             },
@@ -362,7 +385,7 @@ pub(super) fn job(
             json!({"implementation_hash":id,"interface":binding.pin,
             "body_hash":worker["body_hash"],"provided_contract_hash":worker["provided_contract_hash"],
             "ownership":ownership::task(worker_body)?,
-            "retained_terminal_results":domain.retained.as_ref().map(|r| r.keys().collect::<Vec<_>>()),
+            "retained_terminal_results":domain.captures.as_ref().map(|c| c.retained.keys().collect::<Vec<_>>()),
             "before_peer_terminal":domain.before_terminal.keys().collect::<Vec<_>>(),
             "normal_results":domain.normal.keys().collect::<Vec<_>>() }),
         );
@@ -377,6 +400,19 @@ pub(super) fn job(
         .dependencies
         .get(implementation)
         .ok_or_else(bad)?;
+    // Require the complete primitive closure of this exact driver and
+    // selected workers. A receipt from one worker cannot cover its sibling.
+    let mut expected = BTreeSet::new();
+    for caller in std::iter::once(implementation).chain(
+        selected.values().filter_map(|w| w["implementation_hash"].as_str()),
+    ) {
+        for pin in hosted::refs(&package.tables["functions"][caller])? {
+            let name = llmlang_spg::canonical_ast::hosted::registration(&pin.qualified_interface)
+                .ok_or_else(bad)?;
+            expected.insert((caller, name, pin.required_contract_hash, pin.function_signature_hash));
+        }
+    }
+    let mut observed = BTreeSet::new();
     let mut assumptions = vec![];
     for &id in pins {
         let boundary = boundaries
@@ -412,8 +448,22 @@ pub(super) fn job(
         {
             return Err(bad());
         }
+        for edge in &calls {
+            if edge["kind"] != "call_compatibility" {
+                return Err(bad());
+            }
+            observed.insert((
+                edge["caller_impl_hash"].as_str().ok_or_else(bad)?,
+                name.to_owned(),
+                provider["provided_contract_hash"].as_str().ok_or_else(bad)?.to_owned(),
+                provider["function_signature_hash"].as_str().ok_or_else(bad)?.to_owned(),
+            ));
+        }
         assumptions.push(json!({"primitive":name,"implementation_hash":id,"contract_hash":boundary["primitive_contract_hash"],
             "protocol":binding,"calls":calls,"runtime_digest":boundary["primitive_runtime_digest"]}));
+    }
+    if observed != expected {
+        return Err(validation("incomplete hosted completion primitive evidence"));
     }
     let mut proof = check.clone();
     proof["implementation_hash"] = json!(implementation);

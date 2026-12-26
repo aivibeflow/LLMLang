@@ -484,6 +484,9 @@ fn render(
     } else if let Some(body) = expression {
         let symbols = (0..body.parameters.len()).map(|i| format!("record_input_{i}")).collect();
         let model = super::record_values::Model::build(&body, symbols, Some(&declaration))?;
+        if !model.arithmetic.is_empty() {
+            return Err(validation("record_result does not model guarded constructor arithmetic"));
+        }
         script.push_str(&model.script);
         (model.result.keys().map(|name| (name.clone(), None)).collect::<Vec<_>>(), model.result)
     } else {

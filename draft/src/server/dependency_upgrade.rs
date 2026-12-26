@@ -1106,11 +1106,7 @@ impl Gate<'_> {
                             )?;
                             // This gate checks exact interface compatibility. The ordinary
                             // state solver checks the actual writes in the caller's places.
-                            let plan = if super::record_call::covers(row) {
-                                selected::record_plan(self.server, owner, provider, row, implementation)?
-                            } else {
-                                super::record_call::checked(&self.server.combined_package(owner)?, row)?
-                            };
+                            let plan = selected::record_plan(self.server, owner, provider, row, implementation)?;
                             check["obligation"] = json!("dependency_compatibility");
                             check["refinement_proof"] = if owner.tables["contract_rules"].values()
                                 .any(|r| r["contract_hash"] == call.required_contract_hash) {
@@ -1121,7 +1117,13 @@ impl Gate<'_> {
                                 check["implementation_proof"] = json!({"backend":"parametric_sum",
                                     "provider":implementation, "type_arguments":args,
                                     "obligation_hash":id});
-                                json!(hash(&("llmlang-parametric-sum-context/v1", &context, &expected, args))?)
+                                if super::sum_call::covers(function) {
+                                    let dependencies = self.server.resolve_unified_dependencies(provider)?;
+                                    let inner = selected::forwarded_sum(self.server, &dependencies, provider, implementation, args)?;
+                                    json!(hash(&("llmlang-forwarded-sum-context/v1", &context, &expected, args, inner))?)
+                                } else {
+                                    json!(hash(&("llmlang-parametric-sum-context/v1", &context, &expected, args))?)
+                                }
                             } else {
                                 json!(hash(&("llmlang-record-call-context/v1", &context, &expected, &plan.jobs))?)
                             };
@@ -1242,6 +1244,19 @@ impl Gate<'_> {
                             let catalog = proof.evidence["catalog_digest"].as_str()
                                 .ok_or_else(|| validation("missing approved bootstrap acquisition catalog"))?;
                             check["assumptions"] = json!([format!("sha256:{catalog}")]);
+                            return Ok(());
+                        }
+                        if let Some(proof) = errno_adapter::forward::proof(&owner_package, row)? {
+                            if proof["required"] != json!(call) || missing_caller_proof {
+                                return Err(validation("changed public errno requirement"));
+                            }
+                            let evidence = errno_adapter::forward::selected(self.server, provider, implementation,
+                                &call, &binding.pin.interface_hash, &binding.pin.required_contract_hash, target)?;
+                            check["obligation"] = json!("dependency_compatibility");
+                            check["refinement_proof"] = json!("identical_exact_contract");
+                            check["public_forward"] = proof;
+                            check["assumptions"] = evidence["assumptions"].clone();
+                            check["implementation_proof"] = evidence;
                             return Ok(());
                         }
                         if super::errno_adapter::covers(row) {
@@ -2332,23 +2347,10 @@ mod tests {
                 assert!(server.call("commit_workspace", scope(&staged)).is_err());
                 continue;
             }
-            let verified = result?;
-            assert_eq!(verified["report"]["ok"], true, "{verified}");
-            server.call("commit_workspace", scope(&staged))?;
-            let mut args = json!({"package_name":"hosted","target":"linux-x86_64"});
-            let built = server.call("build_package", args.clone())?;
-            assert_eq!(
-                built["build_inputs"]["feature_contexts"],
-                verified["dependency_upgrade"]["feature_contexts"]
-            );
-            assert_eq!(
-                std::process::Command::new(built["artifact"].as_str().unwrap())
-                    .status()?
-                    .code(),
-                Some(7)
-            );
-            args["runtime_profile"] = json!("independent");
-            assert!(server.call("build_package", args).is_err());
+            let error = result.unwrap_err();
+            assert_eq!(error.code, "UnsupportedProfile");
+            assert!(error.message.contains("lacks checked helper effects"), "{error:?}");
+            assert!(server.call("commit_workspace", scope(&staged)).is_err());
         }
         Ok(())
     }

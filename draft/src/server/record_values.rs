@@ -1,10 +1,11 @@
 //! Pure fixed scalar construction and projection from a validated canonical body.
-//! No input records, writes, calls, arithmetic, or implicit ownership changes.
-//! A scalar is a bounded input, checked literal, or join of equal widths.
+//! No input records, writes, calls, or implicit ownership changes.
+//! Checked U64 sums and differences carry a separate guarded range goal per evaluation.
 use super::{validation, Result};
 use llmlang_spg::{
     canonical_ast::{
-        BodyType, Comparison, Expression as E, ScalarBody, ScalarType, Statement as S,
+        BodyType, CheckedArithmetic, Comparison, Expression as E, ScalarBody, ScalarType,
+        Statement as S,
     },
     structure::{CopyPolicy, Declaration, MemberType},
 };
@@ -66,6 +67,8 @@ pub(super) fn extended(body: &ScalarBody) -> bool {
 #[derive(Default)]
 pub(super) struct Model {
     pub script: String,
+    pub arithmetic: Vec<String>,
+    u64_slots: std::collections::BTreeSet<u32>,
     pub sites: Vec<(String, Fields)>,
     pub result: Fields,
     bindings: BTreeMap<u32, Value>,
@@ -102,6 +105,9 @@ impl Model {
             return Err(validation("missing constructor parameters"));
         }
         for (i, arg) in arguments.into_iter().enumerate() {
+            if body.parameters[i] == BodyType::Scalar(ScalarType::U64) {
+                model.u64_slots.insert(i as u32);
+            }
             model.bindings.insert(i as u32, Value::Scalar(arg));
         }
         let (last, prefix) = body
@@ -176,6 +182,39 @@ impl Model {
             E::Integer { value, .. } => Value::Scalar(super::state_solver::constant(
                 &serde_json::from_str(value)?,
             )?),
+            E::CheckedArithmetic {
+                operator,
+                left,
+                right,
+            } => {
+                let op = match operator {
+                    CheckedArithmetic::Add => "+",
+                    CheckedArithmetic::Subtract => "-",
+                    _ => return Err(bad()),
+                };
+                // Restrict both operands, including inner operations, before
+                // applying the U64 range. A narrow or signed operation needs
+                // its own range and cannot borrow these obligations.
+                for operand in [left.as_ref(), right.as_ref()] {
+                    match operand {
+                        E::Integer {
+                            ty: ScalarType::U64,
+                            ..
+                        }
+                        | E::CheckedArithmetic { .. } => (),
+                        E::Binding { id } if self.u64_slots.contains(id) => (),
+                        _ => return Err(bad()),
+                    }
+                }
+                let lhs = self.read(left, path)?.scalar()?;
+                let rhs = self.read(right, path)?.scalar()?;
+                let value = self.symbol("Int", format!("({op} {lhs} {rhs})"));
+                self.arithmetic.push(format!(
+                    "(=> {path} (and (<= 0 {value}) (<= {value} {})))",
+                    u64::MAX
+                ));
+                Value::Scalar(value)
+            }
             E::Binding { id } => self.bindings.get(id).ok_or_else(bad)?.clone(),
             E::FieldAccess { base, field, ty } => {
                 self.check(field, ty)?;
@@ -292,6 +331,17 @@ impl Model {
                 }
                 _ => return Err(validation("unsupported constructor statement")),
             };
+            if matches!(
+                s,
+                S::Let {
+                    ty: BodyType::Scalar(ScalarType::U64),
+                    ..
+                }
+            ) || matches!(s, S::If { then_branch, .. } if matches!(then_branch.last(),
+                    Some(S::TempLet { ty: BodyType::Scalar(ScalarType::U64), .. })))
+            {
+                self.u64_slots.insert(id);
+            }
             self.bindings.insert(id, v);
         }
         Ok(())

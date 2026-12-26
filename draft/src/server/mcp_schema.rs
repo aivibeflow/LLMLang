@@ -473,6 +473,35 @@ pub(super) fn build_verification_context() -> Value {
     )
 }
 
+// publication::static_image::static_evidence, including target layout pins.
+fn static_startup() -> Value {
+    let count = || json!({"type":"integer","minimum":0});
+    let padding = record(&[("offset", count()), ("size", count())], &[], false);
+    let geometry = record(&[
+        ("field_offsets", array(count())), ("size", count()), ("alignment", count()),
+        ("internal_padding", array(padding)), ("trailing_padding", count()), ("array_stride", count()),
+    ], &[], false);
+    let layout = record(&[
+        ("struct_impl_hash", digest()), ("layout_hash", digest()), ("layout_descriptor", geometry),
+        ("target_abi_profile", json!({"const":{"abi":"linux-x86_64-sysv","version":1}})),
+    ], &[], false);
+    let invariant = record(&[
+        ("component_path", array(string())), ("component_ordinal", count()),
+        ("struct_impl_hash", digest()), ("contract_hash", digest()), ("state", dictionary(json!({"type":["boolean","integer"]}))),
+    ], &[], false);
+    let slot = record(&[
+        ("package", string()), ("name", string()), ("content_hash", digest()),
+        ("owner", string()), ("struct_impl_hash", digest()), ("layout_hash", digest()),
+        ("canonical_initializer", string()), ("invariants", array(invariant)),
+    ], &[], false);
+    let image = record(&[
+        ("target", json!({"const":["x86_64","linux"]})), ("owners", dictionary(publication_inputs())),
+        ("dependencies", dictionary(array(string()))), ("layouts", dictionary(layout)),
+        ("slots", array(slot)),
+    ], &[], false);
+    record(&[("digest", digest()), ("image", image)], &[], false)
+}
+
 pub(super) fn build_inputs() -> Value {
     let binding = record(
         &[
@@ -498,6 +527,8 @@ pub(super) fn build_inputs() -> Value {
             ("generated_source_sha256", digest()),
             ("capability_graph_digest", digest()),
             ("generated_header_sha256", digest()),
+            ("hosted_link_sha256", digest()),
+            ("static_startup", static_startup()),
             ("native_compiler",record(&[("version",string()),("verbose",string()),
                 ("launcher_sha256",digest()),("compiler_sha256",digest())],&[],false)),
             ("artifact_kind", json!({"enum": ["native", "c_shared"]})),
@@ -510,7 +541,7 @@ pub(super) fn build_inputs() -> Value {
             ("feature_contexts", array(digest())),
             ("refinement_contexts", array(digest())),
         ],
-        &["feature_contexts","refinement_contexts","word_receipts","generated_header_sha256","native_compiler"],
+        &["feature_contexts","refinement_contexts","word_receipts","generated_header_sha256","native_compiler","hosted_link_sha256","static_startup"],
         false,
     );
     inputs["description"] = json!("Repeat the same build request with the complete build_inputs object as expected_build_inputs to check all inputs for equality.");

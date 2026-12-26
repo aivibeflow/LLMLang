@@ -21,8 +21,8 @@ def digest(data):
 
 
 @contextmanager
-def session(binary, root, store):
-    with daemon(binary, "--state-store", store, "--state-dir", root,
+def session(binary, root, store, *, env=None):
+    with daemon(binary, "--state-store", store, "--state-dir", root, env=env,
                 startup_timeout=900, shutdown_timeout=180) as (url, token):
         with connect_http(url, token=token, timeout=1800) as connection:
             # This driver owns exactly one daemon child. Track server CPU
@@ -45,9 +45,13 @@ def session(binary, root, store):
 
 
 def comparable_queries(checks):
-    """Compare identical body checks across the introduction of CString history."""
+    """Compare unchanged checks across introduction of scoped history keys."""
     for check in checks:
-        if check.get("history_query_digest") == CSTRING:
+        if check["kind"] == "checked_frame_layout" and check.get("history_query_digest"):
+            assert check["certificate_evidence"]["wire_digest"] == "f09036c3f46a280bbf317dca948e2f8f7bb5092946c100a02709d515fa9a6e31"
+            assert check["implementation_hash"] == "e73407dc02d4c2c0644b34e186a58d2eac39d07c5179fe86afee709efbc6546c"
+            yield dict(check, history_query_digest=None)
+        elif check.get("history_query_digest") == CSTRING:
             assert check["predicate"] == "owns_c_string(input)" and check["kind"] == "body_conformance"
             assert check["implementation_hash"] == "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b"
             assert check["rule_hash"] == "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640"
@@ -64,6 +68,8 @@ def check_reuse(row, framing_certificates=0, *, cstring=True):
     # Keep root-only coverage distinct from the two independently replayed
     # provider obligations reported in the linked workspace.
     linked = 2 + int(cstring) if framing_certificates == FRAMING_PACKAGE_HITS else 0
+    # The current reader also checks the second owner of the same wire.
+    scoped = int(bool(linked) and cstring)
     if framing_certificates and row["package"] == "bootstrap_spg_framing" and row["phase"] == "cold":
         runs = stats["verification_runs"]
         assert stats["direct_z3_checks_started"] == 52 - framing_certificates, row
@@ -71,8 +77,8 @@ def check_reuse(row, framing_certificates=0, *, cstring=True):
         nested = 2 if framing_certificates == PREVIOUS_HITS else 17 + 2 * int(cstring)
         hits = framing_certificates + linked + nested
         assert runs["local_rows"] == 0, row
-        assert runs["lookups"] == {"hits": hits, "misses": (71 + 3 * int(cstring) if linked else 68) - hits}, row
-        assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates + linked, row
+        assert runs["lookups"] == {"hits": hits + 2 * scoped, "misses": (71 + 3 * int(cstring) if linked else 68) - hits}, row
+        assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates + linked + scoped, row
         assert runs["package_solver_checks_avoided"] == framing_certificates + linked, row
     if row["phase"] in ("warm", "commit", "restart"):
         assert stats["direct_z3_checks_started"] == stats["boogie_batches_started"] == 0, row
@@ -80,7 +86,7 @@ def check_reuse(row, framing_certificates=0, *, cstring=True):
             runs = stats["verification_runs"]
             assert runs["solver_checks_avoided"] == 52 + linked, row
             assert runs["local_rows"] == 52 - framing_certificates, row
-            assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates + linked, row
+            assert runs["package_rows"] == runs["certificates_rechecked"] == framing_certificates + linked + scoped, row
             if row["phase"] == "restart":
                 assert stats["generation_disk"]["hits"] > 0, row
 
@@ -105,7 +111,7 @@ def wave6_sources(inventory):
         version=fixture["version"], imports=fixture["imports"],
         rows=len(pins), selected=len(pins), bindings=digest(pins),
         # Raw inspect_spg functions projection for the four checked dumps.
-        functions="482598e9974222db4beae5dddb15c16e29fc3aac4aaa1002b8e355232208ad55",
+        functions="5c5dd49716a82ad435d32cdf2837a9cdaa44b5d358bbdef62d7423e93b3f9f5f",
     )
     return paths, roots, fixture["rows"]
 
@@ -165,7 +171,7 @@ def run(binary, archives, work, names, store="sqlite", reapply=False, wave6=Fals
                     "kind", "implementation_hash", "predicate", "rule_hash", "status",
                     "history_query_digest")} for c in comparable_queries(checks)])
                 row["sequence_queries"] = [
-                    dict(query=c["history_query_digest"], predicate=c["predicate"],
+                    dict(query=c["history_query_digest"], predicate=c.get("predicate", c["kind"]),
                          status=c["status"], solver=c["solver_check"],
                          reuse=c.get("verification_run_reuse"))
                     for c in checks if c.get("history_query_digest")]

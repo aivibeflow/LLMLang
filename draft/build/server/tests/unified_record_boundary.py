@@ -49,8 +49,13 @@ def nested(client):
     for key in ("part", "pair"):
         name = "linear" + key
         base = apply(client, create(client, name), "base", components(name, key))
-        failure = apply(client, base, "copy", function(base, name, "keep", IDENTITY), succeeds=False)
-        assert "copyable" in failure["message"], failure
+        # A single whole return transfers the owner. Using the source
+        # again after an assignment would require a forbidden copy.
+        apply(client, base, "copy", function(base, name, "duplicate",
+              "{ let moved = value; return value; }"), succeeds=False)
+        moved = apply(client, base, "move", function(base, name, "keep", IDENTITY))
+        evidence = check(client, moved, moved["identities"]["keep"], None, True)
+        assert all(r["immutable_exits"]["owner"] == 0 for r in evidence)
     rows = components("records")
     base = apply(client, create(client, "records"), "base", rows)
     identity = function(base, "records", "passback", IDENTITY)
@@ -98,7 +103,14 @@ def author(client):
                    expected_structure=None, **TARGET)
     forbidden = apply(client, create(client, "affine"), "base", declarations("affine"))
     refused = apply(client, forbidden, "copy", function(forbidden, "affine", "keep", IDENTITY), succeeds=False)
-    assert "copyable" in refused["message"], refused
+    assert "missing unique Linux parent layout" in refused["message"], refused
+    selected = dict(binding, name="affine.Range", structure=forbidden["identities"]["range"])
+    selected_ws = apply(client, forbidden, "select", [selected])
+    moved = apply(client, selected_ws, "move", function(forbidden, "affine", "keep", IDENTITY))
+    evidence = check(client, moved, moved["identities"]["keep"], None)
+    assert all(r["immutable_exits"]["owner"] == 0 for r in evidence)
+    apply(client, moved, "duplicate", function(forbidden, "affine", "duplicate",
+          "{ let moved = value; return value; }"), succeeds=False)
     identity = function(base, "points", "passback", IDENTITY)
     provider = apply(client, base, "identity", [binding] + identity + constructor(base, "points", BODY))
     target = provider["identities"]["passback"]

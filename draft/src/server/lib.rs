@@ -605,6 +605,7 @@ struct VerificationPlan {
     request: Value,
     generic_projection: generic_arithmetic::Projection,
     no_behavioral_obligations: Vec<String>,
+    managed_observations: Vec<Value>,
     unsupported: Vec<Value>,
     primitive_boundaries: Vec<Value>,
     syscall_boundaries: Vec<Value>,
@@ -2356,12 +2357,9 @@ impl Server {
                         && check["implementation_hash"] == *implementation
                 }))
             });
-            let missing_errno_evidence = current_errno_requirements.iter().any(|implementation| {
-                !report["report"]["pointer_origin_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
-                    check["implementation_hash"] == *implementation && check["status"] == "VERIFIED"
-                        && check["kind"] == "body_conformance"
-                }))
-            });
+            let missing_errno_evidence = !pointer_origin::native_errno_evidence(
+                package, &current_errno_requirements, &bindings.errno_adapters, &report["report"],
+            )?;
             let missing_layout_evidence = bindings.layout_sizes.values().any(|plan| !plan.verified(&report["report"]));
             let missing_buffer_evidence = byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
                 || owned_byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
@@ -3209,6 +3207,13 @@ impl Server {
             }
         }
         let reachable = checked.clone();
+        let mut managed_observations = Vec::new();
+        for hash in &checked {
+            let row = &package.tables["functions"][*hash];
+            if native_region::observes(row) {
+                managed_observations.push(native_region::observation(package, row)?.1);
+            }
+        }
         let layout_sizes = layout_size::plans(self, program, dependencies,
             checked.iter().map(|&id| (id, &package.tables["functions"][id])), native::LINUX_X86_64)?;
         let obligations = verification_report::behavioral_checks(package, &checked);
@@ -3544,7 +3549,7 @@ impl Server {
                         let row = &package.tables["functions"][hash];
                         if record_call::covers(row) {
                             let call = record_call::checked(package, row)?;
-                            if call.jobs.iter().any(|j| j["mutation"]["whole_value"] == true)
+                            if call.jobs.iter().any(|j| j["mutation"]["whole_value"] == true || j.get("immutable_exits").is_some() || j.get("loan_update").is_some())
                                 && !checked.contains(call.call.callee_impl_hash.as_str())
                             {
                                 return Err(validation("missing whole record provider proof scope"));
@@ -3708,11 +3713,29 @@ impl Server {
             }
             let mut proof_scope = BTreeSet::new();
             let mut pending = Vec::new();
+            let mut forwarded = BTreeSet::new();
             for (&hash, checks) in &obligations {
                 if generic_providers.contains(hash) {
                     continue;
                 }
                 let row = &package.tables["functions"][hash];
+                if let Some(proof) = errno_adapter::forward::proof(package, row)? {
+                    for mut check in checks.iter().cloned() {
+                        if check["contract_hash"] != row["provided_contract_hash"]
+                            || !matches!(check["kind"].as_str(), Some("body_conformance" | "public_refinement" | "call_refinement")) {
+                            unsupported.push(check);
+                            continue;
+                        }
+                        check["implementation_hash"] = json!(hash);
+                        check["status"] = json!("PROVED_UNDER_ASSUMPTION");
+                        check["predicate"] = proof["predicate"].clone();
+                        check["rule_hash"] = proof["rule_hash"].clone();
+                        check["public_forward"] = proof.clone();
+                        syscall_checks.push(check);
+                    }
+                    forwarded.insert(hash);
+                    continue;
+                }
                 if errno_adapter::covers(row) {
                     let mut owners = std::iter::once(program).chain(dependencies.values().copied())
                         .filter(|owner| owner.tables["functions"].contains_key(hash));
@@ -3729,21 +3752,8 @@ impl Server {
                         if plan.op.syscall().is_some() {
                             platform_premises.extend(proof_platform::Premise::from_check(hash, &check, proof_platform::Fact::LinuxX86_64Syscall));
                         }
-                        check["implementation_hash"] = json!(hash);
-                        check["predicate"] = json!(plan.op.predicate());
-                        check["rule_hash"] = plan.proof["rule_hash"].clone();
-                        check["errno_adapter"] = plan.proof.clone();
-                        if matches!(plan.op, errno_adapter::Op::Dup | errno_adapter::Op::Dup3) {
-                            // A checked integer conversion cannot mint or displace an owner.
-                            check["descriptor_authority"] = json!({
-                                "status": "UNSUPPORTED", "profile": "linux_file_descriptor",
-                                "scalar_query_hash": plan.proof["query_hash"],
-                                "missing_relation": if plan.op == errno_adapter::Op::Dup3 {
-                                    "atomic_replacement_with_destination_authority"
-                                } else { "fresh_acquisition_from_borrowed_source" },
-                            });
-                        }
-                        pointer_origin_checks.push(errno_adapter::origin(row, hash, &plan, &boundaries, check.clone())?);
+                        plan.annotate(hash, &mut check);
+                        pointer_origin_checks.push(errno_adapter::origin(package, row, hash, &plan, &boundaries, check.clone())?);
                         check["status"] = json!("PROVED_UNDER_ASSUMPTION");
                         syscall_checks.push(check);
                     }
@@ -3887,6 +3897,7 @@ impl Server {
                 } else {
                     scalar_source::body(package, row)?.into_owned()
                 };
+                if forwarded.contains(hash) { continue; }
                 let kind = if (structural_result::calls::present(row) || structural_result::nominal::external(row)?.is_some())
                     && structural_result::proof::signature(package, row)?.is_some() {
                     "sum_call"
@@ -4016,6 +4027,14 @@ impl Server {
             .retain(|id, _| checked.contains(id.as_str()));
         for hash in checked {
             let row = &package.tables["functions"][hash];
+            if action == "validate" && errno_adapter::forward::proof(package, row)?.is_some() {
+                if obligations.get(hash).is_none_or(|checks| checks.iter().any(|check|
+                    check["contract_hash"] != row["provided_contract_hash"])) {
+                    return Err(validation("errno forwarding requires identical public promises"));
+                }
+                tables.get_mut("functions").unwrap().remove(hash);
+                continue;
+            }
             // Keep the source signature and immutable pins. Only the private
             // proof view expands concrete sums into scalar components.
             if let Some(signature) = structural_result::proof::signature(package, row)? {
@@ -4045,7 +4064,20 @@ impl Server {
                 // in the scalar verifier. Keep the original signature pins.
                 match scalar_source::proof_signature(package, row) {
                     Ok(_) => {
-                        let body = unified_source::proof_ir(package, row)?;
+                        // The guard alone is never a scalar implementation or
+                        // an effect summary. Only this private verifier view
+                        // pairs it with all managed publication obligations.
+                        let body = if native_region::unified(row) {
+                            if action == "verify" && !managed_region_jobs.iter().any(|job| job["implementation_hash"] == hash) {
+                                return Err(validation("missing guarded publication proof job"));
+                            }
+                            native_region::checked(package, row)?;
+                            let guard = native_region::exact_guarded_result(package, row)
+                                .ok_or_else(|| validation("missing guarded publication projection"))?;
+                            scalar_source::lower(&guard, &package.manifest.language_version)?
+                        } else {
+                            unified_source::proof_ir(package, row)?
+                        };
                         dependency_upgrade::declare_calls(package, &body, &mut package_declarations)?;
                         (body, Vec::new())
                     }
@@ -4166,7 +4198,7 @@ impl Server {
             if !inputs.is_empty() { request["word_inputs"] = json!(inputs); }
         }
         Ok(VerificationPlan {
-            request, generic_projection,
+            request, generic_projection, managed_observations,
             no_behavioral_obligations: no_behavioral_obligations.into_iter().map(str::to_owned).collect(),
             unsupported, primitive_boundaries: boundaries.rows,
             syscall_boundaries: syscalls.rows, syscall_checks, ordinary_transfers, sequence_checks,
@@ -4285,6 +4317,9 @@ impl Server {
                     "no_behavioral_obligations": plan.no_behavioral_obligations,
                     "primitive_boundaries": plan.primitive_boundaries}})
             };
+            if !plan.managed_observations.is_empty() {
+                reply["report"]["managed_observations"] = json!(plan.managed_observations);
+            }
             syscall_contracts::attach(&plan.syscall_boundaries, &mut reply, &plan.syscall_checks);
             if !plan.ordinary_transfers.is_empty() {
                 reply["report"]["ordinary_transfers"] = json!(plan.ordinary_transfers);
@@ -4384,6 +4419,9 @@ impl Server {
                 reply["report"]["status"] = json!("PARTIALLY_VERIFIED");
             }
             reply["report"]["primitive_boundaries"] = json!(plan.primitive_boundaries);
+            if !plan.managed_observations.is_empty() {
+                reply["report"]["managed_observations"] = json!(plan.managed_observations);
+            }
             syscall_contracts::attach(&plan.syscall_boundaries, &mut reply, &plan.syscall_checks);
             if !plan.ordinary_transfers.is_empty() {
                 reply["report"]["ordinary_transfers"] = json!(plan.ordinary_transfers);
@@ -5435,7 +5473,13 @@ impl Server {
             dependency_upgrade::effects::check_runtime(&output, program.selection.entry_point.is_some())?;
         }
         let native_receipt = unified_native::receipt(&output)?;
-        let build_inputs = if program.unified {
+        // Only the final linked executable identifies backend-introduced
+        // imports. Candidate preparation is C shared and never links.
+        let hosted_scalar = program.unified && target == native::LINUX_X86_64
+            && args.runtime_profile == RuntimeProfile::Auto && output.executable
+            && output.scalar_runtime_free && output.imports.is_empty()
+            && output.native_resolutions.is_empty() && pinned_heavy_loop.is_none();
+        let mut build_inputs = if program.unified {
             if target == native::LINUX_I686 && (output.words.is_empty() || !output.imports.is_empty()
                 || output.calls.keys().any(|id| !output.words.contains_key(id))) {
                 return Err(validation("linux-i686 requires a closed scalar word package"));
@@ -5467,7 +5511,14 @@ impl Server {
                     inputs["refinement_contexts"] = json!(refinements.contexts);
                 }
             }
-            if args.expected_build_inputs.as_ref().is_some_and(|expected| *expected != inputs) {
+            // Check every known input before compilation. Only the final
+            // hosted link digest is unavailable until after rustc returns.
+            if args.expected_build_inputs.as_ref().is_some_and(|expected| {
+                if !hosted_scalar { return *expected != inputs; }
+                let mut expected = expected.clone();
+                expected.as_object_mut().and_then(|o| o.remove("hosted_link_sha256")).is_none()
+                    || expected != inputs
+            }) {
                 return Err(ServerError::new("MissingDependency",
                     "recorded build inputs differ from the resolved build"));
             }
@@ -5484,6 +5535,14 @@ impl Server {
             return build_inputs.ok_or_else(|| validation("missing unified candidate inputs"));
         }
         let runtime = native::compile(&output, &staged, target, c_shared, args.optimize, Some(&self.root))?;
+        if hosted_scalar {
+            let inputs = build_inputs.as_mut().ok_or_else(|| validation("missing hosted inputs"))?;
+            inputs["hosted_link_sha256"] = json!(unified_native::inventory::hosted::digest(&staged, target, args.optimize)?);
+            if args.expected_build_inputs.as_ref().is_some_and(|expected| expected != inputs) {
+                return Err(ServerError::new("MissingDependency",
+                    "recorded build inputs differ from the resolved hosted build"));
+            }
+        }
         let instruction_review = match &build_inputs {
             Some(inputs) if target == native::LINUX_X86_64 =>
                 primitive_contracts::instruction::linked(&package, &output, inputs, &staged)?,
@@ -5887,7 +5946,9 @@ fn check_builtin_access(program: &Program) -> Result<()> {
             .and_then(|signature| signature["function_signature_content"].as_str())
             .is_some_and(|signature| signature.starts_with('<'));
         if generic {
-            if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
+            if program.unified && sum_call::covers(row) {
+                sum_call::check_declaration(&program.package(), &program.name, row)?;
+            } else if !matches!(program.name.as_str(), BUILTIN | "stdlib") {
                 if !program.unified {
                     return Err(validation("unsupported generic function outside builtin and stdlib"));
                 }

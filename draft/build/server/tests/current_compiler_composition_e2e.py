@@ -17,7 +17,7 @@ from bootstrap_project_subcommands_e2e import CAPACITY_LSX
 from unified_first_block_e2e import open_workspace, package_tables
 from unified_cycle_e2e import verify
 
-LEDGER = "0e80093ad90339202f5f54577f3188a18436d29a44f79daffd78243fdfe58c63"
+LEDGER = "11eeb5994d02da1e351c2a3d2c4c7067f0a5483f63040868ab525e3086738288"
 
 
 def collect(server, work, backend, build):
@@ -649,7 +649,7 @@ def main():
 def check_record(record):
     assert (
         digest(json.dumps(record, sort_keys=True).encode())
-        == "2d0d9fcc793fcfd58a1e02f2e5b69d1bf337bd611087428acbeb60ddb305d89f"
+        == "96d5aca80959b717b1d69e22985d60f78d71adf221850856f22869fdc5a5b264"
     )
 
 

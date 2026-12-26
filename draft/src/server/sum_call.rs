@@ -81,7 +81,13 @@ fn local(package: &Package, name: &str, provided: &str) -> Result<String> {
     Ok(pin.into())
 }
 
-fn provider(package: &Package, pin: &str, required: &str) -> Result<FunctionSignature> {
+fn provider(
+    package: &Package,
+    pin: &str,
+    required: &str,
+    caller: &FunctionSignature,
+    types: &[String],
+) -> Result<FunctionSignature> {
     let row = package.tables["functions"]
         .get(pin)
         .ok_or_else(|| validation("missing exact sum provider"))?;
@@ -95,8 +101,68 @@ fn provider(package: &Package, pin: &str, required: &str) -> Result<FunctionSign
         return Err(validation("wrong sum provider contract or scope"));
     }
     let signature = package.function_signature(row).map_err(validation)?;
-    structural_result::checked_generic_sum(package, row, &signature)?;
+    if covers(row) {
+        ast::prototype(&signature.typed).map_err(validation)?;
+        if caller.typed.get("type_parameters").is_none() {
+            ast::instantiate(&row["canonical_body"], types).map_err(validation)?;
+        }
+        // Never recursively replay from a merged table. The declaration
+        // owner validates its own outgoing edge and its own exact pins.
+    } else {
+        structural_result::checked_generic_sum(package, row, &signature)?;
+    }
     Ok(signature)
+}
+
+/// Validate the complete local prefix before linking other packages.
+/// For an import the retained requirement is all that is available here.
+/// Selected provider replay checks the linked body and receipt separately.
+pub(super) fn check_declaration(package: &Package, owner: &str, root: &Value) -> Result<()> {
+    let mut row = root;
+    let mut visited = std::collections::BTreeSet::new();
+    while covers(row) {
+        let key = row["impl_hash"]
+            .as_str()
+            .ok_or_else(|| validation("missing forwarding identity"))?;
+        if !visited.insert(key) {
+            return Err(validation("cyclic generic forwarding"));
+        }
+        let signature = package.function_signature(row).map_err(validation)?;
+        ast::prototype(&signature.typed).map_err(validation)?;
+        if let Some(reference) = super::record_call::external(row)? {
+            if reference.package_slot == owner {
+                return Err(validation("self import in forwarding declaration"));
+            }
+            let provided = row["provided_contract_hash"]
+                .as_str()
+                .ok_or_else(|| validation("missing forwarding contract"))?;
+            let source = row["named_text"]["text"]
+                .as_str()
+                .ok_or_else(|| validation("missing forwarding source"))?;
+            let (named, body) = author(
+                package,
+                owner,
+                &signature,
+                provided,
+                source,
+                llmlang_spg::target_scope(row).map_err(validation)?,
+            )?;
+            if body != row["canonical_body"] || serde_json::to_value(named)? != row["named_text"] {
+                return Err(validation("changed generic forwarding requirement"));
+            }
+            break;
+        }
+        let edge = replay(package, row, None)?;
+        if edge.name.is_empty() {
+            native::check_direct_target(&package.tables["functions"][&edge.call.callee_impl_hash])?;
+        } else if local(package, &edge.name, &edge.call.required_contract_hash)?
+            != edge.call.callee_impl_hash
+        {
+            return Err(validation("changed local forwarding binding"));
+        }
+        row = &package.tables["functions"][&edge.call.callee_impl_hash];
+    }
+    Ok(())
 }
 
 pub(super) fn author(
@@ -108,12 +174,12 @@ pub(super) fn author(
     target: native::Target<'_>,
 ) -> Result<(NamedFunctionText, Value)> {
     contract(package, provided, target)?;
-    let site = ast::parse(source).map_err(validation)?;
+    let site = ast::parse_in(&sig.typed, source).map_err(validation)?;
     let (reference, signature) = if let Some(name) = site.name {
         let slot = name.split_once('.').unwrap().0;
         if slot == owner {
             let pin = local(package, &name, provided)?;
-            let signature = provider(package, &pin, provided)?;
+            let signature = provider(package, &pin, provided, sig, &site.types)?;
             (
                 Reference::Direct(DirectCall {
                     impl_hash: pin,
@@ -138,7 +204,7 @@ pub(super) fn author(
         if r.required_contract_hash != provided {
             return Err(validation("sum direct contract differs"));
         }
-        let signature = provider(package, &r.impl_hash, provided)?;
+        let signature = provider(package, &r.impl_hash, provided, sig, &site.types)?;
         native::check_direct_target(&package.tables["functions"][&r.impl_hash])?;
         (Reference::Direct(r), signature)
     };
@@ -199,7 +265,7 @@ pub(super) fn replay(
     let source = row["named_text"]["text"]
         .as_str()
         .ok_or_else(|| validation("missing sum caller text"))?;
-    let site = ast::parse(source).map_err(validation)?;
+    let site = ast::parse_in(&caller.typed, source).map_err(validation)?;
     let call = &row["canonical_body"]["body"]["call"];
     let (reference, pin) = if let Some((r, pin)) = linked {
         if r.required_contract_hash != provided
@@ -221,7 +287,7 @@ pub(super) fn replay(
         let pin = r.impl_hash.clone();
         (Reference::Direct(r), pin)
     };
-    let sig = provider(package, &pin, provided)?;
+    let sig = provider(package, &pin, provided, &caller, &site.types)?;
     let (named, body) = ast::project(
         &caller.typed,
         source,
@@ -238,7 +304,13 @@ pub(super) fn replay(
     let types = site
         .types
         .iter()
-        .map(|s| native_type(s))
+        .map(|s| {
+            if caller.typed.get("type_parameters").is_some() {
+                syn::parse_str::<syn::Type>(s).map_err(validation)
+            } else {
+                native_type(s)
+            }
+        })
         .collect::<Result<Vec<_>>>()?;
     let args = site
         .arguments
@@ -263,27 +335,32 @@ pub(super) fn replay(
 }
 
 pub(super) fn native_type(s: &str) -> Result<syn::Type> {
-    let leaf = |t: &str| -> Result<syn::Type> {
-        if !ast::scalar(t) {
-            return Err(validation("unsupported concrete sum argument"));
+    use llmlang_spg::canonical_ast::BodyType;
+    fn lower(ty: &BodyType) -> Result<syn::Type> {
+        match ty {
+            BodyType::Option(inner) => {
+                let item = lower(inner)?;
+                Ok(syn::parse_quote!(Option<#item>))
+            }
+            BodyType::Result(a, b) => {
+                let ok = lower(a)?;
+                let err = lower(b)?;
+                Ok(syn::parse_quote!(Result<#ok,#err>))
+            }
+            _ => {
+                let leaf = ty
+                    .unified_annotation()
+                    .map_err(validation)?
+                    .replace("Vector<U8>", "ByteVec");
+                if !ast::scalar(&leaf) {
+                    return Err(validation("unsupported concrete sum argument"));
+                }
+                if leaf == "ByteVec" {
+                    return Ok(syn::parse_quote!(Vec<u8>));
+                }
+                syn::parse_str(&leaf.to_ascii_lowercase()).map_err(validation)
+            }
         }
-        if t == "ByteVec" {
-            return Ok(syn::parse_quote!(Vec<u8>));
-        }
-        syn::parse_str(&t.to_ascii_lowercase()).map_err(validation)
-    };
-    if let Some(inner) = s.strip_prefix("Option<").and_then(|s| s.strip_suffix('>')) {
-        let item = leaf(inner)?;
-        return Ok(syn::parse_quote!(Option<#item>));
     }
-    if let Some((ok, err)) = s
-        .strip_prefix("Result<")
-        .and_then(|s| s.strip_suffix('>'))
-        .and_then(|s| s.split_once(','))
-    {
-        let ok = leaf(ok)?;
-        let err = leaf(err)?;
-        return Ok(syn::parse_quote!(Result<#ok,#err>));
-    }
-    leaf(s)
+    lower(&ast::concrete_type(s).map_err(validation)?)
 }

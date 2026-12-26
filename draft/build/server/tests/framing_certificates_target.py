@@ -14,7 +14,7 @@ FRAMING = "bootstrap_spg_framing"
 PROVIDERS = ("builtin", "syscalls", "stdlib")
 EXPECTED = {"ordering_trit(result)", "selected_record_writes()"}
 # sourced_text_json() and trap_action_json() share one wire. Both
-# checks publish a certificate, but only one consumes a history lookup.
+# checks consume a certificate, but only one avoids a solver check.
 TOTAL = FRAMING_PACKAGE_HITS
 PRIOR = 46
 GROUND = 50
@@ -48,9 +48,9 @@ def validate(records, mode):
     imports = records[:4]
     assert [r["package"] for r in imports] == [*PROVIDERS, FRAMING]
     # The previous reader solved the provider while importing stdlib.
-    # Publication 330 retains the earlier CString certificate alongside
+    # Publication 331 retains the earlier CString certificates alongside
     # the one bound to the current runtime. Only one can satisfy this job.
-    repinned = imports[2]["runs"] == 330
+    repinned = imports[2]["runs"] == 331
     records_present = repinned or imports[2]["certificates"] == 19
     cstring = records_present or imports[2]["certificates"] == 15
     before_cstring = mode == "cstring-previous"
@@ -71,7 +71,7 @@ def validate(records, mode):
     assert [r["direct"] for r in imports] == [0, 0, 10 - nested_hits, later]
     count = imports[3]["certificates"]
     assert count == {"publish": 53, "lane-publish": 55}.get(mode, 57)
-    assert [r["certificates"] for r in imports[:3]] == [0, 0, 20 if repinned else 19 if records_present else 15 if cstring else 13 if trim else 11]
+    assert [r["certificates"] for r in imports[:3]] == [0, 0, 21 if repinned else 19 if records_present else 15 if cstring else 13 if trim else 11]
     assert not any(r["batches"] for r in records)
     phases = {"lane-publish": ["commit"], "lane-damaged": ["cold"], "publish": ["commit"], "damaged": ["cold"], "word-damaged": ["cold"]}.get(
         mode, ["cold", "warm", "commit", "restart"])
@@ -86,7 +86,8 @@ def validate(records, mode):
     # framing verification. Both now replay against selected stdlib rows.
     generated += int(nested_hits >= 8)
     providers = 2 + added if linked else 0
-    generated -= providers - added
+    scoped = int(records_present and bool(added))
+    generated -= providers - added + scoped
     for i, row in enumerate(records[4:]):
         stats = row["cache"]
         history = stats["verification_runs"]
@@ -98,12 +99,13 @@ def validate(records, mode):
         # Three standalone provider checks and five linked output checks.
         extra = 8 + added if linked else 0
         assert history["lookups"] == {
-            "hits": avoided + providers + nested_hits + extra,
+            "hits": avoided + providers + nested_hits + extra + 2 * scoped,
             "misses": 54 + added - avoided - providers + nested_misses - (5 if linked else 0)}
         assert history["solver_checks_avoided"] == avoided + providers
         assert history["local_rows"] == avoided - package
-        assert history["package_rows"] == history["package_solver_checks_avoided"] == package + providers
-        assert history["certificates_rechecked"] == stats["certificates"]["replayed"] == package + providers
+        assert history["package_solver_checks_avoided"] == package + providers
+        assert history["package_rows"] == history["certificates_rechecked"] == package + providers + scoped
+        assert stats["certificates"]["replayed"] == history["package_rows"]
         assert stats["certificates"]["generated"] == generated, stats
         if row["phase"] != "commit":
             assert row["status"] == "PARTIALLY_VERIFIED"
@@ -237,7 +239,6 @@ def run(binary, root, source, mode, store, *, stdlib_path=None):
                         if evidence.get("source") != "package":
                             continue
                         assert not c["solver_check"] and evidence["certificate_rechecked"]
-                        assert evidence["solver_check_avoided"]
                         provider = evidence.get("provider")
                         assert provider in (None, "stdlib")
                         source = stdlib if provider else archived
@@ -248,6 +249,11 @@ def run(binary, root, source, mode, store, *, stdlib_path=None):
                         payload = b64decode(cert["payload"], validate=True)
                         key = c["history_query_digest"]
                         assert payload.startswith(key.encode()) and len(payload) < 10_000
+                        if not evidence["solver_check_avoided"]:
+                            assert not provider and c["predicate"] == "trap_action_json()"
+                            assert proofs[key]["predicate"] == "sourced_text_json()"
+                            assert archived[proofs[key]["run"]]["obligationHash"] != run["obligationHash"]
+                            continue
                         assert key not in proofs and key not in linked_proofs
                         table = linked_proofs if provider else proofs
                         table[key] = dict(predicate=c["predicate"], format=cert["format"],
@@ -279,7 +285,9 @@ def run(binary, root, source, mode, store, *, stdlib_path=None):
                 path = stdlib_path
             call(name, "import", "import_package", {"path": str(path)})
             runs = inspect(client, name)
-            if name == "stdlib" and len(runs) == 330:
+            if name == "stdlib" and len(runs) == 331:
+                assert runs["f74523adcae8095a860091d5617136619ca272a6e39cad0f9ad3396e11b5cfc8"]["obligationHash"] == (
+                    "b153dcac3dc1a6c78524474f0c4bc6d48f6d47a90e445898685a1708957cfae6")
                 assert runs["f71f89e97657a0a5f3458dc7305e779c107e065977edd1931160d78168f6445e"]["obligationHash"] == (
                     "73269a7aed6c84b6213c937137c136178afd0c3824504baa64908efcfc0868b7")
                 assert runs["d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac"]["obligationHash"] == (

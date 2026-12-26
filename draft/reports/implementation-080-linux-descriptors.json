@@ -20,8 +20,8 @@
             "slot_type": "C int",
             "storage": "initialized and address-stable"
           },
-          "primitive_contract_hash": "sha256:6d1320ca089c81e119b590e9e346e21d4ff052cea0e17ebf2e1a5fc597bc69a6",
-          "primitive_runtime_digest": "sha256:76373aac21f9b428c7bdfa7bf7b19996580f3a0565fe9ae20c9a3f2972bf5bf0",
+          "primitive_contract_hash": "sha256:bc43560a9e928386080b3bc93647e01865fa015f2f730ddf5b580b5472fdec07",
+          "primitive_runtime_digest": "sha256:7295d52a60c7f4215333bdeb610e515771a542d54d818814c128c808807cc957",
           "status": "ASSUMED",
           "target": {
             "arch": "x86_64",
@@ -42,8 +42,8 @@
             "slot_type": "C int",
             "storage": "initialized and address-stable"
           },
-          "primitive_contract_hash": "sha256:2789283135a94b4d51d7f094fb0a09396bb7af32d078314087e9d32704098de4",
-          "primitive_runtime_digest": "sha256:76373aac21f9b428c7bdfa7bf7b19996580f3a0565fe9ae20c9a3f2972bf5bf0",
+          "primitive_contract_hash": "sha256:68d687154db043191cb83db58624876e87b725e9409a581787b24d3df4ad3de6",
+          "primitive_runtime_digest": "sha256:7295d52a60c7f4215333bdeb610e515771a542d54d818814c128c808807cc957",
           "status": "ASSUMED",
           "target": {
             "arch": "x86_64",
@@ -69,8 +69,8 @@
             "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
             "requires": []
           },
-          "primitive_contract_hash": "sha256:59ce5a68a83741195a46fe4a09d1fdd4c3b089da60a65e47402092534a8633ed",
-          "primitive_runtime_digest": "sha256:76373aac21f9b428c7bdfa7bf7b19996580f3a0565fe9ae20c9a3f2972bf5bf0",
+          "primitive_contract_hash": "sha256:36abd0b20fe4251c93806f80ab4dc724f3559565c071d8bb6a8e355324c44b27",
+          "primitive_runtime_digest": "sha256:7295d52a60c7f4215333bdeb610e515771a542d54d818814c128c808807cc957",
           "status": "ASSUMED",
           "target": {
             "arch": "x86_64",
@@ -116,8 +116,8 @@
             ],
             "result": "I64"
           },
-          "primitive_contract_hash": "sha256:905ca1c7c27418a2a75a8cf56ae2831d9d27d10e744d1436d20105dc1e2cb88f",
-          "primitive_runtime_digest": "sha256:76373aac21f9b428c7bdfa7bf7b19996580f3a0565fe9ae20c9a3f2972bf5bf0",
+          "primitive_contract_hash": "sha256:b0f5d3bf1575883a8310e88dba2f8242439e9767ac2601260e6d5b1ce4c518f0",
+          "primitive_runtime_digest": "sha256:7295d52a60c7f4215333bdeb610e515771a542d54d818814c128c808807cc957",
           "status": "ASSUMED",
           "target": {
             "arch": "x86_64",
@@ -176,27 +176,27 @@
       "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
     },
     "inputs": "7fbccf3141e3c9ecae4419f2d8c9e009a2e02d81a8754bc1247ca6a7f2d017bf",
-    "obligations": "99db49d7039e5574496a5175d423f2b70239a50c730d5cb62fff615daf5b11d9",
+    "obligations": "916f7f5e00032d31c0c679e6b22aa2a61df9dacd3748113976bb9f4ae33c3023",
     "private": [
       "463e753baf78670b1ecc5e1118196f0eee7e4a615144d929c78d51373e35a943",
       "66195ac55dfc3efedd3d738e5c3069e3aa604c7155e178710560750c557d9f2f",
       "6c40184a85f11e7c14578713f86d0e7a94bb797b9e6f1d7db0f66c3cebbdd07d"
     ],
     "proof": {
-      "close": "b74a9cbffd57a5faaf706e60f39dfa30bba02bddb7195804d1cc80d56acfb344",
+      "close": "cfa9136726fe945404f9f40b63763485c8705568d69b5432863ede621e3e0df0",
       "diagnostic": "897586219bd95e2872cf19e5aa0bb353b9161744ade75e02e306cce646563176",
-      "dup": "ddabff6f1aa82b17319bd2be5ac6218915d5c7ac21fe87319541961969190b06",
-      "dup3": "217147cfca8104088efbf933514a5ba6ab15a42a7ca33b81c393ba6b3d9fdcae",
-      "errno_get": "8e2605a6f4ec7132d9d0e06a07faae02b1ae75e37a4a231ee34ac22ca50b88c0",
-      "errno_location": "e83459f653bc50a3336ad46d21fa12b32f592334a17b3b0b98b86954f4a25757",
-      "errno_set": "a1f0e3d74db0685d6223c43f8fdd9bccfb558a3a82f8510fc7fd529db3c53b7a",
-      "fchmod": "1a9139dbca358c6e62e0b565808f625933893c6b4ea488175ea62f677cbd8fd2",
-      "fsync": "414a928dc0e88241d6d352f190fbcc5c5b380dc92b494a607e96811ab76d024c",
-      "ftruncate": "aab97a93333c9922f794a892d60352dbade29d1a05394cbcb05f643d1bbca7ae",
-      "lseek": "55149b6681d9eec6d43a3e38114f3ca1be5c5960abc8c64cbdbe756d923ac518",
+      "dup": "3a23fc25581d53edc0e9e68b81728abf29b0f04e56e1689deb3662c5f2ab90a3",
+      "dup3": "c343b045c83200b12f93c0db4e8451b45a06ead88578d57d2d20db03a5589905",
+      "errno_get": "a4ddc2fa8c67765cba4634ed63af0ec14d421b2b41b10257a1cc7ac888252308",
+      "errno_location": "e80c6c7d2fb7129a0ad6759956ebadfbf355892293302fa577260b18a511b211",
+      "errno_set": "9b1ded8af381441e55d790f272214b38fffd94f81b802887628ed0fbc14313f3",
+      "fchmod": "9374103dc92046b86fe8691e4abb897201c19c8bee03d690353229bc0b07fe62",
+      "fsync": "0089516a4fbfff583f85d39e3238c8cfa519b1b021b1cbab0a848840601add09",
+      "ftruncate": "7583297101a9c293061a67691b785df78572e17304d4c8c2fb281f915d34a227",
+      "lseek": "d2d4d46ec1a6084c3e2e8d06731fba1acafbeb1cc7e077dc66de7447c3f101f7",
       "private_source": "ab3a6965bfd49c37e8df302a23530192b89f58b985be1aa5b3971d1447737820"
     },
-    "runs": "223097cdc7f5d084d8fac2a33a81db6deadc6a3846eeae0bf5887c9b491dfe87",
+    "runs": "d2f115729c95784078f5ccca60368b0db4252acc5f10206b39822c7745822f2a",
     "selected": {
       "libc.close": {
         "contract": "47ea9c4a938f65b43c8b099df3d1dc56c6621ba5dbe06698d0fee23a1d2e4666",
@@ -298,7 +298,7 @@
         ]
       }
     },
-    "semantic_files": "f22d44ad3d662473cb9b4ba7490c2b1e376fe5d21e79f40e76318e9c06a67656",
+    "semantic_files": "b5b97cbab9b033e89c3d6b2136ff9d173bf328a71d6213df5f22607c1f405f36",
     "source": "2196299ae5fd1d83adeb8d74cdd1bd6317b031421653d1cffffdcfb6762fa14d",
     "status": "PARTIALLY_VERIFIED",
     "version": "9b3af87aa29504033e921cf66cb08c9b63a2e7a3d8481d86dd3ac92852692f47"
@@ -311,20 +311,20 @@
     "obligations": "5f3a9a86612ae6ed268b6cd3613d14f3f66a3b5c07bd6f313a8490e874ab6ad0",
     "private": [],
     "proof": {
-      "syscalls.close": "c931c48b15a31ca5b95c80700813b519077d3a1a528e11945c33bfdc4b444ab4",
-      "syscalls.dup": "0497929269898253e95351d0cd312e2ab9bac1cf44b32080342a30441b11da9f",
-      "syscalls.dup3": "dc6c3933d4b57f7e6aab145dbb9ff3cebfc3f6d03bb31d0433728a8b0477feac",
-      "syscalls.fchmod": "42a2d3a84fb5ab9cd5ae9a77c6bfc4c5d0d165ec05750b4a49186eeb04e770f9",
-      "syscalls.fcntl": "02983bc968145314a09513b6baa88fad7224ab11c3180cc209cc97d58d221149",
-      "syscalls.fstat": "7e7ee2d7b786c61ddd4ef8a000b8cf2154074ea619e079de0c99dd01ac7ba1ce",
-      "syscalls.fsync": "1107a7930a30f46246dd50bc3988e74734032a71ea3fe9fc48dbd164ea2c1a5b",
-      "syscalls.ftruncate": "061c23788b9cb0c863cf705842d3df37907033c64513d4384811ce6ac73de88a",
-      "syscalls.lseek": "b40611d9228b78c704db4cd1b857ee7074a7bb7271aade3252eeb8720daee150",
-      "syscalls.open": "95b37484780a16146d9779df940048307da131d1c495f95adbe3daf08cfa91f9",
-      "syscalls.openat": "bfea7eada62498d1c1b67df3d161514191a35fbd2a90b8ad77532fb83e3cad30",
-      "syscalls.read": "34330c537b521426cd8b5495744c0078c8d0c4e834a94e9995cc0182e0f8386e",
-      "syscalls.stat": "74f2e72ea71887c0b6c29355539b7fa104b12e5872b2151125dc01452fa43db8",
-      "syscalls.write": "d43921b7046f25021743992d8855f7c01467e1db6e8f02ab48860840b9659f18"
+      "syscalls.close": "532455ad378f3b628f37183334fe09cbb2cb547e223ef2ea65ca0bd684f8ed0e",
+      "syscalls.dup": "a1330e85bc7ebe07b8cc05a6c8c7bbf741490ece20b1e96d090fc163ea8d5181",
+      "syscalls.dup3": "1660218f7ea105803b2bc49a8ce3dc916935a6dce0c83a43d538f1e3afd4d5b7",
+      "syscalls.fchmod": "ca02b092a411f7b642b02bec6fd19dca2c576cc22aa09d40ccf12406de65c9a1",
+      "syscalls.fcntl": "51351738d83b4dd4fae7fb99a22d4f8a7650b02237e4b326a726333267c66842",
+      "syscalls.fstat": "db32285451cb1e36410e67f7a6953b3121986866f2ba91ce81342a11b5346280",
+      "syscalls.fsync": "62369945d853d2872be8a2c6eb84e3376a6e2d720bcd0baea33c4f14e864535f",
+      "syscalls.ftruncate": "c5a521c28bd8403f568fc4b7d3424022d5d86cdc6a4d8f1f4bc19b2100c13062",
+      "syscalls.lseek": "786c226cfa30ac1a870531f1c940e268dae1415c5f6682367ca3d82b0304d931",
+      "syscalls.open": "d36970461e815a2520e0ecf58e16a15445a17dd51f9e7ccc104bc772034db14a",
+      "syscalls.openat": "6be02821a5f657157c89a8583e0e38de477b1dccd9692913611ce6e328fb2fd5",
+      "syscalls.read": "44d5aa27c698c77b733dbb7e123ab4f4c31e72703c457775636a39ebdad6a3aa",
+      "syscalls.stat": "07bc19f6e38c3ad11ca209b07842d167a29a5e4e47ffa5c2c627b6bdd4f21d39",
+      "syscalls.write": "ecd512aca81e4807cb915df671689965803a8ed2eb13d2cabafc72260f5a1305"
     },
     "runs": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
     "selected": {

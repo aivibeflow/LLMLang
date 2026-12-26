@@ -153,6 +153,22 @@ def check_shipped_certificates(executable, root):
                   f"shared={len(observed & damaged_queries)}")
 
 
+def author_compound_scan(client, name):
+    # Both exact unit-step scans now have portable proofs. This valid
+    # compound subscript is outside the atomic byte-read schema.
+    return author(client, name, "1",
+                  "(bytes: ByteSlice, needle: U8) -> Option<Usize>",
+                  """{
+        let mut index: Usize = 0;
+        let length = slice::len(bytes);
+        while index < length {
+            if bytes[index + 0] == needle { return Some(index); }
+            index = index + 1;
+        }
+        None
+    }""", [{"kind": "ensures", "predicate": "first_byte(bytes, needle)"}])
+
+
 def author_unprovenanced(client, name):
     # The quantified scan now issues a portable certificate. Use the
     # shipped array load for the independent local-verdict controls.
@@ -226,12 +242,13 @@ def check_local_run(executable, root):
         assert refused["code"] == "UnsupportedProfile", refused
 
 
-def check_verdict_only_run(executable, root):
+def check_verdict_only_run(executable, root, *, unified):
+    stage = author_unprovenanced if unified else author_compound_scan
     # An independent workspace proves an exact local verdict can survive the
     # loss of all ordinary receipts and satisfy commit through its run row.
     state = root / "commit"
     with server(executable, state) as client:
-        args = author_unprovenanced(client, "run_cache")
+        args = stage(client, "run_cache")
         first = client.call("verify_workspace", args)
         assert first["report"]["ok"] and body_check(first)["solver_check"] is True
         shutil.rmtree(state / "proof-cache")
@@ -247,19 +264,21 @@ def check_verdict_only_run(executable, root):
         assert history_counts(committed) == {**STATS, "local_rows": 1, "solver_checks_avoided": 1}
 
     with server(executable, root / "verdict-import") as client:
-        client.call("import_package", {"path": committed["package_path"]})
-        workspace = client.call("open_workspace", {"package_name": "run_cache"})
+        imported = client.call("import_package", {"path": committed["package_path"]})
+        selection = {"package_name": "run_cache"} if unified else {"snapshot_id": imported["snapshot_id"]}
+        workspace = client.call("open_workspace", selection)
         result = client.call("verify_workspace", scope(workspace))
         assert result["report"]["ok"] and body_check(result)["solver_check"] is True
         assert history_counts(result) == STATS
 
 
-def check_local_provenance(executable, root):
+def check_local_provenance(executable, root, *, unified):
+    stage = author_unprovenanced if unified else author_compound_scan
     root.mkdir()
     wrapper, _ = traced_z3(root)
     def fresh(state):
         with server(executable, state, state_store="json") as client:
-            args = author_unprovenanced(client, "run_provenance")
+            args = stage(client, "run_provenance")
             first = client.call("verify_workspace", args)
             assert first["report"]["ok"] and body_check(first)["solver_check"] is True
             rows = []
@@ -272,12 +291,16 @@ def check_local_provenance(executable, root):
     state = root / "original"
     with patch.dict(os.environ, Z3=str(wrapper)):
         args, first, rows = fresh(state)
-        for variation in ("unchanged", "invalid-id", "changed-row", "changed-toolchain"):
+        variations = ["unchanged", "changed-row", "changed-toolchain"]
+        if unified:
+            variations.insert(1, "invalid-id")
+        for variation in variations:
             # Copy the owner-private markers, leaving the ordinary cache empty.
             target = root / variation
             target.mkdir(mode=0o700)
             shutil.copytree(state / "run-provenance", target / "run-provenance")
-            seed = (state / "state.pb").read_bytes()
+            filename = "state.pb" if unified else "state.json"
+            seed = (state / filename).read_bytes()
             request = args
             if variation == "invalid-id":
                 # A timestamp change without a new run ID must fail recovery.
@@ -287,6 +310,13 @@ def check_local_provenance(executable, root):
 
                 seed, count = re.subn(rb"checked_at:.(\d+)", earlier, seed, flags=re.DOTALL)
                 assert count == len(first["run_ids"])
+            elif variation == "changed-row" and not unified:
+                data = json.loads(seed)
+                stored = data["workspaces"][args["workspace_id"]]["program"]["tables"]["verification_runs"]
+                assert stored.keys() == set(first["run_ids"])
+                for row in stored.values():
+                    row["checked_at"] = str(int(row["checked_at"]) - 1)
+                seed = json.dumps(data).encode()
             elif variation == "changed-row":
                 # Let MCP produce valid IDs and canonical table ordering.
                 # Only the original state's provenance was copied above.
@@ -302,7 +332,7 @@ def check_local_provenance(executable, root):
             elif variation == "changed-toolchain":
                 with wrapper.open("a") as stream:
                     stream.write("# different configured executable digest\n")
-            (target / "state.pb").write_bytes(seed)
+            (target / filename).write_bytes(seed)
             if variation == "invalid-id":
                 try:
                     with server(executable, target, state_store="json"):
@@ -328,8 +358,11 @@ def test(executable, conformance, root):
     check_shipped_certificates(executable, root / "stdlib")
     check_local_run(executable, root)
     check_search_certificate(conformance, root)
-    check_verdict_only_run(conformance, root)
-    check_local_provenance(conformance, root / "provenance")
+    for binary, profile, unified in [(executable, "labeled", False), (conformance, "unified", True)]:
+        folder = root / profile
+        folder.mkdir()
+        check_verdict_only_run(binary, folder, unified=unified)
+        check_local_provenance(binary, folder / "provenance", unified=unified)
 
 
 if __name__ == "__main__":

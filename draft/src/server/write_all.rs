@@ -6,7 +6,6 @@ use super::{
     native, native_record,
     obligations::{self, ResolvedCall},
     read_prefix,
-    syscall_contracts::ByteCountResult,
     validation, Package, Program, Result, Server,
 };
 use llmlang_spg::{
@@ -221,13 +220,11 @@ fn check(
     let writer = read_prefix::derive(server, owner, &operation.writer.impl_hash, writer_row)?;
     let outcome = &writer.evidence["outcomes"];
     let transfer = &writer.evidence["provider_correspondence"]["conditional_transfer"];
-    let domain: ByteCountResult = serde_json::from_value(transfer["result"].clone())?;
-    let [errno, single_byte] = domain.ranges(Some(1));
     if outcome["zero_nonempty"] != "write_zero"
         || outcome["positive_count"] != "within_source_length"
         || transfer["requires_writable_buffer"] != false
-        || errno.1 >= 0
-        || single_byte != (0, 1)
+        || transfer["successful_read_frame"] != Value::Null
+        || transfer["result"] != serde_json::to_value(writer.result_domain)?
     {
         return Err(validation(
             "File write_all requires the checked nonempty writer result",

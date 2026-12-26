@@ -252,16 +252,7 @@ pub(super) fn conditional(
     site: &Value,
 ) -> Result<Value> {
     let loan = checked_loan(body, reader)?;
-    let mut interrupted = transfer
-        .errno
-        .iter()
-        .filter(|arm| arm.variant == "Interrupted" || arm.values.contains(&-4));
-    if !matches!(interrupted.next(), Some(arm) if arm.values == [-4] && arm.variant == "Interrupted")
-        || interrupted.next().is_some()
-        || transfer.otherwise == "Interrupted"
-    {
-        return Err(validation("expected unique EINTR reader mapping"));
-    }
+    crate::read_prefix::check_interruption(transfer)?;
     let mut report = json!({
         "status":"CONDITIONAL_SCALAR_ONLY", "site_query":site, "candidate":body,
         "reader_call":transfer.call, "interrupted_errno":-4,
