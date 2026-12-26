@@ -109,6 +109,43 @@ def framing_replacements(base, rows):
     return {"retired": len(original), "current": len(current), "corrected_refusals": len(gaps)}
 
 
+def core_inventory(base, archived_function_rows):
+    """Bind the two independent Linux profiles, including the private libc records."""
+    receipt = json.loads((base / "build/server/tests/fixtures/core_publication.json").read_bytes())
+    counts = {"builtin": (4, 4), "syscalls": (9, 9), "libc": (9, 6), "stdlib": (44, 42)}
+    profiles = base / "packages/profiles"
+    if receipt.keys() != counts.keys():
+        raise ValueError("incomplete core provider graph")
+    shared = archived_function_rows(profiles / "linux-framing/stdlib")
+    for name, (stored, selected) in counts.items():
+        root = profiles / ("linux-framing" if name in ("builtin", "syscalls") else "linux-core") / name
+        item = receipt[name]
+        files = {p.name: sha256(p.read_bytes()).hexdigest() for p in root.iterdir() if p.is_file()}
+        if files != item["files"]:
+            raise ValueError(f"{name}: core publication files differ")
+        imports = {n + ":native_package": receipt[n]["version"] for n in ("builtin", "syscalls")
+                   if name != "builtin" and name != n}
+        if item["imports"] != imports:
+            raise ValueError(f"{name}: stale core provider selection")
+        wire = archived_function_rows(root)
+        if name == "stdlib" and (len(shared) != 25 or not shared.items() <= wire.items()):
+            raise ValueError("compiler stdlib providers changed")
+        rows = item["functions"]
+        if (len(wire) != stored or rows.keys() != wire.keys()
+                or sum(r["selected"] for r in rows.values()) != selected):
+            raise ValueError(f"{name}: core provider count drift")
+        labeled = {r["implHash"] for r in json.loads((base / "packages" / name / "functions.json").read_bytes())}
+        mapped = {r["labeled"] for r in rows.values() if r["labeled"]}
+        if not mapped <= labeled or len(mapped) != (41 if name == "stdlib" else stored):
+            raise ValueError(f"{name}: missing labeled core provider")
+        for pin, entry in rows.items():
+            signature, body, contract, arch, system, named = wire[pin]
+            if (signature, body, contract, [arch, system], sha256(named.encode()).hexdigest()) != (
+                    entry["signature"], entry["body"], entry["contract"], entry["scope"], entry["named"]):
+                raise ValueError(f"{name}: changed core identity {pin}")
+    return dict(stored=sum(n for n, _ in counts.values()), selected=sum(n for _, n in counts.values()))
+
+
 def catalog_inventory(base):
     """Count stored occurrences per selection, including independent provider profiles."""
     tests = base / "build/server/tests"
@@ -219,7 +256,8 @@ def catalog_inventory(base):
                 body = row.get("canonicalBody")
                 if isinstance(body, str) and any(pin in body for pin in retired):
                     raise ValueError(f"{label}: unexpected historical implementation in labeled body")
-    return dict(totals, detached=detached, compiler_replaced=len(original),
+    return dict(totals, core=core_inventory(base, archived_function_rows),
+                detached=detached, compiler_replaced=len(original),
                 stdio_replaced=len(proofs))
 
 

@@ -71,7 +71,8 @@ class CatalogTests(unittest.TestCase):
 
         result = catalog_inventory(ROOT / "draft")
         self.assertEqual((result["roots"], result["bound"], result["private"], result["unified"]),
-                         (23, 580, 19, 132))
+                         (25, 580, 19, 185))
+        self.assertEqual(result["core"], dict(stored=66, selected=61))
         self.assertEqual(result["compiler_replaced"], 33)
         self.assertEqual(result["stdio_replaced"], 4)
         self.assertEqual({name: [pin[:8] for pin in pins] for name, pins in result["detached"].items()},
@@ -107,4 +108,21 @@ class CatalogTests(unittest.TestCase):
         changed = raw[:-1] + bytes([raw[-1] ^ 1])
         with patch.object(Path, "read_bytes", lambda p: changed if p == path else original(p)):
             with self.assertRaisesRegex(ValueError, "changed compiler verification_runs dump"):
+                catalog_inventory(base)
+
+    def test_reject_missing_private_libc_record_with_unchanged_version(self):
+        import json
+        from pathlib import Path
+        from unittest.mock import patch
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        fixture = base / "build/server/tests/fixtures/core_publication.json"
+        original = Path.read_bytes
+        receipt = json.loads(original(fixture))
+        rows = receipt["libc"]["functions"]
+        del rows[next(pin for pin, row in rows.items() if not row["selected"])]
+        changed = json.dumps(receipt).encode()
+        with patch.object(Path, "read_bytes", lambda p: changed if p == fixture else original(p)):
+            with self.assertRaisesRegex(ValueError, "libc: core provider count drift"):
                 catalog_inventory(base)
