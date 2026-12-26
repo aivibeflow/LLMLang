@@ -442,6 +442,23 @@ fn prove_scoped_transfer(
     Ok(())
 }
 
+// Ordinary framing package calls carry the complete specialization. Check
+// each occurrence before consulting a provider proof shared by several sites.
+// Compact byte programs have their own typed operation decoder.
+fn check_push_instance(site: &Value, call: &PackageCall) -> Result<()> {
+    let expected = llmlang_spg::canonical_ast::PackageCallSignature::byte_vector(call)
+        .map_err(validation)?;
+    if call.qualified_interface != "stdlib.push_value"
+        || site["kind"] != "package_call"
+        || site["reference"] != json!(call)
+        || site["signature"] != json!(expected)
+        || site["arguments"].as_array().map(Vec::len) != Some(2)
+    {
+        return Err(validation("expected exact U8 vector push specialization and operands"));
+    }
+    Ok(())
+}
+
 /// Admit the exact U8 instance through the proof of the selected generic
 /// provider and its identical public contract. No scalar proof is inferred.
 pub(super) fn prove_bootstrap_vector_provider(
@@ -1560,6 +1577,12 @@ impl Gate<'_> {
                             } else { "/canonical_body/body/on_append_failure" });
                         if checked_trap {
                             return prove_registered_trap(owner, &call, provider, implementation, target, &mut check);
+                        }
+                        if bootstrap_vectors && row["canonical_body"]["body"]["statements"].is_array()
+                            && call.qualified_interface == "stdlib.push_value"
+                        {
+                            let site = row.pointer(&path).ok_or_else(|| validation("missing vector push site"))?;
+                            check_push_instance(site, &call)?;
                         }
                         let key = hash(&(slot, &inputs, implementation, &binding.pin, &call, bootstrap_vectors))?;
                         let (evidence, result) = self.proofs.entry(key).or_insert_with(|| {
@@ -3124,5 +3147,35 @@ mod tests {
         assert!(prove(contract("x > 0", "result == x", json!({}))).is_err());
         assert!(prove(contract("x >= 0", "result >= -1", json!({}))).is_err());
         assert!(prove(contract("x >= 0", "result == x", json!({"NewError":[]}))).is_err());
+    }
+}
+
+#[test]
+fn bound_push_rechecks_each_specialization() {
+    let call = PackageCall {
+        package_slot: "stdlib".into(),
+        qualified_interface: "stdlib.push_value".into(),
+        required_interface_hash: "da68e209401299be3c2f1389cc89141826eed7c3ac894a5bcbdcecf62a1cf95f".into(),
+        required_contract_hash: "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37".into(),
+        function_signature_hash: "ce24e1f1be9278e71215da70f87cd544b29f9f68b4fd8c489ec4af59b2e6f8b8".into(),
+    };
+    let site = json!({"kind":"package_call","reference":call,
+        "signature":{"parameters":["&mut Vector<U8>","u8"],"type_arguments":["u8"],
+            "argument_roles":["exclusive","value"],"result":"Unit"},
+        "arguments":[{"kind":"binding","id":3},{"kind":"binding","id":4}]});
+    check_push_instance(&site, &call).unwrap();
+    for (path, value) in [
+        ("/signature/type_arguments", json!([])),
+        ("/signature/type_arguments/0", json!("u16")),
+        ("/signature/argument_roles/0", json!("shared")),
+        ("/signature/argument_roles/1", json!("exclusive")),
+        ("/signature/parameters/0", json!("Vector<U8>")),
+        ("/signature/result", json!("bool")),
+        ("/reference/required_contract_hash", json!("0".repeat(64))),
+        ("/arguments", json!([])),
+    ] {
+        let mut wrong = site.clone();
+        *wrong.pointer_mut(path).unwrap() = value;
+        assert!(check_push_instance(&wrong, &call).is_err(), "{path}");
     }
 }

@@ -101,3 +101,43 @@ check prefix and suffix order, empty input, bounds including USize maximum,
 and allocation identity of the moved ByteVec. Rust rejects three further
 cases for conflicting shared and exclusive access, owner reuse, and a
 second live exclusive loan. Both native builds per store remain unchecked.
+
+## Linux binding through the maintained decimal emitter
+
+[The focused binding replay](../../tools/bootstrap/check_bound_push.py)
+imports clean Git copies of linux-framing builtin and syscalls and linux-core
+stdlib `fda3e677bb767ab27d9b95501ff9e922da9f118988ad8070e31b64b6d27fa1b2`.
+It publishes the actual framing helper `4c2f` with its current
+`decimal_bytes()` contract and ImplHash
+`30750f1df424836de81a39129740349b6ef8c1ea0391581a71a06702fe4f84ac`.
+The focused caller package contains this one helper. No maintained
+product row, signature or reference requires replacement.
+
+The maintained spelling uses `stdlib::push_value`. Its existing typed
+projection explicitly supplies U8, an exclusive Vector<U8> receiver,
+a U8 value and Unit result. This specialized profile fixes those types
+independently of inference. The dependency verifier now checks the
+entire specialization and reference at each ordinary framing site
+before reusing any provider proof. The selected generic signature hash
+is `ce24e1f1be9278e71215da70f87cd544b29f9f68b4fd8c489ec4af59b2e6f8b8`
+and interface hash is
+`da68e209401299be3c2f1389cc89141826eed7c3ac894a5bcbdcecf62a1cf95f`.
+The two sites select the Linux implementation above. Both require
+provider body conformance and public refinement. The ordinary caller
+proof separately checks sign emission, digit indexing and order.
+
+| Site | Dependency verification context |
+| --- | --- |
+| Negative sign | `f2918b182cda932c9c6b4d20edbdf7d37575ace7b89e23d225bc1165d0d787fc` |
+| Reversed digit traversal | `cababbbe28caf5f8713348b58c4525ee36335c3db7baaaf7a60d1f2b1776d8a8` |
+
+The negative controls cover a wrong explicit type, provider, receiver,
+moved output, shortened digit buffer, wrong indexing, duplicate push,
+wrong literal, traversal order and a stale stdlib selection. The native
+oracle compares unsigned and zigzag-decoded decimal bytes with an
+existing prefix. Allocation, runtime and termination premises are unchanged.
+
+```sh
+PYTHONPATH=tools/bootstrap:draft/build/server/tests python3 -B tools/bootstrap/check_bound_push.py draft/build/server/target/debug/llmlang-server
+cargo test --locked --offline --manifest-path draft/build/server/Cargo.toml --features unified-conformance --lib -- bound_push_rechecks_each_specialization
+```
