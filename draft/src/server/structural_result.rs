@@ -246,9 +246,17 @@ pub(super) fn project_constructor(
         super::state_verification::unified_construction(&envelope.body, parameters)
             .ok_or_else(|| validation("unsupported invariant constructor initializer"))?;
     } else if !has_result {
-        return Err(validation(
-            "record construction requires its exact record_result contract",
-        ));
+        // An ADR-062 constructor can be authored before its first slot.
+        // Only the closed, total return has no behavioral obligation here.
+        // All record_result contracts still follow their existing checker.
+        if !rules.is_empty() || signature.typed["parameters"] != serde_json::json!([]) {
+            return Err(validation("record construction requires its exact record_result contract"));
+        }
+        llmlang_spg::structure_layout::closed_record_return(
+            &declaration, pin, text.record_constructor_type_hash.as_deref()
+                .ok_or_else(|| validation("missing exact constructor type"))?,
+            &serde_json::json!(envelope),
+        ).map_err(validation)?;
     }
     let fields = match envelope.body.statements.as_slice() {
         [.., Statement::Return {

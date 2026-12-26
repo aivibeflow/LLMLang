@@ -3083,6 +3083,17 @@ impl Server {
                 )
                 .collect()
         };
+        if program.unified {
+            for slot in program.tables["static_variables"].values() {
+                let (initializer, _) = llmlang_spg::structure_layout::static_call(
+                    slot["canonical_initializer"].as_str().ok_or_else(|| validation("missing static initializer"))?,
+                ).map_err(validation)?;
+                if !program.tables["functions"].contains_key(initializer) {
+                    return Err(validation("missing local static initializer"));
+                }
+                pending.push(initializer);
+            }
+        }
         let mut checked = BTreeSet::new();
         while let Some(hash) = pending.pop() {
             if checked.insert(hash) {
@@ -3242,23 +3253,6 @@ impl Server {
             let mut state_checks = BTreeSet::new();
             let state_declarations = llmlang_spg::state_contract::supports_declarations(&program.manifest.language_version);
             if roots.is_none() && state_declarations {
-                if program.unified && !program.tables["static_variables"].is_empty() {
-                    let graph = inspection::resolved_graph(&program.name, &mut package.clone())?;
-                    for check in graph.static_constructions().map_err(validation)? {
-                        let (owner, slot) = llmlang_spg::semantic_identity::static_revision(&check.key)
-                            .map_err(validation)?;
-                        let rules = rules_by_contract.get(check.contract.as_str())
-                            .ok_or_else(|| validation("missing static construction rules"))?;
-                        state_construction_jobs.push(json!({
-                            "static_revision": {"owner":owner, "name":slot.name,
-                                "content_hash":slot.content_hash, "component_ordinal":check.ordinal},
-                            "struct_impl_hash":check.structure, "contract_hash":check.contract,
-                            "signature":package.tables["contracts"][&check.contract]["state_signature"],
-                            "rules":rules, "construction":{"fields":check.fields,
-                                "field_arguments":{}, "parameters":{}}
-                        }));
-                    }
-                }
                 for (hash, row) in &program.tables["contracts"] {
                     if let Some(signature) = row.get("state_signature") {
                         let rules = rules_by_contract.get(hash.as_str()).into_iter()

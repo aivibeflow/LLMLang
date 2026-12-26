@@ -232,9 +232,8 @@ pub(super) fn publication_selection(program: &Program) -> Result<PublicationSele
     // surface for package-wide storage, and every declared row installs its
     // checked initial value at startup, so each declared row enters the
     // membership and resolves its exact structure revision through the
-    // graph's typed static-variable edge (plan item 045). The first profile
-    // admits only closed structure-literal initializers (ADR-062), so a
-    // static variable carries no call references. Associated cleanup
+    // graph's typed static-variable edge (plan item 045). The exact
+    // initializer and required contract are also roots. Associated cleanup
     // operations are function binding roots. Check them for each selected
     // record ABI independently of the native build target.
     selection.static_variables = program.tables.get("static_variables")
@@ -1671,17 +1670,11 @@ mod tests {
         }
     }
 
-    /// One unified candidate with static-variable storage (plan item 045):
-    /// two exact structure revisions — the nested member `lifecycle.Inner`
-    /// and the variable's own type `lifecycle.Pair` — and declared static
-    /// variables whose rows bind the owning package name (U-SV-2, U-SV-5).
-    /// `reverse` flips the table insertion order for the determinism
-    /// fixture; the content is identical either way. Returns (program,
-    /// (variable name, hash) pairs, structure hashes, VersionHash).
+    /// Select a flat initializer and retain the nested layout for the
+    /// separate structure-binding closure control.
     fn lifecycle_program(
         name: &str, statics: &[&str], reverse: bool,
     ) -> (Program, Vec<(String, String)>, Vec<String>, String) {
-        use llmlang_spg::selected_manifest::SelectedManifest;
         use llmlang_spg::semantic_identity::static_revision_key;
         use llmlang_spg::structure::Declaration;
         use llmlang_spg::structure_layout::{exact_declaration_row, ExactLayout, TargetAbiProfile};
@@ -1732,22 +1725,6 @@ mod tests {
         ).unwrap();
         let pair_layout_hash = pair_layout.layout_hash().to_owned();
         let pair_type_hash = pair_layout.type_hash().unwrap();
-        let variables: Vec<(String, String)> = statics.iter().map(|variable| (
-            variable.to_string(),
-            static_revision_key(name,
-                variable, &pair_structure, "Pair { first: 0, second: Inner { value: 0 } }",
-            ).unwrap(),
-        )).collect();
-        let selected = SelectedManifest {
-            profile: edition.into(),
-            implementations: vec![], interfaces: vec![], bindings: vec![],
-            structure_bindings: vec![],
-            imports: vec![], exports: vec![], constants: vec![],
-            structures: vec![inner_structure.clone(), pair_structure.clone()],
-            static_variables: variables.iter().map(|(_, hash)| llmlang_spg::semantic_identity::static_revision(hash).unwrap().1).collect(),
-            contract_requests: vec![], roots: vec![],
-        };
-        let version_hash = selected.version_hash().unwrap();
         let mut rows: Vec<(&'static str, String, Value)> = vec![
             ("structures", inner_structure.clone(), inner_row),
             ("structures", pair_structure.clone(), pair_row),
@@ -1757,22 +1734,21 @@ mod tests {
                 json!({"type_hash": inner_type_hash, "layout_hash": inner_layout_hash})),
             ("structure_types", pair_type_hash.clone(),
                 json!({"type_hash": pair_type_hash, "layout_hash": pair_layout_hash})),
-            ("versions", version_hash.clone(),
-                json!({"version_hash": version_hash, "selected_manifest": selected.projection().unwrap()})),
         ];
-        for (variable, hash) in &variables {
-            rows.push(("static_variables", hash.clone(), json!({
-                "name": variable,
-                "struct_impl_hash": pair_structure,
-                "canonical_initializer": "Pair { first: 0, second: Inner { value: 0 } }",
-            })));
-        }
-        if reverse {
-            rows.reverse();
-        }
+        if reverse { rows.reverse(); }
         for (table, key, value) in rows {
             package.tables.get_mut(table).unwrap().insert(key, value);
         }
+        let call = changes::initializer_fixture::stage(name, &mut package, &inner_structure, "value: 0i64");
+        let mut variables = Vec::new();
+        for variable in statics {
+            let hash = static_revision_key(name, variable, &inner_structure, &call).unwrap();
+            variables.push((variable.to_string(),hash.clone()));
+            package.tables.get_mut("static_variables").unwrap().insert(hash, json!({
+                "name":variable,"struct_impl_hash":inner_structure,"canonical_initializer":call}));
+        }
+        changes::stamp_unified_selection(name, &mut package, None, []).unwrap();
+        let version_hash = package.tables["versions"].keys().next().unwrap().clone();
         let program = Program {
             name: name.into(),
             selection: Selection {
@@ -1785,33 +1761,20 @@ mod tests {
         (program, variables, vec![inner_structure, pair_structure], version_hash)
     }
 
-    /// The lifecycle dependency closure (plan item 045): the declared static
-    /// variables are the explicit lifecycle selection (U-SV-3), the
-    /// projection binds each row over the owning package name (U-SV-5) and
-    /// the closure resolves every selected row's exact structure revision
-    /// through the graph's typed static-variable edge — the variable's own
-    /// structure and the nested member reached through the declaration's
-    /// structure references close into the membership and the VersionHash.
-    /// The first profile's initializers are closed structure literals
-    /// (ADR-062), so no call-carrying lifecycle body exists. The gate
-    /// closes the selection idempotently.
+    /// An initializer that is only reached through storage belongs to the manifest.
     #[test]
     fn static_variable_lifecycle_selection_closes_over_the_exact_chain() {
         let source = crate::tests::private_state_directory();
         let server = Server::open(source.path()).unwrap();
-        let (program, variables, mut structures, _) =
+        let (program, variables, structures, _) =
             lifecycle_program("lifecycle", &["counter"], false);
-        structures.sort();
         let report = diagnostic(&server, &program);
         assert_eq!(report["available"], json!(true), "{report}");
         let projection = &report["projection"];
         let counter = &variables[0].1;
         assert_eq!(projection["static_variables"], json!([llmlang_spg::semantic_identity::static_revision(&counter).unwrap().1]), "{report}");
-        assert_eq!(
-            projection["structures"], json!(structures),
-            "the static variable resolves its exact structure revision and \
-             the nested member through the declaration edges",
-        );
+        assert_eq!(projection["structures"], json!([structures[0]]));
+        assert_eq!(projection["implementations"], json!(program.tables["functions"].keys().collect::<Vec<_>>()));
         assert_eq!(report["version_hash"].as_str().unwrap().len(), 64);
         // The gate re-projects the claimed lifecycle selection and
         // requires it to close: re-validating the validated manifest is the
@@ -1822,8 +1785,7 @@ mod tests {
         assert_eq!(report, again);
     }
 
-    /// A static alone reaches both nested declarations. The selected binding
-    /// adds its exact nested layouts only on the matching native target.
+    /// The selected binding adds nested declarations and exact layouts.
     #[test]
     fn static_binding_selects_native_layout_chain_and_rejects_mutations() {
         let source = crate::tests::private_state_directory();
@@ -1852,12 +1814,12 @@ mod tests {
         let native = &report["targets"]["x86_64-linux"];
         assert_eq!(native["initialization_order"], json!([[key, variables[0].1]]), "{report}");
         let rows = &native["semantic_rows"][key];
-        assert_eq!(rows["structure_types"], json!([pair]));
+        assert!(rows["structure_types"].as_array().unwrap().contains(&json!(pair)));
         assert_eq!(rows["structure_layouts"].as_array().unwrap().len(), 2);
         assert_eq!(rows["structures"].as_array().unwrap().len(), 2);
         assert!(report["targets"]["portable"]["semantic_rows"][key]["structure_layouts"].is_null());
         let error = target_members(&server, &program, crate::native::MACOS_AARCH64, false).err().unwrap();
-        assert!(error.message.contains("missing structure binding"), "{error}");
+        assert!(error.message.contains("incompatible target"), "{error}");
         for (table, field) in [("structure_bindings", "version_hash"), ("structure_bindings", "type_hash"),
             ("structure_types", "layout_hash")] {
             let mut changed = program.clone();
@@ -2177,12 +2139,13 @@ mod tests {
         let structure_row = exact_declaration_row(&declaration, |_| unreachable!("scalar record")).unwrap();
         let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
         package.tables.get_mut("structures").unwrap().insert(structure.clone(), structure_row);
+        let call = changes::initializer_fixture::stage("statics",&mut package,&structure,"v: 0i64");
         let static_hash = llmlang_spg::semantic_identity::static_revision_key("statics",
-            "counter", &structure, "Pair { v: 0 }",
+            "counter", &structure, &call,
         ).unwrap();
         package.tables.get_mut("static_variables").unwrap().insert(static_hash.clone(), json!({
             "name": "counter",
-            "struct_impl_hash": structure, "canonical_initializer": "Pair { v: 0 }",
+            "struct_impl_hash": structure, "canonical_initializer": call,
         }));
         changes::stamp_unified_selection("statics", &mut package, None, []).unwrap();
         let program = Program {

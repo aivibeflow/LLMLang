@@ -290,8 +290,7 @@ fn derive_manifest(graph: &Graph, selection: &PublicationSelection) -> Result<Se
                 }
             }
             Row::StaticVariable(_) => {
-                // A selected static variable resolves its structure
-                // revision; it never reaches other members.
+                // Startup selects the structure, initializer and required contract.
                 for (_, target) in node.outgoing() {
                     visit(&mut visited, &mut queue, target);
                 }
@@ -2332,19 +2331,41 @@ mod tests {
         ).unwrap();
         let structure = structure_row["struct_impl_hash"].as_str().unwrap().to_owned();
         package.tables.get_mut("structures").unwrap().insert(structure.clone(), structure_row);
+        let plain = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509".to_string();
+        package.tables.get_mut("contracts").unwrap().insert(plain.clone(), json!({
+            "contract_hash":plain,"contract_kind":"function","user_request_texts":[],"review_records":[]}));
+        let layout = crate::structure_layout::ExactLayout::derive_record(
+            &structure, &declaration,
+            crate::structure_layout::TargetAbiProfile { abi: "linux-x86_64-sysv".into(), version: 1 },
+            serde_json::from_value(json!({})).unwrap(), |_| None,
+        ).unwrap();
+        let ty = layout.type_hash().unwrap();
+        package.tables.get_mut("structure_types").unwrap().insert(ty.clone(),
+            json!({"type_hash":ty,"layout_hash":layout.layout_hash()}));
+        package.tables.get_mut("structure_layouts").unwrap().insert(layout.layout_hash().into(), json!(layout));
+        let sig = package.stage_function_signature(&json!({"parameters":[],"result":{"struct_impl_hash":structure}})).unwrap();
+        let signature = crate::resolve_function_signature(&package.manifest, &sig,
+            package.tables["function_signatures"][&sig]["function_signature_content"].as_str().unwrap()).unwrap();
+        let (text, ast) = crate::named_function_text::NamedFunctionText::from_record_constructor(
+            &format!("{{ return Record_{structure} {{ first: 0i64, second: 0i64 }}; }}"), &signature, ty,
+        ).unwrap();
+        let mut init = crate::semantic_identity::SemanticFunction::new(&sig, json!(ast), &plain, "x86_64", "linux").unwrap();
+        init.named_text = Some(text);
+        package.tables.get_mut("functions").unwrap().insert(init.impl_hash.clone(), json!(init));
+        let call = format!(r#"call("{}", "{plain}")"#, init.impl_hash);
         let static_hash = crate::semantic_identity::static_revision_key("example.pkg",
-            "counter", &structure, "Pair { first: 0, second: 0 }",
+            "counter", &structure, &call,
         ).unwrap();
         package.tables.get_mut("static_variables").unwrap().insert(static_hash.clone(), json!({
             "name": "counter",
-            "struct_impl_hash": structure, "canonical_initializer": "Pair { first: 0, second: 0 }",
+            "struct_impl_hash": structure, "canonical_initializer": call,
         }));
 
         // The version-stamped selection: the version row is self-verifying,
         // so the carried manifest is the real canonical projection.
         let selected = crate::selected_manifest::SelectedManifest {
             profile: edition.into(),
-            implementations: vec![caller.impl_hash.clone(), callee.impl_hash.clone()],
+            implementations: vec![caller.impl_hash.clone(), callee.impl_hash.clone(), init.impl_hash.clone()],
             interfaces: vec![interface.clone()],
             bindings: vec![crate::selected_manifest::FunctionBinding {
                 interface_hash: interface.clone(),
@@ -2365,7 +2386,7 @@ mod tests {
             constants: vec![],
             structures: vec![structure.clone()],
             static_variables: vec![crate::semantic_identity::static_revision(&static_hash).unwrap().1],
-            contract_requests: [entry, public, required.clone()].into_iter()
+            contract_requests: [entry, public, required.clone(), plain].into_iter()
                 .map(|contract_hash| crate::selected_manifest::ContractRequest {
                     contract_hash, user_request_texts: Default::default(),
                 }).collect(),
@@ -2393,7 +2414,7 @@ mod tests {
             }),
         );
         (package, UnifiedMembers {
-            caller: caller.impl_hash, callee: callee.impl_hash,
+            initializer: init.impl_hash, caller: caller.impl_hash, callee: callee.impl_hash,
             interface, static_hash, imports,
         })
     }
@@ -2403,6 +2424,7 @@ mod tests {
         callee: String,
         interface: String,
         static_hash: String,
+        initializer: String,
         imports: Vec<Import>,
     }
 
@@ -2429,7 +2451,7 @@ mod tests {
         // The entry implementation and the callee reached through its
         // admitted AST call reference; the bound interface; the claimed
         // static variables; the complete import rows with their versions.
-        let mut expected = vec![members.caller.clone(), members.callee.clone()];
+        let mut expected = vec![members.caller.clone(), members.callee.clone(), members.initializer.clone()];
         expected.sort();
         assert_eq!(manifest.implementations, expected);
         assert_eq!(manifest.interfaces, vec![members.interface.clone()]);

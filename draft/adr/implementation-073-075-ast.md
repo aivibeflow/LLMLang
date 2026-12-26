@@ -69,6 +69,21 @@ fragment where both models apply. Require the result proof and the state
 proof independently. Other state expressions and deferred boundaries
 remain outside this implementation.
 
+### Initializers for package statics
+
+ADR-062 selects the ordinary pure nullary constructor by its exact direct
+call. For a flat record, require a single return of the typed literal in
+declaration order. The same closed constructor is available for a record
+without a structure contract under the empty function contract. Check
+every field type and literal independently. For a nested literal use the
+existing `parent_record` tree and the selected layout chain, including a
+record with structure fields and no parents. Require an explicit record
+at each occurrence. No call, partial completion, move, enum conversion,
+word cast, cleanup or resource can enter the static value. The profile
+currently requires Linux x86-64, copyable declarations and an empty
+function contract. All applicable construction obligations belong to
+the exact function. This adds no `record_result` inference.
+
 ### Flat record mutation with static contracts (005, 008, 009, 011, 012, 014, 018)
 
 The version 1 `record_mutation` body retains ordered parameter types,

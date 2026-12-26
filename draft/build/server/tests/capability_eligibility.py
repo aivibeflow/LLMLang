@@ -87,14 +87,14 @@ def check(executable, root):
         candidates = client.call(tool, dict(request, scope=scope(mixed), only_features=[]))
         assert [row["interface_name"] for row in candidates["matches"]] == ["mixed.correct"], candidates
 
+        from static_initializer import layouts, initialize
         entry = client.call("create_package", {
             "name": "executable", "unified": True, "language_version": "2.5.8.1.1",
         })
         entry = client.call("apply_change_set", apply_request(entry["workspace_id"], 0, "entry", [
             {"op": "put_structure", "id": "state", "name": "executable.State", "parents": [],
              "copy_policy": "copyable", "fields": [{"name": "n", "type": "U64"}]},
-            {"op": "put_static_variable", "id": "slot", "name": "counter",
-             "structure": local("state"), "canonical_initializer": "State { n: 12 }"},
+            *layouts(),
             {"op": "put_contract", "id": "limit", "rules": [
                 {"kind": "only_features", "allowed_features": ["lang.static.package", "lang.type.u64"]},
             ]},
@@ -106,6 +106,7 @@ def check(executable, root):
              "expected_implementation": None, **target},
             {"op": "set_entry_point", "implementation": local("main"), "expected_implementation": None},
         ]))
+        entry, _ = initialize(client, entry, entry["identities"], "n: 12u64")
         report = client.call("verify_workspace", scope(entry))
         assert report["report"]["ok"], report
         client.call("commit_workspace", scope(entry))

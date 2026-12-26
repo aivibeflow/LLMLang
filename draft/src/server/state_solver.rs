@@ -727,18 +727,22 @@ fn evaluate_construction(
     // Bind the premise in the checked formula itself. Even when two
     // revisions have identical projected fields, their assumptions differ.
     let premise = if let Some(enums) = job.get("record_enums") {
-        Some(json!(["enum-record-construction/v1", enums, job["record_words"], job["static_revision"],
+        Some(json!(["enum-record-construction/v1", enums, job["record_words"], Value::Null,
             job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
             job["root_layout_hash"], construction["component_path"]]))
     } else if let Some(words) = job.get("record_words") {
         // A checked certificate keys the formula itself, independently of
         // whole-job caching. Keep the selected word inputs in that key.
-        Some(json!(["word-record-construction/v1", words, job["static_revision"],
+        Some(json!(["word-record-construction/v1", words, Value::Null,
             job["struct_impl_hash"], job["contract_hash"], job["layout_hash"],
             job["root_layout_hash"], construction["component_path"]]))
     } else {
-        job.get("static_revision").map(|slot| json!(["static-construction/v1", slot,
-            job["struct_impl_hash"], job["contract_hash"]]))
+        // Give a closed typed constructor explicit field equalities even
+        // when constant folding would otherwise erase every premise.
+        (job.get("type_hash").is_some() && construction["parameters"] == json!({})
+            && field_arguments.is_empty() && can_certify_construction(job))
+            .then(|| json!(["closed-record-construction/v1", job["implementation_hash"],
+                job["struct_impl_hash"], job["contract_hash"], job["type_hash"], job["layout_hash"]]))
     };
     if let Some(premise) = premise {
         let subject = digest(premise)?;
@@ -764,10 +768,6 @@ fn evaluate_construction(
     {
         let kind = if mutation.is_some() { "structure_mutation" } else { "structure_construction" };
         let mut result = base_result(job, rule, kind);
-        if let Some(slot) = job.get("static_revision") {
-            result.as_object_mut().unwrap().remove("implementation_hash");
-            result["static_revision"] = slot.clone();
-        }
         if let Some(write) = staged_write {
             for key in ["before", "writes", "callee_impl_hash", "required_contract_hash"] {
                 result[key] = write[key].clone();
@@ -820,7 +820,7 @@ fn evaluate_construction(
         })?;
         let certificate_route = certificates.filter(|_| can_certify_construction(job));
         prove_with_certificate(solver, &script, predicate, &models, &mut result, deadline,
-            certificate_route, history.filter(|_| job.get("static_revision").is_none()))?;
+            certificate_route, history)?;
         reports.push(result);
     }
     Ok(reports)
@@ -1497,15 +1497,14 @@ impl Cache {
         let Value::Array(rows) = super::proof_receipts::read_receipt(&self.directory, key, "rows")? else {
             return None;
         };
-        if let Some(slot) = job.get("static_revision") {
-            // A valid receipt for a different revision or a subset of the
-            // required rules cannot discharge this construction.
-            let rules = job["rules"].as_array()?;
+        if job.get("type_hash").is_some() && job.get("construction").is_some()
+            && job["construction"]["parameters"] == json!({}) && can_certify_construction(job)
+        {
+            let rules = job["rules"].as_array()?.iter().filter(|r| r["kind"] == "invariant").collect::<Vec<_>>();
             if rows.len() != rules.len() || !rows.iter().zip(rules).all(|(row, rule)| {
-                row["kind"] == "structure_construction" && row.get("implementation_hash").is_none()
-                    && row["static_revision"] == *slot && row["state"] == job["construction"]["fields"]
-                    && row["struct_impl_hash"] == job["struct_impl_hash"]
-                    && row["contract_hash"] == job["contract_hash"]
+                row["kind"] == "structure_construction" && row["state"] == job["construction"]["fields"]
+                    && ["implementation_hash", "struct_impl_hash", "contract_hash", "type_hash", "layout_hash"]
+                        .iter().all(|k| row[*k] == job[*k])
                     && row["rule_hash"] == rule["rule_hash"]
                     && row["check_boundary"] == rule["check_boundary"]
             }) {

@@ -2170,12 +2170,18 @@ mod tests {
             let directory = private_state_directory();
             let mut server = Server::open(directory.path())?;
             let workspace = create(&mut server, "hosted");
+            use crate::changes::initializer_fixture as init;
+            let mut ops = init::declarations();
+            ops.push(json!({"op":"put_structure","id":"state","name":"hosted.State","parents":[],"copy_policy":"copyable","fields":[{"name":"n","type":"U64"}]}));
+            let fields = edit(&mut server,&workspace,json!(ops));
+            let pin = fields["identities"]["state"].as_str().unwrap();
+            let empty = fields["identities"]["empty"].as_str().unwrap();
+            let made = edit(&mut server,&fields,json!([init::constructor(pin,"n: 12u64",empty)]));
             let staged = edit(
                 &mut server,
-                &workspace,
+                &made,
                 json!([
-                {"op":"put_structure","id":"state","name":"hosted.State","parents":[],"copy_policy":"copyable","fields":[{"name":"n","type":"U64"}]},
-                {"op":"put_static_variable","id":"slot","name":"counter","structure":{"local":"state"},"canonical_initializer":"State { n: 12 }"},
+                init::slot(pin,made["identities"]["init"].as_str().unwrap(),empty),
                 {"op":"put_contract","id":"limited","rules":[{"kind":"only_features","allowed_features":allowed}]},
                 {"op":"put_function","id":"main","arch":"x86_64","os":"linux","signature":"() -> ExitStatus","canonical_body":"{ let n = 7i64; if n == 7i64 { return 7i32; } else { return 0i32; } }","provided_contract":{"local":"limited"}},
                 {"op":"put_interface","id":"api","name":"hosted.main","signature":"() -> ExitStatus","public_contract":{"local":"limited"}},

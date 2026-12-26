@@ -1588,9 +1588,9 @@ impl Row {
                 // (U-VER-5..7).
             }
             Self::StaticVariable(r) => {
-                // The static variable resolves its exact structure revision
-                // (section 4.8); the package-bound identity binding ran at
-                // admission (U-SV-2, U-SV-5).
+                let (callee, contract) = super::structure_layout::static_call(&r.canonical_initializer)?;
+                add(&mut pins, Implementation, "functions", callee);
+                add(&mut pins, RequiredContract, "contracts", contract);
                 add(&mut pins, Structure, "structures", &r.struct_impl_hash);
             }
             Self::UnifiedFunction(r) => {

@@ -3529,6 +3529,14 @@ rules. Preserve historical archives. Migrate a current literal by
 authoring and verifying the actual function and repinning the declaration
 and affected selection through ordinary publication.
 
+The current toolchain admits the empty function contract for these
+closed constructors, including records without structure contracts.
+The supported Linux x86-64 profile checks one direct typed record
+return or a closed nested record tail expression. Require exact layout
+pins and copyable records without resources or cleanup. Verify the
+constructor body and all applicable invariants even when the only
+references to the function are static declarations.
+
 Each loaded package has one storage instance per program instance.
 Ordinary structure functions update that state under applicable
 structure contracts at their declared check boundaries. Ownership,
