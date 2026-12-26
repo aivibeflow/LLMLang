@@ -302,8 +302,8 @@ fn project_body_with_syntax(
     let parametric_sum = active && (llmlang_spg::named_function_text::parametric_sum::covers(&signature.typed)
         || super::structural_result::covers_sum_try(&signature.typed));
     let expanded = match type_parameters.as_slice() {
-        [ok, err] if parametric_sum && spelling == format!("Result<{ok},{err}>") =>
-            Some(format!("Result<{ok}, {err}>")),
+        _ if parametric_sum && !type_parameters.is_empty() && spelling.starts_with("Result<") =>
+            Some(spelling.replace(',', ", ")),
         _ => None,
     };
     let result = parse_type(expanded.as_deref().unwrap_or(spelling), &type_parameters).map_err(validation)?;

@@ -45,7 +45,7 @@ def evidence(c, states, pubs, checks, inputs):
     )
 
 
-def check_edges(c, states, pubs, checks, inputs, paths):
+def check_edges(c, states, pubs, checks, inputs, paths, *, empty=False):
     edges = []
     for owner, name, slot, target, types, positions in paths:
         caller = states[owner][name]
@@ -102,13 +102,15 @@ def check_edges(c, states, pubs, checks, inputs, paths):
         if owner != slot:
             check = next(x for x in checks if x["caller_impl_hash"] == caller)
             proof = check["implementation_proof"].copy()
-            provider_proof = proof.pop("provider_proof")
-            assert provider_proof["backend"] == "Boogie" and provider_proof["tools"]
-            edge["provider_query"] = provider_proof["query_hash"]
+            if not empty:
+                provider_proof = proof.pop("provider_proof")
+                assert provider_proof["backend"] == "Boogie" and provider_proof["tools"]
+                edge["provider_query"] = provider_proof["query_hash"]
             assert proof == dict(
                 backend="parametric_sum", provider=provider, type_arguments=types, obligation_hash=oid
             )
-            assert check["refinement_proof"] == "identical_exact_contract" and check["status"] == "VERIFIED"
+            expected = "identical_empty_contract" if empty else "identical_exact_contract"
+            assert check["refinement_proof"] == expected and check["status"] == "VERIFIED"
             edge["dependency_context"] = check["verification_context_hash"]
         edges.append(edge)
     assert all(x["status"] == "VERIFIED" and not x["assumptions"] for x in checks)

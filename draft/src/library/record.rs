@@ -223,7 +223,7 @@ fn logical_scalar_reference(record: wire::NamedScalarReference, typed_text: bool
             },
         });
     }
-    let abstract_sum = matches!(result.as_str(), "T" | "U" | "Option<T>" | "Option<U>" | "Result<T, U>")
+    let abstract_sum = matches!(result.as_str(), "T" | "U" | "Option<T>" | "Option<U>" | "Result<T, U>" | "Result<T, T>" | "Result<U, U>")
         || record.parameters.iter().any(|ty| matches!(ty.as_str(),
             "Option<T>" | "Option<U>" | "Result<T, U>" | "Result<T, T>" | "Result<U, U>"
             | "Result<Bool, T>" | "Result<Bool, U>" | "Result<T, Bool>" | "Result<U, Bool>"

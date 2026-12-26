@@ -79,7 +79,10 @@ fn explicit_type(arg: &GenericArgument, depth: usize, vars: Option<&[Value]>) ->
 }
 
 pub fn prototype(sig: &Value) -> Result<RecordCallSignature> {
-    if !parametric_sum::covers(sig) && super::result_option_parameter(sig).is_none() {
+    if !parametric_sum::covers(sig)
+        && super::result_option_parameter(sig).is_none()
+        && super::parametric_move::parameter(sig).is_none()
+    {
         return Err(invalid("expected an abstract by-value sum provider"));
     }
     let vars = sig["type_parameters"]
@@ -115,7 +118,15 @@ pub fn observer_call(ast: &Value) -> bool {
         .is_ok_and(|sig| fixed(&sig.result) && arity(&sig).is_ok())
 }
 
+fn identity(sig: &RecordCallSignature) -> bool {
+    matches!(sig.parameters.as_slice(), [value] if value == &sig.result
+        && matches!(value, BodyType::TypeVar {name} if name=="T"))
+}
+
 fn arity(sig: &RecordCallSignature) -> Result<usize> {
+    if identity(sig) {
+        return Ok(1);
+    }
     let observer = fixed(&sig.result);
     if observer && !sig.parameters.iter().any(fixed) {
         return Err(invalid("missing fixed observer input"));
@@ -145,9 +156,13 @@ fn arity(sig: &RecordCallSignature) -> Result<usize> {
                 var(ok)?;
                 var(err)?;
             }
+            BodyType::Result(ok, err) if ok == err => {
+                sum = true;
+                var(ok)?;
+            }
             BodyType::Result(ok, err) if observer => {
                 sum = true;
-                if ok == err || fixed(err) {
+                if fixed(err) {
                     var(ok)?;
                 } else if fixed(ok) {
                     var(err)?;
@@ -256,6 +271,14 @@ impl Body {
         let c = &self.call;
         if self.relative() {
             self.abstract_signature()?;
+        }
+        // The exact move provider also serves nominal record callers.
+        // Only sums use this application codec.
+        if identity(&c.signature)
+            && !self.result.starts_with("Option<")
+            && !self.result.starts_with("Result<")
+        {
+            return Err(invalid("sum move requires a by-value sum instance"));
         }
         if self.kind != KIND
             || arity(&c.signature)? != c.type_arguments.len()

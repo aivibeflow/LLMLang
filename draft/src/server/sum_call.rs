@@ -116,6 +116,10 @@ fn provider(
         }
         // Never recursively replay from a merged table. The declaration
         // owner validates its own outgoing edge and its own exact pins.
+    } else if row["canonical_body"]["body"]["kind"]
+        == llmlang_spg::named_function_text::parametric_move::KIND
+    {
+        super::parent_record::checked_move(package, row)?;
     } else {
         structural_result::checked_generic_sum(package, row, &signature)?;
     }
