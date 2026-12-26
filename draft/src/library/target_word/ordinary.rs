@@ -26,6 +26,8 @@ pub struct WordReceipt {
     signed: WordInputs,
     unsigned: WordInputs,
     obligations: Vec<Fit>,
+    #[serde(default, skip_serializing_if = "std::collections::BTreeMap::is_empty")]
+    record_layouts: std::collections::BTreeMap<String,String>,
 }
 
 fn decimal((low, high): Range) -> (String, String) {
@@ -33,6 +35,21 @@ fn decimal((low, high): Range) -> (String, String) {
 }
 
 impl WordReceipt {
+    /// The record path checks the named literals and exact fields before
+    /// emission. Keep the layout pins separate from scalar conversion sites.
+    pub fn record(implementation: &str, ast: &Value, abi: &TargetAbiProfile,
+        record_layouts: std::collections::BTreeMap<String,String>) -> Result<Self> {
+        if record_layouts.is_empty() { return Err(invalid("missing word record layouts")); }
+        Ok(Self {
+            implementation: implementation.into(),
+            body_hash: crate::semantic_identity::body_hash(ast)?,
+            signed: WordInteger::IWord.resolve(abi)?.inputs,
+            unsigned: WordInteger::UWord.resolve(abi)?.inputs,
+            obligations: vec![],
+            record_layouts,
+        })
+    }
+
     pub fn rust_type(&self, signed: bool) -> Result<&'static str> {
         let word = if signed { &self.signed } else { &self.unsigned };
         Ok(word
@@ -122,6 +139,7 @@ impl WordReceipt {
             signed: WordInteger::IWord.resolve(abi)?.inputs,
             unsigned: WordInteger::UWord.resolve(abi)?.inputs,
             obligations: vec![],
+            record_layouts: Default::default(),
         };
         let mut bindings = Vec::new();
         for ty in &envelope.body.parameters {

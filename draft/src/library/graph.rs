@@ -986,11 +986,11 @@ impl Graph {
         };
         match self.manifest.language_version.as_str() {
             super::CALLABLE_EFFECTS_LANGUAGE_VERSION => {
-                super::state_contract::validate_graph(self)?;
+                super::state_contract::validate_graph(self, self.unified)?;
                 self.c_structure_layouts = super::structure::resolve_graph(self)?;
             }
             super::EXACT_LAYOUTS_LANGUAGE_VERSION => {
-                super::state_contract::validate_graph(self)?;
+                super::state_contract::validate_graph(self, self.unified)?;
             }
             _ => {}
         }

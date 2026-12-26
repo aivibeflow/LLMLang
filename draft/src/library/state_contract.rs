@@ -170,7 +170,8 @@ fn path_type(
 }
 
 impl Signature {
-    fn validate(&self, kind: Kind, resolve: &Resolve<'_>) -> Result<()> {
+    fn validate(&self, kind: Kind, resolve: &Resolve<'_>, unified: bool) -> Result<()> {
+        let kind_is_structure = kind == Kind::Structure;
         if self.roles.is_empty()
             || (kind == Kind::Structure
                 && (self.roles.len() != 1
@@ -209,7 +210,8 @@ impl Signature {
                             MemberType::Structure { struct_impl_hash } => {
                                 resolve(struct_impl_hash)?;
                             }
-                            MemberType::Scalar(kind) if super::c_scalar_type(kind).is_some() => {}
+                            MemberType::Scalar(kind) if super::c_scalar_type(kind).is_some()
+                                || (unified && kind_is_structure && matches!(kind.as_str(), "IWord" | "UWord")) => {}
                             MemberType::Scalar(kind) => {
                                 return Err(invalid(format!("unsupported state field type {kind}")))
                             }
@@ -285,7 +287,7 @@ impl Predicate {
                 }
                 match signature.field_type(role, path, resolve)? {
                     MemberType::Scalar(kind) if kind == "Bool" => Sort::Bool,
-                    MemberType::Scalar(kind) if super::scalar_integer_kind(&kind).is_some() => {
+                    MemberType::Scalar(kind) if super::scalar_integer_kind(&kind).is_some() || matches!(kind.as_str(),"IWord"|"UWord") => {
                         Sort::Int
                     }
                     _ => {
@@ -367,7 +369,7 @@ impl Package {
                 row["canonical_declaration"].clone(),
             )?)
         };
-        signature.validate(kind, &resolve)?;
+        signature.validate(kind, &resolve, self.is_unified_profile())?;
         let mut canonical = BTreeMap::new();
         for rule in rules {
             let hash = rule_hash(rule, signature, &resolve)?;
@@ -461,7 +463,7 @@ pub(crate) fn check_structure_attachment(
     signature.check_self(record, &|pin| declaration(graph, pin))
 }
 
-pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
+pub(crate) fn validate_graph(graph: &Graph, unified: bool) -> Result<()> {
     let resolve = |hash: &str| declaration(graph, hash);
     let mut rules = BTreeMap::<&str, Vec<&super::ContractRule>>::new();
     for node in graph.objects() {
@@ -492,7 +494,7 @@ pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
         if serde_json::to_value(&signature)? != *typed {
             return Err(invalid("state signature is not canonical"));
         }
-        signature.validate(kind, &resolve)?;
+        signature.validate(kind, &resolve, unified)?;
         let mut hashes = BTreeSet::new();
         for rule in attached {
             if rule.error_label.is_some() {
@@ -517,5 +519,17 @@ pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
             )));
         }
     }
+    Ok(())
+}
+
+#[test]
+fn word_views_require_unified_structure_contracts() -> Result<()> {
+    let signature: Signature = serde_json::from_value(json!({
+        "roles":[{"name":"self","shape":{"fields":[{"path":["size"],"type":"UWord"}]}}]
+    }))?;
+    let resolve = |_: &str| unreachable!();
+    signature.validate(Kind::Structure, &resolve, true)?;
+    assert!(signature.validate(Kind::Structure, &resolve, false).is_err());
+    assert!(signature.validate(Kind::Domain, &resolve, true).is_err());
     Ok(())
 }

@@ -3838,6 +3838,14 @@ impl Server {
         if !package_declarations.is_empty() {
             tables.insert("package_declarations".into(), package_declarations);
         }
+        if let Some(scope) = parent_record::word_scope(package)? {
+            let structures = json!(tables["structures"]);
+            for job in state_compatibility_jobs.iter_mut().chain(&mut state_mutation_jobs)
+                .chain(&mut state_construction_jobs) {
+                state_solver::bind_record_words(job, &structures, &scope)?;
+            }
+            if !state_composition.is_null() { state_composition["record_words"] = scope; }
+        }
         let mut request = json!({
             "action": action,
             "package": {"manifest": package.manifest, "tables": tables},

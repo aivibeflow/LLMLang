@@ -237,3 +237,20 @@ pub fn conversion_tag(name: &str) -> Option<&'static str> {
         _ => crate::scalar_integer_kind(name),
     }
 }
+
+/// Select a storage/solver type only at a checked record boundary. Canonical
+/// declarations and expression types retain the original word names.
+pub fn record_scalar(abi: &TargetAbiProfile, kind: &str) -> Result<&'static str> {
+    let word = match kind {
+        "IWord" => WordInteger::IWord,
+        "UWord" => WordInteger::UWord,
+        _ => return Err(invalid("expected named word field")),
+    };
+    Ok(match word.resolve(abi)?.rust_type() {
+        "i32" => "I32",
+        "u32" => "U32",
+        "i64" => "I64",
+        "u64" => "U64",
+        _ => return Err(invalid("unsupported ABI word storage")),
+    })
+}
