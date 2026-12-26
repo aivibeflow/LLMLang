@@ -707,6 +707,17 @@ fn check_semantic_record(
                     return Err(invalid("functions: row key does not match primary key columns"));
                 }
                 function.validate()?;
+                if crate::named_function_text::scoped_read::covers(&function.canonical_body) {
+                    if published || manifest.language_version != CALLABLE_EFFECTS_LANGUAGE_VERSION
+                        || (function.arch.as_str(), function.os.as_str()) != ("x86_64", "linux")
+                        || function.provided_contract_hash != canonical_ast::memory_read::PLAIN
+                    {
+                        return Err(invalid("scoped Result candidate cannot be published"));
+                    }
+                    let sig = function.named_text.as_ref().and_then(|n| n.scalar_signature.as_deref())
+                        .ok_or_else(|| invalid("missing named scoped Result signature"))?;
+                    resolve_function_signature(manifest, &function.function_signature_hash, sig)?;
+                }
                 crate::named_function_text::floating::check_scope(&function, &manifest.language_version)?;
                 let reserved_renderer = function.named_text.as_ref().is_some_and(|text| text.is_reserved_renderer());
                 if reserved_renderer {

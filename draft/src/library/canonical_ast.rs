@@ -235,6 +235,8 @@ pub fn encode_body(ast: &Value) -> Result<Vec<u8>> {
         crate::named_function_text::parent_record::canonical(ast)?
     } else if ast["body"]["kind"] == crate::named_function_text::record_mutation::KIND {
         crate::named_function_text::record_mutation::canonical(ast)?
+    } else if crate::named_function_text::scoped_read::covers(ast) {
+        crate::named_function_text::scoped_read::canonical(ast)?
     } else if ast["body"]["kind"] == file_buffer::KIND {
         file_buffer::decode(ast)?;
         ast.clone()

@@ -1007,7 +1007,6 @@ impl Server {
             )
         }).map_err(|error| {
             let error = memory_read::file_frame::with_selection(self, current, error);
-            let error = memory_read::entry::diagnose(self, current, &args.operations, error);
             let error = application_frames::with_layout(self, current, error);
             let error = bounded_transfer::with_providers(self, current, error);
             let error = dependent_buffer_source::with_provider_selection(self, current, error);
@@ -1018,6 +1017,9 @@ impl Server {
         })?;
         workspace.program.manifest = package.manifest;
         workspace.program.tables = package.tables;
+        if memory_read::entry::transient(&workspace.program) {
+            return Err(memory_read::entry::gate(self, &workspace.program, &args.operations));
+        }
         run_timing::measure("mcp-stage", "apply_change_set/validate edited program", || {
             self.validate_edit(&mut workspace.program)?;
             self.check_live_inputs(&workspace.program)
@@ -1230,6 +1232,9 @@ impl Server {
     }
 
     fn validate_in(&self, program: &Program, views: Option<&publication::Views>) -> Result<Package> {
+        if memory_read::entry::transient(program) {
+            return Err(validation("scoped Result requires checked startup and runtime"));
+        }
         if program.manifest.language_version == llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION
             && program.selection.entry_point.is_some()
         {

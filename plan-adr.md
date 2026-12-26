@@ -12734,12 +12734,14 @@ walks check 13 reachable implementations. The process condition remains
 undischarged for the attempted library edit. A different selected entry
 sharing the same disposal implementation cannot supply it.
 
-The [staged application replay](draft/reports/implementation-074-staged-read-entry.md)
-now checks a proposed main and local scoped helper in a single MCP edit,
-including actual provider reachability and the hosted startup wrapper.
-The edit is refused before ordinary semantic storage. Reconcile emitted
-bodies and internal runtime participants before applying the environment
-premise. The separate control executable conveys no read authority.
+The [private Result replay](draft/reports/implementation-074-scoped-rows.md)
+supersedes the [proposed-node experiment](draft/reports/implementation-074-staged-read-entry.md).
+An ordinary seven-operation edit now selects main and its scoped helper on
+a clone. Both target and entry-only walks reach 15 functions and the exact
+retained cleanup. Three call compatibility obligations remain unchecked.
+Publication and generic File.read_exact remain refused pending verified
+lowering, startup and runtime participation. Only a separate smaller
+owned-buffer Result control passes verification and Git recovery on both stores.
 
 Reproduce in a fresh directory with Linux procfs, ptrace access to the
 test child, strace, Z3 and the normal proof tools. The filtered Rust run

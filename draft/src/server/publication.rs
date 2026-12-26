@@ -760,28 +760,6 @@ fn walk_target(
     Ok(members)
 }
 
-/// Unpublished diagnostic root. Use the same startup and requirement
-/// traversal as a real entry, without inserting a provisional function.
-pub(super) fn proposed_entry_calls(
-    server: &Server, owner: &Program, site: &str, references: &BTreeSet<PackageCall>,
-) -> Result<ClosureMembers> {
-    if !site.starts_with("proposed:") || owner.selection.entry_point.is_some()
-        || !owner.tables["functions"].is_empty() || !owner.tables["bindings"].is_empty() {
-        return Err(validation("proposed scope requires a fresh application"));
-    }
-    let key = format!("{}[candidate]", owner.name);
-    let mut members = ClosureMembers::default();
-    members.required.path.push(owner.name.clone());
-    let view = Walk { server, replacement: None, views: None };
-    let mut walked = BTreeSet::new();
-    let target = super::native::LINUX_X86_64;
-    visit_implementation(view, owner, &key, None, None, target, &mut walked, &mut members)?;
-    visit_requirements(view, owner, &key, site, target, &mut walked, &mut members, references, &BTreeSet::new())?;
-    if let Some(e) = members.required.missing.take() { return Err(e); }
-    members.initialization = members.semantic.finish()?;
-    Ok(members)
-}
-
 /// Use the same target walk for explicit verification roots, including
 /// unbound continuations. A verification root never creates a build binding.
 pub(super) fn verification_members(
@@ -1162,6 +1140,7 @@ fn visit_requirements(
             let key = (impl_hash.to_owned(), reference.clone());
             if super::startup_frame::reserved_output::covers(function)
                 || super::file_buffer::covers(function)
+                || function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::scoped_read::HELPER
                 || super::stream_dispatch::covers(function) && reference.qualified_interface.starts_with("stdlib.io.")
                 || super::startup_frame::ordinary_output::covers(function)
                 || super::startup_frame::project_helper::covers(function)

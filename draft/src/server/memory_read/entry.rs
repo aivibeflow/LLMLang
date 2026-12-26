@@ -1,5 +1,4 @@
-//! Proposed application edge checks. Never manufacture an implementation
-//! identity or a verification result for a rejected source edit.
+//! Check ordinary unpublished rows before the edited workspace can escape.
 use crate::{Program, Result};
 use serde_json::json;
 
@@ -13,34 +12,27 @@ pub(crate) fn current(provider: &Program) -> Result<bool> {
   "syscalls:native_package":"e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"}}))
 }
 
-use crate::{changes, hash, native, publication, validation, Server, ServerError};
+use crate::{changes, hash, native, obligations, publication, validation, Server, ServerError};
 use llmlang_spg::canonical_ast::{file_open_active as open, memory_read as ast};
 use quote::ToTokens;
 use serde_json::Value;
 use std::collections::BTreeSet;
 use syn::{parse_quote, Block};
 
-pub(crate) fn diagnose(
-    server: &Server,
-    owner: &Program,
-    ops: &Value,
-    error: ServerError,
-) -> ServerError {
-    // Diagnostics may only refine an already refused, otherwise unreported edit.
-    if error.verification.is_some()
-        || !owner.unified
-        || ops[0]["id"] != "lexical_read"
-        || ops[3]["id"] != "main"
-        || ops[6]["op"] != "set_entry_point"
-    {
-        return error;
-    }
+use llmlang_spg::{named_function_text::scoped_read, semantic_identity::SemanticFunction};
+
+pub(crate) fn transient(owner: &Program) -> bool {
+    owner.unified
+        && owner.tables["functions"]
+            .values()
+            .any(|row| scoped_read::covers(&row["canonical_body"]))
+}
+
+pub(crate) fn gate(server: &Server, owner: &Program, ops: &Value) -> ServerError {
     match stage(server, owner, ops) {
-        Ok(report) => {
-            validation("scoped entry requires ordinary caller storage and checked runtime startup")
-                .with_verification(report)
-        }
-        Err(e) => error.with_verification(json!({"status":"REJECTED","message":e.message})),
+        Ok(report) => validation("scoped entry requires checked runtime startup and lowering")
+            .with_verification(report),
+        Err(e) => e,
     }
 }
 
@@ -119,10 +111,82 @@ fn stage(server: &Server, owner: &Program, ops: &Value) -> Result<Value> {
             }
         }
     }
+    let combined = server.combined_package(owner)?;
+    server.authorize_call_membership(owner, &combined)?;
+    changes::check_identities(&owner.name, &p, &owner.selection)?;
+    let site = owner.selection.entry_point.clone().ok_or_else(fail)?;
+    let rows = &owner.tables["functions"];
+    if rows.len() != 2 || owner.tables["bindings"].len() != 2 {
+        return Err(fail());
+    }
+    let helper = rows.get(&site).ok_or_else(fail)?["canonical_body"]["body"]["scrutinee"]
+        ["reference"]["impl_hash"]
+        .as_str()
+        .ok_or_else(fail)?
+        .to_owned();
+    for (idx, id, name, (named, body)) in [
+        (
+            0,
+            &helper,
+            "lexical_read",
+            scoped_read::helper(
+                functions[0].1,
+                ["stdlib.io.open", "stdlib.io.read"]
+                    .map(|n| changes::pinned_package_requirement(&p, "stdlib", n))
+                    .into_iter()
+                    .collect::<Result<Vec<_>>>()?,
+            )
+            .map_err(validation)?,
+        ),
+        (
+            1,
+            &site,
+            "main",
+            scoped_read::entry(functions[1].1, &owner.name, &helper).map_err(validation)?,
+        ),
+    ] {
+        let f =
+            SemanticFunction::from_row(id, rows.get(id).ok_or_else(fail)?).map_err(validation)?;
+        if f.named_text != Some(named)
+            || f.canonical_body != body
+            || f.provided_contract_hash != ast::PLAIN
+            || (f.arch.as_str(), f.os.as_str()) != native::LINUX_X86_64
+            || llmlang_spg::resolve_function_signature(
+                &owner.manifest,
+                &f.function_signature_hash,
+                batch[idx * 3]["signature"].as_str().ok_or_else(fail)?,
+            )
+            .map_err(validation)?
+            .typed
+                != functions[idx].0.typed
+            || !owner.tables["bindings"].values().any(|b| {
+                b["impl_hash"] == *id
+                    && b["arch"] == "x86_64"
+                    && b["os"] == "linux"
+                    && b["interface_hash"]
+                        .as_str()
+                        .and_then(|h| owner.tables["interfaces"].get(h))
+                        .is_some_and(|a| {
+                            a["name"] == format!("{}.{name}", owner.name)
+                                && a["function_signature_hash"] == f.function_signature_hash
+                                && a["public_contract_hash"] == ast::PLAIN
+                        })
+            })
+        {
+            return Err(fail());
+        }
+    }
     let refusal = super::lexical::refusal(
         &provider.package(),
         &functions[0].0,
-        functions[0].1,
+        &scoped_read::loan_source(
+            SemanticFunction::from_row(&helper, &rows[&helper])
+                .map_err(validation)?
+                .named_text
+                .as_ref()
+                .ok_or_else(fail)?,
+        )
+        .map_err(validation)?,
         ast::PLAIN,
     )
     .err()
@@ -146,19 +210,15 @@ fn stage(server: &Server, owner: &Program, ops: &Value) -> Result<Value> {
         }
         refs.insert(call);
     }
-    let root = json!({"owner":owner.name,"target":native::LINUX_X86_64,"selection":"main","entry":main,"signature":functions[1].0.typed,
-   "local_call":{"argument":"input","name":"lexical_read","named_body":syn::parse_str::<Block>(functions[0].1).map_err(validation)?.to_token_stream().to_string(),"signature":functions[0].0.typed,"contract":ast::PLAIN,"typed_site":report["lexical_check"]["query_hash"]},
-   "requirements":refs,"interval":interval["query_hash"],"candidate_inputs":owner.publication_inputs()?});
-    let site = format!("proposed:{}", hash(&("adr060/proposed-entry/v1", &root))?);
-    let helper = format!(
-        "proposed:{}",
-        hash(&(
-            "adr060/proposed-helper/v1",
-            &root["local_call"],
-            &root["requirements"]
-        ))?
-    );
-    let graph = publication::proposed_entry_calls(server, owner, &helper, &refs)?;
+    let root = json!({"owner":owner.name,"target":native::LINUX_X86_64,"entry_point":site,"functions":rows,"bindings":owner.tables["bindings"],
+        "typed_site":report["lexical_check"]["query_hash"],"requirements":refs,"interval":interval["query_hash"],"candidate_inputs":owner.publication_inputs()?});
+    let graph = publication::target_members(server, owner, native::LINUX_X86_64, false)?;
+    let verified_walk = publication::verification_members(
+        server,
+        owner,
+        native::LINUX_X86_64,
+        &BTreeSet::from([site.as_str()]),
+    )?;
     let wrapper = graph.static_plan()?.scoped_startup(&functions[1].0.typed)?;
     let capability = graph.capability_graph(server, owner, native::LINUX_X86_64, false)?;
     if capability["inventory"]["initialization"] != json!([]) {
@@ -196,20 +256,101 @@ fn stage(server: &Server, owner: &Program, ops: &Value) -> Result<Value> {
         .iter()
         .map(|((from, call), id)| (from.clone(), call.qualified_interface.clone(), id.clone()))
         .collect();
-    if selected != &nodes
+    nodes.insert((owner.name.clone(), helper.clone()));
+    nodes.insert((owner.name.clone(), site.clone()));
+    // The retained nominal cleanup is a semantic requirement. It is
+    // deliberately absent from the explicit package-call links.
+    let cleanup = &report["lexical_check"]["source"]["bindings"]["cleanup"];
+    let indirect: Vec<_> = graph
+        .requirements
+        .iter()
+        .filter(|(_, from, call, to)| graph.links.get(&(from.clone(), call.clone())) != Some(to))
+        .collect();
+    let [(package, from, call, to)] = indirect.as_slice() else {
+        return Err(validation("missing or ambiguous scoped cleanup"));
+    };
+    if package != &owner.name
+        || from != &helper
+        || call.package_slot != "stdlib"
+        || call.qualified_interface != "stdlib.File.dispose"
+        || call.required_interface_hash != cleanup["interface"]
+        || call.required_contract_hash != cleanup["contract"]
+        || call.function_signature_hash != cleanup["signature"]
+        || *to != cleanup["implementation"]
+        || !graph.selects_binding("stdlib", &call.required_interface_hash, to)
+    {
+        return Err(validation("wrong scoped cleanup"));
+    }
+    if verified_walk.closed_functions()? != selected
+        || verified_walk.links != graph.links
+        || verified_walk.requirements != graph.requirements
+        || selected != &nodes
         || links != actual
         || actual.len() != graph.links.len()
-        || graph.requirements.len() != actual.len()
+        || graph.requirements.len() != actual.len() + 1
     {
         return Err(validation("unreviewed participant in staged entry closure"));
     }
-    let mut result = json!({"status":"STAGED_ENTRY_REFUSED","prospective_call":[site,helper],"graph":capability["digest"],"root":root,"site":site,"participants":selected,
-   "links":links,"bindings":graph.selected_bindings(),"dependencies":graph.receipt(),
+    // Reconstruct the normal unchecked call obligations from the actual
+    // caller IR. Never run a generic portable resolver on this target pin.
+    let (mut calls, packages) = obligations::from_ir(&p)?;
+    if calls.len() != 1
+        || calls.get(&site)
+            != Some(&BTreeSet::from([obligations::ResolvedCall {
+                callee_impl_hash: helper.clone(),
+                required_contract_hash: ast::PLAIN.into(),
+                binding: None,
+            }]))
+        || packages.len() != 1
+        || packages.get(&helper) != Some(&refs)
+        || verified_walk.dependent_bindings != graph.dependent_bindings
+        || !server
+            .native_catalogs(owner)?
+            .interfaces
+            .get(&helper)
+            .is_some_and(|c| native::slice_len_is_intrinsic(&owner.manifest.language_version, c))
+    {
+        return Err(validation("inexact scoped caller references"));
+    }
+    let inputs = provider.publication_inputs()?;
+    let context = obligations::dependent_provider_inputs(
+        Server::unified_version_hash(provider)?,
+        &inputs["imports"],
+    )?;
+    for reference in &refs {
+        let key = (helper.clone(), reference.clone());
+        let binding = graph.dependent_bindings.get(&key).ok_or_else(fail)?;
+        let api = &binding.interface;
+        if api.name != reference.qualified_interface
+            || api.interface_hash != reference.required_interface_hash
+            || api.required_contract_hash != reference.required_contract_hash
+            || api.version_hash != Server::unified_version_hash(provider)?
+            || binding.provider_inputs_hash.as_ref() != Some(&context)
+            || (binding.target_arch.as_str(), binding.target_os.as_str()) != native::LINUX_X86_64
+            || (binding.binding_arch.as_str(), binding.binding_os.as_str()) != native::LINUX_X86_64
+        {
+            return Err(validation("wrong scoped dependent binding"));
+        }
+        calls
+            .entry(helper.clone())
+            .or_default()
+            .insert(obligations::ResolvedCall {
+                callee_impl_hash: graph.links.get(&key).ok_or_else(fail)?.clone(),
+                required_contract_hash: reference.required_contract_hash.clone(),
+                binding: Some(binding.clone()),
+            });
+    }
+    let unchecked = obligations::rows(&combined, &calls)?;
+    if unchecked.len() != 3 || !owner.tables["verification_runs"].is_empty() {
+        return Err(fail());
+    }
+    let mut result = json!({"status":"STAGED_ENTRY_REFUSED","direct_call":[site,helper],"graph":capability["digest"],"root":root,"site":site,"participants":selected,
+   "unchecked_obligations":unchecked,"resolved_calls":calls,"cleanup":indirect[0],"links":links,"bindings":graph.selected_bindings(),"dependencies":graph.receipt(),
    "environment":interval["environment_hash"],"environment_applied":false,
    "startup":{"static_initializers":0,"hosted_wrapper":wrapper,
       "wrapper_source_digest":hash(&include_str!("../native/hosted_main.rs"))?,"runtime_digest":crate::primitive_contracts::runtime_digest()?,
    "emitted_entry_checked":false,"runtime_participants_checked":false},
    "stored":false,"admitted":false});
-    result["query_hash"] = json!(hash(&("adr060/staged-application/v1", &result))?);
+    result["query_hash"] = json!(hash(&("adr060/staged-application/v2", &result))?);
     Ok(result)
 }
