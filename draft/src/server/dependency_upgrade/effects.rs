@@ -446,6 +446,29 @@ impl SourceEffects {
             .map(Some)
     }
 
+    pub(super) fn selected_dependencies<'a>(
+        &self,
+        server: &'a Server,
+        program: &Program,
+        replacement: Option<&'a Program>,
+    ) -> Result<BTreeMap<String, &'a Program>> {
+        let mut deps = BTreeMap::new();
+        for (name, inputs) in &self.publication_inputs {
+            if name == &program.name {
+                continue;
+            }
+            let (snapshot, p) = server
+                .active_unified(name)?
+                .ok_or_else(|| validation("missing selected feature provider"))?;
+            let p = replacement.filter(|candidate| candidate.name == *name).unwrap_or(p);
+            if &p.publication_inputs()? != inputs {
+                return Err(validation("changed selected feature provider"));
+            }
+            deps.insert(snapshot.to_owned(), p);
+        }
+        Ok(deps)
+    }
+
     fn compile_context(
         &self,
         server: &Server,
@@ -464,20 +487,7 @@ impl SourceEffects {
             ));
         }
         let profile = native_profile(target, &self.features, executable)?;
-        let mut deps = BTreeMap::new();
-        for (name, inputs) in &self.publication_inputs {
-            if name == &program.name {
-                continue;
-            }
-            let (snapshot, p) = server
-                .active_unified(name)?
-                .ok_or_else(|| validation("missing selected feature provider"))?;
-            let p = replacement.filter(|candidate| candidate.name == *name).unwrap_or(p);
-            if &p.publication_inputs()? != inputs {
-                return Err(validation("changed selected feature provider"));
-            }
-            deps.insert(snapshot.to_owned(), p);
-        }
+        let deps = self.selected_dependencies(server, program, replacement)?;
         let package = server.combine_selected(program, &deps)?;
         let mut bindings = server.selected_catalogs(program, &deps)?;
         bindings.package_links = self.links.clone();
