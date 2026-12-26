@@ -30,16 +30,16 @@ def install(directory, form, delta):
     return path, report(path, "shared_library")
 
 
-def author(c):
+def author(c, preference="only", prefix=""):
     ops = [PLAIN]
     for form in ("static", "shared"):
-        slot = dict(library="inventory_fixture", type=form + "_library_only")
+        slot = dict(library="inventory_fixture", type=form + "_library_" + preference)
         api = form + "api"
         ops.extend([
             dict(op="put_import", **slot, version=VERSION),
             fn(form, SIG, dict(foreign=dict(slot, symbol="dispatch", callingConvention="C")),
                local("plain"), **LINUX),
-            dict(op="put_interface", id=api, name="routes." + form, signature=SIG,
+            dict(op="put_interface", id=api, name="routes." + prefix + form, signature=SIG,
                  public_contract=local("plain")),
             bind("", api, form, LINUX),
             dict(op="put_export", interface=local(api),

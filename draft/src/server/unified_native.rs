@@ -311,6 +311,34 @@ fn resolve_foreign_declaration(
     resolve_scoped_declaration(package, row, target, state_root, None)
 }
 
+// A failed lookup cannot establish absence. Otherwise a transient I/O
+// error could silently change the linkage or the winning artifact of a
+// given form, even during replay of a previous fallback selection.
+fn read_provider(path: &Path, allowed: bool) -> Result<Option<Vec<u8>>> {
+    let read = || -> std::io::Result<Option<Vec<u8>>> {
+        let entry = match fs::symlink_metadata(path) {
+            Err(error) if error.kind() == std::io::ErrorKind::NotFound => return Ok(None),
+            result => result?,
+        };
+        // A present symlink must resolve. A dangling link or disappearance
+        // after lookup is a discovery error, even when reported as ENOENT.
+        let file = if entry.is_symlink() { fs::metadata(path)? } else { entry };
+        if !file.is_file() {
+            return Err(std::io::Error::other("not a regular file"));
+        }
+        fs::read(path).map(Some)
+    };
+    match read() {
+        Ok(content) => Ok(content),
+        // Still report readable excluded forms for identity conflict checks.
+        Err(_) if !allowed => Ok(None),
+        Err(error) => Err(ServerError::new(
+            "BuildFailed",
+            format!("cannot inspect native provider {}: {error}", path.display()),
+        )),
+    }
+}
+
 /// The artifact environment of one library on one build target (plan item
 /// 053): the artifacts production discovery reports, keyed by artifact
 /// identity to their file paths. Staged static archives and shared
@@ -378,11 +406,11 @@ fn discover_artifacts(
     let mut artifacts = Vec::new();
     let mut paths = BTreeMap::new();
     for (filename, form) in &staged_forms {
+        let allowed = !matches!((slot.kind, *form),
+            (ImportType::StaticLibraryOnly, ArtifactForm::SharedLibrary)
+            | (ImportType::SharedLibraryOnly, ArtifactForm::StaticArchive));
         for path in staged_locations(filename) {
-            if !path.is_file() {
-                continue;
-            }
-            let Ok(content) = fs::read(&path) else { continue };
+            let Some(content) = read_provider(&path, allowed)? else { continue };
             let identity = format!("{:x}", Sha256::digest(&content));
             // Report every form. Deduplicating by digest here would hide
             // an archive masquerading as a preferred shared provider.
@@ -396,9 +424,7 @@ fn discover_artifacts(
             };
             if target == native::LINUX_X86_64 && state_root.is_some_and(|root|
                 path == root.join("native-libraries/linux-x86_64").join(filename))
-                && !matches!((slot.kind, *form),
-                    (ImportType::StaticLibraryOnly, ArtifactForm::SharedLibrary)
-                    | (ImportType::SharedLibraryOnly, ArtifactForm::StaticArchive))
+                && allowed
             {
                 if let Some((version, digest)) = inventory::metadata(&path, &artifact)? {
                     artifact.version = Some(version);
@@ -421,10 +447,8 @@ fn discover_artifacts(
                 let sdk = PathBuf::from(String::from_utf8_lossy(&output.stdout).trim());
                 for filename in [format!("lib{library}.tbd"), format!("lib{library}.dylib")] {
                     let path = sdk.join("usr/lib").join(&filename);
-                    if !path.is_file() {
-                        continue;
-                    }
-                    let Ok(content) = fs::read(&path) else { continue };
+                    let allowed = slot.kind != ImportType::StaticLibraryOnly;
+                    let Some(content) = read_provider(&path, allowed)? else { continue };
                     let identity = format!("{:x}", Sha256::digest(&content));
                     artifacts.push(llmlang_spg::native_candidates::NativeArtifact {
                         library: library.to_owned(),
