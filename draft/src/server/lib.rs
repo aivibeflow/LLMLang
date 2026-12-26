@@ -218,6 +218,7 @@ mod owned_c_string;
 mod utf8_transfer;
 mod errno_adapter;
 mod scoped_emission;
+mod scalar_emission;
 mod hosted;
 mod byte_output;
 mod numeric_entry;
@@ -2214,6 +2215,7 @@ impl Server {
             #[cfg(test)]
             pinned_probe,
         )?;
+        scalar_emission::check_output(package, &bindings, proof_dependencies, target, &output)?;
         scoped_emission::check_output(package, &bindings, &output)?;
         bootstrap_scoped_command_projector::check_output(package, &output)?;
         output.ordinary_frames = startup_frame::ordinary_output::check_program(
