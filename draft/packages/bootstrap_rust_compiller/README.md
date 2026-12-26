@@ -52,6 +52,56 @@ work=$(mktemp -d)
 python3 -B "$tests/current_compiler_catalog_e2e.py" check "$server" "$work/check" --stage0 "$stage0"
 ```
 
+## Proof coverage of the maintained 35 members
+
+Reuse the File O0 build record above. The [proof check](../../build/server/tests/current_compiler_proofs_e2e.py)
+imports the maintained packages into a fresh File store and calls
+`verify_workspace` twice. It needs no compiler rebuild. Its `proofs.json`
+lists each member's implementation, outgoing calls, obligation IDs, stored
+runs and linked evidence where present. The test checks the complete ledger
+digest apart from cache statistics, independently reconstructs all obligation
+and historical run IDs and compares the selected bindings with the build.
+
+```sh
+python3 -B "$tests/current_compiler_proofs_e2e.py" "$server" "$work/check/build.json" "$work/proofs"
+```
+
+All 35 provided and exported contracts are the same empty function
+contract. The four retained rules are provider requirements. No member
+has a public behavioral postcondition or a process-case rule. The package
+reports `PARTIALLY_VERIFIED`. There are zero `UNKNOWN` runs, zero pending
+process-case obligations and zero ordinary scalar body/refinement checks.
+Missing specifications do not yield solver verdicts.
+
+| Members | Evidence and limits |
+|---|---|
+| `layout` | One `VERIFIED` sequence check for frame bounds and the length condition. The standalone job now checks the exact stride arithmetic and signed reader guard, widening, read counts and shared frame before using those relations in SMT. |
+| `validator` | `CHECKED_LINKED_RUST` for the selected validator and four providers, including capacity comparison and layout. |
+| `render_reserved`, `project_helper` | Two linked checks. Renderer capacity and append checks and helper span verification apply to these exact outputs. |
+| `run_frame`, `main` | Two linked checks. Frame spans are verified. Ownership, receive progress and transfer outcomes are conditional. Receive retries, write completion and outer error unwind termination remain unproved. |
+| `capacity`, `stride`, `signed_read` | Source facts used by their consumers. No standalone behavioral claims. |
+| `reserve_output`, `convert_reserved_output` | No standalone behavioral claims for allocation success, failure or ownership transfer. |
+| `field_end`, `scan`, `quoted_pin`, `read_decimal`, `operator`, `binary`, `operand_guard`, `call_operands` | No independent parser specifications for bounds, sentinel outcomes, token recognition or mutation. |
+| `authenticated_source`, `command_dispatch`, `command_full`, `command_leaf`, `command_multi`, `emit_join`, `emit_offset`, `emit_read`, `emit_validator`, `guard_dispatch`, `guard_rewrite`, `project_call`, `rewrite_launcher`, `rewrite_prefix`, `rewrite_renderer`, `row_projector` | No standalone behavioral rules for transformation, rejection or output equivalence. |
+
+The last four rows account for all 29 `no_behavioral_obligations` entries.
+The 92 linked edges comprise 53 internal and 39 stdlib calls. All internal
+edges and nine stdlib edges have stored call-compatibility rows. Of these
+62, 59 require an empty contract and have no stored outcome. Two historical
+runs each cover the other three edges. `project_helper` to `append_bytes`
+is `VERIFIED`. Both `main` and `run_frame` to `io.read` are
+`PROVED_UNDER_ASSUMPTION`. The selected `builtin__syscall` boundary is
+`ASSUMED`. The remaining 30 linked edges have no such stored row. These
+are 16 vector clones, 13 vector extensions and the renderer append checked
+in its own capacity evidence.
+
+In the focused replay both workspace checks reused 24 verdicts after
+import and consumed zero package history rows as proof. The isolated
+three-body test without the validator starts one Z3 query, then reuses
+its verdict and checks identical source facts. The native artifact stays
+`unchecked`. Source checks, linked Rust checks and process witnesses do
+not prove the host adapter, allocator, Rust toolchain or operating system.
+
 ## Same-revision self-build
 
 For the maintained File store and Linux x86-64 O0 selection, extend the
@@ -226,3 +276,152 @@ separate authenticated archive and entry ABI described above. The scalar
 proofs are verified, the composed package remains partially verified and
 the native compiler build remains unchecked. No compiler source, runtime
 authority or maintained package selection changes.
+
+## Can the original archive interface select a second package?
+
+**No for the current hosted archive ABI.** Reuse both sets of Stage 1
+and Stage 2 executables above. The [boundary check](../../build/server/tests/current_compiler_archive_boundary_e2e.py)
+uses ordinary MCP publication and Git restore. It takes no Stage 0 or
+self-build linker argument and never rebuilds either compiler.
+
+```sh
+python3 -B draft/build/server/tests/current_compiler_archive_boundary_e2e.py \
+  "$bin/llmlang-server" "$work/check/selfbuild" "$work/widths/selfbuild" "$work/boundary"
+```
+
+[ADR-016](../../adr/016-compiler-bootstrap.md) places runtime support in
+the trusted build chain. [ADR-039](../../adr/039-unified-compilation-and-contract-verification.md)
+retains the direct implementation and required contract. [ADR-069](../../adr/069-package-verification-run-history.md#proof-cache-admission)
+requires current applicable obligations and evidence. None defines a
+transfer from a verified publication to a running compiler's member list.
+
+* [Entry construction](../../src/server/bootstrap_package_entry.rs) resolves
+  the import closure and embeds the root version, file sizes and digests,
+  dump paths and selected root members. Dependency files are also pinned.
+  Their presence does not select dependency functions for emission.
+  For the direct scalar call, `vector_ticket` requires a unique provider
+  and a checked native source symbol. `call_ticket` binds two 64-byte pins,
+  18 bytes of ABI information and a bounded qualification field in 242 bytes.
+  The bytes carry no independent proof or package authorization.
+* [Dispatch](../../src/server/bootstrap_package_runtime.rs) rejects the
+  private selector on argv. Public emission matches version, name,
+  implementation, scope and all pinned files. Single-directory compilation
+  uses those same files and the compiled roster. Extra files grant no
+  members. [Record admission](../../src/server/bootstrap_package_member.rs)
+  checks stored ranges, hashes, identity fields, named source and prototype.
+  Only the adapter supplies the member's authority to the hosted branch.
+  Stock projection commands do not select another archive.
+
+The test holds the `capacity` implementation fixed across both compiler
+versions. Each generation emits it under its own seal and rejects the other
+version and the other files independently. A valid four-member package
+with its own index fails even though its functions exactly match the four
+added records. Placing it beside the 35-member bundle leaves `capacity`
+usable and cannot add `step_reverse`. Only the 39-member seal emits those
+four members for the native driver. A fresh publication under the same
+39-member VersionHash changes only the verification run dump and index.
+The seal rejects even that change, as well as run records transplanted
+from the independent proof context. These are file comparisons. Supplying
+genuine or forged receipt paths as extra arguments fails the arity check.
+The executable does no independent receipt verification.
+
+## Separately verified scalar input
+
+The owner accepted this restricted input on 26 December 2026. The
+`verified-scalar-host` feature adds one Linux x86-64 MCP tool,
+`emit_verified_scalar_unit`. The original executable cannot authenticate a
+second input. A one-time installation links a new **host adapter** to each
+already generated 35-member Rust unit. It renames only the outer Rust
+entry, delegates existing commands to it and preserves the original archive
+seal and private-selector refusal. No compiler-owned declaration changes.
+The pair is frozen before either input is published. There is no per-input
+rebuild, seed invocation or change to the compiler catalog.
+
+From the repository root, use the checked File O0 directory above and the
+same pinned toolchain. The Cargo JSON stream identifies the exact Rust
+dependencies of the adapter. Use a fresh destination.
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo build --locked --offline \
+  --manifest-path draft/build/server/Cargo.toml --features verified-scalar-host \
+  --bin llmlang-server --message-format=json > "$work/host-build.jsonl"
+python3 -B draft/build/server/tests/current_verified_scalar_e2e.py \
+  draft/build/server/target/debug/llmlang-server "$work/check/selfbuild" \
+  "$work/host-build.jsonl" "$work/verified"
+```
+
+### Admission and handoff
+
+The [installer and replay](../../build/server/tests/current_verified_scalar_e2e.py)
+check the original seed, prepared runtime, owned source and unchanged
+631,525-byte self-emission. The trusted operator supplies absolute compiler
+paths in `LLMLANG_VERIFIED_STAGE1` and `LLMLANG_VERIFIED_STAGE2`, with
+matching hashes in their `_SHA256` companions. The installer records these
+hashes and the embedded MCP executable digest in `frozen.json`. A new host
+executable requires a new installation. Protect the executables, controls,
+environment, dependency artifacts, filesystem and process namespace as
+part of this single-principal deployment. This assumes a trusted Linux
+kernel and procfs, normal credentials and no debugger, privileged credential
+forgery, loader injection or control over the trusted processes.
+
+1. MCP accepts only `package_name`, `expected_version_hash`, `stage`
+   (`stage1` or `stage2`), `target` (`linux-x86_64`) and optionally the
+   previous `expected_unit_digest`. The last field checks equality and
+   confers no authority. The [host](../../src/server/verified_scalar.rs)
+   restores the live publication and checks it against the immutable
+   catalog selection. Verification and encoding use that same in-memory
+   program. No input path, Rust source or user-supplied receipt enters
+   the compiler. The snapshot digest commits to the restored program
+   including run history. Physical container encoding is outside this
+   digest. The live SPG reader still checks its records.
+2. Require complete current verification and reproject every body, public
+   refinement and call obligation on a private copy with the ordinary
+   recorder. Require current verified outcomes and matching historical
+   evidence for all IDs. Reject empty rules, unchecked or partial evidence,
+   additional tables, imports, nonportable bindings and program entries.
+   [The unit format](../../src/server/verified_scalar/unit.rs) admits two
+   through four uniquely bound functions with two same-width parameters
+   named `left` and `right` and the same result type, U8, U64 or I32.
+   Leaves use the exact stored comparison and guarded return grammar.
+   Exactly one member calls a selected leaf with reversed parameters.
+3. The unit digest covers ordered binary fields for the package, compiler
+   version, package version, snapshot and evidence, followed by each name,
+   implementation, contract, interface, signature hash, body hash, signature
+   text, named digest, named bytes and authority. Scope is fixed to portable.
+   A closed member roster supplies the symbol definitions. The existing
+   242-byte direct-call ticket binds the implementation, identical required
+   and provided contract and scalar ABI. No external symbols qualify.
+4. The server checks and launches the opened compiler image with empty
+   environment and a private Unix datagram pair. The [channel](../../src/server/verified_scalar/channel.rs)
+   checks the creating parent's credentials and pinned executable around
+   a fresh 32-byte challenge. One datagram binds that challenge, protocol,
+   target, actual compiler image digest and immutable unit. Kernel-supplied
+   sender credentials must match the creator. Truncation or packets above
+   32 KiB fail. Both ends validate the complete unit before the adapter
+   invokes the existing hosted branch. The server privately captures
+   output and checks exit, diagnostics, complete ordered symbol definitions,
+   signatures and direct-call target and operands before returning Rust.
+   The source proof covers LLMLang. The compiler, adapter, Rust runtime and
+   toolchain retain their previous trust status. This is not a theorem of
+   emitted Rust equivalence.
+
+### Focused evidence
+
+| Independently restored unit | Current verified obligations | Identical emitted bytes | Native assertions per generation |
+|---|---:|---:|---:|
+| `scalar_inputs` | 9 | 1,096 | 131,200 |
+| `ordered_gap` | 5 | 542 | 162 |
+
+The second unit returns `right - left` when `left < right` and `right`
+otherwise. Its caller reverses the operands. Neither executable embeds
+any of the six implementation IDs. The first comparison is against the
+four previously sealed member digests. The second uses independently
+computed boundary outcomes. The test records the exact Rust and evidence
+in `inputs-test/results.json`, checks a fresh challenge on every new
+process and rejects stale versions or receipts, unexpected receipt input,
+wrong stage, target or image, unchecked declarations and changed live
+function or verification-run bytes. The channel and decoder tests cover
+nonce, host, stage, size, ticket, truncation, missing symbols, changed
+argument order and partial-output refusals. General package compilation,
+imports, program startup and additional runtime authority remain outside
+this route.

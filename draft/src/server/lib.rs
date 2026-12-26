@@ -62,6 +62,8 @@ mod live_publication;
 mod transaction_tests;
 pub mod bootstrap;
 mod bootstrap_package_entry;
+#[cfg(all(feature="verified-scalar-host",target_os="linux", target_arch="x86_64"))]
+mod verified_scalar;
 #[cfg(all(test, target_os = "linux"))]
 mod bootstrap_package_runtime;
 mod parameter_discovery;
@@ -878,6 +880,8 @@ impl Server {
                 let (program, id) = Self::load_snapshot(Path::new(&args.path))?;
                 self.import_snapshot_expected(program, id, args.expected_current.as_ref())
             }
+            #[cfg(all(feature="verified-scalar-host",target_os="linux", target_arch="x86_64"))]
+            "emit_verified_scalar_unit" => self.emit_verified_scalar_unit(serde_json::from_value(args)?),
             "build_package" => self.build(serde_json::from_value(args)?),
             _ => Err(invalid("unknown tool")),
         }
