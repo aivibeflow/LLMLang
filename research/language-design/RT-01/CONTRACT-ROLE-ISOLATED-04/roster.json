@@ -1,0 +1,264 @@
+[
+  {
+    "task": "author",
+    "prompt": "5132c59d4335c288b4674c7f2dd212d316074142acfb527909176af2aa80893b",
+    "bytes": 1304,
+    "start": null,
+    "rules": [
+      "G1",
+      "G2",
+      "G3",
+      "G4"
+    ]
+  },
+  {
+    "task": "auditor",
+    "prompt": "6ef35ab9b9a0d6cf34ea88d582b4046dde80ab928a26580618034a34deb042a5",
+    "bytes": 1575,
+    "start": null,
+    "rules": [
+      "G1",
+      "G2",
+      "G3",
+      "G4"
+    ]
+  },
+  {
+    "task": "T68",
+    "prompt": "2ebf596d48e8f60ec9c6c26096920141b1441c227e53f2d728426683bd108042",
+    "bytes": 10048,
+    "start": {
+      "baseline_sha256": "36a059f9e50f77c71bad86eddab799b3d280bebdf9c7075e0b415a71fa2bd6e6",
+      "output": "contract.md",
+      "task_id": "T68"
+    },
+    "rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6"
+    ]
+  },
+  {
+    "task": "T65",
+    "prompt": "14fa1e18a0529f5f598ee6f6731aabbfcb9c2b6818931b189b6a1d5cbf58c493",
+    "bytes": 5430,
+    "start": {
+      "baseline_sha256": "4118f4db9e10ba73518bc11224bc1a1311feb0c97079ac00716280e4dc81c28d",
+      "output": "audit.md",
+      "task_id": "T65"
+    },
+    "rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ]
+  },
+  {
+    "task": "T60",
+    "prompt": "86ebe2f5df3ab15e5a75e15f98297f02b1c8f1bd8c42aa51a25c04f9da07de88",
+    "bytes": 4501,
+    "start": {
+      "baseline_sha256": "f6337502e678c7f719637999716d147fa48a4f62b433ea2953134fd91408288b",
+      "output": "contract.md",
+      "task_id": "T60"
+    },
+    "rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+    ]
+  },
+  {
+    "task": "T66",
+    "prompt": "610d640663f93e4d197d4c676e29dffecd7aba6a960e523283c1dc739b796cb7",
+    "bytes": 5023,
+    "start": {
+      "baseline_sha256": "a99ef2ba784139f101287a60670eb4ba3be663711c10ec2372559d7f64c40b78",
+      "output": "contract.md",
+      "task_id": "T66"
+    },
+    "rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6"
+    ]
+  },
+  {
+    "task": "T56",
+    "prompt": "cc050dc2d034210107fb0367f2b2c844a8ec82b9fa365742fa25d3d05975a371",
+    "bytes": 3699,
+    "start": {
+      "baseline_sha256": "05fb9def8495954217c7d305463ae5b8a0ea3a52fbd6acea3beece74184a5954",
+      "output": "contract.md",
+      "task_id": "T56"
+    },
+    "rules": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ]
+  },
+  {
+    "task": "T59",
+    "prompt": "87974c28bafd4586a47c825403c5dfb46661094dac4423b0343fe3bd17fdf56f",
+    "bytes": 5784,
+    "start": {
+      "baseline_sha256": "fe3971491dab9edf0ff6cab36efe69e24c65d38c8849fc56b9c7f3d86d66da88",
+      "output": "audit.md",
+      "task_id": "T59"
+    },
+    "rules": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5"
+    ]
+  },
+  {
+    "task": "T57",
+    "prompt": "389d74fdf5aca8aacd373c68ff9adcc244e39ab3e5b7ee222edf4fefe093eab1",
+    "bytes": 4454,
+    "start": {
+      "baseline_sha256": "3b903f8bb1390b40178014eeca1b79b41b462dbb5c83cf2492d34ccc1514a7b5",
+      "output": "audit.md",
+      "task_id": "T57"
+    },
+    "rules": [
+      "P1",
+      "P2",
+      "P3",
+      "P4"
+    ]
+  },
+  {
+    "task": "T69",
+    "prompt": "8689d554dd67d60aa7501b624422fc965be6e3e259e404bf312ec5d22045f23b",
+    "bytes": 10998,
+    "start": {
+      "baseline_sha256": "805fb494ad514cba661d54da36344c8b4dbe31b5f4788de28a5f4ea1994aa1af",
+      "output": "audit.md",
+      "task_id": "T69"
+    },
+    "rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6"
+    ]
+  },
+  {
+    "task": "T61",
+    "prompt": "770614caf80c23fd904fff54fa289d190181b11847451957b6ce94f0f9e1f7b7",
+    "bytes": 5277,
+    "start": {
+      "baseline_sha256": "002b24e5e9aea18fb02a0b41a8a6e75d57fbf6075b950c1448cd307139e6b124",
+      "output": "audit.md",
+      "task_id": "T61"
+    },
+    "rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4"
+    ]
+  },
+  {
+    "task": "T64",
+    "prompt": "1b509d43f79a8127a9dd42e9392a874d56653225a77afcfccdfe07f8e3e2b4f3",
+    "bytes": 4614,
+    "start": {
+      "baseline_sha256": "b8f3360448f4a3985e74e00c528c5b9706b2eb8030b8c6a0b83859b2cd2650eb",
+      "output": "contract.md",
+      "task_id": "T64"
+    },
+    "rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ]
+  },
+  {
+    "task": "T67",
+    "prompt": "296c717b763f25c9f049aa5d784a692b58ed9b38e9ffd2f5e5278c72b11a44d0",
+    "bytes": 6278,
+    "start": {
+      "baseline_sha256": "045a23722edb7a96d9d2d0d4b3395286879c4bb376ce7b6aa5ef9f3dea6e25d3",
+      "output": "audit.md",
+      "task_id": "T67"
+    },
+    "rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5",
+      "R6"
+    ]
+  },
+  {
+    "task": "T58",
+    "prompt": "492942d829844d39607e486669db82b809504fe12616ad7be1af25eb74df21ee",
+    "bytes": 4675,
+    "start": {
+      "baseline_sha256": "6c03c6ca57551ecb2e4aac78a22cf3941da7f17f1597359d502241bcac49e376",
+      "output": "contract.md",
+      "task_id": "T58"
+    },
+    "rules": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5"
+    ]
+  },
+  {
+    "task": "T62",
+    "prompt": "bed0a8218762997a372f3238a0df318a081fc132217b1bf0240bed2799e51bc9",
+    "bytes": 5318,
+    "start": {
+      "baseline_sha256": "d4077f495f02e92ef5c32d8e72b3a89f3665c14ab20f74e4ee82738e3d73994f",
+      "output": "contract.md",
+      "task_id": "T62"
+    },
+    "rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ]
+  },
+  {
+    "task": "T63",
+    "prompt": "d295662d0665fa69cd88005c01c7c61a372b99abaf2badc12650fa4e610d5902",
+    "bytes": 6013,
+    "start": {
+      "baseline_sha256": "86ede63074bee7023adcf8d9c3a710eedd870bbd38049db63a52f170632c1b55",
+      "output": "audit.md",
+      "task_id": "T63"
+    },
+    "rules": [
+      "R1",
+      "R2",
+      "R3",
+      "R4",
+      "R5"
+    ]
+  }
+]
