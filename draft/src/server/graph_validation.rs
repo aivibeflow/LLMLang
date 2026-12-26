@@ -400,6 +400,9 @@ fn validate_native_resolved_pins<'a>(
     // its own binding catalog merged with its declared dependency pins, keyed
     // by implementation identity with local rows taking precedence.
     let mut bindings = native::CallBindings::default();
+    bindings.cleanup_owners = super::Server::selected_owners(
+        authorized.local, combined, authorized.dependencies,
+    )?;
     for candidate in std::iter::once(authorized.local).chain(authorized.dependencies.values().copied()) {
         bindings.syscall_contracts.insert(
             &candidate.tables["functions"], &candidate.tables["contract_rules"],

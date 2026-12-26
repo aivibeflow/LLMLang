@@ -1333,6 +1333,9 @@ impl Server {
 
     fn selected_catalogs(&self, program: &Program, dependencies: &BTreeMap<String, &Program>) -> Result<native::CallBindings> {
         let mut bindings = native::CallBindings::default();
+        if std::iter::once(program).chain(dependencies.values().copied()).any(|p| !p.tables["structures"].is_empty()) {
+            bindings.cleanup_owners = Self::implementation_owners(program, dependencies);
+        }
         for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
             bindings.syscall_contracts.insert(
                 &candidate.tables["functions"], &candidate.tables["contract_rules"],
@@ -1690,18 +1693,24 @@ impl Server {
     }
 
     fn selected_owners(program: &Program, package: &Package, dependencies: &BTreeMap<String, &Program>) -> Result<BTreeMap<String, Option<String>>> {
+        Ok(if package.tables["structures"].is_empty() {
+            BTreeMap::new()
+        } else {
+            Self::implementation_owners(program, dependencies)
+        })
+    }
+
+    fn implementation_owners(program: &Program, dependencies: &BTreeMap<String, &Program>) -> BTreeMap<String, Option<String>> {
         let mut owners = BTreeMap::new();
-        if !package.tables["structures"].is_empty() {
-            for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
-                for implementation in candidate.tables["functions"].keys() {
-                    let owner = owners.entry(implementation.clone()).or_insert_with(|| Some(candidate.name.clone()));
-                    if owner.as_deref() != Some(&candidate.name) {
-                        *owner = None;
-                    }
+        for candidate in std::iter::once(program).chain(dependencies.values().copied()) {
+            for implementation in candidate.tables["functions"].keys() {
+                let owner = owners.entry(implementation.clone()).or_insert_with(|| Some(candidate.name.clone()));
+                if owner.as_deref() != Some(&candidate.name) {
+                    *owner = None;
                 }
             }
         }
-        Ok(owners)
+        owners
     }
 
     #[cfg(test)]

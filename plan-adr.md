@@ -2389,6 +2389,163 @@ and verification context
 `546213c3a68099f0b6c6642b813a04fe4eeb99bf74fea6195d708207524b6d4a`.
 This report records assumptions only. Native execution is `unchecked`.
 
+### Dynamic trips and cleanup before publication (005, 018)
+
+The descendant of `b2b1f89ab6f898cfc0bfeae74c8d6c7235f01a09`
+checks hosted cold task ownership on dynamic `for`, `while` and nested
+loops. Each instance has a fixed selected provider. Every continuing
+backedge, including explicit continue, must restore the availability
+of every outer instance. Fresh locals belong to one iteration.
+Break contributes its remaining owners to the loop exit, alongside
+the possible zero-trip path. Return contributes no successor. A later
+transfer requires availability on every reaching path, including
+match alternatives and failed guards. Dropping unsubmitted cold work
+does not invoke its body. Submission tracks both named jobs and concrete
+callbacks even in exiting arms. The hosted checker refuses labelled
+cold exits, implicit closure captures and replacement of a carried task
+with a different instance. It does not infer a general future signature.
+
+The ordinary MCP candidate graph now supplies cleanup owner attribution
+before deriving call obligations. Verification and commit replay the same
+membership check, independently of the call projection cache. Native
+build checks the selected target again. A selected cleanup must satisfy
+the existing exact owner, signature and contract rules. The thread-block
+walk follows its implementation, nested records and inline helpers.
+It includes direct record initializers, exact returned records discarded
+or stored after a poll, including block, if and match results, and
+by-value record parameters. A use of the
+owner alone cannot discharge cleanup. Straight-line return and move
+chains can transfer it out. Earlier exits and suspension before transfer
+retain the cleanup check because cancellation can destroy the frame.
+More complex transfers conservatively require safe disposal. This does
+not classify arbitrary aggregate expressions or add public effect masks,
+a new result claim, capture policy or scheduler. The hosted runtime and
+foreign boundaries retain their existing authority.
+
+The scalar proof projection also accepts nested counted loops and a
+dynamic U32 limit immediately guarded by `if limit > K { return value; }`
+before zero initialization. The measured AST independently checks the
+unit stride and stability of the limit. Trip n executes only under
+`limit >= n`, including the zero-trip case. The counter after normal
+completion equals the limit. Reading a path-dependent counter after a
+break is refused. Limits above eight and more than sixteen total
+expanded trips are refused without truncation. General unguarded scalar
+loops still need inductive value and error invariants. Hosted range
+iteration does not supply a typed scalar iterator proof. The hosted
+ownership check does not depend on finite expansion.
+
+Focused reproduction from `draft/build/server` uses the locked
+`unified-conformance` server and the following public MCP scripts.
+
+```sh
+for case in unified_affine_loop affine_submission affine_cleanup
+do
+  PYTHONPATH=.:tests python "tests/${case}_e2e.py" target/debug/llmlang-server --evidence "/tmp/${case}.json"
+done
+```
+
+File and SQLite agreed on the typed version
+`117a112a509913c30408614806b7aefd44b1196e0ea57dfe96f34b01e5178991`,
+stored rows, proof and O0/O3 build inputs. Boogie source
+`2c34c5cbf38e68ef278dbfd280e2b9673c5085f47f87e57d83f988c82e2c1f6d`
+verified eight bodies and eight refinements with six pinned edges.
+The nested caller was
+`24eb330d2e4f1dd237af76c3a4a2a1b5a160de243bfda66a6f09d340e3c65235`.
+Changing its exit comparison from greater to greater-or-equal produced
+a confirmed source failure at limit 1 and value 1, returning 0. Shortening
+the literal loop also returned 0 for value 1. Both failed commit.
+Each store rejected twenty invalid bodies and seven stale requests
+covering version, caller, provider, target, rustc, capability graph
+and generated source. The run used rustc 1.85.1 (4eb161250),
+Boogie 3.5.5.0 executable SHA-256
+`f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9`,
+Z3 4.13.3
+`1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c`
+and generated source
+`0e3603407a1bc6ec086a3f458a405e7e163b0b1b31366f44e750bc82665b0fc9`.
+
+The hosted submission application
+`20abcd5bce65789b5ecf2a201c1769fbdd634d8895d99933f9acf7bade5fd4ac`
+had 38 refusals and seven assumptions per store. Cleanup application
+`5f33c464925db02238696b6de5b7d2a8737bead9ef515763e91bac51a55396f6`
+had 22 refusals and eleven assumptions, including cancellable pair
+call obligation
+`f0d6c3f79aa7807175a9c27a832fb330ec4898d29664bd2513f16357d0be61bd`
+in context
+`8e50366a1dd8735b19cd91bad6ed07d813c88b00452a91529a709992f5461d51`.
+Both used cancellable pair runtime digest
+`sha256:9544b61ec16ee67c9ba420c8531090ae48799ae0f440a64ad2a143b3f514e9a0`.
+The reports record assumptions only. Linux x86_64 O0/O3 executions,
+including cancellation during nested work, peer completion observation
+and stale requests, are `unchecked`. They do not prove cleanup counts.
+
+### Settling work on loop exits and the induction boundary (005, 018)
+
+The descendant of `26ebddf1ffee63df0540fcd55f2aa30a7037497c`
+admits a conditional arm that moves and explicitly polls an already
+constructed computation before a break or continue. The other arm can
+take the same instance independently. In the exact expansion, the
+remainder of the trip follows the non-exiting arm. Only that arm reaches
+later trips after a break. Both paths rejoin at the next trip after a
+continue. The original live-owner check runs before expansion, including
+inner and outer backedges, break, continue and return. The stored AST
+keeps the loop and its measure. Previous empty guards keep their
+existing projection. Multiple independent conditional exits in one trip
+and path-dependent counters after break remain outside this projection.
+
+There is no adopted way to attach an explicit scalar or affine loop
+invariant to an ordinary MCP body in this profile. [ADR-018](draft/adr/018-formal-verification-backends.md)
+requires declared invariants where relevant and selects native VCG with
+direct SMT for that extension. The [function rule schema](draft/src/server/changes.rs)
+has no loop rule. [State contracts](draft/src/library/state_contract.rs)
+bind invariants to write, operation exit or transaction commit. The
+[typed while node](draft/src/library/canonical_ast.rs) binds condition,
+body and a termination measure identifying counter, bound and direction.
+A measure alone supplies no assertion at a loop head. The private cursor
+invariant in [sequence traversal](draft/src/server/sequence_proof.rs)
+is specific to its traversal model. It cannot authorize a scalar async
+loop. An owner decision is needed on the source and typed binding of
+invariants to a loop and its entry state, the allowed frame and affine
+facts, and their identity in the body and proof context. An admitted
+generator must then cover initialization, every continuing edge,
+normal exit, break, return, error and cancellation under exact providers.
+Unguarded inner and outer loops still fail closed. There is no general
+inductive loop proof or hosted cleanup certificate here.
+
+From `draft/build/server` after building the locked server with
+`--features unified-conformance`, run the focused MCP test with
+
+```sh
+PYTHONPATH=.:tests python tests/unified_affine_steps_e2e.py target/debug/llmlang-server --evidence /tmp/steps.json
+```
+
+The test uses ordinary function preconditions and postconditions over
+U32 inputs. Entry returns zero within the limit. Given index below the
+limit, step and its exact forwarder return index plus one, strictly
+larger and within the limit. At an exit satisfying both bounds, the
+result equals the limit. Each property is verified on its full declared
+domain. Two **guarded** callers compose the exact providers. One carries
+a saved computation across nested loops and consumes it on each return.
+The other settles the same local on either a break or the continuing
+path. These callers use the preceding finite projection budget.
+
+File and SQLite produced version
+`527506c43cd81f4a90fb0aa6f1baddaeffa71a360497c731701d1ed4ba20d302`
+with Boogie source
+`2e4691c5069ea00556cc4cffb01b9dfd1edf0211912d5bef9f20d29f42fba70b`
+and nine pinned call edges. Seven body and seven public refinement
+checks verified. All four expected input-domain probes found witnesses.
+After restart each store restored all eighteen procedures twice with
+the same tool, query, domain and provider evidence. Eleven rejected
+changes left the revision unchanged. Five further changes produced
+confirmed source violations and failed commit, covering initial value,
+lost progress, incorrect exit, continue and break. Linux x86_64 O0/O3
+witnesses exercised the composed callers and direct steps at the U32
+boundary. An external Rust guard observed one drop on successful return
+and one on cancellation with a pending computation before peer completion
+observation. Spent controls could not be reused. Native status remains
+`unchecked`. The guard is test instrumentation only.
+
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
 
 The [implementation notes](draft/adr/implementation-073-075-ast.md#imported-records-conditional-moves-and-partial-construction-005-008-009-011-012-014-018)
