@@ -180,9 +180,7 @@ pub(super) fn construction(job: &Value) -> Result<Construction> {
         .transpose()?;
     let mut predicates = Vec::new();
     let scoped = construction.get("component_path");
-    for rule in list(&job["rules"])?.iter().filter(|rule| {
-        rule["kind"] == "invariant" || mutation.is_some() && rule["kind"] == "transition"
-    }) {
+    for rule in construction_rules(job)? {
         let transition_before = before.as_ref().filter(|_| rule["kind"] == "transition");
         let predicate = term(&rule["predicate"], &mut |operand| {
             let state = match operand["state"].as_str() {

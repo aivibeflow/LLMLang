@@ -4,6 +4,7 @@ use super::{
     content_hash, invalid, open_dump, read_frame, read_index, read_package_manifest, Manifest, Package,
     Result, HEADER, MAGIC, TABLES,
 };
+use super::canonical_ast::PackageCall;
 use super::record::WireProfile;
 use super::structure_layout::{ExactLayout, TargetAbiProfile};
 use serde::Deserialize;
@@ -205,6 +206,9 @@ pub struct Graph {
     /// obligations contribute to `calls` but never to this list, so the
     /// publication membership (ADR-075) follows semantic references only.
     call_references: Vec<Vec<(usize, usize)>>,
+    // Keep the slot and prototype together. Separate import, interface and
+    // contract edges cannot recover their pairing for a multi-call body.
+    package_references: Vec<BTreeSet<PackageCall>>,
     /// The admitted unified IMPORTS table is the sole source of import
     /// declarations for the publication projection.
     unified_imports: Vec<super::unified_imports::Import>,
@@ -349,6 +353,12 @@ impl<'a> Node<'a> {
                     },
                 )
             })
+    }
+
+    /// Exact requirements of this unified row, before provider selection.
+    /// The originating row distinguishes executable and proof-only uses.
+    pub fn package_references(self) -> &'a BTreeSet<PackageCall> {
+        &self.graph.package_references[self.index]
     }
 
     pub fn incoming(self) -> impl Iterator<Item = (Relation, Self)> + 'a {
@@ -584,6 +594,7 @@ impl Graph {
             incoming: Vec::new(),
             calls: Vec::new(),
             call_references: Vec::new(),
+            package_references: Vec::new(),
             unified_imports: Vec::new(),
             unified: false,
             c_structure_layouts: BTreeMap::new(),
@@ -1229,12 +1240,12 @@ impl Graph {
                 match &object.row {
                     Row::ContractRule(rule) => {
                         for ir in [&rule.predicate, &rule.check_boundary].into_iter().flatten() {
-                            exact_ir_pins(ir, &declared, &mut references.pins)?;
+                            exact_ir_pins(ir, &declared, &mut references.pins, &mut references.packages)?;
                         }
                     }
                     Row::Contract(contract) => {
                         if let Some(state) = &contract.state_signature {
-                            exact_ir_pins(state, &declared, &mut references.pins)?;
+                            exact_ir_pins(state, &declared, &mut references.pins, &mut references.packages)?;
                         }
                     }
                     _ => {}
@@ -1317,7 +1328,7 @@ impl Graph {
                     return Err(invalid("checked callable requires a unified graph"));
                 }
                 if self.unified || self.manifest.language_version == super::EXACT_LAYOUTS_LANGUAGE_VERSION {
-                    exact_ir_pins(&signature.typed, &declared, &mut references.pins)?;
+                    exact_ir_pins(&signature.typed, &declared, &mut references.pins, &mut references.packages)?;
                 }
                 for parameter in signature.typed["parameters"].as_array().into_iter().flatten() {
                     if let Some(handle) = super::signature::managed_read_type(&parameter["type"])? {
@@ -1413,6 +1424,7 @@ impl Graph {
                 .collect();
             // The semantic call references are exactly the body call pins;
             // the obligation edges appended below never join this list.
+            self.package_references.push(references.packages);
             self.call_references.push(calls.clone());
             self.calls.push(calls);
             self.outgoing.push(outgoing);
@@ -1519,6 +1531,7 @@ fn bind_static_variable(
 struct References<'a> {
     pins: BTreeSet<Pin<'a>>,
     calls: CallPins<'a>,
+    packages: BTreeSet<PackageCall>,
 }
 
 impl Row {
@@ -1574,6 +1587,7 @@ impl Row {
         use Relation::*;
         let mut pins: BTreeSet<Pin<'_>> = BTreeSet::new();
         let mut calls = CallPins::new();
+        let mut packages = BTreeSet::new();
 
         match self {
             Self::Version(_) | Self::Constant(_) => {}
@@ -1623,7 +1637,12 @@ impl Row {
                 }
                 add(&mut pins, ProvidedContract, "contracts", &r.provided_contract_hash);
                 add(&mut pins, Signature, "function_signatures", &r.function_signature_hash);
-                ast_pins(&r.canonical_body, declared, &mut pins, &mut calls)?;
+                // Preserve the full release-shape check previously performed
+                // by target traversal before using the exact close pin.
+                let _ = super::canonical_ast::file_release::FileRelease::close_requirement(
+                    &r.canonical_body,
+                )?;
+                ast_pins(&r.canonical_body, declared, &mut pins, &mut calls, &mut packages)?;
             }
             Self::Function(r) => {
                 if let Some(import) = r.canonical_body.as_ref()
@@ -1737,7 +1756,7 @@ impl Row {
                 add(&mut pins, Obligation, "verification_obligations", &r.obligation_hash)
             }
         }
-        Ok(References { pins, calls })
+        Ok(References { pins, calls, packages })
     }
 }
 
@@ -1828,6 +1847,7 @@ fn ir_pins<'a>(
 /// signatures and proof IR. A set of individually valid hashes is insufficient.
 fn exact_ir_pins<'a>(
     ir: &'a Value, declared: &BTreeSet<&str>, pins: &mut BTreeSet<Pin<'a>>,
+    packages: &mut BTreeSet<PackageCall>,
 ) -> Result<()> {
     match ir {
         Value::Object(fields) => {
@@ -1835,15 +1855,15 @@ fn exact_ir_pins<'a>(
                 pins.insert((Relation::StructureType, "structure_types", Cow::Borrowed(pin_str(pin)?)));
             }
             if let Some(reference) = fields.get("package_call") {
-                ast_package_pins(reference, declared, pins)?;
+                ast_package_pins(reference, declared, pins, packages)?;
             }
             for child in fields.values() {
-                exact_ir_pins(child, declared, pins)?;
+                exact_ir_pins(child, declared, pins, packages)?;
             }
         }
         Value::Array(children) => {
             for child in children {
-                exact_ir_pins(child, declared, pins)?;
+                exact_ir_pins(child, declared, pins, packages)?;
             }
         }
         _ => {}
@@ -1857,6 +1877,7 @@ fn ast_package_pins<'a>(
     reference: &'a Value,
     declared: &BTreeSet<&str>,
     pins: &mut BTreeSet<Pin<'a>>,
+    packages: &mut BTreeSet<PackageCall>,
 ) -> Result<()> {
     // The strict typed validation runs over a detached
     // copy; the pins borrow the exact carried spellings.
@@ -1893,6 +1914,7 @@ fn ast_package_pins<'a>(
         parsed.package_slot,
         super::unified_imports::ImportType::NativePackage.as_str(),
     ))));
+    packages.insert(parsed);
     Ok(())
 }
 
@@ -1922,6 +1944,7 @@ fn ast_pins<'a>(
     declared: &BTreeSet<&str>,
     pins: &mut BTreeSet<Pin<'a>>,
     calls: &mut CallPins<'a>,
+    packages: &mut BTreeSet<PackageCall>,
 ) -> Result<()> {
     match ir {
         Value::Object(object) => {
@@ -1974,14 +1997,14 @@ fn ast_pins<'a>(
                     "package_call" => {
                         let reference = object.get("reference")
                             .ok_or_else(|| invalid("the package call node carries no reference"))?;
-                        ast_package_pins(reference, declared, pins)?;
+                        ast_package_pins(reference, declared, pins, packages)?;
                     }
                     "syscall_adapter" => {
                         for (_, reference) in super::canonical_ast::syscall_adapter::call_sites(ir)? {
-                            ast_package_pins(reference, declared, pins)?;
+                            ast_package_pins(reference, declared, pins, packages)?;
                         }
                     }
-                    "file_release" => ast_package_pins(&ir["close"], declared, pins)?,
+                    "file_release" => ast_package_pins(&ir["close"], declared, pins, packages)?,
                     crate::named_function_text::managed_read::KIND => {
                         pins.insert((Relation::ManagedDomain, "contracts", Cow::Borrowed(pin_str(&object["handle"]["managed_region"]["domain_contract_hash"])?)));
                     }
@@ -2021,12 +2044,12 @@ fn ast_pins<'a>(
                         record_surface_pins(text, pins)?;
                     }
                 }
-                ast_pins(child, declared, pins, calls)?;
+                ast_pins(child, declared, pins, calls, packages)?;
             }
         }
         Value::Array(items) => {
             for child in items {
-                ast_pins(child, declared, pins, calls)?;
+                ast_pins(child, declared, pins, calls, packages)?;
             }
         }
         _ => {}
@@ -2088,7 +2111,7 @@ mod tests {
         {
             let mut pins = BTreeSet::new();
             let mut calls = CallPins::new();
-            ast_pins(&dispatch, &BTreeSet::new(), &mut pins, &mut calls).unwrap();
+            ast_pins(&dispatch, &BTreeSet::new(), &mut pins, &mut calls, &mut BTreeSet::new()).unwrap();
             assert_eq!(calls, BTreeSet::from([(callee.as_str(), required.as_str())]));
             assert_eq!(pins, BTreeSet::from([
                 (Relation::Callee, "functions", Cow::Borrowed(callee.as_str())),
@@ -2097,7 +2120,7 @@ mod tests {
             ]));
         }
         dispatch["direct"][0]["reference"]["required_contract_hash"] = Value::Null;
-        assert!(ast_pins(&dispatch, &BTreeSet::new(), &mut BTreeSet::new(), &mut CallPins::new()).is_err());
+        assert!(ast_pins(&dispatch, &BTreeSet::new(), &mut BTreeSet::new(), &mut CallPins::new(), &mut BTreeSet::new()).is_err());
     }
 
     #[test]
@@ -2139,6 +2162,7 @@ mod tests {
             add(&mut expected, RequiredContract, "contracts", &reference.required_contract_hash);
             add(&mut expected, Signature, "function_signatures", &reference.function_signature_hash);
             assert_eq!(edges.pins, expected);
+            assert_eq!(edges.packages, BTreeSet::from([syscall.clone(), (*reference).clone()]));
             assert!(edges.calls.is_empty());
             let error = row.references(&BTreeSet::from(["other"])).err().unwrap();
             assert_eq!(error.to_string(), "package call references an undeclared package slot builtin");

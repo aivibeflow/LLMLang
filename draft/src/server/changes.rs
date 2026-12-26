@@ -1873,9 +1873,8 @@ pub(super) fn put_unified_function(
     let dependent = !parsed.dependent_byte_buffers().map_err(crate::validation)?.is_empty();
     if let Ok(tail) = syn::parse_str::<SyscallTail>(source) {
         if owner == "syscalls" && (arch, os) == native::LINUX_X86_64 && tail.main == "builtin::syscall"
-            && matches!(tail.number, 7 | 293)
         {
-            application_abi::preflight(package, parsed, source, provided, tail.number)?;
+            application_abi::preflight(package, parsed, &tail, provided)?;
         }
         if tail.main == "builtin::syscall" && (dependent || matches!(tail.number, 2 | 3 | 4 | 5 | 8 | 32 | 72 | 74 | 77 | 91 | 257 | 292)) {
             if matches!(tail.number, 32 | 74 | 77 | 91 | 292) && owner != "syscalls" {

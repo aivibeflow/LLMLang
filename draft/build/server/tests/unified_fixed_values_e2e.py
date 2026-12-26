@@ -19,6 +19,19 @@ CASES = {
         return selected;
     }""", "(value == 0 and result == 9) or (value != 0 and result == value)",
         "if value == 0 { 9 } else { value }"),
+    "scoped": ("""{
+        return if value == 0u8 {
+            let fallback = 17u8;
+            fallback
+        } else if value == 1u8 {
+            let first = 23u8;
+            first
+        } else {
+            let saved = COPY;
+            saved
+        };
+    }""", "(value == 0 and result == 17) or (value == 1 and result == 23) or (value > 1 and result == value)",
+        "match value { 0 => 17, 1 => 23, n => n }"),
     "divide": ("""{
         let selected = if value == 0u8 { 0u8 } else { value / value };
         return selected;
@@ -95,7 +108,10 @@ def author(client):
             body_hash=row["bodyHash"], provided_contract_hash=row["providedContractHash"]))
     caller = ids["guarded"]
     assert "let selected" in rows[caller]["canonicalBody"]
-    for caller in (ids["guarded"], ids["snapshot"], ids["argument"]):
+    scoped = rows[ids["scoped"]]["canonicalBody"]
+    for name in ("fallback", "first", "saved"):
+        assert f"let {name} =" in scoped and f"return {name};" in scoped
+    for caller in (ids["guarded"], ids["snapshot"], ids["argument"], ids["scoped"]):
         edges = {(e["relation"], e["target"]["key"]) for e in raw["record_graph"]["edges"]
                  if e["source"]["table"] == "functions" and e["source"]["key"] == caller}
         assert ("Callee", ids["copy"]) in edges and ("RequiredContract", ids["positive"]) in edges
@@ -131,6 +147,22 @@ def author(client):
         err = apply(client, ws, name, [edit], succeeds=False)
         assert err["code"] in ("InvalidArguments", "ValidationFailed")
         assert client.call("inspect_workspace", dict(workspace_id=ws["workspace_id"]))["revision"] == ws["revision"]
+    original_scoped = CASES["scoped"][0].replace("COPY", call)
+    for name, source in {
+        "sibling": original_scoped.replace("let saved = " + call, "let saved = fallback"),
+        "tail_type": original_scoped.replace("23u8", "23u16"),
+        "no_value": original_scoped.replace("first\n", "first;\n"),
+        "bad_pin": original_scoped.replace(ids["copy"], "f" * 64),
+        "bad_rule": original_scoped.replace(ids["positive"], "e" * 64),
+    }.items():
+        edit = {**function(name, BYTE, source), "provided_contract": ids["scoped_rule"]}
+        err = apply(client, ws, name, [edit], succeeds=False)
+        assert err["code"] in ("InvalidArguments", "ValidationFailed")
+        assert client.call("inspect_workspace", dict(workspace_id=ws["workspace_id"]))["revision"] == ws["revision"]
+    renamed = original_scoped.replace("saved", "retained")
+    edit = {**function("alternate", BYTE, renamed), "provided_contract": ids["scoped_rule"]}
+    ws = apply(client, ws, "scoped_names", [edit])
+    assert ws["identities"]["alternate"] == ids["scoped"]
     original = CASES["guarded"][0].replace("COPY", call)
     edits = [{**function(name, BYTE, src), "provided_contract": ids["guarded_rule"]}
              for name, src in [("reordered", original.replace("==", "!=")),

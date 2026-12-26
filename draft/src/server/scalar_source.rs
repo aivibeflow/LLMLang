@@ -63,6 +63,31 @@ pub(super) fn lower_typed(source: &str, language_version: &str, parameters: &[(S
     lower_source(source, language_version, SourceContext { ordinary_control: false, active_size: true, calls: None }, parameters)
 }
 
+// Follow only branches in return position. A value used by an
+// initializer, argument or operand still needs a real join. Check both
+// arms even if the first already contains a statement prefix.
+fn scoped_result(branch: &ExprIf) -> Result<bool> {
+    fn arm(block: &Block) -> Result<bool> {
+        let Some((Stmt::Expr(value, None), prefix)) = block.stmts.split_last() else {
+            return Err(diagnostic(block.span(), "expected a scalar result expression"));
+        };
+        let nested = match value {
+            Expr::If(inner) => scoped_result(inner)?,
+            _ => false,
+        };
+        Ok(nested || !prefix.is_empty())
+    }
+
+    let yes = arm(&branch.then_branch)?;
+    let no = match branch.else_branch.as_ref().map(|(_, expr)| expr.as_ref()) {
+        Some(Expr::Block(other)) if other.attrs.is_empty() && other.label.is_none() =>
+            arm(&other.block)?,
+        Some(Expr::If(inner)) => scoped_result(inner)?,
+        _ => return Err(diagnostic(branch.span(), "expected a scalar else block")),
+    };
+    Ok(yes || no)
+}
+
 // A block used directly as a return value has no continuation other
 // than the function exit. Normalize its guarded exits to ordinary scalar
 // statements before type checking. Never rewrite a break in a loop, an
@@ -135,6 +160,17 @@ fn terminal_guards(block: &mut Block, ordinary_control: bool) -> Result<()> {
                     "scalar result requires an else block",
                 ));
             };
+            // A statement-bearing terminal choice has no consumer after
+            // the join. Keep every prefix in its own lexical scope and
+            // lower the leaves as ordinary returns. Expression-only trees
+            // retain the previous nested value choices and identities.
+            if ordinary_control && scoped_result(branch)? {
+                let guard = branch.clone();
+                block.stmts.pop();
+                block.stmts.push(Stmt::Expr(Expr::If(guard), None));
+                return_scalar_tail(block);
+                return Ok(());
+            }
             // A terminal else-if has the same projection as an explicit
             // else { if ... }. Keep the existing outer return split and
             // type the nested choice once, at its original guard depth.
@@ -3385,5 +3421,35 @@ fn fixed_byte_shape_precedes_expansion_and_proof_limits() {
     for bad in ["256u8; 8192", "0u8; 0", "0u8; 257", "0u8; 8192", "0u8; 8192u32",
                 "0u8; 18446744073709551615", "0u8; 18446744073709551616"] {
         assert!(parse(bad).is_err(), "{bad}");
+    }
+}
+
+#[test]
+fn scoped_scalar_results_preserve_branch_scope_and_expression_joins() {
+    use llmlang_spg::canonical_ast::{project_scalar_ir, ScalarType};
+    let parameters = [("enabled".to_owned(), ScalarType::Bool), ("input".to_owned(), ScalarType::U8)];
+    let lower = |source: &str| lower_source(
+        source,
+        llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION,
+        SourceContext { ordinary_control: true, active_size: true, calls: None },
+        &[],
+    );
+    let project = |source: &str| {
+        project_scalar_ir(&parameters, ScalarType::U8, &lower(source).unwrap()).unwrap()
+    };
+    let source = "{ return if enabled { input } else if input == 0u8 { let seed = 4u8; seed } else { 2u8 }; }";
+    let explicit = "{ if enabled { return input; } else { if input == 0u8 { let seed = 4u8; return seed; } else { return 2u8; } } }";
+    assert_eq!(lower(source).unwrap(), lower(explicit).unwrap());
+    assert_eq!(project(source), project(&source.replace("seed", "start")));
+    assert_ne!(project(source), project(&source.replace("4u8", "5u8")));
+
+    let pure = lower("{ return if enabled { input } else if input == 0u8 { 4u8 } else { 2u8 }; }").unwrap();
+    assert_eq!(pure[0][3][0][1][0], "value_if");
+    for invalid in [
+        "{ return if enabled { let a = input; a } else { if enabled { input } }; }",
+        "{ return if enabled { let a = input; a } else { input; }; }",
+        "{ let n = if enabled { let a = input; a } else { input }; return n; }",
+    ] {
+        assert!(lower(invalid).is_err(), "{invalid}");
     }
 }

@@ -19,6 +19,7 @@ pub(super) struct Selection {
 #[derive(Default)]
 pub(super) struct Edges {
     pub(super) functions: BTreeSet<String>,
+    pub(super) runtime_packages: BTreeSet<PackageCall>,
     pub(super) packages: BTreeSet<PackageCall>,
     pub(super) retained_cleanups: BTreeSet<(String, String, String)>,
     pub(super) bindings: BTreeSet<(String, String)>,
@@ -110,6 +111,13 @@ impl Selection {
             if !rows.entry(object.table).or_default().insert(hash.clone()) {
                 continue;
             }
+            // Non-root functions were queued above. Only the reached
+            // implementation can contribute executable call sites here.
+            if matches!(&object.row, Row::UnifiedFunction(_)) {
+                edges.runtime_packages.extend(node.package_references().iter().cloned());
+            } else {
+                edges.packages.extend(node.package_references().iter().cloned());
+            }
             match &object.row {
                 Row::StaticVariable(_) => {
                     self.lifecycle_features.insert("lang.static.package");
@@ -167,23 +175,12 @@ impl Selection {
                         )));
                     }
                 }
-                Row::Contract(contract) => {
-                    if let Some(state) = &contract.state_signature {
-                        obligations::collect_package_calls(state, &mut edges.packages)?;
-                    }
+                Row::Contract(_) => {
                     pending.extend(node.incoming().filter_map(|(relation, source)| {
                         (relation == Relation::OwningContract
                             && matches!(source.object().row, Row::ContractRule(_)))
                         .then_some(source)
                     }));
-                }
-                Row::ContractRule(rule) => {
-                    for ir in [&rule.predicate, &rule.check_boundary]
-                        .into_iter()
-                        .flatten()
-                    {
-                        obligations::collect_package_calls(ir, &mut edges.packages)?;
-                    }
                 }
                 Row::ExactStructureLayout(_) => {
                     let layout = graph

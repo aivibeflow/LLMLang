@@ -178,12 +178,17 @@ fn sequence_context(check: &Value, query_digest: &str) -> Value {
     }
     let mut context = json!({"check_kind": "sequence_rule", "contract_hash": check["contract_hash"],
         "rule_hash": check["rule_hash"], "certificate_query_digest": query_digest});
-    if check["predicate"].as_str().is_some_and(|s| s.starts_with("joins_byte_sequences(")) {
-        context["primitive_assumptions"] = check["primitive_assumptions"].clone();
-    }
-    if let Some(providers) = check.get("c_string_providers") {
-        context["c_string_providers"] = providers.clone();
-        context["primitive_assumptions"] = check["primitive_assumptions"].clone();
+    // The same equation can be derived under different trap assumptions
+    // or selected calls. Bind the premises supplied by the typed job,
+    // independently of predicate spelling and of the solver wire.
+    for key in [
+        "primitive_assumptions", "c_string_providers", "join_providers", "framing_providers",
+        "vector_providers", "iterator_providers", "read_providers", "byte_update_provider",
+        "owned_byte_provider",
+    ] {
+        if let Some(value) = check.get(key) {
+            context[key] = value.clone();
+        }
     }
     context
 }
@@ -218,7 +223,7 @@ pub(super) fn state_context(check: &Value) -> Value {
     }
     for key in ["owned_moves", "loan_update", "immutable_exits", "transfer_release", "projected_input_digest", "initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
                 "parent_projection", "component_projection", "callee_step", "certificate_query_digest",
-                "observation_call_chain"] {
+                "observation_call_chain", "declared_boundary", "rule_kind", "record_words", "record_enums"] {
         if let Some(value) = check.get(key) {
             context[key] = value.clone();
         }
@@ -967,7 +972,10 @@ fn record_projection(
     for (obligation_hash, attempt) in outcomes {
         if let Some(id) = attempt.reused_run_id.filter(|id| {
             runs.get(*id).is_some_and(|row| row["status"] == attempt.status
-                && row["obligation_hash"] == obligation_hash)
+                && row["obligation_hash"] == obligation_hash
+                // A v2 run ID excludes the certificate. Only cite the row
+                // whose complete evidence was replayed for this attempt.
+                && row.get("certificate") == attempt.certificate)
         }) {
             ids.push(id.to_owned());
             continue;
@@ -1173,6 +1181,27 @@ mod tests {
                 job, value, &plan.request["package"]["manifest"], Some(&history),
             );
             assert!(accepts(&row));
+            if job["kind"] == "body_conformance" {
+                // Keep the ID and obligation fixed while changing only the
+                // stored payload between independent replay and recording.
+                let report = json!({"record_result_checks":[row]});
+                let mut current = program.clone();
+                let record = |p: &mut Program| {
+                    let projection = project(p, dependencies.clone(), &report)?;
+                    record_projection(&server, p, &report, projection)
+                };
+                let id = run["run_id"].as_str().unwrap();
+                assert!(record(&mut current)?.iter().any(|key| key == id));
+                current.tables.get_mut("verification_runs").unwrap().get_mut(id).unwrap()
+                    ["certificate"]["payload"] = json!("AQID");
+                let recorded = record(&mut current)?;
+                assert!(!recorded.iter().any(|key| key == id));
+                assert!(recorded.iter().any(|key| {
+                    let saved = &current.tables["verification_runs"][key];
+                    saved["obligation_hash"] == run["obligation_hash"]
+                        && saved["certificate"] == run["certificate"]
+                }));
+            }
             for field in ["kind", "checked_certificate", "record_equation_key", "unexpected"] {
                 let mut wrong = row.clone();
                 wrong[field] = json!("stale");
@@ -1300,6 +1329,16 @@ mod tests {
             Ok(candidate)
         };
         assert_eq!(select(&deps, &linked)?.as_ref(), Some(run));
+        // Hold the implementation, rule, wire and owner fixed. Adding a
+        // runtime premise or a selected call must miss the original proof.
+        for (key, premise) in [
+            ("primitive_assumptions", json!(["different-trap"])),
+            ("owned_byte_provider", json!({"implementation_hash":"other","contract_hash":"changed"})),
+        ] {
+            let mut changed = check.clone();
+            changed[key] = premise;
+            assert!(owner.sequence(&changed, SEARCH).next().is_none());
+        }
         let mut missing = deps.clone();
         missing.retain(|_, p| p.name != "syscalls");
         assert!(select(&missing, &linked)?.is_none());
@@ -1331,6 +1370,11 @@ mod tests {
             "binding": null,
         }))).collect::<Vec<_>>());
         let forwarded = receipt(&observation);
+        for key in ["declared_boundary", "record_words", "record_enums"] {
+            let mut changed = observation.clone();
+            changed[key] = json!("selected");
+            assert_ne!(receipt(&changed), forwarded);
+        }
         assert_ne!(forwarded, direct);
 
         for (field, replacement) in [

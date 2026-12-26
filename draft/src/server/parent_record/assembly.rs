@@ -79,21 +79,14 @@ impl Plan<'_> {
         let mut origins = BTreeMap::new();
         let mut moves = Vec::new();
         let mut leaves = Leaves::default();
-        for (n, (alias, v)) in members.iter_mut().enumerate() {
+        for (alias, v) in members.iter_mut() {
             let Initializer::Input(i) = v else { continue };
             let pin = owners
                 .get(*i)
                 .ok_or_else(|| validation("unknown owned parameter"))?;
             let part = native_record::declaration(self.package, pin)?;
-            if part.copy_policy != CopyPolicy::Forbidden
-                || !d
-                    .parents
-                    .get(n)
-                    .is_some_and(|p| p.name == *alias && p.struct_impl_hash == *pin)
-            {
-                return Err(validation(
-                    "move requires the exact forbidden-copy parent at its declared position",
-                ));
+            if part.copy_policy != CopyPolicy::Forbidden {
+                return Err(validation("move requires a forbidden-copy input"));
             }
             let selected = self.selected(&part.name)?;
             let exact = self
@@ -108,8 +101,10 @@ impl Plan<'_> {
             );
             *v = leaves.expand(self.package, pin, &format!("owned.{origin}"))?;
         }
-        // Recheck the destination layout recursively, including the exact
-        // nested pin of every moved component and its cleanup operation.
+        // Expansion preserves the source declaration on every Record. Use the
+        // same recursive destination check as explicit construction for both
+        // parents and own fields. It checks order, exact pins and layouts
+        // before any input invariant can become an entry assumption.
         self.move_types = Some(leaves.types);
         self.construct(&expanded, root, layout, &mut Vec::new(), None)?;
         let mut entry = Vec::new();

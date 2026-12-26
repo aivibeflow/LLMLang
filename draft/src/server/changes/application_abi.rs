@@ -92,25 +92,21 @@ pub(crate) fn project(name: &str, signature: &str, source: &str) -> Option<Value
         "success":[0,if meaning=="status"{0}else{i32::MAX}],"errno":[-4095,-1]}))
 }
 
-/// Intercept the two ordinary named record tails before scalar fallback.
-/// A matching storage layout and exact trap requirement still cannot
-/// express ADR-065 ownership or post-return process conditions in ADR-064.
+/// Never fall back to scalar admission for a recognized whole-record
+/// declaration. Storage and the trap pin alone cannot discharge caller duties.
 pub(super) fn preflight(
     package: &Package,
     parsed: &llmlang_spg::FunctionSignature,
-    source: &str,
+    tail: &SyscallTail,
     provided: &str,
-    number: u16,
 ) -> Result<()> {
-    let name = match number {
-        293 => "pipe2",
-        7 => "poll",
-        _ => return Ok(()),
-    };
-    let signature = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
-    let Some(role) = whole::Address::parse(name, &signature, source) else {
+    let Some(role) = whole::lookup(tail.number) else {
         return Ok(());
     };
+    let signature = llmlang_spg::function_signature_text(&parsed.typed).map_err(crate::validation)?;
+    if !role.matches(&signature, tail) {
+        return Ok(());
+    }
     role.validate_storage(package)?;
     super::check_exact_function_contract(package, provided)?;
     let import = super::pinned_native_import(package, "builtin")?;
@@ -122,10 +118,7 @@ pub(super) fn preflight(
     {
         return Err(crate::validation("whole-record syscall requires the reviewed builtin pin"));
     }
-    let resource = match role {
-        whole::Address::PipeSlots => "protected ordered pair acquisition and cleanup",
-        whole::Address::PollFd => "a live protected reader and revents-only output",
-    };
+    let (name, resource) = (role.name, role.resource);
     Err(crate::validation(format!(
         "{name} requires {resource}, an exclusive whole loan through final return and process-wide restart exclusion; scalar contracts cannot discharge these conditions"
     )))
@@ -167,7 +160,9 @@ pub(super) fn diagnostic(
     {
         return Ok(None);
     }
-    let whole = whole::Address::parse(id, signature, source);
+    let whole = syn::parse_str::<SyscallTail>(source).ok().and_then(|tail| {
+        whole::lookup(tail.number).filter(|role| role.name == id.as_str() && role.matches(signature, &tail))
+    });
     let plan = project(id, signature, source);
     if whole.is_none() && plan.is_none() {
         return Ok(None);

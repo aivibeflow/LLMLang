@@ -665,7 +665,7 @@ mod tests {
         let replay_errors = |output: &str| {
             let mut checks = [json!({"function":"portable_caller", "domains":{"provided":{},"public":{}},
                 "body_procedure":"p","refinement_procedure":"r"})];
-            record(output, &mut checks, &program, &contracts, &BTreeSet::new()).unwrap();
+            record(&Value::Null, output, &mut checks, &program, &contracts, &BTreeSet::new()).unwrap();
             checks[0]["body_counterexamples"].clone()
         };
         let model = "*** MODEL\n*** STATE <initial>\n  arg_0 -> 0\n*** END_STATE\n*** END_MODEL\n";

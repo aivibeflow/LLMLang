@@ -17,7 +17,7 @@ TREE = [((), "tag"), (("west",), "west"), (("west","base"), "base"),
 RESETS = dict(base=91, west=92, east=93, tag=94, bundle=95)
 
 
-def definitions():
+def definitions(mixed=False):
     yield dict(op="put_contract", id="plain", rules=[])
     for key, parents in [
         ("base", []), ("west", [("base","base")]), ("east", [("base","base")]),
@@ -26,6 +26,15 @@ def definitions():
     ]:
         rows = declaration(NAME, key, key+"_value", parents)
         rows[1]["cleanup"] = "release"
+        if mixed and key == "bundle":
+            # Keep the first parent. The second move crosses into own fields
+            # between the two guards. Layout selections stay in member order.
+            fields = rows[1]["parents"][1:]
+            rows[1]["parents"] = rows[1]["parents"][:1]
+            rows[1]["fields"][:0] = [
+                {"name": field["name"], "type": {"struct_impl_hash": field["struct_impl_hash"]}}
+                for field in fields
+            ]
         yield from rows
 
 
@@ -72,9 +81,9 @@ def verify(c, ws, ids):
     return evidence
 
 
-def run(binary, root, store):
+def run(binary, root, store, mixed=False):
     with session(binary, root/"author", store) as c:
-        ws = apply(c, create(c,NAME), "defs", list(definitions()))
+        ws = apply(c, create(c,NAME), "defs", list(definitions(mixed)))
         ids = ws["identities"].copy()
         ops = [op for key,value in RESETS.items() for op in release(ids,key,value)]
         ws = apply(c,ws,"cleanup",ops)
@@ -111,6 +120,7 @@ def replay(c,ws,root,ids,old,rustc):
             function_signature_hash=row["functionSignatureHash"],body_hash=row["bodyHash"],
             provided_contract_hash=ids["plain"],**TARGET))
     for label,src,dst in [
+        ("scalar","right: d, bundle_value: 5i64","right: 5i64, bundle_value: d"),
         ("double","right: d","right: c"),
         ("side","left: stage0, middle: stage1","middle: stage1, left: stage0"),
         ("drop","return Err","drop(c); return Err"),
@@ -184,3 +194,4 @@ if __name__=="__main__":
     with TemporaryDirectory() as root:
         for store in ("file","sqlite"):
             run(Path(sys.argv[1]).resolve(),Path(root)/store,store)
+            run(Path(sys.argv[1]).resolve(),Path(root)/(store+"-fields"),store,mixed=True)
