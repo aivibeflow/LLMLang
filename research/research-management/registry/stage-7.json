@@ -369,7 +369,8 @@
         "r6": "research/language-design/RT-01/CONTRACT-ROLE-NATURAL-QWEN-02/REPORT.md",
         "r7": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/PROTOCOL.md",
         "r8": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/GATE.md",
-        "r9": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md"
+        "r9": "research/language-design/RT-01/CONTRACT-ROLE-ASTRA-03/REPORT.md",
+        "r10": "research/language-design/RT-01/CONTRACT-ROLE-ISOLATED-04/PROTOCOL.md"
       },
       "criteria": [
         {
@@ -392,7 +393,8 @@
             "r6",
             "r7",
             "r8",
-            "r9"
+            "r9",
+            "r10"
           ]
         }
       ]
