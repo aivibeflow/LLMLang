@@ -2587,15 +2587,15 @@ fn stage_unified_function(
     Ok(identity)
 }
 
-/// The authored unified foreign declaration (plan item 102): the canonical
-/// body is exactly one `foreign` object carrying the ADR-073 declaration
-/// fields — the native-library policy, the symbol and the calling
-/// convention. The historical import-reference shape never matches here, so
-/// a unified candidate authoring it fails closed with the strict
-/// missing-field diagnostic instead of reaching the V17 staging path.
+/// Both the named declaration and the single ADR-073 object feed the same
+/// exact import resolver. A historical import reference is neither form.
 fn unified_foreign_body(
     body: &Value,
 ) -> Result<Option<llmlang_spg::unified_imports::ForeignDeclaration>> {
+    if let Some(source) = body.as_str() {
+        return llmlang_spg::named_function_text::NamedFunctionText::authored_foreign(source)
+            .map_err(crate::validation);
+    }
     let Some(foreign) = body.get("foreign") else { return Ok(None) };
     if body.as_object().is_none_or(|fields| fields.len() != 1) {
         return Err(invalid("canonical body must select one implementation"));
