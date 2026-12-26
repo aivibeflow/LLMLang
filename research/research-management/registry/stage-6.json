@@ -828,7 +828,8 @@
         "model1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md",
         "protocol2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/protocol.md",
         "linux2": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C2/REPORT.md",
-        "activation": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/protocol.md"
+        "activation": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/protocol.md",
+        "activation-trace": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-ACT-C1/REPORT.md"
       },
       "criteria": [
         {
@@ -836,7 +837,8 @@
           "test": "Compare central and delegated lookup using two roots, active and passive translators, per-client remaps and cold and warm opens. Check routing, activation counts and lookup costs from an independent graph.",
           "status": "open",
           "evidence": [
-            "model1"
+            "model1",
+            "activation-trace"
           ]
         },
         {
