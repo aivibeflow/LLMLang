@@ -131,3 +131,18 @@ each of their clean Git bundles, using the matching package VersionHash.
 Only `syscalls/function_features.pb` changed. The old build accepted the
 old bundle alone. Both current builds accepted both new bundles and
 rejected the old one. This is a native compatibility observation.
+
+The ordinary compiler's clean File and SQLite builds and independent
+Stage 0 agreed on 814,450 Rust bytes, SHA-256
+`541d6a996be30df6133053422a7988df8f47e0231514cabc920cda135f3c31b1`.
+Substituting just the old syscall sidecar length (4,079 instead of
+4,100) and its digest in a disposable copy of that seed reproduced
+the previous seed hash. The launcher proof fingerprint stayed
+`b0fc3466d9cabcc17cf4574bbed3124a893c0802eafdd4b8cca8df3e258cdb1c`.
+The [same-revision hosted check](../packages/bootstrap_rust_compiller/README.md#same-revision-self-build)
+uses the new seed and 194,511-byte runtime. The updated
+[self-build receipt](../build/server/tests/fixtures/compiler_selfbuild.json)
+changes only seed, runtime and handoff. The 35 owned member hashes
+and the 631,525-byte owned output remain the same. Stage 2 reproduced
+the output twice. This is the restricted hosted check, with no extension
+of the compiler input language or verification authority.
