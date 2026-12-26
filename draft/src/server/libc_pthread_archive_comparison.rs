@@ -347,7 +347,9 @@ pub(super) fn compare(package: &Package) -> Result<BTreeMap<String, (String, Str
                 return Err(validation("archived pthread projections differ"));
             }
             super::libc_archive_comparison::require_archive_refusal(
-                signature, &named, "archived pthread is available only for comparison",
+                signature,
+                &named,
+                "archived pthread is available only for comparison",
             )?;
             let mutation = match operation {
                 Operation::Create => {
@@ -413,7 +415,11 @@ fn archived_pthreads_preserve_the_hosted_callback_abi() -> Result<()> {
             "{level}: {}",
             String::from_utf8_lossy(&c.stderr)
         );
-        let run = Command::new(&executable).current_dir(work).output()?;
+        let run = Command::new("timeout")
+            .arg("15")
+            .arg(&executable)
+            .current_dir(work)
+            .output()?;
         assert!(
             run.status.success(),
             "{level}: {}",
@@ -425,11 +431,29 @@ fn archived_pthreads_preserve_the_hosted_callback_abi() -> Result<()> {
 
 #[cfg(all(target_os = "linux", target_arch = "x86_64"))]
 const C_CONTROLS: &str = r#"
+#include <pthread.h>
+#include <stdatomic.h>
 typedef void *(*Entry)(void *);
 typedef int (*Create)(uint64_t *, const void *, Entry, void *);
 typedef int (*Join)(uint64_t, void **);
 static Create start = llmlang_c_pthread_create;
 static Join join = llmlang_c_pthread_join;
+
+static _Atomic uint64_t published;
+static pthread_key_t key;
+static void cleanup(void *p) {
+    *(int *)p += 1;
+}
+
+static void *self_check(void *p) {
+    uint64_t id;
+    while (!(id = atomic_load_explicit(&published, memory_order_acquire))) {}
+    void *untouched = p;
+    assert(join(id, &untouched) == EDEADLK && untouched == p);
+    assert(pthread_setspecific(key, p) == 0);
+    atomic_store_explicit(&published, 0, memory_order_release);
+    return p;
+}
 
 static void *return_context(void *context) {
     *(int *)context = 81;
@@ -452,6 +476,65 @@ int main(void) {
     assert(join(token, &result) == ESRCH && result == &token);
     assert(start(&token, NULL, return_context, &payload) == 0);
     assert(join(token, NULL) == 0);
+    uint64_t stale = token;
+    assert(pthread_key_create(&key, cleanup) == 0);
+    assert(start(&token, NULL, self_check, &payload) == 0 && token > stale);
+    assert(join(stale, &result) == ESRCH && result == &token);
+    atomic_store_explicit(&published, token, memory_order_release);
+    while (atomic_load_explicit(&published, memory_order_acquire)) {}
+    assert(join(token, &result) == 0 && result == &payload && payload == 82);
+    assert(pthread_key_delete(key) == 0);
     return 0;
 }
 "#;
+
+#[test]
+fn archived_pthread_protocol_rejects_changed_transfers_and_contracts() -> Result<()> {
+    let package =
+        Server::load_snapshot(&std::path::Path::new(native_projection::PACKAGES).join(OWNER))?
+            .0
+            .package();
+    for (_, implementation, _, _, operation) in ENTRIES {
+        let source = package.tables["functions"][implementation]["canonical_body"]
+            .as_str()
+            .unwrap();
+        let direct = operation.dependencies();
+        operation.project(source, &direct).map_err(validation)?;
+        let mutations = match operation {
+            Operation::Create => [
+                ("callback, context", "callback, attributes"),
+                ("callback, context", "other, context"),
+                ("*handle = identifier", "*handle = 1"),
+                ("return os_status", "return 0i32"),
+                (
+                    "register_started(started);",
+                    "register_started(started); thread::register_started(started);",
+                ),
+            ],
+            Operation::Join => [
+                ("claim_registered(handle)", "claim_registered(1)"),
+                ("wait_claimed(claim)", "wait_claimed(other)"),
+                (
+                    "let pointer =",
+                    "thread::wait_claimed(claim); let pointer =",
+                ),
+                ("!c_is_null(result)", "true"),
+                ("Err(_) => return 22i32", "Err(_) => return 0i32"),
+            ],
+        };
+        for (from, to) in mutations {
+            let altered = source.replace(from, to);
+            assert_ne!(source, altered);
+            assert!(operation.project(&altered, &direct).is_err());
+        }
+        for index in 0..2 {
+            let mut altered = direct.clone();
+            altered[index].required_contract_hash = EMPTY.into();
+            assert!(operation.project(source, &altered).is_err());
+            let mut reordered = direct.clone();
+            reordered[index].impl_hash = direct[1 - index].impl_hash.clone();
+            assert!(operation.project(source, &reordered).is_err());
+        }
+    }
+    Ok(())
+}
