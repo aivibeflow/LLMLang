@@ -1,0 +1,7 @@
+rejected missing
+rejected stale
+rejected wrong-profile
+rejected median
+rejected duplicate
+rejected sign
+rejected checksum
