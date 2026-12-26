@@ -1,6 +1,8 @@
 """Whole nominal Linux storage and refused ordinary selected syscall tails."""
 from pathlib import Path
 import sys
+import os
+import subprocess
 
 import check_application_abi as abi
 from check_application_abi import ex, io
@@ -95,13 +97,90 @@ use std::mem::{size_of_val, align_of_val};
                                   expected_error=error)
 
 
-def candidates(c):
-    abi.primitive(ex.package_tables(c, "builtin"))
+def mock(work, ids, reviews):
+    # Compile the two returned tails verbatim. The stand-in primitive observes
+    # register words and writes only inside the independently supplied frames.
+    code = """
+#[repr(C)] struct Record_PAIR { reader:i32, writer:i32 }
+#[repr(C)] struct Record_POLL { fd:i32, events:i16, revents:i16 }
+static mut EXPECTED: [usize;7] = [0;7];
+static mut CALLS: usize = 0;
+static mut RESULT: i64 = 0;
+unsafe fn llmlang_source_PIN(n:usize,a:usize,b:usize,c:usize,d:usize,e:usize,f:usize) -> i64 {
+    CALLS += 1;
+    let expected = EXPECTED;
+    assert_eq!([n,a,b,c,d,e,f], expected);
+    if n == 293 {
+        *(a as *mut i32) = 0;
+        if RESULT == 0 { *(a as *mut i32).add(1) = 4; }
+    } else {
+        *(a as *mut i16).add(3) = if RESULT == 0 { 0 } else { 16 };
+    }
+    RESULT
+}
+fn main() { unsafe {
+    for r in [-4095, -1, 0] {
+        let mut p=Record_PAIR{reader:-1,writer:-1};
+        EXPECTED=[293,core::ptr::from_mut(&mut p) as usize,524288,0,0,0,0];
+        RESULT=r;
+        assert_eq!(pipe2(&mut p,524288),r);
+        assert_eq!((p.reader,p.writer),(0,if r==0 {4} else {-1}));
+    }
+    for t in [10,1000] {
+        for r in [-4095,-1,0,1] {
+            let mut p=Record_POLL{fd:0,events:1,revents:0};
+            EXPECTED=[7,core::ptr::from_mut(&mut p) as usize,1,t,0,0,0];
+            RESULT=r;
+            assert_eq!(poll(&mut p,1,t as i32),r);
+            assert_eq!((p.fd,p.events,p.revents),(0,1,if r==0 {0} else {16}));
+        }
+    }
+    let before = CALLS;
+    assert_eq!(before,11);
+    let mut a=Record_PAIR{reader:-1,writer:-1};
+    let mut p=Record_POLL{fd:0,events:1,revents:0};
+    std::panic::set_hook(Box::new(|_|{}));
+    for invalid in 0..5 {
+        use std::panic::{catch_unwind,AssertUnwindSafe};
+        EXPECTED=[0;7];
+        assert!(catch_unwind(AssertUnwindSafe(||match invalid {
+            0=>pipe2(&mut a,0), 1=>poll(&mut p,2,10), 2=>poll(&mut p,1,11),
+            3=>{p.events=0;poll(&mut p,1,10)},
+            _=>{p.events=1;p.revents=1;poll(&mut p,1,10)}
+        })).is_err());
+    }
+    let after = CALLS;
+    assert_eq!(before,after);
+} }
+""".replace("PAIR", ids["pair_type"]).replace("POLL", ids["type"]).replace("PIN", abi.PIN)
+    source = work / "tails.rs"
+    source.write_text(code + "\n".join(x["private_source"] for x in reviews))
+    binary = work / "tails"
+    subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", "-O", source, "-o", binary],
+                   check=True, timeout=60)
+    subprocess.run([binary], check=True, timeout=15)
+
+
+def candidates(c, work):
+    reviews, replay = [], []
+    provider = abi.primitive(ex.package_tables(c, "builtin"))
     ws = c.call("open_workspace", dict(package_name="syscalls"))
     poll = record.definitions()
     poll[2]["name"] = "syscalls.PollFd"
-    ws = io.apply(c, ws, "storage", poll + pair("syscalls"))
-    ids = ws["identities"]
+    slots = pair("syscalls")
+    partial = io.apply(c, ws, "storage", poll[:-1] + slots[:-1])
+    ids = partial["identities"].copy()
+    for role, pin, params, body in (
+        ("pipe2", ids["pair_frame"], "flags: I32", "{ builtin::syscall(293, place, flags) }"),
+        ("poll", ids["frame"], "count: U32, timeout: I32", "{ builtin::syscall(7, place, count, timeout) }"),
+    ):
+        sig = "(place: " + exclusive(pin) + ", " + params + ") -> I64"
+        fn = io.linux_function("syscalls", role, sig, body)[0]
+        denied = ex.refusal(c, partial, role + "-unregistered", [io.PLAIN, fn])
+        assert "scoped_record_abi" not in denied.get("verification", {})
+    ws = io.apply(c, partial, "register", [dict(poll[-1], layout=ids["layout"]),
+                                           dict(slots[-1], layout=ids["pair_layout"])])
+    ids.update(ws["identities"])
     bad = io.apply(c, ws, "pin", [dict(op="put_import", library="builtin",
                                       type="native_package", version="0"*64)], succeeds=False)
     assert bad["code"] == "MissingDependency"
@@ -116,14 +195,40 @@ def candidates(c):
             ("whole", sig, body), ("shared", sig.replace("exclusive", "shared"), body),
             ("other", sig.replace(pin, other), body), ("wrong_number", sig, body.replace(str(number), "219")),
             ("field", sig, body.replace("place", "place.reader" if number == 293 else "place.fd")),
+            ("cast", sig, body.replace("place", "place as USize")),
             ("alias", sig, body.replace(args, "place")), ("swapped", sig, f"{{ builtin::syscall({number}, {args}, place) }}"),
         ):
             ops = io.linux_function("syscalls", role, signature, text)
+            private = ex.refusal(c, ws, role + "-private-" + label, [io.PLAIN, ops[0]])
+            review = private.get("verification", {}).get("scoped_record_abi")
+            if label == "whole":
+                assert review, private
+                q = review["query"]
+                assert review["query_hash"] == abi.digest(["llmlang-scoped-record-abi/v1", q])
+                assert q["primitive"] == provider["edge"] and q["target"] == ["x86_64", "linux"]
+                assert q["registers"] == ["rax", "rdi", "rsi", "rdx", "r10", "r8", "r9"]
+                pair_role = role == "pipe2"
+                prefix = "pair_" if pair_role else ""
+                slot = dict(parameter=0, declaration=pin, layout=ids[prefix+"layout"],
+                            registered_type=ids[prefix+"type"], role="pipe_slots" if pair_role else "poll_fd",
+                            read=None if pair_role else [0, 8], write=[0, 8] if pair_role else [6, 8])
+                assert q["words"] == ([293, slot, ["sign_extend_i32", 1], 0, 0, 0, 0] if pair_role else
+                                      [7, slot, ["zero_extend_u32", 1], ["sign_extend_i32", 2], 0, 0, 0])
+                assert not any(review[k] for k in ("native_checked", "wrapper_admitted", "caller_loan_checked",
+                                                   "owners_issued", "process_restart_exclusion_checked"))
+                again = ex.refusal(c, ws, role + "-replay", [io.PLAIN, ops[0]])
+                assert again["verification"]["scoped_record_abi"] == review
+                print(role, review["query_hash"], flush=True)
+                reviews.append(review)
+                replay.append((role, ops[0], review))
+            else:
+                assert review is None, private
             err = ex.refusal(c, ws, role + "-" + label, [io.PLAIN, *ops])
             if label == "whole":
                 assert err["message"] == "unified parameters must be scalar types", err
             assert "pipe_lowering" not in err.get("verification", {})
-    return ids
+    mock(work, ids, reviews)
+    return (ids, reviews), ws, replay
 
 
 def main(binary, work):
@@ -136,7 +241,17 @@ def main(binary, work):
             pub, ids = control(c)
             print(store, pub["version_hash"], ids["pair_frame"], ids["pair_layout"], flush=True)
             native(c, work / store)
-            results.append((pub["version_hash"], ids, candidates(c)))
+            result, ws, replay = candidates(c, work / store)
+            results.append((pub["version_hash"], ids, result))
+        with ex.session(binary, work / store, store, request_timeout=600) as c:
+            for role, fn, review in replay:
+                response = ex.refusal(c, ws, role + "-restart", [io.PLAIN, fn])
+                assert response["verification"]["scoped_record_abi"] == review
+                for label, change in (("target", dict(arch="aarch64")),
+                                      ("role", dict(id="socket")),
+                                      ("restart-call", dict(canonical_body="{ builtin::syscall(219, place) }"))):
+                    refused = ex.refusal(c, ws, role + "-" + label, [io.PLAIN, dict(fn, **change)])
+                    assert "scoped_record_abi" not in refused.get("verification", {})
     assert results[0] == results[1]
 
 
