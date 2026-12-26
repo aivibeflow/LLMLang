@@ -2,6 +2,17 @@
 
 These repository-wide instructions apply to agents working on LLMLang. Follow existing repository contribution requirements and applicable scoped instructions. The research documentation and evidence rules do not adopt any candidate language semantics or research conclusion.
 
+## Universal mechanisms, not case-specific implementations
+
+Implement general semantic mechanisms rather than solutions tailored to the current examples, package catalog or regression suite. This rule applies to the entire Toolchain: parsing and typed AST/IR, compilation and lowering, ABI/layout, verification and obligation generation, ownership, effects, runtime, persistence and admission.
+
+- Implement each supported semantic operation or rule once, parameterized by actual typed input, declared constraints, resolved identities and the applicable target/profile. The same implementation MUST work for every valid instance of the supported rule, including previously unseen functions and packages.
+- Do not add production dispatch, special acceptance, proof shortcuts, refusal exceptions, source or emitted-code templates, or hand-written per-function verification logic keyed to a particular function, body, hash, package, example, syscall or test in place of the general mechanism. Exact identities may bind dependencies or evidence; they must not substitute for implementing general semantics.
+- ABI and lowering MUST derive argument placement, representation, layout, address/borrow validity and applicable effects from typed IR, target ABI rules and declarative operation contracts. A new syscall or equivalent primitive using existing semantics must require only its declaration and explicit contract/assumptions, not a new checker or an expected Rust/C/LLVM function template. Target-specific semantic rules and primitive implementations are legitimate; arbitrary per-caller exceptions are not.
+- Individual examples, fixed inputs, expected emission and negative controls belong in tests or explicitly isolated research, never as the production mechanism or evidence of general coverage. Exercise the same generic path on structurally different and previously unseen inputs, plus invalid variants. A successful case does not demonstrate completeness.
+- If an encountered case cannot be expressed by existing general mechanisms, identify the missing semantic rule and implement that rule for its complete admitted scope. If that cannot be completed safely, keep the unsupported scope explicitly refused and open. Do not add a temporary production special case to make a test or migration pass.
+- When replacing existing specialized production paths, preserve existing correctness gates until the general mechanism supplies equivalent or stronger evidence. Keep historical test/research evidence with its original scope; do not claim that removed or legacy special cases establish general verification. Reviewers MUST reject new case-specific production mechanisms and require an explanation of the general rule and its coverage before claiming completion.
+
 ## Research review before changes
 
 Before making any project change, including adding or modifying functionality, read the relevant materials in `research/`. Start with the [research index](research/README.md) and follow the relevant studies, prototypes, and evidence. Use what applies to the proposed change and distinguish accepted decisions from research proposals and experimental results.
