@@ -1172,3 +1172,36 @@ loan authorization here.
 ```sh
 python3 -B draft/build/server/tests/unified_record_closure_repin.py draft/build/server/target/debug/llmlang-server
 ```
+
+## Disjoint callback provider dependencies (U043, U044, U057, U079, U080)
+
+The selected callback proof used to reopen every import of the provider
+when its public contract differed from the caller's requirement. With
+disjoint transitives, an unavailable Apple leaf then stopped an otherwise
+unchanged Linux build. Scalar conformance now uses the dependencies resolved
+for that exact typed target, checking their publication inputs against the
+same staged replacement as the binding walk. Contract implication and
+implementation conformance remain separate checks.
+
+The HTTP MCP test publishes two applications and their two typed consumers.
+Four client bindings select a scalar relay and an unsafe pointer identity
+on Linux x86-64 and Apple arm64. The scalar caller retains a result bound
+of at least one. Both relay bindings guarantee at least two. Each build
+closure contains four client bodies, two vendor bodies and exactly one
+target-specific leaf. The vendor's independent Linux record layout, invariant
+and cleanup remain in its Linux selection and outside both client closures.
+
+An unavailable pinned Apple version blocks full verification while Linux
+still executes with the original build inputs. A stale Linux pin blocks
+that build. Repinning Apple and then Linux preserves the relay version and
+caller query while changing concrete verification contexts. A stale build
+receipt and an unbounded callback entry are rejected. Cold File and SQLite
+imports reconstruct the projection and Linux inputs, including the new
+result of nine in place of seven. The companion repin test covers a missing
+Apple binding and an incompatible pointer signature. Apple coverage is
+metadata only. Neither test grants dynamic target or foreign authority.
+
+```sh
+python3 -B draft/build/server/tests/unified_callback_manifest.py draft/build/server/target/debug/llmlang-server
+python3 -B draft/build/server/tests/unified_callback_repin_e2e.py draft/build/server/target/debug/llmlang-server
+```

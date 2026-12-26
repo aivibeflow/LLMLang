@@ -72,6 +72,10 @@ pub(super) struct ResolvedNativeImport {
     pub version: Option<String>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub metadata_sha256: Option<String>,
+    /// Only the state directory supplies version assertions. Absence there
+    /// is also part of the observation that must survive staging.
+    #[serde(skip)]
+    pub watches_metadata: bool,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub shared_inventory: Option<inventory::Inventory>,
     /// The Function ABI Contract of the emitted call (plan item 051): the
@@ -287,6 +291,8 @@ pub(super) fn resolve_scoped_declaration(
         path: paths[&resolved.artifact.identity].clone(),
         provenance: resolved.artifact.provenance,
         version: resolved.artifact.version.clone(),
+        watches_metadata: target == native::LINUX_X86_64 && state_root.is_some_and(|root|
+            paths[&resolved.artifact.identity].parent() == Some(root.join("native-libraries/linux-x86_64").as_path())),
         metadata_sha256: metadata.get(&resolved.artifact.identity).cloned(),
         shared_inventory: if linkage == CImportLinkage::StagedShared {
             Some(inventory::discover(&paths[&resolved.artifact.identity], &resolved.artifact.identity)?)
@@ -500,7 +506,82 @@ fn validate_artifact(
     }
 }
 
+/// Match lowered declarations before emitting a receipt or allowing the
+/// legacy archive staging code to look up providers by library name.
+pub(super) fn check_slots(
+    output: &native::Output,
+    target: Option<native::Target<'_>>,
+) -> Result<()> {
+    if !output
+        .native_slots
+        .keys()
+        .eq(output.native_resolutions.keys())
+    {
+        return Err(ServerError::new(
+            "BuildFailed",
+            "missing or unexpected unified native resolution",
+        ));
+    }
+    for (id, kind) in &output.native_slots {
+        let r = &output.native_resolutions[id];
+        let import = output
+            .imports
+            .get(id)
+            .ok_or_else(|| validation("missing lowered native import"))?;
+        let (linkage, provenance, allowed) = match import.linkage {
+            CImportLinkage::StaticArchive => (
+                "static",
+                ArtifactProvenance::Staged,
+                matches!(
+                    kind,
+                    ImportType::StaticLibraryOnly
+                        | ImportType::StaticLibraryFirst
+                        | ImportType::SharedLibraryFirst
+                ),
+            ),
+            CImportLinkage::SystemLibrary | CImportLinkage::StagedShared => (
+                "shared",
+                if import.linkage == CImportLinkage::SystemLibrary {
+                    ArtifactProvenance::System
+                } else {
+                    ArtifactProvenance::Staged
+                },
+                matches!(
+                    kind,
+                    ImportType::SharedLibraryOnly
+                        | ImportType::SharedLibraryFirst
+                        | ImportType::StaticLibraryFirst
+                ),
+            ),
+        };
+        if !allowed
+            || r.kind != *kind
+            || r.impl_hash != *id
+            || r.library != import.library
+            || r.symbol != import.symbol
+            || r.linkage != linkage
+            || r.provenance != provenance
+            || r.abi != import.abi
+            || r.contract.target_abi != r.abi
+            || r.contract.calling_convention != "C"
+            || r.contract
+                .callbacks
+                .iter()
+                .any(|cb| cb.contract.target_abi != r.abi || cb.contract.calling_convention != "C")
+            || r.contract.attributes != import.call_abi.clone().unwrap_or_default()
+            || target.is_some_and(|t| t != (r.contract.arch, r.contract.os))
+        {
+            return Err(ServerError::new(
+                "BuildFailed",
+                format!("inconsistent native resolution for {id}"),
+            ));
+        }
+    }
+    Ok(())
+}
+
 pub(super) fn receipt(output: &native::Output) -> Result<Value> {
+    check_slots(output, None)?;
     Ok(serde_json::to_value(output.native_resolutions.values().collect::<Vec<_>>())?)
 }
 
@@ -508,6 +589,7 @@ pub(super) fn receipt(output: &native::Output) -> Result<Value> {
 /// never upgrades an external implementation's contract into a proved fact.
 pub(super) fn verification_context(output: &native::Output) -> Result<Option<Value>> {
     if output.native_resolutions.is_empty() {
+        check_slots(output, None)?;
         return Ok(None);
     }
     Ok(Some(serde_json::json!({
@@ -563,6 +645,7 @@ fn dynamic_exports(path: &Path, dependencies: &[PathBuf]) -> Result<std::collect
 /// Copy a selected provider once, even when several imports use it. A change
 /// between discovery and copy must not change the meaning of a build receipt.
 pub(super) fn stage_shared(output: &native::Output, directory: &Path) -> Result<Vec<PathBuf>> {
+    check_slots(output, None)?;
     stage_selected_shared(&output.native_resolutions, directory)
 }
 

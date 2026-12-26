@@ -694,7 +694,7 @@ fn linux_shared_imports_require_one_selected_identity_per_library() {
     };
     let key = "aa".repeat(32);
     let mut selected = ResolvedNativeImport {
-        metadata_sha256: None, shared_inventory: None,
+        watches_metadata: false, metadata_sha256: None, shared_inventory: None,
         record_reads: BTreeMap::new(),
         record_callbacks: BTreeMap::new(),
         pointer_callbacks: BTreeMap::new(),
@@ -737,6 +737,7 @@ pub(super) fn stage_archives(
     directory: &Path,
     target: native::Target<'_>,
 ) -> Result<LinkInputs> {
+    super::unified_native::check_slots(output, Some(target))?;
     stage_imports(&output.imports, &output.native_resolutions, state_root, directory, target)
 }
 

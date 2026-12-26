@@ -183,7 +183,22 @@ pub(crate) fn provider_closure<'a>(
     root: &str,
     target: native::Target<'_>,
 ) -> Result<BTreeSet<&'static str>> {
-    if let Some(row) = owner.tables["functions"].get(root) {
+    provider_closure_in(server, owner, root, target, None, None)
+}
+
+pub(crate) fn provider_closure_in<'a>(
+    server: &'a Server,
+    owner: &'a Program,
+    root: &str,
+    target: native::Target<'_>,
+    replacement: Option<&'a Program>,
+    refinement: Option<(&Program, &PackageCall, &str)>,
+) -> Result<BTreeSet<&'static str>> {
+    // Refinement applies only to scalar revisions. Structural identities
+    // and record transforms have their own exact admission rules.
+    if let Some((caller, call, public)) = refinement {
+        super::prove_requirement(caller, call, owner, root, public, &mut json!({}))?;
+    } else if let Some(row) = owner.tables["functions"].get(root) {
         if llmlang_spg::checked_record_transform::covers(&row["canonical_body"]) {
             return records::closed_leaf(&owner.package(), row);
         }
@@ -192,5 +207,12 @@ pub(crate) fn provider_closure<'a>(
             return Ok(BTreeSet::new());
         }
     }
-    Ok(super::effects::resolve(server, owner, root, target)?.features)
+    let selected = super::effects::resolve_in(server, owner, root, target, replacement)?;
+    if let Some((_, _, public)) = refinement {
+        // Match the binding walk, including a staged replacement. Opening
+        // every import here would require unrelated targets during a build.
+        let deps = selected.selected_dependencies(server, owner, replacement)?;
+        super::prove_provider_in(server, owner, root, public, &deps)?;
+    }
+    Ok(selected.features)
 }

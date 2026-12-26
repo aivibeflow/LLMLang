@@ -75,3 +75,86 @@ two contexts and retains the archive's two. Portable metadata tests exercise
 target-specific argument and return classification and layout mismatch.
 No native Darwin execution, arbitrary callback shapes, external library
 version discovery or complete transitive dynamic loader inventory is covered.
+
+## Mixed callback slots across cold imports (U057, U133)
+
+The [mixed callback witness](../build/server/tests/unified_native_callback_slots.py)
+publishes three bindings through HTTP MCP. Linux x86-64 selects two
+versioned providers for the same library and symbol, one static-only and
+one shared-only. The Apple arm64 binding selects a separate shared-only
+declaration in the publication metadata. Its absent provider is outside
+the Linux build. The C caller supplies a known doubling function.
+
+Lowering keeps each reachable unified declaration's exact import policy
+independent of its resolution. Receipt generation and staging require the
+same implementation keys and check the policy, linkage, provenance,
+symbol, target and C contract. This prevents a missing unified archive
+receipt from reaching the historical archive lookup. Legacy C imports
+keep their existing behavior. Staging rechecks state-directory metadata,
+including an observed absence. A newly appearing file or substitution of
+a symlink cannot satisfy that observation. The checks add no wire fields.
+
+The [staging test](../src/server/native_dependency_tests.rs) removes each
+resolution with both artifacts still installed and changes the policy,
+target, enclosing convention and nested callback convention independently.
+The HTTP test checks missing providers and version reports, stale and
+partial receipts, changed metadata bytes and optimization mismatch.
+Rejected builds preserve the prior output. Updating the shared provider
+under the same version assertion changes its artifact identity and keeps
+the static receipt. The Linux witness observes 23 and 27 before replacement,
+then 23 and 31 at O0 and O3. File and SQLite each restore the package in
+a fresh state directory, refuse a build without providers, then replay
+both optimization levels with the exact provider files and assertions.
+The package VersionHash is
+`782f63f9e3b747c4d853c4fd49f7204936db7f594785261f036c945d4c9019f4`.
+Foreign behavior remains assumed. Apple coverage is metadata only.
+
+```sh
+python3 -B draft/build/server/tests/unified_native_callback_slots.py draft/build/server/target/debug/llmlang-server
+```
+
+## Matching merged aggregate callback receipts (U052, U133)
+
+A selected declaration can serve several callers. Checking each proof
+against a projection of the merged receipt detects missing and changed
+entries, but filtering by the expected caller can hide an additional
+caller. The selected build now also checks every record copy, record
+callback and pointer callback plan against the set of replayed
+(declaration implementation, caller implementation) pairs. A plan without
+a matching proof fails with `MissingDependency`. The existing per-edge
+comparison still requires all slots, layouts, owners and contract fields
+of that projection to match.
+
+The [HTTP test](../build/server/tests/unified_aggregate_receipt.py)
+uses the existing `vendor.compute` guarantee `result.x == value.y`.
+Three Linux exports call the same foreign `adapt` declaration with one
+known record callback. The by-value caller has no read plan. The shared
+and exclusive callers copy before the native call and preserve the input
+record. The shared read permits other shared reads. The exclusive read
+requires disjoint storage. Only the three callers, application and typed
+consumer are selected from the client. A private signature carrier is
+checked in the workspace and excluded from the build.
+
+The test checks the retained function signature and public requirement,
+the registry and selected capability digest, and the callback's exact
+structure and layout spelling. This two-I32 record occupies eight bytes
+with alignment four and field offsets zero and four. The System V callback
+uses RDI and RAX. A compatible callback replacement keeps the caller and
+implication proof and changes the implementation proof and provider pin.
+The test also changes the native artifact separately. Missing receipts,
+wrong caller keys, a changed convention, offsets or parameter placement,
+a stale graph or refinement context and the missing selected artifact
+must leave the last successful output intact.
+
+Both static-only and shared-only runs install a competing provider.
+For input (17, 30) all three calls return (30, 17), then (30, 30) after
+repinning, then (30, 34) with the replacement native artifact. Fresh
+File and SQLite imports replay the repinned O0 and replacement O3 inputs
+for each policy. This is a conditional Linux witness. Foreign code
+remains assumed. The existing Linux-only authoring gate rejects this
+foreign tail at other target scopes. No native Darwin behavior, reference
+retention or ownership transfer is established.
+
+```sh
+python3 -B draft/build/server/tests/unified_aggregate_receipt.py draft/build/server/target/debug/llmlang-server
+```
