@@ -63,7 +63,8 @@ digest apart from cache statistics, independently reconstructs all obligation
 and historical run IDs and compares the selected bindings with the build.
 
 ```sh
-python3 -B "$tests/current_compiler_proofs_e2e.py" "$server" "$work/check/build.json" "$work/proofs"
+python3 -B "$tests/current_compiler_proofs_e2e.py" "$server" "$work/check/build.json" "$work/proofs" \
+  --owned "$work/check/selfbuild/owned.rs"
 ```
 
 All 35 provided and exported contracts are the same empty function
@@ -75,16 +76,16 @@ Missing specifications do not yield solver verdicts.
 
 | Members | Evidence and limits |
 |---|---|
-| `layout` | One `VERIFIED` sequence check for frame bounds and the length condition. The standalone job now checks the exact stride arithmetic and signed reader guard, widening, read counts and shared frame before using those relations in SMT. |
+| `layout` | One `VERIFIED` induction for both outcomes. The result is 1 exactly for counts 1 through 256 and input length 4 + 5 × count. All other cases return 0. |
 | `validator` | `CHECKED_LINKED_RUST` for the selected validator and four providers, including capacity comparison and layout. |
 | `render_reserved`, `project_helper` | Two linked checks. Renderer capacity and append checks and helper span verification apply to these exact outputs. |
 | `run_frame`, `main` | Two linked checks. Frame spans are verified. Ownership, receive progress and transfer outcomes are conditional. Receive retries, write completion and outer error unwind termination remain unproved. |
-| `capacity`, `stride`, `signed_read` | Source facts used by their consumers. No standalone behavioral claims. |
+| `capacity`, `stride`, `signed_read` | Three standalone `VERIFIED` source checks on the exact active implementations. The relations below apply to these bodies only. |
 | `reserve_output`, `convert_reserved_output` | No standalone behavioral claims for allocation success, failure or ownership transfer. |
 | `field_end`, `scan`, `quoted_pin`, `read_decimal`, `operator`, `binary`, `operand_guard`, `call_operands` | No independent parser specifications for bounds, sentinel outcomes, token recognition or mutation. |
 | `authenticated_source`, `command_dispatch`, `command_full`, `command_leaf`, `command_multi`, `emit_join`, `emit_offset`, `emit_read`, `emit_validator`, `guard_dispatch`, `guard_rewrite`, `project_call`, `rewrite_launcher`, `rewrite_prefix`, `rewrite_renderer`, `row_projector` | No standalone behavioral rules for transformation, rejection or output equivalence. |
 
-The last four rows account for all 29 `no_behavioral_obligations` entries.
+The last three rows account for all 26 `no_behavioral_obligations` entries.
 The 92 linked edges comprise 53 internal and 39 stdlib calls. All internal
 edges and nine stdlib edges have stored call-compatibility rows. Of these
 62, 59 require an empty contract and have no stored outcome. Two historical
@@ -95,12 +96,57 @@ is `VERIFIED`. Both `main` and `run_frame` to `io.read` are
 are 16 vector clones, 13 vector extensions and the renderer append checked
 in its own capacity evidence.
 
-In the focused replay both workspace checks reused 24 verdicts after
-import and consumed zero package history rows as proof. The isolated
-three-body test without the validator starts one Z3 query, then reuses
-its verdict and checks identical source facts. The native artifact stays
-`unchecked`. Source checks, linked Rust checks and process witnesses do
-not prove the host adapter, allocator, Rust toolchain or operating system.
+### Frame helper guarantees
+
+The [local proof jobs](../../src/server/frame_helpers.rs) replay the complete
+typed [scalar](../../src/library/canonical_ast/frame_validator/scalar_facts.rs)
+and [reader](../../src/library/canonical_ast/frame_validator/reader_facts.rs)
+checks before asking Z3 about their branch relations. Exact active
+implementation hashes select the jobs, including the ordinary signature,
+semantic body, empty contract and portable target. No names or historical
+variants grant proof reuse.
+
+* `capacity` returns 1 iff the first signed argument is at most the second,
+  including equality and negative values. Otherwise it returns 0.
+* `stride` returns −1 outside 0 through 255. Within that interval the checked
+  product is in 0 through 1275 and the result is 4 + 5 × index.
+* `signed_read` returns −1 without a read for negative offsets and offsets
+  at or beyond the slice length. Otherwise it reads the exact indexed byte
+  once and widens it to I32. Neither path writes the shared input.
+
+The [layout induction](../../src/server/frame_layout.rs) checks the initial
+end, bounds, progress, early rejection of short inputs and final lookahead.
+[Result assembly](../../src/server/sequence_proof.rs) requires matching
+verified leaf evidence even on a cached induction. The two layout edges
+and four validator edges retain their original empty requirements. These
+local queries do not create new exported rules or portable history rows.
+The validator keeps its separate linked check.
+
+On the complete File selection, the first workspace check after import
+reused 28 verdicts and ran the capacity query. The second reused 29 and
+started no Z3 checks. Both used zero package history rows for proof and
+reproduced ledger digest
+`e7612d0a8b0f70f8357c7de9f3a71fafdca90674fe7e280c1781c9b0cee550cb`.
+
+The four-function MCP replay uses both File and SQLite. Each starts four
+Z3 checks, reuses four verdicts and verifies again after commit and reopen.
+Wrong call pins, a non-strict reader guard and the wrong layout limit fail
+authoring. Two valid scalar mutations remain without behavioral proof.
+Run the solver counterexamples and missing-provider checks with
+
+```sh
+CARGO_PROFILE_DEV_DEBUG=0 cargo test --locked --offline \
+  --manifest-path draft/build/server/Cargo.toml --features verified-scalar-host \
+  --lib -- frame_helpers:: --include-ignored
+```
+
+The optional `--owned` replay checks the original 35-member output digest
+and four individual member digests, then compares those exact Rust functions
+against 342,385 native cases. The layout oracle partitions the payload into
+complete five-byte chunks. It exercises lengths 0 through 1285 and counts
+0 through 257 plus both I32 extremes. Native execution stays `unchecked`.
+Neither these observations nor the source checks establish allocator,
+launcher, operating system, I/O or host termination guarantees.
 
 ## Same-revision self-build
 

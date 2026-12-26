@@ -137,10 +137,13 @@ pub(super) fn proof_job(package: &Package, row: &Value) -> Result<Option<Value>>
         let row = &package.tables["functions"][&call.callee_impl_hash];
         unified_source::decode_row(package, row).map(|body| body.body)
     };
-    let layout = checked_layout(&unified_source::decode_row(package, row)?.body).map_err(validation)?;
+    let layout =
+        checked_layout(&unified_source::decode_row(package, row)?.body).map_err(validation)?;
     let stride = checked_stride(&leaf(&providers[0])?).map_err(validation)?;
     let reader = checked_reader(&leaf(&providers[1])?).map_err(validation)?;
-    layout.check_leaf_ranges(&stride, &reader).map_err(validation)?;
+    layout
+        .check_leaf_ranges(&stride, &reader)
+        .map_err(validation)?;
     let conditions = r#"
         (declare-const count Int)
         (declare-const length Int)
@@ -152,21 +155,26 @@ pub(super) fn proof_job(package: &Package, row: &Value) -> Result<Option<Value>>
         (define-fun in-range ((at Int)) Bool (and (<= 0 at) (< at length)))
         (define-fun invariant ((i Int) (e Int)) Bool
           (and (<= 0 i count) (= e (+ 4 (* i 5))) (=> (> i 0) (<= e length))))
-        (assert (and valid-count (<= 0 length)))
+        (define-fun accepts () Bool (and valid-count (= length (+ 4 (* count 5)))))
+        (assert (<= 0 length))
         (assert (not (and
-          (invariant 0 4)
-          (=> (and (invariant index end) (< index count))
+          (=> (or (< count 1) (> count 256)) (not accepts))
+          (=> valid-count (invariant 0 4))
+          (=> (and valid-count (invariant index end) (< index count))
             (and (<= 0 index 255)
                  (<= 4 offset 1279)
                  (<= 8 last 1283)
                  (<= 9 (+ last 1) 1284)
                  (< index (+ index 1))
+                 (=> (not (in-range last)) (not accepts))
                  (=> (in-range last) (invariant (+ index 1) (+ last 1)))))
-          (=> (and (invariant index end) (= index count))
-            (= (not (in-range end)) (= length end))))))
+          (=> (and valid-count (invariant index end) (= index count))
+            (= (not (in-range end)) accepts)))))
     "#;
     Ok(Some(serde_json::json!({
         "kind": PROOF_KIND,
+        "result_rule": "returns 1 iff 1 <= count <= 256 and length == 4 + 5*count, else 0",
+        "query_digest": super::hash(&("llmlang-frame-source/v1", PROOF_KIND, conditions))?,
         "implementation_hash": row["impl_hash"],
         "body_hash": row["body_hash"],
         "contract_hash": row["provided_contract_hash"],
