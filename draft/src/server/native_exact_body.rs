@@ -129,7 +129,9 @@ impl<'a> Lower<'a> {
                         native::library_type(EXACT_LAYOUTS_LANGUAGE_VERSION, &Value::String(kind.clone()), true)?;
                     }
                     MemberType::Structure { .. } => pending.push(self.nested_record(record.layout, &field.name)?),
-                    MemberType::Constant { .. } => return Err(validation("unsupported exact-layout field type")),
+                    MemberType::Constant { .. } | MemberType::FixedArray { .. } => {
+                        return Err(validation("unsupported exact-layout field type"));
+                    }
                 }
             }
         }
@@ -257,7 +259,9 @@ impl<'a> Lower<'a> {
                     RecordOrigin::Owned
                 },
             })),
-            MemberType::Constant { .. } => Err(validation("unsupported exact-layout field type")),
+            MemberType::Constant { .. } | MemberType::FixedArray { .. } => {
+                Err(validation("unsupported exact-layout field type"))
+            }
         }
     }
 
@@ -386,6 +390,7 @@ impl<'a> Lower<'a> {
             (implementation == selected.callee_impl_hash).then(|| ResolvedBinding {
                 target_arch: "x86_64".into(), target_os: "linux".into(),
                 binding_arch: arch.into(), binding_os: os.into(), interface: binding.pin.clone(),
+                provider_inputs_hash: None,
             })
         }).ok_or_else(|| validation("exact call does not name a selected public implementation of a pinned package"))?;
         selected.binding = Some(binding);

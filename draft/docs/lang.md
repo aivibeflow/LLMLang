@@ -10,7 +10,14 @@ The Change Set operation `put_function` takes a `signature` string. Use `I8`, `I
 (value: I64) -> Bool
 ```
 
-A `canonical_body` is a braced source string. The server also accepts a nonempty array of structured statements as Change Set shorthand and renders it to source before storage. The notation below uses `EXPR`, `THEN`, `ELSE`, and `REF` as placeholders for the structured form.
+For historical scalar workspaces, `canonical_body` is a braced source string.
+The server also accepts a nonempty array of structured statements as
+Change Set shorthand and renders it to source before storage. The separate
+[unified conformance workflow](server.md#author-a-unified-profile-package)
+lowers supported source to a canonical AST envelope in the
+[unified functions table](../build/library/README.md#unified-profile-candidate).
+The notation below uses `EXPR`, `THEN`, `ELSE`, and `REF` as placeholders
+for the structured form.
 
 | Kind | JSON shape |
 | --- | --- |
@@ -47,7 +54,7 @@ and `if` with optional `else` or `else if`. A `let` or `return` ends with a semi
 Direct calls use `call("implementation_hash", "required_contract_hash", args...)`,
 where the two quoted values are existing lowercase SHA-256 identities.
 Structured bodies additionally support local references in the same batch and
-the explicit error statement for the `builtin` package. The server retains
+the explicit error statement for the `builtin` package. The historical profile retains
 source text in `canonical_body` and uses its typed lowering for validation,
 verification, and dependency analysis. [MCP example](server.md#verify-a-scalar-workspace)
 
@@ -563,20 +570,30 @@ record revision's target layout, including internal and trailing padding.
 Native code asserts the emitted type's size, alignment, and member offsets
 against that layout.
 
-A synchronous function returning a flat C record can use a `record_result`
-postcondition. Set the sole `ensures` predicate to a string such as
-`record_result(first = input + 1, second = 0)`. Each field name maps to a
-mathematical integer expression. Expressions can use integer literals,
-named inputs, parentheses, `+`, `-`, `*`, and `/`. Division truncates toward
-zero and returns zero for a zero denominator in the postcondition.
+A synchronous function returning an exact integer record can use one
+`record_result` postcondition as its sole `ensures` predicate. The existing
+flat spelling `record_result(first = input + 1, second = 0)` also accepts
+signed fields. Qualify nested results and inputs explicitly. For example,
 
-The checked fragment takes unsigned fixed-width integer inputs and returns
-one exact record literal whose fields have unsigned fixed-width integer
-types. The verifier checks the equality for each field and the range and
-nonzero divisor conditions for each program arithmetic expression. The
-record's representation and later operations on it have their own rules.
-Public and required contracts in this fragment must use the exact provided
-contract.
+```
+record_result(left.x = input.left.x + 1, right.x = input.right.x)
+```
+
+The left side starts at the result. Each right-side path starts at a named
+parameter. Address every result leaf exactly once. Two occurrences of one
+parent declaration denote different fields. The second equation explicitly
+promises preservation of the right component. An implementation detail
+cannot supply an omitted public promise.
+
+Terms use mathematical integers, parentheses, integer literals, named
+operands and `+`, `-`, `*`, `/`. Division truncates toward zero and returns
+zero for a zero denominator in the postcondition. For typed paths each
+operand resolves to a fixed-width integer with the destination's width and
+signedness. Program operations must independently satisfy all intermediate
+range and definedness checks. Earlier flat unsigned cast rules still apply.
+The public and required contract in this fragment must equal the exact
+provided contract. See [ADR-054](../adr/054-structure-operations-and-object-behavior.md)
+for the component and invariant boundaries.
 
 The sum-type constructors are `Some(value)`, `Ok(value)`, and
 `Err(error)`. Use `stdlib::and_then` and `stdlib::ok` for option and

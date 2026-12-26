@@ -44,7 +44,7 @@ invocation path is not exempt merely because it was not written in source.
 
 ### Contract spelling and canonical form
 
-An adopting edition admits one optional scheduling clause on a callable
+The current language admits one optional scheduling clause on a callable
 contract. All five names are reserved only in the clause. Its grammar is:
 
 ```text
@@ -101,11 +101,50 @@ function contract, no error label or dynamic check boundary, and
 the absence of a rule. The rule uses the existing rule primary key,
 contract reference, and graph relationships; the normal rule and
 contract hashing consumes the normalized rule, never the source
-spelling. The adopting language/repository profiles gate the new arm.
+spelling. The current unified repository admits this arm.
 Existing contracts, signatures, packages and hashes are not rewritten.
 The accepted callable signature `effects(suspends)` stays a separate
 type-level restriction for stackful suspension; it does not assert an
 OS-thread or kernel effect bound.
+
+**Current MCP transport and implementation.** Supply a clause string as
+one element of `put_contract.rules`, for example
+`{"kind":"scheduling_effects","predicate":"effects { allows() }"}`.
+The ChangeSet parser accepts the grammar above, normalizes before hashing
+and stores `{"scheduling_effects":{"allowed_mask":0}}` as the logical
+predicate for this example. The canonical clause printer uses an explicit
+`allows` list in level order. Raw protobuf JSON uses
+`schedulingEffects.allowedMask`. A stored predicate object is invalid as
+MCP clause input. Omit the entire rule to leave a bound undeclared.
+
+Current publication checks closed synchronous scalar control, comparisons,
+value transfer, exact local and selected package calls, checked unary
+scalar forwarding applications, local scalar computations and bounded
+nonmovable stackful scalar package tails on supported native targets.
+Each provider must discharge its declaration and the
+binding must meet its public contract. Callers see the retained public
+premise, including the bound in a checked callable parameter. For a scalar
+computation, activation and capture analysis distinguishes cold construction
+from polling. A potential wait contributes both coroutine bits. The
+intrinsic ban on inline thread blocking applies even to an all-effects
+permission. The admitted stackful tail forwards a single synchronous
+call with Copy arguments. It has no suspension checkpoint or owned cleanup.
+Both success and a declared scalar failure return a completed outcome.
+The selected closure, checker revision, canonical rule and
+native profile enter the existing effect evidence.
+
+On Linux x86-64 the compiler also checks closed synchronous record
+constructors, affine updates and static cleanup. The target binding of
+the associated operation supplies the public requirement. An empty
+release contract supplies no scheduling guarantee. Charge the selected
+public effects on destruction, including early failure and destruction of
+completed subobjects during partial initialization. A borrow or successful
+transfer retains the selection without running cleanup at the handoff.
+
+The compiler refuses declarations where it cannot check all helpers and
+exits. Examples include general stackful bodies, coroutine-owned cleanup,
+resource cleanup, external callbacks,
+recursion, foreign operations and startup. No syscall annotation is admitted by this transport.
 
 ### Classification in the LLMLang execution model
 

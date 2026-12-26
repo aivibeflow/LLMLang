@@ -1,0 +1,632 @@
+{
+  "component_registry": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+  "frame": "normal return, no caller memory writes, register output, private cache and scratch, restore MXCSR",
+  "language": "2.5.8.1.1",
+  "model_sha256": "f6d6c70390ef89806ef20987af33b481f935a3f8b8bde71b5d209ec47d86e8ce",
+  "providers": {
+    "061b423007b1074a30347e95e2440704cd9e28d36688551c20ff58fa91b29c15": {
+      "body": "2a69a2f2940a9af352f963c9471579744ecc8d1e4bd98efdaf17ae18da72f156",
+      "boundaries": [
+        "cpu_supports",
+        "register_asm"
+      ],
+      "callees": [
+        "073ae169ddf78d731831308307017e39906d6a993b5ec4ffc2fc4edbc63d9cbf",
+        "1c20e7438ae7ae70368307a47df33857280b62317b8ad6f90928ee9297c439ca",
+        "b9c1167badca768932179350c661a58c6d7e929f009560936020732059b48c28"
+      ],
+      "capability": "CPUID.1:ECX[26..29] all set and (XGETBV(0) & 6) == 6",
+      "contract": "e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44",
+      "feature": "f16c",
+      "forms": [
+        [
+          "asm_xmm_f16c",
+          "vcvtps2ph"
+        ]
+      ],
+      "interface": "builtin.from_f32_f16",
+      "interface_hash": "080935727d512eadc6b7deaadc4f75d7c5327c8c8346728559cdd2d6acca72c0",
+      "operands": [
+        "f32"
+      ],
+      "outcome": "non-NaN binary32 to low binary16, immediate 0 RNE",
+      "paths": [
+        "guarded floating source proof with individual assembly and CPU assumptions"
+      ],
+      "result_type": "f16",
+      "signature": "e77e597d39b9161fa7fc6c68b08b87562291a7e8da9604c0d85fd3ef573c2152"
+    },
+    "36c815a59af36868cbbaa35fa8ee6a1410b68d8615b1c46c120594a73361fe6a": {
+      "body": "ae54f0785b6277d6ce2242ab063ccbed63e824bfc3411513866070ce031c76c7",
+      "boundaries": [
+        "cpu_supports",
+        "register_asm"
+      ],
+      "callees": [
+        "073ae169ddf78d731831308307017e39906d6a993b5ec4ffc2fc4edbc63d9cbf",
+        "606e7b1037e19b2bb4b00c9dbdb2859bbd9b57f8c255dd2bddba483168886cfd",
+        "ae3ff30025fd2f3df8381bd693e44a5a8a24ffa15838bf020d9a04096c6bdd5f"
+      ],
+      "capability": "CPUID.1:ECX[26..29] all set and (XGETBV(0) & 6) == 6",
+      "contract": "bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee",
+      "feature": "f16c",
+      "forms": [
+        [
+          "asm_xmm_f16c",
+          "vcvtph2ps; sqrtss; vcvtps2ph"
+        ]
+      ],
+      "interface": "builtin.sqrt_f16",
+      "interface_hash": "8240be6db3249175bb16fec9eccbd82d42b8c903a9e89c20c316d8e7bfffcaed",
+      "operands": [
+        "f16"
+      ],
+      "outcome": "ordered nonnegative binary16 including -0, widen exactly, binary32 RNE sqrt, binary16 RNE",
+      "paths": [
+        "guarded floating source proof with individual assembly and CPU assumptions"
+      ],
+      "result_type": "f16",
+      "signature": "3bba13a8893a37d140d8a0d0671780e4f2465afd7718b1acffd93bd5fbd12585"
+    },
+    "394680bcaae6160ec19fa92d8b06a4d4167de81cc845c5d5c99fdf92297c1aac": {
+      "body": "bfccd46c6189b8bb84cb32e6aab4969a93577fbbe4fb1b92302635d03e0ddf29",
+      "boundaries": [
+        "cpu_supports",
+        "register_asm"
+      ],
+      "callees": [],
+      "capability": "CPUID.1:ECX[0]",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "feature": "sse3",
+      "forms": [
+        [
+          "asm_xmm_v128",
+          "haddpd {dst}, {src}"
+        ],
+        [
+          "asm_xmm_v128",
+          "unpcklpd {dst}, {src}"
+        ],
+        [
+          "asm_xmm_v128",
+          "unpckhpd {dst}, {src}"
+        ],
+        [
+          "asm_xmm_v128",
+          "addpd {dst}, {src}"
+        ]
+      ],
+      "interface": "builtin.simd_haddpd_bits_i32x4",
+      "interface_hash": "813e522032a6999203b87509512d76bd6cb240b244e2056e0b7094d1e3bcc84e",
+      "operands": [
+        "Vector<I32,4>",
+        "Vector<I32,4>"
+      ],
+      "outcome": "adjacent binary64 sums within a then b, RNE, NaN 0x7ff8000000000000",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "save, 0x1f80, restore",
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "haddpd {dst}, {src}",
+              "sse3"
+            ]
+          ],
+          "required_report": true,
+          "result_scope": "conditional on proposed ISA"
+        },
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "save, 0x1f80, restore",
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "unpcklpd {dst}, {src}",
+              "sse2"
+            ],
+            [
+              "asm_xmm_v128",
+              "unpckhpd {dst}, {src}",
+              "sse2"
+            ],
+            [
+              "asm_xmm_v128",
+              "addpd {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": false,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "result_type": "Vector<I32,4>",
+      "signature": "3e385e369ce24d8787951176664f05f99ff8cf0ec92ba7ecbd66c498328fccad"
+    },
+    "414ef5b3b103dd96db823e0abaca6d416310520ebc2a3e1d9e13bb6b93a8e360": {
+      "body": "fcc83271f447c8b57f70e88a8b4aea18d83441c5e37bbeb8c9a5b96980d1ffd5",
+      "boundaries": [
+        "register_asm"
+      ],
+      "callees": [],
+      "capability": "Linux x86-64 baseline, enabled and preserved XMM state",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "feature": "sse2",
+      "forms": [
+        [
+          "asm_xmm_v128",
+          "paddusb {dst}, {src}"
+        ]
+      ],
+      "interface": "builtin.simd_add_sat_u8x16",
+      "interface_hash": "fb7e8e9d08e9b7bd9482270513be2ff76341d798c441dd3994e916d73d7b41bc",
+      "operands": [
+        "Vector<U8,16>",
+        "Vector<U8,16>"
+      ],
+      "outcome": "16 unsigned sums clamped to [0,255]",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "paddusb {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": null,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "result_type": "Vector<U8,16>",
+      "signature": "01f8d8fe6cf2c1a3f16d9e0be8f20c8c9d49f0bfb71d29569dcc81d25e42809f"
+    },
+    "42d103756627a317c789951b5da6eefd7f855ce3be0173587a96c2ad265c4d61": {
+      "body": "5c4fbf28748276d0580f1efa32078e405f514bac39ba4ec5a2cd8a0aca114476",
+      "boundaries": [
+        "cpu_supports",
+        "register_asm"
+      ],
+      "callees": [],
+      "capability": "CPUID.1:ECX[20]",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "feature": "sse4.2",
+      "forms": [
+        [
+          "asm_reg_u32",
+          "crc32 {dst:e}, {src:e}"
+        ]
+      ],
+      "interface": "builtin.simd_crc32c_u32",
+      "interface_hash": "2178fb176c0299b3d8f19b0902e3ab053257039aa9641650e32a53ba9131f7c7",
+      "operands": [
+        "u32",
+        "u32"
+      ],
+      "outcome": "32 reflected steps LSB first, polynomial 0x82f63b78, no complements",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [
+            [
+              "asm_reg_u32",
+              "crc32 {dst:e}, {src:e}",
+              "sse4.2"
+            ]
+          ],
+          "required_report": true,
+          "result_scope": "conditional on proposed ISA"
+        },
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [],
+          "required_report": false,
+          "result_scope": "software given branch selection"
+        }
+      ],
+      "result_type": "u32",
+      "signature": "80e1fbd612e0fe44d9adae2e9209472d5a6333337aa7aaf670bcb8ba8f406a1a"
+    },
+    "63c294950d791b3fe030531d16e7a350066b65dc17347bd67d1925bf743bc0d1": {
+      "body": "ecf2ab094bb6a3f79582e0d719cd593c7c83f0d00927d73e8fab0666e8ca578c",
+      "boundaries": [
+        "register_asm"
+      ],
+      "callees": [],
+      "capability": "Linux x86-64 baseline, enabled and preserved XMM state",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "feature": "sse2",
+      "forms": [
+        [
+          "asm_xmm_v128",
+          "paddb {dst}, {src}"
+        ]
+      ],
+      "interface": "builtin.simd_add_wrap_u8x16",
+      "interface_hash": "6546cca67b2c322a2c94522d2a31ad9a0692d2b0c6424ca9e2af2d3369e4c3fe",
+      "operands": [
+        "Vector<U8,16>",
+        "Vector<U8,16>"
+      ],
+      "outcome": "16 sums modulo 256",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "paddb {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": null,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "result_type": "Vector<U8,16>",
+      "signature": "01f8d8fe6cf2c1a3f16d9e0be8f20c8c9d49f0bfb71d29569dcc81d25e42809f"
+    },
+    "7a9322d0d8524bc45d8fe9b7d56c4d329a17987b31427d498736bb40c7f0cc49": {
+      "body": "0c18560b7ffed25a87c714e7ee0267137f93fa7cb2652d0ca122bcbaa5b34229",
+      "boundaries": [
+        "cpu_supports",
+        "register_asm"
+      ],
+      "callees": [],
+      "capability": "CPUID.80000001H:ECX[6]",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "feature": "sse4a",
+      "forms": [
+        [
+          "asm_xmm_u64",
+          "extrq {dst}, {src}"
+        ]
+      ],
+      "interface": "builtin.simd_extrq_u64",
+      "interface_hash": "9ce54a328c99f21334349f13b0c64a6166d518d14600c821072ce915c43b9235",
+      "operands": [
+        "u64",
+        "u8",
+        "u8"
+      ],
+      "outcome": "zero-extended field at index mod 64, length mod 64 (0 means 64), clipped at end",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [
+            [
+              "asm_xmm_u64",
+              "extrq {dst}, {src}",
+              "sse4a"
+            ]
+          ],
+          "required_report": true,
+          "result_scope": "conditional on proposed ISA"
+        },
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [],
+          "required_report": false,
+          "result_scope": "software given branch selection"
+        }
+      ],
+      "result_type": "u64",
+      "signature": "b09c5b2a240cab94be29f63ca4a3fa67433aa4155c43fd2d036f348775fd55e5"
+    },
+    "89637b753e59ec5eab70393635b1ef8fb6e7408af00ad9c3e69f4f97b9fed77f": {
+      "body": "cb1672a5ecfaefc22e4b0d010e9723ae661773d84722750575675e680b8752a0",
+      "boundaries": [
+        "register_asm"
+      ],
+      "callees": [],
+      "capability": "Linux x86-64 baseline, enabled and preserved XMM state",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "feature": "sse2",
+      "forms": [
+        [
+          "asm_xmm_v128",
+          "paddsw {dst}, {src}"
+        ]
+      ],
+      "interface": "builtin.simd_add_sat_i16x8",
+      "interface_hash": "76c27571543ec612ae2b94a787b78e91cc3fa782b8db74ab569e6a56b4c1a54f",
+      "operands": [
+        "Vector<I16,8>",
+        "Vector<I16,8>"
+      ],
+      "outcome": "8 signed sums clamped to [-32768,32767]",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "paddsw {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": null,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "result_type": "Vector<I16,8>",
+      "signature": "dbf4366605ea242889cfcc6e21a419fc206c71684b1a3c7ac37a2f5e3259687f"
+    },
+    "acee2716ec0a2f73a3af9c131f8c9704392e3611700918b5ea0780b97c91f6ed": {
+      "body": "887634026c29203a8c79371d54b104a4ef5648661e75594b4a7cf2475edeb06b",
+      "boundaries": [
+        "register_asm"
+      ],
+      "callees": [],
+      "capability": "Linux x86-64 baseline, enabled and preserved XMM state",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "feature": "sse2",
+      "forms": [
+        [
+          "asm_xmm_v128",
+          "paddw {dst}, {src}"
+        ]
+      ],
+      "interface": "builtin.simd_add_wrap_i16x8",
+      "interface_hash": "746a75f2a1e224613f7a8ee112fcec55d560c68782184a84b33dc54b31fab8ab",
+      "operands": [
+        "Vector<I16,8>",
+        "Vector<I16,8>"
+      ],
+      "outcome": "8 sums modulo 65536",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "paddw {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": null,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "result_type": "Vector<I16,8>",
+      "signature": "dbf4366605ea242889cfcc6e21a419fc206c71684b1a3c7ac37a2f5e3259687f"
+    },
+    "c38326e9746c69c6785b74c522f85cec929188253e554ec292018d4341d320ab": {
+      "body": "ce67437d7fa70614f4a67269bc29f403cb6093b35c5aef5e26ea06495f8e42ed",
+      "boundaries": [
+        "cpu_supports",
+        "register_asm"
+      ],
+      "callees": [
+        "13dc2124a1230eaedaad443413059bb05250b89b9eaa9618c1e56bc756d5e3af",
+        "402b0dce0014c92549938ba39c45e1dd3e779947703245c2b05e9b778ea7489c",
+        "ae3ff30025fd2f3df8381bd693e44a5a8a24ffa15838bf020d9a04096c6bdd5f"
+      ],
+      "capability": "CPUID.1:ECX[26..29] all set and (XGETBV(0) & 6) == 6",
+      "contract": "7eb44ddd6ef62f2424527653853e6b0bb20ef8e51c0499938d01fabf8b8ac33b",
+      "feature": "f16c",
+      "forms": [
+        [
+          "asm_xmm_f16c",
+          "vcvtph2ps"
+        ]
+      ],
+      "interface": "builtin.to_f32_f16",
+      "interface_hash": "62ac352206f23d864e187f64330634147652ffb128e509c00d48800808b618a9",
+      "operands": [
+        "f16"
+      ],
+      "outcome": "non-NaN, non-subnormal binary16 to exact binary32, zero upper inputs",
+      "paths": [
+        "guarded floating source proof with individual assembly and CPU assumptions"
+      ],
+      "result_type": "f32",
+      "signature": "bed9b881dd1400641bac14268eeb6defc17382f9f1b86c988774e4c7a59d98d1"
+    },
+    "cab0fc095bb281a4ac53a3f9ded46c1651d56bf41172ffc8fb748a135d8cc990": {
+      "body": "175e34c9767e137aab8c13f05ef8cfcc1ec656c0fbdcf930edfff21173611417",
+      "boundaries": [
+        "cpu_supports",
+        "register_asm"
+      ],
+      "callees": [
+        "b65c44389364f135d6b2dbb2f7251607a269c5e391f78a7d7fc0b16d0c2c864e",
+        "f8a64c41dc5a2cd54a09bb29cc667f23861859974a2b846de7aeeba5a94c5a61"
+      ],
+      "capability": "CPUID.1:ECX[9]",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "feature": "ssse3",
+      "forms": [
+        [
+          "asm_xmm_v128",
+          "pshufb {dst}, {src}"
+        ]
+      ],
+      "interface": "builtin.simd_pshufb_u8x16",
+      "interface_hash": "c4ba6f4e0ca471c044b6694882febe10b11d568c81e5920d6db84a2f85dd2593",
+      "operands": [
+        "Vector<U8,16>",
+        "Vector<U8,16>"
+      ],
+      "outcome": "16 bytes, zero on selector bit 7, otherwise select by low nibble",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "pshufb {dst}, {src}",
+              "ssse3"
+            ]
+          ],
+          "required_report": true,
+          "result_scope": "conditional on proposed ISA"
+        },
+        {
+          "block_effects": [
+            [
+              "store",
+              "Vector<U8,16>",
+              2
+            ],
+            [
+              "store",
+              "Vector<U8,16>",
+              3
+            ],
+            [
+              "load",
+              "Vector<U8,16>",
+              3
+            ]
+          ],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [],
+          "required_report": false,
+          "result_scope": "software given branch selection"
+        }
+      ],
+      "result_type": "Vector<U8,16>",
+      "signature": "2f1ae5d784ad6d405e8761185ad3f4087d75abe0d2d17bb5ec9b3ba5d306a654"
+    },
+    "e49d97ca6e42452e67f2a925fb10b83070886ec30f376ce2d45cfa1f6fd03fd9": {
+      "body": "d05fc5038ef027409eeb475c2d5bfaeefdfd8fbc91ad2af041abdfeb3fab4f91",
+      "boundaries": [
+        "cpu_supports",
+        "register_asm"
+      ],
+      "callees": [
+        "67e1c58223193d94fde75db31e2cbc91c76b20f1d8310d922d67bf1e3112ca5a",
+        "e1e9a03096105bcc38c490b13e0666981d01328c7aa313bf3a37f25c6b2280af"
+      ],
+      "capability": "CPUID.1:ECX[19]",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "feature": "sse4.1",
+      "forms": [
+        [
+          "asm_xmm_v128",
+          "pmulld {dst}, {src}"
+        ]
+      ],
+      "interface": "builtin.simd_mul_wrap_i32x4",
+      "interface_hash": "58f04cc7ef441bd7de099e95a8a661641bc92f41fbc3a9acbda4985411ad710c",
+      "operands": [
+        "Vector<I32,4>",
+        "Vector<I32,4>"
+      ],
+      "outcome": "4 products modulo 2^32",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "pmulld {dst}, {src}",
+              "sse4.1"
+            ]
+          ],
+          "required_report": true,
+          "result_scope": "conditional on proposed ISA"
+        },
+        {
+          "block_effects": [
+            [
+              "store",
+              "Vector<I32,4>",
+              2
+            ],
+            [
+              "store",
+              "Vector<I32,4>",
+              3
+            ],
+            [
+              "load",
+              "Vector<I32,4>",
+              4
+            ]
+          ],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [],
+          "required_report": false,
+          "result_scope": "software given branch selection"
+        }
+      ],
+      "result_type": "Vector<I32,4>",
+      "signature": "3e385e369ce24d8787951176664f05f99ff8cf0ec92ba7ecbd66c498328fccad"
+    },
+    "f2ceb141ba89d0cf98eb9e38aa6305c4125611649c0625647c755656d79ae80e": {
+      "body": "e628db214249bbe0e5f684ec48b524ab236afc22e784c86fa8c019e226277fb7",
+      "boundaries": [
+        "register_asm"
+      ],
+      "callees": [],
+      "capability": "Linux x86-64 baseline, enabled and preserved XMM state",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "feature": "sse2",
+      "forms": [
+        [
+          "asm_xmm_v128",
+          "paddd {dst}, {src}"
+        ]
+      ],
+      "interface": "builtin.simd_add_wrap_i32x4",
+      "interface_hash": "019b1e3a67cbd7ec49eaad62b2f63a925ef9e0905c20705a465294196098c3cb",
+      "operands": [
+        "Vector<I32,4>",
+        "Vector<I32,4>"
+      ],
+      "outcome": "4 sums modulo 2^32",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "paddd {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": null,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "result_type": "Vector<I32,4>",
+      "signature": "3e385e369ce24d8787951176664f05f99ff8cf0ec92ba7ecbd66c498328fccad"
+    }
+  },
+  "runtime": "sha256:f0260e802033c77b80c215d1e574a84a1d7e3f01e33d24160b6fab9850de993c",
+  "schema": "llmlang-pending-instruction-models/v1",
+  "target": {
+    "arch": "x86_64",
+    "os": "linux"
+  }
+}

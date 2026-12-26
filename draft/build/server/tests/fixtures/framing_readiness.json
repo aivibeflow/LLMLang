@@ -1,0 +1,218 @@
+{
+  "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a",
+  "generated_source_sha256": "8278b226b966530446cec224dc4939a9ae2312e229fe69c21c727cbc9fe7bcdc",
+  "build_verification": "unchecked",
+  "rows": {
+    "4ed2": {
+      "original": {
+        "implHash": "4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc",
+        "bodyHash": null,
+        "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "functionSignatureHash": "d14ad51858883301fc90e63e671ba963398e394daf83acb978827a1bf88d11c8",
+        "arch": "",
+        "os": ""
+      },
+      "active": {
+        "implHash": "c3f976b336692f04cacc2e96950cf913de63b4bf464866857936e4dd726972e0",
+        "bodyHash": "f2bb9cb81853c47f7e2b2c1655700b8a2438ca75778e2d399701a31a461d5e13",
+        "providedContractHash": "074f649f9f91a6317e8941ec38449cef1e24344ae39ed67e500414096a7e2c7a",
+        "functionSignatureHash": "32bc91aad58c4b5fb0deb84f809941085faabed09e1869b52966f93a4f922f93",
+        "arch": "x86_64",
+        "os": "linux"
+      },
+      "predicate": "selected_record_writes()",
+      "original_calls": 32,
+      "active_calls": 29,
+      "active_vectors": 3,
+      "verified_checks": [
+        "body_conformance",
+        "public_refinement",
+        "call_refinement"
+      ]
+    },
+    "b287": {
+      "original": {
+        "implHash": "b287925062b745c4d4f740d8f0e40c9a8d2299cfa66fd24a1ceb0371e59851d8",
+        "bodyHash": null,
+        "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "functionSignatureHash": "1846ee7176a65c9416fb6c73e75f6f3db09e1f487695b3d28ae38b1409b4d24b",
+        "arch": "",
+        "os": ""
+      },
+      "active": {
+        "implHash": "00007c546c4a1020657c5077109ac5033da0d93fa84a9e6e6da94e07f441d266",
+        "bodyHash": "89509bf0c7ef1278797330b2f997bb1778d9ec77779ee6178f845a9da3546d85",
+        "providedContractHash": "53883cf48d33c0ae1f8526d07cd0c2d7d41dd381f2043f0654d9508d31d692e2",
+        "functionSignatureHash": "1846ee7176a65c9416fb6c73e75f6f3db09e1f487695b3d28ae38b1409b4d24b",
+        "arch": "x86_64",
+        "os": "linux"
+      },
+      "predicate": "recognize_constant_row()",
+      "original_calls": 8,
+      "active_calls": 5,
+      "active_vectors": 3,
+      "verified_checks": [
+        "body_conformance",
+        "public_refinement",
+        "call_refinement"
+      ]
+    },
+    "b8c5": {
+      "original": {
+        "implHash": "b8c5dde532656b215296d3a723dc23e79da411f3a7c0120250274e8c43185498",
+        "bodyHash": null,
+        "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "functionSignatureHash": "4b7cbd5b97b0f54a6673cf0724f261ff47a87a6e134ce31afaf2817899b64f1a",
+        "arch": "",
+        "os": ""
+      },
+      "active": {
+        "implHash": "1de55d2bf13732522fe22aa44d629f557a69956442f6b0f8bf6f05c1fae75ee6",
+        "bodyHash": "0aee8989d0b4eba31c8dac8885fe2a78d29500cbbf464a77e6c4654253fdcb98",
+        "providedContractHash": "62114350b8ce1d2a50f108a18a4f2554fd39269d4b118383240d85932ea74af0",
+        "functionSignatureHash": "4b7cbd5b97b0f54a6673cf0724f261ff47a87a6e134ce31afaf2817899b64f1a",
+        "arch": "x86_64",
+        "os": "linux"
+      },
+      "predicate": "recognize_rule_row()",
+      "original_calls": 6,
+      "active_calls": 3,
+      "active_vectors": 3,
+      "verified_checks": [
+        "body_conformance",
+        "public_refinement",
+        "call_refinement"
+      ]
+    },
+    "dcba": {
+      "original": {
+        "implHash": "dcba8f545356617dc53d8d631976fdd9ccb253e58e0bc81ba1e3c11504fd0e34",
+        "bodyHash": null,
+        "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "functionSignatureHash": "1824c48a6edd8a27e2c37efbbad4e8f541ebaeaf876f60c838b7db5cc4f11f1e",
+        "arch": "",
+        "os": ""
+      },
+      "active": {
+        "implHash": "e4fa40c6b439c0d73c2fcbed266087f2a8667b2953e49f1ccc0ae5a1e18cfd2e",
+        "bodyHash": "2e33f2a9e745955d9679eac75880aa8d9996d38ac7aab9ecbb27f1426d7e549a",
+        "providedContractHash": "70eadbd18e46346558101c7b8124957ea29cb80ac85d99eb9127adf39913979e",
+        "functionSignatureHash": "1824c48a6edd8a27e2c37efbbad4e8f541ebaeaf876f60c838b7db5cc4f11f1e",
+        "arch": "x86_64",
+        "os": "linux"
+      },
+      "predicate": "recognize_type_row()",
+      "original_calls": 9,
+      "active_calls": 6,
+      "active_vectors": 3,
+      "verified_checks": [
+        "body_conformance",
+        "public_refinement",
+        "call_refinement"
+      ]
+    },
+    "fec6": {
+      "original": {
+        "implHash": "fec6b6e4fc4d076f9e72daa5041ebb57e326df4a528ab3c55953ac160fcf7aef",
+        "bodyHash": null,
+        "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "functionSignatureHash": "17a7489619aac4216da9789593cb53ed8abab1638d7d3877ac4159c9eddb7cbf",
+        "arch": "",
+        "os": ""
+      },
+      "active": {
+        "implHash": "863ce6bbd76d75d124cc6588a97004e1746ef7f308f9202c2c31090cfe5b5570",
+        "bodyHash": "e0e2570bed1dddbce2d3990b4854f33f359fcc65cdefb1f833bd0a4c7c458473",
+        "providedContractHash": "a251db3065217faf5cd89e34d518d9c3e86ee7b60280663f98160c2d7da5731c",
+        "functionSignatureHash": "17a7489619aac4216da9789593cb53ed8abab1638d7d3877ac4159c9eddb7cbf",
+        "arch": "x86_64",
+        "os": "linux"
+      },
+      "predicate": "recognize_structure_json()",
+      "original_calls": 7,
+      "active_calls": 4,
+      "active_vectors": 3,
+      "verified_checks": [
+        "body_conformance",
+        "public_refinement",
+        "call_refinement"
+      ]
+    }
+  },
+  "file_open": [
+    {
+      "arch": "x86_64",
+      "implHash": "3ee9d60d9bc755e416bb90c2cb7aa370f359e599c55cef3a140342782e929449",
+      "interfaceHash": "e0b28c27ee4a9b592ac58a4a1d52532c774ee90708d9442bc8f7b67b5e8c08f6",
+      "os": "linux",
+      "versionHash": "252c0f5bbba1e3932c75d8ec7c3ffbb1f323c39f7717bb759cb94b507824d1f1",
+      "name": "stdlib.io.open",
+      "requiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "functionSignatureHash": "926b7994edaffde61e1241142b389fc7f5a394bad4c6a275fe8c42dea0d83807",
+      "options": "febd06e3ed1a6f90e91dd2c36e5cb035894a6dcd87f4d1c3e514c607379267d1"
+    },
+    {
+      "arch": "x86_64",
+      "implHash": "99e3f573bb183f80757195eaa38eb2b2124b478e11eddf346f2988926e51c57e",
+      "interfaceHash": "324849d1dc817b68187642b0280f3dfbc169dba43be15d95c5e1599996804410",
+      "os": "linux",
+      "versionHash": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "name": "stdlib.io.open",
+      "requiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "functionSignatureHash": "ada4ff75c771cfed282eda33e1c0766035d6578aad8c5ea764c53b1fdd07a7e0",
+      "options": "2a72ee77f894887df7b026e17b95d70c14a0e456b1bff0b4c8f8a1b051832f5d"
+    }
+  ],
+  "empty_fields_witness": {
+    "record_length": 66,
+    "fields_length": 0,
+    "stdlib_enum": false,
+    "callee": "01cca030fe351f004c417ec74325ed53c2699ad6b96271bff00ef171e908f30e",
+    "field": 1,
+    "first_index": 8,
+    "active_guard_minimum": 24,
+    "active_result": "empty ByteVec"
+  },
+  "native_controls": [
+    [
+      "selected-fields",
+      0,
+      7305,
+      "3bc247685e289339228fd6845950f08ac988b9081b3e5ae29501fb22d56a18bf"
+    ],
+    [
+      "resolve",
+      0,
+      130,
+      "83eaf956ae5141e427de2244c379ee86aa7bc04649f005bb016321dfe129ac30"
+    ],
+    [
+      "resolve",
+      1,
+      0,
+      "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+    ]
+  ],
+  "refused_mutations": {
+    "archive-pin": {
+      "code": "ValidationFailed",
+      "message": "ValidationFailed: unknown stream implementation pin"
+    },
+    "archive-reader": {
+      "code": "ValidationFailed",
+      "message": "in length: ValidationFailed: unknown stream implementation pin"
+    },
+    "alias": {
+      "code": "ValidationFailed",
+      "message": "in decoded: aliased output buffer"
+    }
+  },
+  "countermodels": {
+    "early_rule": "9f60f65a7d12715c0ccf77f92e514a8192329d9a7116b54fe3e71b10795c9c43",
+    "wrong_member_limit": "fe8b9eb8dcc6e1839b92fd6bf43e8a6f212a7aa21ffbdb3e405d7465a892fb1c",
+    "wrong_field_limit": "83e540b6c1a284ae0b6d2be25825adf83d55317b488f4cc27ec9048b02e38093",
+    "wrong_write": "8e6c32692c86edfe59699cc4746ac05d12a2570ba818a94668657879f0f1af06"
+  }
+}

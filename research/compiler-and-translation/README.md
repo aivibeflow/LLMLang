@@ -45,6 +45,8 @@ This direction groups related research studies without changing their RT identif
 
 ## Dedicated research artifacts
 
+- [RT-09 detached i686 word-local replay](RT-09/WORD-LOCAL-I686-01/REPORT.md) compares exact emitted word-local cases at O0 and O3 under a bounded x86-32 emulator.
+- [RT-09 fixed-extent exclusive ABI loans](RT-09/RT-09-FIXED-ABI-LOANS.md) — candidate evidence for caller-owned aligned arrays at returning ABI calls, with bounded geometry and replay checks.
 - [RT-13 web deployment and browser JavaScript](RT-13/RT-13-LLMLANG-WEB-DEPLOYMENT-AND-BROWSER-JS.md) — research proposal for a native host and independently deployed site packages with optional server Wasm and generated browser JS.
 - [RT-13 rule proof and translation validation](RT-13/RT-13-RULE-PROOF-AND-TRANSLATION-VALIDATION-2026-11-25.md) — compares a checked store swap with validation of an exact emitted target.
 - [RT-13 state/Result mutation coverage](RT-13/RT-13-STATE-RESULT-MUTATION-COVERAGE-2026-11-25.md) — checks which generators and projections expose seeded rewrite faults.

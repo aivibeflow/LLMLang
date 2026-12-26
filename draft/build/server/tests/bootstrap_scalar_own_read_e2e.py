@@ -7,8 +7,9 @@ import subprocess
 import sys
 import tempfile
 
+from bootstrap_spg_framing_e2e import historical_package
 from bootstrap_scalar_call_projection_e2e import corrupt_hash, field_spans, observe
-from bootstrap_scalar_e2e import PACKAGES, kernel
+from bootstrap_scalar_e2e import COMPILER, PACKAGES, kernel
 from bootstrap_scalar_lsx_e2e import constant, program, record
 from bootstrap_scalar_own_guard_e2e import project, publish_exact_slice
 from mcp_e2e import server, shutdown_suite_daemons
@@ -117,7 +118,7 @@ def main():
                     client.call("import_package", {"path": str(PACKAGES / dependency)})
                 reader_snapshot = client.call("import_package", {"path": str(reader_package)})
                 observer = make_observer(client, reader_snapshot)
-                imported = client.call("import_package", {"path": str(PACKAGES / "bootstrap_scalar")})
+                imported = client.call("import_package", {"path": str(historical_package(COMPILER))})
                 kernel_snapshot = imported["snapshot_id"]
                 artifact = client.call("build_package", {
                     "snapshot_id": kernel_snapshot, "target": "linux-x86_64",

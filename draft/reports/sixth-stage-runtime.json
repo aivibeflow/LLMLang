@@ -1,0 +1,108 @@
+{
+  "commit": "27a672fcd3f83af0c16b3f3341b1b8f026c7308b",
+  "source_tree": "778f4b289ab0d8eee08897881bb57a28ed42893c",
+  "server_sha256": "c75752a74cb5cbf5b7a1a1ff72a0f187185cb8c204888d4679acb6f717bde5a7",
+  "runs": [
+    {
+      "driver": "native_candidate_e2e.py",
+      "exit": 0,
+      "seconds": 5.39,
+      "driver_sha256": "25a9ca88c750b55063cabd6f1784c38e7e05afa65bcbf24f8322b078f1ff8306",
+      "limited_to_O0": false
+    },
+    {
+      "driver": "unified_record_package.py",
+      "exit": 0,
+      "seconds": 10.69,
+      "driver_sha256": "d1768fe62d4892fa981ec4e114fde69cedf0477aee1ab626d5ccc9f197b9bf6b",
+      "limited_to_O0": true
+    },
+    {
+      "driver": "unified_lifecycle_repin_e2e.py",
+      "exit": 0,
+      "seconds": 84.54,
+      "driver_sha256": "93253ea5be1728b7ebda9a33cbbb2bb746d648b5b63f55a032b4fc693eab4f3b",
+      "limited_to_O0": false,
+      "local_receipt_sha256": "63556766db24c730f4abf4097d9323967e1805805abcae1113795034d10bfe7a"
+    },
+    {
+      "driver": "unified_nested_failure.py",
+      "exit": 0,
+      "seconds": 4.61,
+      "driver_sha256": "4eae460b3e3bac09d5dc2d57fe0347a2c93968d8ae6c417fcb60ba1d54845a9d",
+      "limited_to_O0": true
+    },
+    {
+      "driver": "unified_parent_specialization.py",
+      "exit": 0,
+      "seconds": 3.49,
+      "driver_sha256": "f57c89a8d2f2e605c5855faf51b49cdd5270e150f1a839a13eab7411efde49c3",
+      "limited_to_O0": true
+    },
+    {
+      "driver": "unified_computation_e2e.py",
+      "exit": 0,
+      "seconds": 18.67,
+      "driver_sha256": "e77ba9441cc728c98adbee33cc617ebd44ac2af740a1596de22517a1e9ada2ef",
+      "limited_to_O0": false,
+      "local_receipt_sha256": "ccf1abb360cc1930d3bb08fc40b891ee6c9e333b7e50899299de99062e51cff9"
+    },
+    {
+      "driver": "unified_computation_signatures_e2e.py",
+      "exit": 0,
+      "seconds": 10.11,
+      "driver_sha256": "24c2800a60ddaf3c9c670bffcff9343f651cf83693fbce5d31e5eb284b25a2f6",
+      "limited_to_O0": false,
+      "local_receipt_sha256": "077465387a25bd80058c5ca46851194f717938e47208ed308ac3603d76cc48ce"
+    },
+    {
+      "driver": "unified_size_roster_e2e.py",
+      "exit": 1,
+      "seconds": 0.85,
+      "driver_sha256": "129e81f2f12b40ee17bf7fba9806eabd87fc0fbe6c255eefb281a797dd02d2ab",
+      "limited_to_O0": false
+    },
+    {
+      "driver": "unified_selected_repin_e2e.py",
+      "exit": 0,
+      "seconds": 131.05,
+      "driver_sha256": "1f30ae42d5a8dd9598aa591b8c1834e511eeccfc6f97bd6fb0b84f804bc493c6",
+      "limited_to_O0": false,
+      "local_receipt_sha256": "304e2d9c5fcde91972e50d7585b156686b10c380f7be631cf9d346c948763168"
+    },
+    {
+      "driver": "unified_historical_framing_e2e.py",
+      "exit": 0,
+      "seconds": 59.09,
+      "driver_sha256": "704088b003fe055d593bdd94cbece3f4e35972f7d718bf7779850798ec6273f7",
+      "limited_to_O0": false,
+      "local_receipt_sha256": "78426089a48acf438b357523f89aa59ec5888e40f023735674e102ee66c2bbdc"
+    }
+  ],
+  "observations": {
+    "capability_graph_digest": {
+      "transitive": {
+        "old": "8add783727c55120ad72aac460ba9e187efdf469be46b00cbfa59f1a92542d73",
+        "current": "f8c09ddf2bcd7a8f943b6aa0c5eb1ebef348990260d02c793b112a161454fdc0"
+      },
+      "file": {
+        "old": "bf1980259dd502e8a40365f237c1f1f7779c8dec3edeb4b2076a1674084a72f8",
+        "current": "b277c13a68eb5d49388e1e741ff353ab661ad7e7ee1683f71a92033b5af94826"
+      }
+    },
+    "selected_refinement_contexts": {
+      "old": [
+        "8a9eabf416bb0ac8ba47d0efadc32bbf758af71ccd34045358c3ccb928ac2587"
+      ],
+      "current": [
+        "0ff8ef68e5d4b4955135dc0335dd817eba8b97e5d649d2bdbda23113ee46b8c7"
+      ]
+    },
+    "cleanup_digest": "b8c27e1eb8f972e1e7acdfa81091581677e6399aaf41e39e4e2a08a6b46ae242"
+  },
+  "size_roster_recheck": {
+    "commit": "ad08c0641cc609bea6989b9ab34e192bb62c5e47",
+    "exit": 0,
+    "output": "Matched ten exact declarations on both cold stores. No Darwin binary was built."
+  }
+}

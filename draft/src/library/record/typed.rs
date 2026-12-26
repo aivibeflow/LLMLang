@@ -68,6 +68,89 @@ impl Column for u64 {
     }
 }
 
+// The VERSIONS selection has no enclosing version stamp or import pins.
+// All repeated fields reconstruct as arrays, including empty collections.
+message!(SelectedStatic {
+    name => ("name", "name", true),
+    content_hash => ("content_hash", "contentHash", true),
+});
+message!(SelectedManifestRecord {
+    profile => ("profile", "profile", true),
+    implementations => ("implementations", "implementations", true),
+    interfaces => ("interfaces", "interfaces", true),
+    bindings => ("bindings", "bindings", true),
+    structure_bindings => ("structure_bindings", "structureBindings", true),
+    imports => ("imports", "imports", true),
+    exports => ("exports", "exports", true),
+    constants => ("constants", "constants", true),
+    structures => ("structures", "structures", true),
+    static_variables => ("static_variables", "staticVariables", true),
+    contract_requests => ("contract_requests", "contractRequests", true),
+    roots => ("roots", "roots", true),
+});
+message!(SelectedFunctionBinding {
+    interface_hash => ("interface_hash", "interfaceHash", true),
+    arch => ("arch", "arch", true),
+    os => ("os", "os", true),
+    impl_hash => ("impl_hash", "implHash", true),
+});
+message!(SelectedStructureBinding {
+    structure_name => ("structure_name", "structureName", true),
+    target_abi_profile => ("target_abi_profile", "targetAbiProfile", true),
+    type_hash => ("type_hash", "typeHash", true),
+});
+message!(SelectedImport {
+    library => ("library", "library", true),
+    import_type => ("type", "type", true),
+});
+message!(SelectedExport {
+    interface_hash => ("interface_hash", "interfaceHash", true),
+    declaration => ("declaration", "declaration", true),
+});
+message!(SelectedContractRequest {
+    contract_hash => ("contract_hash", "contractHash", true),
+    user_request_texts => ("user_request_texts", "userRequestTexts", true),
+});
+
+impl Column for wire::SelectedRoot {
+    fn read(value: Option<&Value>) -> Result<Self> {
+        use crate::selected_manifest::SemanticRoot;
+        use wire::selected_root::Role;
+        let role = match serde_json::from_value(required(value)?.clone())? {
+            SemanticRoot::EntryPoint { impl_hash } => Role::EntryPoint(impl_hash),
+            SemanticRoot::StructureType { type_hash } => Role::StructureType(type_hash),
+            SemanticRoot::StructureLayout { layout_hash } => Role::StructureLayout(layout_hash),
+            SemanticRoot::Constant { constant_hash } => Role::Constant(constant_hash),
+            SemanticRoot::ContractRequest { contract_hash } => Role::ContractRequest(contract_hash),
+        };
+        Ok(Self { role: Some(role) })
+    }
+
+    fn logical(&self) -> Result<Option<Value>> {
+        use crate::selected_manifest::SemanticRoot;
+        use wire::selected_root::Role;
+        let root = match self.role.clone().ok_or_else(|| invalid("versions: missing root role"))? {
+            Role::EntryPoint(impl_hash) => SemanticRoot::EntryPoint { impl_hash },
+            Role::StructureType(type_hash) => SemanticRoot::StructureType { type_hash },
+            Role::StructureLayout(layout_hash) => SemanticRoot::StructureLayout { layout_hash },
+            Role::Constant(constant_hash) => SemanticRoot::Constant { constant_hash },
+            Role::ContractRequest(contract_hash) => SemanticRoot::ContractRequest { contract_hash },
+        };
+        Ok(Some(serde_json::to_value(root)?))
+    }
+
+    fn proto_json(&self) -> Option<Value> {
+        use wire::selected_root::Role;
+        Some(match self.role.as_ref()? {
+            Role::EntryPoint(hash) => json!({"entryPoint": hash}),
+            Role::StructureType(hash) => json!({"structureType": hash}),
+            Role::StructureLayout(hash) => json!({"structureLayout": hash}),
+            Role::Constant(hash) => json!({"constant": hash}),
+            Role::ContractRequest(hash) => json!({"contractRequest": hash}),
+        })
+    }
+}
+
 message!(CExportDeclaration {
     abi => ("abi", "abi", true),
     symbol => ("symbol", "symbol", true),
@@ -477,6 +560,10 @@ impl SchedulingEffectEvidence {
     ///
     /// Report a known conflict first if the exclusion also intersects unknown bits.
     pub fn check_exclusions(self, requested: u32) -> Result<SchedulingExclusionCheck> {
+        self.check_allowed_mask(Self::allowed_after_exclusions(requested)?)
+    }
+
+    pub(crate) fn allowed_after_exclusions(requested: u32) -> Result<u32> {
         if requested & !KNOWN_SCHEDULING_EFFECTS != 0 {
             return Err(invalid("unknown bit in scheduling effect exclusion mask"));
         }
@@ -489,6 +576,22 @@ impl SchedulingEffectEvidence {
             excluded |= THREAD_BLOCK;
         }
 
+        Ok(KNOWN_SCHEDULING_EFFECTS & !excluded)
+    }
+
+    /// The exact normalized may and unresolved sets, respectively.
+    pub fn masks(self) -> (u32, u32) {
+        (self.known_may_mask, self.unknown_mask)
+    }
+
+    /// Compare with a canonical upper bound. Its complement is already
+    /// expanded and must not be interpreted as a list of policy shorthands.
+    pub fn check_allowed_mask(self, allowed: u32) -> Result<SchedulingExclusionCheck> {
+        let bound = wire::SchedulingEffectBound { allowed_mask: Some(allowed) };
+        self.check_absent(KNOWN_SCHEDULING_EFFECTS & !bound.checked_mask()?)
+    }
+
+    fn check_absent(self, excluded: u32) -> Result<SchedulingExclusionCheck> {
         let known_conflicts = self.known_may_mask & excluded;
         let unresolved = self.unknown_mask & excluded;
         if known_conflicts != 0 {
@@ -593,6 +696,10 @@ impl Column for wire::RulePredicate {
         let kind = match value {
             Value::Bool(value) => Kind::Boolean(*value),
             Value::String(value) => Kind::Expression(value.clone()),
+            Value::Object(fields) if fields.contains_key("scheduling_effects") => {
+                let fields = object(Some(value), &["scheduling_effects"])?;
+                Kind::SchedulingEffects(wire::SchedulingEffectBound::read(fields.get("scheduling_effects"))?)
+            }
             Value::Object(fields) if fields.contains_key("syscall_boundary") => {
                 let fields = object(Some(value), &["syscall_boundary"])?;
                 Kind::SyscallBoundary(wire::SyscallBoundary::read(fields.get("syscall_boundary"))?)
@@ -627,8 +734,7 @@ impl Column for wire::RulePredicate {
                 "syscall_boundary": boundary.logical()?,
             }))),
             Some(Kind::SchedulingEffects(bound)) => {
-                bound.checked_mask()?;
-                Err(invalid(super::SCHEDULING_EFFECTS_PROFILE_REQUIRED))
+                Ok(Some(json!({"scheduling_effects": bound.logical()?})))
             }
             None => Err(invalid("missing typed contract predicate")),
         }
@@ -797,6 +903,17 @@ impl Column for wire::StructureVariants {
     }
 }
 
+message!(FixedScalarArray {
+    element => ("element", "element", true),
+    length => ("length", "length", true),
+});
+
+fn fixed_array_column(value: &Value) -> Result<wire::FixedScalarArray> {
+    let array: crate::structure::FixedScalarArray = serde_json::from_value(value.clone())?;
+    array.c_geometry()?;
+    wire::FixedScalarArray::read(Some(value))
+}
+
 impl Column for wire::MemberType {
     fn read(value: Option<&Value>) -> Result<Self> {
         use wire::member_type::Kind;
@@ -808,6 +925,9 @@ impl Column for wire::MemberType {
             }),
             Value::Object(fields) if fields.len() == 1 => {
                 let (key, value) = fields.iter().next().expect("one field");
+                if key == "fixed_array" {
+                    return Ok(Self { kind: Some(Kind::FixedArray(fixed_array_column(value)?)) });
+                }
                 let hash = String::read(Some(value))?;
                 crate::check_hash(&hash)?;
                 match key.as_str() {
@@ -830,6 +950,11 @@ impl Column for wire::MemberType {
             Some(Kind::TypeHash(hash)) => json!({"type_hash": hash}),
             Some(Kind::ConstantHash(hash)) => json!({"constant_hash": hash}),
             Some(Kind::VariantPayload(payload)) => json!(payload.types),
+            Some(Kind::FixedArray(array)) => {
+                let logical = required(array.logical()?.as_ref())?.clone();
+                fixed_array_column(&logical)?;
+                json!({"fixed_array": logical})
+            }
             None => return Err(invalid("missing structured member type")),
         }))
     }
@@ -841,6 +966,7 @@ impl Column for wire::MemberType {
             Kind::StructImplHash(hash) => json!({"structImplHash": hash}),
             Kind::TypeHash(hash) => json!({"typeHash": hash}),
             Kind::ConstantHash(hash) => json!({"constantHash": hash}),
+            Kind::FixedArray(array) => json!({"fixedArray": array.proto_json()}),
             Kind::VariantPayload(payload) => match payload.types.proto_json() {
                 Some(types) => json!({"variantPayload": {"types": types}}),
                 None => json!({"variantPayload": {}}),
@@ -1003,6 +1129,26 @@ mod scheduling_evidence_tests {
     }
 
     #[test]
+    fn scheduling_effect_canonical_bound_is_subset_not_exclusion_closure() {
+        use SchedulingExclusionCheck::*;
+        for allowed in 0..=32 {
+            for known in 0..=31 {
+                let evidence = SchedulingEffectEvidence::from_masks(known, 0).unwrap();
+                let check = evidence.check_allowed_mask(allowed);
+                if allowed == 32 || allowed & COROUTINE_WAIT != 0 && allowed & COROUTINE_SWITCH == 0 {
+                    assert!(check.is_err());
+                    continue;
+                }
+                let conflict = evidence.masks().0 & !allowed;
+                assert_eq!(check.unwrap(), if conflict == 0 { Satisfied } else { Disallowed(conflict) });
+                let unknown = SchedulingEffectEvidence::from_masks(0, known).unwrap();
+                assert_eq!(unknown.check_allowed_mask(allowed).unwrap(),
+                    if conflict == 0 { Satisfied } else { Unresolved(conflict) });
+            }
+        }
+    }
+
+    #[test]
     fn exclusions_check_known_unknown_and_absent_evidence_for_each_effect() {
         use SchedulingExclusionCheck::{Disallowed, Satisfied, Unresolved};
 
@@ -1060,5 +1206,54 @@ mod scheduling_evidence_tests {
         assert!(SchedulingEffectEvidence {
             known_may_mask: 0, unknown_mask: 1 << 5,
         }.normalized().is_err());
+    }
+}
+
+#[cfg(test)]
+mod fixed_array_wire_tests {
+    use super::*;
+    use prost::Message;
+
+    #[test]
+    fn fixed_array_wire_round_trips_without_reencoding_other_members() -> Result<()> {
+        let hash = "ab".repeat(32);
+        let hash_case = |tag| [vec![tag, 64], hash.as_bytes().to_vec()].concat();
+        for (logical, expected) in [
+            (json!("U32"), vec![10, 3, b'U', b'3', b'2']),
+            (json!({"struct_impl_hash": hash}), hash_case(18)),
+            (json!({"type_hash": hash}), hash_case(26)),
+            (json!({"constant_hash": hash}), hash_case(34)),
+            (json!(["U32"]), vec![42, 5, 10, 3, b'U', b'3', b'2']),
+            (json!({"fixed_array":{"element":"I64","length":3}}), vec![50, 7, 10, 3, b'I', b'6', b'4', 16, 3]),
+        ] {
+            let encoded = wire::MemberType::read(Some(&logical))?.encode_to_vec();
+            assert_eq!(encoded, expected, "{logical}");
+            let decoded = wire::MemberType::decode(encoded.as_slice()).unwrap();
+            assert_eq!(decoded.logical()?, Some(logical));
+        }
+        let logical = json!({"fixed_array":{"element":"I64","length":3}});
+        let decoded = wire::MemberType::read(Some(&logical))?;
+        assert_eq!(decoded.proto_json(), Some(json!({"fixedArray":{"element":"I64","length":"3"}})));
+        Ok(())
+    }
+
+    #[test]
+    fn fixed_array_wire_refuses_malformed_extents_and_payloads() {
+        for array in [
+            json!({"element":"I64","length":0}),
+            json!({"element":"I64","length":-1}),
+            json!({"element":"I64","length":u64::MAX}),
+            json!({"element":"I64","length": "3"}),
+            json!({"element":"[I64; 3]","length":1}),
+            json!({"element":"USize","length":3}),
+            json!({"element":"F80","length":3}),
+            json!({"element":"I64","length":3,"stride":8}),
+            json!({"element":"I64"}),
+        ] {
+            let value = json!({"fixed_array": array});
+            assert!(wire::MemberType::read(Some(&value)).is_err(), "{value}");
+        }
+        let missing_length = [50, 5, 10, 3, b'I', b'6', b'4'];
+        assert!(wire::MemberType::decode(missing_length.as_slice()).unwrap().logical().is_err());
     }
 }

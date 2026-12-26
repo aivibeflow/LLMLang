@@ -1,0 +1,2468 @@
+{
+  "additional": {
+    "callback_signatures": 4,
+    "callers": {
+      "empty_contract": 2,
+      "scalar": 2,
+      "sequence": 8
+    },
+    "claims": 131,
+    "closure": 189,
+    "cold": 0,
+    "contexts": 127,
+    "counts": {
+      "direct_call": 4,
+      "file_release": 2,
+      "interface_call": 18,
+      "package_call": 125
+    },
+    "declarations": 0,
+    "direct": 22,
+    "foreign": 0,
+    "imported": 121,
+    "kinds": {
+      "Boogie": 10,
+      "Z3": 12,
+      "assumed_abort": 10,
+      "checked_bootstrap_read_tail_conditional": 1,
+      "checked_bootstrap_stdin_tail_conditional": 1,
+      "checked_bootstrap_stdout_tail_conditional": 1,
+      "checked_bootstrap_write_all_tail_conditional": 1,
+      "checked_file_open_conditional": 6,
+      "checked_file_read_conditional": 2,
+      "checked_file_seek_conditional": 2,
+      "checked_file_write_conditional": 2,
+      "checked_hosted_stdio_conditional": 8,
+      "checked_literal_write_conditional": 1,
+      "checked_owned_close_conditional": 2,
+      "checked_stdio_acquisition_conditional": 6,
+      "conditional_release": 2,
+      "errno_adapter_conditional": 27,
+      "exact_shared_length": 2,
+      "generic_arithmetic": 5,
+      "numeric_io_conditional": 4,
+      "primitive_registry_conditional": 14,
+      "scalar": 2
+    },
+    "layouts": 8,
+    "obligation_kinds": {
+      "body_conformance": 154,
+      "call_compatibility": 131,
+      "public_refinement": 64
+    },
+    "relations": {
+      "Callee": 22,
+      "Constant": 36,
+      "Import": 72,
+      "Interface": 121,
+      "ProvidedContract": 117,
+      "RequiredContract": 109,
+      "Signature": 214,
+      "Structure": 29,
+      "StructureType": 6
+    },
+    "rows": 117,
+    "selected": 114,
+    "statuses": {
+      "NOT_RUN": 55,
+      "PASSED": 110,
+      "PROVED_UNDER_ASSUMPTION": 93,
+      "VERIFIED": 330
+    },
+    "statuses_by_root": {
+      "ASSUMPTIONS_RECORDED": 3,
+      "PARTIALLY_VERIFIED": 3,
+      "PROCESS_CASES_PENDING": 4,
+      "VERIFIED": 2
+    },
+    "stored_call_outcomes": {
+      "PROVED_UNDER_ASSUMPTION": 2,
+      "VERIFIED": 20,
+      "no_run": 87
+    },
+    "without_claim": 12,
+    "without_claim_by_name": {
+      "builtin.trap": 10,
+      "syscall_example_ops.advance": 1,
+      "syscall_example_ops.wait_result": 1
+    }
+  },
+  "distinct": {
+    "additional_profiles": 92,
+    "new": 22,
+    "previous": 328,
+    "shared": 70
+  },
+  "selections": {
+    "examples/profiles/linux-descriptors/0001-hello-world": {
+      "callbacks": [],
+      "claims": 2,
+      "closure": 7,
+      "cold": 0,
+      "counts": {
+        "package_call": 2
+      },
+      "current": {
+        "callers": {},
+        "checks": 2,
+        "contexts": "7363c2ef3d7c992f9170ee5fb8ce82f7d6e445ec8df44b3f4c6c87727473eed9",
+        "kinds": {
+          "checked_hosted_stdio_conditional": 2
+        },
+        "ok": false,
+        "status": "PROCESS_CASES_PENDING",
+        "stored_call_outcomes": {
+          "no_run": 2
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "8eff21aae18a046463698fea071c7f0b9f81398484263d694e977fe8e0a6f2fb",
+      "graph": "b2511bc5076f76e6f61cb70ef64b47535da176d0ce81130afe5051324dd3e141",
+      "imported": 2,
+      "imports": {
+        "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      },
+      "layouts": 0,
+      "manifest": "88afaf75bdbd75e64876710ff19044d52058b3c617421f068ec90a1ca7a9e121",
+      "obligation_kinds": {
+        "body_conformance": 5,
+        "call_compatibility": 2
+      },
+      "obligations": "18c721946056500adb1b501f2a7de434fa1e1e5ba1268cb4a0852fd495af12ba",
+      "relations": {
+        "Import": 1,
+        "Interface": 2,
+        "ProvidedContract": 1,
+        "RequiredContract": 1,
+        "Signature": 3
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "ded66adc34e63249aaff02581ad7d8511113a8be84cebe4695e016108e46f3f7",
+      "statuses": {
+        "NOT_RUN": 5,
+        "PASSED": 10
+      },
+      "unselected": [],
+      "version": "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-descriptors/0002-echo": {
+      "callbacks": [],
+      "claims": 3,
+      "closure": 8,
+      "cold": 0,
+      "counts": {
+        "package_call": 3
+      },
+      "current": {
+        "callers": {},
+        "checks": 3,
+        "contexts": "98733571390f0ab306348d6e0f5153fb487251eddc176cf966176642d10d43e9",
+        "kinds": {
+          "Z3": 1,
+          "checked_hosted_stdio_conditional": 2
+        },
+        "ok": false,
+        "status": "PROCESS_CASES_PENDING",
+        "stored_call_outcomes": {
+          "VERIFIED": 1,
+          "no_run": 2
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "81932a2e4911470e2e4a07c73e4f6f92ed8f9674458a08d9d4abdacd6f3eea6b",
+      "graph": "f3d44a5ff4a2505d8dc8d2862caa0b5d026fa38bf6ad6cbd28073dc759aa04b2",
+      "imported": 3,
+      "imports": {
+        "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      },
+      "layouts": 0,
+      "manifest": "28d112b5be2bc29558c7b2c33fd8e8d5602fdbd16a28abb2fc7114eb89bc8dd3",
+      "obligation_kinds": {
+        "body_conformance": 9,
+        "call_compatibility": 3
+      },
+      "obligations": "02d8198d81db93a01a15369fc8789f472978cafd649bea2ab908492997e00c15",
+      "relations": {
+        "Import": 1,
+        "Interface": 3,
+        "ProvidedContract": 1,
+        "RequiredContract": 2,
+        "Signature": 4
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "1a1760e4c3b7a51da3d544491381758be354604bc0d4a7aa2c0aba40c6f5e8b7",
+      "statuses": {
+        "NOT_RUN": 9,
+        "PASSED": 18,
+        "VERIFIED": 3
+      },
+      "unselected": [],
+      "version": "1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-descriptors/0003-calculator": {
+      "callbacks": [],
+      "claims": 22,
+      "closure": 31,
+      "cold": 0,
+      "counts": {
+        "package_call": 22
+      },
+      "current": {
+        "callers": {},
+        "checks": 22,
+        "contexts": "3531f467919f4ca63d465f40db7d1e192bff6526ca64981ac7cdb77c2784fab8",
+        "kinds": {
+          "Boogie": 6,
+          "Z3": 7,
+          "checked_hosted_stdio_conditional": 2,
+          "exact_shared_length": 1,
+          "generic_arithmetic": 3,
+          "numeric_io_conditional": 3
+        },
+        "ok": false,
+        "status": "PROCESS_CASES_PENDING",
+        "stored_call_outcomes": {
+          "PROVED_UNDER_ASSUMPTION": 1,
+          "VERIFIED": 12,
+          "no_run": 9
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "90f473ff76b95bf8b7c2e6ac1b3d3a3f6a6ef1e7acafa490ffd8c5d50c367196",
+      "graph": "dc6104e71f1bba64ba411cdce3ae468faa62b3b317e78d5600e5d3d47b354b61",
+      "imported": 22,
+      "imports": {
+        "calculator_ops:native_package": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737",
+        "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      },
+      "layouts": 0,
+      "manifest": "734302b601723b15d8b07d2a06ded3b133807dee6117546eedef43b9cfa64c35",
+      "obligation_kinds": {
+        "body_conformance": 27,
+        "call_compatibility": 22
+      },
+      "obligations": "3d36f94c3321512f8d4ad13ca434b21f3693c00eb99bc359db597f7cf4c5dd78",
+      "relations": {
+        "Import": 2,
+        "Interface": 22,
+        "ProvidedContract": 1,
+        "RequiredContract": 17,
+        "Signature": 16
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "7c08947ffb3d8ce4bb9bf57b6f942e29eb6bd6404d0efbc1c94b66ad8ea8804e",
+      "statuses": {
+        "NOT_RUN": 27,
+        "PASSED": 54,
+        "PROVED_UNDER_ASSUMPTION": 3,
+        "VERIFIED": 36
+      },
+      "unselected": [],
+      "version": "2d625062059689ddae8281b73d0e1bd4c54c28c03a41ac4aa0e10a14078e8af8",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-descriptors/0009-syscall-hello-world": {
+      "callbacks": [],
+      "claims": 1,
+      "closure": 2,
+      "cold": 0,
+      "counts": {
+        "package_call": 1
+      },
+      "current": {
+        "callers": {},
+        "checks": 1,
+        "contexts": "c47db636bc0f80acd2a0e44f2b1bb5e144b9aee32dbb032dfbdaad416ea32f1d",
+        "kinds": {
+          "checked_literal_write_conditional": 1
+        },
+        "ok": true,
+        "status": "ASSUMPTIONS_RECORDED",
+        "stored_call_outcomes": {
+          "no_run": 1
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "70938ff3397e845a6649d44358277f53b177aebc43461bbe51b692b0b9cc3f28",
+      "graph": "020ff30f2c25d04ebad0e3fc53136fac0ae2679c39456f7921ecb5c5ea5063fe",
+      "imported": 1,
+      "imports": {
+        "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+      },
+      "layouts": 0,
+      "manifest": "5b705b3625b5a4dd8ea12a16c38d1b53eebaa468c3736d3a39c9cb05e55198d2",
+      "obligation_kinds": {
+        "call_compatibility": 1
+      },
+      "obligations": "c636c719a19951ad13405f592d356c2b1f6ff4e202b1aa1fad6f2ec1a1870de7",
+      "relations": {
+        "Import": 1,
+        "Interface": 1,
+        "ProvidedContract": 1,
+        "RequiredContract": 1,
+        "Signature": 2
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "c98fe280d1cc22cc4d5fcb40eef0e565628558c9c4dc017467b16b4b3d38b6b6",
+      "statuses": {},
+      "unselected": [],
+      "version": "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-descriptors/0010-balance-transfer": {
+      "callbacks": [],
+      "claims": 14,
+      "closure": 21,
+      "cold": 0,
+      "counts": {
+        "package_call": 14
+      },
+      "current": {
+        "callers": {},
+        "checks": 14,
+        "contexts": "bbe517c04c21e6d6c561a835aa1e136ae11e3ff4a5b1197c3503ff8dd543b7dd",
+        "kinds": {
+          "Boogie": 4,
+          "Z3": 4,
+          "checked_hosted_stdio_conditional": 2,
+          "exact_shared_length": 1,
+          "generic_arithmetic": 2,
+          "numeric_io_conditional": 1
+        },
+        "ok": false,
+        "status": "PROCESS_CASES_PENDING",
+        "stored_call_outcomes": {
+          "VERIFIED": 7,
+          "no_run": 7
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "809b1be706bfbe767fb82f6a8490a3d33ecbb47a6eaed6608f641113878b47a9",
+      "graph": "e0ccfda8b6d841de9ee02731f6d0e6285dfa6729d3ff9b69aaa2ca00b4461963",
+      "imported": 14,
+      "imports": {
+        "balance_ops:native_package": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335",
+        "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      },
+      "layouts": 0,
+      "manifest": "7b804017a1dec8498c3ad800f9c350645df8177d44f52508f45c4e1dc220b098",
+      "obligation_kinds": {
+        "body_conformance": 14,
+        "call_compatibility": 14
+      },
+      "obligations": "9818c6200274bf4241488bbd33148b93e5beb67dff5727f86fcab33d51218db5",
+      "relations": {
+        "Import": 2,
+        "Interface": 14,
+        "ProvidedContract": 1,
+        "RequiredContract": 10,
+        "Signature": 13
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "edada85b25554f9e3b12273a59f55d879e8470fc6ddb81a35517ce2d1703d1fd",
+      "statuses": {
+        "NOT_RUN": 14,
+        "PASSED": 28,
+        "VERIFIED": 21
+      },
+      "unselected": [],
+      "version": "b4f3e7a1f908b699440282ecc60d7d24d39888233302ac755bbf55b4fe71ed88",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-x86_64/0001-hello-world": {
+      "callbacks": [],
+      "claims": 2,
+      "closure": 7,
+      "cold": 0,
+      "counts": {
+        "package_call": 2
+      },
+      "current": {
+        "callers": {},
+        "checks": 2,
+        "contexts": "ce17d62ffc33ba7e88c7a9a6e0a95be1d452ac77f9cc9d48df136cb34b3349fa",
+        "kinds": {
+          "checked_hosted_stdio_conditional": 2
+        },
+        "ok": false,
+        "status": "PROCESS_CASES_PENDING",
+        "stored_call_outcomes": {
+          "no_run": 2
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "8eff21aae18a046463698fea071c7f0b9f81398484263d694e977fe8e0a6f2fb",
+      "graph": "29a8eeab31cca477183470d0f38d8926e19d8057d563071f7d44ff3d245c97b7",
+      "imported": 2,
+      "imports": {
+        "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      },
+      "layouts": 0,
+      "manifest": "88afaf75bdbd75e64876710ff19044d52058b3c617421f068ec90a1ca7a9e121",
+      "obligation_kinds": {
+        "body_conformance": 5,
+        "call_compatibility": 2
+      },
+      "obligations": "9283533b7913be3d030f15ac8b489f3b4ea3edf1037d34450ec0954aa9dcf27c",
+      "relations": {
+        "Import": 1,
+        "Interface": 2,
+        "ProvidedContract": 1,
+        "RequiredContract": 1,
+        "Signature": 3
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "ded66adc34e63249aaff02581ad7d8511113a8be84cebe4695e016108e46f3f7",
+      "statuses": {
+        "NOT_RUN": 5,
+        "PASSED": 10
+      },
+      "unselected": [],
+      "version": "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-x86_64/0002-echo": {
+      "callbacks": [],
+      "claims": 3,
+      "closure": 8,
+      "cold": 0,
+      "counts": {
+        "package_call": 3
+      },
+      "current": {
+        "callers": {},
+        "checks": 3,
+        "contexts": "66066a5e7d58248e6027b7b96bc5e01b25696cc704a4fd32a59cb49df1ca83fe",
+        "kinds": {
+          "Z3": 1,
+          "checked_hosted_stdio_conditional": 2
+        },
+        "ok": false,
+        "status": "PROCESS_CASES_PENDING",
+        "stored_call_outcomes": {
+          "VERIFIED": 1,
+          "no_run": 2
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "81932a2e4911470e2e4a07c73e4f6f92ed8f9674458a08d9d4abdacd6f3eea6b",
+      "graph": "05efd7331a406b60056d23c1476891f4b50003563cc916e83b428158fa2bfd9b",
+      "imported": 3,
+      "imports": {
+        "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      },
+      "layouts": 0,
+      "manifest": "28d112b5be2bc29558c7b2c33fd8e8d5602fdbd16a28abb2fc7114eb89bc8dd3",
+      "obligation_kinds": {
+        "body_conformance": 9,
+        "call_compatibility": 3
+      },
+      "obligations": "155727c32a1e630d8c02e355aded63c19adc319cfc489b42f88ee23f13ba60e2",
+      "relations": {
+        "Import": 1,
+        "Interface": 3,
+        "ProvidedContract": 1,
+        "RequiredContract": 2,
+        "Signature": 4
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "1a1760e4c3b7a51da3d544491381758be354604bc0d4a7aa2c0aba40c6f5e8b7",
+      "statuses": {
+        "NOT_RUN": 9,
+        "PASSED": 18,
+        "VERIFIED": 3
+      },
+      "unselected": [],
+      "version": "1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-x86_64/0003-calculator": {
+      "callbacks": [],
+      "claims": 22,
+      "closure": 31,
+      "cold": 0,
+      "counts": {
+        "package_call": 22
+      },
+      "current": {
+        "callers": {},
+        "checks": 22,
+        "contexts": "47ab6c70962385b34a26e6dc47a8eb67f3140f7122a1defd29b73baca4fd4c20",
+        "kinds": {
+          "Boogie": 6,
+          "Z3": 7,
+          "checked_hosted_stdio_conditional": 2,
+          "exact_shared_length": 1,
+          "generic_arithmetic": 3,
+          "numeric_io_conditional": 3
+        },
+        "ok": false,
+        "status": "PROCESS_CASES_PENDING",
+        "stored_call_outcomes": {
+          "PROVED_UNDER_ASSUMPTION": 1,
+          "VERIFIED": 12,
+          "no_run": 9
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "90f473ff76b95bf8b7c2e6ac1b3d3a3f6a6ef1e7acafa490ffd8c5d50c367196",
+      "graph": "6f8f78d5205d8b78b87145c2d615f5e230d9eb7c38598d6a83e72c9ade155e8b",
+      "imported": 22,
+      "imports": {
+        "calculator_ops:native_package": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737",
+        "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      },
+      "layouts": 0,
+      "manifest": "734302b601723b15d8b07d2a06ded3b133807dee6117546eedef43b9cfa64c35",
+      "obligation_kinds": {
+        "body_conformance": 27,
+        "call_compatibility": 22
+      },
+      "obligations": "e8295e9593a20c44e563ec1008b6661abaf067eed502737030c4512d9ae5f3f4",
+      "relations": {
+        "Import": 2,
+        "Interface": 22,
+        "ProvidedContract": 1,
+        "RequiredContract": 17,
+        "Signature": 16
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "7c08947ffb3d8ce4bb9bf57b6f942e29eb6bd6404d0efbc1c94b66ad8ea8804e",
+      "statuses": {
+        "NOT_RUN": 27,
+        "PASSED": 54,
+        "PROVED_UNDER_ASSUMPTION": 3,
+        "VERIFIED": 36
+      },
+      "unselected": [],
+      "version": "2d625062059689ddae8281b73d0e1bd4c54c28c03a41ac4aa0e10a14078e8af8",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-x86_64/0009-syscall-hello-world": {
+      "callbacks": [],
+      "claims": 1,
+      "closure": 2,
+      "cold": 0,
+      "counts": {
+        "package_call": 1
+      },
+      "current": {
+        "callers": {},
+        "checks": 1,
+        "contexts": "29ad47a31913e347d129de1c40a31a7aba4943ee235c1f18e768e83606008170",
+        "kinds": {
+          "checked_literal_write_conditional": 1
+        },
+        "ok": true,
+        "status": "ASSUMPTIONS_RECORDED",
+        "stored_call_outcomes": {
+          "no_run": 1
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "70938ff3397e845a6649d44358277f53b177aebc43461bbe51b692b0b9cc3f28",
+      "graph": "bdf980b2ca504fe7485afda88d39306149956fb3333e0fbcab6c3fd163a0d06f",
+      "imported": 1,
+      "imports": {
+        "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "layouts": 0,
+      "manifest": "5b705b3625b5a4dd8ea12a16c38d1b53eebaa468c3736d3a39c9cb05e55198d2",
+      "obligation_kinds": {
+        "call_compatibility": 1
+      },
+      "obligations": "d573a987d4fd318154258f33b911565c5e5d6ed1224ffcae3200b5d344c46668",
+      "relations": {
+        "Import": 1,
+        "Interface": 1,
+        "ProvidedContract": 1,
+        "RequiredContract": 1,
+        "Signature": 2
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "d64ad9f621de9d0a226de1ca1082867da5caf8d8f04aad8b5ade43d6a653450e",
+      "statuses": {},
+      "unselected": [],
+      "version": "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "examples/profiles/linux-x86_64/0010-balance-transfer": {
+      "callbacks": [],
+      "claims": 14,
+      "closure": 21,
+      "cold": 0,
+      "counts": {
+        "package_call": 14
+      },
+      "current": {
+        "callers": {},
+        "checks": 14,
+        "contexts": "c71dedd12644da11a535b10c5277270edad87e62a3ae085751ba7b873b4cbf29",
+        "kinds": {
+          "Boogie": 4,
+          "Z3": 4,
+          "checked_hosted_stdio_conditional": 2,
+          "exact_shared_length": 1,
+          "generic_arithmetic": 2,
+          "numeric_io_conditional": 1
+        },
+        "ok": false,
+        "status": "PROCESS_CASES_PENDING",
+        "stored_call_outcomes": {
+          "VERIFIED": 7,
+          "no_run": 7
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "809b1be706bfbe767fb82f6a8490a3d33ecbb47a6eaed6608f641113878b47a9",
+      "graph": "0bba6158b5ac695401eb181e6b77776f006c3ca9d7975087969dbbb08a0faf58",
+      "imported": 14,
+      "imports": {
+        "balance_ops:native_package": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335",
+        "stdlib:native_package": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+      },
+      "layouts": 0,
+      "manifest": "7b804017a1dec8498c3ad800f9c350645df8177d44f52508f45c4e1dc220b098",
+      "obligation_kinds": {
+        "body_conformance": 14,
+        "call_compatibility": 14
+      },
+      "obligations": "1c075b5aede93843e5b4a9adb18418a6dad64b101b0e0c7881772d620db1a9ec",
+      "relations": {
+        "Import": 2,
+        "Interface": 14,
+        "ProvidedContract": 1,
+        "RequiredContract": 10,
+        "Signature": 13
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "edada85b25554f9e3b12273a59f55d879e8470fc6ddb81a35517ce2d1703d1fd",
+      "statuses": {
+        "NOT_RUN": 14,
+        "PASSED": 28,
+        "VERIFIED": 21
+      },
+      "unselected": [],
+      "version": "b4f3e7a1f908b699440282ecc60d7d24d39888233302ac755bbf55b4fe71ed88",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/bootstrap_rust_compiller": {
+      "callbacks": [],
+      "claims": 62,
+      "closure": 70,
+      "cold": 0,
+      "counts": {
+        "direct_call": 164,
+        "explicit_provider_context": 2,
+        "package_call": 349,
+        "provider_implementation": 9
+      },
+      "current": {
+        "callers": {
+          "empty_contract": 30
+        },
+        "checks": 349,
+        "contexts": "252754a0da91a3e37d339a095e11b30a7866ec76b47330d47d80cb58a08df196",
+        "kinds": {
+          "Z3": 1,
+          "selected_io": 8,
+          "sequence": 14,
+          "sequence_with_abort": 16
+        },
+        "ok": true,
+        "status": "PARTIALLY_VERIFIED",
+        "stored_call_outcomes": {
+          "PROVED_UNDER_ASSUMPTION": 2,
+          "VERIFIED": 1,
+          "no_run": 6
+        }
+      },
+      "declarations": 0,
+      "direct": 53,
+      "foreign": 0,
+      "functions": "94d7eb38a9d76b20313b33079fc65f53422514160b460b58e35ee2e1bcfe89f9",
+      "graph": "9fe3f5d56af80dcd2efecb164bdb36ed679921b5acb7a62717d4ed98ab0b6bb1",
+      "imported": 39,
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "layouts": 0,
+      "manifest": "5afd1155ee7ccb19ec503ee1dda065f539c4ce3268965966bd5ba80c6adbdac4",
+      "obligation_kinds": {
+        "call_compatibility": 62
+      },
+      "obligations": "7813e63f96ce867ae410f0bd2ffb11f8e2d6aaa25787643665be89b580758991",
+      "relations": {
+        "Callee": 53,
+        "Constant": 2,
+        "Import": 20,
+        "Interface": 39,
+        "ProvidedContract": 35,
+        "RequiredContract": 53,
+        "Signature": 72,
+        "Structure": 2
+      },
+      "rows": 35,
+      "selected": 35,
+      "sites": "f19b3cec760f01d9c47b14443458b6f63e28152ab847cf917e537d9757bd3c56",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 4,
+        "VERIFIED": 2
+      },
+      "unselected": [],
+      "version": "316b7414f7158e8aa24baf338015e2122d25689f54409987a2faf3f59c1a6e8d",
+      "without_claim": 30,
+      "without_claim_by_name": {
+        "stdlib.append_bytes": 1,
+        "stdlib.extend_from_slice": 13,
+        "stdlib.to_vec": 16
+      }
+    },
+    "packages/bootstrap_scalar_stdio": {
+      "callbacks": [],
+      "claims": 4,
+      "closure": 12,
+      "cold": 0,
+      "counts": {
+        "package_call": 4
+      },
+      "current": {
+        "callers": {},
+        "checks": 4,
+        "contexts": "6c76077fa48a84062de6e9dbd79d855ed27ef9d1e7745edc676a79a4b5fffeb6",
+        "kinds": {
+          "checked_bootstrap_read_tail_conditional": 1,
+          "checked_bootstrap_stdin_tail_conditional": 1,
+          "checked_bootstrap_stdout_tail_conditional": 1,
+          "checked_bootstrap_write_all_tail_conditional": 1
+        },
+        "ok": true,
+        "status": "ASSUMPTIONS_RECORDED",
+        "stored_call_outcomes": {
+          "PROVED_UNDER_ASSUMPTION": 1,
+          "no_run": 3
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "8de315b9345369a9176e9598d71ec63631acda13597bbd17652e0256ec4c170d",
+      "graph": "8e88df5c661e14939f28351b8df78caf360a86b031aeb8c095197f03cf8233d5",
+      "imported": 4,
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "layouts": 0,
+      "manifest": "e98cad3ecf4814d0ed296557d8e43faf1fab92a4fa4a419789a0fa8d4f68af89",
+      "obligation_kinds": {
+        "call_compatibility": 4
+      },
+      "obligations": "a2a04aa44eeb82b396e833b7104e837d477489766198e76618abee40e4a61f75",
+      "relations": {
+        "Import": 4,
+        "Interface": 4,
+        "ProvidedContract": 4,
+        "RequiredContract": 4,
+        "Signature": 4,
+        "Structure": 5
+      },
+      "rows": 4,
+      "selected": 4,
+      "sites": "5dcacef59662bd403e7d001f0986f2b47860a2083b8b27c76a20a75460247aaa",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 2
+      },
+      "unselected": [],
+      "version": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/bootstrap_spg_framing": {
+      "callbacks": [],
+      "claims": 147,
+      "closure": 164,
+      "cold": 0,
+      "counts": {
+        "direct_call": 159,
+        "dispatch_Direct": 76,
+        "dispatch_Import": 72,
+        "explicit_provider_context": 2,
+        "package_call": 109,
+        "provider_implementation": 9,
+        "record_direct": 31
+      },
+      "current": {
+        "callers": {
+          "sequence": 86
+        },
+        "checks": 109,
+        "contexts": "712644ebffb84ce7b2e89f4ce9a9753cf0d9fd14d204ddc47b4aa7351a86e309",
+        "kinds": {
+          "selected_io": 9,
+          "sequence": 55,
+          "sequence_with_abort": 31
+        },
+        "ok": true,
+        "status": "PARTIALLY_VERIFIED",
+        "stored_call_outcomes": {
+          "PROVED_UNDER_ASSUMPTION": 2,
+          "no_run": 7
+        }
+      },
+      "declarations": 0,
+      "direct": 138,
+      "foreign": 0,
+      "functions": "0a6e294eacd92ea9b9dd7bd89386b8a0b05a94b4c19ecd3c246ea08fa61cb6c1",
+      "graph": "ad8847ed4b8452d6734323364dee0a927fe57b5b3b0ef958ad8d4024d5516192",
+      "imported": 95,
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "layouts": 0,
+      "manifest": "8019d93776746e2ccd512bc364f36b7fbc5751273012009222624a75de0cda1b",
+      "obligation_kinds": {
+        "body_conformance": 106,
+        "call_compatibility": 147,
+        "public_refinement": 53
+      },
+      "obligations": "15fee6ecc83f3d7b17a108dbb56403f717565549527dd04e575a5dd58ba7e7d2",
+      "relations": {
+        "Callee": 138,
+        "Constant": 5,
+        "Import": 33,
+        "Interface": 95,
+        "ProvidedContract": 55,
+        "RequiredContract": 227,
+        "Signature": 149,
+        "Structure": 3
+      },
+      "rows": 55,
+      "selected": 55,
+      "sites": "913855e26898334ef1ef21d2e72ea953ad76ef516f906ef2741e5b46723f6178",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 4,
+        "VERIFIED": 536
+      },
+      "unselected": [],
+      "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a",
+      "without_claim": 86,
+      "without_claim_by_name": {
+        "stdlib.extend_from_slice": 29,
+        "stdlib.push_value": 26,
+        "stdlib.to_vec": 31
+      }
+    },
+    "packages/profiles/darwin/darwin_io": {
+      "callbacks": [],
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {
+        "foreign": 10
+      },
+      "current": {
+        "status": "stored_only"
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 10,
+      "functions": "569855527d760f2e28caf4602b00b2cdcc03e88dfe45f26949b319cd1ff56a32",
+      "graph": "49c034b63966c434c5453f41e6ced95429bb75834e83a14b3584fde3cbaad8da",
+      "imported": 0,
+      "imports": {
+        "System:shared_library_only": null
+      },
+      "layouts": 0,
+      "manifest": "d2ec14933ac04f55a5e33f0dc7919ea7c427eecb76f1b05102fd04e243f9771e",
+      "obligation_kinds": {},
+      "obligations": "44136fa355b3678a1146ad16f7e8649e94fb4fc21fe77e8310c060f61caaff8a",
+      "relations": {
+        "Import": 10,
+        "ProvidedContract": 10,
+        "Signature": 10
+      },
+      "rows": 10,
+      "selected": 10,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {},
+      "unselected": [],
+      "version": "a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/darwin/stdlib": {
+      "callbacks": [
+        [
+          "2d9ba7bbb0dadb2442456445f754abce47fde3272fbba3a44e297916297ca2dc",
+          "split",
+          "CallableMut<Shared<T>, Bool>",
+          "18587e82cf1aee3415615ca86fed85629907d25646fc1ec0bb6cf7df64b90de1"
+        ],
+        [
+          "34f8dc74f48460e75a09a18d07ecc15231b1cfdff4f487ae95959d1fbb34d715",
+          "slice_position",
+          "CallableMut<Shared<T>, Bool>",
+          "6a87f37ae8704e9af3257521f73b9097a6d914c1b61854135edb0972798016f6"
+        ],
+        [
+          "98ffd638e86aa16a997b72dc63bf399ef37583eea80b355a2ca8236f040070f4",
+          "iterator_position",
+          "CallableMut<T, Bool>",
+          "a336bc75364dd69b1e9828b276fdae866126c483a7daea14d157399d9110bdd4"
+        ],
+        [
+          "d06f1afad62b988c217bd955dfff8f5a9c9c5ea0e6a8ce1f59ac21ba60c05abc",
+          "filter",
+          "CallableMut<Shared<T>, Bool>",
+          "92613b92b8f6b07d5b0408328f134cd01ef8c312e71c3c02dd1dee476f483b14"
+        ],
+        [
+          "d1714d5481c1a0859dd247c467c28c925f8873f8d173a5e00982acb086f7fc13",
+          "and_then",
+          "Callable<T,Option<U>>",
+          "800295b19fdf2d2f13b917b2ea3038835af05ebeb47fbdb11d54d9c724fbfc5e"
+        ]
+      ],
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "current": {
+        "status": "stored_only"
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "7579b005a9c323d003cd98bb5f0699d235b9ed0309d4622d5593bf9a5741d7a8",
+      "graph": "313b03640598b3a233880b932f251581589fd1c52bd310d8453357b35d0ef031",
+      "imported": 0,
+      "imports": {},
+      "layouts": 3,
+      "manifest": "11757658324e9d98ff870db73c1641b1a60739f3e66970b3232c079489887fa1",
+      "obligation_kinds": {
+        "body_conformance": 32,
+        "public_refinement": 18
+      },
+      "obligations": "f3bf63cf0d1759460ee4e1ea1cd4f8378712accdc231fdc6cdd1658f7581ed82",
+      "relations": {
+        "ProvidedContract": 21,
+        "Signature": 21
+      },
+      "rows": 21,
+      "selected": 21,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "VERIFIED": 86
+      },
+      "unselected": [],
+      "version": "6831691c6ed2f47d0d2e9b5b39b488f43ab0ef19b7e435f14dd7960050e54d41",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-core/libc": {
+      "callbacks": [],
+      "claims": 12,
+      "closure": 14,
+      "cold": 0,
+      "counts": {
+        "package_call": 12
+      },
+      "current": {
+        "callers": {},
+        "checks": 12,
+        "contexts": "0c6200b154a5368d3cf27b7713a5e61349a69c77b0972f35b5496f6aa563a090",
+        "kinds": {
+          "errno_adapter_conditional": 12
+        },
+        "ok": true,
+        "status": "PARTIALLY_VERIFIED",
+        "stored_call_outcomes": {
+          "no_run": 12
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "b70008bb576b43a458f23b8b53f33c3db5dd3ae4f8f0d0c047abed515237297f",
+      "graph": "4812fd0453544cf1c04b297e14d57abff51baecb14aec3db9ff26fb7470878d1",
+      "imported": 12,
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "layouts": 0,
+      "manifest": "c933774fa52e0c35031fa64b7af07e51f040d4411676a64381d88ac172b553d3",
+      "obligation_kinds": {
+        "body_conformance": 10,
+        "call_compatibility": 12,
+        "public_refinement": 6
+      },
+      "obligations": "7faa0fb3fb718b53d75182ebf9219d9ba5634e551f7e7341ef3373b2221974bb",
+      "relations": {
+        "Import": 7,
+        "Interface": 12,
+        "ProvidedContract": 9,
+        "RequiredContract": 5,
+        "Signature": 15
+      },
+      "rows": 9,
+      "selected": 6,
+      "sites": "a9ecd2e756343b779a866f439be32e5c018520f2746f9a7c187519196aaaa3f6",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 30,
+        "VERIFIED": 18
+      },
+      "unselected": [
+        "463e753baf78670b1ecc5e1118196f0eee7e4a615144d929c78d51373e35a943",
+        "66195ac55dfc3efedd3d738e5c3069e3aa604c7155e178710560750c557d9f2f",
+        "6c40184a85f11e7c14578713f86d0e7a94bb797b9e6f1d7db0f66c3cebbdd07d"
+      ],
+      "version": "4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-core/libm": {
+      "callbacks": [],
+      "claims": 113,
+      "closure": 113,
+      "cold": 0,
+      "counts": {
+        "float_direct_call": 120
+      },
+      "current": {
+        "status": "stored_only"
+      },
+      "declarations": 0,
+      "direct": 113,
+      "foreign": 0,
+      "functions": "991df548a72dafe0e79231d59aabad573d02b9bdedabd836961ed1917f190986",
+      "graph": "049b8504e25766ecded6d210b74fcfada8eae4226243fc4666fcf3cf709425c5",
+      "imported": 0,
+      "imports": {},
+      "layouts": 0,
+      "manifest": "0a35a93770af771ee9e842721aec37157a9372930ad956903b9457123e2f79e8",
+      "obligation_kinds": {
+        "body_conformance": 132,
+        "call_compatibility": 113,
+        "public_refinement": 143
+      },
+      "obligations": "a1753f768312d0db26ff6516f037e0a66c3f8ba716a5499a36603bd83198f572",
+      "relations": {
+        "Callee": 113,
+        "ProvidedContract": 121,
+        "RequiredContract": 113,
+        "Signature": 121
+      },
+      "rows": 121,
+      "selected": 121,
+      "sites": "134ce9a0c713b30f299b4b2bef134d7bdd746c4f0ee1b9e484c9b7f37a884689",
+      "statuses": {
+        "UNKNOWN": 375,
+        "VERIFIED": 1144
+      },
+      "unselected": [],
+      "version": "a8d5a70d86c5d6d0570a61fd490a5e162ecbf9cfc1adb94796917dffa4313a27",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-core/stdlib": {
+      "callbacks": [
+        [
+          "2d9ba7bbb0dadb2442456445f754abce47fde3272fbba3a44e297916297ca2dc",
+          "split",
+          "CallableMut<Shared<T>, Bool>",
+          "18587e82cf1aee3415615ca86fed85629907d25646fc1ec0bb6cf7df64b90de1"
+        ],
+        [
+          "34f8dc74f48460e75a09a18d07ecc15231b1cfdff4f487ae95959d1fbb34d715",
+          "slice_position",
+          "CallableMut<Shared<T>, Bool>",
+          "6a87f37ae8704e9af3257521f73b9097a6d914c1b61854135edb0972798016f6"
+        ],
+        [
+          "98ffd638e86aa16a997b72dc63bf399ef37583eea80b355a2ca8236f040070f4",
+          "iterator_position",
+          "CallableMut<T, Bool>",
+          "a336bc75364dd69b1e9828b276fdae866126c483a7daea14d157399d9110bdd4"
+        ],
+        [
+          "d06f1afad62b988c217bd955dfff8f5a9c9c5ea0e6a8ce1f59ac21ba60c05abc",
+          "filter",
+          "CallableMut<Shared<T>, Bool>",
+          "92613b92b8f6b07d5b0408328f134cd01ef8c312e71c3c02dd1dee476f483b14"
+        ],
+        [
+          "d1714d5481c1a0859dd247c467c28c925f8873f8d173a5e00982acb086f7fc13",
+          "and_then",
+          "Callable<T,Option<U>>",
+          "800295b19fdf2d2f13b917b2ea3038835af05ebeb47fbdb11d54d9c724fbfc5e"
+        ]
+      ],
+      "claims": 23,
+      "closure": 31,
+      "cold": 0,
+      "counts": {
+        "direct_call": 2,
+        "file_release": 1,
+        "interface_call": 10,
+        "package_call": 19
+      },
+      "current": {
+        "callers": {
+          "empty_contract": 1,
+          "sequence": 5
+        },
+        "checks": 20,
+        "contexts": "cad935c771ed97b2a81ac6cf3939a91f9c6648c8a9060edb04a54ffc19d39579",
+        "kinds": {
+          "assumed_abort": 6,
+          "checked_file_open_conditional": 3,
+          "checked_file_read_conditional": 1,
+          "checked_file_seek_conditional": 1,
+          "checked_file_write_conditional": 1,
+          "checked_owned_close_conditional": 1,
+          "checked_stdio_acquisition_conditional": 3,
+          "conditional_release": 1
+        },
+        "ok": true,
+        "status": "PARTIALLY_VERIFIED",
+        "stored_call_outcomes": {
+          "no_run": 11
+        }
+      },
+      "declarations": 0,
+      "direct": 12,
+      "foreign": 0,
+      "functions": "0ce3fc6dee3e8a50f0ed0db6a24f69e8e6f03b7ad202549af87101371f758926",
+      "graph": "6421df4a85539c47cda58bfcb78be8c1f845e46feb35a166d6bf6bcb15c5ef0b",
+      "imported": 17,
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "layouts": 4,
+      "manifest": "7e260b1eb1e687bac66508a39dfa9cdd8d6ca4dc1bf6da547cad2b9899fe57b1",
+      "obligation_kinds": {
+        "body_conformance": 50,
+        "call_compatibility": 23,
+        "public_refinement": 29
+      },
+      "obligations": "19ed9d1dbf4821d35862195a1f0683022ced9e908a7a8e767b282bbb140c339f",
+      "relations": {
+        "Callee": 12,
+        "Constant": 18,
+        "Import": 15,
+        "Interface": 17,
+        "ProvidedContract": 44,
+        "RequiredContract": 26,
+        "Signature": 61,
+        "Structure": 12,
+        "StructureType": 3
+      },
+      "rows": 44,
+      "selected": 44,
+      "sites": "3ee42fce21fb86648fb1c99aa77f164a2d52730a80e8c4a9adedd6f4a8d28459",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 42,
+        "VERIFIED": 221
+      },
+      "unselected": [],
+      "version": "fda3e677bb767ab27d9b95501ff9e922da9f118988ad8070e31b64b6d27fa1b2",
+      "without_claim": 6,
+      "without_claim_by_name": {
+        "builtin.trap": 6
+      }
+    },
+    "packages/profiles/linux-descriptor-bootstrap/bootstrap_scalar_stdio": {
+      "callbacks": [],
+      "claims": 4,
+      "closure": 12,
+      "cold": 0,
+      "counts": {
+        "package_call": 4
+      },
+      "current": {
+        "callers": {},
+        "checks": 4,
+        "contexts": "10851fddef8c540dd4211731c7f80ef956a9eb4e37bf4754977fc250fb30c350",
+        "kinds": {
+          "checked_bootstrap_read_tail_conditional": 1,
+          "checked_bootstrap_stdin_tail_conditional": 1,
+          "checked_bootstrap_stdout_tail_conditional": 1,
+          "checked_bootstrap_write_all_tail_conditional": 1
+        },
+        "ok": true,
+        "status": "ASSUMPTIONS_RECORDED",
+        "stored_call_outcomes": {
+          "PROVED_UNDER_ASSUMPTION": 1,
+          "no_run": 3
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "8de315b9345369a9176e9598d71ec63631acda13597bbd17652e0256ec4c170d",
+      "graph": "5fc8b137f10332340e30f76aa4dbcb2a672eccc203480dd0407c1c293716dc2c",
+      "imported": 4,
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "layouts": 0,
+      "manifest": "e98cad3ecf4814d0ed296557d8e43faf1fab92a4fa4a419789a0fa8d4f68af89",
+      "obligation_kinds": {
+        "call_compatibility": 4
+      },
+      "obligations": "60e14a951b2afe6e0c8995bbdf1d1cf510d0c46a5406e03e2796e96ce35720da",
+      "relations": {
+        "Import": 4,
+        "Interface": 4,
+        "ProvidedContract": 4,
+        "RequiredContract": 4,
+        "Signature": 4,
+        "Structure": 5
+      },
+      "rows": 4,
+      "selected": 4,
+      "sites": "5dcacef59662bd403e7d001f0986f2b47860a2083b8b27c76a20a75460247aaa",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 2
+      },
+      "unselected": [],
+      "version": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-descriptor-bootstrap/stdlib": {
+      "callbacks": [],
+      "claims": 22,
+      "closure": 30,
+      "cold": 0,
+      "counts": {
+        "direct_call": 2,
+        "file_release": 1,
+        "interface_call": 9,
+        "package_call": 18
+      },
+      "current": {
+        "callers": {
+          "empty_contract": 1,
+          "sequence": 4
+        },
+        "checks": 19,
+        "contexts": "a9103ef30923d2179dce779847b3a6c922ff5978e5526a1a052bd877469f6fdf",
+        "kinds": {
+          "assumed_abort": 5,
+          "checked_file_open_conditional": 3,
+          "checked_file_read_conditional": 1,
+          "checked_file_seek_conditional": 1,
+          "checked_file_write_conditional": 1,
+          "checked_owned_close_conditional": 1,
+          "checked_stdio_acquisition_conditional": 3,
+          "conditional_release": 1
+        },
+        "ok": true,
+        "status": "PARTIALLY_VERIFIED",
+        "stored_call_outcomes": {
+          "no_run": 11
+        }
+      },
+      "declarations": 0,
+      "direct": 11,
+      "foreign": 0,
+      "functions": "83566feefec7a64dd3f06caf56e1a6909e51d157a9b80a9d010ab6a34aeb53fc",
+      "graph": "61668c66598bb7ebbd75b5de1bf31ca395508f85b69824fa8d6b407747875715",
+      "imported": 16,
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+      },
+      "layouts": 4,
+      "manifest": "fa742add340dd70f3d8d11944d6c70964823eda941f4adad63464493692f3187",
+      "obligation_kinds": {
+        "body_conformance": 23,
+        "call_compatibility": 22,
+        "public_refinement": 13
+      },
+      "obligations": "6b6d1c1c8b2b67de14c4d4d38613d4649a5568a2b21136085d9d5e2fdea3a1d5",
+      "relations": {
+        "Callee": 11,
+        "Constant": 18,
+        "Import": 14,
+        "Interface": 16,
+        "ProvidedContract": 25,
+        "RequiredContract": 24,
+        "Signature": 41,
+        "Structure": 12,
+        "StructureType": 3
+      },
+      "rows": 25,
+      "selected": 25,
+      "sites": "5c3e452399a4d2fa701017f94ba0034c23e7480144024d8e2170f9d914cda5ff",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 24,
+        "VERIFIED": 66
+      },
+      "unselected": [],
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "without_claim": 5,
+      "without_claim_by_name": {
+        "builtin.trap": 5
+      }
+    },
+    "packages/profiles/linux-descriptors/libc": {
+      "callbacks": [],
+      "claims": 27,
+      "closure": 34,
+      "cold": 0,
+      "counts": {
+        "package_call": 27
+      },
+      "current": {
+        "callers": {},
+        "checks": 27,
+        "contexts": "072e39af85b21e99f046842f6ea8273302608bdd6b47ef2d4cefcfcaed198252",
+        "kinds": {
+          "errno_adapter_conditional": 27
+        },
+        "ok": true,
+        "status": "PARTIALLY_VERIFIED",
+        "stored_call_outcomes": {
+          "no_run": 27
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "ea379e060714d573d22bfb1a02e8800c55871f10621d8bf21723274bcbcdfb81",
+      "graph": "02d6d55b9c0ce34d10159a455049ad27043e4f63c142fcbf3bd77c1239241969",
+      "imported": 27,
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+      },
+      "layouts": 0,
+      "manifest": "daa7e328474cec35874e52d9419b2f7172837d6dd54b5b30a430263a55807e8f",
+      "obligation_kinds": {
+        "body_conformance": 15,
+        "call_compatibility": 27,
+        "public_refinement": 11
+      },
+      "obligations": "9a66c977931717a188cc9df1737b4ac84050554c81fa935b05a44da3e692e19d",
+      "relations": {
+        "Import": 17,
+        "Interface": 27,
+        "ProvidedContract": 14,
+        "RequiredContract": 10,
+        "Signature": 30
+      },
+      "rows": 14,
+      "selected": 11,
+      "sites": "587e7172bbad11101318a4c044d0bf022e3b34466f80fe30a0d5ff27e57d995a",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 40,
+        "VERIFIED": 12
+      },
+      "unselected": [
+        "463e753baf78670b1ecc5e1118196f0eee7e4a615144d929c78d51373e35a943",
+        "66195ac55dfc3efedd3d738e5c3069e3aa604c7155e178710560750c557d9f2f",
+        "6c40184a85f11e7c14578713f86d0e7a94bb797b9e6f1d7db0f66c3cebbdd07d"
+      ],
+      "version": "9b3af87aa29504033e921cf66cb08c9b63a2e7a3d8481d86dd3ac92852692f47",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-descriptors/stdlib": {
+      "callbacks": [
+        [
+          "2d9ba7bbb0dadb2442456445f754abce47fde3272fbba3a44e297916297ca2dc",
+          "split",
+          "CallableMut<Shared<T>, Bool>",
+          "18587e82cf1aee3415615ca86fed85629907d25646fc1ec0bb6cf7df64b90de1"
+        ],
+        [
+          "34f8dc74f48460e75a09a18d07ecc15231b1cfdff4f487ae95959d1fbb34d715",
+          "slice_position",
+          "CallableMut<Shared<T>, Bool>",
+          "6a87f37ae8704e9af3257521f73b9097a6d914c1b61854135edb0972798016f6"
+        ],
+        [
+          "d06f1afad62b988c217bd955dfff8f5a9c9c5ea0e6a8ce1f59ac21ba60c05abc",
+          "filter",
+          "CallableMut<Shared<T>, Bool>",
+          "92613b92b8f6b07d5b0408328f134cd01ef8c312e71c3c02dd1dee476f483b14"
+        ],
+        [
+          "d1714d5481c1a0859dd247c467c28c925f8873f8d173a5e00982acb086f7fc13",
+          "and_then",
+          "Callable<T,Option<U>>",
+          "800295b19fdf2d2f13b917b2ea3038835af05ebeb47fbdb11d54d9c724fbfc5e"
+        ]
+      ],
+      "claims": 22,
+      "closure": 30,
+      "cold": 0,
+      "counts": {
+        "direct_call": 2,
+        "file_release": 1,
+        "interface_call": 9,
+        "package_call": 18
+      },
+      "current": {
+        "callers": {
+          "empty_contract": 1,
+          "sequence": 4
+        },
+        "checks": 19,
+        "contexts": "8dbe88c95ba4ee863bab2938f4ae5e56568ae42d00783dc56bd14317cbc0f33e",
+        "kinds": {
+          "assumed_abort": 5,
+          "checked_file_open_conditional": 3,
+          "checked_file_read_conditional": 1,
+          "checked_file_seek_conditional": 1,
+          "checked_file_write_conditional": 1,
+          "checked_owned_close_conditional": 1,
+          "checked_stdio_acquisition_conditional": 3,
+          "conditional_release": 1
+        },
+        "ok": true,
+        "status": "PARTIALLY_VERIFIED",
+        "stored_call_outcomes": {
+          "no_run": 11
+        }
+      },
+      "declarations": 0,
+      "direct": 11,
+      "foreign": 0,
+      "functions": "9347450692b21656c3091f11f4c651a3b1dc72c7e2bff91dcd1f851091db0f12",
+      "graph": "9db8cc05b7b3b058696b9dab642d228da48e0561e4a16c8f7f9cef3aedb3f6e0",
+      "imported": 16,
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+      },
+      "layouts": 4,
+      "manifest": "2f01c574f73feed1bbb5fc19055ce2fe8a8ed6fa1c672c6034d3d258a5b0b7a2",
+      "obligation_kinds": {
+        "body_conformance": 49,
+        "call_compatibility": 22,
+        "public_refinement": 28
+      },
+      "obligations": "78e61280bbd9df85c4a48b44f787b7fa0c4af9ebe8ee9ad240767367f7954da1",
+      "relations": {
+        "Callee": 11,
+        "Constant": 18,
+        "Import": 14,
+        "Interface": 16,
+        "ProvidedContract": 43,
+        "RequiredContract": 24,
+        "Signature": 59,
+        "Structure": 12,
+        "StructureType": 3
+      },
+      "rows": 43,
+      "selected": 43,
+      "sites": "5c3e452399a4d2fa701017f94ba0034c23e7480144024d8e2170f9d914cda5ff",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 24,
+        "VERIFIED": 144
+      },
+      "unselected": [],
+      "version": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438",
+      "without_claim": 5,
+      "without_claim_by_name": {
+        "builtin.trap": 5
+      }
+    },
+    "packages/profiles/linux-descriptors/syscalls": {
+      "callbacks": [],
+      "claims": 14,
+      "closure": 14,
+      "cold": 0,
+      "counts": {
+        "package_call": 14
+      },
+      "current": {
+        "callers": {},
+        "checks": 14,
+        "contexts": "68d2bfa5b8fc258ce620385b0779ac129844e9c1ce9b49193a78548561db3c76",
+        "kinds": {
+          "primitive_registry_conditional": 14
+        },
+        "ok": true,
+        "status": "ASSUMPTIONS_RECORDED",
+        "stored_call_outcomes": {
+          "no_run": 14
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "a77715dc010319133e3150c64df4576a4c3157044bcea112e66b8383c1143eae",
+      "graph": "88ea6cfebec4f0d2a4de8d3df09b8b0cbdd9c3a6d626f2c848e1a809a4a51a96",
+      "imported": 14,
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      },
+      "layouts": 0,
+      "manifest": "de163e413876aca69c84d9daa361aef7c9dd954c166eade62ae85a73bab26c5f",
+      "obligation_kinds": {
+        "call_compatibility": 14
+      },
+      "obligations": "5f3a9a86612ae6ed268b6cd3613d14f3f66a3b5c07bd6f313a8490e874ab6ad0",
+      "relations": {
+        "Import": 14,
+        "Interface": 14,
+        "ProvidedContract": 14,
+        "RequiredContract": 14,
+        "Signature": 28
+      },
+      "rows": 14,
+      "selected": 14,
+      "sites": "777a7ce8aff44f342146264b0663f97f8f96a112f75b26f0daaa08c767a8427c",
+      "statuses": {},
+      "unselected": [],
+      "version": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-examples/balance_ops": {
+      "callbacks": [],
+      "claims": 1,
+      "closure": 1,
+      "cold": 0,
+      "counts": {
+        "direct_call": 1
+      },
+      "current": {
+        "callers": {},
+        "checks": 0,
+        "contexts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "kinds": {},
+        "ok": true,
+        "status": "VERIFIED",
+        "stored_call_outcomes": {}
+      },
+      "declarations": 0,
+      "direct": 1,
+      "foreign": 0,
+      "functions": "d05e59ff3bc75b2aef975e62fa3754cd8f587f7ea74a3359431c73faee4f0d18",
+      "graph": "4ea5ea9d78b6b45c2bbb9db35c3c2e91fbcf15996bcffa872564375e1c545273",
+      "imported": 0,
+      "imports": {},
+      "layouts": 0,
+      "manifest": "4dab34bc54d6d41741453c1c691dd9406e78e6e48b6962f4e0392f06a9dc578c",
+      "obligation_kinds": {
+        "body_conformance": 4,
+        "call_compatibility": 1,
+        "public_refinement": 3
+      },
+      "obligations": "6507776689b8c953c6ecc38c841afaa434e19d12ebac4869235915961ff9e3cd",
+      "relations": {
+        "Callee": 1,
+        "ProvidedContract": 4,
+        "RequiredContract": 1,
+        "Signature": 4
+      },
+      "rows": 4,
+      "selected": 4,
+      "sites": "17f28e6072d3bab0d1449d9bfa6333fc91700b8125137eae267b611bc3a95602",
+      "statuses": {
+        "VERIFIED": 16
+      },
+      "unselected": [],
+      "version": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-examples/calculator_ops": {
+      "callbacks": [],
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "current": {
+        "callers": {},
+        "checks": 0,
+        "contexts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "kinds": {},
+        "ok": true,
+        "status": "VERIFIED",
+        "stored_call_outcomes": {}
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "e4e915485a5c0a65b8b7f3ec6b2c60167cea3d9f412a5beaa19a7ed19d7c45ec",
+      "graph": "3b27db12f3587c00d9358fba0ba9ef5670f1ea07eed43bb9d680fab9d7abce23",
+      "imported": 0,
+      "imports": {},
+      "layouts": 0,
+      "manifest": "ffd74997273ae7bb68a3fd2121fe2d3cb85a7e14e6110cb83dbb61aeef0dbf0b",
+      "obligation_kinds": {
+        "body_conformance": 4,
+        "public_refinement": 4
+      },
+      "obligations": "5e74e205e78a857126f7904e6c89aba8a968919fcefc1589813195a5833c2bbe",
+      "relations": {
+        "ProvidedContract": 4,
+        "Signature": 4
+      },
+      "rows": 4,
+      "selected": 4,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "VERIFIED": 16
+      },
+      "unselected": [],
+      "version": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-examples/stdlib": {
+      "callbacks": [
+        [
+          "2d9ba7bbb0dadb2442456445f754abce47fde3272fbba3a44e297916297ca2dc",
+          "split",
+          "CallableMut<Shared<T>, Bool>",
+          "18587e82cf1aee3415615ca86fed85629907d25646fc1ec0bb6cf7df64b90de1"
+        ],
+        [
+          "34f8dc74f48460e75a09a18d07ecc15231b1cfdff4f487ae95959d1fbb34d715",
+          "slice_position",
+          "CallableMut<Shared<T>, Bool>",
+          "6a87f37ae8704e9af3257521f73b9097a6d914c1b61854135edb0972798016f6"
+        ],
+        [
+          "d06f1afad62b988c217bd955dfff8f5a9c9c5ea0e6a8ce1f59ac21ba60c05abc",
+          "filter",
+          "CallableMut<Shared<T>, Bool>",
+          "92613b92b8f6b07d5b0408328f134cd01ef8c312e71c3c02dd1dee476f483b14"
+        ],
+        [
+          "d1714d5481c1a0859dd247c467c28c925f8873f8d173a5e00982acb086f7fc13",
+          "and_then",
+          "Callable<T,Option<U>>",
+          "800295b19fdf2d2f13b917b2ea3038835af05ebeb47fbdb11d54d9c724fbfc5e"
+        ]
+      ],
+      "claims": 22,
+      "closure": 30,
+      "cold": 0,
+      "counts": {
+        "direct_call": 2,
+        "file_release": 1,
+        "interface_call": 9,
+        "package_call": 18
+      },
+      "current": {
+        "callers": {
+          "empty_contract": 1,
+          "sequence": 4
+        },
+        "checks": 19,
+        "contexts": "daddaabc9b6f39a524127bf5cc183860e60891e6e3a3537d7e19b7ebcbab1368",
+        "kinds": {
+          "assumed_abort": 5,
+          "checked_file_open_conditional": 3,
+          "checked_file_read_conditional": 1,
+          "checked_file_seek_conditional": 1,
+          "checked_file_write_conditional": 1,
+          "checked_owned_close_conditional": 1,
+          "checked_stdio_acquisition_conditional": 3,
+          "conditional_release": 1
+        },
+        "ok": true,
+        "status": "PARTIALLY_VERIFIED",
+        "stored_call_outcomes": {
+          "no_run": 11
+        }
+      },
+      "declarations": 0,
+      "direct": 11,
+      "foreign": 0,
+      "functions": "9347450692b21656c3091f11f4c651a3b1dc72c7e2bff91dcd1f851091db0f12",
+      "graph": "bc01ff778d954d6d2b3508fa5a351f636762792b779416f2c627c54e6ff8ebc7",
+      "imported": 16,
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "layouts": 4,
+      "manifest": "2f01c574f73feed1bbb5fc19055ce2fe8a8ed6fa1c672c6034d3d258a5b0b7a2",
+      "obligation_kinds": {
+        "body_conformance": 49,
+        "call_compatibility": 22,
+        "public_refinement": 28
+      },
+      "obligations": "7edd4e00fcd5c4cc4032972824e9285c7f7406bd5479fa8d942bf7199ef7f732",
+      "relations": {
+        "Callee": 11,
+        "Constant": 18,
+        "Import": 14,
+        "Interface": 16,
+        "ProvidedContract": 43,
+        "RequiredContract": 24,
+        "Signature": 59,
+        "Structure": 12,
+        "StructureType": 3
+      },
+      "rows": 43,
+      "selected": 43,
+      "sites": "81e41eb671d431bde9acba5be44ea83d5754ceaa0d63722aafd4ed87aa45c6ee",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 24,
+        "VERIFIED": 144
+      },
+      "unselected": [],
+      "version": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438",
+      "without_claim": 5,
+      "without_claim_by_name": {
+        "builtin.trap": 5
+      }
+    },
+    "packages/profiles/linux-framing/builtin": {
+      "callbacks": [],
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {
+        "primitive": 4
+      },
+      "current": {
+        "callers": {},
+        "checks": 0,
+        "contexts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "kinds": {},
+        "ok": true,
+        "status": "ASSUMPTIONS_RECORDED",
+        "stored_call_outcomes": {}
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "b2d20b68d87e7dc50a2ede368d9deda9f621a596ff206ed374c2afa1e829826a",
+      "graph": "0c6def4225de927de858aec38ebc3874613bfc71bee9b62f700d66ac4138678c",
+      "imported": 0,
+      "imports": {},
+      "layouts": 0,
+      "manifest": "82bab4175e3d89a68806b8a3b7c78b2d93b5185d43711b00754da029fd69949c",
+      "obligation_kinds": {
+        "body_conformance": 4
+      },
+      "obligations": "cb2b534f59ce18d1f94af0c8c42dc608b289d6aa292275bce3886ce15aea72c3",
+      "relations": {
+        "ProvidedContract": 4,
+        "Signature": 4
+      },
+      "rows": 4,
+      "selected": 4,
+      "sites": "6793affdf00dc34ab51c35f70af7b7e832d39c4ef759dc84d8e5ce0e324c79db",
+      "statuses": {
+        "ASSUMED": 4
+      },
+      "unselected": [],
+      "version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-framing/stdlib": {
+      "callbacks": [],
+      "claims": 22,
+      "closure": 30,
+      "cold": 0,
+      "counts": {
+        "direct_call": 2,
+        "file_release": 1,
+        "interface_call": 9,
+        "package_call": 18
+      },
+      "current": {
+        "callers": {
+          "empty_contract": 1,
+          "sequence": 4
+        },
+        "checks": 19,
+        "contexts": "e658aeccc2c71735335d7785c8c6fcc6033c75d039c436903f55398cbd528bd5",
+        "kinds": {
+          "assumed_abort": 5,
+          "checked_file_open_conditional": 3,
+          "checked_file_read_conditional": 1,
+          "checked_file_seek_conditional": 1,
+          "checked_file_write_conditional": 1,
+          "checked_owned_close_conditional": 1,
+          "checked_stdio_acquisition_conditional": 3,
+          "conditional_release": 1
+        },
+        "ok": true,
+        "status": "PARTIALLY_VERIFIED",
+        "stored_call_outcomes": {
+          "no_run": 11
+        }
+      },
+      "declarations": 0,
+      "direct": 11,
+      "foreign": 0,
+      "functions": "83566feefec7a64dd3f06caf56e1a6909e51d157a9b80a9d010ab6a34aeb53fc",
+      "graph": "a134c688716ca7051bf0f62c016f1fcaea051ae09d809beaddd36e4bfa3f7a5f",
+      "imported": 16,
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "layouts": 4,
+      "manifest": "fa742add340dd70f3d8d11944d6c70964823eda941f4adad63464493692f3187",
+      "obligation_kinds": {
+        "body_conformance": 23,
+        "call_compatibility": 22,
+        "public_refinement": 13
+      },
+      "obligations": "1e8a6fe78efc9ee3ecd161a6216428deb01d2e00ef72ade0b4dfba116b7fd3cd",
+      "relations": {
+        "Callee": 11,
+        "Constant": 18,
+        "Import": 14,
+        "Interface": 16,
+        "ProvidedContract": 25,
+        "RequiredContract": 24,
+        "Signature": 41,
+        "Structure": 12,
+        "StructureType": 3
+      },
+      "rows": 25,
+      "selected": 25,
+      "sites": "81e41eb671d431bde9acba5be44ea83d5754ceaa0d63722aafd4ed87aa45c6ee",
+      "statuses": {
+        "PROVED_UNDER_ASSUMPTION": 24,
+        "VERIFIED": 66
+      },
+      "unselected": [],
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "without_claim": 5,
+      "without_claim_by_name": {
+        "builtin.trap": 5
+      }
+    },
+    "packages/profiles/linux-framing/syscalls": {
+      "callbacks": [],
+      "claims": 9,
+      "closure": 9,
+      "cold": 0,
+      "counts": {
+        "package_call": 9
+      },
+      "current": {
+        "callers": {},
+        "checks": 9,
+        "contexts": "a700206c0edfa79302e7fc7d78de468d695fc3a0700262925a14097d7c37686d",
+        "kinds": {
+          "primitive_registry_conditional": 9
+        },
+        "ok": true,
+        "status": "ASSUMPTIONS_RECORDED",
+        "stored_call_outcomes": {
+          "no_run": 9
+        }
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "a7484213d5988bffbeb0636e87bb610037c801d9c6ee8e4900903fcea4554632",
+      "graph": "126c68f81e504e8784c1116441def08413804b52e7c7c1c18c85336446bf29dd",
+      "imported": 9,
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      },
+      "layouts": 0,
+      "manifest": "3dd0e869cf5563b4af4cc9cef14fdf3643525dfd268ed6fa43c36194c3111478",
+      "obligation_kinds": {
+        "call_compatibility": 9
+      },
+      "obligations": "05790d7d64a91a81132b2b193bb117892e73ece7b8d05a922ccc2079ef2a83da",
+      "relations": {
+        "Import": 9,
+        "Interface": 9,
+        "ProvidedContract": 9,
+        "RequiredContract": 9,
+        "Signature": 18
+      },
+      "rows": 9,
+      "selected": 9,
+      "sites": "4ae358d91deaf264d5e17d05a4452a01d1fc85a4d9939e3f26513e47bb216691",
+      "statuses": {},
+      "unselected": [],
+      "version": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-syscall-examples/child_frame": {
+      "callbacks": [],
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {
+        "package_call": 1
+      },
+      "current": {
+        "callers": {
+          "scalar": 1
+        },
+        "checks": 1,
+        "contexts": "fb74e4cbb8803a5c36cf92b25b4b8c53e20e4a44cf5aa64b567cfacd07037b31",
+        "kinds": {
+          "scalar": 1
+        },
+        "ok": true,
+        "status": "VERIFIED",
+        "stored_call_outcomes": {}
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "b09ce96aeb657c4a524766567b69aab33780a1e3328b3e46e0ae8e53c5b7fab7",
+      "graph": "a53b540e4dbeef7e77830e044675230dad905a96d4ebd50725947992f70b90fa",
+      "imported": 1,
+      "imports": {
+        "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+      },
+      "layouts": 0,
+      "manifest": "62fee872a8f451a26e8f85a6a2ea259adccaaa1eacb900dba2e4dda9b997caf4",
+      "obligation_kinds": {
+        "body_conformance": 5,
+        "public_refinement": 5
+      },
+      "obligations": "d71550f9d2caae6d68e1d266927c2adf6051b9ebac9ffe5a0d0dc1cbe25e66ea",
+      "relations": {
+        "Import": 1,
+        "Interface": 1,
+        "ProvidedContract": 5,
+        "RequiredContract": 1,
+        "Signature": 6
+      },
+      "rows": 5,
+      "selected": 5,
+      "sites": "cf19c4cbe89d19b0234c96f50a9e83274aa9dcd1a7c93333b1b632846770dc04",
+      "statuses": {
+        "VERIFIED": 20
+      },
+      "unselected": [],
+      "version": "38690e424cef1d3e7610e7d861b53e94b1074dd0e2d882d81516afce866643e8",
+      "without_claim": 1,
+      "without_claim_by_name": {
+        "syscall_example_ops.wait_result": 1
+      }
+    },
+    "packages/profiles/linux-syscall-examples/copy_arity": {
+      "callbacks": [],
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "current": {
+        "callers": {},
+        "checks": 0,
+        "contexts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "kinds": {},
+        "ok": false,
+        "status": "PROCESS_CASES_PENDING",
+        "stored_call_outcomes": {}
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "415135fe6dcc1fe634c1500c285310aec307a1231667c797fc6f8851cd77e42c",
+      "graph": "31cf358d9f9969d85b421c0fbecdc09f339057d8c9b4115c86eecc69d70fc131",
+      "imported": 0,
+      "imports": {},
+      "layouts": 0,
+      "manifest": "bd7eb2d666ab74139fcf016c0cd058b4eb17e36c776fcf356f61ddb839081f87",
+      "obligation_kinds": {
+        "body_conformance": 5
+      },
+      "obligations": "f948f7a789334f1ef8f92b98a13860c96ecab4c5c621824dd7afe00b39bd95fb",
+      "relations": {
+        "ProvidedContract": 1,
+        "Signature": 1
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "NOT_RUN": 5,
+        "PASSED": 10
+      },
+      "unselected": [],
+      "version": "160792bfe8f4d31bd2328f29ac6cbd32cae7ca46be68aec92834a5e389d0cd86",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-syscall-examples/libc": {
+      "callbacks": [],
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "current": {
+        "callers": {},
+        "checks": 0,
+        "contexts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "kinds": {},
+        "ok": true,
+        "status": "VERIFIED",
+        "stored_call_outcomes": {}
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "c4dbde449d878c5b5c2b9a38776bb92c762f8139b1894cba17a3252ed289e48d",
+      "graph": "c930012b3252cc995575cca2dd906deeb5170cfb573cf7b308432c48ca75287e",
+      "imported": 0,
+      "imports": {},
+      "layouts": 0,
+      "manifest": "174f98fba5e8fb8589880be12d73ef912e7bf60cbf9f8994d3595e37e2d70a30",
+      "obligation_kinds": {
+        "body_conformance": 2,
+        "public_refinement": 1
+      },
+      "obligations": "8d34bc9bd8da21e93c26b3fd6e6e2c9eeade0d865bf11906363cc3ec1c6aa85f",
+      "relations": {
+        "ProvidedContract": 1,
+        "Signature": 1
+      },
+      "rows": 1,
+      "selected": 1,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "VERIFIED": 5
+      },
+      "unselected": [],
+      "version": "e0027bf6c35811422fd591b5c2d2d70c33942bdcf31cbf4cd718bd0b294d9023",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-syscall-examples/linux_net": {
+      "callbacks": [],
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "current": {
+        "callers": {},
+        "checks": 0,
+        "contexts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "kinds": {},
+        "ok": true,
+        "status": "VERIFIED",
+        "stored_call_outcomes": {}
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "aec2cc5519011f3855f1e4cfff43f356fda22433a98e56262d6463ffff3d8d2d",
+      "graph": "b98f28010fafea668ee61f58489677770bcbe75d0f76d5edf0e5e693230d19e7",
+      "imported": 0,
+      "imports": {},
+      "layouts": 1,
+      "manifest": "22d4131d20df50465ded0ccb76a1d3c109230d30e634862f16de8ea0fa04a9b2",
+      "obligation_kinds": {
+        "body_conformance": 2,
+        "public_refinement": 2
+      },
+      "obligations": "ce2d319b7873629da5922a3d9e284cf75e39f1994eb3b7c7e5598e2e072537bc",
+      "relations": {
+        "ProvidedContract": 2,
+        "Signature": 2,
+        "StructureType": 2
+      },
+      "rows": 2,
+      "selected": 2,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "VERIFIED": 8
+      },
+      "unselected": [],
+      "version": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    },
+    "packages/profiles/linux-syscall-examples/pipe_frame": {
+      "callbacks": [],
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {
+        "package_call": 1
+      },
+      "current": {
+        "callers": {
+          "scalar": 1
+        },
+        "checks": 1,
+        "contexts": "bb47b4d555879df688b34c424d0fc4edfdd98e693ed1082dd514dbdbbf0b2c5f",
+        "kinds": {
+          "scalar": 1
+        },
+        "ok": true,
+        "status": "VERIFIED",
+        "stored_call_outcomes": {}
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "b19bfd2f9b92cf80dc416bd97241b984da900cee8673dc19c7d11bc629799cde",
+      "graph": "3718ebdf0fe1d36bf30ba27be3bd78c7c7f1511360bc62727bba83215bebf98d",
+      "imported": 1,
+      "imports": {
+        "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+      },
+      "layouts": 0,
+      "manifest": "4b0678a1b782cd9c3bff350ee00a8f0c7bdc0038bfaa30485394381510aaaf83",
+      "obligation_kinds": {
+        "body_conformance": 5,
+        "public_refinement": 5
+      },
+      "obligations": "82de2b1ec072591195fa3190f80a3db4b5eb127431cdfde34a39985ced4ef438",
+      "relations": {
+        "Import": 1,
+        "Interface": 1,
+        "ProvidedContract": 5,
+        "RequiredContract": 1,
+        "Signature": 6
+      },
+      "rows": 5,
+      "selected": 5,
+      "sites": "12791a46cd6a9500203154f17bfd04054d6cb0fe4f88b2b851e622a4d6eba326",
+      "statuses": {
+        "VERIFIED": 20
+      },
+      "unselected": [],
+      "version": "927a82b24b237b9dbf145595bbfd8fc35d4323c1a503f0993e03df4743b00ceb",
+      "without_claim": 1,
+      "without_claim_by_name": {
+        "syscall_example_ops.pipe_result": 1
+      }
+    },
+    "packages/profiles/linux-syscall-examples/stream_frame": {
+      "callbacks": [],
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {
+        "package_call": 1
+      },
+      "current": {
+        "callers": {
+          "scalar": 1
+        },
+        "checks": 1,
+        "contexts": "0947394ca75e9cdc34ab858f9b732f5dd4e1a0c7ccb7c790d5bb5b8f98e8d282",
+        "kinds": {
+          "scalar": 1
+        },
+        "ok": true,
+        "status": "VERIFIED",
+        "stored_call_outcomes": {}
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "a99428429d18c647598a3efea094cb2a16d77d8a24ead80d1156dbf87d17880c",
+      "graph": "bd9e83340f53fc2a971d6ee9dba5ea7fee8ba0a7ca69165f987454958ee22f47",
+      "imported": 1,
+      "imports": {
+        "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+      },
+      "layouts": 0,
+      "manifest": "5626a7f6980ea65c4dcdf4b1b8f763cc1ac43fd710f8c28c9d40696bf0f8a1e5",
+      "obligation_kinds": {
+        "body_conformance": 7,
+        "public_refinement": 7
+      },
+      "obligations": "606524b45701b1105731f3570d074a02a37e214b9018c7fd52c3f6cb03c2c218",
+      "relations": {
+        "Import": 1,
+        "Interface": 1,
+        "ProvidedContract": 7,
+        "RequiredContract": 1,
+        "Signature": 8
+      },
+      "rows": 7,
+      "selected": 7,
+      "sites": "f559902675068fc821ba5f119fedf172167e450dc1d91ef2248feea68442bb3d",
+      "statuses": {
+        "VERIFIED": 28
+      },
+      "unselected": [],
+      "version": "3be057dae6580a764d52a8687939dc8ea7c1cbe435496a23dc26a3e09bc13019",
+      "without_claim": 1,
+      "without_claim_by_name": {
+        "syscall_example_ops.advance": 1
+      }
+    },
+    "packages/profiles/linux-syscall-examples/syscall_entry_flow": {
+      "callbacks": [],
+      "claims": 1,
+      "closure": 1,
+      "cold": 0,
+      "counts": {
+        "direct_call": 1,
+        "package_call": 8
+      },
+      "current": {
+        "callers": {
+          "scalar": 8
+        },
+        "checks": 21,
+        "contexts": "05620041d365ee2e4ecd64d2ff28e31571b9c7af63797c111062625000542251",
+        "kinds": {
+          "scalar": 8
+        },
+        "ok": true,
+        "status": "VERIFIED",
+        "stored_call_outcomes": {}
+      },
+      "declarations": 0,
+      "direct": 1,
+      "foreign": 0,
+      "functions": "a96f9ac87b9d7eec291de71b70b7f260132003c1168a58a129e343774213f10c",
+      "graph": "71705d098d16d9649a0af836fca3d04fe41ed5a4f1fc90a0e92800295b9bc012",
+      "imported": 8,
+      "imports": {
+        "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+      },
+      "layouts": 0,
+      "manifest": "14ece18a61bafaa44ac740a1ab23d36ca34b4e75a9e480487f53ab89715acb39",
+      "obligation_kinds": {
+        "body_conformance": 7,
+        "call_compatibility": 1,
+        "public_refinement": 7
+      },
+      "obligations": "c8eec89e14c6a2120c614a925119624a24975dcc74f45598b99f512d9696d213",
+      "relations": {
+        "Callee": 1,
+        "Import": 6,
+        "Interface": 8,
+        "ProvidedContract": 7,
+        "RequiredContract": 9,
+        "Signature": 13
+      },
+      "rows": 7,
+      "selected": 7,
+      "sites": "e80d794db1ee782ab20314c016476dd718283394738cf0584474110b6fa784d2",
+      "statuses": {
+        "VERIFIED": 30
+      },
+      "unselected": [],
+      "version": "fa962602e203f0cfd73dd1ba107de6790990bd61f28a51d2bdc83c30d3494936",
+      "without_claim": 8,
+      "without_claim_by_name": {
+        "syscall_example_ops.advance": 1,
+        "syscall_example_ops.copy_result": 1,
+        "syscall_example_ops.diagnostic_errno": 1,
+        "syscall_example_ops.pipe_exchange": 1,
+        "syscall_example_ops.pipe_result": 1,
+        "syscall_example_ops.read_window": 1,
+        "syscall_example_ops.tcp_result": 1,
+        "syscall_example_ops.wait_result": 1
+      }
+    },
+    "packages/profiles/linux-syscall-examples/syscall_example_ops": {
+      "callbacks": [],
+      "claims": 0,
+      "closure": 0,
+      "cold": 0,
+      "counts": {},
+      "current": {
+        "callers": {},
+        "checks": 0,
+        "contexts": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+        "kinds": {},
+        "ok": true,
+        "status": "VERIFIED",
+        "stored_call_outcomes": {}
+      },
+      "declarations": 0,
+      "direct": 0,
+      "foreign": 0,
+      "functions": "c6f65e730abb0c81e7e64ecef678364ff9422145dda017e78795f09465eb7db5",
+      "graph": "48ac130cf2f607966228ed5af84f6dbdbdf4c2690541de0b6187dfd5f963c012",
+      "imported": 0,
+      "imports": {},
+      "layouts": 0,
+      "manifest": "8e2eaf09d24bc65de92482563f66103b2db5464c000b4227d0734e1ce6bc4d93",
+      "obligation_kinds": {
+        "body_conformance": 8,
+        "public_refinement": 8
+      },
+      "obligations": "b1cc13321aceac47597f6bfd939a25a28d2d73f3217018a94c12eaf8a60a922e",
+      "relations": {
+        "ProvidedContract": 8,
+        "Signature": 8
+      },
+      "rows": 8,
+      "selected": 8,
+      "sites": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+      "statuses": {
+        "VERIFIED": 32
+      },
+      "unselected": [],
+      "version": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7",
+      "without_claim": 0,
+      "without_claim_by_name": {}
+    }
+  },
+  "totals": {
+    "callback_signatures": 18,
+    "callers": {
+      "empty_contract": 35,
+      "scalar": 11,
+      "sequence": 107
+    },
+    "claims": 589,
+    "closure": 733,
+    "cold": 0,
+    "contexts": 732,
+    "counts": {
+      "direct_call": 335,
+      "dispatch_Direct": 76,
+      "dispatch_Import": 72,
+      "explicit_provider_context": 4,
+      "file_release": 5,
+      "float_direct_call": 120,
+      "foreign": 10,
+      "interface_call": 46,
+      "package_call": 714,
+      "primitive": 4,
+      "provider_implementation": 18,
+      "record_direct": 31
+    },
+    "declarations": 0,
+    "direct": 362,
+    "foreign": 10,
+    "imported": 380,
+    "kinds": {
+      "Boogie": 20,
+      "Z3": 25,
+      "assumed_abort": 26,
+      "checked_bootstrap_read_tail_conditional": 2,
+      "checked_bootstrap_stdin_tail_conditional": 2,
+      "checked_bootstrap_stdout_tail_conditional": 2,
+      "checked_bootstrap_write_all_tail_conditional": 2,
+      "checked_file_open_conditional": 15,
+      "checked_file_read_conditional": 5,
+      "checked_file_seek_conditional": 5,
+      "checked_file_write_conditional": 5,
+      "checked_hosted_stdio_conditional": 16,
+      "checked_literal_write_conditional": 2,
+      "checked_owned_close_conditional": 5,
+      "checked_stdio_acquisition_conditional": 15,
+      "conditional_release": 5,
+      "errno_adapter_conditional": 39,
+      "exact_shared_length": 4,
+      "generic_arithmetic": 10,
+      "numeric_io_conditional": 8,
+      "primitive_registry_conditional": 23,
+      "scalar": 11,
+      "selected_io": 17,
+      "sequence": 69,
+      "sequence_with_abort": 47
+    },
+    "layouts": 24,
+    "obligation_kinds": {
+      "body_conformance": 652,
+      "call_compatibility": 589,
+      "public_refinement": 384
+    },
+    "relations": {
+      "Callee": 362,
+      "Constant": 97,
+      "Import": 212,
+      "Interface": 380,
+      "ProvidedContract": 534,
+      "RequiredContract": 636,
+      "Signature": 866,
+      "Structure": 75,
+      "StructureType": 17
+    },
+    "rows": 534,
+    "selected": 528,
+    "statuses": {
+      "ASSUMED": 4,
+      "NOT_RUN": 115,
+      "PASSED": 230,
+      "PROVED_UNDER_ASSUMPTION": 226,
+      "UNKNOWN": 375,
+      "VERIFIED": 2734
+    },
+    "statuses_by_root": {
+      "ASSUMPTIONS_RECORDED": 7,
+      "PARTIALLY_VERIFIED": 9,
+      "PROCESS_CASES_PENDING": 9,
+      "VERIFIED": 9,
+      "stored_only": 3
+    },
+    "stored_call_outcomes": {
+      "PROVED_UNDER_ASSUMPTION": 8,
+      "VERIFIED": 41,
+      "no_run": 178
+    },
+    "without_claim": 153,
+    "without_claim_by_name": {
+      "builtin.trap": 26,
+      "stdlib.append_bytes": 1,
+      "stdlib.extend_from_slice": 42,
+      "stdlib.push_value": 26,
+      "stdlib.to_vec": 47,
+      "syscall_example_ops.advance": 2,
+      "syscall_example_ops.copy_result": 1,
+      "syscall_example_ops.diagnostic_errno": 1,
+      "syscall_example_ops.pipe_exchange": 1,
+      "syscall_example_ops.pipe_result": 2,
+      "syscall_example_ops.read_window": 1,
+      "syscall_example_ops.tcp_result": 1,
+      "syscall_example_ops.wait_result": 2
+    }
+  },
+  "wave": "592e70e697c42d737c25815aaab7ce29c4d7c653"
+}

@@ -92,7 +92,7 @@ MAIN = """{
 
 
 def v24_inputs():
-    package = PACKAGES / "bootstrap_rust_compiller"
+    package = SERVER / "tests/fixtures/bootstrap_rust_compiller"
     declaration = (package / "package.json").read_bytes()
     dump = (package / "functions.dump").read_bytes()
     offset = json.loads((package / "functions.index.json").read_bytes())[ROW_ID]

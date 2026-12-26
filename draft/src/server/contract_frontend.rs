@@ -25,7 +25,7 @@ impl Sort {
     fn from_type(kind: &str) -> Result<Self> {
         match kind {
             "Bool" => Ok(Self::Bool),
-            "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" => Ok(Self::Int),
+            "I8" | "I16" | "I32" | "I64" | "U8" | "U16" | "U32" | "U64" | "USize" => Ok(Self::Int),
             _ => Err(invalid(format!(
                 "unsupported scalar contract type {kind:?}"
             ))),
@@ -424,6 +424,11 @@ pub(super) struct Contract {
 }
 
 pub(super) fn compile(data: &Value) -> Result<Contract> {
+    compile_scoped(data, true)
+}
+
+/// A sum return has no scalar name in the source predicate language.
+pub(super) fn compile_scoped(data: &Value, scalar_result: bool) -> Result<Contract> {
     let params = data["parameters"]
         .as_array()
         .ok_or_else(|| invalid("expected ordered contract parameters"))?;
@@ -453,7 +458,9 @@ pub(super) fn compile(data: &Value) -> Result<Contract> {
         .as_str()
         .ok_or_else(|| invalid("expected contract result type"))?;
     let mut result_symbols = symbols.clone();
-    result_symbols.insert("result".into(), Sort::from_type(returns)?);
+    if scalar_result {
+        result_symbols.insert("result".into(), Sort::from_type(returns)?);
+    }
     let requires = clauses(&data["requires"], &symbols, "requires")?;
     let ensures = clauses(&data["ensures"], &result_symbols, "ensures")?;
     let errors = data["errors"]

@@ -50,9 +50,11 @@ and artifact paths refer to the server filesystem. Requests with an HTTP
 `Origin` header are rejected.
 
 The default `--state-store memory` keeps server state for the lifetime of the
-process. Use `--state-store json --state-dir PATH` to persist state in JSON,
-including when reopening an existing state directory, or
-`--state-store sqlite --state-dir PATH` to persist state in SQLite.
+process. Use `--state-store file --state-dir PATH` (alias `json`) for
+persistent files or `--state-store sqlite --state-dir PATH` for SQLite.
+Unified state and journals use Protobuf in `state.pb` and `pending.pb`
+or database blobs. Historical-only file catalogs keep `state.json` and
+`pending.json`.
 [State store options](../../docs/server.md#choose-the-state-store)
 
 The server creates its state directory if it is missing. It verifies scalar
@@ -90,6 +92,49 @@ python3 -B draft/build/server/tests/verification_certificate_target.py \
   draft/build/server/target/debug/llmlang-server
 ```
 
+### Conditional signed lookup diagnostics
+
+For an unsupported ordinary callable with a shared byte slice, a signed
+I32 or I64 request and a result equality, the server can report
+`typed_index` under the unsupported body check. The
+[generator](../../src/server/sequence_proof/typed_index.rs) follows immutable
+locals, branches, short-circuit conditions and returns in the typed body.
+Each query asks whether any attributed obligation can fail. It checks
+intermediate arithmetic, proof conversions and the range before every
+load. On each returning path it requires a load, selection of the requested
+slot on every read and equality with the projected result expression.
+
+The domain assumes a nonnegative request strictly below the slice length.
+The generator also uses direct upper bounds on the same slice length.
+It does not prove that the entire contract implies this domain.
+`conditional_evidence`, when present, binds a native sequence certificate
+to the generated query, typed body, implementation, manifest, role and
+contract rules. Unsupported expressions, exhausted budgets and missing
+certificates confer no permission to publish. The existing signed lookup
+replay still checks the computed index before redirection and both roles.
+The generator traces each locally computed index through immutable copies
+and proof conversions to the path at its definition. A later exit cannot
+supply a premise for that earlier bound. General admission still needs
+proof that the actual contract implies the lookup domain, with every
+precondition conversion defined, and a separate public refinement check.
+
+The maintained frame reader has an empty contract. Its existing local
+proof also requires a native sequence certificate for a total lookup over
+the signed request type and all slice lengths. The generator starts with
+type ranges alone. Valid requests require exactly one read of the requested
+byte and its unchanged value. Invalid requests require zero reads and the
+specified negative sentinel. Computed-slot bounds apply to valid requests,
+while evaluation, conversion and load safety apply to all executed paths.
+The server regenerates this evidence before the existing frame checks.
+It grants no modular assumption to layout or validator callers.
+
+Run the independent query and publication controls with Z3 available.
+
+```sh
+python3 -B draft/build/server/tests/typed_index_vc_e2e.py \
+  draft/build/server/target/debug/llmlang-server
+```
+
 ### Shipped propositional certificates
 
 The sequence verifier also publishes a bounded native certificate for a
@@ -116,11 +161,15 @@ identifies the admitted run and the basis for reuse. A failed commit
 reports the counters in its verification details.
 
 Run the MCP regression with Boogie and Z3 installed. It captures Z3's
-input to check which obligations reach the solver:
+input to check which obligations reach the solver. Use the default server
+for shipped proofs, append mutations and compound scan provenance. The quantified search certificate
+and verdict-only SIMD load provenance controls require the separate
+unified-conformance binary.
 
 ```sh
 python3 -B draft/build/server/tests/package_certificates_target.py \
-  draft/build/server/target/debug/llmlang-server
+  draft/build/server/target/debug/llmlang-server \
+  --conformance draft/build/server/target/debug/llmlang-server-conformance
 ```
 
 ### Requiring first-event evidence at preview and commit
@@ -240,15 +289,54 @@ executable as its argument.
 ### Whole-CI cache statistics
 
 Set `LLMLANG_CI_CACHE_JOURNAL` to an output file to record one
-cache-statistics event per workspace verification and native build
-verification. Required CI combines its three live server suites; the
+cache-statistics event per completed workspace verification (including
+commit verification before later publication gates) and instrumented
+native build verification. Required CI combines its three live server suites; the
 independent optional process-case workflow reports separately. The
 workflow summary and `llmlang-ci-cache-summary` artifact keep package
 and local hits separate. A missing journal or failed suite makes the
 total incomplete. The hit rate counts admitted run-history lookups
 against actual attempts; unrelated checks and fixtures in other CI
 suites are not a denominator. Direct Z3 starts exclude Boogie batches.
+The optional journal field `history_misses` splits attempted misses into
+`no_candidate` and `unadmitted_candidate`. The latter means at least one
+matching history row reached the checker or local provenance test and
+none was admitted. `secondary_hits` counts the subset of either group
+then discharged by ordinary local receipt or certificate replay. The
+remaining misses proceed to the solver path, where a deadline may still
+prevent a start. These counters stay outside the public MCP response.
 Recording and summarizing diagnostic counters do not gate merging.
+
+For an exact obligation trace across a fresh proof, same-workspace reuse,
+an independent workspace with a local receipt, and a cold import, run
+
+```sh
+python3 -B draft/build/server/tests/verification_history_misses.py \
+  draft/build/server/target/debug/llmlang-server
+```
+
+See the [wave9 focused replay](../../reports/implementation-069-ci-history-misses.md)
+for the coverage and interpretation of the counters.
+
+#### Bounded proof identity diagnostics
+
+With `LLMLANG_CI_CACHE_JOURNAL` set, the existing artifact also carries
+the first 32 diagnostic events per verification. Set
+`LLMLANG_CI_CACHE_TRACE=0` to retain only the original counters. For a
+dedicated test daemon, `cold` or `negative` explicitly marks the fixture
+intent. All other values mean unspecified. A miss or rejection alone
+does not establish intent. Mixed-purpose daemons should stay unspecified.
+Changes to environment variables can change conservative local proof
+fingerprints. Keep the environment stable within each measured replay.
+
+`tools/ci_cache_statistics.py` reports repeated keys, cross-job keys,
+and later occurrences in the same daemon workspace. JSON includes route,
+fixture intent, operation, decisions and outcomes. It retains up to
+8,192 events per job and up to 12 example keys. It counts dropped,
+unavailable, malformed and legacy detail separately. Counter totals and
+admission still use the original verifier paths. See the
+[focused example](../../reports/implementation-069-ci-proof-identities.md)
+for identity definitions, limitations and reproduction.
 
 ### Apple Silicon file and stream I/O
 
@@ -280,6 +368,20 @@ Run the file and stream integration checks from the repository root.
 ```sh
 python3 draft/build/server/tests/macos_stdlib_io.py \
   draft/build/server/target/debug/llmlang-server
+```
+
+On Apple Silicon, run the separate unified receipt and variadic call
+check with the conformance binary built from the same checkout. This
+checks the exact SDK System provider, replay and changed-pin refusal,
+then observes the created file mode and the minimum descriptor returned
+by `fcntl`. The default command above exercises the shipped historical
+stdlib path.
+
+```sh
+cargo +1.85.1 build --locked --manifest-path draft/build/server/Cargo.toml \
+  --features unified-conformance --bin llmlang-server --target-dir /tmp/llmlang-darwin-conformance
+RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/macos_stdlib_io.py --unified-variadic \
+  /tmp/llmlang-darwin-conformance/debug/llmlang-server
 ```
 
 ### Contract verification tests
@@ -562,9 +664,10 @@ outcome until it has been checked.
 Pass `run_process_cases: true` to execute an entry point's finite behavioral
 cases. [Executable contract verification](../../docs/server.md#verify-executable-contracts)
 Workspaces persist across restart. `commit_workspace` verifies the exact
-revision again. A successful commit writes a source-backed package with
-per-table debug ProtoJSON to
-`<state-dir>/packages/<package-name>/<binding-version>`.
+revision again. The historical server profile writes the source-backed package and per-table
+debug ProtoJSON to `<state-dir>/packages/<package-name>/<binding-version>`.
+A unified commit writes binary files to `<state-dir>/packages/<package-name>/@unified`.
+Use `inspect_spg` to view decoded rows.
 
 Both workspace operations return a `cache_stats` object for this
 verification, with the same keys even when all counts are zero:
@@ -572,13 +675,37 @@ verification, with the same keys even when all counts are zero:
 ```json
 {
   "generation": {"hits": 3, "misses": 0},
+  "generation_disk": {"hits": 1, "misses": 0},
+  "boogie_batches_started": 0,
+  "direct_z3_checks_started": 0,
   "verdicts": {"hits": 1, "misses": 0},
   "certificates": {"generated": 0, "replayed": 0},
-  "verification_runs": {"package_rows": 0, "local_rows": 1, "certificates_rechecked": 0, "solver_checks_avoided": 1}
+  "verification_runs": {
+    "package_rows": 0, "local_rows": 1, "certificates_rechecked": 0,
+    "solver_checks_avoided": 1, "package_solver_checks_avoided": 0,
+    "lookups": {"hits": 1, "misses": 0}
+  }
 }
 ```
 
 Generation counts lookups of prepared plans, projections and queries.
+Each lookup contributes once. `generation_disk` reports the subset which
+missed in memory and tried local storage. The server retains generated
+call rows, scalar projections, Boogie function chunks and state composition
+jobs in the private state directory under `generation-cache`. Each slot
+holds up to 512 KiB of Protobuf data. Up to four successive groups of
+three hex digits select candidate slots in a directory of 4,096 slots.
+Admission checks the complete digest of the generator input key and
+server image, plus the receipt integrity digest. Exhausted slots,
+corruption or unavailable storage lead to regeneration. Full plans remain
+in memory. Imported tables cannot populate this cache directly.
+
+`boogie_batches_started` counts successful proof process starts, excluding
+version probes. One batch can check many procedures. `direct_z3_checks_started`
+counts direct checks separately. Both counters cover the verification
+scope of the request, including provider checks. Neither counts work in
+earlier edits or catalog recovery.
+
 Verdicts count configured proof-cache lookups: a hit means the current
 checker path accepted a cached result, possibly a reusable part of a
 Boogie receipt; a miss means no applicable result at that lookup.
@@ -595,13 +722,25 @@ Each function row points to its canonical signature text in the
 same Change Set as their functions and restores typed signatures for
 verification and compilation.
 
-The package contains the standard SPG manifest, table dumps and indexes, plus
+A historical package contains the SPG manifest, table dumps and indexes, plus
 `package.json` with the package name, selected binding version, optional entry point,
 and snapshot ID used by this server. Import verifies the package, reconstructs
 its identity, and registers the snapshot. Import dependencies before
 importing a package that uses them. The manifest maps each dependency name
 to one exact binding version. Both import and commit return the selected
 version alongside the snapshot ID.
+
+A unified package uses `package.pb`, `manifest.pb`, framed Protobuf dumps
+and `<table>.index.pb`. Commit and import return `package_name`,
+`version_hash` and `imports`. Open, inspect and build the current
+publication by name. Save the `build_inputs` object returned by
+`build_package`. To replay the build, repeat the request with the same
+target and options and pass the complete object as `expected_build_inputs`.
+The server compares the resolved packages, bindings, native artifacts,
+language and compiler settings and generated source digest before
+compiling. For replacement and individual replay checks, follow the
+[unified authoring guide](../../docs/server.md#author-a-unified-profile-package).
+
 Native imports validate storage, graph references and selected interfaces.
 They report verification status `unchecked`.
 
@@ -922,6 +1061,31 @@ Every package includes `constants.dump` and `constants.index.json` in
 repository profile v15. Constants are stored as typed Protobuf rows. MCP
 exposes their logical declarations and exact identities.
 
+### Unified interface declarations
+
+The [conformance build](../../docs/server.md#author-a-unified-profile-package)
+exercises the [unified SPG candidate](../library/README.md#unified-profile-candidate).
+The ordinary server refuses unified authoring pending AG-3.
+On a unified workspace, `put_interface` requires a qualified name, a public
+contract and exactly one prototype. Pass `signature` in the same syntax as
+`put_function`, or pin a stored signature with `function_signature_hash`.
+The interface identity commits to the resulting signature hash. Different
+interfaces may share a contract and declare different prototypes. Every
+target binding must implement its interface's exact prototype.
+
+```json
+{
+  "op": "put_interface",
+  "id": "twice_interface",
+  "name": "example.twice",
+  "signature": "(value: I32) -> I32",
+  "public_contract": {"local": "plain"}
+}
+```
+
+An importer can retain a provider's prototype this way without declaring
+a local implementation. Historical workspaces omit both prototype fields.
+
 ### Hosted C export
 
 In edition `2.5.8.1.1`, declare an interface with `put_interface`,
@@ -979,7 +1143,9 @@ A checked language failure or panic aborts the process at this boundary.
 
 ### Hosted C imports
 
-In edition `2.5.8.1.1`, use `put_import` to declare a library provider.
+For the historical v17 profile of edition `2.5.8.1.1`, use `put_import`
+to declare a library provider. The unified candidate uses
+[flat import rows](../library/README.md#unified-profile-candidate).
 Author a function with a LLMLang `signature`, target, provided contract,
 and `canonical_body.foreign` containing an import reference and a symbol.
 Bind the implementation to a regular interface and call it in a
@@ -1293,11 +1459,12 @@ The scheduler and ordinary code outside tasks use the OS thread's
 slot. All three accessors select the same storage. A raw pointer from
 `errno_location` is valid only in its originating live context.
 
-Build the libc snapshot using `artifact_kind: "c_shared"` for C. The
+Build the labeled libc 57 snapshot using `artifact_kind: "c_shared"` for C. The
 generated header provides `llmlang_c_openat`, `llmlang_c_read`,
 `llmlang_c_write`, `llmlang_c_pread`, `llmlang_c_pwrite`, `llmlang_c_close`, `llmlang_c_lseek`,
 `llmlang_c_ftruncate`, `llmlang_c_truncate`, `llmlang_c_dup`,
-`llmlang_c_dup3`, `llmlang_c_pipe2`, and `llmlang_c_fsync`.
+`llmlang_c_dup3`, `llmlang_c_pipe2`, `llmlang_c_fsync`, `llmlang_c_fchmod`,
+`llmlang_c_pthread_create` and `llmlang_c_pthread_join`.
 It also provides `llmlang_c_errno_location` and the
 `LLMLANG_ERRNO` lvalue.
 Define `LLMLANG_USE_LIBC_ERRNO` before including the generated header
@@ -1308,8 +1475,12 @@ Hosted executables and C shared libraries that use the errno context
 link a common runtime provider. The `runtime_provider` build result
 gives its ELF SONAME and artifact path. Keep the provider beside the
 generated artifact when moving it. Each ordinary OS thread starts with
-a zeroed slot and sees a stable address while the thread and provider
-are live. The [relocation fixture](tests/fixtures/libc_relocated_errno.c)
+a logically zeroed slot and sees a stable address while the thread and provider
+are live. A late-loaded provider can allocate storage on first lookup.
+Neither the C declaration nor a pointer-origin check establishes that
+a worker can enter an allocation-free or nonblocking interval. See the
+[Linux entry checks](../../reports/implementation-080-errno-entry.md).
+The [relocation fixture](tests/fixtures/libc_relocated_errno.c)
 uses an independently compiled C loader at `O0` and `O3`. It checks
 that loading fails if the provider is missing and that two relocated
 libc shared objects use the same thread slot with the provider beside
@@ -1872,18 +2043,24 @@ debug file. Set `OBJCOPY` to select another executable providing GNU
 
 #### Experimental pinned countdown
 
-On hosted Linux x86-64, the optional `pinned_heavy_loop` field of
-`build_package` names a fully qualified provider export. The provider
-must be a zero-argument pinned `I64 effects(suspends)` body containing a
-typed positive `U64` countdown, a `while counter > 0u64` loop whose
-only statement assigns `counter - 1u64` to the counter, and an `I64`
-literal result. Launch it once from `main` with
+For hosted Linux x86-64 executables in edition `2.5.8.1.1`, the optional
+`pinned_heavy_loop` field of `build_package` names a fully qualified
+provider export. Launch it once from `main` with
 `builtin::task_run_cancellable_fiber_pair_i64` and a zero-argument
-closure that directly calls that provider.
+closure that calls that provider directly. The launch must be outside
+repeating control flow, including a `while` condition. A launch inside
+a loop cannot establish single placement even if its call site is
+unique. Other ordinary launches can still run inside loops.
 
-The compiler inserts a CPU budget check every 64 iterations. At that
-edge only the scalar counter is live. The experiment uses one pinned
-worker. The optional `pinned_heavy_quantum_ns` build field accepts the
+The provider must be a safe, pinned `() -> I64 effects(suspends)` body
+with an `I64` literal result. Checked `U64` loops start at a literal,
+count down to zero or up to an exclusive literal bound, and use a
+unit step. The compiler recognizes one loop, two sequential loops or
+a pair of nested loops with distinct counters. For rotating policies
+it checks the CPU budget at counter multiples of 64 and at every outer
+backedge when a short inner loop could miss the check.
+
+The optional `pinned_heavy_quantum_ns` build field accepts the
 exact integers `100000` and `200000` with a selected `pinned_heavy_loop`.
 The experimental default remains `200000` nanoseconds. Other values and
 body shapes are rejected. Admission checks that the native per-thread

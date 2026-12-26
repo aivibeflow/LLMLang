@@ -18,6 +18,8 @@ coordinates stay stable as the language grows.
 
 ## Decision
 
+LLMLang has one current language. Component versions and registry digests identify evidence and encodings. They do not let a package opt into parallel semantics. Historical fixtures remain evidence only. Migrate current bindings and all consumers together, recheck changed premises and remove superseded live rows only after checking reverse references.
+
 [ADR-076](076-target-profile-capability-bitset.md) separates target feature availability from the meaning of the edition. The language version and its component registry choose source semantics; an admitted target profile pins an additional feature registry and the optional capabilities it implements. `only_features` is edition-gated. Neither a profile name nor a feature set substitutes for the language version or component registry digest.
 
 ### Component registry
@@ -113,8 +115,12 @@ toolchain identity, target profile, standard-library version, package
 release, and repository encoding. A toolchain upgrade leaves the language
 definition selected by the package manifest intact. A target profile
 supplies architecture, ABI, runtime, and platform inputs when they affect
-the action. A package or standard-library version identifies a selected
-release.
+the action. A package or standard-library version identifies a selection.
+Only explicit release designation establishes a release. Under [ADR-079](079-release-only-package-migration.md),
+package migration is supported only between releases. The current
+development format is built and tested without maintaining builds or
+migrations for earlier unreleased revisions. Agents update active packages
+directly for minor, semantics-preserving format changes.
 
 Every cached action result records the language version, registry digest,
 and toolchain identity, as well as target, configuration, and tool component
@@ -136,7 +142,7 @@ directly in the manifest lets the loader resolve the coordinate system
 before interpreting package records.
 
 Previously published v6 and v7 draft packages declared `0.1.0`. The
-v8 migration maps that exact release context to `0.1.0.0.0` under the
+v8 migration maps that exact historical context to `0.1.0.0.0` under the
 initial registry. It verifies the old snapshot and signature identities,
 rebuilds canonical signatures and their references, refreshes call
 obligations, and regenerates managed packages. The migrated catalog preserves
@@ -158,7 +164,7 @@ releases remain open.
   without applicable compatibility evidence.
 - Check that cached and verification results track version, registry, and
   toolchain inputs independently.
-- Test explicit migration of existing packages and reject unmapped versions.
+- Test migration between released versions and reject unmapped inputs.
 
 The [prototype tests](../../research/packages-and-ecosystem/PROTOTYPES/PACKAGE-IDENTITY-01/test_language_version_cache_index.py)
 exercise the registry encoding, coordinate parsing, and cache provenance.

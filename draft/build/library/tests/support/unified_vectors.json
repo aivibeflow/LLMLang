@@ -1,0 +1,83 @@
+{
+  "bindings": {
+    "content_hash": "747f99353e7e03ca5ded1e26e90d8b57d0b5b591646a7a9294630dc2b8cbf175",
+    "key": "dddff7428c983bb5491969a3bc4bde2fe54741ea30f038a6f47b07d3f3551015:cd90112c32362277ab1c7f6d656fc9bf499388defd4da7b53c5f4a8a2944b776::linux",
+    "protobuf_sha256": "1b684266355bfa5e084619ef3a8b3a755c7edd956fcfd0a37b8e0afef0ef05a7"
+  },
+  "captures": {
+    "owned": "6660e0d774817598ddeb7cc1d1c4f352d7dd54de2f85e9b9afcdff1da4a364f5",
+    "repinned": "9278325e73d11310972e8eb861972956a6259ee42fd1cbcf17354f65365b29cf",
+    "shared": "603c06e32449d805ba67ea71965dbfe6ecff52c12605b7cd0af0c3494aee352e"
+  },
+  "exports": {
+    "content_hash": "e2716dadafd932b4940fd44567cfb1d62d0327ad50186f410c668da216ff5627",
+    "key": "dddff7428c983bb5491969a3bc4bde2fe54741ea30f038a6f47b07d3f3551015:cd90112c32362277ab1c7f6d656fc9bf499388defd4da7b53c5f4a8a2944b776",
+    "protobuf_sha256": "471e6a84e1e438c8d3ff04384d4bf6e101606ae952160b5060bfea354efa931f"
+  },
+  "functions": [
+    {
+      "body_hash": "2c0a7ef6763beb63dfe827c99f26b2b257e5f45a54622321ffd69cca890b1acb",
+      "content_hash": "a1b0bb1ba702d079450ae6367bc4beed7945aec3d2eb37e38c997fd73647c95b",
+      "key": "304a907ae25b7a9d581dc33aad471e5269ccc2a8bf43ffea9c8481db92ddb676",
+      "protobuf_sha256": "225d0379f2905364bd4d85c716aee6f877c55bf6ee66d66ba7261ccd582f22df"
+    },
+    {
+      "body_hash": "2c0a7ef6763beb63dfe827c99f26b2b257e5f45a54622321ffd69cca890b1acb",
+      "content_hash": "ca9ab3be18eaeb49bf550770f9e2ff3e25ec6d6f35fa7764d98fb314ac72834a",
+      "key": "357537be0992eebf8cdd57aa71ee9222b30197c6f84ee1dfdda89769a63346ec",
+      "protobuf_sha256": "98ed872a7b4b11cf0ed65c732cdd518c364de45b02106941f3088477f99e6553"
+    },
+    {
+      "body_hash": "d242d07a35a9877dfb610f4aa911d9cac7dd52db8a3f3ecf7471d7fa511e5875",
+      "content_hash": "8281cbeb81f57376e3b7f8572ec55f02c7bd93f772f6cfa951f54f64bfb198b5",
+      "key": "56b69139136275e33658878c7508ba8aa9ab2f5fb393490396f6da31fbfccd99",
+      "protobuf_sha256": "b64730d39cd7eb31baa34d94b792a786ff1d7f26b72d0c71deddc513451a1d33"
+    },
+    {
+      "body_hash": "f26a5ff4cd23755cf0cbd1bdeaa9d91ffd556c41a7c071db6181e53fd95166c9",
+      "content_hash": "6d7ee2e06fcdbf47b45418997aaddf81c46c834ba7171ac28a97b2f259ef3654",
+      "key": "808d186f3dc3ca6cb7a4fce27ca5ee075abc3da69b935baa0064e7bd0dc61e2d",
+      "protobuf_sha256": "887d4778cd7ddc5f893e3868b10cf10a862d89a7d56c2daee8a33f65c6900004"
+    },
+    {
+      "body_hash": "2c0a7ef6763beb63dfe827c99f26b2b257e5f45a54622321ffd69cca890b1acb",
+      "content_hash": "c59d7a1635f5e319d9dab6142d2bd9734340ddb7cfd3db2914946db29cdf3fd2",
+      "key": "91b59d558f8af919db285948572b90c5446f7676c1e13083c6c60353c5cd8514",
+      "protobuf_sha256": "d73596b898f0f8fb87fc83b75461c230cb44f14b3dca259c379ecdcb427a6ae2"
+    },
+    {
+      "body_hash": "2c0a7ef6763beb63dfe827c99f26b2b257e5f45a54622321ffd69cca890b1acb",
+      "content_hash": "8df6cac56ad0261d06c665c7ceee37f81782a519e1122578aec3d40281059ffd",
+      "key": "9c3d193e0b08041cd53b49805aa14212e2106427c61a661bcbc64f36e026710d",
+      "protobuf_sha256": "9789bedd03ac9338f3d3411e18c4cc449dcc1acaa1ec60624ab678109605e43e"
+    },
+    {
+      "body_hash": "89e0c56c42dc2765c2bf2cf7bf211f6ead3440110d28481cb99bf87bfb80f8a6",
+      "content_hash": "05115b7bf1b725a43975abb3cc33ad91633c16bce0887365b082a940b2e29e98",
+      "key": "b3757adbbae5210f7ea97d62cb5189b0be61247b892b7d19fc52eadf49c4f4c3",
+      "protobuf_sha256": "e06086223c930652406e28e5552803a8d101c4aaac8207206c95ecfc68d50ef7"
+    },
+    {
+      "body_hash": "2c0a7ef6763beb63dfe827c99f26b2b257e5f45a54622321ffd69cca890b1acb",
+      "content_hash": "94872a09f1112cda3db9b7681d991718470bd25f4e2e0e4fb225d5aee2c5d475",
+      "key": "bb14df8eb1eb270cb0f2b6cc407131999c6ae0e1297be345d6e538e856812e4b",
+      "protobuf_sha256": "9815e0c7271cb52b89ce2a6516a936d29c4a74953fb8064d2f67c6745d5a7356"
+    },
+    {
+      "body_hash": "1a495dd51731f1d6aa95b19c5ce2f6186e2f628d3dcf8f7db959f2486950c5cc",
+      "content_hash": "7107a9e1a1888b2be1bb30373d3cc84d59624e2f172a2cf13434a284e6ee5195",
+      "key": "c48a42952c9a9348e65799ec4ae493bb2bab4b39af4e5947db8103e62f3c53e7",
+      "protobuf_sha256": "0beefd6c20155d4e788c1bc51a7a1cf20ad45722792bee9023ef9034d82d0a4f"
+    }
+  ],
+  "structure_bindings": {
+    "content_hash": "aaf790d0098c6573dea3d2aa92d68da27ca488e51b27812b2c3b73824a47374a",
+    "key": "dddff7428c983bb5491969a3bc4bde2fe54741ea30f038a6f47b07d3f3551015:example.Address:linux-x86_64-sysv:1",
+    "protobuf_sha256": "310cd8a7fb49d088a48b3f05973bc513e8a9234d4904cf19bb374448d08dc968"
+  },
+  "versions": {
+    "content_hash": "013646a972bf7b4ed21ecf8dde81c9c22b258216c6168db270ddbf1624ac3b6d",
+    "key": "dddff7428c983bb5491969a3bc4bde2fe54741ea30f038a6f47b07d3f3551015",
+    "protobuf_sha256": "0de634568844a176d5cb940c05c1e1e5140bd89b0f9e2c741fabf50fba8218cf"
+  }
+}

@@ -22,8 +22,8 @@ in short:
 ## Check-in checklist
 
 Produce the directory with `commit_workspace` and check in its output
-unmodified. The server recomputes the package identity on import and
-rejects the directory when any stored byte disagrees with it.
+unmodified. The server rechecks semantic identities and recorded pins on import.
+The following table describes the historical example packages.
 
 | Item | Requirement |
 | --- | --- |
@@ -62,6 +62,15 @@ covers starting and stopping). Never delete directories from a state
 directory under a live daemon; see
 [shared state directories](toolchain-environment.md#shared-state-directories).
 
+Unified conformance publications use a Protobuf `package.pb`,
+`manifest.pb` and `<table>.index.pb` alongside the framed dumps.
+The profile equals the language version. Dependencies live in `IMPORTS`.
+No binding label is required. Commit returns `package_name`,
+`version_hash` and `imports`. Reimporting identical contents reuses the
+publication. Replacing different contents requires `expected_current`
+even at the same version. The [server guide](server.md#author-a-unified-profile-package)
+walks through this flow and exact replay.
+
 ## Evidence lifecycle
 
 A verification or commit attempt records outcomes in the workspace.
@@ -84,7 +93,7 @@ fresh report.
 
 ## Import smoke test
 
-Before committing the directory, import it against a running daemon and
+For a historical example, import its directory against a running daemon and
 confirm the round trip:
 
 1. `import_package` with the absolute directory path returns the same

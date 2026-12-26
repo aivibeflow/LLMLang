@@ -11,7 +11,7 @@ use syn::visit_mut::VisitMut;
 
 struct Runtime<'a> {
     package: &'a Package,
-    graph: &'a Graph,
+    graph: Option<&'a Graph>,
     admitted: bool,
 }
 
@@ -82,7 +82,7 @@ impl Runtime<'_> {
                 let pin = native_record::exact_path(&record.path).ok_or_else(|| {
                     validation("managed body requires an exact record constructor")
                 })?;
-                check_exact_host_record(self.package, self.graph, &pin)?;
+                if let Some(graph) = self.graph { check_exact_host_record(self.package, graph, &pin)?; }
                 for field in &mut record.fields {
                     self.value(&mut field.expr, locals, active)?;
                 }
@@ -194,7 +194,7 @@ impl Runtime<'_> {
         self.value(&mut candidate, locals, None)?;
         *branch.expr = admit(
             self.package,
-            Some(self.graph),
+            self.graph,
             domain,
             pin,
             &candidate,
@@ -292,6 +292,15 @@ fn safe_scalar_operator(binary: &syn::ExprBinary) -> bool {
         )
 }
 
+pub(super) fn logical(package:&Package,sig:&Value,source:&str)->Result<Block>{
+ let locals=sig["parameters"].as_array().unwrap().iter().map(|p|native_record::field_ident(p["name"].as_str().unwrap())).collect::<Result<BTreeSet<_>>>()?;
+ let mut body:Block=syn::parse_str(source).map_err(validation)?;
+ let mut runtime=Runtime{package,graph:None,admitted:false};
+ runtime.block(&mut body,&locals,None)?;
+ if !runtime.admitted{return Err(validation("missing local managed admission"))}
+ Ok(body)
+}
+
 pub(crate) fn lower_exact_runtime(
     package: &Package,
     graph: &Graph,
@@ -364,7 +373,7 @@ pub(crate) fn lower_exact_runtime(
     }
     let mut runtime = Runtime {
         package,
-        graph,
+        graph: Some(graph),
         admitted: false,
     };
     runtime.block(&mut body, &locals, None)?;

@@ -1,0 +1,497 @@
+{
+  "client": "cfb17c7471fda821cfc4e57518f071ca26b9a7b089dfe476a3f050aa0b9c4d84",
+  "model_wires": {
+    "3530b88808a5bbe54d41b811d86d4b1f5ae66a4969d9c255b4eb2d0043e9a51e": "(declare-const field_0 Int)\n(assert (>= field_0 (- 2147483648)))\n(assert (<= field_0 2147483647))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 2147483648)))\n(assert (<= field_1 2147483647))\n(assert (! (< field_0 field_1) :named rule_0))\n(assert (! (>= field_0 (- 2147483648)) :named rule_1))\n(assert (! (>= field_1 (- 2147483648)) :named rule_2))\n\n(check-sat)",
+    "44a7e83b19fa6ac6578306dce1dbdbbbf3c32bd54ac0e843b9da2032bf17bcb6": "(declare-const field_0 Int)\n(assert (>= field_0 (- 2147483648)))\n(assert (<= field_0 2147483647))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 2147483648)))\n(assert (<= field_1 2147483647))\n(assert (! (< field_0 field_1) :named rule_0))\n\n(check-sat)",
+    "46c2e6eb677a9454c9ace7fb15e413cd0757b9486c800769a7431e95d6d89b35": "(declare-const field_0 Int)\n(assert (>= field_0 (- 2147483648)))\n(assert (<= field_0 2147483647))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 2147483648)))\n(assert (<= field_1 2147483647))\n(assert (! (and (= field_0 (- 2)) (= field_1 7)) :named rule_0))\n(assert (! (>= field_0 (- 2147483648)) :named rule_1))\n(assert (! (>= field_1 (- 2147483648)) :named rule_2))\n\n(check-sat)",
+    "a4adec58083a82b78f2f78f3a12e6c0197053ebf4925be4098af5d15b540f9cf": "(declare-const field_0 Int)\n(assert (>= field_0 (- 2147483648)))\n(assert (<= field_0 2147483647))\n(assert (! (>= field_0 (- 2147483648)) :named rule_0))\n\n(check-sat)",
+    "ec8f4493037f57c84e85a7425621ade0164beae12fa1019a0b01bfe14434757f": "(declare-const field_0 Int)\n(assert (>= field_0 (- 2147483648)))\n(assert (<= field_0 2147483647))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 2147483648)))\n(assert (<= field_1 2147483647))\n(assert (! (<= field_0 field_1) :named rule_0))\n\n(check-sat)",
+    "fc2352068d338ee0f6e634fa8278957f88d28f4a934aada0e776039260e388d3": "(declare-const field_0 Int)\n(assert (>= field_0 (- 2147483648)))\n(assert (<= field_0 2147483647))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 2147483648)))\n(assert (<= field_1 2147483647))\n(assert (! (<= field_0 field_1) :named rule_0))\n(assert (! (>= field_0 (- 2147483648)) :named rule_1))\n(assert (! (>= field_1 (- 2147483648)) :named rule_2))\n\n(check-sat)",
+    "ff312f6eb3ac561527c68e5742d956d9c7fd6c41bf18374b7bdbac87afc5b4b6": "(declare-const field_0 Int)\n(assert (>= field_0 (- 2147483648)))\n(assert (<= field_0 2147483647))\n(declare-const field_1 Int)\n(assert (>= field_1 (- 2147483648)))\n(assert (<= field_1 2147483647))\n(assert (! (and (= field_0 (- 2)) (= field_1 7)) :named rule_0))\n\n(check-sat)"
+  },
+  "models": [
+    {
+      "contract_hash": "0e03c4ef6f0504910fd79e0f3ac57c52d6ef86a354e1624ce5250e02475ed5a1",
+      "kind": "state_compatibility",
+      "mode": "static",
+      "rule_hashes": [
+        "cd620bf4c6aebd103974049904cced81a33e721811fe9e5bd15220cadd25c523"
+      ],
+      "status": "VERIFIED",
+      "witness": [
+        {
+          "path": [
+            "left",
+            "x"
+          ],
+          "role": "self",
+          "value": "-1"
+        },
+        {
+          "path": [
+            "right",
+            "x"
+          ],
+          "role": "self",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "contract_hash": "1d146a91975ab6a3dd87a0353619ada8893b4b113951aa9bfeb1049d37308206",
+      "kind": "state_compatibility",
+      "mode": "static",
+      "rule_hashes": [
+        "6ab2fc52179d3f16cacf099f57310d7f5c0453b5449d709e23bc2a67724f1c91"
+      ],
+      "status": "VERIFIED",
+      "witness": [
+        {
+          "path": [
+            "left",
+            "x"
+          ],
+          "role": "self",
+          "value": "0"
+        },
+        {
+          "path": [
+            "right",
+            "x"
+          ],
+          "role": "self",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "contract_hash": "dfb1b2e15db5ad2a6ebc4949c66fb29f7fb7097a89a22d346fb05af5aef0a82b",
+      "kind": "state_compatibility",
+      "mode": "static",
+      "rule_hashes": [
+        "3f96922bb53dad22af3b3ee5fe2887cbf32fcb2fba95977b07aa31634d9848fc"
+      ],
+      "status": "VERIFIED",
+      "witness": [
+        {
+          "path": [
+            "x"
+          ],
+          "role": "self",
+          "value": "0"
+        }
+      ]
+    },
+    {
+      "rules": [
+        {
+          "component_path": [],
+          "contract_hash": "0e03c4ef6f0504910fd79e0f3ac57c52d6ef86a354e1624ce5250e02475ed5a1",
+          "rule_hash": "cd620bf4c6aebd103974049904cced81a33e721811fe9e5bd15220cadd25c523",
+          "struct_impl_hash": "19fb19f614690271026473fd1ed99cb0a464493d23b688734619675bb5042a8c"
+        },
+        {
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "dfb1b2e15db5ad2a6ebc4949c66fb29f7fb7097a89a22d346fb05af5aef0a82b",
+          "rule_hash": "3f96922bb53dad22af3b3ee5fe2887cbf32fcb2fba95977b07aa31634d9848fc",
+          "struct_impl_hash": "1ce3bf98d42a8c507530d77b1121b0e54add59e72ef32571b3e800e620be3184"
+        },
+        {
+          "component_path": [
+            "right"
+          ],
+          "contract_hash": "dfb1b2e15db5ad2a6ebc4949c66fb29f7fb7097a89a22d346fb05af5aef0a82b",
+          "rule_hash": "3f96922bb53dad22af3b3ee5fe2887cbf32fcb2fba95977b07aa31634d9848fc",
+          "struct_impl_hash": "1ce3bf98d42a8c507530d77b1121b0e54add59e72ef32571b3e800e620be3184"
+        }
+      ],
+      "status": "VERIFIED",
+      "struct_impl_hash": "19fb19f614690271026473fd1ed99cb0a464493d23b688734619675bb5042a8c",
+      "witness": {
+        "left": {
+          "x": -1
+        },
+        "right": {
+          "x": 0
+        }
+      }
+    },
+    {
+      "rules": [
+        {
+          "component_path": [],
+          "contract_hash": "1d146a91975ab6a3dd87a0353619ada8893b4b113951aa9bfeb1049d37308206",
+          "rule_hash": "6ab2fc52179d3f16cacf099f57310d7f5c0453b5449d709e23bc2a67724f1c91",
+          "struct_impl_hash": "864bd7ca1b26302b8c9ab869ef79791c4951e212ce6f8622a3f5a1392029785a"
+        },
+        {
+          "component_path": [
+            "left"
+          ],
+          "contract_hash": "dfb1b2e15db5ad2a6ebc4949c66fb29f7fb7097a89a22d346fb05af5aef0a82b",
+          "rule_hash": "3f96922bb53dad22af3b3ee5fe2887cbf32fcb2fba95977b07aa31634d9848fc",
+          "struct_impl_hash": "1ce3bf98d42a8c507530d77b1121b0e54add59e72ef32571b3e800e620be3184"
+        },
+        {
+          "component_path": [
+            "right"
+          ],
+          "contract_hash": "dfb1b2e15db5ad2a6ebc4949c66fb29f7fb7097a89a22d346fb05af5aef0a82b",
+          "rule_hash": "3f96922bb53dad22af3b3ee5fe2887cbf32fcb2fba95977b07aa31634d9848fc",
+          "struct_impl_hash": "1ce3bf98d42a8c507530d77b1121b0e54add59e72ef32571b3e800e620be3184"
+        }
+      ],
+      "status": "VERIFIED",
+      "struct_impl_hash": "864bd7ca1b26302b8c9ab869ef79791c4951e212ce6f8622a3f5a1392029785a",
+      "witness": {
+        "left": {
+          "x": 0
+        },
+        "right": {
+          "x": 0
+        }
+      }
+    }
+  ],
+  "provider": "3849adf8d2a83ae09c3184ec923fa45c2a3b7506cd79077a01e9c4264b93d660",
+  "replacement": "69242c28d23b1ef99441348feeddbd4fbd8e9eaf152e892d268760553312a8a7",
+  "requests": {
+    "changed.commit": {
+      "certificate_rechecks": 0,
+      "direct": 6,
+      "distinct_wires": 4,
+      "model_hits": 5,
+      "model_solves": [],
+      "other_solves": [
+        "9e9918ff868182a3b43560e078a0ebfafdc5b464c345544b2736322434863008",
+        "a9435025329944208187c2fec0a9eb3b633069ef3d6abc67efcbb35165b42a14",
+        "9e9918ff868182a3b43560e078a0ebfafdc5b464c345544b2736322434863008",
+        "46bedcc02f137bbe4695ff4812ac54dc8f0150ac6a317d37a0b6db744b47cb14",
+        "9e9918ff868182a3b43560e078a0ebfafdc5b464c345544b2736322434863008",
+        "a67d40ecdfb2f68f0f21b1541a8d8f31aefee8a8fa376824f0807ffb66f5e845"
+      ],
+      "other_verdict_hits": 2,
+      "verdict_misses": 0
+    },
+    "changed.verify": {
+      "certificate_rechecks": 0,
+      "direct": 10,
+      "distinct_wires": 7,
+      "model_hits": 3,
+      "model_solves": [
+        "ff312f6eb3ac561527c68e5742d956d9c7fd6c41bf18374b7bdbac87afc5b4b6",
+        "46c2e6eb677a9454c9ace7fb15e413cd0757b9486c800769a7431e95d6d89b35"
+      ],
+      "other_solves": [
+        "9e9918ff868182a3b43560e078a0ebfafdc5b464c345544b2736322434863008",
+        "a9435025329944208187c2fec0a9eb3b633069ef3d6abc67efcbb35165b42a14",
+        "9e9918ff868182a3b43560e078a0ebfafdc5b464c345544b2736322434863008",
+        "46bedcc02f137bbe4695ff4812ac54dc8f0150ac6a317d37a0b6db744b47cb14",
+        "9e9918ff868182a3b43560e078a0ebfafdc5b464c345544b2736322434863008",
+        "a67d40ecdfb2f68f0f21b1541a8d8f31aefee8a8fa376824f0807ffb66f5e845",
+        "d5ca570e0541a6a35874541f07ef1da7ac88fc21fc7fe9c3d06065966c1a63d5",
+        "d5ca570e0541a6a35874541f07ef1da7ac88fc21fc7fe9c3d06065966c1a63d5"
+      ],
+      "other_verdict_hits": 0,
+      "verdict_misses": 4
+    },
+    "client.commit": {
+      "certificate_rechecks": 0,
+      "direct": 6,
+      "distinct_wires": 4,
+      "model_hits": 5,
+      "model_solves": [],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b0a1e9fddaebc4fda5ac76329c3fa7b833fc475833684c6d4a1f1168bc08df1",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "474514dceb1da7e7dcf4757527fb28003f5415eaba93c0ec6f56efcdd9122cb8",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "f2298613f84bbe4d744b1bc5acf42fca27149decce814442b75d04990b9d25d5"
+      ],
+      "other_verdict_hits": 5,
+      "verdict_misses": 0
+    },
+    "client.verify": {
+      "certificate_rechecks": 0,
+      "direct": 16,
+      "distinct_wires": 13,
+      "model_hits": 5,
+      "model_solves": [],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b0a1e9fddaebc4fda5ac76329c3fa7b833fc475833684c6d4a1f1168bc08df1",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "474514dceb1da7e7dcf4757527fb28003f5415eaba93c0ec6f56efcdd9122cb8",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "f2298613f84bbe4d744b1bc5acf42fca27149decce814442b75d04990b9d25d5",
+        "cec999fcfd959742d27cc749225c1b22af516e30d637231ca85beb9d13358eaf",
+        "cec999fcfd959742d27cc749225c1b22af516e30d637231ca85beb9d13358eaf",
+        "ffbba3833939ece6e6d361d74cfbf133394ab9a40a4632b1c791521dfb90aa2e",
+        "a99931830a11b3061876feb7d7b1482729659123b7d3c19fd0c03297216ced34",
+        "a7ea1c97be7861a447ec3bdbf11a08c4c09c2a6302264a4aaf65b97044141cbb",
+        "fbdb7b626ad51d404115b4c782a85d342a4a36e85076dfec1d96e5ddedd61cff",
+        "ce9fb9dde11e80a21059cfea903bdb8830745bf98c66cccf17719c08a7005a36",
+        "bcafd5c7cfeb86a85824d239dd3e12128daebd1678aa932971726ba0a536f7b8",
+        "562017adec143eb0d3890851764ee32fa8a88030d5ca3269228820ed6c952540",
+        "38ad2c8fa3929751fd5ff03ffb8976f276edfdfb6d17709c4253bbef0dda924c"
+      ],
+      "other_verdict_hits": 1,
+      "verdict_misses": 4
+    },
+    "damaged.verify": {
+      "certificate_rechecks": 0,
+      "direct": 9,
+      "distinct_wires": 7,
+      "model_hits": 2,
+      "model_solves": [
+        "44a7e83b19fa6ac6578306dce1dbdbbbf3c32bd54ac0e843b9da2032bf17bcb6",
+        "a4adec58083a82b78f2f78f3a12e6c0197053ebf4925be4098af5d15b540f9cf",
+        "3530b88808a5bbe54d41b811d86d4b1f5ae66a4969d9c255b4eb2d0043e9a51e"
+      ],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b0a1e9fddaebc4fda5ac76329c3fa7b833fc475833684c6d4a1f1168bc08df1",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "474514dceb1da7e7dcf4757527fb28003f5415eaba93c0ec6f56efcdd9122cb8",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "f2298613f84bbe4d744b1bc5acf42fca27149decce814442b75d04990b9d25d5"
+      ],
+      "other_verdict_hits": 5,
+      "verdict_misses": 3
+    },
+    "foreign.commit": {
+      "certificate_rechecks": 0,
+      "direct": 6,
+      "distinct_wires": 4,
+      "model_hits": 5,
+      "model_solves": [],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b1f89cf312eba18a67422f0053bf1a2a9c1afcf4ccd7f378da8e979da2b73fa",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "d47b4b69d2fa160516634263e6dbb5217a60f8e5fdc156ef4ea82b64c3018d15",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "91a3906edece5ffabaf442270186fbe38701915d60fbc620ce0c34e3d3d7e564"
+      ],
+      "other_verdict_hits": 5,
+      "verdict_misses": 0
+    },
+    "foreign.verify": {
+      "certificate_rechecks": 0,
+      "direct": 22,
+      "distinct_wires": 18,
+      "model_hits": 0,
+      "model_solves": [
+        "44a7e83b19fa6ac6578306dce1dbdbbbf3c32bd54ac0e843b9da2032bf17bcb6",
+        "ec8f4493037f57c84e85a7425621ade0164beae12fa1019a0b01bfe14434757f",
+        "a4adec58083a82b78f2f78f3a12e6c0197053ebf4925be4098af5d15b540f9cf",
+        "3530b88808a5bbe54d41b811d86d4b1f5ae66a4969d9c255b4eb2d0043e9a51e",
+        "fc2352068d338ee0f6e634fa8278957f88d28f4a934aada0e776039260e388d3"
+      ],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b1f89cf312eba18a67422f0053bf1a2a9c1afcf4ccd7f378da8e979da2b73fa",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "d47b4b69d2fa160516634263e6dbb5217a60f8e5fdc156ef4ea82b64c3018d15",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "91a3906edece5ffabaf442270186fbe38701915d60fbc620ce0c34e3d3d7e564",
+        "cec999fcfd959742d27cc749225c1b22af516e30d637231ca85beb9d13358eaf",
+        "cec999fcfd959742d27cc749225c1b22af516e30d637231ca85beb9d13358eaf",
+        "b3fc3d56d1f38b0f943502f111334c197846cdafe2a07029fb5104b0263eaf82",
+        "b3fc3d56d1f38b0f943502f111334c197846cdafe2a07029fb5104b0263eaf82",
+        "a99931830a11b3061876feb7d7b1482729659123b7d3c19fd0c03297216ced34",
+        "a7ea1c97be7861a447ec3bdbf11a08c4c09c2a6302264a4aaf65b97044141cbb",
+        "fbdb7b626ad51d404115b4c782a85d342a4a36e85076dfec1d96e5ddedd61cff",
+        "ce9fb9dde11e80a21059cfea903bdb8830745bf98c66cccf17719c08a7005a36",
+        "bcafd5c7cfeb86a85824d239dd3e12128daebd1678aa932971726ba0a536f7b8",
+        "562017adec143eb0d3890851764ee32fa8a88030d5ca3269228820ed6c952540",
+        "38ad2c8fa3929751fd5ff03ffb8976f276edfdfb6d17709c4253bbef0dda924c"
+      ],
+      "other_verdict_hits": 0,
+      "verdict_misses": 10
+    },
+    "initial.verify": {
+      "certificate_rechecks": 0,
+      "direct": 13,
+      "distinct_wires": 10,
+      "model_hits": 0,
+      "model_solves": [
+        "44a7e83b19fa6ac6578306dce1dbdbbbf3c32bd54ac0e843b9da2032bf17bcb6",
+        "ec8f4493037f57c84e85a7425621ade0164beae12fa1019a0b01bfe14434757f",
+        "a4adec58083a82b78f2f78f3a12e6c0197053ebf4925be4098af5d15b540f9cf",
+        "3530b88808a5bbe54d41b811d86d4b1f5ae66a4969d9c255b4eb2d0043e9a51e",
+        "fc2352068d338ee0f6e634fa8278957f88d28f4a934aada0e776039260e388d3"
+      ],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b0a1e9fddaebc4fda5ac76329c3fa7b833fc475833684c6d4a1f1168bc08df1",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "474514dceb1da7e7dcf4757527fb28003f5415eaba93c0ec6f56efcdd9122cb8",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "f2298613f84bbe4d744b1bc5acf42fca27149decce814442b75d04990b9d25d5",
+        "ffbba3833939ece6e6d361d74cfbf133394ab9a40a4632b1c791521dfb90aa2e",
+        "ffbba3833939ece6e6d361d74cfbf133394ab9a40a4632b1c791521dfb90aa2e"
+      ],
+      "other_verdict_hits": 0,
+      "verdict_misses": 7
+    },
+    "pairs.commit": {
+      "certificate_rechecks": 0,
+      "direct": 6,
+      "distinct_wires": 4,
+      "model_hits": 5,
+      "model_solves": [],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b0a1e9fddaebc4fda5ac76329c3fa7b833fc475833684c6d4a1f1168bc08df1",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "474514dceb1da7e7dcf4757527fb28003f5415eaba93c0ec6f56efcdd9122cb8",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "f2298613f84bbe4d744b1bc5acf42fca27149decce814442b75d04990b9d25d5"
+      ],
+      "other_verdict_hits": 6,
+      "verdict_misses": 0
+    },
+    "pairs.verify": {
+      "certificate_rechecks": 0,
+      "direct": 23,
+      "distinct_wires": 18,
+      "model_hits": 0,
+      "model_solves": [
+        "44a7e83b19fa6ac6578306dce1dbdbbbf3c32bd54ac0e843b9da2032bf17bcb6",
+        "ec8f4493037f57c84e85a7425621ade0164beae12fa1019a0b01bfe14434757f",
+        "a4adec58083a82b78f2f78f3a12e6c0197053ebf4925be4098af5d15b540f9cf",
+        "3530b88808a5bbe54d41b811d86d4b1f5ae66a4969d9c255b4eb2d0043e9a51e",
+        "fc2352068d338ee0f6e634fa8278957f88d28f4a934aada0e776039260e388d3"
+      ],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b0a1e9fddaebc4fda5ac76329c3fa7b833fc475833684c6d4a1f1168bc08df1",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "474514dceb1da7e7dcf4757527fb28003f5415eaba93c0ec6f56efcdd9122cb8",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "f2298613f84bbe4d744b1bc5acf42fca27149decce814442b75d04990b9d25d5",
+        "cec999fcfd959742d27cc749225c1b22af516e30d637231ca85beb9d13358eaf",
+        "cec999fcfd959742d27cc749225c1b22af516e30d637231ca85beb9d13358eaf",
+        "ffbba3833939ece6e6d361d74cfbf133394ab9a40a4632b1c791521dfb90aa2e",
+        "ffbba3833939ece6e6d361d74cfbf133394ab9a40a4632b1c791521dfb90aa2e",
+        "ffbba3833939ece6e6d361d74cfbf133394ab9a40a4632b1c791521dfb90aa2e",
+        "a99931830a11b3061876feb7d7b1482729659123b7d3c19fd0c03297216ced34",
+        "a7ea1c97be7861a447ec3bdbf11a08c4c09c2a6302264a4aaf65b97044141cbb",
+        "fbdb7b626ad51d404115b4c782a85d342a4a36e85076dfec1d96e5ddedd61cff",
+        "ce9fb9dde11e80a21059cfea903bdb8830745bf98c66cccf17719c08a7005a36",
+        "bcafd5c7cfeb86a85824d239dd3e12128daebd1678aa932971726ba0a536f7b8",
+        "562017adec143eb0d3890851764ee32fa8a88030d5ca3269228820ed6c952540",
+        "38ad2c8fa3929751fd5ff03ffb8976f276edfdfb6d17709c4253bbef0dda924c"
+      ],
+      "other_verdict_hits": 0,
+      "verdict_misses": 11
+    },
+    "repin.commit": {
+      "certificate_rechecks": 0,
+      "direct": 6,
+      "distinct_wires": 4,
+      "model_hits": 5,
+      "model_solves": [],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b1f89cf312eba18a67422f0053bf1a2a9c1afcf4ccd7f378da8e979da2b73fa",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "d47b4b69d2fa160516634263e6dbb5217a60f8e5fdc156ef4ea82b64c3018d15",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "91a3906edece5ffabaf442270186fbe38701915d60fbc620ce0c34e3d3d7e564"
+      ],
+      "other_verdict_hits": 5,
+      "verdict_misses": 0
+    },
+    "repin.verify": {
+      "certificate_rechecks": 0,
+      "direct": 17,
+      "distinct_wires": 13,
+      "model_hits": 5,
+      "model_solves": [],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b1f89cf312eba18a67422f0053bf1a2a9c1afcf4ccd7f378da8e979da2b73fa",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "d47b4b69d2fa160516634263e6dbb5217a60f8e5fdc156ef4ea82b64c3018d15",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "91a3906edece5ffabaf442270186fbe38701915d60fbc620ce0c34e3d3d7e564",
+        "cec999fcfd959742d27cc749225c1b22af516e30d637231ca85beb9d13358eaf",
+        "cec999fcfd959742d27cc749225c1b22af516e30d637231ca85beb9d13358eaf",
+        "b3fc3d56d1f38b0f943502f111334c197846cdafe2a07029fb5104b0263eaf82",
+        "b3fc3d56d1f38b0f943502f111334c197846cdafe2a07029fb5104b0263eaf82",
+        "a99931830a11b3061876feb7d7b1482729659123b7d3c19fd0c03297216ced34",
+        "a7ea1c97be7861a447ec3bdbf11a08c4c09c2a6302264a4aaf65b97044141cbb",
+        "fbdb7b626ad51d404115b4c782a85d342a4a36e85076dfec1d96e5ddedd61cff",
+        "ce9fb9dde11e80a21059cfea903bdb8830745bf98c66cccf17719c08a7005a36",
+        "bcafd5c7cfeb86a85824d239dd3e12128daebd1678aa932971726ba0a536f7b8",
+        "562017adec143eb0d3890851764ee32fa8a88030d5ca3269228820ed6c952540",
+        "38ad2c8fa3929751fd5ff03ffb8976f276edfdfb6d17709c4253bbef0dda924c"
+      ],
+      "other_verdict_hits": 0,
+      "verdict_misses": 5
+    },
+    "restart.commit": {
+      "certificate_rechecks": 0,
+      "direct": 6,
+      "distinct_wires": 4,
+      "model_hits": 5,
+      "model_solves": [],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b1f89cf312eba18a67422f0053bf1a2a9c1afcf4ccd7f378da8e979da2b73fa",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "d47b4b69d2fa160516634263e6dbb5217a60f8e5fdc156ef4ea82b64c3018d15",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "91a3906edece5ffabaf442270186fbe38701915d60fbc620ce0c34e3d3d7e564"
+      ],
+      "other_verdict_hits": 5,
+      "verdict_misses": 0
+    },
+    "restart.verify": {
+      "certificate_rechecks": 0,
+      "direct": 6,
+      "distinct_wires": 4,
+      "model_hits": 5,
+      "model_solves": [],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b1f89cf312eba18a67422f0053bf1a2a9c1afcf4ccd7f378da8e979da2b73fa",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "d47b4b69d2fa160516634263e6dbb5217a60f8e5fdc156ef4ea82b64c3018d15",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "91a3906edece5ffabaf442270186fbe38701915d60fbc620ce0c34e3d3d7e564"
+      ],
+      "other_verdict_hits": 5,
+      "verdict_misses": 0
+    },
+    "warm.verify": {
+      "certificate_rechecks": 0,
+      "direct": 6,
+      "distinct_wires": 4,
+      "model_hits": 5,
+      "model_solves": [],
+      "other_solves": [
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "1b0a1e9fddaebc4fda5ac76329c3fa7b833fc475833684c6d4a1f1168bc08df1",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "474514dceb1da7e7dcf4757527fb28003f5415eaba93c0ec6f56efcdd9122cb8",
+        "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961",
+        "f2298613f84bbe4d744b1bc5acf42fca27149decce814442b75d04990b9d25d5"
+      ],
+      "other_verdict_hits": 5,
+      "verdict_misses": 0
+    }
+  },
+  "warm_construction": {
+    "1b0a1e9fddaebc4fda5ac76329c3fa7b833fc475833684c6d4a1f1168bc08df1": "(declare-const arg_0 Int)\n(assert (>= arg_0 (- 2147483648)))\n(assert (<= arg_0 2147483647))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 2147483648)))\n(assert (<= arg_1 2147483647))\n(assert (< arg_0 arg_1))\n(assert (>= arg_0 (- 2147483648)))\n(assert (>= arg_1 (- 2147483648)))\n(define-fun component_3264ed92837ba04117e788e34b05024e3d9dfc3dcc18cadd8be96ab2a485c6a5_0 () Int (+ arg_0 1))\n(assert (not (and (<= (- 2147483648) (+ arg_0 1) 2147483647) (>= component_3264ed92837ba04117e788e34b05024e3d9dfc3dcc18cadd8be96ab2a485c6a5_0 (- 2147483648)))))\n\n(check-sat)",
+    "474514dceb1da7e7dcf4757527fb28003f5415eaba93c0ec6f56efcdd9122cb8": "(declare-const arg_0 Int)\n(assert (>= arg_0 (- 2147483648)))\n(assert (<= arg_0 2147483647))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 2147483648)))\n(assert (<= arg_1 2147483647))\n(assert (< arg_0 arg_1))\n(assert (>= arg_0 (- 2147483648)))\n(assert (>= arg_1 (- 2147483648)))\n(define-fun component_a559198d2d19e0027cb3058c657c615bd85a9f4ead078d747e4a0a5971c0f230_0 () Int arg_1)\n(assert (not (>= component_a559198d2d19e0027cb3058c657c615bd85a9f4ead078d747e4a0a5971c0f230_0 (- 2147483648))))\n\n(check-sat)",
+    "7cc08ff47d5807eab74a35396c987e74eba06bb34763c6c1f45e694bba6c8961": "(declare-const arg_0 Int)\n(assert (>= arg_0 (- 2147483648)))\n(assert (<= arg_0 2147483647))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 2147483648)))\n(assert (<= arg_1 2147483647))\n(assert (< arg_0 arg_1))\n(assert (>= arg_0 (- 2147483648)))\n(assert (>= arg_1 (- 2147483648)))\n\n(check-sat)",
+    "f2298613f84bbe4d744b1bc5acf42fca27149decce814442b75d04990b9d25d5": "(declare-const arg_0 Int)\n(assert (>= arg_0 (- 2147483648)))\n(assert (<= arg_0 2147483647))\n(declare-const arg_1 Int)\n(assert (>= arg_1 (- 2147483648)))\n(assert (<= arg_1 2147483647))\n(assert (< arg_0 arg_1))\n(assert (>= arg_0 (- 2147483648)))\n(assert (>= arg_1 (- 2147483648)))\n(define-fun component_e8b955cd09d21ee2753146c932e28377a7fc0cc87b78f10e2fb78b412f8a8a98_0 () Int (+ arg_0 1))\n(define-fun component_e8b955cd09d21ee2753146c932e28377a7fc0cc87b78f10e2fb78b412f8a8a98_1 () Int arg_1)\n(assert (not (and (<= (- 2147483648) (+ arg_0 1) 2147483647) (<= component_e8b955cd09d21ee2753146c932e28377a7fc0cc87b78f10e2fb78b412f8a8a98_0 component_e8b955cd09d21ee2753146c932e28377a7fc0cc87b78f10e2fb78b412f8a8a98_1))))\n\n(check-sat)"
+  },
+  "wrap": "316473c7c4fa4dca91522e8d2c0815710bf5c4532dc62338c4932bea848fd165"
+}

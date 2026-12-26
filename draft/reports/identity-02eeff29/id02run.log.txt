@@ -1,0 +1,74 @@
+file builtin 6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc
+file syscalls e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d
+file stdlib 7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314
+file 0002-echo 1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0
+file darwin_io a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c
+darwin_io 2 macos-aarch64 [('0e6714ef', None, None), ('0e6714ef', 'darwin_io.get_flags', {'arch': 'aarch64', 'os': 'macos'})]
+darwin_io 2 linux-x86_64 []
+darwin_io 3 macos-aarch64 [('04f6e12a', None, None), ('04f6e12a', 'darwin_io.duplicate', {'arch': 'aarch64', 'os': 'macos'})]
+darwin_io 3 linux-x86_64 []
+stdlib 2 None [('c7d23430', None, None), ('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+stdlib 2 linux-x86_64 [('c7d23430', None, None), ('c9272f77', None, None), ('c9272f77', 'stdlib.append_bytes', {'arch': 'x86_64', 'os': 'linux'})]
+stdlib 2 macos-aarch64 [('c7d23430', None, None), ('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+0002-echo 2 None [('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+0002-echo 2 linux-x86_64 [('c9272f77', 'stdlib.append_bytes', {'arch': 'x86_64', 'os': 'linux'})]
+0002-echo 2 macos-aarch64 [('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+04f6e12a [('04f6e12a', 'proven', 'darwin_io.duplicate'), ('0e6714ef', 'incompatible', 'darwin_io.get_flags')]
+0e6714ef [('04f6e12a', 'incompatible', 'darwin_io.duplicate'), ('0e6714ef', 'proven', 'darwin_io.get_flags')]
+refusal {'code': 'ValidationFailed', 'message': 'invalid foreign function text fields'}
+1947213c [('1947213c', 'proven', 'stdlib.result_ok'), ('6e9922db', 'not_checked', 'stdlib.ok')]
+6e9922db [('1947213c', 'not_checked', 'stdlib.result_ok'), ('6e9922db', 'proven', 'stdlib.ok')]
+99ff6854 [('99ff6854', 'proven', 'stdlib.push_value'), ('eb4f54d3', 'not_checked', 'stdlib.push_value')]
+eb4f54d3 [('99ff6854', 'not_checked', 'stdlib.push_value'), ('eb4f54d3', 'proven', 'stdlib.push_value')]
+c7d23430 [('c7d23430', 'proven', 'stdlib.append_bytes'), ('c9272f77', 'not_checked', 'stdlib.append_bytes')]
+c9272f77 [('c7d23430', 'not_checked', 'stdlib.append_bytes'), ('c9272f77', 'proven', 'stdlib.append_bytes')]
+refusal {'code': 'ValidationFailed', 'message': 'unexpected token'}
+darwin_io 2 macos-aarch64 [('0e6714ef', None, None), ('0e6714ef', 'darwin_io.get_flags', {'arch': 'aarch64', 'os': 'macos'})]
+darwin_io 2 linux-x86_64 []
+darwin_io 3 macos-aarch64 [('04f6e12a', None, None), ('04f6e12a', 'darwin_io.duplicate', {'arch': 'aarch64', 'os': 'macos'})]
+darwin_io 3 linux-x86_64 []
+stdlib 2 None [('c7d23430', None, None), ('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+stdlib 2 linux-x86_64 [('c7d23430', None, None), ('c9272f77', None, None), ('c9272f77', 'stdlib.append_bytes', {'arch': 'x86_64', 'os': 'linux'})]
+stdlib 2 macos-aarch64 [('c7d23430', None, None), ('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+0002-echo 2 None [('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+0002-echo 2 linux-x86_64 [('c9272f77', 'stdlib.append_bytes', {'arch': 'x86_64', 'os': 'linux'})]
+0002-echo 2 macos-aarch64 [('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+{'code': 'UnsupportedProfile', 'message': 'unified production authoring, publication and builds await AG-3'}
+{'code': 'UnsupportedProfile', 'message': 'unified production authoring, publication and builds await AG-3'}
+sqlite builtin 6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc
+sqlite syscalls e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d
+sqlite stdlib 7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314
+sqlite 0002-echo 1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0
+sqlite darwin_io a50c47e0ec439cd4316583d61b0d3d7ac473b45a19b1b24be834fc3d32ee722c
+darwin_io 2 macos-aarch64 [('0e6714ef', None, None), ('0e6714ef', 'darwin_io.get_flags', {'arch': 'aarch64', 'os': 'macos'})]
+darwin_io 2 linux-x86_64 []
+darwin_io 3 macos-aarch64 [('04f6e12a', None, None), ('04f6e12a', 'darwin_io.duplicate', {'arch': 'aarch64', 'os': 'macos'})]
+darwin_io 3 linux-x86_64 []
+stdlib 2 None [('c7d23430', None, None), ('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+stdlib 2 linux-x86_64 [('c7d23430', None, None), ('c9272f77', None, None), ('c9272f77', 'stdlib.append_bytes', {'arch': 'x86_64', 'os': 'linux'})]
+stdlib 2 macos-aarch64 [('c7d23430', None, None), ('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+0002-echo 2 None [('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+0002-echo 2 linux-x86_64 [('c9272f77', 'stdlib.append_bytes', {'arch': 'x86_64', 'os': 'linux'})]
+0002-echo 2 macos-aarch64 [('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+04f6e12a [('04f6e12a', 'proven', 'darwin_io.duplicate'), ('0e6714ef', 'incompatible', 'darwin_io.get_flags')]
+0e6714ef [('04f6e12a', 'incompatible', 'darwin_io.duplicate'), ('0e6714ef', 'proven', 'darwin_io.get_flags')]
+refusal {'code': 'ValidationFailed', 'message': 'invalid foreign function text fields'}
+1947213c [('1947213c', 'proven', 'stdlib.result_ok'), ('6e9922db', 'not_checked', 'stdlib.ok')]
+6e9922db [('1947213c', 'not_checked', 'stdlib.result_ok'), ('6e9922db', 'proven', 'stdlib.ok')]
+99ff6854 [('99ff6854', 'proven', 'stdlib.push_value'), ('eb4f54d3', 'not_checked', 'stdlib.push_value')]
+eb4f54d3 [('99ff6854', 'not_checked', 'stdlib.push_value'), ('eb4f54d3', 'proven', 'stdlib.push_value')]
+c7d23430 [('c7d23430', 'proven', 'stdlib.append_bytes'), ('c9272f77', 'not_checked', 'stdlib.append_bytes')]
+c9272f77 [('c7d23430', 'not_checked', 'stdlib.append_bytes'), ('c9272f77', 'proven', 'stdlib.append_bytes')]
+refusal {'code': 'ValidationFailed', 'message': 'unexpected token'}
+darwin_io 2 macos-aarch64 [('0e6714ef', None, None), ('0e6714ef', 'darwin_io.get_flags', {'arch': 'aarch64', 'os': 'macos'})]
+darwin_io 2 linux-x86_64 []
+darwin_io 3 macos-aarch64 [('04f6e12a', None, None), ('04f6e12a', 'darwin_io.duplicate', {'arch': 'aarch64', 'os': 'macos'})]
+darwin_io 3 linux-x86_64 []
+stdlib 2 None [('c7d23430', None, None), ('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+stdlib 2 linux-x86_64 [('c7d23430', None, None), ('c9272f77', None, None), ('c9272f77', 'stdlib.append_bytes', {'arch': 'x86_64', 'os': 'linux'})]
+stdlib 2 macos-aarch64 [('c7d23430', None, None), ('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+0002-echo 2 None [('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+0002-echo 2 linux-x86_64 [('c9272f77', 'stdlib.append_bytes', {'arch': 'x86_64', 'os': 'linux'})]
+0002-echo 2 macos-aarch64 [('c7d23430', 'stdlib.append_bytes', {'arch': '', 'os': ''})]
+{'code': 'UnsupportedProfile', 'message': 'unified production authoring, publication and builds await AG-3'}
+{'code': 'UnsupportedProfile', 'message': 'unified production authoring, publication and builds await AG-3'}

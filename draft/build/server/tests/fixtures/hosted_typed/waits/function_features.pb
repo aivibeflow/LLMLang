@@ -1,0 +1,33 @@
+HR
+package_name:waitsRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfRÚ
+rowsHRë
+Åc9a0e7ecca2a5f94d7720e7231c2aeb01faab4c572b7e5854f6f6ceeac109803:4696b22031724365a3404c6f09bd9325220fcfb73227687def60531ba1e9c6c6HR[
+analysis_context_digest:@4696b22031724365a3404c6f09bd9325220fcfb73227687def60531ba1e9c6c6R±
+diagnostics@Rü:úValidationFailed: invalid unified AST envelope: unknown field `kind`, expected one of `callable_form`, `callable_kind`, `parameters`, `result`, `statements`R
+direct_featuresRM
+	impl_hash:@c9a0e7ecca2a5f94d7720e7231c2aeb01faab4c572b7e5854f6f6ceeac109803R
+status:
+incompleteRÔ
+Åd6270675aecb2b31ff24652d9fc6a89559479eb8b48e110db7f92e90f5fdb2dc:14b289b3ccefc92a23ef2e5f72ffb4d5e300ce71616b95f48e04851357cdd62aHR[
+analysis_context_digest:@14b289b3ccefc92a23ef2e5f72ffb4d5e300ce71616b95f48e04851357cdd62aRè
+diagnostics@R~:|ValidationFailed: unsupported callback helper effect or ABI d6270675aecb2b31ff24652d9fc6a89559479eb8b48e110db7f92e90f5fdb2dcR
+direct_featuresRM
+	impl_hash:@d6270675aecb2b31ff24652d9fc6a89559479eb8b48e110db7f92e90f5fdb2dcR
+status:
+incompleteRÔ
+Åe78f1cb2d934ada349a54d7812d3c4fdc061ffd64d736ffa55587d06dd3c136d:ef7d7d64940c4b2a0f3b98ae7a5f5b88ef06609163ffedd29f80be8d3a46b5a4HR[
+analysis_context_digest:@ef7d7d64940c4b2a0f3b98ae7a5f5b88ef06609163ffedd29f80be8d3a46b5a4Rè
+diagnostics@R~:|ValidationFailed: unsupported callback helper effect or ABI e78f1cb2d934ada349a54d7812d3c4fdc061ffd64d736ffa55587d06dd3c136dR
+direct_featuresRM
+	impl_hash:@e78f1cb2d934ada349a54d7812d3c4fdc061ffd64d736ffa55587d06dd3c136dR
+status:
+incompleteRÔ
+Åec7b982dd736eb0b0a1c0836ed5a036e0684510770193030725ae92340a42236:193636764eff41c42bbdce318fde154910f944e2a40841f21de74f539433c6caHR[
+analysis_context_digest:@193636764eff41c42bbdce318fde154910f944e2a40841f21de74f539433c6caRè
+diagnostics@R~:|ValidationFailed: unsupported callback helper effect or ABI ec7b982dd736eb0b0a1c0836ed5a036e0684510770193030725ae92340a42236R
+direct_featuresRM
+	impl_hash:@ec7b982dd736eb0b0a1c0836ed5a036e0684510770193030725ae92340a42236R
+status:
+incompleteRP
+version_hash:@7463df30bdebe269abfa19d0c869d1683db747f70876f0d2b011610c79522d16

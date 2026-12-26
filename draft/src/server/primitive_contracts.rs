@@ -4,6 +4,7 @@ use super::{builtin::{self, atomic, errno, host_thread}, hash, native, scalar_so
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
 use std::sync::OnceLock;
+pub(super) mod instruction;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -144,21 +145,11 @@ pub(super) fn operation(
     Ok(builtin::source_operation(operation))
 }
 
-pub(super) fn resolve<'a>(
-    package: &'a Package,
-    reachable: &BTreeSet<&'a str>,
-    edges: &BTreeMap<&'a str, Vec<&'a str>>,
-    (arch, os): native::Target<'_>,
-) -> Result<Boundaries<'a>> {
-    let mut reverse = BTreeMap::<_, BTreeSet<_>>::new();
-    for (&caller, callees) in edges {
-        if reachable.contains(caller) {
-            for &callee in callees {
-                reverse.entry(callee).or_default().insert(caller);
-            }
-        }
+pub(super) fn runtime_digest() -> Result<&'static str> {
+    static DIGEST: OnceLock<String> = OnceLock::new();
+    if let Some(digest) = DIGEST.get() {
+        return Ok(digest);
     }
-    let registry = registry()?;
     let runtime = hash(&[
         "llmlang-primitive-runtime/v3",
         include_str!("native.rs"),
@@ -179,6 +170,25 @@ pub(super) fn resolve<'a>(
         include_str!("native_start.rs"),
     ])?;
     let runtime = format!("sha256:{runtime}");
+    Ok(DIGEST.get_or_init(|| runtime))
+}
+
+pub(super) fn resolve<'a>(
+    package: &'a Package,
+    reachable: &BTreeSet<&'a str>,
+    edges: &BTreeMap<&'a str, Vec<&'a str>>,
+    (arch, os): native::Target<'_>,
+) -> Result<Boundaries<'a>> {
+    let mut reverse = BTreeMap::<_, BTreeSet<_>>::new();
+    for (&caller, callees) in edges {
+        if reachable.contains(caller) {
+            for &callee in callees {
+                reverse.entry(callee).or_default().insert(caller);
+            }
+        }
+    }
+    let registry = registry()?;
+    let runtime = runtime_digest()?;
     let mut result = Boundaries::default();
     for &implementation in reachable {
         let function = &package.tables["functions"][implementation];
@@ -189,9 +199,16 @@ pub(super) fn resolve<'a>(
         };
         let target = json!({"arch": arch, "os": os});
         let foreign = package.c_import(function).map_err(super::validation)?;
+        let wrapper = if package.is_unified_profile() {
+            super::unified_source::primitive_name(function)?
+        } else {
+            None
+        };
         let mut primitives = if foreign.is_some() {
             BTreeSet::from(["c_import".into()])
-        } else if let Some(source) = function["canonical_body"].as_str() {
+        } else if let Some(name) = wrapper {
+            BTreeSet::from([name.to_owned()])
+        } else if let Some(source) = function["canonical_body"].as_str().or_else(|| super::unified_float::source(function)).or_else(|| super::unified_simd::source(function)) {
             let mut names = builtin::primitive_references(source)?;
             if builtin::uses_register_asm(source) {
                 names.insert("register_asm".into());
@@ -257,8 +274,13 @@ pub(super) fn resolve<'a>(
                 provider,
             ))?;
             let identity = format!("sha256:{identity}");
+            // The verification assumption retains the runtime digest.
+            // Projection takes only the separate registration identity.
+            let reference = llmlang_spg::primitive::guarded_reference(implementation)
+                .map_err(super::validation)?;
             result.floating_models.insert(implementation, json!({
                 "outcome": provider.outcome, "contract_hash": identity,
+                "primitive_reference": reference,
                 "platform_premise": super::proof_platform::Fact::LinuxX86_64GuardedFloating,
             }));
             result.rows.push(json!({
@@ -269,6 +291,16 @@ pub(super) fn resolve<'a>(
                 "status": "ASSUMED",
             }));
         }
+        let first_boundary = result.rows.len();
+        let f16c_source = !result.floating_models.contains_key(implementation)
+            && (arch, os) == native::LINUX_X86_64
+            && llmlang_spg::target_scope(function).map_err(super::validation)? == native::LINUX_X86_64
+            && llmlang_spg::supports_simd(&package.manifest.language_version)
+            && primitives.len() == 2 && primitives.contains("cpu_supports") && primitives.contains("register_asm")
+            && function["canonical_body"].as_str().or_else(|| super::unified_float::source(function)).is_some_and(super::float_verification::has_f16c_operations);
+        let proposal = if primitives.contains("register_asm") && package.is_unified_profile() {
+            instruction::pending(package,function,&target,&runtime,&primitives,edges)?
+        } else { None };
         let single_primitive = primitives.len() == 1;
         for primitive in primitives {
             let model = registry.contracts.get(implementation).filter(|entry| {
@@ -286,6 +318,35 @@ pub(super) fn resolve<'a>(
                 "primitive_runtime_digest": runtime,
                 "calls": calls,
             });
+            // The wire reference is independent of the runtime and target.
+            // Re-resolve the exact registration and bind those inputs only
+            // in the recorded ADR-040 verification context.
+            if let Some(name) = wrapper.filter(|name| llmlang_spg::primitive::hosted_signature(name).is_none()) {
+                if (arch, os) != (registry.target.arch.as_str(), registry.target.os.as_str()) {
+                    row["status"] = json!("UNSUPPORTED");
+                    row["reason"] = json!("no toolchain primitive contract for this target");
+                    result.missing.push(row.clone());
+                } else {
+                    let entry = llmlang_spg::primitive::registration(
+                        name, provided.as_str().unwrap_or_default(),
+                    ).map_err(super::validation)?;
+                    let (schema, model) = match llmlang_spg::primitive::errno_evidence(name) {
+                        Some(model) => ("llmlang-libc-io-primitive/v1", model),
+                        None if name == builtin::SYSCALL => (llmlang_spg::primitive::SYSCALL_I64_SCHEMA, entry),
+                        None => (registry.schema.as_str(), entry),
+                    };
+                    let identity = hash(&(
+                        schema, &target, implementation, &runtime,
+                        &package.manifest.language_version,
+                        &package.manifest.language_component_registry_digest, &model,
+                    ))?;
+                    row["primitive_contract_hash"] = json!(format!("sha256:{identity}"));
+                    row["primitive_contract"] = model;
+                    row["status"] = json!("ASSUMED");
+                }
+                result.rows.push(row);
+                continue;
+            }
             if let Some(entry) = model {
                 let floating = single_primitive
                     && entry.effects.is_empty()
@@ -309,10 +370,14 @@ pub(super) fn resolve<'a>(
                 ))?;
                 let identity = format!("sha256:{identity}");
                 if floating {
+                    let reference = llmlang_spg::primitive::reference(
+                        &primitive, entry["provided_contract_hash"].as_str().expect("registered contract"),
+                    ).map_err(super::validation)?;
                     result.floating_models.insert(
                         implementation,
                         json!({
                             "outcome": entry["outcomes"][0], "contract_hash": identity,
+                            "primitive_reference": reference,
                         }),
                     );
                 }
@@ -349,7 +414,10 @@ pub(super) fn resolve<'a>(
                 } else {
                     None
                 };
-                if let Some((schema, entry)) = scoped_model {
+                if let Some((schema, mut entry)) = scoped_model {
+                    if let Some(review) = &proposal {
+                        entry["instruction_review"] = review.clone();
+                    }
                     let identity = hash(&(
                         schema,
                         &target,
@@ -362,6 +430,9 @@ pub(super) fn resolve<'a>(
                     row["primitive_contract_hash"] = json!(format!("sha256:{identity}"));
                     row["primitive_contract"] = entry;
                     row["status"] = json!("ASSUMED");
+                    if wrapper.is_some_and(super::completion_protocol::covers) {
+                        row["completion_protocol"] = super::completion_protocol::selected(package, implementation, &row)?;
+                    }
                     result.rows.push(row);
                     continue;
                 }
@@ -372,6 +443,57 @@ pub(super) fn resolve<'a>(
             }
             result.rows.push(row);
         }
+        // A source model supplies no provider outcome. Expand the entire
+        // body, recording both exact runtime assumptions instead.
+        if f16c_source {
+            let boundaries = &result.rows[first_boundary..];
+            if boundaries.len() == 2 && boundaries.iter().all(|row| row["status"] == "ASSUMED") {
+                result.floating_models.insert(implementation, json!({
+                    "source_assumptions": boundaries.iter().map(|row| &row["primitive_contract_hash"]).collect::<Vec<_>>(),
+                    "platform_premise": super::proof_platform::Fact::LinuxX86_64GuardedFloating,
+                }));
+            }
+        }
     }
     Ok(result)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn floating_projection_separates_registrations_from_runtime_assumptions() {
+        let registry = registry().unwrap();
+        let (raw, registration) = registry.contracts.iter()
+            .find(|(_, model)| model.primitive == "builtin__abs_f64").unwrap();
+        let (guarded, provider) = registry.floating_providers.iter()
+            .find(|(_, model)| matches!(model.outcome, Outcome::FloatingSquareRoot { .. })).unwrap();
+        let mut package = Package::empty(llmlang_spg::Manifest {
+            language_version: llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: llmlang_spg::language_component_registry_digest(),
+            dependencies: Default::default(),
+        });
+        let edges = BTreeMap::from([(guarded.as_str(), provider.callees.iter().map(String::as_str).collect())]);
+        for (implementation, contract, source) in [
+            (raw, &registration.provided_contract_hash, "{ builtin__abs_f64(value) }"),
+            (guarded, &provider.provided_contract_hash, "{ cpu_supports(); asm_xmm_u64() }"),
+        ] {
+            package.tables.get_mut("functions").unwrap().insert(implementation.clone(), json!({
+                "impl_hash": implementation, "provided_contract_hash": contract,
+                "arch": "x86_64", "os": "linux", "canonical_body": source,
+            }));
+        }
+        let roots = BTreeSet::from([raw.as_str(), guarded.as_str()]);
+        let boundaries = resolve(&package, &roots, &edges, native::LINUX_X86_64).unwrap();
+        for (implementation, primitive) in [(raw, "builtin__abs_f64"), (guarded, "guarded_floating_provider")] {
+            let model = &boundaries.floating_models[implementation.as_str()];
+            let reference = model["primitive_reference"].as_str().unwrap();
+            let assumption = model["contract_hash"].as_str().unwrap();
+            let contract = package.tables["functions"][implementation]["provided_contract_hash"].as_str().unwrap();
+            assert_eq!(llmlang_spg::primitive::resolve(reference, contract).unwrap(), primitive);
+            assert!(llmlang_spg::primitive::resolve(assumption, contract).is_err());
+            assert!(boundaries.rows.iter().any(|row| row["primitive_contract_hash"] == assumption));
+        }
+    }
 }

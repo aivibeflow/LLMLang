@@ -3,9 +3,24 @@
 //! The caller supplies admitted operations and reachable branch inputs. Source
 //! admission, result matching, and reachability analysis are outside this model.
 
+pub(crate) mod application_descriptor;
+pub(crate) mod checked_release;
 pub(crate) mod cleanup_exit;
+pub(super) mod file_close;
+pub(crate) mod descriptor_transfer;
+pub(crate) mod owned_close;
+pub(crate) mod read_site;
+pub(crate) mod release;
+pub(super) mod stdio;
+pub(crate) mod stdio_forward;
+pub(crate) mod stdio_rust;
+pub(crate) mod frame_io;
 #[cfg(test)]
 mod worker_tid;
+#[cfg(test)]
+pub(crate) mod pipe_pair;
+#[cfg(test)]
+pub(crate) mod stream_cleanup;
 
 use llmlang_spg::structure::ReceiverMode;
 use std::{
@@ -152,6 +167,13 @@ impl<'a> Checker<'a> {
         self.scopes[scope].set(source, Binding::Moved);
         self.bind(destination, Binding::Owner(resource));
         Ok(())
+    }
+
+    /// Move an unborrowed owner out of the current function and into its return value.
+    fn move_out(&mut self, source: &str) -> Result<Resource, Error> {
+        let (scope, resource) = self.unloaned_owner(source)?;
+        self.scopes[scope].set(source, Binding::Moved);
+        Ok(resource)
     }
 
     fn borrow(

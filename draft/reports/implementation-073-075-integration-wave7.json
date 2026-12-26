@@ -1,0 +1,534 @@
+{
+  "admission": {
+    "bootstrap_spg_framing": {
+      "cold": {
+        "avoided": 0,
+        "boogie_batches": 0,
+        "dependency_digest": "8cbac479099839332dab89a799601dc7eb9a36d9808f9a40f1465aa1918058cc",
+        "direct_checks": 52,
+        "graph_reuse": {
+          "reuse nested candidate": 2,
+          "reuse nested snapshot": 222
+        },
+        "local_rows": 0,
+        "package_rows": 0,
+        "projection": "a4cc91522851bc95f5c22e246acc0af33f7f223b89d13c106e9a18e72eb9b798",
+        "status": "PARTIALLY_VERIFIED"
+      },
+      "commit": {
+        "avoided": 52,
+        "boogie_batches": 0,
+        "direct_checks": 0,
+        "graph_reuse": {
+          "reuse nested candidate": 2,
+          "reuse nested snapshot": 192
+        },
+        "local_rows": 52,
+        "package_rows": 0,
+        "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a"
+      },
+      "restart": {
+        "avoided": 52,
+        "boogie_batches": 0,
+        "dependency_digest": "3e3cea09e7bc2d8e234cc8e2062eb5fb03a78abdf0541fbf64991157960fed7a",
+        "direct_checks": 0,
+        "graph_reuse": {
+          "reuse nested candidate": 2,
+          "reuse nested snapshot": 222
+        },
+        "local_rows": 52,
+        "package_rows": 0,
+        "projection": "a4cc91522851bc95f5c22e246acc0af33f7f223b89d13c106e9a18e72eb9b798",
+        "status": "PARTIALLY_VERIFIED"
+      },
+      "warm": {
+        "avoided": 52,
+        "boogie_batches": 0,
+        "dependency_digest": "8cbac479099839332dab89a799601dc7eb9a36d9808f9a40f1465aa1918058cc",
+        "direct_checks": 0,
+        "graph_reuse": {
+          "reuse nested candidate": 2,
+          "reuse nested snapshot": 192
+        },
+        "local_rows": 52,
+        "package_rows": 0,
+        "projection": "a4cc91522851bc95f5c22e246acc0af33f7f223b89d13c106e9a18e72eb9b798",
+        "status": "PARTIALLY_VERIFIED"
+      }
+    },
+    "libc": {
+      "cold": {
+        "avoided": 0,
+        "boogie_batches": 1,
+        "dependency_digest": "9a6788c7aa6a8e05c20e28b98f5ac46d456fe2134921af83ae74bc563fbbb223",
+        "direct_checks": 0,
+        "graph_reuse": {
+          "reuse nested candidate": 2,
+          "reuse nested snapshot": 24
+        },
+        "local_rows": 0,
+        "package_rows": 0,
+        "projection": "f20d095dcb64678cfa64b835341719908e759f649f9c2227bf8736866c2e7565",
+        "status": "PARTIALLY_VERIFIED"
+      },
+      "commit": {
+        "avoided": 0,
+        "boogie_batches": 0,
+        "direct_checks": 0,
+        "graph_reuse": {
+          "reuse nested candidate": 2,
+          "reuse nested snapshot": 20
+        },
+        "local_rows": 0,
+        "package_rows": 0,
+        "version": "4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589"
+      },
+      "restart": {
+        "avoided": 0,
+        "boogie_batches": 0,
+        "dependency_digest": "f5997edd6679719d9641b034a007787fd296c18333bf5b047ad2ce4df673f42d",
+        "direct_checks": 0,
+        "graph_reuse": {
+          "reuse nested candidate": 2,
+          "reuse nested snapshot": 28
+        },
+        "local_rows": 0,
+        "package_rows": 0,
+        "projection": "f20d095dcb64678cfa64b835341719908e759f649f9c2227bf8736866c2e7565",
+        "status": "PARTIALLY_VERIFIED"
+      },
+      "warm": {
+        "avoided": 0,
+        "boogie_batches": 0,
+        "dependency_digest": "9a6788c7aa6a8e05c20e28b98f5ac46d456fe2134921af83ae74bc563fbbb223",
+        "direct_checks": 0,
+        "graph_reuse": {
+          "reuse nested candidate": 2,
+          "reuse nested snapshot": 20
+        },
+        "local_rows": 0,
+        "package_rows": 0,
+        "projection": "f20d095dcb64678cfa64b835341719908e759f649f9c2227bf8736866c2e7565",
+        "status": "PARTIALLY_VERIFIED"
+      }
+    },
+    "stdlib": {
+      "cold": {
+        "avoided": 0,
+        "boogie_batches": 0,
+        "dependency_digest": "d384ba46ec9a8c79faba7bafaa6b6a0030cb97a4560471fc76630befcae7e982",
+        "direct_checks": 3,
+        "graph_reuse": {
+          "reuse nested candidate": 4,
+          "reuse nested snapshot": 242
+        },
+        "local_rows": 0,
+        "package_rows": 0,
+        "projection": "23509f33041368dc4e3b35867096fdd8efe50050b0d3ecf2a1171a0559816004",
+        "status": "PARTIALLY_VERIFIED"
+      },
+      "commit": {
+        "avoided": 0,
+        "boogie_batches": 0,
+        "direct_checks": 0,
+        "graph_reuse": {
+          "reuse nested candidate": 4,
+          "reuse nested snapshot": 238
+        },
+        "local_rows": 0,
+        "package_rows": 0,
+        "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "restart": {
+        "avoided": 0,
+        "boogie_batches": 0,
+        "dependency_digest": "502777b61ed9514065653bd09570ed4e40d5dbf4e462bea798689212308783c4",
+        "direct_checks": 0,
+        "graph_reuse": {
+          "reuse nested candidate": 4,
+          "reuse nested snapshot": 242
+        },
+        "local_rows": 0,
+        "package_rows": 0,
+        "projection": "23509f33041368dc4e3b35867096fdd8efe50050b0d3ecf2a1171a0559816004",
+        "status": "PARTIALLY_VERIFIED"
+      },
+      "warm": {
+        "avoided": 0,
+        "boogie_batches": 0,
+        "dependency_digest": "d384ba46ec9a8c79faba7bafaa6b6a0030cb97a4560471fc76630befcae7e982",
+        "direct_checks": 0,
+        "graph_reuse": {
+          "reuse nested candidate": 4,
+          "reuse nested snapshot": 238
+        },
+        "local_rows": 0,
+        "package_rows": 0,
+        "projection": "23509f33041368dc4e3b35867096fdd8efe50050b0d3ecf2a1171a0559816004",
+        "status": "PARTIALLY_VERIFIED"
+      }
+    }
+  },
+  "compiler": {
+    "emitted": "8549b76428dd4108f1725e45a40c5117db0f7e6f367f833fcab71c9d9df793dc",
+    "imports": {
+      "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+    },
+    "launcher": "edf1b331c05eb63250dcc1da4f0c27e70c0786b25ac0b2a1f335223f94b7ffc1",
+    "linked_receipts": {
+      "ordinary_compiler_launcher": "67d47b1057221dee8676b6f412b0abb19c13b2428a4a5853bd9689b82646eb95",
+      "ordinary_frame_validator": "16eb56f12a31b643001f9c7060d7fe9e3bd58fda10b187b41dd7d28de11c1d0c",
+      "ordinary_project_helper": "3266b8c2fed4ab5f34618e2b7872288e16c9f24537eabcacf75d729aa34b7856",
+      "ordinary_reserved_renderer": "ae5b6cde7cae460f02e7aa27e4f5dfbb31c29dbb0d3906cdde5ba1a507f5f0f0",
+      "ordinary_run_frame": "4f9ef51cd17d31df89f29cddb84139ea5c0dd8cee0fe46ac89a0c7b27aeb5367"
+    },
+    "seed": "dc6902de7a1fce462d07ba67b311550f9342d3c9aee82478d81b0ae7fcf94b99",
+    "status": "unchecked",
+    "version": "316b7414f7158e8aa24baf338015e2122d25689f54409987a2faf3f59c1a6e8d"
+  },
+  "compiler_publication": "748fd8c882a9d7f1131abe98ed6f8915db1b530d86d4630276ae7e1bbc78711f",
+  "core_publication": "33bf7dc7f11834cdbfd2aac38427db30703a3aa0f8bb155533fc6b8ee35f0fef",
+  "darwin_publication": "f22b60e49df2f9ed35967528f197fadcbd017a3d13d6846cba80f2b6ad0d28bf",
+  "executables": {
+    "server": "68c640377643bd266b6bd96c59174d2f32f278c1ee64f63c2c91069dd20b54ae",
+    "stage0": "187485e7c042a5f7f16b801edcc64fa6cf777aafd8d9b8cb2cd21ac4464234d2"
+  },
+  "hosted": {
+    "checks": {
+      "sat": [
+        "early_publish",
+        "early_transfer",
+        "expired_before_ready",
+        "ignored_cancel",
+        "manufactured_success",
+        "retake"
+      ],
+      "solver": "4.13.3",
+      "unsat": [
+        "checkpoint_and_deadline",
+        "initial",
+        "outcome_preserved",
+        "pair_transfer",
+        "slot_relation",
+        "slot_step",
+        "terminal_after_storage",
+        "terminal_sticky",
+        "transfer_step"
+      ]
+    },
+    "completion_versions": {
+      "builtin": "5867f173c6ee16a305f895a46d3814f26fc0a9299e9e3f3a75d7510f1cba206c",
+      "wait_results": "a1504fe4c60233daf6cafc30e7096f63d15ec58df905247ce5e3e835674da9df",
+      "waits": "33d62baf972a44918639eb2c661ec1b2b98d3fb43da03ae713aab33bd516c32a"
+    },
+    "implementation_status": "ASSUMED",
+    "protocol": "efb55acf30a4e9f717ad9f196429c5ea4c9ae226bf4fc21e0a42bc9053036c47",
+    "reused": {
+      "wait_results": 26,
+      "waits": 17
+    },
+    "versions": {
+      "0011-atomic-publication": "7c378792bc92ecdf3d701d062fe29e7fd11abb2edf852e1da05fd279a5f51c0b",
+      "builtin": "5867f173c6ee16a305f895a46d3814f26fc0a9299e9e3f3a75d7510f1cba206c",
+      "waits": "7463df30bdebe269abfa19d0c869d1683db747f70876f0d2b011610c79522d16"
+    }
+  },
+  "inventory": {
+    "active": "8762ccaef25b4f69415161cedf59963cf8a1ce75ef620c0cf208fa33b0b63378",
+    "catalog": {
+      "bound": 580,
+      "compiler_replaced": 33,
+      "core": {
+        "selected": 61,
+        "stored": 66
+      },
+      "darwin": {
+        "declarations": 10,
+        "portable": 21,
+        "refused": 11
+      },
+      "detached": {
+        "packages/syscalls": [
+          "20e8194f9f7f3c8a75fa8b61ce361c295af23531a469224ec0da9a34e6a86387",
+          "b3922babfa59d46d5c4347f8b3b4b39e5db59f4b031884e4314cf4350aa1c13a",
+          "ce9b206068f3e980ddde81b3d91b2ef04a46e59e404d50da2dc86db29b206d82"
+        ]
+      },
+      "libm": {
+        "hardware": 13,
+        "stored": 121
+      },
+      "private": 19,
+      "roots": 42,
+      "stdio_replaced": 4,
+      "unified": 417
+    },
+    "helpers": [
+      "convert_reserved_output",
+      "reserve_output"
+    ],
+    "labeled": {
+      "examples/0001-hello-world": {
+        "pins": "ce2d4c7268b16729aee4846ed77b30e3a3db03e6c2327702077dbb5c5eb59d32",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0002-echo": {
+        "pins": "57246a1c45e0f3857cb70c0662093a774eddf5797551a7bec731ba0cf117daf0",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0003-calculator": {
+        "pins": "a6b17be5f24d81b531505b3cdd37d1fe9a05740cf409bb7ebfc1970efef0c3b6",
+        "rows": 5,
+        "version": "1"
+      },
+      "examples/0004-syscall-echo": {
+        "pins": "0a80e998b1eab89202b99d24f9606b54cda4c44e7b07f943d5e61132d38fbbf3",
+        "rows": 1,
+        "version": "6"
+      },
+      "examples/0005-syscall-copy": {
+        "pins": "f6cb5d0869ded0c078d3f3cc427d321f48819fc1a5a9a055a50ecb4ed1f8a5eb",
+        "rows": 1,
+        "version": "6"
+      },
+      "examples/0006-syscall-pipe-poll": {
+        "pins": "ca59497b5f304e5b4fb4677c355ecde29c771ac68e62a9ac5a835e62a1076cfd",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0007-syscall-child": {
+        "pins": "04cf1e021d48702461fb145fb2735ffb9bedbcab36acc7af52e103029161f5fc",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0008-syscall-tcp-echo": {
+        "pins": "e3c0bf4b876d6a34506fd854c37258178458ca90318a223d5ca2027d085e6bd7",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0009-syscall-hello-world": {
+        "pins": "c960be44b2dbddf9c74a8b541a0daab83a70f5d633cfd874c090ba72d6b16608",
+        "rows": 1,
+        "version": "1"
+      },
+      "examples/0010-balance-transfer": {
+        "pins": "87aa785c2e25169a5e0d42a8a07f89452a44c8f5c35971a1ae03169d725c2f6a",
+        "rows": 5,
+        "version": "1"
+      },
+      "packages/builtin": {
+        "pins": "a3cc1771d7710233e0de8d715ad44ad62db578c018280e082edc0f30415f8c45",
+        "rows": 4,
+        "version": "0.4.32"
+      },
+      "packages/darwin_io": {
+        "pins": "c094e7977a1baedf692f124f16da9ad133f4a7d52121d7edf7407ac1b8eac41f",
+        "rows": 10,
+        "version": "0.3.0"
+      },
+      "packages/libc": {
+        "pins": "54b397486c1ec9dc073e96eeb2f6d3a31cea5cda5bfd94ba81ef9ff57069ea41",
+        "rows": 23,
+        "version": "57"
+      },
+      "packages/libm": {
+        "pins": "f8af1ec87508f470c4f257077a77e15ed2f2af3118ed690d1199369eeefaff1d",
+        "rows": 134,
+        "version": "0.6.32"
+      },
+      "packages/linux_net": {
+        "pins": "724a6e088c1076ae48a221c90b954b8d33e3d4fdaf72c18dd40517b8bf5b0de7",
+        "rows": 2,
+        "version": "0.1.2"
+      },
+      "packages/stdlib": {
+        "pins": "9d65f236f75524f45abf1d734a7e34d56290028fc3fbce20f2cb64e482918800",
+        "rows": 53,
+        "version": "0.9.42"
+      },
+      "packages/syscalls": {
+        "pins": "5611488ee12faabba660159a358789ae97b72710e4a8bb3335f3401961ec7593",
+        "rows": 358,
+        "version": "39"
+      }
+    },
+    "retired": "e95207be9ba8e7efcbf82153930c6553b8b72a10a96a9187f38743cde23689c2",
+    "unified": {
+      "examples/profiles/linux-x86_64/0001-hello-world": {
+        "pins": "a0a49e9195f99c87581e36a2b3d7b40aefd8b3ad10aad9e19eca15c6e1749b61",
+        "rows": 1
+      },
+      "examples/profiles/linux-x86_64/0002-echo": {
+        "pins": "878fbcdf5212279dd232ac527c89e52ee29808a9b88bae3290a4ffe36218da88",
+        "rows": 1
+      },
+      "examples/profiles/linux-x86_64/0003-calculator": {
+        "pins": "aa79ade2978c5004c502d5ca7533cf99cb154e1540d3b0345307f3790b6540b4",
+        "rows": 1
+      },
+      "examples/profiles/linux-x86_64/0009-syscall-hello-world": {
+        "pins": "3d46a13b3a2e02e665f1fe25f45de15b4f89d8fb39efefc6322d86881e546b07",
+        "rows": 1
+      },
+      "examples/profiles/linux-x86_64/0010-balance-transfer": {
+        "pins": "578c870484940cbe7356333a57c5e30d3176fcdea2987d80bf90363d1b0215b7",
+        "rows": 1
+      },
+      "packages/bootstrap_rust_compiller": {
+        "pins": "6b196675a1393ce3a4a6a72f362d5797f205322de40c78d235b30e2d5da08841",
+        "rows": 35
+      },
+      "packages/bootstrap_scalar_stdio": {
+        "pins": "4143950a863de4871ca200df0f6a4ae9899e341b2a2702b0de5ee1d045e6c220",
+        "rows": 4
+      },
+      "packages/bootstrap_spg_framing": {
+        "pins": "e46242d466b93590fb9450e1436fb8affd200bedaae65b9073c380bfdacd8a0e",
+        "rows": 55
+      },
+      "packages/profiles/darwin/darwin_io": {
+        "pins": "9901e566d11f23975da4936dccd516ef4554cf767ba9c002801929717ef8cc1f",
+        "rows": 10
+      },
+      "packages/profiles/darwin/stdlib": {
+        "pins": "e24989812ec95e3530dac78e1016b46fc77ce86cbd0e7358f331a922c13f763e",
+        "rows": 21
+      },
+      "packages/profiles/linux-core/libc": {
+        "pins": "e2900499fa528b7e5bded69379011806e591dfb69e9178bd357578299b5929ad",
+        "rows": 9
+      },
+      "packages/profiles/linux-core/libm": {
+        "pins": "446c9b028b0df6592bc13b01a7704640b6489502778d05b8dae31ec4de076c3e",
+        "rows": 121
+      },
+      "packages/profiles/linux-core/stdlib": {
+        "pins": "40a6ccb85ec63bcd689979fb6d86b5d3e28758036db138fbe64e65393c821403",
+        "rows": 44
+      },
+      "packages/profiles/linux-examples/balance_ops": {
+        "pins": "4f421678a5e85fe496c997278b48cd8e4acbdc9fc43ccabb6cd7c63580b46c60",
+        "rows": 4
+      },
+      "packages/profiles/linux-examples/calculator_ops": {
+        "pins": "48643f5975579ccf0677b059b96b303ae28aa0d93a92f3bdb20978485117f599",
+        "rows": 4
+      },
+      "packages/profiles/linux-examples/stdlib": {
+        "pins": "ab776d93d419aba3a8ced75b80ae524429748db924af780483175beda47e7225",
+        "rows": 43
+      },
+      "packages/profiles/linux-framing/builtin": {
+        "pins": "f47d7c5bcc1fbed944cb0aedd0ef2313d12ebbf0833c965caa1597cbb74ecc8e",
+        "rows": 4
+      },
+      "packages/profiles/linux-framing/stdlib": {
+        "pins": "c140c40d6b429221cbd88e917cafda4231836dcf74c92030dbd2d16666f9302d",
+        "rows": 25
+      },
+      "packages/profiles/linux-framing/syscalls": {
+        "pins": "449a1b7f0a7a911d82276527e8e872d65c25a1d74d90396ad04e42e20165e574",
+        "rows": 9
+      },
+      "packages/profiles/linux-syscall-examples/copy_arity": {
+        "pins": "43604b13311dc7111e27b5831dd6e6cdb41c10cb9a3a90c13f01e6d442c92e70",
+        "rows": 1
+      },
+      "packages/profiles/linux-syscall-examples/libc": {
+        "pins": "901515af1c78f1494fdc6ba7d985a8f6da96683610765aec4ad94f1adc7af826",
+        "rows": 1
+      },
+      "packages/profiles/linux-syscall-examples/linux_net": {
+        "pins": "ed430547934b0d2634dee73df894f9068b0c5ea5dccd05ef529baf8b485264a8",
+        "rows": 2
+      },
+      "packages/profiles/linux-syscall-examples/pipe_frame": {
+        "pins": "022242a05b9f00177091022dd400e6c8ef6009b324eb5710380407e48352b0ab",
+        "rows": 5
+      },
+      "packages/profiles/linux-syscall-examples/syscall_entry_flow": {
+        "pins": "08755ec4459b0caa13143e5aeffe5f92f186881f783043c866cc3b4df31042da",
+        "rows": 7
+      },
+      "packages/profiles/linux-syscall-examples/syscall_example_ops": {
+        "pins": "4ff21b29e4cc6ddbb3c4028e849a384cefff1e7d0732cd627c6fe4854ce9dbb4",
+        "rows": 8
+      }
+    }
+  },
+  "linux_examples": {
+    "0001-hello-world": {
+      "inputs": {
+        "O0": "007ed87c0f77f4d2780019cf9522cd2cd340d59262958547037ecc51f97daeaf",
+        "O3": "33f19dfbd09e53ba57f9b0ad711fb23a04cd2e414f4bef36920a57d5ec9144c1"
+      },
+      "version": "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc"
+    },
+    "0002-echo": {
+      "inputs": {
+        "O0": "9296809b798dcd384d3cbc9e3bc6da7a0e6f235226b6f95afcf2054d71b05ef1",
+        "O3": "7c4ed110deea96075b9e18e5deed3756f29a87323038e934c6327c4a1e8a865f"
+      },
+      "version": "1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0"
+    },
+    "0003-calculator": {
+      "inputs": {
+        "O0": "b5d3582ffb13c32881248fbe567799c4fe77c482f103d81c1dcae31ed2077bc8",
+        "O3": "5eb1147195456edcde59dc8efa0de92cc3db4f37df35304bd8351718dc0367ce"
+      },
+      "version": "2d625062059689ddae8281b73d0e1bd4c54c28c03a41ac4aa0e10a14078e8af8"
+    },
+    "0009-syscall-hello-world": {
+      "inputs": {
+        "O0": "7a16a576804fb23a9176cf01b9e07d488b6e683d414575175709576cecaa66c2",
+        "O3": "5e097a33f30d1814084f9056722c935877174d993d54544f50151588d9742b70"
+      },
+      "version": "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc"
+    },
+    "0010-balance-transfer": {
+      "inputs": {
+        "O0": "d9fbf437cf52283892a1757c9b75545b28b22df26e6720467c9f38b32591cf30",
+        "O3": "f8301eeb9ae013d8a5364a7e8e575d587f65f3f6a74701238de7b527200c7f22"
+      },
+      "version": "b4f3e7a1f908b699440282ecc60d7d24d39888233302ac755bbf55b4fe71ed88"
+    },
+    "balance_ops": {
+      "inputs": {
+        "O0": "a6a3976e20e5c9a824b5e63b7d16b14cd2e207e625e05574588db0c9c466b078",
+        "O3": "dc42d157de96ab9f6b59a69e2e7edf9f1305ebb6beca7c17971011b5166f6d0b"
+      },
+      "version": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335"
+    },
+    "builtin": {
+      "inputs": {
+        "O0": "dfc7e175dca23dbab3affb809fad46b191db8ac26d483adaf86374fff887635e",
+        "O3": "ce94e77cb1db83ba66f9137e77755b58d05a4058d7b13efaed8ca199490b4d0b"
+      },
+      "version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+    },
+    "calculator_ops": {
+      "inputs": {
+        "O0": "49e174f4fae84015df116443d8fba7861ab162c94c9e7e1d4cf9bb8b3d1ce117",
+        "O3": "b1277c63175260debb626980e146bbbd4a223c99efb4cc7e9c1e08d27912b04d"
+      },
+      "version": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737"
+    },
+    "stdlib": {
+      "inputs": {
+        "O0": "cf29135c7ae30dcb19b25b551f7b02afd36e16e828cda78c7c5e774e74de517d",
+        "O3": "b269a910368f56938824add37f78b03b45e2efdf7c8a83126d199905f7016be2"
+      },
+      "version": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+    },
+    "syscalls": {
+      "inputs": {
+        "O0": "90b750f166f751a936af37329ab3b021062c41ca32fb430de519bb499728d707",
+        "O3": "41ccc4c42ffafb191b902528f3979fb8ab6bfad746e4c60f1c6bbc0ad012abd7"
+      },
+      "version": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    }
+  },
+  "runtime": "sha256:9c83722deecf7c41f9c24e87369bbba914d114a2a40b03c39997b54321252361"
+}

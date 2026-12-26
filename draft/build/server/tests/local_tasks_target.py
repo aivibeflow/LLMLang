@@ -12,6 +12,11 @@ from libc_fixtures import export, publish_package, publish_scoped_errno
 from run_timing import step
 
 
+# Reuse these exact authored workers in the current scalar publication.
+LOCAL_LEAF = ("async (value: I64) -> I64", "{ value + 4i64 }")
+SCOPED_CHILD = ("async () -> I64", "{ 41i64 }")
+
+
 def function(name, signature, body):
     return {"op": "put_function", "id": name, "signature": signature,
             "canonical_body": body, "provided_contract": local("plain")}
@@ -39,7 +44,7 @@ def author(client, builtin, libc):
     ]
     edited = client.call("apply_change_set", apply_request(workspace["workspace_id"], 0, "local-queue", [
         *common,
-        function("leaf", "async (value: I64) -> I64", "{ value + 4i64 }"), *bind("leaf"),
+        function("leaf", *LOCAL_LEAF), *bind("leaf"),
         function("left", "async (state: AtomicRef<I64>, held: I64) -> I64", """{
             if builtin::atomic_exchange_i64(state, 1i64, SeqCst) != 0i64 { return -1i64; }
             builtin::task_yield().await;
@@ -911,10 +916,23 @@ def check_local_tasks(executable, root):
 
 
 def check_scoped_movable_join_source(executable, root):
-    with server(executable, root) as client:
+    root = root / "movable-restart"
+    record = {"builds": []}
+    with server(executable, root, state_store="file") as client:
         builtin = publish(client.call, host_threads=True, movable_scope=True)
-        app = publish_package(client.call, "scoped_movable_join", {"builtin": builtin}, [
-            *export("child", "async () -> I64", "{ 41i64 }"),
+
+        def verified_call(tool, args):
+            if tool == "commit_workspace":
+                report = client.call("verify_workspace", args)["report"]
+                assert report["ok"], report
+                evidence = report["report"]
+                record["report"] = evidence
+                assert evidence["status"] == "ASSUMPTIONS_RECORDED", evidence
+                assert all(p["status"] == "ASSUMED" for p in evidence["primitive_boundaries"])
+            return client.call(tool, args)
+
+        app = publish_package(verified_call, "scoped_movable_join", {"builtin": builtin}, [
+            *export("child", *SCOPED_CHILD),
             *export("join_for", "async (child: MovableChildI64Mut, trace: AtomicRef<I64>) -> I64", """{
                 let view = builtin::task_movable_child_completion(child);
                 builtin::atomic_store_i64(trace, 1i64, SeqCst);
@@ -1065,17 +1083,20 @@ def check_scoped_movable_join_source(executable, root):
                 match waiters { Some(code) => code as I32, None => 2 }
             }"""),
         ])
-        for snapshot in (builtin, app):
-            imported = client.call("import_package", {"path": snapshot["package_path"]})
-            assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
+    with server(executable, root, state_store="file") as client:
         for optimize in (False, True):
             level = 3 if optimize else 0
             with step("scenario", f"scoped movable async join build O{level}"):
-                artifact = client.call("build_package", {
+                built = client.call("build_package", {
                     "snapshot_id": app["snapshot_id"], "target": "linux-x86_64", "optimize": optimize,
-                })["artifact"]
+                })
+                record["builds"].append(built)
             with step("process", f"scoped movable async join run O{level}"):
-                subprocess.run([artifact], check=True, timeout=10)
+                subprocess.run([built["artifact"]], check=True, timeout=10)
+        for snapshot in (builtin, app):
+            imported = client.call("import_package", {"path": snapshot["package_path"]})
+            assert imported["snapshot_id"] == snapshot["snapshot_id"], imported
+    return dict(record, runtime=builtin["snapshot_id"], application=app["snapshot_id"], exit_status=0)
 
 
 def check_movable_scope_unwind(executable, root):

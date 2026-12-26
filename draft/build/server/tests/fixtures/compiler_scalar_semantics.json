@@ -1,0 +1,58 @@
+{
+  "claims": {
+    "bounds": {
+      "max_member": 348,
+      "query": "0715ddf6b3074da9d2cc8150178ba92afed048fb9006820c076523cbb7170ac3"
+    },
+    "frame": "9506c957f2aa14ee7d7d68492cb21becc33c21376db2007ee8503393951b3a84",
+    "lifted": "6740a8207584a44ffea90d119165cba25fb0e1602fb4ee94b390d774aef095fe",
+    "release": "0e14d6a51f272c9f2cc77f5a906186de685aabfeb2dd40a5f177becae1738501",
+    "rewrites": [
+      700,
+      2,
+      21,
+      1
+    ],
+    "scanner": "7d40fa0f5a74efa739c11e494a29ace3c91620ea24b6a145bac6ea21203a6069",
+    "selection": [
+      "e51c0226dcb00364ec19eefb2cbcd684eac7504d377f808ef62e6940e2372189",
+      "5adffe6b2991b1eb4f9b3b11a2519f257af06b5649461dbeaf4dd12c49adbc1a",
+      "d3cf7fd34e79342291dee2d7be0dcb64bcb983d6a128e019e2e8ca57373576f9"
+    ],
+    "symbolic_output": "5b02e43ec40adedcb601f1d59eb09bd82dc90ecb2bed04f0e13a881509ba7476"
+  },
+  "compiler": "44a576484edf27d873af343bbecd606148f94f671c6a5f1b2936f7589ab6c233",
+  "domain": {
+    "countermodels": 65,
+    "domain": 54,
+    "positive": 54,
+    "queries": "966e3f7b77913d163af1e3b02c299b134f5868e781b26cd838fb327996cb114e"
+  },
+  "profile": "verified-scalar/v2/linux-x86_64/portable/import-free/ticket242",
+  "publication": {
+    "bytes": 542,
+    "output": "3deee6d9ef78a14c20be36f0ae9a9707174dcc1be93da402d961d16a821a1a82",
+    "pins": {
+      "flip": "5577d2b7f5b61de3fdd3078be398a0dba848c5d28ac3c8ad5f04cadd831951a5",
+      "piece": "da932ea971e826bb8b776e47ed74adbe5da2cc29f573ed8a4e26ec2fb154b0a9"
+    },
+    "query": "48f095de3c1b401600dfe879b38dd2c0c77adccd32cc6eaf06029611e4390daa",
+    "rules": {
+      "flip": "d732eff62544a09b5506892606d04479e2b74c88b150ab3fb07ceb71fcd16839",
+      "piece": "f6184a8b6c10626b1f026e381851354581f55c5c23c3b0097287aceeb649f684"
+    },
+    "version": "2b523c8d8684b0ed4fa933e4a1ce5221a1b181cc7d930f76f3b4d3f65782fab6"
+  },
+  "scope": "conditional-result-and-error-equivalence",
+  "source": {
+    "library/canonical_ast.rs": "d6acb3c50a3418b3ad2796befd01b0df85f19a1f9b0fa0f5b0c10cd250187458",
+    "library/named_function_text.rs": "baf05bd5a24cd1f2219c5c0f9f925af87e8585752afd0e0b8a519484167d7417",
+    "library/named_function_text/ordinary_scalar.rs": "11201e98fac8f023cc74bd5db9b91aaaa6ca79266dfedf5bd99c4adf9662c07b",
+    "library/semantic_identity.rs": "23d999a4de247a39639996eeaacd5976017c2618314b39552b9eba2f793a8585",
+    "server/scalar_backend.rs": "28a397eb7733870d7415af444ea60fcb2cb3c93c30ed54f5a2018c07a97f89ed",
+    "server/scalar_replay.rs": "11da5c483b5255abe87383e9df26d517b75f92064efc0074229c063f177c113f"
+  },
+  "syntax_only": "4e706b332d8b06c596b93df842147eea7c166d70c89878e36af09c0131391bb4",
+  "typed_rows": "cb6fb5a85b8e9ea464b0f7870e497c3a07fd470b05df6718b2a414dfe7e80e88",
+  "typed_terms": "68b064723110c8e2496653029aeabf9c18f5ee4e47ecbf116456ad259b2ac329"
+}

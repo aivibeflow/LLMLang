@@ -4,7 +4,16 @@
 //! outcomes, including calls with external effects. Byte update conditions
 //! use an array term for the initial slice and symbolic indexed stores.
 
+#[cfg(test)]
+pub(crate) mod validator_length;
+mod framing;
+mod generation;
+mod selected;
+use selected::Renderer;
+use generation::Generator;
+mod layout;
 mod index_certificate;
+pub(super) mod typed_index;
 
 use super::z3_solver::{Outcome, Solver};
 use super::{
@@ -31,6 +40,12 @@ pub(super) fn path_is(expr: &Expr, name: &str) -> bool {
 }
 
 pub(super) fn binding(stmt: &Stmt, mutable: bool) -> Result<(&syn::Ident, &Expr)> {
+    binding_with_size(stmt, mutable, "Usize")
+}
+
+pub(super) fn binding_with_size<'a>(
+    stmt: &'a Stmt, mutable: bool, spelling: &str,
+) -> Result<(&'a syn::Ident, &'a Expr)> {
     let Stmt::Local(local) = stmt else {
         return Err(unsupported());
     };
@@ -38,7 +53,7 @@ pub(super) fn binding(stmt: &Stmt, mutable: bool) -> Result<(&syn::Ident, &Expr)
         Pat::Type(typed)
             if typed.attrs.is_empty()
                 && matches!(typed.ty.as_ref(), syn::Type::Path(path)
-                if path.qself.is_none() && path.path.is_ident("Usize")) =>
+                if path.qself.is_none() && path.path.is_ident(spelling)) =>
         {
             typed.pat.as_ref()
         }
@@ -570,6 +585,29 @@ fn byte_update_branch(
         ),
     );
     Ok(())
+}
+
+// The complete exclusive view has the caller's initialized extent.
+// 'after' and 'next' are constrained only by append_initialized_byte
+// instantiated with zero. Reusing storage happens after this call.
+fn borrowed_update_conditions() -> &'static str {
+    r#"(define-fun max_usize () Int 18446744073709551615)
+       (declare-const len Int)
+       (declare-const cursor Int)
+       (declare-const byte Int)
+       (declare-const storage (Array Int Int))
+       (declare-const after (Array Int Int))
+       (declare-const next Int)
+       (assert (and (<= 0 len max_usize) (<= 0 cursor max_usize) (<= 0 byte 255)))
+       (assert (= next (ite (< cursor len) (+ cursor 1) cursor)))
+       (assert (= after (ite (< cursor len) (store storage cursor 0) storage)))
+       (define-fun changed () Bool (distinct next cursor))
+       (define-fun sum () Int (+ (select after cursor) byte))
+       (define-fun final_bytes () (Array Int Int) (ite changed (store after cursor sum) after))
+       (assert (not (and
+           (<= 0 next max_usize)
+           (=> changed (and (< cursor len) (<= 0 sum 255)))
+           (= final_bytes (ite (< cursor len) (store storage cursor byte) storage)))))"#
 }
 
 fn byte_update_conditions(source: &str, slice: &str, prefix: &str, value: &str) -> Result<String> {
@@ -1588,9 +1626,13 @@ fn allocation_copy_conditions(source: &str, owner: &str, input: &str) -> Result<
         }
         _ => return Err(unsupported()),
     };
+    Ok(allocation_append_conditions(&value))
+}
+
+fn allocation_append_conditions(value: &str) -> String {
     // Preflight rejects before mutation. For a successful prefix, each
     // iteration has room for one more item and preserves every earlier item.
-    Ok(format!(
+    format!(
         "(declare-const capacity Int)
          (declare-const initial Int)
          (declare-const count Int)
@@ -1612,7 +1654,7 @@ fn allocation_copy_conditions(source: &str, owner: &str, input: &str) -> Result<
                        (=> (<= 0 probe (- initial 1)) (= (after probe) (before probe)))
                        (=> (<= initial probe (- len 1)) (= (after probe) (source (- probe initial)))))))
            (and (= processed count) (not (= len (+ initial count))))))"
-    ))
+    )
 }
 
 pub(super) fn proof_provider<'a>(
@@ -1661,12 +1703,20 @@ pub(super) fn buffer_proof_requirements<'a>(
         rules.values().filter(move |rule| {
             rule["contract_hash"] == *provided && rule["kind"] == "ensures"
                 && rule["predicate"].as_str().is_some_and(|predicate| {
-                    predicate.starts_with("appends_bytes_within_capacity(")
+                    super::unified_simd::lanes::covers(predicate)
+                        || super::unified_source::SequenceProfile::decode(&package.tables["functions"][implementation]["canonical_body"])
+                        .is_some_and(|profile| predicate == profile.predicate)
+                        || predicate.starts_with("appends_bytes_within_capacity(")
+                        || predicate.starts_with("joins_reserved_bytes(")
+                        || predicate.starts_with("writes_errno_message(")
                         || predicate.starts_with("joins_byte_sequences(")
                         || predicate.starts_with("clones_sequence(")
                         || predicate.starts_with("copies_sequence(")
                         || predicate.starts_with("appends_clones_in_order(")
                         || predicate.starts_with("moves_to_vector_tail(")
+                        || ((predicate.starts_with("first_byte(") || predicate.starts_with("append_initialized_byte(")
+                            || predicate.starts_with("writes_trimmed_record_suffix("))
+                            && super::unified_source::is_unified_row(package, &package.tables["functions"][implementation]))
                         || predicate.starts_with("owns_utf8_copy(")
                         || predicate.starts_with("appends_utf8(")
                         || predicate.starts_with("appends_utf8_scalar(")
@@ -1675,6 +1725,36 @@ pub(super) fn buffer_proof_requirements<'a>(
                 })
         }).map(move |rule| (implementation, rule["rule_hash"].as_str().expect("checked rule identity")))
     }).collect()
+}
+
+/// Publication and import-time build use the same exact suffix proof requirement.
+pub(super) fn missing_record_suffix_evidence(
+    package: &Package,
+    functions: &llmlang_spg::Rows,
+    report: &Value,
+) -> Result<bool> {
+    for (implementation, row) in functions {
+        if row["named_text"]["record_field_type"].is_null() {
+            continue;
+        }
+        let signature = package.function_signature(row).map_err(super::validation)?;
+        if llmlang_spg::named_function_text::record_suffix_parameters(&signature.typed).is_none() {
+            continue;
+        }
+        let provided = &row["provided_contract_hash"];
+        let verified = report["sequence_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
+            check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
+                && check["implementation_hash"] == *implementation
+                && check["contract_hash"] == *provided
+                && package.tables["contract_rules"].values().any(|rule| {
+                    rule["contract_hash"] == *provided && rule["rule_hash"] == check["rule_hash"]
+                })
+        }));
+        if !verified {
+            return Ok(true);
+        }
+    }
+    Ok(false)
 }
 
 fn allocation_copy_job(
@@ -1852,6 +1932,7 @@ fn byte_append_assumption<'a>(
 }
 
 fn byte_join_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -1883,7 +1964,9 @@ fn byte_join_job(
     else { return Ok(None); };
     // A provider with a failed copy proof must fail independently when the
     // verifier traverses the exact ordinary call.
-    let mut result = match byte_join_conditions(source, values_name, separator_name) {
+    let mut result = match selected::conditions(cache, package, implementation, signature, rule,
+        Some(trap_contract), Some((catalog, &["stdlib::append_bytes"])),
+        Renderer::Join { source, values: values_name, separator: separator_name }) {
         Ok(query) => sequence_job(check, implementation, rule, query),
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -1893,6 +1976,7 @@ fn byte_join_job(
 }
 
 fn c_string_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -1908,11 +1992,13 @@ fn c_string_job(
         return Ok(None);
     }
     let Some(trap) = abort_assumption(implementation, boundaries) else { return Ok(None); };
-    let (conditions, providers) = match super::c_string_proof::query(package, signature, rule, source, catalog) {
+    let (conversion, names, providers) = match super::c_string_proof::prepare(package, signature, rule, source, catalog) {
         Ok(proof) => proof,
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
     };
+    let conditions = selected::conditions(cache, package, implementation, signature, rule,
+        Some(trap), Some((catalog, &[&names[0], &names[1]])), Renderer::CString(conversion))?;
     let mut job = sequence_job(check, implementation, rule, conditions);
     job["primitive_assumptions"] = json!([trap]);
     job["c_string_providers"] = providers;
@@ -1920,6 +2006,7 @@ fn c_string_job(
 }
 
 fn errno_framing_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -1940,7 +2027,14 @@ fn errno_framing_job(
         return Ok(None);
     };
     let row = &package.tables["functions"][implementation];
-    let (conditions, providers) = match super::errno_framing_proof::query(package, row, signature, rule, source, catalog) {
+    let (conditions, providers) = match super::errno_framing_proof::prepare(package, row, signature, rule, catalog)
+        .and_then(|(input, providers)| {
+            let query = selected::conditions(cache, package, implementation, signature, rule,
+                Some(trap), Some((catalog, &["stdlib::unsigned_abs", "stdlib::decimal_digits",
+                    "stdlib::write_decimal_digits", "stdlib::append_bytes"])),
+                Renderer::Diagnostic { source, input: &input })?;
+            Ok((query, providers))
+        }) {
         Ok(proof) => proof,
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -2012,8 +2106,12 @@ fn text_copy_conditions(
     // A normal target reserve leaves at least the requested spare capacity.
     // The verified byte append leaves all old bytes intact and appends the
     // selected input in order. String constructors only publish valid UTF-8.
-    let initial = if other.is_some() { "old_len" } else { "0" };
-    Ok(format!(
+    Ok(text_copy_query(other.is_some(), &length, &content))
+}
+
+fn text_copy_query(append: bool, length: &str, content: &str) -> String {
+    let initial = if append { "old_len" } else { "0" };
+    format!(
         "(declare-const old_len Int)
          (declare-const source_len Int)
          (declare-const index Int)
@@ -2029,10 +2127,38 @@ fn text_copy_conditions(
                       (<= expected_end 18446744073709551615)))
          (assert (or (distinct actual_end expected_end)
              (and (<= 0 index) (< index expected_end) (distinct actual expected))))"
-    ))
+    )
+}
+
+// The provider's checked append preserves the occupied prefix and copies
+// the shared bytes in order when spare capacity covers the view. Successful
+// reserve preserves that prefix and provides at least the requested space.
+// Allocation failure retains the hosted policy without a successful result.
+fn checked_utf8_copy_query(append: bool) -> String {
+    let initial = if append { "old_len" } else { "0" };
+    format!(
+        "(declare-const old_len Int)
+         (declare-const source_len Int)
+         (declare-const capacity Int)
+         (declare-const index Int)
+         (declare-fun before (Int) Int)
+         (declare-fun source (Int) Int)
+         (define-fun start () Int {initial})
+         (define-fun end () Int (+ start source_len))
+         (define-fun copied_len () Int (ite (<= source_len (- capacity start)) end start))
+         (define-fun result () Int
+           (ite (< index start) (before index)
+             (ite (< index copied_len) (source (- index start)) 0)))
+         (assert (and (<= 0 old_len) (<= 0 source_len) (<= end capacity)
+                      (<= capacity 18446744073709551615)))
+         (assert (or (distinct copied_len end)
+             (and (<= 0 index) (< index start) (distinct (before index) result))
+             (and (<= start index) (< index end) (distinct (source (- index start)) result))))"
+    )
 }
 
 fn text_copy_job(
+    cache: &selected::Cache,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -2067,7 +2193,9 @@ fn text_copy_job(
     }
     let Some(trap_contract) = byte_append_assumption(package, implementation, boundaries, catalog)?
     else { return Ok(None); };
-    let mut result = match text_copy_conditions(source, value, other) {
+    let mut result = match selected::conditions(cache, package, implementation, signature, rule,
+        Some(trap_contract), Some((catalog, &["stdlib::append_bytes"])),
+        Renderer::Copy { source, value, other }) {
         Ok(query) => sequence_job(check, implementation, rule, query),
         Err(error) if error.code == "UnsupportedProfile" => return Ok(None),
         Err(error) => return Err(error),
@@ -2254,7 +2382,14 @@ fn vector_copy_job(
     // The source shape admits one clone inside each push, no clones on
     // reservation failure, and no further calls after an unwinding clone.
     // Each successful push preserves all earlier cells of both projections.
-    let query = format!(
+    let query = ordered_copy_conditions(index, model);
+    let mut job = sequence_job(check, implementation, rule, query);
+    job["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);
+    Ok(Some(job))
+}
+
+fn ordered_copy_conditions(index: &str, model: &str) -> String {
+    format!(
         "(declare-sort Element 0)
          (declare-const count Int)
          (declare-const processed Int)
@@ -2276,10 +2411,7 @@ fn vector_copy_job(
                            (and (= (after probe) (model probe probe)) (= (after_trace probe) probe))))))
            (and (= processed count) (<= 0 probe) (< probe count)
              (not (and (= (prefix probe) (model probe probe)) (= (trace probe) probe))))))"
-    );
-    let mut job = sequence_job(check, implementation, rule, query);
-    job["primitive_assumptions"] = json!([trap["primitive_contract_hash"]]);
-    Ok(Some(job))
+    )
 }
 
 fn vector_extend_job(
@@ -2354,11 +2486,16 @@ fn vector_extend_job(
     } else {
         return Ok(None);
     };
+    let query = vector_extend_conditions(input_index, overwrites_prefix);
+    Ok(Some(sequence_job(check, implementation, rule, query)))
+}
+
+fn vector_extend_conditions(input_index: &str, overwrites_prefix: bool) -> String {
     // A successful reservation preserves all existing elements and makes room
     // for the whole suffix. Each push moves exactly the one result obtained
     // from the observed clone, so earlier elements and calls stay unchanged.
     let (slot, written_length) = if overwrites_prefix { ("0", "used") } else { ("used", "(+ used 1)") };
-    let query = format!(
+    format!(
         "(declare-sort Element 0)
          (declare-const initial Int)
          (declare-const count Int)
@@ -2389,8 +2526,7 @@ fn vector_extend_job(
                           (=> (and (<= 0 probe) (< probe initial)) (= (contents probe) (before probe)))
                           (=> (and (<= initial probe) (< probe used)) (= (contents probe) (appended probe)))
                           (=> (and (<= 0 probe) (< probe count)) (= (trace probe) probe)))))))"
-    );
-    Ok(Some(sequence_job(check, implementation, rule, query)))
+    )
 }
 
 fn vector_push_job(
@@ -2446,9 +2582,13 @@ fn vector_push_job(
     } else {
         return Ok(None);
     };
+    Ok(Some(sequence_job(check, implementation, rule, vector_push_conditions(slot, written_length))))
+}
+
+fn vector_push_conditions(slot: &str, written_length: &str) -> String {
     // Reservation itself preserves the old vector. The unchanged value is
     // consumed once when the checked operation writes to the selected cell.
-    let query = format!(
+    format!(
         "(declare-sort Element 0)
          (declare-const initial Int)
          (declare-const probe Int)
@@ -2459,12 +2599,12 @@ fn vector_push_job(
          (assert (not (and (= {written_length} (+ initial 1))
                            (= (after initial) value)
                            (=> (and (<= 0 probe) (< probe initial)) (= (after probe) (before probe))))))"
-    );
-    Ok(Some(sequence_job(check, implementation, rule, query)))
+    )
 }
 
 /// Select a supported sequence proof and bind its conditions to the rule.
 pub(super) fn job(
+    conditions: &super::proof_derivations::Derivations<String>,
     package: &Package,
     implementation: &str,
     check: &Value,
@@ -2487,8 +2627,276 @@ pub(super) fn job(
         .function_signature(row)
         .map_err(super::validation)?
         .typed;
+    // These generators consume no provider table. All graph-dependent
+    // admission precedes lookup. Rebuild each check envelope independently.
+    let generated = |rule: &Value, generator: Generator<'_>| -> Result<String> {
+        let contract = row["provided_contract_hash"].as_str().ok_or_else(unsupported)?;
+        let input = generation::Input {
+            version: &package.manifest.language_version,
+            registry: &package.manifest.language_component_registry_digest,
+            implementation, row, signature: &signature, contract,
+            contract_row: package.tables["contracts"].get(contract).ok_or_else(unsupported)?,
+            rule, generator,
+        };
+        input.conditions(conditions)
+    };
+    if super::vector_call::covers(row) {
+        let [rule] = rules else { return Err(unsupported()) };
+        if boundaries.dependencies.contains_key(implementation) { return Err(unsupported()); }
+        let mut job = sequence_job(check, implementation, rule, String::new());
+        super::vector_call::proof(package, implementation, Some(rule), catalog, &mut job)?;
+        return Ok(Some(job));
+    }
+    if super::observation_call::covers(row) {
+        let [rule] = rules else { return Err(unsupported()) };
+        if boundaries.dependencies.contains_key(implementation) { return Err(unsupported()); }
+        let mut job = sequence_job(check, implementation, rule, String::new());
+        super::observation_call::proof(package, implementation, rule, &mut job)?;
+        return Ok(Some(job));
+    }
+    if super::memory_read::kind(row) == Some(false) {
+        let [rule] = rules else { return Err(unsupported()) };
+        if rule["kind"] != "ensures" || rule["predicate"] != super::syscall_contracts::READ_PREFIX
+            || !rule["check_boundary"].is_null() || boundaries.dependencies.contains_key(implementation) {
+            return Err(unsupported());
+        }
+        let wire = super::memory_read::provider_conditions(package, implementation)?;
+        let digest = super::hash(&wire)?;
+        let mut job = sequence_job(check, implementation, rule, wire);
+        job["query_digest"] = json!(digest);
+        return Ok(Some(job));
+    }
     if signature.get("callable_kind").is_some() || signature.get("safety").is_some() {
         return Ok(None);
+    }
+    if let [rule] = rules {
+        if rule["predicate"].as_str().is_some_and(super::unified_simd::lanes::covers) {
+            return Ok(super::unified_simd::lanes::query(package, row, &signature, rule)?
+                .map(|query| sequence_job(check, implementation, rule, query)));
+        }
+        use llmlang_spg::canonical_ast::byte_program::{self, refusal};
+        let contract = check["contract_hash"].as_str().ok_or_else(unsupported)?;
+        let body = &row["canonical_body"];
+        if body["body"]["kind"] == byte_program::KIND {
+            if rule["kind"] != "ensures" { return Err(unsupported()); }
+            super::changes::check_exact_function_contract(package, contract)?;
+            let query = generated(rule, Generator::ByteProgram)?;
+            return Ok(Some(sequence_job(check, implementation, rule, query)));
+        }
+        if let Some(predicate) = refusal::scalar_rule(contract) {
+            if rule["kind"] != "ensures" || rule["predicate"] != predicate {
+                return Err(unsupported());
+            }
+            super::changes::check_exact_function_contract(package, contract)?;
+            let query = if super::stream_dispatch::covers(row) {
+                let input = llmlang_spg::canonical_ast::dispatch::assurance::ConditionInput::resolve(
+                    package, body, predicate).map_err(super::validation)?;
+                selected::conditions(conditions, package, implementation, &signature, rule,
+                    None, None, Renderer::Dispatch(input))?
+            } else {
+                generated(rule, Generator::Framing)?
+            };
+            return Ok(Some(sequence_job(check, implementation, rule, query)));
+        }
+    }
+    if let (Some(profile), [rule], Some(catalog)) =
+        (super::unified_source::SequenceProfile::decode(&row["canonical_body"]), rules, catalog) {
+        let source = super::unified_source::sequence_source(package, row, profile)?;
+        if boundaries.dependencies.contains_key(implementation) || rule["predicate"] != profile.predicate
+            || rule["kind"] != "ensures" || !rule["check_boundary"].is_null() {
+            return Ok(None);
+        }
+        use super::native::{ITERATOR_FROM_FN, ITERATOR_INTO_ITER, SLICE_SPLIT_FIRST_MUT, OPTION_TAKE};
+        let needed: &[&str] = match profile.name {
+            "stdlib.iter" | "stdlib.split" => &["slice::len", ITERATOR_FROM_FN],
+            "stdlib.iter_mut" => &[ITERATOR_FROM_FN, SLICE_SPLIT_FIRST_MUT, OPTION_TAKE],
+            "stdlib.position" => &["slice::len"],
+            "stdlib.filter" => &[ITERATOR_FROM_FN],
+            "stdlib.zip" => &[ITERATOR_FROM_FN, ITERATOR_INTO_ITER],
+            "stdlib.next" | "stdlib.position_iter" | "stdlib.and_then" => &[],
+            _ => return Ok(None),
+        };
+        if !needed.iter().all(|name| super::native::collection_operation_is_intrinsic(name, &package.manifest.language_version, catalog)) {
+            return Ok(None);
+        }
+        match profile.name {
+            "stdlib.filter" => return super::filter_proof::job(&signature, &source, implementation, check, rules),
+            "stdlib.zip" => return zip_job(&signature, &source, implementation, check, rules),
+            _ => {}
+        }
+        let conditions = generated(rule, Generator::Traversal { name: profile.name, source: &source })?;
+        return Ok(Some(sequence_job(check, implementation, rule, conditions)));
+    }
+    if let ([rule], Some(catalog), Some(op)) = (rules, catalog, super::byte_output::Operation::decode(&row["canonical_body"])) {
+        super::byte_output::check(package, row, op)?;
+        super::byte_output::intrinsics(package, catalog, op)?;
+        if rule["kind"] != "ensures" || rule["predicate"] != op.predicate() || !rule["check_boundary"].is_null() {
+            return Ok(None);
+        }
+        return Ok(Some(sequence_job(check, implementation, rule, super::byte_output::conditions(op))));
+    }
+    if let ([rule], Some(catalog), true) = (rules, catalog, super::owned_c_string::covers(row)) {
+        let (calls, _) = super::owned_c_string::checked_row(package, row)?;
+        super::owned_c_string::select(package, catalog, calls)?;
+        let source = row["named_text"]["text"].as_str().ok_or_else(unsupported)?;
+        if super::owned_c_string::is_join(row) {
+            // Only after strict current-edition projection, reuse the checked
+            // two-pass traversal over the internal size spelling.
+            let mut result = byte_join_job(conditions, package, implementation, check, rules, &signature,
+                &source.replace("USize", "Usize"), boundaries, catalog)?;
+            if let Some(job) = &mut result {
+                let (append, _, append_rule) = proof_provider(package, catalog, "stdlib::append_bytes")?;
+                job["join_providers"] = json!([{
+                    "implementation_hash": append, "rule_hash": append_rule["rule_hash"]
+                }]);
+            }
+            return Ok(result);
+        }
+        return c_string_job(conditions, package, implementation, check, rule, &signature, source, boundaries, catalog);
+    }
+    if let ([rule], Some(catalog), Some(_)) = (rules, catalog, super::owned_text::form(row)) {
+        use llmlang_spg::canonical_ast::owned_text::Form;
+        let (form, provider, _) = super::owned_text::checked_row(package, row)?;
+        super::owned_text::select(package, catalog, form, provider)?;
+        let (name, append, trap) = if form == Form::PushChar {
+            // The checked body encodes the original Unicode scalar into a
+            // live four-byte buffer, then reborrows the complete UTF-8 view
+            // into the exact append provider. Its public proof is a call
+            // obligation of this row.
+            ("stdlib::push_str", true, None)
+        } else {
+            let Some(trap) = abort_assumption(implementation, boundaries) else { return Ok(None); };
+            ("stdlib::append_bytes", form == Form::Append, Some(trap))
+        };
+        let query = selected::conditions(conditions, package, implementation, &signature, rule,
+            trap, Some((catalog, &[name])), Renderer::Utf8 { append })?;
+        let mut evidence = sequence_job(check, implementation, rule, query);
+        if let Some(trap) = trap { evidence["primitive_assumptions"] = json!([trap]); }
+        return Ok(Some(evidence));
+    }
+    if let [rule] = rules {
+        if super::unified_source::is_vector_clone(row)
+            && super::unified_source::vector_clone_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::unified_source::vector_clone_intrinsics(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            if let Some(trap) = abort_assumption(implementation, boundaries) {
+                let query = ordered_copy_conditions("processed", "(clone_at ordinal (input source_index))");
+                let mut job = sequence_job(check, implementation, rule, query);
+                job["primitive_assumptions"] = json!([trap]);
+                return Ok(Some(job));
+            }
+        }
+        if super::unified_source::is_vector_push(row)
+            && super::unified_source::vector_push_rule(&signature, rule)
+            && !boundaries.dependencies.contains_key(implementation)
+            && catalog.is_some_and(|catalog| super::unified_source::vector_push_intrinsics(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            return Ok(Some(sequence_job(
+                check, implementation, rule, vector_push_conditions("initial", "(+ initial 1)"),
+            )));
+        }
+        if super::unified_source::is_vector_extend(row)
+            && super::unified_source::vector_extend_rule(&signature, rule)
+            && !boundaries.dependencies.contains_key(implementation)
+            && catalog.is_some_and(|catalog| super::unified_source::vector_extend_intrinsics(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            return Ok(Some(sequence_job(
+                check, implementation, rule, vector_extend_conditions("processed", false),
+            )));
+        }
+        if !row["named_text"]["record_field_type"].is_null()
+            && llmlang_spg::named_function_text::record_suffix_parameters(&signature).is_some()
+            && !boundaries.dependencies.contains_key(implementation)
+            && catalog.is_some_and(|catalog| {
+                super::native::slice_len_is_intrinsic(&package.manifest.language_version, catalog)
+            })
+        {
+            super::structural_result::checked_row(package, row)?;
+            if let Some(source) = row["named_text"]["text"].as_str() {
+                if let Some(query) = super::suffix_proof::query(package, &signature, rule, source)? {
+                    return Ok(Some(sequence_job(check, implementation, rule, query)));
+                }
+            }
+        }
+        if super::unified_source::is_unified_row(package, row)
+            && super::byte_search::covers(&signature)
+            && super::byte_search::matches_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::native::slice_len_is_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            super::byte_search::check_row(package, row, &signature)?;
+            // Translate the checked reference-free AST to the exact
+            // traversal understood by the existing sequence proof.
+            let traversal = r#"{
+                let mut index: Usize = 0;
+                let length = slice::len(bytes);
+                while index < length {
+                    if bytes[index] == needle { return Some(index); }
+                    index = index + 1;
+                }
+                None
+            }"#;
+            let conditions = first_observation_conditions(traversal, "bytes", Observation::ByteEquals("needle"))?;
+            return Ok(Some(sequence_job(check, implementation, rule, conditions)));
+        }
+        if super::unified_source::is_unified_row(package, row)
+            && super::byte_update::covers(&signature)
+            && super::byte_update::matches_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::native::slice_len_is_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            if let Some(call) = super::byte_update::check_row(package, row, &signature)? {
+                let mut job = sequence_job(check, implementation, rule, borrowed_update_conditions().into());
+                let provider_rule = package.tables["contract_rules"].values()
+                    .find(|candidate| candidate["contract_hash"] == call.required_contract_hash)
+                    .ok_or_else(unsupported)?;
+                job["byte_update_provider"] = json!({
+                    "implementation_hash": call.callee_impl_hash,
+                    "contract_hash": call.required_contract_hash,
+                    "rule_hash": provider_rule["rule_hash"],
+                });
+                return Ok(Some(job));
+            }
+            let update = r#"{
+                let capacity = slice::len(bytes);
+                if index < capacity { bytes[index] = value; index + 1 } else { index }
+            }"#;
+            let conditions = byte_update_conditions(update, "bytes", "index", "value")?;
+            return Ok(Some(sequence_job(check, implementation, rule, conditions)));
+        }
+        if super::unified_source::is_unified_row(package, row)
+            && super::bounded_byte_append::covers(&signature)
+            && super::bounded_byte_append::matches_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::bounded_byte_append::operations_are_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+        {
+            let byte = super::bounded_byte_append::row_byte(package, row, &signature)?;
+            let value = byte.map_or_else(|| "(source processed)".to_owned(), |value| value.to_string());
+            return Ok(Some(sequence_job(check, implementation, rule, allocation_append_conditions(&value))));
+        }
+        if super::unified_source::is_unified_row(package, row)
+            && super::owned_byte_vec::covers(&signature)
+            && signature["parameters"][0]["type"] == "ByteSlice"
+            && super::owned_byte_vec::is_copy_rule(&signature, rule)
+            && catalog.is_some_and(|catalog| super::owned_byte_vec::copy_operations_are_intrinsic(
+                &package.manifest.language_version, catalog,
+            ))
+            && super::unified_source::checked_owned_byte_vec(package, row)?.is_some()
+        {
+            // The checked AST fixes the reservation, traversal, single push
+            // and consuming return. The element is copied without a clone call.
+            let query = ordered_copy_conditions("processed", "(input source_index)");
+            return Ok(Some(sequence_job(check, implementation, rule, query)));
+        }
     }
     if rules.len() == 3 && !boundaries.dependencies.contains_key(implementation) {
         if let Some(job) = index_certificate::job(package, implementation, check, rules, catalog) {
@@ -2498,10 +2906,10 @@ pub(super) fn job(
     if let ([rule], Some(source)) = (rules, row["canonical_body"].as_str()) {
         if signature.get("type_parameters").is_none() {
             if let Some(catalog) = catalog {
-                if let Some(job) = c_string_job(package, implementation, check, rule, &signature, source, boundaries, catalog)? {
+                if let Some(job) = c_string_job(conditions, package, implementation, check, rule, &signature, source, boundaries, catalog)? {
                     return Ok(Some(job));
                 }
-                if let Some(job) = errno_framing_job(package, implementation, check, rule, &signature, source, boundaries, catalog)? {
+                if let Some(job) = errno_framing_job(conditions, package, implementation, check, rule, &signature, source, boundaries, catalog)? {
                     return Ok(Some(job));
                 }
             }
@@ -2573,12 +2981,12 @@ pub(super) fn job(
     if signature.get("type_parameters").is_none() {
         if let (Some(source), Some(catalog)) = (row["canonical_body"].as_str(), catalog) {
             if let Some(job) = byte_join_job(
-                package, implementation, check, rules, &signature, source, boundaries, catalog,
+                conditions, package, implementation, check, rules, &signature, source, boundaries, catalog,
             )? {
                 return Ok(Some(job));
             }
             if let Some(job) = text_copy_job(
-                package, implementation, check, rules, &signature, source, boundaries, catalog,
+                conditions, package, implementation, check, rules, &signature, source, boundaries, catalog,
             )? {
                 return Ok(Some(job));
             }
@@ -2867,7 +3275,7 @@ pub(super) fn solve(
     checks: &mut [Value], solver: &mut Solver, directory: &FilePath, manifest: &Value,
     history: Option<&super::verification_runs::History<'_>>,
 ) -> Result<()> {
-    use super::boolean_certificates as boolean;
+    use super::{boolean_certificates as boolean, sequence_certificates as sequence};
     use llmlang_spg::VerificationCertificate;
 
     let mut environment = std::env::vars_os()
@@ -2884,12 +3292,27 @@ pub(super) fn solve(
         let query = check.as_object_mut().expect("sequence check object")
             .remove("conditions").expect("sequence check query");
         let wire = query.as_str().expect("sequence query text");
-        // These provider dependencies are discharged by attach after the solver
-        // reports are assembled. Leave them on the ordinary proof path.
+        if check["kind"] == super::frame_layout::PROOF_KIND {
+            if let Some(owner) = history.filter(|h| !h.embedded) {
+                if layout::solve(check, wire, manifest, owner, receipts.as_ref(), solver)? {
+                    continue;
+                }
+            }
+        }
+        // Only the local CString sequence equation is replayable. Bind the
+        // provider pair in sequence_context and still require both live proofs
+        // in attach, including after a hit. Other compositions stay off history.
+        let c_string = check.get("c_string_providers").is_some();
         let history_key = (check["kind"] == "body_conformance"
-            && check.get("framing_providers").is_none() && check.get("c_string_providers").is_none())
+            && check.get("vector_providers").is_none()
+            && check.get("iterator_providers").is_none()
+            && check.get("framing_providers").is_none()
+            && (!c_string || (check["c_string_providers"].as_array().is_some_and(|p| p.len() == 2)
+                && check["predicate"].as_str().is_some_and(|p| p.starts_with(super::c_string_proof::PREDICATE))))
+            && check.get("join_providers").is_none() && check.get("byte_update_provider").is_none())
             .then(|| boolean::key(manifest, wire)).flatten();
         let history_candidate = history.zip(history_key.as_deref());
+        let report_history = history.is_some_and(|h| !h.embedded);
         let receipt = receipts.as_ref().and_then(|cache| {
             let input = json!([
                 "llmlang-sequence-query/v1", manifest["language_version"],
@@ -2898,30 +3321,64 @@ pub(super) fn solve(
             cache.key(&input).map(|key| (cache, key))
         });
         let mut solver_checked = false;
-        let (status, reason) = if let Some(result) = queries.get(wire) {
+        // A checked wire can occur under different owners or rules. A
+        // second published witness still needs its own scoped lookup and
+        // checker pass, otherwise record() issues another copy on every
+        // verify. Keep embedded dependency reports byte-stable.
+        let prior = queries.get(wire);
+        let scoped_recheck = prior.is_some() && report_history
+            && history_candidate.is_some_and(|(history, key)| {
+                history.sequence(check, key).any(|run| run.get("certificate").is_some())
+            });
+        let (status, reason) = if let Some(result) = prior.filter(|_| !scoped_recheck) {
             Clone::clone(result)
         } else {
+            let mut saw_candidate = false;
+            let mut saw_certificate = false;
             let cache_hit = history_candidate.is_some_and(|(history, key)| {
                 history.sequence(check, key).any(|run| {
+                    saw_candidate = true;
                     if let Some(value) = run.get("certificate") {
-                        if value["format"] == boolean::FORMAT
-                            && serde_json::from_value::<VerificationCertificate>(value.clone())
-                                .is_ok_and(|certificate| boolean::replay(wire, key, certificate.payload(), check))
-                        {
-                            history.certificate_hit(check, run);
+                        saw_certificate = true;
+                        let Some(format @ (boolean::FORMAT | sequence::FORMAT | sequence::FRAGMENTS)) = value["format"].as_str() else {
+                            return false;
+                        };
+                        let Ok(certificate) = serde_json::from_value::<VerificationCertificate>(value.clone()) else {
+                            return false;
+                        };
+                        // The standalone provider report participates in the
+                        // dependency digest. Replay against the current wire,
+                        // but leave its established evidence shape intact.
+                        let mut scratch = json!({});
+                        let evidence = if report_history { &mut *check } else { &mut scratch };
+                        let accepted = super::run_timing::measure("certificate", format, || {
+                            let valid = if format == boolean::FORMAT {
+                                boolean::replay(wire, key, certificate.payload(), evidence)
+                            } else {
+                                sequence::replay(wire, key, &certificate, format == sequence::FRAGMENTS, evidence)
+                            };
+                            valid.then_some(()).ok_or(())
+                        }).is_ok();
+                        if accepted {
+                            if report_history { history.certificate_hit(check, run); }
                             return true;
                         }
                         return false;
                     }
-                    receipt.as_ref().is_some_and(|(_, proof_key)| history.verdict_hit(check, run, proof_key))
+                    !c_string && receipt.as_ref().is_some_and(|(_, proof_key)| history.verdict_hit(check, run, proof_key))
                 })
             });
-            if history_candidate.is_some() {
-                super::cache_stats::history_lookup(cache_hit);
+            if scoped_recheck && cache_hit {
+                // The first occurrence already accounted for this wire.
+                check["verification_run_reuse"]["solver_check_avoided"] = json!(false);
             }
-            let result = if cache_hit || receipt.as_ref().is_some_and(|(cache, key)| {
+            let discharged = cache_hit || receipt.as_ref().is_some_and(|(cache, key)| {
                 cache.reuse(key, |row| (row == json!({"status":"VERIFIED"})).then_some(())).is_some()
-            }) {
+            });
+            if history_candidate.is_some() {
+                super::cache_stats::history_lookup(cache_hit, saw_candidate, discharged);
+            }
+            let result = if discharged {
                 ("VERIFIED", None)
             } else {
                 solver_checked = true;
@@ -2930,7 +3387,7 @@ pub(super) fn solve(
                     Outcome::Unsat(_) => {
                         if let Some((cache, key)) = &receipt {
                             cache.save(key, &json!({"status":"VERIFIED"}));
-                            if history_candidate.is_some() {
+                            if report_history && history_candidate.is_some() {
                                 check["local_run_proof_key"] = json!(key);
                             }
                         }
@@ -2940,15 +3397,35 @@ pub(super) fn solve(
                     Outcome::Unknown(reason) => ("UNKNOWN", Some(reason)),
                 }
             };
+            if let Some((history, key)) = history_candidate {
+                super::ci_trace::record(|| {
+                    use super::ci_trace::{digest, Event};
+                    let certificate = check["verification_run_reuse"]["certificate_rechecked"] == true;
+                    let (route, tools, decision) = if certificate {
+                        ("boolean_certificate", digest(&(server, &check["certificate_evidence"]["tools"]))?,
+                         if check["verification_run_reuse"]["source"] == "package" { "package" } else { "local" })
+                    } else {
+                        let decision = if cache_hit { "local" } else if discharged { "receipt" }
+                            else if saw_certificate { "certificate_miss" }
+                            else if saw_candidate { "unadmitted" } else { "absent" };
+                        ("sequence", receipts.as_ref()?.fingerprint().into(), decision)
+                    };
+                    Some(Event::new(route, history.trace_identity(check, Some(key))?, tools, decision,
+                        if result.0 == "VERIFIED" { "verified" } else { "unknown" }))
+                });
+            }
             queries.insert(wire.to_owned(), result.clone());
             result
         };
         check["status"] = json!(status);
         check["solver_check"] = json!(solver_checked);
         if status == "VERIFIED" && check["kind"] == "body_conformance"
-            && check.get("verification_run_reuse").is_none()
+            && check.get("byte_update_provider").is_none() && check.get("verification_run_reuse").is_none()
         {
             boolean::record(directory, manifest, wire, check);
+            if let Some(key) = history_key.as_deref().filter(|_| check.get("checked_certificate").is_none()) {
+                sequence::record(wire, key, check, report_history);
+            }
         }
         if let Some(key) = history_key.or_else(|| check["certificate_evidence"]["query_digest"].as_str().map(str::to_owned)) {
             check["history_query_digest"] = json!(key);
@@ -2966,6 +3443,14 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         return;
     }
     let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        ((check["kind"] == "read_exact_induction" || check.get("read_providers").is_some())
+            && !super::memory_read::dependencies_verified(check, &checks)).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("read_exact requires the selected memory reader body proof");
+    }
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
         let providers = check.get("framing_providers")?;
         (check["status"] == "VERIFIED" && !super::errno_framing_proof::dependencies_verified(
             &reply["report"], &checks, providers,
@@ -2976,7 +3461,7 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         checks[index]["reason"] = json!("a required diagnostic provider lacks an exact body proof");
     }
     let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
-        let providers = check["c_string_providers"].as_array()?;
+        let providers = check["c_string_providers"].as_array().or_else(|| check["join_providers"].as_array())?;
         (check["status"] == "VERIFIED" && !providers.iter().all(|provider| {
             checks.iter().any(|receipt| {
                 receipt["status"] == "VERIFIED" && receipt["kind"] == "body_conformance"
@@ -2987,8 +3472,55 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
     }).collect();
     for index in missing {
         checks[index]["status"] = json!("UNKNOWN");
-        checks[index]["reason"] = json!("a required C-string provider lacks an exact body proof");
+        checks[index]["reason"] = if checks[index].get("join_providers").is_some() {
+            json!("byte join lacks the exact append body proof")
+        } else {
+            // A proof of the equation alone must not appear as evidence
+            // for the composed result if a selected provider failed.
+            if let Some(row) = checks[index].as_object_mut() {
+                for key in ["checked_certificate", "certificate_evidence",
+                            "verification_run_reuse", "local_run_proof_key"] {
+                    row.remove(key);
+                }
+            }
+            json!("a required C-string provider lacks an exact body proof")
+        };
     }
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        let provider = check.get("byte_update_provider")?;
+        (check["status"] == "VERIFIED" && !checks.iter().any(|receipt| {
+            receipt.get("byte_update_provider").is_none()
+                && super::byte_update::verified(receipt, &provider["implementation_hash"],
+                    &provider["contract_hash"], &provider["rule_hash"])
+        })).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("exclusive byte reborrow lacks its exact provider body proof");
+    }
+    // Check the owner after invalidating any writer whose own leaf
+    // failed. A solver result alone cannot stand in for that chain.
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        let provider = check.get("owned_byte_provider")?;
+        (check["status"] == "VERIFIED" && !checks.iter().any(|receipt|
+            super::byte_update::verified(receipt, &provider["implementation_hash"],
+                &provider["contract_hash"], &provider["rule_hash"])
+        )).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("owned byte update lacks its exact exclusive writer proof");
+    }
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        (check["kind"] == super::frame_layout::PROOF_KIND && check["status"] == "VERIFIED"
+            && !super::frame_helpers::layout_ready(check, &checks)).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("frame layout lacks its exact verified stride or signed reader");
+    }
+    super::iterator_chain::reconcile(&mut checks);
+    super::parser_proof::reconcile(&mut checks);
     reply["report"]["sequence_solver"] = checks[0]["solver"].clone();
     if reply["ok"] == true {
         if checks.iter().all(|check| check["status"] == "VERIFIED") {
@@ -3084,6 +3616,33 @@ fn checked_iterator_observation() {
         let source = source.replace(before, after);
         assert!(matches!(verify(&source, true), Outcome::Sat(_)), "{source}");
     }
+
+    // A finite native witness cannot walk 2^64 events. Give the solver a
+    // concrete identity prefix with every earlier predicate false, leaving
+    // the last observation and the checked increment to the generated VCs.
+    let mut boundary = |body: &str, cursor: &str, hit: bool| {
+        let script = iterator_observation_conditions(body, "value", "predicate").unwrap()
+            .replace("(declare-const indices (Array Int Int))",
+                     "(define-fun indices () (Array Int Int) (lambda ((i Int)) i))")
+            .replace("(declare-const yielded (Array Int Bool))",
+                     "(define-fun yielded () (Array Int Bool) ((as const (Array Int Bool)) true))")
+            .replace("(declare-const outcomes (Array Int Bool))",
+                     &format!("(define-fun outcomes () (Array Int Bool)
+                         (store ((as const (Array Int Bool)) false) cursor {hit}))"));
+        let query = format!("{script}\n(assert (= cursor {cursor}))(assert (= calls cursor))");
+        solver.check(&query, &[], false, Instant::now() + Duration::from_secs(5)).unwrap()
+    };
+    // sequence_source has already checked the public USize spelling and
+    // projected the cursor to the internal Usize spelling at this point.
+    for hit in [false, true] {
+        assert!(matches!(boundary(source, "max_usize", hit), Outcome::Unsat(_)));
+    }
+    let premature = source.replace("index = index + 1;", "return None;");
+    assert!(matches!(boundary(&premature, "max_usize", false), Outcome::Sat(_)));
+    let skipped = source.replace("index + 1", "index + 2");
+    assert!(matches!(boundary(&skipped, "(- max_usize 1)", false), Outcome::Sat(_)));
+    let shifted = source.replace("Some(index)", "Some(index + 1)");
+    assert!(matches!(boundary(&shifted, "max_usize", true), Outcome::Sat(_)));
 }
 
 #[test]
@@ -3106,5 +3665,65 @@ fn checked_first_iterator_event() {
     for body in ["return None;", "continue;", "break;", ""] {
         let source = format!("{{ for item in value {{ {body} }} None }}");
         assert!(matches!(verify(&source), Outcome::Sat(_)), "{source}");
+    }
+}
+
+#[test]
+fn join_needs_the_selected_append_body_proof() {
+    let join = json!({"kind":"body_conformance", "implementation_hash":"join", "status":"VERIFIED",
+        "join_providers":[{"implementation_hash":"append", "rule_hash":"frame"}]});
+    for (implementation, rule, kind, accepted) in [
+        ("append", "frame", "body_conformance", true),
+        ("other", "frame", "body_conformance", false),
+        ("append", "wrong", "body_conformance", false),
+        ("append", "frame", "public_refinement", false),
+    ] {
+        let mut reply = json!({"ok":true,"report":{}});
+        let provider = json!({"kind":kind,"implementation_hash":implementation,"rule_hash":rule,"status":"VERIFIED"});
+        attach(&mut reply, vec![join.clone(), provider]);
+        assert_eq!(reply["ok"], accepted);
+        assert_eq!(reply["report"]["sequence_checks"][0]["status"],
+                   if accepted { "VERIFIED" } else { "UNKNOWN" });
+    }
+}
+
+#[test]
+fn borrowed_update_requires_its_exact_leaf_receipt() {
+    let caller = json!({"kind":"body_conformance","status":"VERIFIED","implementation_hash":"caller",
+        "byte_update_provider":{"implementation_hash":"leaf","contract_hash":"append","rule_hash":"frame"}});
+    let leaf = json!({"kind":"body_conformance","status":"VERIFIED","implementation_hash":"leaf",
+        "contract_hash":"append","rule_hash":"frame"});
+    let verify = |evidence: Option<Value>, expected: bool| {
+        let mut reply = json!({"ok":true,"report":{}});
+        attach(&mut reply, std::iter::once(caller.clone()).chain(evidence).collect());
+        assert_eq!(reply["ok"], expected);
+        assert_eq!(reply["report"]["sequence_checks"][0]["status"],
+                   if expected { "VERIFIED" } else { "UNKNOWN" });
+    };
+    verify(Some(leaf.clone()), true);
+    verify(None, false);
+    for (field, wrong) in [("implementation_hash", "sibling"), ("contract_hash", "stale"),
+        ("rule_hash", "other"), ("status", "UNKNOWN"), ("kind", "public_refinement")] {
+        let mut damaged = leaf.clone();
+        damaged[field] = json!(wrong);
+        verify(Some(damaged), false);
+    }
+}
+
+#[test]
+#[ignore = "requires Z3"]
+fn borrowed_update_proves_bounds_sum_and_complete_frame() {
+    let mut solver = Solver::spawn().unwrap();
+    let mut verify = |wire: &str| solver.check(wire, &[], false, Instant::now() + Duration::from_secs(5)).unwrap();
+    let original = borrowed_update_conditions();
+    assert!(matches!(verify(original), Outcome::Unsat(_)));
+    for (before, after) in [
+        ("(distinct next cursor)", "(= next cursor)"),
+        ("(store storage cursor 0)", "(store storage cursor 1)"),
+        ("(store after cursor sum)", "(store after next sum)"),
+        ("(store storage cursor 0)", "(store (store storage cursor 0) (+ cursor 1) 19)"),
+        ("(ite (< cursor len) (+ cursor 1) cursor)", "(ite (<= cursor len) (+ cursor 1) cursor)"),
+    ] {
+        assert!(matches!(verify(&original.replace(before, after)), Outcome::Sat(_)), "{after}");
     }
 }

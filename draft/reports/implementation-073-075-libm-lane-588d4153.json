@@ -1,0 +1,554 @@
+{
+  "boundaries": [
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "2e8472b5519565de90613c1f12dd83db20a4565c6d7133b49125e9aca42d1bb3",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:2c0ac4ada6816f4b1de563ea16721010418a752644c0b1937ed34acb3683a7f6",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "5340b7c2722e20fb3052f42f197028129bc38820917009ad7b37e89711fdb2da",
+      "kind": "primitive_conformance",
+      "primitive": "cpu_supports",
+      "primitive_contract": {
+        "correspondence": "requires an accurate report of the current process's CPU capabilities"
+      },
+      "primitive_contract_hash": "sha256:b7885f56213e3b71651116d85e7dd8c276f806636acfd3fea93096c948c62f2c",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "5340b7c2722e20fb3052f42f197028129bc38820917009ad7b37e89711fdb2da",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:3cc9db26ba96e6a749d30900a92261506c8ae7204045d3a5a7316423cead18d3",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44",
+      "implementation_hash": "7fd24fc275a59a9bc823ee6ecfe6b898864f72d20a5e0f769c7935eecd1ba9de",
+      "kind": "primitive_conformance",
+      "primitive": "cpu_supports",
+      "primitive_contract": {
+        "correspondence": "requires an accurate report of the current process's CPU capabilities"
+      },
+      "primitive_contract_hash": "sha256:78c27536d839cc95fc6396ee0007d4e48f7476f121f49266da56a6a60e858b6f",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44",
+      "implementation_hash": "7fd24fc275a59a9bc823ee6ecfe6b898864f72d20a5e0f769c7935eecd1ba9de",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:2bb80dd716fd713f37badbdce623ed421c950130d79a6351801e793a99b64097",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "82b4121f578c2608fd2c3a67aca8eacaf2abe72d58139ecbc3d474ce79c96bdf",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:2500a53c7d932e31e2054992cf3910577f9937491e15230c3665e7329a96f17c",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "833720ca8b475102defe73f6eba9d97bf8e0a9a0c3a64c2ba2cfdbbf53c1add6",
+      "kind": "primitive_conformance",
+      "primitive": "cpu_supports",
+      "primitive_contract": {
+        "correspondence": "requires an accurate report of the current process's CPU capabilities"
+      },
+      "primitive_contract_hash": "sha256:5e90774f30efed35c3d01a8c97de43cc2e257367bfa4dde52ce9eb754b147cfc",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "833720ca8b475102defe73f6eba9d97bf8e0a9a0c3a64c2ba2cfdbbf53c1add6",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:8dadf0d743e71e7c659dc0b25c59f5585d8b7f5bf7dfc47aefb835df1f5172e3",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "838398366aa19689e04536845d99e7eea356a387750700ea228d771cf05e7adc",
+      "kind": "primitive_conformance",
+      "primitive": "cpu_supports",
+      "primitive_contract": {
+        "correspondence": "requires an accurate report of the current process's CPU capabilities"
+      },
+      "primitive_contract_hash": "sha256:345f61444addf412b408fae459a7d59ee879fce4d1a4148926edf4908d4aaa79",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "838398366aa19689e04536845d99e7eea356a387750700ea228d771cf05e7adc",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:27dfe0e66a6c93491f0ade83161657fb6548f243c826718e69c6a340cb18a1cd",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "861f1e953b24407399c15bf814cb19bf0ffc02b8ed1fe72c534e24faa593c8bb",
+      "kind": "primitive_conformance",
+      "primitive": "cpu_supports",
+      "primitive_contract": {
+        "correspondence": "requires an accurate report of the current process's CPU capabilities"
+      },
+      "primitive_contract_hash": "sha256:352014ed5ba9eb48d03616eb4a414d2001dd745adc0a8152f927e4cd9c841f07",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "861f1e953b24407399c15bf814cb19bf0ffc02b8ed1fe72c534e24faa593c8bb",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:5c9bccb647d1148fcb42dee9feb5dff724c96314d180c203debf82823997fac6",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "968aa554728fb4fb4ab53858968a664b483362fae9040aa19b712cb2fc9f133e",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:94f536f029e130e9f069382202ea5f5ea542539a910611402cd1b486eb15a93a",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "7eb44ddd6ef62f2424527653853e6b0bb20ef8e51c0499938d01fabf8b8ac33b",
+      "implementation_hash": "9b3c65f8d466a5cb91b69da57f661a4049286c5c57413780ac38c8dc122a4cd8",
+      "kind": "primitive_conformance",
+      "primitive": "cpu_supports",
+      "primitive_contract": {
+        "correspondence": "requires an accurate report of the current process's CPU capabilities"
+      },
+      "primitive_contract_hash": "sha256:cbd8684324dc1f4a58a819edd27627c7dfd3c64c0dc1a2de6d0ab95d2f69e90a",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "7eb44ddd6ef62f2424527653853e6b0bb20ef8e51c0499938d01fabf8b8ac33b",
+      "implementation_hash": "9b3c65f8d466a5cb91b69da57f661a4049286c5c57413780ac38c8dc122a4cd8",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:a8500baeca1c7b6cb0d6f00a129eeb44883d15d561a39d7b2be971e04b8887a4",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "cb3a86a1ab211db96c15f691bfc77caf4877835a72c631e461a67ec625ade2e0",
+      "kind": "primitive_conformance",
+      "primitive": "cpu_supports",
+      "primitive_contract": {
+        "correspondence": "requires an accurate report of the current process's CPU capabilities"
+      },
+      "primitive_contract_hash": "sha256:b2c72cc4373db0ff14c1d5f08745960e3235b7461fdb954ffeafbfeb3e0d334a",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "cb3a86a1ab211db96c15f691bfc77caf4877835a72c631e461a67ec625ade2e0",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:feaed07fce6e12f12cd25d281b513a1fc3eb3108043f4119742d3e062ba2ec98",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "cc43e8950d3f3a56fbac279577034affee7375b536bb8cfa0f52407012e10ee7",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:228e5bf3ff36c41a0c0c4cd7aa58b3f13b669352d29cebab9a9b1664b8ae5726",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee",
+      "implementation_hash": "dd0eb1e8e3e24bac8d14178fead9653556d98a0e547ee1db4085e42eb8a104d0",
+      "kind": "primitive_conformance",
+      "primitive": "cpu_supports",
+      "primitive_contract": {
+        "correspondence": "requires an accurate report of the current process's CPU capabilities"
+      },
+      "primitive_contract_hash": "sha256:3ff7ab82cd7cce20837bc318302d315fc999ea6566acac2fc98e18bf1ed40fc6",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee",
+      "implementation_hash": "dd0eb1e8e3e24bac8d14178fead9653556d98a0e547ee1db4085e42eb8a104d0",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:2ba9061532bb4a4203b83cd6096a3e5b5f759d23171fd10a1abec036a09f8aaa",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    },
+    {
+      "calls": [],
+      "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "implementation_hash": "f34bc8a8f8fbd94d3a9cfee22fc0bafe4c0215813825afafd6077489cf61d474",
+      "kind": "primitive_conformance",
+      "primitive": "register_asm",
+      "primitive_contract": {
+        "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+      },
+      "primitive_contract_hash": "sha256:69df5ebaf914767ad7aa4a7d03e6d66da6adb74d183bc0c007cb0cdb1c8837c0",
+      "primitive_runtime_digest": "sha256:c908fad6ec6e25954d2f5cd600c591be9f56a301ba9b21479d164f7550fa3b26",
+      "status": "ASSUMED",
+      "target": {
+        "arch": "x86_64",
+        "os": "linux"
+      }
+    }
+  ],
+  "floating_checks": 365,
+  "guarded": {
+    "7fd24fc275a59a9bc823ee6ecfe6b898864f72d20a5e0f769c7935eecd1ba9de": {
+      "assumptions": [
+        "sha256:2bb80dd716fd713f37badbdce623ed421c950130d79a6351801e793a99b64097",
+        "sha256:78c27536d839cc95fc6396ee0007d4e48f7476f121f49266da56a6a60e858b6f"
+      ],
+      "body": "533562f8f7dc4af785ce4c466d1148427efc2a4819955542bdf54016a2e4971a",
+      "contract": "e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44",
+      "source": "{\n    if cpu_supports(\"f16c\") {\n        if call(\"1c20e7438ae7ae70368307a47df33857280b62317b8ad6f90928ee9297c439ca\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value) & 0x7fff_ffffu32 > 0x7f80_0000u32 {\n            call(\"073ae169ddf78d731831308307017e39906d6a993b5ec4ffc2fc4edbc63d9cbf\", \"59403a9846ea731c9cadc041b02686009da8ee5c2d9002c8fb7fa74ce7952e46\", 0x7e00u16)\n        } else {\n            asm_xmm_f16c(\"vcvtps2ph\", value)\n        }\n    } else {\n        call(\"b9c1167badca768932179350c661a58c6d7e929f009560936020732059b48c28\", \"e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44\", value as F64)\n    }\n}"
+    },
+    "85281efeb1bf627a50f592f0cee22be8ceb8f1cf369338a44c4f413afb1f4f98": {
+      "assumptions": [],
+      "body": "01ca5df7c2220170dcaa9680180b004f7f2d81ab9e88182ee6d1f3dedc15227c",
+      "contract": "6bbd0af0ba1af21921378919dad943c31c5b38e7a752c00ffa70f1a7acff5328",
+      "source": "{\n    let integral = call(\"bab33c5e98a89bef64f17b95cefabb84e31bc722ff886dd826f15181db1de6fd\", \"9bd0c82be7f1aaa5bfe9665ed2942ea440cbd2127f404ce23816b4e76ed385f2\", value);\n    let distance = call(\"b081a66e4cea8f03317fe19fb2be8394c1b4a97318a7bc49fd688d5bffb3ffc6\", \"93eee22efe2827de8e81ba299577157cae7f7f80413351a426e8b39acec8efdd\", value - integral);\n    if distance > 0.5 || (distance == 0.5 && (integral as i32 & 1) != 0) {\n        if (call(\"1c20e7438ae7ae70368307a47df33857280b62317b8ad6f90928ee9297c439ca\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value) & 0x8000_0000u32) != 0 {\n            integral - 1.0\n        } else {\n            integral + 1.0\n        }\n    } else {\n        integral\n    }\n}"
+    },
+    "9b3c65f8d466a5cb91b69da57f661a4049286c5c57413780ac38c8dc122a4cd8": {
+      "assumptions": [
+        "sha256:a8500baeca1c7b6cb0d6f00a129eeb44883d15d561a39d7b2be971e04b8887a4",
+        "sha256:cbd8684324dc1f4a58a819edd27627c7dfd3c64c0dc1a2de6d0ab95d2f69e90a"
+      ],
+      "body": "0cedba7afe0866c8086a89e408bd92f529dde95263adbed1b4ba05fc5d0f9e46",
+      "contract": "7eb44ddd6ef62f2424527653853e6b0bb20ef8e51c0499938d01fabf8b8ac33b",
+      "source": "{\n    if cpu_supports(\"f16c\") {\n        let bits = call(\"ae3ff30025fd2f3df8381bd693e44a5a8a24ffa15838bf020d9a04096c6bdd5f\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value);\n        if bits & 0x7fffu16 > 0x7c00u16 {\n            call(\"13dc2124a1230eaedaad443413059bb05250b89b9eaa9618c1e56bc756d5e3af\", \"59403a9846ea731c9cadc041b02686009da8ee5c2d9002c8fb7fa74ce7952e46\", 0x7fc0_0000u32 | (((bits & 0x8000u16) as U32) << 16u32))\n        } else if bits & 0x7fffu16 < 0x0400u16 {\n            call(\"402b0dce0014c92549938ba39c45e1dd3e779947703245c2b05e9b778ea7489c\", \"0ddb172679b6c461edaefd7dc9771ca9362491f281ff2832fbe0855da0a19207\", value) as F32\n        } else {\n            asm_xmm_f16c(\"vcvtph2ps\", value)\n        }\n    } else {\n        call(\"402b0dce0014c92549938ba39c45e1dd3e779947703245c2b05e9b778ea7489c\", \"0ddb172679b6c461edaefd7dc9771ca9362491f281ff2832fbe0855da0a19207\", value) as F32\n    }\n}"
+    },
+    "abd7cce15e6f507bca8eabcc6bbbd67972255e29440ed9c06ba9bcac4fc75707": {
+      "assumptions": [],
+      "body": "dbb4b46626a2281617e85f6e7466a8f37a0585b3cb1916645096df0e7957f109",
+      "contract": "5f72e354540f9a412bd877057586eca946258d0084ed35b1b8b421110600cfb5",
+      "source": "{\n    let integral = call(\"4e739ecfae5b72c65d6833d5949686395bef67c57510f0048497c6b46d2f5f79\", \"9bd0c82be7f1aaa5bfe9665ed2942ea440cbd2127f404ce23816b4e76ed385f2\", value);\n    let distance = call(\"dfbbb2c889b3f6d257143dd906707cf50af5be0aa10e7e244db834f3c9f55bef\", \"93eee22efe2827de8e81ba299577157cae7f7f80413351a426e8b39acec8efdd\", value - integral);\n    if distance > 0.5 || (distance == 0.5 && (integral as i64 & 1) != 0) {\n        if (call(\"e71f16bbf718142b71bd44a027c4d6e99b227f5a7375054b7e772bd9eb96542f\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value) & 0x8000_0000_0000_0000u64) != 0 {\n            integral - 1.0\n        } else {\n            integral + 1.0\n        }\n    } else {\n        integral\n    }\n}"
+    },
+    "dd0eb1e8e3e24bac8d14178fead9653556d98a0e547ee1db4085e42eb8a104d0": {
+      "assumptions": [
+        "sha256:2ba9061532bb4a4203b83cd6096a3e5b5f759d23171fd10a1abec036a09f8aaa",
+        "sha256:3ff7ab82cd7cce20837bc318302d315fc999ea6566acac2fc98e18bf1ed40fc6"
+      ],
+      "body": "cc2297990b9fe6aa198709e95f42a0ca5e104e41e8c402dfda159c3adb271717",
+      "contract": "bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee",
+      "source": "{\n    if cpu_supports(\"f16c\") {\n        let bits = call(\"ae3ff30025fd2f3df8381bd693e44a5a8a24ffa15838bf020d9a04096c6bdd5f\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value);\n        if bits & 0x7fffu16 == 0u16 {\n            value\n        } else if bits > 0x7c00u16 {\n            call(\"073ae169ddf78d731831308307017e39906d6a993b5ec4ffc2fc4edbc63d9cbf\", \"59403a9846ea731c9cadc041b02686009da8ee5c2d9002c8fb7fa74ce7952e46\", 0x7e00u16)\n        } else {\n            asm_xmm_f16c(\"vcvtph2ps; sqrtss; vcvtps2ph\", value)\n        }\n    } else {\n        call(\"606e7b1037e19b2bb4b00c9dbdb2859bbd9b57f8c255dd2bddba483168886cfd\", \"bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee\", value)\n    }\n}"
+    }
+  },
+  "implementations": {
+    "00bc4640f1dd9fccd2440d7d7896606d5b505c82aed5d0cd376eea6493dbc5e8": "e43c764f201bcd8f3b81dc0c9214c5d40a2bb55426d361c348bc054dd855ac71",
+    "070e89208dccb337fd2b880264ddc976775969027a19a4d51876ae9a7d7053b2": "4e739ecfae5b72c65d6833d5949686395bef67c57510f0048497c6b46d2f5f79",
+    "0756e862e9a37b17a7c71094d5c7d71418faa34c8c61fe7945f4c12868631418": "8549595c9d007a3963d1c37ba67db1b5eea9ae643e22737b3027509c5ae87033",
+    "077ec430c0ec3bed86fe8dff1c5e39a05c96e60ca9c549beacdb29ed3a92ba3a": "dd0eb1e8e3e24bac8d14178fead9653556d98a0e547ee1db4085e42eb8a104d0",
+    "08d2131c70f04f48ae20b6e63e3b889e979312b764668db6dd4b04d5d64b6036": "308cf894d025c91276ad96732123d8864134d03bba0a0f7540d01421ce1fa854",
+    "09142780503d94654cc4e200819157a570a23e9fc3a42b84e816c71699bfd5ec": "0aee4abebf46ddd9b823bb1422709001818284ae35c5521ea3e673f3b695e363",
+    "101523a1897bf87ecfbafdc2fa70a6b4f74d9a8e1142f7ae405dfe7694b85056": "fd4b05aa15a44296467e3806abd07049b9346e6af80c542ebb452c23d13758dd",
+    "12385841dc1056e8ef9af84574457f30ed858f81d5742660f2996b7ce38ba72b": "23bcbcd8dde8a3762d0ea6457092f0c96b4bf82a23ed70d04a425d0581b9e424",
+    "12eb9c4f69d1a294e710f5f848b8db355d38596629185355a4ce952e26f95f8a": "968aa554728fb4fb4ab53858968a664b483362fae9040aa19b712cb2fc9f133e",
+    "18b42045a1bb03a0978047a7309cc97c331e7daf4597991c86328f5e83403b32": "9991a3765abddb793d2fd8b3876d5e191839b696b5f8989aef1dac5e0df4f310",
+    "1c133b59f19e99eed0291eec9668cba8930f2e08a1f4a4bdf57d6c7f27508943": "4553ee30b6de2d33999b13d857787f37ea639d4575ebbbd258832f05c85932a7",
+    "1cb431f5dd37a76f25b7e9003e58facfb03aeeb3ceb17440e01ff220ccf0e4d1": "0ba9440a2a6995ddcf53ad18c2bab3e6af770d83c1142e3438f105f431efd6c8",
+    "20c1a37ebe60c912f629d0409c56067e0a45678ef0d734471bcc73a6bab589ce": "17e609a4efd318b1825f1598435ec36f8b475419a5ad67d92797a82993378770",
+    "21f4ee485ed81e703ec77c5ae971e4216cedc42ea12479f2f1faa939cf7b0c51": "7066c20c99de626dcda995e5c42bffe5e819623c4d438c3d1053be63dffd3eed",
+    "22bf7c0c1b9469beeeca9afd3ef9158d811a21a463c0c31826b23037688e2323": "503e60aff49c971bacb9a3079c5f9f0fb29a43fd0e730d76c985d8adac7ef033",
+    "2350a2a519a28d1d1ad290cf4d95ba8099c9f4cc66311c50777d17b456eda951": "63ea58f5b05ff817d74abd0a0aea759c948259be3e19263b553907fbb7ec9678",
+    "23eba764b8cc11f46e7b414b8c196aca9ce2aa414426d126c2e809d551c80f68": "67e1c58223193d94fde75db31e2cbc91c76b20f1d8310d922d67bf1e3112ca5a",
+    "23ebfa60544ce9b86b9ae5fee6660c0bd9967e3ac0525b5fd4f0b8092f64fc0d": "08050b4b622cc1c7c8e391982333a2ccfcd3dbd9a856213bd1eed5286af15d39",
+    "2506377b750c6173760ae88560301af1bc3c2e4f30f2cd4179e0ab24dce80e03": "06983fd78466f2929c3dae95c8a148aeca599dd90d73f85133cee46d1d535606",
+    "2650c9b3d67cde37093cf7388a597f9dec524d1e044290e1d6ac27e8c46e404c": "6beb06440fd6aeae9379f6aba5ee82eab3b8316206ed8940fab1e80febcebece",
+    "28572c2b8e56aa3e04bdb33a3180a21ef30690300485c2fe449ea12eb33e661c": "861f1e953b24407399c15bf814cb19bf0ffc02b8ed1fe72c534e24faa593c8bb",
+    "2b6784bf194eb33efd7f1801b6f1bf6b3e2354362345fbcd9ad086f1995340e7": "1afb1fac570ddcdc3b51b6f2745a93facfc13b77c40311250fe1def37417d2e9",
+    "2df9c08ea9f776ca31b7b71785e4f0dbbce2f13f12dddb1e317a71de743f23f0": "f34bc8a8f8fbd94d3a9cfee22fc0bafe4c0215813825afafd6077489cf61d474",
+    "33aec9e9c8845ed5f23713f094a232f252bfe37974e21671bd589021a1779bf4": "7c084fc6ea6530cda4f2c72b93c0477bc9cfd4204b36cfd8dfe643f4ba89df50",
+    "3455cc15cc594aac7fa435fedb68c9faef710f9322c21420a268d29c7363c356": "d2972dce7c681387ff44a1ab8f8d50cf0657c24fff05bf735fedd3e927a6fd98",
+    "35260d1187a32458e241c7f07d74e0863109d866ccca20150b16a6d079b1d32c": "7fd24fc275a59a9bc823ee6ecfe6b898864f72d20a5e0f769c7935eecd1ba9de",
+    "39a7c6d62db2386a1f21887b507656f270135f330675c3963ea34eb795acd6e7": "2acbe88ae09c84f861b7f32204c80f6a8850b1102781eccb8ba129b75dd12620",
+    "3ae8314154968e778ad700a35d723fd57b3df06b918b84769360af2a23045ed4": "f8a64c41dc5a2cd54a09bb29cc667f23861859974a2b846de7aeeba5a94c5a61",
+    "3e1c114f1b552c1d033faf8aab5cd806d80c25289958363d1f8aacc9dc1a0ead": "13dc2124a1230eaedaad443413059bb05250b89b9eaa9618c1e56bc756d5e3af",
+    "402379ae65f2410e483ca0bcd42214783b0b43573fe9a7920b57b6a3901c59a2": "99ecab57f476d63a4612cef38fbd398078bcdadff5cbd8539a89447ec6272622",
+    "40994a976899e427ee46dc66252b9b38e4e644f43b1746a19dad692f86496c8a": "9ab6641e2c1c7cabbd6585659fc702a9c8444d064a3e90642a4f89f06ff6b21d",
+    "41002c669fd70e489f66c4027b9ff241206cf232098e3482b1601aae7e60a9e7": "befa3a5f38a0d756fd657f65124032f42aa37655b338689f922744b0b0b85660",
+    "41c6960e24b69be4dd7eb030ae55aa25d2b8be26a8d86b0f8e87438f25112b1d": "3a9304b7a5311d8867bf97a4a6c64a2b599636756c062f22635e16ea1f6c031e",
+    "439ef23460b69d840dfa4a7f26c5e2b16532d3686f5332f5b26a2cb33710254e": "f90f7f390fcb960b10ace69420f8a072a933a1a6d34b8dd7af6264b966e02a20",
+    "43fcdefbac4e4f5b1693fa69fa4ce0a630a3707fde526b7b9d3d3ac401c1ffa6": "6905007c25abd91d93b3e7609a8075e9c8a1d96be5556d8b0dc04f50e920dc69",
+    "45ede43999693e5eaedb4dcd6ff9615dd0ba39fcda04c144a130dc12b617c889": "4596118f050e5ba7507b96d3836c7d0bc67cecafd91a7f6616d68ff7f950405a",
+    "488f713798256ad71d9ac7c7b3c7f0010b0b796abea3a0e58e744ae14193b668": "65fb0ad1ef6df836169853bbc58170d7957527c3c0f621a856af43e397a2c25f",
+    "4a004859c7e05761a297df87e479e8b2eb73d9d3f20ba9e93ccc191a11df575c": "8b023ae83297a07e5209eab75488f37d1eb44c6cc6f9ccd2fb07c039b9dc1350",
+    "4af07ed55d3ef3ecb17ade7f5ef91d0496f9decd06bd65a9f63ce1e444f11b9b": "b65c44389364f135d6b2dbb2f7251607a269c5e391f78a7d7fc0b16d0c2c864e",
+    "4e31404646e0bb12504918bfa75a45152afdd3dd224dafa9246850812d6680bd": "cb3a86a1ab211db96c15f691bfc77caf4877835a72c631e461a67ec625ade2e0",
+    "4edea0972554a6fd32e023458300dbaa1fd3bfacfd3860a24914cb4d8da1ea6b": "01dd95b7f2febc0dbb6bddbea43c08faefbd8ef5c4111d155fc7635bc77e2e07",
+    "5666c8ce8de24d590135a0277872ae1b756a4c3147b632987e58b06eb69b4147": "b2df6fd2e9b313cd490293a9b5f25c7955d9ae03fcbbfeeefd8e05f28dbb4a4b",
+    "56802f5b2f4dc573935965c193f04d39a2936ff53d19c5c3cb17977eaf1bf954": "0f531ea27a28c14b8327ddcb9b372dfa31c3b8bc435f0218a349e5ddfd2d7682",
+    "56ff62f55d392d4be77edec3e89fa487cff530ef7aa198042c6a698ce4bc3052": "09b330d1aa90f37b291b8ed5bb5dcdf3e135fd8b0d2d5b08208e72c357f86a4a",
+    "583d42cf0693ac2db82f3cb8bfb64a7404b926bf63238cf8e0f1305128836e6e": "f6f13a28449d942b2c9d9d0fab94e3c23d4d77adcfa760063ec78fcec92a7292",
+    "5841bb8a8c4ac00d0d36b920e68772574f0e2dab352f20d926681fb5cffa5495": "1d560ae3862a6d2a179d10e03a497e3d08fd2b85e67a02e7bff293352c0fae79",
+    "61b56c9fc9c4b3f1b2d6c05833f8c3569c2ebd4844b5133b59cd5cf978c042bd": "e087f237ddcd8ba806143738a1aa383a18b2f8a7330b93788fe09c102c2bd0b8",
+    "621056b1c8ffc32f7a60ed2ef42d138057f725a20baa8165f018b91bd6e93e2e": "ad887b716693a5e53f31b813c7c41f90921c5c0e8326dae45b836cd7618ce716",
+    "623aaba259121ba05c1bebf54628862d7b2739d3ca44d3eebc44feee37a7d24e": "fb1d7a2ad5b22946eec841c39a89c7494874494b3bd44c199a38ec325e3b1a40",
+    "62c20b6a3dbc5e47b76639caa92d9b2c4726ff62d96bf3fbb75f21d633a51415": "6b331a3952dd712bcaface2734f248bbb0ae780417f10cffa62f20baa480d3e9",
+    "62e184006595d511e96196fd22a262c542e3c014bbf8f4fcff144e72b95a57da": "cd59935a87e14bac906815929b11dfd49a608b4f575666a040dfb40ada057fc2",
+    "651773c85c255987cebb397d4af7219ac9ef5dc6988d39fef1409cc230a12fc1": "3e5813bc92b1c1a69a29138f132ce67d699e16134fcbaae113f5793c94c43c5e",
+    "65c4527afdd16d7aa815089597f0683e7d02ab76df4b3b0db4ec81777ad647a2": "e223e829684f382fdb31a3d509243d15cb4bec4ead2c4433354a7d9ab9bade69",
+    "669521851295104897aa4389aff48d830b7224c774c14e827e1e6a874db1875b": "0ca4b058947fc9ca8945e9949f2493ff0a4caccace2649f1fa619ba75643b495",
+    "684966313a46a300cb4bb5ee49ba2885c483ad659d0065198dce03281d45876f": "b9c1167badca768932179350c661a58c6d7e929f009560936020732059b48c28",
+    "689caad2cee30394a4b7ca2855e1d18cae3e53f2b561f20f0aedce7d0409bcd0": "e631ec1048f22e29a49237292869c12e1e30128458b743a4dfba0f49fe1c565a",
+    "6e0e8ec9156d6158484c30d33e2a08256cd0d955d33ffc9b624e01750305c05e": "bab33c5e98a89bef64f17b95cefabb84e31bc722ff886dd826f15181db1de6fd",
+    "6ea29c4a6ec35e769430ecaa2e74ff1c8b0a93865d23525e2cd8cbdc92751606": "645b90c2ebad0727bfe94a1149fc1caf590d056f0630ed5bada88cbd54cf2f5a",
+    "723a019cef460a156b3175fc26736de9e50e24137dead5b3e9f9fba38fc8557a": "abd7cce15e6f507bca8eabcc6bbbd67972255e29440ed9c06ba9bcac4fc75707",
+    "73e4e2a03f9f13aa1d37d480db4b6f2c27fdeeb939da7213eda6032977c34be1": "6ff6c1cc61277d9e7225f5a857555b4475560579277246cd2c086bc1b4c60f6f",
+    "74a32d523a265ccde785bb8482af97a859804c2b9e2b5c73127ebe6ebd8e39dd": "e71f16bbf718142b71bd44a027c4d6e99b227f5a7375054b7e772bd9eb96542f",
+    "74c06c8302e64fb1da909ca652ac11746cbfe80fc6ab0f7bb5f2345a1d151470": "0cc79421ae7590b03c3e8db262cc2f1a2da76d601f5a14b5e63b007f00962672",
+    "766263b3af88720bb74492afeae2a8a4bdaeec1dfefa4be3d48f4bebba11e0bb": "dfbbb2c889b3f6d257143dd906707cf50af5be0aa10e7e244db834f3c9f55bef",
+    "79522bd2d17f84b046b1a8295a2a4d3fcf33dc176162de2bdad76253149a8d22": "c5d549f80d2a37210ad1aef45885e5c771d3793d2c9c13c2ade8769be062b70c",
+    "7b6c69717cdb2a7aed06b7d705e5bace8cb7955bd6759b420862cb4ede3de44f": "2dad614045543de10ed4e8c2fc2b3a91df235f76a766b681a593d0357dfe336e",
+    "801bbd091feebc45334395b103ae1c79b90f38fd26fecec55236b823beb5de74": "833720ca8b475102defe73f6eba9d97bf8e0a9a0c3a64c2ba2cfdbbf53c1add6",
+    "811dc30a11c420355d3d7e646177b3f668c095f6a9143c976922da27574d5441": "aa005e97c9e0c8e90e4cdee30b163bce854c662866224608ea51f5dec7e40836",
+    "86236ceac52aaed6abee75067dd9f35245deecdfa8f74689fc80ad378571e729": "7106f09c0c757119cb75bf4f5d9f9e377b872cf88b6487924bcde307e95916fe",
+    "8739a785637f3f8786c9ea374dcb181a1d0cdc7628a5b60ddfac97e61bcf39a9": "6a51e87ef8b2a3446fd61b58c2012a176cd2af987f22fbe129dd62d12ad72af9",
+    "8761a8f981e3eed82196084f4ecad4cca488517bdc29c723f72afbb80bad9884": "591b4ec90ca9153cc2bfefba5105e50b53d6faf99bfc37c5c3313942c8e5a6b8",
+    "8779a1bcd4a66cc3f0cbc815fe34df4270d0cc25759f764ba71a4554b207e931": "7321031ca982616f61710d50d9cca5b0c3ed8cfbad8fee06f030351920a83099",
+    "8784cfa6c6a954ec9aa233f162b9458b026ae4b6309fe88496ea8588fa3be319": "b081a66e4cea8f03317fe19fb2be8394c1b4a97318a7bc49fd688d5bffb3ffc6",
+    "88768cbf5fcc807e06d5d88e190bee9509cf96306ab10a8ebf0a1d601c031b85": "6a637067c1d3b666556eab4bc9c734b1240e736d99f3139c2a9ab6feb665c279",
+    "89cc7fecca1707ff9238c5a54cd75762fff68acc2138d1ed21794b9adbf79cb9": "8e9cef03c197021ee99c872ee1018655d24172026925b08308066e6a328a7f89",
+    "8d714f129e37cce91fdcf0e6c4854ac36a83684e3648a2cc61a54a34f6ff9db8": "e1e9a03096105bcc38c490b13e0666981d01328c7aa313bf3a37f25c6b2280af",
+    "904d336b4c9d83afe69b4a89ffd3303e1eed1d8cf7c06d2e23529f42e6a59a6b": "75bf6285be9ea72fcd658bdf154fb607e2eeccf3a84253a3fc0f9ebc450507d6",
+    "93f07ee013bb9a986ecb0d22c83588fc4c8264a3c20651b1897717c5d3a370c0": "38ce5a03b3a02d32495174f15f2f463655eabac3cc48b7056ff6d773bac0d8a3",
+    "97dc9d7d3a2e4b22490b616ac7eb0fd04532dd4a8bc7eb389ea9ed2ba6bc331f": "606e7b1037e19b2bb4b00c9dbdb2859bbd9b57f8c255dd2bddba483168886cfd",
+    "99667d8dc3f47f333791a6b8de8e7920dcab0561e3258ced77aed74f0a030678": "74048164ffc5f74f35c552b4f698b6a246e1a34a3dc7f4baede4a7ec4bd25546",
+    "9b5bc77ce34094ae1a9c7aafb0f25e2f6a7e752f9a4594efc68bfb0f9085372a": "9b3c65f8d466a5cb91b69da57f661a4049286c5c57413780ac38c8dc122a4cd8",
+    "9b8cf65f99e93d1d011085dad1bd9d1e6a8c6a510d262b2a10634e5d36188926": "121c3e347a65bf6d6131b29a14b5882717827b7ef62ed876e2da3779e10adf70",
+    "9c9715458c8d1f15126f981e65c4e5391388bd8f6caf3f9110a58aefaec6057a": "e58799f858a62675c7228b22d0f993c011573085f859f74d8b573deb48bb9735",
+    "a4f3579d09b2ce3014c1eede75225a2e76b6356095abf08da33562b02d19e4d2": "b1beeb83166c809313cf390ba473b554cd8513b9a79b32f50e81886e4125f8a9",
+    "a6bf71db63f4a57ab7a98722b55d1db0a79b89124c027960422b5915a8eafe84": "82b4121f578c2608fd2c3a67aca8eacaf2abe72d58139ecbc3d474ce79c96bdf",
+    "a7e9b1f7461c518243e2a8387423f201e7812aedbc6d87f9f53ef9131b739073": "a3131068a5c4747853ea97e26c603fa6f7659f7ace6513fc3dc6060baa257613",
+    "a8ae6c219a1f0e8b5f38d5dd0daf359e683aef318a62bdf19fde103a14be3860": "5019b3abe3373b049d814dfdf1d068fc05bcf707d62800f88aaaac4923944cb5",
+    "af2167ff3e68136ed5bc78359721f8ae2309715d455251050553675bfd9a0ddc": "add8f32de48c4b97d104af455f828070dd9e4f3a51c40cd9f58d6e4a1ae168ff",
+    "b145316b23862d39f67c4828469747d8ea42b863b095b6dd72ae26b4f12d9cc0": "ae3ff30025fd2f3df8381bd693e44a5a8a24ffa15838bf020d9a04096c6bdd5f",
+    "b2088197fdc28a4ded5759721cc0142b17b1cd24031b7c94c09be52da19a355c": "5cb209736f74d363f2342d405b101762a61ac727749d40c76f7440122bab4f46",
+    "b24a4e4ce731004da1191abadeb139f9cd57327002385527dad61059a225b48a": "1c20e7438ae7ae70368307a47df33857280b62317b8ad6f90928ee9297c439ca",
+    "b51ec7d387fbd1e536231db41f23f931ac3c7d9092ee6aa91d3e00422d5b1550": "5caad2c4abd65b95da1c1e50ab3c920ec88a07e9a0d33580b43a759aadf315d8",
+    "b6bbedd557bab576f08eaeb904ddfe8338bf49512b8e25eb85245012f76bc7ae": "7082350e90f3c594ad3900bca843d86e33862e3676508c223ce6f9fdd3eb32bf",
+    "b7e5c0b2eda1476dee4ad82567ad75412048dba6e3a46d78761efa20724b8b1b": "6cc795e2459335d5459037c640feb9efe21086fa178cdc194f4470eab904b383",
+    "b87b0802c8a7949268b8305f66534b4324fd58f52815dcc7f72a4f580a45b95e": "b7dd265b67f2d5d3cc6b26ae177669178a305694982823188779fe6f4a9636de",
+    "bd6d2f027caeeb3defc1accd509e250a00055137eff428e0892c86cc61344761": "e3292a73fe7d775c0f95811342b79ac153651f68887d044a2c98b971f2b9ce08",
+    "bd6f5293bc506b2ce2cf238fffcc9dd05c599a43126afe85303a4597b1e844a1": "7bf6b888d40e1cc25fbd26fd41fc7df3b698d2dcbaa5226c7111ffb2be7a6526",
+    "bfe991a602a11e4599508f6753dae6d64ddf59611899de38b43aafaec67c098f": "27c70956106a24525a18614c2e7a4c6961111c2ae6f6bf0e8add4afc3694d657",
+    "c07f29fb78a6eed87faad4ddd6e07958c36730d5bc8e6fe4d3b2d406985286dc": "cb3708cba280ed8360c07f399a44525f0a2cec87815f3acad3675c71bd0e65f7",
+    "c5a6873725661f6a12fe6a4c99f2c78a6c6b06e7937a549f9882f5296b122d13": "33bf6522b557ab60a7be6a8f6f21ed807685debb08f36f59412acf072826ccae",
+    "ca35a9900fc59adbb51266d92b5a1ace7bc4d50eeee570c9781abc6713d3d73d": "f38f937d4a9c3d744a0b16c50ff5041fdc9e59cbbd8a854c95c8a3a6b72c92e0",
+    "caaf1217b1fbb63214a03c64bfc0b2b7193b8bbe8ab8e860ea3f3b86be739fcc": "86d1612a27aae2f2c01fb040a09b597cdbda57e841fa39aae384f81b57a93667",
+    "cc3de1096efdaff8cfe1677fbec5b9103b33be654b38031f0503a2527cd62ec4": "6dd0b6e327d610626d9920f92871a835fa055c25fc6cab56413ebb7778b6636d",
+    "cd1fc4b42b7003e0e244e8458c0a35459870d7cfa01ef8287a12c7184d672a1c": "402b0dce0014c92549938ba39c45e1dd3e779947703245c2b05e9b778ea7489c",
+    "cd26e1cc9b30ffa397bc9d3d52a3dadf3e15220ad4ffe93b6bb564dd33e33997": "85281efeb1bf627a50f592f0cee22be8ceb8f1cf369338a44c4f413afb1f4f98",
+    "d416ae873ff61a4ceb9ced6e3484974ac482343ebd9e8d50411c3132c6cc75b6": "e58a285d7d641a9ffe93dbe5e7d9e9ba6369341a3e10b3bddd920d0005788984",
+    "d42a47defe9464c2a2f413f2bd24f6299bfc39b40d2b0a633fbb757ebd5cf4b2": "3888de0b842b06ab5f9571753f7392b7f2eca09b7c9e3ce8d7320f27d990017d",
+    "d49498276c8f0cac582cb1970ad8f2c9cf78e2188dee23bb0d267f4f52152214": "4cb9abc44221180167bf1d6d4e752661b95f82ddc0bfa5d49eba8ad436911e17",
+    "d59ab4c6f82f621cb2e0ce0e9c0b78178f7e9f117738ff9d66e67c3ff76a54cb": "4e0545da6784cb73461f3a6deb0c8837f30bf7db066381119e8cff1e00891786",
+    "d7eb7986f85cc8dc85bdbf15c9709595bb553b520036f108d3ea7e55158b013a": "0ebf015427df3e162b8e35db8dacaf0232c71ad6a88a1b9ae51b1f590b4b7b39",
+    "d846fd96e6557af5c970aeae297b1f7406c944c7c9718b988c8e787daf33e662": "52452bb9474155ac6543bbc9f9a4c457a8ac3ffd6734b4347c6c648066003e05",
+    "db4c776fb8e3fe4766996fb852706050b68d292557909a53282cd5d1057bee38": "5a0f27175fae2498d15e19ae50a4ae2b0f9087d59290e4978cb2711624d982f0",
+    "de43a1f1b6b0211719626acf5510717bfe237640ff2802fdba03d7554099c66c": "5340b7c2722e20fb3052f42f197028129bc38820917009ad7b37e89711fdb2da",
+    "df7a7a72a46ceff169466c8edd311da3da6a392c833757d31126bb467de5a072": "a7e0152ce71eade70a0c2cde9d337e9957323c2be86292fcf63ddabd24406217",
+    "e0551e8974a2fed32a1955dab591c269a34ad6eb4f8f3484b24210743a4038e9": "449d0311d6501b9a4f95d20e17f80b5cfb8f320e0f04b033eb91a348758a595c",
+    "e6f3fa4496d157f847686950371e47503eecb1056807e99703c8b71268e69556": "6adaa30f131e8fbf967116126d22bda17be767f6a2daca8b5d8c84cde1fa6779",
+    "e8f017830ba31cd92a24fa3fae7f66de7b904158809c98757afddaf0f2510b06": "ff8d89903705e74fb67f9927dbd4fef26da8c99142a190714eea75f3ac39579d",
+    "e95e48cf7854db96ad95138f03c057a6ad7a9941c6c2494616bf687adf6fc28e": "b153d67014365e27db483db540ba2332355f3a1ff4926aca932821c179bf76d2",
+    "ea5f5609649bf5809fa6d9a9f356c18460cc38fd1d97326d902638ddf02cf912": "be1f011e7de8ca97072f0af8a3a70c73c701507948784fdd50fb66b858bccf2f",
+    "ec7d43f58a2d09574da087121311f90c623f875bfc4799d72cf3c4df966b0edd": "28422d34eb25422a5de34d2b1782c369664870180dfa97dbf19628bc6c38f178",
+    "eeedef72e2b30986167a46115aa9486adfcd339935e7ed7189d9b8eafb4a1f24": "838398366aa19689e04536845d99e7eea356a387750700ea228d771cf05e7adc",
+    "f22e0804575ef5580ba2bb28e6e34dfd9dfb14a404dc6d5c47f72c73242e4504": "f82010425e4f5f227b426d76d6fd1603d4be8018bf8f89de187faf9c6d47c9ba",
+    "f417776c7f74a19b2e71c3d1554e14dacdf7f9e58b3a1daf3dcc2ceb8528c36b": "67dea348e9e6a0f6b3736c14a0166f77cee2a43be4486b2f553162745765c0e0",
+    "f68e951a37dc079ba329c99ea05cb45a24a49439b4ac697d8d8057e3625f6e57": "57427e295e76cc41a34c9d5d78edc96c9f14f07f019ba5725e6f20fbbe85b5f8",
+    "f79b3f7568cdeca2b2e3563f0e8510d242a8db27868832fc12dd88d800ecc078": "a63f60d4ef51358b0b8a0da27c68e47c55c8a6844f452bd6c626b284d3f86899",
+    "f79babb2005d1b4e598bdf57fdc84273e119f44d4941475d1492256960ec4130": "c172b0fb3b6b936f3430e82acf7125348a9213adc6f0cbae86a5c0f817e0375f",
+    "f817e90400d7a197f0c03727814b4c67d8b01620dd1ba968f229bfce9d0f8321": "be6e4573b8f80817a942051624e8bf56605d1e470092036867f71380959c894e",
+    "f944876ef39dd12f0903f4898164c92c3b2f8e15a5ecb022f40d3fc54a2376fb": "2e8472b5519565de90613c1f12dd83db20a4565c6d7133b49125e9aca42d1bb3",
+    "f992d7dfb371f92769929603842f36f7ef46eccb8d163ed5eb6ec4f5271b4af2": "073ae169ddf78d731831308307017e39906d6a993b5ec4ffc2fc4edbc63d9cbf",
+    "fdb2039d510c5c2aacb436ef4cd008212e46136a658034950446a3e56ac895b8": "ea21749ddc976e17791cbd18dc4e64ec5dff4f1b2fdaaf28ede7a9e5810105a4",
+    "fdd9b2a78b435f18bdba762baddcd3b991f38e458eaf270c60a8f42d36646d19": "cc43e8950d3f3a56fbac279577034affee7375b536bb8cfa0f52407012e10ee7",
+    "ffcf42e4a6fa67823971037d22c4d8cb9da8d556fb25dce1114cb7835d8df956": "2f4ab809a0bccb6c3af9c16067cc44265e1cf51bb80a6ac031e97cc889a788fa"
+  },
+  "lane_checks": 26,
+  "lane_contracts": {
+    "5019b3abe3373b049d814dfdf1d068fc05bcf707d62800f88aaaac4923944cb5": "simd_shufps_lanes(a, b, control)",
+    "503e60aff49c971bacb9a3079c5f9f0fb29a43fd0e730d76c985d8adac7ef033": "simd_shuffle_lanes(value, control)",
+    "67e1c58223193d94fde75db31e2cbc91c76b20f1d8310d922d67bf1e3112ca5a": "simd_load_lanes(source)",
+    "6beb06440fd6aeae9379f6aba5ee82eab3b8316206ed8940fab1e80febcebece": "simd_splat_lanes(value)",
+    "7066c20c99de626dcda995e5c42bffe5e819623c4d438c3d1053be63dffd3eed": "simd_splat_lanes(value)",
+    "7321031ca982616f61710d50d9cca5b0c3ed8cfbad8fee06f030351920a83099": "simd_splat_lanes(value)",
+    "b153d67014365e27db483db540ba2332355f3a1ff4926aca932821c179bf76d2": "simd_load_lanes(source)",
+    "b65c44389364f135d6b2dbb2f7251607a269c5e391f78a7d7fc0b16d0c2c864e": "simd_load_lanes(source)",
+    "e1e9a03096105bcc38c490b13e0666981d01328c7aa313bf3a37f25c6b2280af": "simd_store_lanes(destination, value)",
+    "f38f937d4a9c3d744a0b16c50ff5041fdc9e59cbbd8a854c95c8a3a6b72c92e0": "simd_store_lanes(destination, value)",
+    "f8a64c41dc5a2cd54a09bb29cc667f23861859974a2b846de7aeeba5a94c5a61": "simd_store_lanes(destination, value)"
+  },
+  "language_version": "2.5.8.1.1",
+  "no_behavioral_obligations": [],
+  "status": "PARTIALLY_VERIFIED",
+  "version": "50f694af1b7f461a86fc9041355512f4ddb854020daa800007546a1b6c8527d0"
+}

@@ -1,0 +1,110 @@
+{
+  "abi_registry_design_revision": "b08968e3b789969abc3bbc15a57486c317495459",
+  "binary_signature_archive": {
+    "controls": {
+      "different_edition_replay": "refused",
+      "unsigned_text_under_signed_hash": "refused"
+    },
+    "functions": 0,
+    "language_version": "2.5.8.1.1",
+    "manifest_sha256": "08510ec96c237afea79eb94d138377c4e66100071a979138aef33189bb470933",
+    "profile": "unified",
+    "signature_dump_sha256": "ce316bbf30ad13e4b91fdcb4bc5dcb679c2d9ae746309125d649ad26f77238fe",
+    "signature_index_sha256": "1ea55f98e808e577f31fd7705190c59299f79ef1fc73b0fc81800c693550ee9f",
+    "signatures": [
+      {
+        "function_signature_hash": "81a0a8d3f64a21695872403d39be06ae6fab5f4412b21831e5a71eeb945b91b2",
+        "role": "signed",
+        "signature": "(value: IWord) -> IWord"
+      },
+      {
+        "function_signature_hash": "d71f549ec7e3fc42a48c96ad25ef5a915885527f63b0ac48c0ea08ea0072eb64",
+        "role": "unsigned",
+        "signature": "(value: UWord) -> UWord"
+      },
+      {
+        "function_signature_hash": "ab54357f6e47235fee501efe74757705462ccffb15aef2873079bdf80537723f",
+        "role": "fixed_signed",
+        "signature": "(value: I64) -> I64"
+      },
+      {
+        "function_signature_hash": "76e393950b9ccf7ff9cee13ed5b6382d0123d297a61d133322814fe140a11e75",
+        "role": "fixed_unsigned",
+        "signature": "(value: U64) -> U64"
+      },
+      {
+        "function_signature_hash": "6855117ae8b65f5e49334b62327680e337d162ee6ebe31f2bac34ffa2ef82e80",
+        "role": "size",
+        "signature": "(value: USize) -> USize"
+      },
+      {
+        "function_signature_hash": "4a0341b9d8c9f43584d6556012101c737cb505637ddf1ae66781e5e2959cc63a",
+        "role": "cross_signed",
+        "signature": "(value: IWord) -> UWord"
+      },
+      {
+        "function_signature_hash": "591c1ca3960b9cdceabbe765206b90ae5788bb97c4681519904f6d5c9915bdce",
+        "role": "cross_unsigned",
+        "signature": "(value: UWord) -> IWord"
+      }
+    ],
+    "versions": 0
+  },
+  "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+  "mcp_observations": [
+    {
+      "language_version": "2.5.8.1.1",
+      "profile": "unified",
+      "refused_bodies": {
+        "word_local": {
+          "code": "ValidationFailed",
+          "message": "scalar body line 1, column 13: expected a fixed-width integer type"
+        },
+        "word_parameter": {
+          "code": "InvalidArguments",
+          "message": "the unified profile does not admit the IWord type"
+        },
+        "word_return": {
+          "code": "InvalidArguments",
+          "message": "the unified profile does not admit the UWord type"
+        }
+      },
+      "signatures": {
+        "fixed_signed": {
+          "function_signature_hash": "ab54357f6e47235fee501efe74757705462ccffb15aef2873079bdf80537723f",
+          "signature": "(value: I64) -> I64"
+        },
+        "fixed_unsigned": {
+          "function_signature_hash": "76e393950b9ccf7ff9cee13ed5b6382d0123d297a61d133322814fe140a11e75",
+          "signature": "(value: U64) -> U64"
+        },
+        "signed": {
+          "function_signature_hash": "81a0a8d3f64a21695872403d39be06ae6fab5f4412b21831e5a71eeb945b91b2",
+          "signature": "(value: IWord) -> IWord"
+        },
+        "size": {
+          "function_signature_hash": "6855117ae8b65f5e49334b62327680e337d162ee6ebe31f2bac34ffa2ef82e80",
+          "signature": "(value: USize) -> USize"
+        },
+        "unsigned": {
+          "function_signature_hash": "d71f549ec7e3fc42a48c96ad25ef5a915885527f63b0ac48c0ea08ea0072eb64",
+          "signature": "(value: UWord) -> UWord"
+        }
+      }
+    },
+    {
+      "create_refusal": {
+        "code": "UnsupportedProfile",
+        "message": "the unified profile has no adoption decision for this language edition"
+      },
+      "language_version": "2.5.9.1.1",
+      "profile": "unified"
+    }
+  ],
+  "observed_tools": {
+    "daemon_sha256": "404852f5f180cab5bfbf58a9343ae6509f2e54825c71ce65cdc419af174749f4",
+    "probe_rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+    "signature_archive_probe_sha256": "5639bad03e56094c3614f6c8688c81c548494ea18186c8198f8f85415346f1d6"
+  },
+  "schema": "llmlang-word-signature-carrier-observation/v1"
+}

@@ -102,7 +102,7 @@ pub(super) fn integer_type(kind: &str) -> Option<(i128, i128)> {
         "i8" | "u8" => 8,
         "i16" | "u16" => 16,
         "i32" | "u32" => 32,
-        "i64" | "u64" => 64,
+        "i64" | "u64" | "usize" => 64,
         _ => return None,
     };
     if kind.starts_with('i') {
@@ -113,9 +113,11 @@ pub(super) fn integer_type(kind: &str) -> Option<(i128, i128)> {
     }
 }
 
-fn contract_type(kind: &str) -> Result<String> {
+pub(super) fn contract_type(kind: &str) -> Result<String> {
     if kind == "bool" {
         Ok("Bool".into())
+    } else if kind == "usize" {
+        Ok("USize".into())
     } else {
         integer_type(kind)
             .map(|_| kind.to_ascii_uppercase())
@@ -156,7 +158,9 @@ pub(super) fn clauses(rules: &[&Value], params: &[Pair<'_>], result: &str) -> Re
                 "state contract check boundaries are outside the scalar profile",
             ));
         }
-        if kind == "conversion_check" {
+        // Static bounds are checked over selected executable roots by
+        // dependency_upgrade, independently of the value-level VC.
+        if matches!(kind, "conversion_check" | "only_features" | "scheduling_effects") {
             continue;
         }
         if let ("error_declaration", Some(label), true) =
@@ -207,6 +211,11 @@ pub(super) fn clauses(rules: &[&Value], params: &[Pair<'_>], result: &str) -> Re
 fn call_pins<'a>(node: &'a Value, pins: &mut BTreeSet<Pair<'a>>) -> Result<()> {
     match node {
         Value::Object(object) => {
+            // Only direct calls add an implementation to the proof
+            // program. A package call has a separately typed declaration.
+            if object.contains_key("package_call") {
+                return call_pins(&node["arguments"], pins);
+            }
             if object.len() != 3 || !object.contains_key("arguments") {
                 return Err(invalid(
                     "a scalar call requires exact callee and contract pins and arguments",
@@ -234,7 +243,7 @@ fn explicit_conversions<'a>(
 ) -> Result<()> {
     for statement in body {
         match list(statement)? {
-            [tag, binding, value] if tag == "let" => {
+            [tag, binding, value] if tag == "let" || tag == "let_mut" => {
                 if let Some([tag, _, level, _, _, _]) = value.as_array().map(Vec::as_slice) {
                     if tag == "integer_conversion"
                         && matches!(level.as_str(), Some("runtime" | "disable"))
@@ -317,6 +326,22 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
         let mut pins = BTreeSet::new();
         call_pins(&row["canonical_body"], &mut pins)?;
         for (callee, required) in pins {
+            if functions.get(callee).is_some_and(|target| target.get("sum_source_signature").is_some()) {
+                // The observer projection passes private constructor bits
+                // only along the independently rechecked positional edge.
+                let observer = &row["checked_observer_call"];
+                let nominal = &row["checked_nominal_call"];
+                let matches = |reference: &Value, supports: fn(&Value) -> bool| {
+                    reference["impl_hash"] == callee && reference["required_contract_hash"] == required
+                        && supports(&row["sum_source_signature"])
+                        && supports(&functions[callee]["sum_source_signature"])
+                };
+                if !matches(observer, llmlang_spg::named_function_text::parametric_sum::observer)
+                    && !matches(nominal, llmlang_spg::named_function_text::nominal::covers)
+                {
+                    return Err(invalid("private sum proof components cannot form a scalar call boundary"));
+                }
+            }
             pairs.insert((callee, required));
             calls.push(json!({
                 "caller_impl_hash": caller, "callee_impl_hash": callee,
@@ -375,6 +400,9 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
                 let rules = contracts
                     .get(pin)
                     .ok_or_else(|| invalid(format!("missing function contract {pin}")))?;
+                if let Some(source) = row.get("sum_source_signature") {
+                    super::structural_result::proof::check_clauses(source, rules)?;
+                }
                 if row["scalar_total"] == true && rules.iter().any(|rule| {
                     matches!(rule["kind"].as_str(), Some("requires" | "error_declaration"))
                 }) {
@@ -410,7 +438,12 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
             }),
         );
     }
-    let program = scalar_frontend::compile(&functions, &aliases, &provided_hashes)?;
+    let declarations = &tables["package_declarations"];
+    for declaration in declarations.as_object().into_iter().flat_map(|rows| rows.values()) {
+        let identity = string(&declaration["declaration_identity"])?;
+        boogie_contracts.insert(format!("interface_{identity}"), declaration.clone());
+    }
+    let program = scalar_frontend::compile(&functions, &aliases, &provided_hashes, declarations)?;
     let instances_json = |project: fn(&contract_frontend::Contract) -> &Value| {
         json!(instances
             .iter()
@@ -446,10 +479,12 @@ fn project(tables: &Value, version: &Value, entry: &Value) -> Result<Projection>
     })
 }
 
+#[derive(serde::Serialize, serde::Deserialize)]
 pub(super) struct Projection {
     program: Value,
     boogie_contracts: Value,
-    boogie_prepared: std::sync::OnceLock<Value>,
+    #[serde(skip)]
+    boogie_prepared: std::sync::OnceLock<boogie_verify::Prepared>,
     contract_ir: Value,
     identities: Map<String, Value>,
     calls: Vec<Value>,
@@ -489,10 +524,10 @@ pub(super) fn handle(
         "llmlang-scalar-projection-input/v1", &package["manifest"]["language_version"],
         &package["manifest"]["language_component_registry_digest"],
         &request["version_hash"], &request["entry_impl_hash"],
-        ["functions", "interfaces", "contracts", "contract_rules", "bindings", "verification_obligations"]
+        ["functions", "interfaces", "contracts", "contract_rules", "bindings", "verification_obligations", "package_declarations"]
             .map(|table| &tables[table]),
     ))?;
-    let projection = projections.get_or_generate(projection_key, || {
+    let projection = projections.get_or_restore(projection_key, || {
         super::run_timing::measure("generator", "scalar obligations", || {
             project(tables, &request["version_hash"], &request["entry_impl_hash"])
         })
@@ -602,6 +637,9 @@ pub(super) fn handle(
     );
     if has_state {
         let state = check_state()?;
+        super::record_mutation::check_evidence(
+            list(&request["state_mutation_jobs"])?, required_list(&state, "state_mutation_checks")?,
+        )?;
         let sections = [
             (
                 "state_construction_checks",
@@ -699,6 +737,9 @@ pub(super) fn handle(
             ok = false;
         } else if report["status"] == "NO_OBLIGATIONS" {
             report["status"] = json!("VERIFIED");
+        }
+        if checks.iter().any(|check| check["model"] == super::completion::MODEL) {
+            report["completion_protocol"] = super::completion_protocol::evidence()?.clone();
         }
         report["concurrency_checks"] = json!(checks);
         report["reused_concurrency_checks"] = json!(reused);

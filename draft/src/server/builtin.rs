@@ -322,10 +322,7 @@ pub(super) fn register_asm_template(
     let supported = if name == REGISTER_ASM_V128 {
         register_asm_vector_type(&template_text).is_some()
     } else if name == REGISTER_ASM_F16C {
-        matches!(
-            template_text.as_str(),
-            "vcvtph2ps" | "vcvtps2ph" | "vcvtph2ps; sqrtss; vcvtps2ph"
-        )
+        llmlang_spg::canonical_ast::GuardedFloat::template(&template_text).is_some()
     } else if name == REGISTER_ASM_U32 {
         template_text == "crc32 {dst:e}, {src:e}"
     } else {
@@ -869,6 +866,17 @@ pub(super) mod atomic {
         row: &Value,
         target: native::Target<'_>,
     ) -> Result<Option<Primitive>> {
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::primitive::HOSTED {
+            let name = crate::unified_source::primitive_name(row)?
+                .ok_or_else(|| validation("expected a hosted registration"))?;
+            if !name.starts_with(PREFIX) {
+                return Ok(None);
+            }
+            let operation = Primitive::named(name.strip_prefix(BUILTIN_PREFIX).unwrap())
+                .ok_or_else(|| validation("unavailable hosted operation"))?;
+            crate::hosted::check_registration(package, row, target, name, operation.evidence())?;
+            return Ok(Some(operation));
+        }
         let source = row["canonical_body"].as_str().unwrap_or_default();
         if !source.contains(PREFIX) {
             return Ok(None);
@@ -1702,6 +1710,17 @@ pub(super) mod host_thread {
         row: &Value,
         target: native::Target<'_>,
     ) -> Result<Option<Primitive>> {
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::primitive::HOSTED {
+            let name = crate::unified_source::primitive_name(row)?
+                .ok_or_else(|| validation("expected a hosted registration"))?;
+            if !raw_name(name) {
+                return Ok(None);
+            }
+            let operation = Primitive::named(name.strip_prefix(BUILTIN_PREFIX).unwrap())
+                .ok_or_else(|| validation("unavailable hosted operation"))?;
+            crate::hosted::check_registration(package, row, target, name, operation.evidence())?;
+            return Ok(Some(operation));
+        }
         let source = row["canonical_body"].as_str().unwrap_or_default();
         if !source.contains("builtin__thread_") && !source.contains("builtin__task_") {
             return Ok(None);
@@ -1788,15 +1807,8 @@ pub(super) mod errno {
         }
 
         pub fn evidence(self) -> Value {
-            let (origin, nullable, lifetime) = match self {
-                Self::TaskSlot => ("task", true, "active task execution interval"),
-                Self::ThreadSlot => ("thread", false, "current OS thread"),
-            };
-            json!({
-                "operation": self.name(), "slot_type": "C int",
-                "origin": origin, "nullable": nullable, "lifetime": lifetime,
-                "storage": "initialized and address-stable",
-            })
+            llmlang_spg::primitive::errno_evidence(&format!("{BUILTIN_PREFIX}{}", self.name()))
+                .expect("both errno primitives have a scoped registration")
         }
     }
 
@@ -1805,6 +1817,24 @@ pub(super) mod errno {
         row: &Value,
         target: native::Target<'_>,
     ) -> Result<Option<Primitive>> {
+        if crate::unified_source::is_unified_row(package, row) {
+            let Some(name) = crate::unified_source::primitive_name(row)?
+                .filter(|name| name.starts_with(PREFIX)) else { return Ok(None) };
+            let primitive = Primitive::named(&name[BUILTIN_PREFIX.len()..])
+                .ok_or_else(|| validation(format!("unsupported libc primitive {name}")))?;
+            let signature = llmlang_spg::parse_function_signature(&package.manifest, "() -> CMutPtr<I32>")
+                .map_err(validation)?;
+            if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+                || llmlang_spg::target_scope(row).map_err(validation)? != native::LINUX_X86_64
+                || package.function_signature(row).map_err(validation)?.typed != signature.typed
+            {
+                return Err(validation(format!("libc primitive {name} requires its exact registered Linux x86-64 declaration")));
+            }
+            if target != native::LINUX_X86_64 {
+                return Err(validation("libc primitives require Linux x86-64"));
+            }
+            return Ok(Some(primitive));
+        }
         let source = row["canonical_body"].as_str().unwrap_or_default();
         if !source.contains(PREFIX) {
             return Ok(None);

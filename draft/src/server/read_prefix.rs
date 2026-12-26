@@ -1,18 +1,25 @@
 //! Check the source profile that lifts the native read prefix into stdlib.
 
-use super::{native, native_constant, validation, Package, Result};
+use super::{dependent_buffer_source::ForwardedFrame, dependent_syscall, hash, native, native_constant, native_record,
+    obligations::{self, ResolvedCall}, publication, validation, Package, Program, Result, Server};
 use llmlang_spg::constant::Declaration as Constant;
+use llmlang_spg::{canonical_ast::file_transfer::{FileTransfer, Mode}, semantic_identity::SemanticFunction, unified_imports::ImportType};
 use llmlang_spg::structure::{
     receiver_type, Declaration, MemberType, ReceiverMode, ResourceProfile,
 };
 use quote::ToTokens;
-use serde_json::Value;
+use serde_json::{json, Value};
 use syn::{parse_quote, Block, Expr, Ident, Lit, Pat, Stmt};
+
+pub(crate) mod native_transfer;
 
 pub(super) enum Proof {
     Proved,
     WritesSuffix { value: u8 },
 }
+
+/// The short-read observation used for the suffix-store counterexample.
+pub(super) const SUFFIX_WITNESS: (u64, i64, u64) = (2, 1, 1);
 
 pub(super) struct DarwinRead<'a> {
     pub symbol: &'a str,
@@ -40,6 +47,185 @@ pub(super) fn check(
         return Ok(None);
     }
     Ok(prove(package, &signature, row, profile, foreign_read))
+}
+
+/// Reuse the source-shape check during unified authoring. The caller still
+/// has to admit the exact syscall provider and prove the transfer bound.
+pub(super) fn check_linux_source(package: &Package, signature: &Value, source: &str) -> Option<Proof> {
+    prove(package, signature, &serde_json::json!({"canonical_body": source}),
+        ResourceProfile::LinuxFileDescriptor, None)
+}
+
+/// Checked source, dependency and native item for an exact Linux File transfer.
+pub(super) struct NativeFileTransfer {
+    pub call: ResolvedCall,
+    pub primitive: ResolvedCall,
+    pub result_domain: super::syscall_contracts::ByteCountResult,
+    pub evidence: Value,
+    pub native: Value,
+    pub item: syn::ItemFn,
+}
+
+impl NativeFileTransfer {
+    /// Reconstruct the sole call compatibility row for this implementation.
+    pub(super) fn obligation(&self, package: &Package, implementation: &str, contract: &str) -> Result<(String, Value)> {
+        obligations::compatibility_row(&package.manifest, implementation, contract,
+            &self.call.required_contract_hash, &self.call)
+    }
+}
+
+/// Replay a stored transfer and require its one immutable call obligation.
+pub(super) fn replay_staged(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<NativeFileTransfer> {
+    let plan = derive(server, owner, implementation, row)?;
+    let package = owner.package();
+    let contract = row["provided_contract_hash"].as_str().ok_or_else(|| validation("missing File transfer contract"))?;
+    let (_, expected) = plan.obligation(&package, implementation, contract)?;
+    let mut stored = package.tables["verification_obligations"].values().filter(|row| {
+        row["kind"] == "call_compatibility" && row["caller_impl_hash"] == implementation
+    });
+    if stored.next() != Some(&expected) || stored.next().is_some() {
+        return Err(validation("File transfer differs from its exact stored obligation"));
+    }
+    Ok(plan)
+}
+
+/// ADR-060 retries exactly interruptions before progress. An earlier overlapping
+/// arm, a second errno for Interrupted or an Interrupted fallback changes that loop.
+pub(super) fn check_interruption(transfer: &FileTransfer) -> Result<()> {
+    let mut interrupted = transfer
+        .errno
+        .iter()
+        .filter(|arm| arm.variant == "Interrupted" || arm.values.contains(&-4));
+    if !matches!(interrupted.next(), Some(arm) if arm.values == [-4] && arm.variant == "Interrupted")
+        || interrupted.next().is_some()
+        || transfer.otherwise == "Interrupted"
+    {
+        return Err(validation("File transfer requires a unique EINTR mapping to Interrupted"));
+    }
+    Ok(())
+}
+
+/// Tie the serialized premise consumed by callers to the replayed typed wrapper.
+/// ByteCountResult constructs every success interval as [0, min(request, cap)].
+fn check_result(domain: super::syscall_contracts::ByteCountResult, recorded: &Value) -> Result<()> {
+    if recorded != &serde_json::to_value(domain)?
+        || domain.ranges(None) != [(-4095, -1), (0, 0x7fff_f000)]
+    {
+        return Err(validation("File transfer requires the exact Linux byte-count result"));
+    }
+    Ok(())
+}
+
+/// Derive the exact conditional transfer evidence before recording the call obligation.
+pub(super) fn derive(server: &Server, owner: &Program, implementation: &str, row: &Value) -> Result<NativeFileTransfer> {
+    let package = owner.package();
+    let target = native::LINUX_X86_64;
+    let candidate = SemanticFunction::from_row(implementation, row).map_err(validation)?;
+    let transfer = FileTransfer::from_body(&candidate.canonical_body).map_err(validation)?;
+    let mode = transfer.mode();
+    let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false).map_err(validation)?;
+    let import = llmlang_spg::unified_imports::resolve_import(&imports, "syscalls", ImportType::NativePackage)
+        .map_err(validation)?;
+    if owner.name != "stdlib" || import.version.is_none()
+        || (candidate.arch.as_str(), candidate.os.as_str()) != target
+        || !native::slice_len_is_intrinsic(&owner.manifest.language_version, &Server::native_catalog(owner)?)
+    {
+        return Err(validation("File transfer requires its exact owner, syscalls import and slice length intrinsic"));
+    }
+    let named = candidate.named_text.as_ref().ok_or_else(|| validation("missing named File transfer"))?;
+    let signature_text = named.scalar_signature.as_deref().ok_or_else(|| validation("missing File transfer prototype"))?;
+    let signature = llmlang_spg::resolve_function_signature(&package.manifest, &candidate.function_signature_hash,
+        signature_text).map_err(validation)?;
+    let contract = &candidate.provided_contract_hash;
+    super::changes::check_exact_function_contract(&package, contract)?;
+    let mut rules = package.tables["contract_rules"].values().filter(|row| row["contract_hash"] == *contract);
+    let rule = match mode {
+        Mode::Read => {
+            let Some(rule) = rules.next() else { return Err(validation("missing File read prefix rule")) };
+            if rule["kind"] != "ensures" || rule["predicate"] != super::syscall_contracts::READ_PREFIX || rules.next().is_some()
+                || !matches!(check_linux_source(&package, &signature.typed, &named.text), Some(Proof::Proved))
+            {
+                return Err(validation("File read source cannot establish its single prefix contract"));
+            }
+            rule["rule_hash"].clone()
+        }
+        Mode::Write => {
+            if rules.next().is_some() {
+                return Err(validation("File write requires its rule-free function contract"));
+            }
+            check_write_types(&package, &transfer)?;
+            Value::Null
+        }
+    };
+    let mut pins = super::unified_resolution::RequiredPins::default();
+    pins.path.push(owner.name.clone());
+    let (_, provider) = pins.select(server, owner, import)?
+        .ok_or_else(|| pins.missing.expect("unresolved exact read pin"))?;
+    let required = &transfer.call;
+    let selected = publication::select_package_binding(provider, required, mode.syscall(), target)?;
+    let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
+    let implementation = selected.implementation_hash;
+    if binding.interface.interface_hash != required.required_interface_hash
+        || binding.interface.required_contract_hash != required.required_contract_hash
+        || provider.tables["functions"][implementation]["provided_contract_hash"] != required.required_contract_hash
+    {
+        return Err(validation("File transfer requires the exact selected syscall contract and interface"));
+    }
+    let reviewed = dependent_syscall::replay_ordinary_transfer(server, provider, implementation)?;
+    let premise = &reviewed.premise;
+    check_interruption(&transfer)?;
+    check_result(premise.result, &reviewed.correspondence["conditional_transfer"]["result"])?;
+    let expected_frame = (mode == Mode::Read).then_some(ForwardedFrame::PreserveReadSuffix { buffer_parameter: 1, count_parameter: 2 });
+    if premise.requires_writable_buffer != (mode == Mode::Read) || (premise.buffer_parameter, premise.count_parameter) != (1, 2)
+        || premise.successful_read_frame != expected_frame
+    {
+        return Err(validation("File transfer requires the approved buffer role, extent and frame"));
+    }
+    let call = ResolvedCall { callee_impl_hash: implementation.into(), required_contract_hash: required.required_contract_hash.clone(),
+        binding: Some(binding) };
+    let (domain, substitution, outcomes) = match mode {
+        Mode::Read => ("llmlang-file-read-prefix/v3", json!({"destination_parameter": 1, "count": "slice_length_of_destination"}),
+            json!({"empty_request": "unchanged", "invalid_access": "unchanged", "errno": "no_success_frame",
+                "eof": "unchanged", "positive_count": "preserve_suffix_from_returned_count"})),
+        Mode::Write => ("llmlang-file-write-count/v1", json!({"source_parameter": 1, "count": "slice_length_of_source"}),
+            json!({"empty_request": "return_zero", "invalid_access": "return_error", "errno": "map_error",
+                "zero_nonempty": "write_zero", "positive_count": "within_source_length"})),
+    };
+    let mut evidence = json!({
+        "status": "CHECKED_CONDITIONAL", "rule_hash": rule, "caller_impl_hash": candidate.impl_hash,
+        "call": call, "primitive": reviewed.primitive, "provider_correspondence": reviewed.correspondence,
+        "substitution": substitution,
+        "outcomes": outcomes,
+    });
+    evidence["query_hash"] = json!(hash(&(domain, target, &owner.manifest.language_version,
+        &owner.manifest.language_component_registry_digest, &owner.name, &candidate, import, &evidence))?);
+    let (native, item) = native_transfer::comparison(&transfer, &call, &reviewed.primitive, &reviewed.wrapper, &evidence)?;
+    Ok(NativeFileTransfer {
+        call,
+        primitive: reviewed.primitive,
+        result_domain: premise.result,
+        evidence,
+        native,
+        item,
+    })
+}
+
+/// Check the writer's nominal File layout and every unit variant used by its canonical body.
+fn check_write_types(package: &Package, write: &FileTransfer) -> Result<()> {
+    let file = native_record::declaration(package, &write.record_impl_hash)?;
+    let access = file.fields.iter().find(|field| field.name == "access");
+    if file.name != "stdlib.File" || !file.resource.is_some_and(|resource| resource.profile == ResourceProfile::LinuxFileDescriptor)
+        || !access.is_some_and(|field| matches!(&field.kind, MemberType::Constant { constant_hash } if *constant_hash == write.access_constant_hash))
+        || enum_symbol(package, &write.access_constant_hash, &[("ReadOnly", &[])]).is_none()
+    {
+        return Err(validation("File write requires the exact Linux File access field"));
+    }
+    let mut variants: Vec<(&str, &[&str])> = vec![("InvalidAccess", &[]), ("WriteZero", &[]), (&write.otherwise, &[])];
+    variants.extend(write.errno.iter().map(|arm| (arm.variant.as_str(), &[][..])));
+    if enum_symbol(package, &write.error_constant_hash, &variants).is_none() {
+        return Err(validation("File write requires unit variants for all error outcomes"));
+    }
+    Ok(())
 }
 
 fn prove(
@@ -158,12 +344,12 @@ fn prove(
     }
 
     // A one-byte read for a two-byte request reaches a store in the suffix.
-    let value = suffix_store(body.stmts.get(6)?)?;
+    let value = suffix_store(body.stmts.get(6)?, package.is_unified_profile())?;
     body.stmts.remove(6);
     (body.to_token_stream().to_string() == expected).then_some(Proof::WritesSuffix { value })
 }
 
-fn suffix_store(statement: &Stmt) -> Option<u8> {
+fn suffix_store(statement: &Stmt, unified: bool) -> Option<u8> {
     let Stmt::Expr(Expr::If(guard), _) = statement else {
         return None;
     };
@@ -179,8 +365,9 @@ fn suffix_store(statement: &Stmt) -> Option<u8> {
     if !literal.attrs.is_empty() || !matches!(value.suffix(), "" | "u8") {
         return None;
     }
+    let index: syn::Ident = if unified { parse_quote!(USize) } else { parse_quote!(Usize) };
     let expected: Stmt = parse_quote! {
-        if result < count as I64 { dst[result as Usize] = #value; }
+        if result < count as I64 { dst[result as #index] = #value; }
     };
     if statement.to_token_stream().to_string() != expected.to_token_stream().to_string() {
         return None;
@@ -213,4 +400,38 @@ fn is_errno_pattern(pattern: &Pat) -> bool {
         Pat::Wild(_) => true,
         _ => false,
     }
+}
+
+#[test]
+fn file_transfer_domain_matches_replayed_wrapper_at_all_extents() -> Result<()> {
+    use super::syscall_contracts::ByteCountResult;
+
+    let cap = 0x7fff_f000;
+    let expected = json!({"success_cap":cap, "errno_range":[-4095,-1]});
+    let domain: ByteCountResult = serde_json::from_value(expected.clone())?;
+    check_result(domain, &expected)?;
+    for wrong in [
+        json!({"success_cap":1, "errno_range":[-4095,-1]}),
+        json!({"success_cap":cap+1, "errno_range":[-4095,-1]}),
+        json!({"success_cap":cap, "errno_range":[-4096,-1]}),
+        json!({"success_cap":cap, "errno_range":[-3,-1]}),
+        json!({"success_cap":cap, "errno_range":[-4095,0]}),
+    ] {
+        let altered = serde_json::from_value(wrong.clone())?;
+        assert!(check_result(domain, &wrong).is_err());
+        assert!(check_result(altered, &expected).is_err());
+        assert!(check_result(altered, &wrong).is_err());
+    }
+    for requested in [0, 1, 2, 8192, cap as u64, cap as u64 + 1, u64::MAX] {
+        let ranges = domain.ranges(Some(requested));
+        let limit = requested.min(cap as u64) as i64;
+        let admits = |n| ranges.iter().any(|&(lo, hi)| lo <= n && n <= hi);
+        for n in [-4095, -27, -4, -1, 0, limit] {
+            assert!(admits(n));
+        }
+        for n in [i64::MIN, -4096, limit + 1, i64::MAX] {
+            assert!(!admits(n));
+        }
+    }
+    Ok(())
 }

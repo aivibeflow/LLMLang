@@ -1,0 +1,321 @@
+{
+  "57": {
+    "assumptions": [
+      "sha256:9f18487d9dd3fc49726bbfda99bf1e403a1bd8e7b8fb8ae34e87019d32d51d0e",
+      "sha256:7ab8527b10e20b88a1a56955da613b831e182fa3cf66f372ef1aa3be5b1b45cb"
+    ],
+    "header": "b31ce8974ca295fc39302012099fe2d0550c3b1c448fbeb702ede5badd56ffd1",
+    "selected": {
+      "close": {
+        "callee": "errno_location",
+        "context": "ca854969d1a263e7cc8836f2e2ca253f7c3f9be0b867d8be39a862ec151abb4a",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "945b5b31ae6bf6f5d72320d7b22dc2bf9a8f40ebc35eecbfd076848bb8df6880",
+        "interface": "99585d6a49b54546ebb8dcbdc9627a08a5a38c97029a8c082b22c2c8d3dc8d98",
+        "signature": "6fad25354f5d1bd4d14bca54d094dfa0679b554328a5a06e0d241407970051b3",
+        "symbol": "llmlang_c_close"
+      },
+      "dup": {
+        "callee": "errno_location",
+        "context": "ca854969d1a263e7cc8836f2e2ca253f7c3f9be0b867d8be39a862ec151abb4a",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "5808d5b60df6cd2a365034ac5fe10a91484da87db877817c95ac29ad8e8f81bf",
+        "interface": "72630de517bc4712caf4bdaadeb028cbcd40782cb9398b753e48683de59a1479",
+        "signature": "6fad25354f5d1bd4d14bca54d094dfa0679b554328a5a06e0d241407970051b3",
+        "symbol": "llmlang_c_dup"
+      },
+      "dup3": {
+        "callee": "errno_location",
+        "context": "ca854969d1a263e7cc8836f2e2ca253f7c3f9be0b867d8be39a862ec151abb4a",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "eddecb2c0cc5078cf008c1719737fb9c5a9270297d172f26cf5c83d5e122123c",
+        "interface": "463d8cb0e027b55324af5426f47d0624fb009a016de4e88f525e60d842eceebc",
+        "signature": "8b9d517fd3467f8b43652f8ad55f84c18af23c38d76b713d5a5978fcbbdf81be",
+        "symbol": "llmlang_c_dup3"
+      },
+      "errno_get": {
+        "callee": "errno_location",
+        "context": "f4846bb833a0e4002114251e80bb539e60c1f816fc8c3e953afb3f0871e0b3f2",
+        "contract": "e299c22fb12394631f94858a1f95c9761eed5e2bb4c145783346a9c83ae19638",
+        "impl": "4226c3a9abcc2c6ab28dbe68cc467c16b83536f05a70fa92d86c05df4ac369a8",
+        "interface": "2959a6d33d7ff0d6987b389f2430ba1c7e7de0b78b0bf977b1f5a552024b1a40",
+        "signature": "0ef748ab753e674eb09ca639f337cd33ee115ce3556c17f71ef6482cdd61c479"
+      },
+      "errno_location": {
+        "contract": "eddd3fa4890dbc2145f1d9d3b0cecd6a032964baa0d118965145198e11ed4a35",
+        "impl": "72b2f60dc04bcb32df0e9a60e56ee9de43fa5da9346ef2da9c7767f7a69c6507",
+        "interface": "543b83f8bb9daf67d7c46c25a0ed05af1abf9fd45163faa151ed08432d997572",
+        "signature": "d3a93c7eaa60ab4d8a7dc267a18b262dea74e5ca70e7ad7c3fd6c7aad085b543",
+        "symbol": "llmlang_c_errno_location"
+      },
+      "errno_message": {
+        "contract": "26dd5509c35bd711c9a34574b7f6037ea07612b32dd3c02d9441e9207fb9d0a4",
+        "impl": "03e62404d54ea7b0815325c20941753665c0e69a2441ba521c67a6856c4f1d27",
+        "interface": "217234669afd2d5b24a7b8d576c1022d9c2d641d1ae986841f39f749b74d1e6e",
+        "signature": "92b696984278223664d796554e8236a6d3104f06e11fd7fc80ac753e547a6c6c"
+      },
+      "errno_set": {
+        "callee": "errno_location",
+        "context": "23f342170e91cfe29fb73a20e6fe3bf8bc2bb9b94a6acc8d544b107bb58734a2",
+        "contract": "af3b7977fe7046ac06c5388beb8a304c99adc9fd63708753f0d059021a25e083",
+        "impl": "630c38509772dada714b205481185e4c2a9ac2d0b4fad13e65f0a0daf9a3862f",
+        "interface": "494fd306bb706a5a02eb47d8e38c3143ee30a0dbb58a5685b28e0105576a25b4",
+        "signature": "192639a4362929bc3c620d717ad45d571441057fd24d62ec70d7dd43d8773469"
+      },
+      "fchmod": {
+        "callee": "errno_set",
+        "context": "effc27c13295902a0358cba3a3f15e07089b2828404f9acbef36c3e4aa5d095c",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "167d35970410e5a31c25b0c6aedc89026fe6b22d430ba5414bf2a72ffbfad530",
+        "interface": "0d6c35c471f9b91913456014bfb67309bc3cbb9d4d1c002f14d70acc271d7d70",
+        "signature": "0a20f85f534dd3a3a210f1d41727709c4b0838629164b4a552e21c5ec3b28e91",
+        "symbol": "llmlang_c_fchmod"
+      },
+      "fsync": {
+        "callee": "errno_set",
+        "context": "effc27c13295902a0358cba3a3f15e07089b2828404f9acbef36c3e4aa5d095c",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "e8acf0ba55c4dc25a79d905fa1003f4a56d78f09300c34556b032fab9caf53ad",
+        "interface": "4f8108a790c663c75dea8493755066ea48a6c2f7f8d13963e2d5b25777bc1b54",
+        "signature": "6fad25354f5d1bd4d14bca54d094dfa0679b554328a5a06e0d241407970051b3",
+        "symbol": "llmlang_c_fsync"
+      },
+      "ftruncate": {
+        "callee": "errno_location",
+        "context": "ca854969d1a263e7cc8836f2e2ca253f7c3f9be0b867d8be39a862ec151abb4a",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "5c974c5b0a8e9e5671e378cbed911ba3772af28abf7a02f5cbb46abeaf173557",
+        "interface": "c2789b5400743b62f95b3f1b3b969ab2ffc4a63539ec5666ecb33237611204ad",
+        "signature": "1707c0b0cc78aa4152eebe3be604d67425c57370fd7efd264c8f47c6f39bb2a0",
+        "symbol": "llmlang_c_ftruncate"
+      },
+      "lseek": {
+        "callee": "errno_location",
+        "context": "ca854969d1a263e7cc8836f2e2ca253f7c3f9be0b867d8be39a862ec151abb4a",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "186b14cf60daa2bb4d72d902ee7c5b95cef7efe35fc1ab91049a0f733cb751aa",
+        "interface": "9de9a10c940ed5f886a5e815b6446312309d24d26ee2fdd5057d2b42a0dc754b",
+        "signature": "771e60412e507f7f06ab51d488aac98e0ca84041622e4cb38a625f86ff29d3d9",
+        "symbol": "llmlang_c_lseek"
+      },
+      "openat": {
+        "callee": "errno_location",
+        "context": "ca854969d1a263e7cc8836f2e2ca253f7c3f9be0b867d8be39a862ec151abb4a",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "0cc268545bce0dc803df40a16da39fff38032c2060b8d743b4b3a9cdd99196f2",
+        "interface": "96e153d3b616fa45250cac6709f2020b7bd44f8f0160b7c738efa7fde7358ccb",
+        "signature": "7089694bf55d1fdf5fadc0a4eee6bec23fb35022579f7c09f239bc621a6dc380",
+        "symbol": "llmlang_c_openat"
+      },
+      "pipe2": {
+        "callee": "errno_set",
+        "context": "effc27c13295902a0358cba3a3f15e07089b2828404f9acbef36c3e4aa5d095c",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "ea06f093e5d8df501ee056ae6fa954fa63f4239f87791ca0b05bf61fdc1a7396",
+        "interface": "a1bb802b871b0032ae31d9631d203b2adc6cb57f35d5e93c0dd21cc23863891e",
+        "signature": "9f61ed7bc9fd71c8f2aa93a7e4fe1f2169b39142767c95ed917add453f1b76a0",
+        "symbol": "llmlang_c_pipe2"
+      },
+      "pread": {
+        "callee": "errno_set",
+        "context": "effc27c13295902a0358cba3a3f15e07089b2828404f9acbef36c3e4aa5d095c",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "05e43fa64112a988f6ad5c026be01c8fe776e676874b9a94875eef1637f66da6",
+        "interface": "16694fd18e28138087e20c28bca59aa04615cb37ab64221b20614f0855bd21e4",
+        "signature": "f4e933fdfbc3d18f80e5e8726d96060ac157c8736ec330987a5d11b35b06c617",
+        "symbol": "llmlang_c_pread"
+      },
+      "pthread_create": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "0e4465aa9c88c0df0aac01a37f27e54df337e57c669ae100094e739741eec0e3",
+        "interface": "ef411d827a4c99e7aba85f19cc813962ce46b4f1dc4541e5f92179f1d13095b6",
+        "signature": "7e53366a62da9e9b04dd48552b222e5ca10f62e8711c05da71df569b9e204ad2",
+        "symbol": "llmlang_c_pthread_create"
+      },
+      "pthread_join": {
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "862ccea35b54313f72b19271eb49d289e56cc65e91284cc6f8d0d609d8cf2f2e",
+        "interface": "c9b26c7b23fd34fc00f6b34d7168c92f1e81e18464a8c4cb546a10249f484075",
+        "signature": "f3e6eb68494a61d4f5843ef55c385a87cbc92ad9896fda2da0f34522c7729bdb",
+        "symbol": "llmlang_c_pthread_join"
+      },
+      "pwrite": {
+        "callee": "errno_set",
+        "context": "effc27c13295902a0358cba3a3f15e07089b2828404f9acbef36c3e4aa5d095c",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "e7002b3273044495471456707bd2b0692da6361bf6284343a45002ec838dca02",
+        "interface": "f8390e90e974021f5f227bf231f43b7db411ea70f9476d5fd62cb545b3a21962",
+        "signature": "73f5438a92d4947f119b456c817c42796ac595336510ebeb0cb713ff686b49e4",
+        "symbol": "llmlang_c_pwrite"
+      },
+      "read": {
+        "callee": "errno_location",
+        "context": "ca854969d1a263e7cc8836f2e2ca253f7c3f9be0b867d8be39a862ec151abb4a",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "c7f3e0d09d516ebce4c0a6b11fa3f4f90d39fe96829ea340c2fbf1e3bd4514e8",
+        "interface": "8137dc12bf967b8581fe3171642a43f7761d0ab446392fa0c1a2645eaba21b8a",
+        "signature": "0982f8d7e57d97d1bf3b5654f072c0a8ea49151bd404e73504d40c245f9f5e0a",
+        "symbol": "llmlang_c_read"
+      },
+      "truncate": {
+        "callee": "errno_location",
+        "context": "ca854969d1a263e7cc8836f2e2ca253f7c3f9be0b867d8be39a862ec151abb4a",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "e6028513f3f6c6342061fcefadfe18d81f75beb94973098af0d1592eac5ca897",
+        "interface": "b3ffee8db79ff2b4276cb6c625d311844512aaae83930692c9f7248a8a7393d9",
+        "signature": "74b35a1bed4ea864dbb5590d6bbf1cfeda75cbc8d116fa71dbfb5cf04177f730",
+        "symbol": "llmlang_c_truncate"
+      },
+      "write": {
+        "callee": "errno_location",
+        "context": "ca854969d1a263e7cc8836f2e2ca253f7c3f9be0b867d8be39a862ec151abb4a",
+        "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "impl": "e6ebb1e81925926cf7e964cfe6648ed62b68e8531601a785cd1d0a2152e5ba78",
+        "interface": "9e38de0afb05ebc55e976b2ec48a4f6f3f3bec5c15df3e3672981f453bf99682",
+        "signature": "58ec2a038c121c064c540e3e7189af67a154891ef3a76423b2400dfb3686cff2",
+        "symbol": "llmlang_c_write"
+      }
+    },
+    "snapshots": {
+      "builtin": "d0526cf34cc93eb289651b5201d37f7a698bf0cbbdc7f10014e7a1631d66ca1f",
+      "darwin_io": "ac4c18045c2193d6b5c91ae20c185424366a75f65809edc398011fcc0147e8a7",
+      "libc": "4c0d06fdcc0202f36fe117f26aef2ebdf42a855deb9e7809123eccb73203acab",
+      "stdlib": "eee98608ddb8b3ee84c2617287605ecc103c93b2fb2907688598dc752a1e1b2f",
+      "syscalls": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661"
+    },
+    "soname": "libllmlang_context_v1_200167b3fc86f7ba9a57ba82fde62f1964f46221ab54f6bacd553266241ca70d.so",
+    "version": "7b4bc2ff5e5156f04d685c683fc05856ca7c5f20b052b1c2d8ea6a8a42db20e4"
+  },
+  "core": {
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    },
+    "selected": {
+      "close": {
+        "contract": "47ea9c4a938f65b43c8b099df3d1dc56c6621ba5dbe06698d0fee23a1d2e4666",
+        "impl": "646d8bab92158c8c4e158af4908ff56638b00625ca8bdd299c6b49fcb464de82",
+        "interface": "ecd8afa180bc4550684e370133002f87c0ab0867b6e8a0f0c131e8a08d10ac3e",
+        "signature": "6fad25354f5d1bd4d14bca54d094dfa0679b554328a5a06e0d241407970051b3"
+      },
+      "errno_get": {
+        "contract": "e299c22fb12394631f94858a1f95c9761eed5e2bb4c145783346a9c83ae19638",
+        "impl": "f94dd24c9b3944221daaff2144bec2f806f58c31dc6d338d2a0ea5af6f250812",
+        "interface": "cdffaec547b9da145c1355ac70b54852a26a2f1ce80c6a7cec8b7902bf6ed00d",
+        "signature": "0ef748ab753e674eb09ca639f337cd33ee115ce3556c17f71ef6482cdd61c479"
+      },
+      "errno_location": {
+        "contract": "eddd3fa4890dbc2145f1d9d3b0cecd6a032964baa0d118965145198e11ed4a35",
+        "impl": "966547bc0ab815088734eca87d0129a5b21cb684338c48fe6069eb38d426dc0c",
+        "interface": "1c4347afd4d5e7dcaa46f3dcfea47b65fbecb2036892ad2707d37866d234559f",
+        "signature": "d3a93c7eaa60ab4d8a7dc267a18b262dea74e5ca70e7ad7c3fd6c7aad085b543"
+      },
+      "errno_message": {
+        "contract": "28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14",
+        "impl": "18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250",
+        "interface": "b555f4063c7ea131005e8cd83f3cd64646a4e465b8426fa709b84c6fc0f18f81",
+        "signature": "3d66b47f979a45866aefaa46363d2436abfd1b2fa7d18284552f0f5d421b414d"
+      },
+      "errno_set": {
+        "contract": "af3b7977fe7046ac06c5388beb8a304c99adc9fd63708753f0d059021a25e083",
+        "impl": "2bce5495193319104bc541d4f3d22dbec3b2b77083eb25b092f3b06883d2fbde",
+        "interface": "b51e0bcdf03b5c2638bb55074de56cf65fd9ec481cd4f9e984673386dcb53d91",
+        "signature": "192639a4362929bc3c620d717ad45d571441057fd24d62ec70d7dd43d8773469"
+      },
+      "lseek": {
+        "contract": "add6f95ac9dc59dc92d847de67f03cb97f01cfe73256723202f8114cc53118a4",
+        "impl": "5508735daf28f40b2f7c31f09cff7177c35ac934713b2010b6de456cf29048c7",
+        "interface": "bb8bc9078a859cbcb33f2def71bee845178c50db2738d4bf5fab4752f4f70b38",
+        "signature": "771e60412e507f7f06ab51d488aac98e0ca84041622e4cb38a625f86ff29d3d9"
+      }
+    },
+    "version": "4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589"
+  },
+  "descriptors": {
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls:native_package": "d314db903912958e9b19e98dc370d886a0fa6dab5123d2788029ccd971e772e1"
+    },
+    "selected": {
+      "close": {
+        "contract": "47ea9c4a938f65b43c8b099df3d1dc56c6621ba5dbe06698d0fee23a1d2e4666",
+        "impl": "646d8bab92158c8c4e158af4908ff56638b00625ca8bdd299c6b49fcb464de82",
+        "interface": "ecd8afa180bc4550684e370133002f87c0ab0867b6e8a0f0c131e8a08d10ac3e",
+        "signature": "6fad25354f5d1bd4d14bca54d094dfa0679b554328a5a06e0d241407970051b3"
+      },
+      "dup": {
+        "contract": "ba9600b97461b0b1d4b48487de6e7c091b19710073e5b842ae2212dc2d88fc62",
+        "impl": "94553f8ae0f3f497c9c0c531d5cfa3dcc42cfd3f287d0211296e845e9dde68ec",
+        "interface": "97993c66b7648e2734d49fcd1a76c3f4b1a7a288455d2c3599aec7e150efbea0",
+        "signature": "6fad25354f5d1bd4d14bca54d094dfa0679b554328a5a06e0d241407970051b3"
+      },
+      "dup3": {
+        "contract": "38a23f5c8947ce2918efad33618d0868272e93dc6bb247d965e8a30eb531a851",
+        "impl": "892434279e1cc2be372c4d87a0ed005b4d06fc715b052776f8cf2b59709dc4f7",
+        "interface": "5d02e6d25d1f8f17366d6cbe954d16c57db543a42ce595b364ce4d51b35b45ef",
+        "signature": "8b9d517fd3467f8b43652f8ad55f84c18af23c38d76b713d5a5978fcbbdf81be"
+      },
+      "errno_get": {
+        "contract": "e299c22fb12394631f94858a1f95c9761eed5e2bb4c145783346a9c83ae19638",
+        "impl": "f94dd24c9b3944221daaff2144bec2f806f58c31dc6d338d2a0ea5af6f250812",
+        "interface": "cdffaec547b9da145c1355ac70b54852a26a2f1ce80c6a7cec8b7902bf6ed00d",
+        "signature": "0ef748ab753e674eb09ca639f337cd33ee115ce3556c17f71ef6482cdd61c479"
+      },
+      "errno_location": {
+        "contract": "eddd3fa4890dbc2145f1d9d3b0cecd6a032964baa0d118965145198e11ed4a35",
+        "impl": "966547bc0ab815088734eca87d0129a5b21cb684338c48fe6069eb38d426dc0c",
+        "interface": "1c4347afd4d5e7dcaa46f3dcfea47b65fbecb2036892ad2707d37866d234559f",
+        "signature": "d3a93c7eaa60ab4d8a7dc267a18b262dea74e5ca70e7ad7c3fd6c7aad085b543"
+      },
+      "errno_message": {
+        "contract": "28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14",
+        "impl": "18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250",
+        "interface": "b555f4063c7ea131005e8cd83f3cd64646a4e465b8426fa709b84c6fc0f18f81",
+        "signature": "3d66b47f979a45866aefaa46363d2436abfd1b2fa7d18284552f0f5d421b414d"
+      },
+      "errno_set": {
+        "contract": "af3b7977fe7046ac06c5388beb8a304c99adc9fd63708753f0d059021a25e083",
+        "impl": "2bce5495193319104bc541d4f3d22dbec3b2b77083eb25b092f3b06883d2fbde",
+        "interface": "b51e0bcdf03b5c2638bb55074de56cf65fd9ec481cd4f9e984673386dcb53d91",
+        "signature": "192639a4362929bc3c620d717ad45d571441057fd24d62ec70d7dd43d8773469"
+      },
+      "fchmod": {
+        "contract": "e0c6e41033f70d7131b9493013ce3523b10d513e921d3d215930db20c1e36435",
+        "impl": "2aa1d6c9ed29eb428e0c6ab9984002f697efec27e0f9f68ee564614d8ff7f581",
+        "interface": "8a8beaddbf6858b3ae4bb365c3975d40c8273cda000667de7e6c38eaa761b6cb",
+        "signature": "0a20f85f534dd3a3a210f1d41727709c4b0838629164b4a552e21c5ec3b28e91"
+      },
+      "fsync": {
+        "contract": "070ab7950b38b34d36eec8c3a92437a74fa2c2fa76d66c95bd9cc94f3f69d8b7",
+        "impl": "0e5df0cb14c5899df86f83db6150a5d481ed9988396bcf2b02b7ffe0a85253c6",
+        "interface": "b5f25a6648f8b55d10f4a7f257ccb37a30f94eca45ab208a15875a4e557edfc7",
+        "signature": "6fad25354f5d1bd4d14bca54d094dfa0679b554328a5a06e0d241407970051b3"
+      },
+      "ftruncate": {
+        "contract": "e5b1ac29bb987785429d004175380848efff03f8041167de73005b1c29521041",
+        "impl": "1728b49b5da0f132a48334bbab9e4d798c9a84958c27922d75df21a87015ddce",
+        "interface": "56474b8b40f156ff4528267d4497c6552573af2cf5d0e58cdf3cf53d9ea2b18a",
+        "signature": "1707c0b0cc78aa4152eebe3be604d67425c57370fd7efd264c8f47c6f39bb2a0"
+      },
+      "lseek": {
+        "contract": "add6f95ac9dc59dc92d847de67f03cb97f01cfe73256723202f8114cc53118a4",
+        "impl": "5508735daf28f40b2f7c31f09cff7177c35ac934713b2010b6de456cf29048c7",
+        "interface": "bb8bc9078a859cbcb33f2def71bee845178c50db2738d4bf5fab4752f4f70b38",
+        "signature": "771e60412e507f7f06ab51d488aac98e0ca84041622e4cb38a625f86ff29d3d9"
+      }
+    },
+    "version": "9b3af87aa29504033e921cf66cb08c9b63a2e7a3d8481d86dd3ac92852692f47"
+  },
+  "examples": {
+    "imports": {},
+    "selected": {
+      "errno_message": {
+        "contract": "28c9f3449615fd6f9bbe57d05d0c3581196ade5474f0beb7c9c29ee153346c14",
+        "impl": "18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250",
+        "interface": "b555f4063c7ea131005e8cd83f3cd64646a4e465b8426fa709b84c6fc0f18f81",
+        "signature": "3d66b47f979a45866aefaa46363d2436abfd1b2fa7d18284552f0f5d421b414d"
+      }
+    },
+    "version": "e0027bf6c35811422fd591b5c2d2d70c33942bdcf31cbf4cd718bd0b294d9023"
+  }
+}

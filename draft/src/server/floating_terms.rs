@@ -235,6 +235,9 @@ enum WordProjection {
 
 #[derive(Default)]
 pub(super) struct Formula {
+    // One unknown runtime capability for the entire evaluation, so both
+    // routes must prove their obligations regardless of the solver host.
+    f16c: Option<Symbol>,
     declarations: Vec<(Symbol, Option<String>)>,
     terms: BTreeMap<(Sort, String), Symbol>,
     dependencies: Vec<Vec<usize>>,
@@ -288,6 +291,36 @@ impl Formula {
         let terms: Vec<_> = terms.into_iter().collect();
         let fixed = self.fixed_assertion_bits(&terms).unwrap_or_default();
         self.render_assertions(&fixed, terms, None)
+    }
+
+    /// The top two bits are sign and the high exponent bit. Each
+    /// assignment leaves 62 independent bits, including every NaN payload.
+    pub(super) fn f64_quarters(&self, input: Symbol, terms: &[Symbol]) -> Option<[String; 4]> {
+        if input.sort != Sort::Word(64) || self.declarations[input.id].1.is_some() {
+            return None;
+        }
+        let mut fixed = self.fixed_assertion_bits(terms)?;
+        if fixed.contains_key(&input) {
+            return None;
+        }
+        Some(std::array::from_fn(|prefix| {
+            fixed.insert(input, (3 << 62, (prefix as u128) << 62));
+            self.render_assertions(&fixed, terms.iter().copied(), None)
+        }))
+    }
+
+    /// Divide the remaining fraction range of a packed F80 input into
+    /// four exhaustive cases. Keep every original assertion in each case.
+    pub(super) fn f80_quarters(&self, terms: &[Symbol]) -> Option<[String; 4]> {
+        let mut fixed = self.fixed_assertion_bits(terms)?;
+        let (&input, &(mask, value)) = fixed.iter().find(|(input, (mask, _))| {
+            input.sort == Sort::Word(79) && mask & (3 << 61) == 0
+                && self.declarations[input.id].1.is_none()
+        })?;
+        Some(std::array::from_fn(|quarter| {
+            fixed.insert(input, (mask | (3 << 61), value | ((quarter as u128) << 61)));
+            self.render_assertions(&fixed, terms.iter().copied(), None)
+        }))
     }
 
     pub fn uses_only_inputs(&self, term: Symbol, inputs: &BTreeSet<usize>) -> bool {
@@ -491,6 +524,25 @@ impl Formula {
         terms: impl IntoIterator<Item = Symbol>,
         needed: Option<&BTreeSet<usize>>,
     ) -> String {
+        self.render_query(fixed, terms, needed, false)
+    }
+
+    /// Overapproximate every binary64 square root by an arbitrary FP value.
+    /// A concrete model extends by choosing the evaluated roots. Only UNSAT
+    /// can discharge a goal. Never use these models as counterexamples.
+    pub(super) fn abstract_sqrt_query(&self, terms: &[Symbol]) -> String {
+        let needed = self.declaration_cone(terms.iter().copied());
+        let fixed = self.fixed_assertion_bits(terms).unwrap_or_default();
+        self.render_query(&fixed, terms.iter().copied(), Some(&needed), true)
+    }
+
+    fn render_query(
+        &self,
+        fixed: &BTreeMap<Symbol, (u128, u128)>,
+        terms: impl IntoIterator<Item = Symbol>,
+        needed: Option<&BTreeSet<usize>>,
+        abstract_roots: bool,
+    ) -> String {
         let mut result = String::new();
         for (symbol, declaration) in &self.declarations {
             if needed.is_some_and(|ids| !ids.contains(&symbol.id)) {
@@ -498,6 +550,10 @@ impl Formula {
             }
             let sort = symbol.sort;
             if let Some(expression) = declaration {
+                if abstract_roots && sort == Sort::Float(11, 53) && expression.starts_with("(fp.sqrt ") {
+                    writeln!(result, "(declare-const {symbol} {sort})").unwrap();
+                    continue;
+                }
                 writeln!(result, "(define-fun {symbol} () {sort} {expression})").unwrap();
             } else if let Some(&(mask, value)) = fixed.get(symbol).filter(|(mask, _)| *mask != 0) {
                 let Sort::Word(width) = sort else {
@@ -553,7 +609,7 @@ impl Formula {
         self.define(Sort::Bool, boolean.to_string())
     }
 
-    fn bv(&mut self, width: u32, bits: u128) -> Symbol {
+    pub(super) fn bv(&mut self, width: u32, bits: u128) -> Symbol {
         let symbol = self.define(Sort::Word(width), format!("(_ bv{bits} {width})"));
         self.constants.insert(symbol, bits);
         symbol
@@ -729,15 +785,15 @@ impl Formula {
         self.apply(Sort::Bool, "or", values)
     }
 
-    fn ite(&mut self, condition: Symbol, yes: Symbol, no: Symbol) -> Symbol {
+    pub(super) fn ite(&mut self, condition: Symbol, yes: Symbol, no: Symbol) -> Symbol {
         self.apply(yes.sort, "ite", &[condition, yes, no])
     }
 
-    fn equal(&mut self, a: Symbol, b: Symbol) -> Symbol {
+    pub(super) fn equal(&mut self, a: Symbol, b: Symbol) -> Symbol {
         self.apply(Sort::Bool, "=", &[a, b])
     }
 
-    fn extract(&mut self, value: Symbol, high: u32, low: u32) -> Symbol {
+    pub(super) fn extract(&mut self, value: Symbol, high: u32, low: u32) -> Symbol {
         let symbol = self.apply(
             Sort::Word(high - low + 1),
             &format!("(_ extract {high} {low})"),
@@ -1238,6 +1294,11 @@ impl Formula {
         if width > 64 {
             return Err(invalid("F80 integer range checks do not support words wider than 64 bits"));
         }
+        self.in_signed_or_unsigned_domain(value, kind)
+    }
+
+    fn in_signed_or_unsigned_domain(&mut self, value: Term, kind: Kind) -> Result<Symbol> {
+        let width = kind.width()?;
         let number = self.as_float(value)?;
         let limit = 1_i128 << (width - u32::from(kind.signed()));
         let lo = self.exact_fp_integer(if kind.signed() { -limit } else { 0 }, number.sort);
@@ -1247,6 +1308,65 @@ impl Formula {
         let truncated = self.rounded(number.sort, "fp.roundToIntegral", "RTZ", &[number]);
         let integral = self.apply(Sort::Bool, "fp.eq", &[number, truncated]);
         Ok(self.and(&[above, below, integral]))
+    }
+
+    pub(super) fn f16c(&mut self) -> Symbol {
+        if let Some(flag) = self.f16c {
+            return flag;
+        }
+        let flag = self.fresh(Sort::Bool);
+        self.f16c = Some(flag);
+        flag
+    }
+
+    // Return the domain as an obligation, never an assumption. Outside
+    // the domain SMT conversion may be unspecified and must not be used.
+    pub(super) fn guarded_float(
+        &mut self,
+        op: llmlang_spg::canonical_ast::GuardedFloat,
+        input: Term,
+    ) -> Result<(Term, Symbol)> {
+        use llmlang_spg::canonical_ast::GuardedFloat::*;
+        let expected = match op {
+            ExactF32ToI32 | F16cNarrowNearestEven => Kind("F32"),
+            ExactF64ToI64 => Kind("F64"),
+            F16cWiden | F16cSqrtThroughF32NearestEven => Kind("F16"),
+        };
+        if input.kind != expected {
+            return Err(invalid("guarded float operand mismatch"));
+        }
+        let number = self.as_float(input)?;
+        let (kind, result, domain) = match op {
+            ExactF32ToI32 | ExactF64ToI64 => {
+                let kind = if op == ExactF32ToI32 { Kind("I32") } else { Kind("I64") };
+                let safe = self.in_signed_or_unsigned_domain(input, kind)?;
+                let width = kind.width()?;
+                let bits = self.rounded(Sort::Word(width), &format!("(_ fp.to_sbv {width})"), "RTZ", &[number]);
+                return Ok((Term::new(kind, bits), safe));
+            }
+            F16cWiden => {
+                let nan = self.is_nan(input)?;
+                let tiny = self.apply(Sort::Bool, "fp.isSubnormal", &[number]);
+                let excluded = self.or(&[nan, tiny]);
+                (Kind("F32"), number, self.not(excluded))
+            }
+            F16cNarrowNearestEven => {
+                let nan = self.is_nan(input)?;
+                (Kind("F16"), number, self.not(nan))
+            }
+            F16cSqrtThroughF32NearestEven => {
+                let zero = self.exact_fp_integer(0, number.sort);
+                let nonnegative = self.apply(Sort::Bool, "fp.geq", &[number, zero]);
+                let wide = self.cast(number, 8, 24);
+                let root = self.rounded(wide.sort, "fp.sqrt", "RNE", &[wide]);
+                (Kind("F16"), root, nonnegative)
+            }
+        };
+        let available = self.f16c();
+        let mut output = self.encode(kind, result, None)?;
+        // All three domains exclude NaN results, including negative roots.
+        output.observable = true;
+        Ok((output, self.and(&[available, domain])))
     }
 
     fn e4m3_sqrt(&mut self, value: Term) -> Result<Term> {
@@ -1354,19 +1474,30 @@ impl Formula {
         }
     }
 
-    fn f80_round_integral(&mut self, value: Term, operation: &str) -> Result<Term> {
+    fn round_integral(&mut self, value: Term, operation: &str) -> Result<Term> {
         let mode = match operation {
             "trunc" => "RTZ",
             "floor" => "RTN",
             "ceil" => "RTP",
             "round_ties_even" => "RNE",
-            _ => return Err(invalid("unknown F80 integral rounding operation")),
+            _ => return Err(invalid("unknown floating integral rounding operation")),
         };
         let number = self.as_float(value)?;
+        // Z3 4.13.3 can emit an invalid sign extension for roundToIntegral
+        // on (_ FloatingPoint 5 3). Widen E5M2 exactly before rounding.
+        // Finite inputs of magnitude >= 4 are already integral; every
+        // rounded integer of smaller magnitude is representable in E5M2.
+        let number = if value.kind == Kind("F8E5M2") {
+            self.cast(number, 11, 53)
+        } else {
+            number
+        };
         let rounded = self.rounded(number.sort, "fp.roundToIntegral", mode, &[number]);
         let result = self.encode(value.kind, rounded, None)?;
         let finite = self.is_finite(value)?;
-        Ok(Term::new(value.kind, self.ite(finite, result.bits, value.bits)))
+        // ADR-043 and ADR-047 preserve every nonfinite input bit. An
+        // integral rounding predicate cannot expose an unobservable input payload.
+        Ok(Term { bits: self.ite(finite, result.bits, value.bits), ..value })
     }
 
     pub fn predicate(&mut self, name: &str, values: &[Term]) -> Result<Term> {
@@ -1385,8 +1516,8 @@ impl Formula {
             }
             ("abs", [value]) => return self.absolute(*value),
             ("sqrt", [value]) => return self.sqrt(*value, None),
-            ("trunc" | "floor" | "ceil" | "round_ties_even", [value]) if value.kind == Kind("F80") => {
-                return self.f80_round_integral(*value, name);
+            ("trunc" | "floor" | "ceil" | "round_ties_even", [value]) if value.kind.float() => {
+                return self.round_integral(*value, name);
             }
             ("is_finite", [value]) => self.is_finite(*value)?,
             ("is_nan", [value]) => self.is_nan(*value)?,
@@ -1617,6 +1748,22 @@ mod tests {
     use super::*;
 
     #[test]
+    fn integral_predicates_preserve_nan_observation_scope() {
+        for kind in [Kind("F32"), Kind("F64")] {
+            let mut formula = Formula::default();
+            let input = formula.input(kind).unwrap();
+            for operation in ["trunc", "round_ties_even", "floor", "ceil"] {
+                let rounded = formula.predicate(operation, &[input]).unwrap();
+                assert!(formula.bits(rounded).is_ok());
+                let computed = Term { observable: false, ..input };
+                let rounded = formula.predicate(operation, &[computed]).unwrap();
+                assert!(formula.bits(rounded).is_err());
+                assert!(formula.is_nan(rounded).is_ok());
+            }
+        }
+    }
+
+    #[test]
     fn specializes_masked_extracts_and_concatenated_word_projections() {
         let mut formula = Formula::default();
         let raw = formula.fresh(Sort::Word(79));
@@ -1637,6 +1784,24 @@ mod tests {
         assert!(assertions.contains("(define-fun v0 () (_ BitVec 79) (concat (_ bv1 18) v0_free_0))"));
         assert!(assertions.contains(&format!("(define-fun {other} () (_ BitVec 1) (_ bv1 1))")));
         assert!(assertions.contains(&format!("(assert {assumption})")));
+    }
+
+    #[test]
+    fn f80_quarters_cover_every_fraction_and_preserve_fixed_bits() {
+        let mut formula = Formula::default();
+        let input = formula.fresh(Sort::Word(79));
+        let high = formula.extract(input, 78, 63);
+        let head = formula.bv(16, 0x4000);
+        let normal = formula.equal(high, head);
+        for (quarter, query) in formula.f80_quarters(&[normal]).unwrap().iter().enumerate() {
+            assert!(query.contains("(declare-const v0_free_0 (_ BitVec 61))"));
+            assert!(query.contains(&format!("(concat (_ bv{} 18) v0_free_0)", (0x4000 << 2) | quarter)));
+            assert!(query.contains(&format!("(assert {normal})")));
+        }
+        let top = formula.extract(input, 62, 62);
+        let one = formula.bv(1, 1);
+        let known = formula.equal(top, one);
+        assert!(formula.f80_quarters(&[normal, known]).is_none());
     }
 
     #[test]

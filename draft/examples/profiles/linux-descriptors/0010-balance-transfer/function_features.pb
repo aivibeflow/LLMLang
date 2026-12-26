@@ -1,0 +1,12 @@
+HR%
+package_name:0010-balance-transferRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfR∞
+rowsHR•
+Åc14e4400d7b64da083bd1f2b28bde8608a6694838892513c0029bf691135a2ca:42b6d299a8c6c7a8e007cff88d85e830df412f7027bae116343ffaf9c9a41e5fHR[
+analysis_context_digest:@42b6d299a8c6c7a8e007cff88d85e830df412f7027bae116343ffaf9c9a41e5fRF
+diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
+direct_featuresRM
+	impl_hash:@c14e4400d7b64da083bd1f2b28bde8608a6694838892513c0029bf691135a2caR
+status:
+incompleteRP
+version_hash:@b4f3e7a1f908b699440282ecc60d7d24d39888233302ac755bbf55b4fe71ed88

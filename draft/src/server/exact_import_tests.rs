@@ -156,6 +156,60 @@ fn exact_import_rejects_binding_to_dependency_private_observer() {
     import_dependencies(&mut reader, &[control]);
 }
 
+/// The exact-layout profile's type and layout queries are content-addressed:
+/// the merged-graph admission re-derives every provider structure declaration,
+/// layout and type row before a body pin (`Record_<type_hash>`) resolves
+/// against it, and merged rows only come from the candidate or an authorized
+/// snapshot with conflict rejection. This is the ownership property of the
+/// query attribution: a provider layout row tampered in the reader state fails
+/// the consumer workspace with an identity mismatch, while the untampered
+/// snapshot admits the same workspace.
+#[test]
+fn exact_layout_query_attribution_re_derives_provider_content() {
+    let source = private_state_directory();
+    let mut author = Server::open(source.path()).unwrap();
+    let target = json!({"abi": llmlang_spg::LINUX_X86_64_C_ABI, "version": 1});
+    let (catalog, types) = publish(&mut author, CATALOG, vec![
+        json!({"op": "put_structure", "id": "header", "name": format!("{CATALOG}.Header"), "parents": [],
+               "copy_policy": "copyable", "fields": [{"name": "port", "type": "U16"}]}),
+        json!({"op": "put_structure_layout", "id": "net", "structure": {"local": "header"},
+               "target_abi_profile": target, "fields": [{"name": "port", "options": [{"byte_order": "net"}]}]}),
+        json!({"op": "put_structure_type", "id": "wire_type", "layout": {"local": "net"}}),
+        json!({"op": "bind_structure_type", "name": format!("{CATALOG}.Header"), "target_abi_profile": target,
+               "chosen_type": {"local": "wire_type"}, "expected_type": null}),
+    ]);
+    let pin = types["wire_type"].as_str().unwrap();
+    let body = format!("{{ let header = Record_{pin} {{ port: 4660u16 }}; header.port }}");
+    let mut operations = vec![pin_dependency(CATALOG)];
+    operations.extend(exported(NETWORK, "read", "() -> U16", &body));
+    let (network, _) = publish(&mut author, NETWORK, operations);
+
+    let fresh = private_state_directory();
+    let mut reader = Server::open(fresh.path()).unwrap();
+    let snapshot_id = network["snapshot_id"].as_str().unwrap().to_owned();
+    import_dependencies(&mut reader, &[catalog, network]);
+    let workspace = reader.call("open_workspace", json!({"snapshot_id": snapshot_id})).unwrap();
+    let scope = json!({"workspace_id": workspace["workspace_id"], "expected_revision": workspace["revision"]});
+    let verified = reader.call("verify_workspace", scope.clone()).unwrap();
+    assert_eq!(verified["report"]["ok"], true, "{verified}");
+
+    // Tampering one provider layout row in the reader state breaks the content
+    // identity the query attribution relies on: re-validation of the same
+    // workspace must fail closed before any body pin resolves.
+    let layout_hash = types["net"].as_str().unwrap();
+    let catalog_id = reader.state.snapshots.iter()
+        .find(|(_, program)| program.name == CATALOG)
+        .map(|(id, _)| id.clone())
+        .expect("imported catalog snapshot");
+    let mut corrupted = reader.state.snapshots[&catalog_id].clone();
+    corrupted.tables.get_mut("structure_layouts").unwrap().get_mut(layout_hash).unwrap()
+        ["layout_descriptor"]["size"] = json!(4);
+    reader.state.snapshots.insert(catalog_id, corrupted);
+    let refusal = reader.call("verify_workspace", scope).unwrap_err();
+    assert!(refusal.message.contains("exact structure layout identity or geometry mismatch"), "{refusal}");
+    assert!(refusal.message.contains(layout_hash), "{refusal}");
+}
+
 #[test]
 fn exact_import_rechecks_rebuilt_source_and_transitive_layout_pins() {
     let source = private_state_directory();

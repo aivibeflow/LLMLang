@@ -1,0 +1,753 @@
+{
+  "candidates": {
+    "accept": {
+      "admission": "the unified profile does not admit the Nullable<MutPtr<sockaddr>> type",
+      "plan": {
+        "errno": [
+          -4095,
+          -1
+        ],
+        "proposed_effects": [
+          "allocate_descriptor",
+          "control_socket",
+          "modify_user_buffer"
+        ],
+        "proposed_result": "file_descriptor",
+        "registers": [
+          "rax",
+          "rdi",
+          "rsi",
+          "rdx",
+          "r10",
+          "r8",
+          "r9"
+        ],
+        "return": "unchanged_rax_i64",
+        "role": "accept",
+        "signature": "(fd: I32, upeer_sockaddr: Nullable<MutPtr<sockaddr>>, upeer_addrlen: Nullable<MutPtr<I32>>) -> I64",
+        "source": "{\n    builtin::syscall(43, fd, upeer_sockaddr, upeer_addrlen)\n}",
+        "success": [
+          0,
+          2147483647
+        ],
+        "words": [
+          43,
+          [
+            "fd",
+            "I32",
+            "sign_extend_i32"
+          ],
+          [
+            "upeer_sockaddr",
+            "Nullable<MutPtr<sockaddr>>",
+            "require_null_zero"
+          ],
+          [
+            "upeer_addrlen",
+            "Nullable<MutPtr<I32>>",
+            "require_null_zero"
+          ],
+          0,
+          0,
+          0
+        ]
+      },
+      "query_hash": "ce021e0cd7dcb03e696be8cae5a6dcfffdb29a2911b9116654d8bf282ab65206",
+      "refused": [
+        "fallback",
+        "number",
+        "order",
+        "parameter",
+        "result",
+        "role",
+        "target"
+      ]
+    },
+    "bind": {
+      "admission": "the unified profile does not admit the MutPtr<sockaddr> type",
+      "plan": {
+        "errno": [
+          -4095,
+          -1
+        ],
+        "proposed_effects": [
+          "control_socket"
+        ],
+        "proposed_result": "status",
+        "registers": [
+          "rax",
+          "rdi",
+          "rsi",
+          "rdx",
+          "r10",
+          "r8",
+          "r9"
+        ],
+        "return": "unchanged_rax_i64",
+        "role": "bind",
+        "signature": "(fd: I32, umyaddr: MutPtr<sockaddr>, addrlen: I32) -> I64",
+        "source": "{\n    builtin::syscall(49, fd, umyaddr, addrlen)\n}",
+        "success": [
+          0,
+          0
+        ],
+        "words": [
+          49,
+          [
+            "fd",
+            "I32",
+            "sign_extend_i32"
+          ],
+          [
+            "umyaddr",
+            "MutPtr<sockaddr>",
+            "require_valid_address"
+          ],
+          [
+            "addrlen",
+            "I32",
+            "sign_extend_i32"
+          ],
+          0,
+          0,
+          0
+        ]
+      },
+      "query_hash": "b4233581dca0e787f42d06b8e1981cd1d48fa47e6940f21de1375467d73535b1",
+      "refused": [
+        "fallback",
+        "number",
+        "order",
+        "parameter",
+        "result",
+        "role",
+        "target"
+      ]
+    },
+    "connect": {
+      "admission": "the unified profile does not admit the MutPtr<sockaddr> type",
+      "plan": {
+        "errno": [
+          -4095,
+          -1
+        ],
+        "proposed_effects": [
+          "control_socket"
+        ],
+        "proposed_result": "status",
+        "registers": [
+          "rax",
+          "rdi",
+          "rsi",
+          "rdx",
+          "r10",
+          "r8",
+          "r9"
+        ],
+        "return": "unchanged_rax_i64",
+        "role": "connect",
+        "signature": "(fd: I32, uservaddr: MutPtr<sockaddr>, addrlen: I32) -> I64",
+        "source": "{\n    builtin::syscall(42, fd, uservaddr, addrlen)\n}",
+        "success": [
+          0,
+          0
+        ],
+        "words": [
+          42,
+          [
+            "fd",
+            "I32",
+            "sign_extend_i32"
+          ],
+          [
+            "uservaddr",
+            "MutPtr<sockaddr>",
+            "require_valid_address"
+          ],
+          [
+            "addrlen",
+            "I32",
+            "sign_extend_i32"
+          ],
+          0,
+          0,
+          0
+        ]
+      },
+      "query_hash": "372d9c2b33f52b4acbe7f97c9801e3c3d724b9b3c38176e228eb4cc5006302f9",
+      "refused": [
+        "fallback",
+        "number",
+        "order",
+        "parameter",
+        "result",
+        "role",
+        "target"
+      ]
+    },
+    "getsockname": {
+      "admission": "the unified profile does not admit the MutPtr<sockaddr> type",
+      "plan": {
+        "errno": [
+          -4095,
+          -1
+        ],
+        "proposed_effects": [
+          "modify_user_buffer",
+          "observe_socket"
+        ],
+        "proposed_result": "status",
+        "registers": [
+          "rax",
+          "rdi",
+          "rsi",
+          "rdx",
+          "r10",
+          "r8",
+          "r9"
+        ],
+        "return": "unchanged_rax_i64",
+        "role": "getsockname",
+        "signature": "(fd: I32, usockaddr: MutPtr<sockaddr>, usockaddr_len: MutPtr<I32>) -> I64",
+        "source": "{\n    builtin::syscall(51, fd, usockaddr, usockaddr_len)\n}",
+        "success": [
+          0,
+          0
+        ],
+        "words": [
+          51,
+          [
+            "fd",
+            "I32",
+            "sign_extend_i32"
+          ],
+          [
+            "usockaddr",
+            "MutPtr<sockaddr>",
+            "require_valid_address"
+          ],
+          [
+            "usockaddr_len",
+            "MutPtr<I32>",
+            "require_valid_address"
+          ],
+          0,
+          0,
+          0
+        ]
+      },
+      "query_hash": "49d256ed26b22e3bbbd5519454810ee4fd7b92d5fa96410b5a9751821807e559",
+      "refused": [
+        "fallback",
+        "number",
+        "order",
+        "parameter",
+        "result",
+        "role",
+        "target"
+      ]
+    },
+    "listen": {
+      "admission": "scalar body line 2, column 5: expected let, return, or if",
+      "plan": {
+        "errno": [
+          -4095,
+          -1
+        ],
+        "proposed_effects": [
+          "control_socket"
+        ],
+        "proposed_result": "status",
+        "registers": [
+          "rax",
+          "rdi",
+          "rsi",
+          "rdx",
+          "r10",
+          "r8",
+          "r9"
+        ],
+        "return": "unchanged_rax_i64",
+        "role": "listen",
+        "signature": "(fd: I32, backlog: I32) -> I64",
+        "source": "{\n    builtin::syscall(50, fd, backlog)\n}",
+        "success": [
+          0,
+          0
+        ],
+        "words": [
+          50,
+          [
+            "fd",
+            "I32",
+            "sign_extend_i32"
+          ],
+          [
+            "backlog",
+            "I32",
+            "sign_extend_i32"
+          ],
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "query_hash": "2baab2f5397faf8a1d3858a53c8f5d08c894a9e1329243564d64b56b150a3573",
+      "refused": [
+        "fallback",
+        "number",
+        "order",
+        "parameter",
+        "result",
+        "role",
+        "target"
+      ]
+    },
+    "pipe2": {
+      "admission": "the unified profile does not admit the MutPtr<I32> type",
+      "plan": {
+        "errno": [
+          -4095,
+          -1
+        ],
+        "proposed_effects": [
+          "allocate_descriptor",
+          "modify_user_buffer",
+          "create_pipe"
+        ],
+        "proposed_result": "status",
+        "registers": [
+          "rax",
+          "rdi",
+          "rsi",
+          "rdx",
+          "r10",
+          "r8",
+          "r9"
+        ],
+        "return": "unchanged_rax_i64",
+        "role": "pipe2",
+        "signature": "(fildes: MutPtr<I32>, flags: I32) -> I64",
+        "source": "{\n    builtin::syscall(293, fildes, flags)\n}",
+        "success": [
+          0,
+          0
+        ],
+        "words": [
+          293,
+          [
+            "fildes",
+            "MutPtr<I32>",
+            "require_valid_address"
+          ],
+          [
+            "flags",
+            "I32",
+            "sign_extend_i32"
+          ],
+          0,
+          0,
+          0,
+          0
+        ]
+      },
+      "query_hash": "2bf3fc3de956ac8293cd83a9e0d34ef11c2ee408b103178f7414da3a1ca2f774",
+      "refused": [
+        "fallback",
+        "number",
+        "order",
+        "parameter",
+        "result",
+        "role",
+        "target"
+      ]
+    },
+    "poll": {
+      "admission": "the unified profile does not admit the MutPtr<pollfd> type",
+      "plan": {
+        "errno": [
+          -4095,
+          -1
+        ],
+        "proposed_effects": [
+          "modify_user_buffer",
+          "suspend_calling_thread"
+        ],
+        "proposed_result": "event_count",
+        "registers": [
+          "rax",
+          "rdi",
+          "rsi",
+          "rdx",
+          "r10",
+          "r8",
+          "r9"
+        ],
+        "return": "unchanged_rax_i64",
+        "role": "poll",
+        "signature": "(ufds: MutPtr<pollfd>, nfds: U32, timeout_msecs: I32) -> I64",
+        "source": "{\n    builtin::syscall(7, ufds, nfds, timeout_msecs)\n}",
+        "success": [
+          0,
+          2147483647
+        ],
+        "words": [
+          7,
+          [
+            "ufds",
+            "MutPtr<pollfd>",
+            "require_valid_address"
+          ],
+          [
+            "nfds",
+            "U32",
+            "zero_extend_u32"
+          ],
+          [
+            "timeout_msecs",
+            "I32",
+            "sign_extend_i32"
+          ],
+          0,
+          0,
+          0
+        ]
+      },
+      "query_hash": "28f4d55bd1f2e6d4f8ce9c58cc932770d8618f7152cf29c22ee9a1b4d5c3da37",
+      "refused": [
+        "fallback",
+        "number",
+        "order",
+        "parameter",
+        "result",
+        "role",
+        "target"
+      ]
+    },
+    "socket": {
+      "admission": "scalar body line 2, column 5: expected let, return, or if",
+      "plan": {
+        "errno": [
+          -4095,
+          -1
+        ],
+        "proposed_effects": [
+          "allocate_descriptor",
+          "control_socket"
+        ],
+        "proposed_result": "file_descriptor",
+        "registers": [
+          "rax",
+          "rdi",
+          "rsi",
+          "rdx",
+          "r10",
+          "r8",
+          "r9"
+        ],
+        "return": "unchanged_rax_i64",
+        "role": "socket",
+        "signature": "(family: I32, socket_kind: I32, protocol: I32) -> I64",
+        "source": "{\n    builtin::syscall(41, family, socket_kind, protocol)\n}",
+        "success": [
+          0,
+          2147483647
+        ],
+        "words": [
+          41,
+          [
+            "family",
+            "I32",
+            "sign_extend_i32"
+          ],
+          [
+            "socket_kind",
+            "I32",
+            "sign_extend_i32"
+          ],
+          [
+            "protocol",
+            "I32",
+            "sign_extend_i32"
+          ],
+          0,
+          0,
+          0
+        ]
+      },
+      "query_hash": "2af855340a0ed53f0fd9bc690a22fa577ea6ef6ec346abd6361dc3af93f20838",
+      "refused": [
+        "fallback",
+        "number",
+        "order",
+        "parameter",
+        "result",
+        "role",
+        "target"
+      ]
+    }
+  },
+  "current": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d",
+  "dispose": "d38325f79efe330b761c7b671a5abc4a77d6808db0c79a98d808f6b10524a276",
+  "pipe": {
+    "candidate": "{\n    let mut fds = [-1_i32; 2];\n    if unsafe { pipe2(&mut fds, 524288) } != 0 { return 1; }\n    let mut entry = pollfd { fd: fds[0], events: 1, revents: 0, };\n    let mut byte = [0_u8; 1];\n    let passed = unsafe { poll(&mut entry, 1, 10) } == 0\n        && unsafe { write(fds[1] as U32, b\"x\", 1) } == 1\n        && { entry.revents = 0; unsafe { poll(&mut entry, 1, 1000) } } == 1\n        && entry.revents & 1 != 0\n        && unsafe { read(fds[0] as U32, &mut byte, 1) } == 1\n        && byte[0] == b'x';\n    let output_closed = unsafe { close(fds[1] as U32) };\n    let input_closed = unsafe { close(fds[0] as U32) };\n    if passed && output_closed == 0 && input_closed == 0 { return 0; }\n    return 1;\n}",
+    "memory": {
+      "query": {
+        "application_admitted": false,
+        "error_output": "discard",
+        "explicit_restart_in_body": false,
+        "internal_restart": "retain_exclusive_loan",
+        "kernel_premises": "ASSUMED",
+        "native_checked": false,
+        "pipe2": {
+          "align": 4,
+          "errno_write_subsets": 256,
+          "local": "fds",
+          "ordered_on_success": [
+            "reader",
+            "writer"
+          ],
+          "write": [
+            0,
+            8
+          ]
+        },
+        "poll": {
+          "align": 4,
+          "errno_write_subsets_per_call": 4,
+          "local": "entry",
+          "read": [
+            0,
+            8
+          ],
+          "reader_slot": 0,
+          "timeouts_ms": [
+            10,
+            1000
+          ],
+          "write": [
+            6,
+            8
+          ]
+        },
+        "protected_storage_checked": false,
+        "raw_correspondence_checked": false,
+        "release": "final_return_only",
+        "scope": "ADR-052/pipe2-poll",
+        "source_hash": "6e0b0a98eed322d82c88a50f9132e0e3934107a610be0946ae8602911927d494",
+        "target": [
+          "x86_64",
+          "linux"
+        ],
+        "whole_process_restart_exclusion_checked": false
+      },
+      "query_hash": "fb86ad1987ef8e815277881381c78534a688e2758e0fc85156d40ff2e387d993"
+    },
+    "refused": [
+      [
+        "&mut fds,",
+        "&mut fds[0],"
+      ],
+      [
+        "-1_i32; 2",
+        "-1_i32; 1"
+      ],
+      [
+        "524288",
+        "0"
+      ],
+      [
+        "!= 0 { return 1;",
+        "!= 0 { unsafe { close(fds[0] as U32) }; return 1;"
+      ],
+      [
+        "let mut entry",
+        "let alias = &mut fds; let mut entry"
+      ],
+      [
+        "fd: fds[0]",
+        "fd: fds[1]"
+      ],
+      [
+        "events: 1",
+        "events: 2"
+      ],
+      [
+        "revents: 0",
+        "revents: 1"
+      ],
+      [
+        "entry, 1, 10)",
+        "entry, 2, 10)"
+      ],
+      [
+        "entry.revents = 0;",
+        "entry.fd = fds[1];"
+      ],
+      [
+        "entry, 1, 1000",
+        "entry, 1, 999"
+      ],
+      [
+        "== 1\n        && entry",
+        "!= 0\n        && entry"
+      ],
+      [
+        "let output_closed",
+        "unsafe { restart_syscall() }; let output_closed"
+      ],
+      [
+        "let output_closed",
+        "unsafe { builtin::syscall(219) }; let output_closed"
+      ],
+      [
+        "close(fds[1]",
+        "close(fds[0]"
+      ]
+    ]
+  },
+  "primitive": {
+    "assumed_runs": [
+      "a01ea7ba9213398a6b7711e24ea4c82ebefc6769b2911e6807da21c863f34708"
+    ],
+    "body": "c529afadfe2b2a3ef29b3ddc6d942192c74f802d9c3394d9ef701a800b235abd",
+    "edge": {
+      "binding": {
+        "binding_arch": "x86_64",
+        "binding_os": "linux",
+        "interface": {
+          "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+          "name": "builtin.syscall",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+        },
+        "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+        "target_arch": "x86_64",
+        "target_os": "linux"
+      },
+      "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+      "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+    },
+    "obligation": {
+      "callerImplHash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+      "kind": "body_conformance",
+      "obligationHash": "cd5de75099b9c814472133ed2d977537df165a4350cd27da243ed606ad8c30a6",
+      "verificationContextHash": "fc98915b036ca01113bb979a46fbc42c30cd24ddd62344fa7400915a8fc80fbd"
+    },
+    "reference": "sha256:21897e1982b774950870dddc43d15732340ad77b0f85287ff59062d0210690b7",
+    "signature": "5b53e40873ea7f6caa58df1c20539be37d31eae4bd0f3a318416c5ede81de014"
+  },
+  "scalar": {
+    "descriptor": {
+      "boogie_sha256": "914efc3c317b88c75be99f879c831fbf685f3a246e6d8ac4f1dd8585ea04b721",
+      "identity": {
+        "implementation_hash": "2da95dce91f8f688ef06f63d5ddc52279810ac9ae1394ba87fa954f3f6b94a0b",
+        "provided_contract_hash": "53fad40fc8b7764b7d3c3e6b0519685fc4f20d181886d2cfad68b97e6b02054b",
+        "required_or_public_contract_hash": "53fad40fc8b7764b7d3c3e6b0519685fc4f20d181886d2cfad68b97e6b02054b"
+      },
+      "post": "(result == 2 and (raw < -4095 or raw > 2147483647)) or (result == 1 and raw >= -4095 and raw < 0) or (result == 0 and raw >= 0 and raw <= 2147483647)",
+      "rejected": [
+        {
+          "boogie_sha256": "7574c5a33a3dad1fe884b1893fc59b0f30e3e6a0402bd8f622b58119ff4df8ba",
+          "errors": 1,
+          "new": "-4096i64",
+          "old": "-4095i64"
+        },
+        {
+          "boogie_sha256": "e9a03b509423da9474bf2f7c579e8393c0c90a25e70274b480da3ade8f600fdc",
+          "errors": 1,
+          "new": ">= ",
+          "old": "> "
+        },
+        {
+          "boogie_sha256": "9e730a553a28b637996a28a12814c8f62900d8be2b04d02e70797e723d01a149",
+          "errors": 1,
+          "new": "<= 0i64",
+          "old": "< 0i64"
+        }
+      ],
+      "signature": "(raw: I64) -> I32",
+      "source": "{ if raw < -4095i64 || raw > 2147483647i64 { return 2i32; } if raw < 0i64 { return 1i32; } return 0i32; }",
+      "summary": {
+        "errors": 0,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 2
+      }
+    },
+    "one_poll": {
+      "boogie_sha256": "f289d5c36faf7a34d82a1061d8c9bd7324bebe79187c818cfa5c3140102a758e",
+      "identity": {
+        "implementation_hash": "9604ac5b40d8bee120a9ec958e518476674aa7f7d2aae3ce672b1e6ab08b3ecd",
+        "provided_contract_hash": "15b5b4ecfba51d5168185368b272fe96802a5c960dcf49be70eda7c3504eef96",
+        "required_or_public_contract_hash": "15b5b4ecfba51d5168185368b272fe96802a5c960dcf49be70eda7c3504eef96"
+      },
+      "post": "(result == 2 and (raw < -4095 or raw > 1)) or (result == 1 and raw >= -4095 and raw < 0) or (result == 0 and raw >= 0 and raw <= 1)",
+      "rejected": [
+        {
+          "boogie_sha256": "52eeb3267740353a1931790bffff71ed1f547b4d13517247fa43759a57ab7b54",
+          "errors": 1,
+          "new": "-4096i64",
+          "old": "-4095i64"
+        },
+        {
+          "boogie_sha256": "832dbcba22698c2bdc72b802fc9c0bef6fe2058b5e6cd9d3ab1c16280949e152",
+          "errors": 1,
+          "new": ">= ",
+          "old": "> "
+        },
+        {
+          "boogie_sha256": "285d8343292e56f9c7edb4ebbb8d46183d62eaca3e65ee1cc75110ab96b4e395",
+          "errors": 1,
+          "new": "<= 0i64",
+          "old": "< 0i64"
+        }
+      ],
+      "signature": "(raw: I64) -> I32",
+      "source": "{ if raw < -4095i64 || raw > 1i64 { return 2i32; } if raw < 0i64 { return 1i32; } return 0i32; }",
+      "summary": {
+        "errors": 0,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 2
+      }
+    },
+    "status": {
+      "boogie_sha256": "5c07b6928ef3073745ee3220008c6db70b9645efdd3676fcedb81a12d4be9e46",
+      "identity": {
+        "implementation_hash": "d395eefa830677f70a160daa133f50b71fc234d7895fa2ad3ddd0df091b3e9ff",
+        "provided_contract_hash": "7515e06f6555140a679e8131239585c41702734ce461118757ac64378bdd7783",
+        "required_or_public_contract_hash": "7515e06f6555140a679e8131239585c41702734ce461118757ac64378bdd7783"
+      },
+      "post": "(result == 2 and (raw < -4095 or raw > 0)) or (result == 1 and raw >= -4095 and raw < 0) or (result == 0 and raw >= 0 and raw <= 0)",
+      "rejected": [
+        {
+          "boogie_sha256": "445998cd0f5f7f7cea29043cd0bce02773ca40f2d8910cb6afe6c6a9278a2323",
+          "errors": 1,
+          "new": "-4096i64",
+          "old": "-4095i64"
+        },
+        {
+          "boogie_sha256": "6db443c138f77c4db3a0a527f6d7addd6b65b5fb5d113499a6605116d403f292",
+          "errors": 1,
+          "new": ">= ",
+          "old": "> "
+        },
+        {
+          "boogie_sha256": "744c251bc9f79d07970adbc7f5a9390cf31d0358c93429f4495bd655cff805be",
+          "errors": 1,
+          "new": "<= 0i64",
+          "old": "< 0i64"
+        }
+      ],
+      "signature": "(raw: I64) -> I32",
+      "source": "{ if raw < -4095i64 || raw > 0i64 { return 2i32; } if raw < 0i64 { return 1i32; } return 0i32; }",
+      "summary": {
+        "errors": 0,
+        "expected_input_domain_probe_errors": 0,
+        "verified": 2
+      }
+    }
+  },
+  "stdin": "a1566fb6a00dd9ac6a6777aa7497bad439dc8a662ab8da3cd2a7019d7bf2584d",
+  "supported_stdio_control": "104fa5d0986ab2da68c9ef3747967657ce9662ca593c9658447d935b7e377551"
+}

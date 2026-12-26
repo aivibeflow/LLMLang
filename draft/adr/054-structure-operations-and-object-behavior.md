@@ -7,7 +7,7 @@
 - **Related decisions** — [Exact implementations](020-immutable-objects-and-implhash-calls.md) · [Structure layout](021-structures-and-data-layout.md) · [State contracts](026-structure-contracts-and-invariant-verification.md) · [Structure projection](028-structure-relational-projection.md) · [Verification obligations](029-caller-scoped-verification-obligations.md) · [MCP authoring](031-llmlang-server-mcp-package-authoring.md) · [Memory model](052-ownership-and-memory-model.md) · [Tasks and local storage](053-threads-coroutines-and-local-storage.md)
 - **Design sources** — [RT-12 inheritance and composition](../../research/packages-and-ecosystem/RT-12/STRUCTURE-INHERITANCE-COMPOSITION-AND-TEMPLATE-SPECIALIZATION.md) · [RT-20 invariant composition](../../research/toolchain-and-collaboration/RT-20/STRUCTURE-CONTRACTS-AND-ATOMIC-COMMIT-VERIFICATION.md) · [RT-04 callback observation](../../research/language-design/RT-04/RT-04-CALLBACK-CONTRACT-INVARIANT-2026-11-25.md) · [RT-05 bound receiver state](../../research/semantic-representation/RT-05/RT-05-STATEFUL-BOUND-METHOD-2026-11-25.md)
 
-The canonical structure operands and bindings below describe the draft native profile. In an edition adopting [ADR-068](068-network-byte-order-in-structure-layouts.md), ordinary structure operands and bindings pin the exact type with its layout. Integration of layout-sensitive managed-region records requires a type selection rule in the adopting profile.
+The current logical model supersedes earlier proposals for layout-specific signature identities.
 
 ## Context
 
@@ -16,6 +16,8 @@ The accepted architecture already defines structure data, target layout, exact d
 A class-like structure defines its admissible states and permitted state transitions through its state contract. A domain state contract can constrain several related instances. An ordinary function defines its expected behavior through its function contract, including preconditions, results, errors and effects. A call must satisfy its function contract and establish the applicable state invariants and transition rules for the instances it affects.
 
 ## Decision
+
+Logical structure identity in signatures and managed roles is struct_impl_hash. Resolve each occurrence independently through the selected target type and Layout, including nested edges. Check the Function ABI Contract separately. Changing a physical selection invalidates dependent evidence even when the logical signature stays fixed. Historical exact-type signature examples below describe former implementation evidence only.
 
 Acceptance covers ordinary function calls, parameter-type discovery,
 synchronous structure operations, state obligations and managed
@@ -80,7 +82,7 @@ and `cursor`. Reject unknown fields and malformed descriptors.
 
 | Field | Shape and behavior |
 | --- | --- |
-| `scope` | Exactly `{snapshot_id: String}` or `{workspace_id: String, expected_revision: Revision}` using existing server identifiers. A stale revision fails; the lookup never rewrites the workspace. |
+| `scope` | Select the current unified publication with `{package_name: String}`, a historical package with `{snapshot_id: String}`, or a workspace with `{workspace_id: String, expected_revision: Revision}`. Supply exactly one scope. Reject stale revisions. The query is read-only. |
 | `parameters` | An array of selectors `{type: TypeSelector, passing?: "any" \| "value" \| "shared" \| "exclusive"}`. The count is the required arity; `[]` asks for zero-argument functions. The default `passing` is `any`. |
 | `TypeSelector` | Exactly `{descriptor: TypeDescriptor}` using an exact canonical signature type descriptor without an outer parameter borrow, or `{name: QualifiedIdentifier}` for a named type. Resolve a name in the requesting package and its pinned dependency context for the selected target. Reject absence or ambiguity rather than selecting a different revision. |
 | `target` | Optional existing build-target identifier. If omitted, include only target-independent selections; never assume the server host target. |
@@ -101,7 +103,7 @@ complete assignment exists rather than taking the first greedy match.
 
 ```json
 {
-  "scope": {"snapshot_id": "<snapshot>"},
+  "scope": {"package_name": "example"},
   "parameters": [
     {"type": {"name": "example.A"}},
     {"type": {"name": "example.B"}}
@@ -136,6 +138,15 @@ Field construction uses a private partially initialized place. Evaluate parent i
 
 The ordinary factory is a function returning the structure or a fallible result. Successful construction establishes the invariant before the value crosses the factory boundary. On failure, destroy only initialized parts in reverse order. For the adopting edition, the cleanup decision releases own fields in reverse declaration order, then parents in reverse declaration order. The current native backend destroys initialized members in layout declaration order. Component destruction is recursive. A move transfers ownership of the complete value and its cleanup obligations. Shared borrows preserve their referents when copied. An exclusive borrow transfers its permission when moved.
 
+On an ordinary early construction error, first destroy initialized
+local parts in reverse order of completed initialization. Then destroy
+still-owned input parameters in reverse signature declaration order.
+Exclude moved parameters. Each live owner is destroyed exactly once,
+with its established complete-value cleanup order. The incomplete root
+has no cleanup call. For parameters a, b, c, d with b staged before a,
+the error order is a, b, d, c. This rule adds no unwind, panic or
+foreign disposal behavior.
+
 The closed native constructor profile also accepts exact composed record literals with `I64` leaves. The proof checks the enclosing invariant and each embedded or parent instance's invariant at its own path, including an instance whose declaration is imported from a dependency. Each obligation records the root revision, component path, component revision and contract. Separate occurrences of the same declaration have separate obligations. The constructor returns the value only after these construction obligations have been proved.
 
 The exact-layout native profile also admits a closed observation through one private function in the same package. The caller initializes an owned record from a complete exact literal and passes that local directly to the pinned implementation with its exact empty function contract. The callee projects one scalar from the record or a nested component. The caller proves each enclosing and component invariant before the call, with the callee, contract, projected path and type and layout pins in the proof context. The private callee cannot be an interface binding or a C export.
@@ -145,6 +156,32 @@ The caller can also bind one typed `&mut I64` alias to a host-order scalar of th
 The required copy policy is either `copyable` or `forbidden`. A `copyable` declaration guarantees that assignments and arguments passed by value can copy the record. Every field and parent subobject must be copyable, recursively through their exact declaration pins. Authoring and package admission reject a `copyable` declaration when any member fails this requirement. With `forbidden`, passing the record by value transfers ownership, even when every member is copyable. The policy belongs to the exact declaration and applies independently of field access and target layout.
 
 Release of non-memory resources belongs to their owned types. Use explicit consuming operations such as `close(file)` for fallible or suspending teardown. An owning field can supply automatic cleanup. A structure can also declare a synchronous [cleanup operation](063-structure-cleanup.md). Structural drop completes before thread or task completion where their lifecycle specifies cleanup.
+
+### Typed component paths in record postconditions
+
+Accepted 2026-12-26. Extend the complete `record_result` mapping to signed
+fixed-width integer fields and qualified input and result leaves. A target
+names the physical path relative to the returned value. An operand names
+a parameter followed by its complete path. Resolve each segment from the
+logical declaration, checking the selected type and layout independently.
+Keep every occurrence, even when two parents share a revision. Reject
+unknown, ambiguous, duplicate, missing, noninteger or ill-typed leaves.
+
+For two I32 components, the sole ensures predicate
+`record_result(left.x = input.left.x + 1, right.x = input.right.x)`
+promises both increment and preservation. The provider must separately
+establish its body, all intermediate program arithmetic and each required
+invariant at its declared boundary. An input invariant can constrain
+the initial value. A result invariant is a goal at construction. With
+input `(7,7)`, the equations permit `(8,7)` while the result invariant
+`left.x <= right.x` forbids it. Reversing an overflowing intermediate
+does not discharge its check.
+
+A caller substitutes ordered actuals into the exact required mapping.
+No equality follows from a hidden write or a coincident component type.
+Require independent selected body and refinement evidence. This decision
+adds no statement, implicit conversion, borrowing, disposal or transaction
+semantics.
 
 ### Invariants, operation effects, and publication
 

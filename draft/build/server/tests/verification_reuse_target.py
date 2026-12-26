@@ -8,7 +8,7 @@ from shutil import which
 import tempfile
 from unittest.mock import patch
 
-from mcp_e2e import apply_request, constant, contract, create, first_operations, implementation, local, scope, server, shutdown_suite_daemons
+from mcp_e2e import apply_request, constant, contract, create, first_operations, implementation, local, scope, server, shutdown_suite_daemons, stop_suite_daemon
 
 
 def generations(journal, step=None):
@@ -49,6 +49,7 @@ def check_scalar_verification_reuse(executable, root):
             preview = client.call("verify_workspace", scope(edit))
             assert preview["report"]["ok"] and count() == 1, preview
             cold = preview["cache_stats"]
+            assert cold["boogie_batches_started"] == 1, cold
             assert cold["generation"]["misses"] > 0 and cold["verdicts"]["misses"] > 0, cold
             assert cold["verdicts"]["hits"] == 0, cold
             assert cold["certificates"] == {"generated": 0, "replayed": 0}, cold
@@ -58,6 +59,7 @@ def check_scalar_verification_reuse(executable, root):
             assert count() == 1, "commit repeated proof search after preview"
             assert generations(journal) == generated, "commit regenerated obligations after preview"
             warm = commit["cache_stats"]
+            assert warm["boogie_batches_started"] == 0, warm
             assert warm["generation"]["hits"] > 0 and warm["generation"]["misses"] == 0, warm
             assert warm["verdicts"]["hits"] > 0 and warm["verdicts"]["misses"] == 0, warm
             assert warm["certificates"] == cold["certificates"], warm
@@ -148,9 +150,26 @@ def check_scalar_verification_reuse(executable, root):
 def check_public_contract_rebind(executable, state):
     journal = state.with_suffix(".jsonl")
     journal.touch()
-    with patch.dict(os.environ, {"LLMLANG_TIMING_JOURNAL": str(journal)}):
-        with server(executable, state) as client:
-            check_public_contract_rebind_with_client(client, journal)
+    with patch.dict(os.environ, {"LLMLANG_TIMING_JOURNAL": str(journal),
+                                 "LLMLANG_TEST_FLOAT_ENV": "initial"}):
+        with server(executable, state, state_store="json") as client:
+            first = check_public_contract_rebind_with_client(client, journal)
+
+        # The floating key binds the solver environment. Changing an inert
+        # variable must invalidate verdicts even on a generation disk hit.
+        for extra in ({}, {"LLMLANG_TEST_FLOAT_ENV": "changed"}, {}):
+            stop_suite_daemon(state)
+            journal.write_text("")
+            with patch.dict(os.environ, extra), server(executable, state, state_store="json") as client:
+                response = client.call("verify_workspace", scope(first))
+                assert response["report"]["ok"], response
+                stats = response["cache_stats"]
+                assert stats["generation_disk"]["hits"] > 0, stats
+                checks = sum(json.loads(event)["step"] == "Z3" for event in journal.read_text().splitlines())
+                assert stats["direct_z3_checks_started"] == checks, stats
+                assert checks == (15 if extra else 0), stats
+                assert stats["boogie_batches_started"] == 0, stats
+                assert stats["verdicts"]["hits"] == (0 if extra else 5), stats
 
 
 def check_public_contract_rebind_with_client(client, journal):
@@ -213,6 +232,7 @@ def check_public_contract_rebind_with_client(client, journal):
     changed_premise = author("4", "{ 1.0f64 }", stronger, public_guarantee="is_finite(result)")
     report = client.call("verify_workspace", scope(changed_premise))["report"]
     assert not check(report, changed_premise, "caller", "body_conformance").get("reused"), report
+    return first
 
 
 if __name__ == "__main__":

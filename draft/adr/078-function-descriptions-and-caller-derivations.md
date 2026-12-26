@@ -83,7 +83,7 @@ of compact sorted-key UTF-8 JSON with optional empty collections omitted.
 Sort and deduplicate `rule_links` by the exact pair
 `(caller_rule_hash, derived_rule_hash)` before encoding the enclosing
 record. Resolve the caller subject and exact contract in an authorized
-view of the candidate snapshot and its pinned dependency closure. Do not
+view of the candidate publication and its pinned dependency closure. Do not
 substitute a current provider or a name match. Stage this metadata after
 the required caller and callee identities are available; a derived
 contract does not need to know its future caller to compute its identity.
@@ -104,18 +104,18 @@ to `VersionHash`. Do not include description rows, links, preferred
 description pins or `caller_derivations` in `VersionHash`. For export
 projection, exclude the optional description column but retain the existing
 exact semantic export declaration. In an adopting profile, persisted and
-selected metadata belongs to the immutable snapshot and may change its
-Snapshot ID without changing VersionHash. Do not mutate historical
+selected metadata belongs to the publication. Changes to this metadata
+require atomic replacement and preserve VersionHash. Do not mutate historical
 snapshots or silently add columns to a historical codec.
 
 Publication selects authorized metadata for the selected functions,
 interfaces, exports, and contracts. Include local description rows reached
-from selected links and optional fields in the snapshot; do not sweep in
-the whole description catalog. Check the visibility of the associated
+from selected links and optional fields in the publication. Omit unrelated
+rows from the description catalog. Check the visibility of the associated
 object and the referenced caller and requirements before publishing or
 disclosing a derivation. A reference does not make the subject public.
 Do not place private request text or a private caller reference in a public
-snapshot merely because the same implementation also has a public binding.
+publication merely because the same implementation also has a public binding.
 Discovery returns authorized associations and their descriptions, and uses
 the existing exact semantic checks before offering an executable binding.
 Descriptions and derivations neither introduce build dependencies nor
@@ -151,13 +151,13 @@ or provenance for historic packages.
   for both FK directions where applicable, deterministic dumps/indexes,
   and round-trip tests. Historical wire profiles and stored identities
   must remain unchanged.
-- Add snapshot-scoped MCP operations and Change Set admission. Test
+- Add publication-scoped MCP operations and Change Set admission. Test
   atomic write/rollback of description rows, links, preferred references,
   and caller derivations. Reject dangling references and rule references
   to the wrong contract.
 - Test two private uses of one implementation and two implementations
   sharing one description. Test that changing only wording changes the
-  description identity and, when published, the snapshot, but preserves
+  description identity and published metadata while preserving
   implementation, interface, contract and publication-version identity.
 - Test export precedence, concurrent reuse, restricted associations,
   and search results without visibility leaks. Validate compatibility

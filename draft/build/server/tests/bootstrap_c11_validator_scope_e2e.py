@@ -26,7 +26,7 @@ from bootstrap_scalar_lsx_e2e import constant, program, record as frame_record
 from bootstrap_scalar_own_validator_e2e import (
     cases, check_source_rejections, observe_functions, project_validator_closure, publish_exact_validator,
 )
-from bootstrap_spg_framing_e2e import make_byte_observer
+from bootstrap_spg_framing_e2e import historical_package, make_byte_observer
 from libc_fixtures import export, publish_package
 from mcp_e2e import server, shutdown_suite_daemons
 
@@ -357,10 +357,10 @@ def source_admission_probe(client, imported, fixture, pins):
     # executable fixture synchronized with that derivation.
     rows = {row["implHash"]: row["canonicalBody"].strip()
             for row in json.loads((LOWERING / "functions.json").read_bytes())}
-    span, validator = admissions(PACKAGES / COMPILER)
+    span, validator = admissions(historical_package(COMPILER))
     assert rows[SPAN_TOKENS] == span
     assert rows[VALIDATOR_TOKENS] == validator
-    assert rows[SOURCE_ADMISSION] == row_admission(PACKAGES / COMPILER, SPAN_TOKENS, VALIDATOR_TOKENS)
+    assert rows[SOURCE_ADMISSION] == row_admission(historical_package(COMPILER), SPAN_TOKENS, VALIDATOR_TOKENS)
     declarations = []
     for label, mode, start in (("span", 1, 448), ("validator", 2, 704)):
         for kind, target in (("typed", SOURCE_ADMISSION), ("legacy", LEGACY_ENVELOPE)):
@@ -1072,7 +1072,7 @@ def main():
         try:
             with server(server_binary, work / "state") as client:
                 imported = {
-                    name: client.call("import_package", {"path": str(PACKAGES / name)})
+                    name: client.call("import_package", {"path": str(historical_package(name))})
                     for name in ("builtin", "syscalls", "darwin_io", "stdlib", COMPILER, "bootstrap_spg_framing")
                 }
                 assert imported[COMPILER]["snapshot_id"] == COMPILER_SNAPSHOT
@@ -1081,7 +1081,7 @@ def main():
                 _, pins = publish_exact_validator(client, COMPILER_SNAPSHOT)
                 assert pins["validate"][0] == VALIDATOR
                 observer = make_byte_observer(client, imported["bootstrap_spg_framing"])
-                selected = observe_functions(observer, PACKAGES / COMPILER, pins)
+                selected = observe_functions(observer, historical_package(COMPILER), pins)
                 prepared = compiler_package(client, fixture, prepared_spg=True)
                 sites = source_site_probe(client, fixture)
                 admissions_probe = source_admission_probe(client, imported, fixture, pins)

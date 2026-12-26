@@ -20,13 +20,26 @@ impl Lookups {
     }
 }
 
+// Diagnostic partition of misses only. A secondary replay can discharge
+// a miss even if the current history contains no admissible evidence.
+#[derive(Clone, Copy, Default, Serialize)]
+struct HistoryMisses {
+    no_candidate: u64,
+    unadmitted_candidate: u64,
+    secondary_hits: u64,
+}
+
 #[derive(Clone, Copy, Default)]
 struct Counters {
     generation: Lookups,
+    generation_disk: Lookups,
+    boogie_batches_started: u64,
     verdicts: Lookups,
     native_cleanup_proofs: Lookups,
     direct_z3_checks_started: u64,
     history_lookups: Lookups,
+    history_misses: HistoryMisses,
+    projected_input_sat: Lookups,
 }
 
 thread_local! {
@@ -68,6 +81,8 @@ impl Scope {
         }
         let mut stats = json!({
             "generation": counts.generation,
+            "generation_disk": counts.generation_disk,
+            "boogie_batches_started": counts.boogie_batches_started,
             "verdicts": counts.verdicts,
             "certificates": {"generated": generated, "replayed": replayed},
             "verification_runs": {"package_rows": package, "local_rows": local,
@@ -76,6 +91,9 @@ impl Scope {
                 "lookups": counts.history_lookups},
             "direct_z3_checks_started": counts.direct_z3_checks_started,
         });
+        if counts.projected_input_sat.hits + counts.projected_input_sat.misses != 0 {
+            stats["projected_input_sat"] = json!(counts.projected_input_sat);
+        }
         if counts.native_cleanup_proofs.hits != 0 || counts.native_cleanup_proofs.misses != 0 {
             stats["native_cleanup_proofs"] = json!(counts.native_cleanup_proofs);
         }
@@ -96,6 +114,14 @@ fn update(f: impl FnOnce(&mut Counters)) {
     }
 }
 
+pub(super) fn generation_disk(hit: bool) {
+    update(|stats| stats.generation_disk.record(hit));
+}
+
+pub(super) fn boogie_batch() {
+    update(|stats| stats.boogie_batches_started += 1);
+}
+
 pub(super) fn generation(hit: bool) {
     update(|stats| stats.generation.record(hit));
 }
@@ -109,8 +135,23 @@ pub(super) fn verdict<T>(admitted: Option<T>) -> Option<T> {
     admitted
 }
 
-pub(super) fn history_lookup(hit: bool) {
-    update(|stats| stats.history_lookups.record(hit));
+pub(super) fn history_lookup(hit: bool, saw_candidate: bool, discharged: bool) {
+    update(|stats| {
+        stats.history_lookups.record(hit);
+        if !hit {
+            let misses = &mut stats.history_misses;
+            if saw_candidate {
+                misses.unadmitted_candidate += 1;
+            } else {
+                misses.no_candidate += 1;
+            }
+            misses.secondary_hits += u64::from(discharged);
+        }
+    });
+}
+
+pub(super) fn projected_input_sat(hit: bool) {
+    update(|stats| stats.projected_input_sat.record(hit));
 }
 
 pub(super) fn direct_z3_check() {
@@ -127,9 +168,13 @@ pub(super) fn active() -> bool {
 
 pub(super) fn journal(operation: &str, stats: &Value) {
     let Some(path) = std::env::var_os("LLMLANG_CI_CACHE_JOURNAL") else { return };
-    let line = format!("{}\n", json!({
+    let Some(counts) = CURRENT.get() else { return };
+    let mut entry = json!({
         "schema": "llmlang-ci-cache-stats/v1", "operation": operation, "cache_stats": stats,
-    }));
+        "history_misses": counts.history_misses,
+    });
+    super::ci_trace::attach(&mut entry);
+    let line = format!("{entry}\n");
     if let Err(error) = OpenOptions::new().create(true).append(true).open(path)
         .and_then(|mut file| file.write_all(line.as_bytes()))
     {
@@ -167,6 +212,8 @@ mod tests {
                 "certificates_rechecked": 0, "solver_checks_avoided": 0,
                 "package_solver_checks_avoided": 0, "lookups": {"hits": 0, "misses": 0}},
             "direct_z3_checks_started": 0,
+            "generation_disk": {"hits": 0, "misses": 0},
+            "boogie_batches_started": 0,
         }));
         drop(outer);
         let next = Scope::start();

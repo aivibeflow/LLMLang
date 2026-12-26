@@ -25,6 +25,156 @@ contract, raw primitive, and target ABI. A reachable wrapper without an
 approved matching fact reports `UNSUPPORTED`. Package publication
 preserves the contract rows.
 
+### Descriptor ownership boundary for 0006 and 0008
+
+The 2026-12-26 19:43:49 MSK decision accepts only D of the
+[application proposal](../reports/proposal-059-linux-application-roles.md)
+at `fd0f47ac90991fc339db5b570c57fe9698af79f7`.
+[ADR-065](065-affine-resource-contracts.md) governs the conditional
+ownership consequences of independently proven pipe2, socket and accept
+success. A signed raw word, copied output, modeled branch or historical
+wrapper supplies no such evidence. Failure issues no owner. The decision
+adds no syscall fact or provider. Each role still needs its own exact
+correspondence, contracts and target evidence. Foreign memory and process
+authority remain separate. No duplication or replacement operation is
+authorized by this amendment.
+
+### Conditional pipe and poll memory
+
+The separate 2026-12-26 20:11:22 MSK decision accepts the
+[ADR-052](052-ownership-and-memory-model.md) pair and pollfd axioms
+only. Apply them to independently established operations and final
+outcomes. They cannot establish the identity of the invoked primitive,
+argument adaptations, actual kernel dispatch, result domain, effects
+or a provider contract. A signed word or output value alone confers
+no acquisition. No other role gains a memory premise here. Keep an
+unmatched boundary unsupported even when its proposed ABI matches
+the register plan.
+
+### Conditional dispatch for 0006
+
+On 2026-12-26 at 21:39:27 MSK the owner accepted both contracts in
+the [two-call proposal](../reports/implementation-074-pipe-dispatch-proposal.md)
+at `50287e7c7f510463bf389ef54a38ee76935686b3`. The following facts are
+**ASSUMED** only for enabled native Linux v6.12
+`adc218676eef25575469234709c2d87185ca223a` x86-64 LP64 operations.
+Require the exact native ABI and ordinary dispatch without interposition.
+Exclude x32, compat, emulation, tracing and any policy or signal mechanism
+that substitutes arguments, dispatch, effects or results. Require exclusive
+descriptor table access for the protected slots and the ADR-052 stable,
+initialized, aligned, whole-place exclusive loans. Retain loans across
+internal restarts to final synchronous return. Exclude explicit
+`restart_syscall` access after release across the entire process.
+
+* **pipe2 (293)** takes the whole two-I32 pair followed by exactly
+  `O_CLOEXEC` (524288). Signed I64 zero installs two distinct fresh
+  blocking close-on-exec descriptors in reader then writer order,
+  possibly including descriptor zero. Apply ADR-065 D separately to
+  each owner. Negative errno installs neither. Ignore even partially
+  copied numbers on error and close none of them. Effects are exactly
+  `allocate_descriptor`, `create_pipe`, `modify_user_buffer`.
+* **poll (7)** takes one initialized pollfd for the live reader with
+  POLLIN and zero revents, count one and timeout 10 then 1000 ms at
+  the respective sites. Only revents may be written. Signed I64 zero
+  implies zero revents, one implies nonzero revents, and negative errno
+  discards output meaning. Ownership is unchanged. Effects are exactly
+  `modify_user_buffer`, `suspend_calling_thread`. Error or hangup may
+  produce a positive count. Check POLLIN and the subsequent read separately.
+
+Negative errno means [-4095,-1]. Any other final word outside these
+cases invalidates the premise. No fatal-path coverage, implicit retry,
+error preservation, future readiness, progress, termination, durability
+or offset isolation follows. No socket, process or duplication rights
+change. The assumptions supply no pointer syntax or selected catalog row.
+Require independent exact wrapper and primitive bindings, argument and
+whole-place ABI lowering, caller, cleanup and process checks before use.
+Keep unmatched providers unsupported.
+
+### Unified Linux x86-64 return type
+
+The active unified Linux x86-64 boundary returns ordinary LLMLang
+`I64`. The toolchain converts the signed native return word to that
+fixed-width type after the call. The legacy `AbiResult` shape remains
+readable in its historical publications, with its historical identities
+and rules. Darwin C signatures retain their platform ABI.
+
+An `I64` result alone proves no syscall property. The verifier checks
+the exact provider, target, syscall number, operand conversions, SPG
+contract and approved primitive and wrapper facts. An ordinary raw
+errno remains in `[-4095, -1]` where the operation reserves that
+interval. A successful byte transfer returns a count in
+`[0, min(requested, buffer_extent)]`. A read requires a writable buffer
+of the requested extent. On success it initializes the reported prefix
+and preserves the remaining bytes. A write requires an initialized
+read-only prefix of the requested extent. EOF and errno remain separate
+outcomes. Signal restoration, shared-stack child execution and the
+uretprobe trampoline retain their separate continuation rules.
+Admission of the raw builtin gives no approval to a re-keyed consumer
+catalog.
+
+For PR #1069 the owner approved the two-entry transfer catalog
+`0d395dec669cc85e2b8cad35177340c53a4eb21149cffe29924253d5d04b8652` for
+the general dependent-call route on native Linux x86-64 without return
+interposition. It pins the exact unified `read` and `write` wrappers,
+their provided contracts and the selected raw builtin. The same scope
+applies to the separate descriptor catalog
+`1f16d13be3423b745dc8c413725f4d5fdde788346f16605c20f75fb2ea1fb1c7`
+for `open`, `openat`, `close` and the recorded `fcntl` command groups.
+The exact union
+`269d4ad89de945f181888db1cfa0b006ea045d2048fa04b3c4fc814978606998`
+supports one catalog containing all six. The 358-entry re-keyed catalog
+has no approval. Provider correspondence, caller obligations and
+publication still require their own checks. The dedicated adapter remains
+a comparison representation. [Exact review packet](../reports/implementation-073-075-linux-transfer-review.md)
+
+On December 26 at 08:57 MSK the owner approved the five comparison
+entries in catalog
+`071720bd75682603180532986d6b461091e6d4dacec9c92f474b62e5635e5843`
+for correspondence with the [exact ordinary wrappers and builtin](../reports/implementation-080-scalar-approved.json).
+This assumes native Linux v6.12 x86-64 LP64 standard dispatch without
+argument or result interposition, ordinary returns after restart
+processing and conforming kernel, security and filesystem implementations.
+The signed I64 result is an encoded errno in `[-4095,-1]` or success.
+Success is in `[0,2147483647]` for `dup` and `dup3` and zero for `fsync`,
+`ftruncate` and `fchmod`. Recorded effects are possible effects only.
+The catalog grants no general registry admission, ownership, foreign
+memory access, loan, durability or liveness guarantee. Other scalars
+and File `read_exact` require separate premises.
+
+On December 26 at 19:49:46 MSK the owner approved these **ASSUMED**
+kernel premises for the admitted synchronous Linux x86-64 LP64 read only.
+The exact `syscalls.read` implementation
+`ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627`
+uses builtin `7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037`
+under the approved native transfer correspondence without interposition.
+Given the ADR-052 caller obligations, on every normal return including
+errno, writes to caller storage stay inside the passed exclusive suffix
+and no access is retained or deferred. Contents there are unspecified
+on errno. The existing raw domain remains errno in `[-4095,-1]` or
+success in `[0,min(extent,0x7ffff000)]`. The ramfs and 16 KiB pilot
+imposes no filesystem or request bound. Exclude direct I/O, async I/O,
+unidentified implementations and other syscalls. This assumes kernel
+behavior without verifying kernel source. No position or content isolation,
+progress, durability, descriptor rights or general foreign authority follows.
+
+The December 26 20:29:10 MSK decision adds a separate **ASSUMED**
+environment premise under ADR-052. In a closed verified process there
+are no unverified external agents sharing or mutating its descriptor
+table or changing relevant mode flags. Internal non-interference must
+still be proved for the whole interval. No raw syscall authority,
+additional kernel guarantee or permission for unverified shared-table
+execution follows.
+
+The corresponding ordinary Linux libc adapters must independently
+check the selected bindings, error interval, active errno slot and
+success conversion. On error they store the negated raw word as I32
+and return −1. On success they return the exact I32 value and leave
+errno unchanged. This conclusion depends on the wrapper and storage
+assumptions and exclusive access to an unchanged current slot selection
+with no interfering writer. The [original review](../reports/implementation-080-scalar-review.md)
+records the pre-approval state. The [focused publication checks](../reports/implementation-080-scalar-publication.md)
+cover the exact bindings and obligations.
+
 ### Registry
 
 Contract facts are based on public Linux behavior declarations, primarily
@@ -70,7 +220,7 @@ and a nonempty `reason`. Unknown fields are invalid.
 
 | Outcome `kind` | Additional fields and interpretation |
 | --- | --- |
-| `byte_count` | `max_success` is a U32 cap. A normal return is an errno word or a byte count from zero through the smaller of the requested count and the cap. `count_parameter` and `buffer_parameter` name a `Usize` count and its dependent buffer. `buffer_access` is `writable` for `WriteBuffer<count>` or `readable_initialized` for `ReadBuffer<count>`, with the recorded parameter name substituted for `count`. The caller supplies the corresponding memory extent for the duration of the call. |
+| `byte_count` | `max_success` is a U32 cap. A normal return is an errno word or a byte count from zero through the smaller of the requested count and the cap. `count_parameter` and `buffer_parameter` name a `USize` count and its dependent buffer. `buffer_access` is `writable` for `WriteBuffer<count>` or `readable_initialized` for `ReadBuffer<count>`, with the recorded parameter name substituted for `count`. The caller supplies the corresponding memory extent for the duration of the call. |
 | `value_range` | `min_success` and `max_success` are ordered signed I64 endpoints. The Boolean `can_fail` adds the ordinary errno interval when true. String `meaning` classifies the successful word. A value encoding or interpretation can have additional qualifications. |
 | `no_normal_return` | No additional fields. The declared operation does not produce a normal return to the caller under the stated assumptions. |
 | `replace_process_image` | No additional fields. `execve` and `execveat` replace the image on success; an ordinary return carries an error. The declaration may also describe fatal failure after teardown. |

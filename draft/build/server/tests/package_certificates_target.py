@@ -78,6 +78,12 @@ def body_check(result, implementation=None):
     return check
 
 
+def trace_intent(intent):
+    # Only these isolated daemon lifetimes have a single known purpose.
+    enabled = "LLMLANG_CI_CACHE_JOURNAL" in os.environ and os.getenv("LLMLANG_CI_CACHE_TRACE") != "0"
+    return patch.dict(os.environ, {"LLMLANG_CI_CACHE_TRACE": intent} if enabled else {})
+
+
 def check_shipped_certificates(executable, root):
     root.mkdir()
     wrapper, logs = traced_z3(root)
@@ -91,7 +97,7 @@ def check_shipped_certificates(executable, root):
                   for run, _ in archived.values()}
     state = root / "imported"
     with patch.dict(os.environ, Z3=str(wrapper)):
-        with server(executable, state, state_store="json") as client:
+        with trace_intent("cold"), server(executable, state, state_store="json") as client:
             workspace = import_stdlib(client)
             assert not (state / "proof-cache").exists() and not (state / "run-provenance").exists()
             seed = json.loads((state / "state.json").read_text())
@@ -138,10 +144,66 @@ def check_shipped_certificates(executable, root):
         damaged = root / "damaged"
         damaged.mkdir(mode=0o700)
         (damaged / "state.json").write_text(json.dumps(seed))
-        with server(executable, damaged, state_store="json") as client:
+        with trace_intent("negative"), server(executable, damaged, state_store="json") as client:
             result = client.call("verify_workspace", scope(workspace))
             assert result["report"]["ok"] and history_counts(result) == STATS
-            assert query_keys <= queries_sent(logs, manifest), "both exact queries must reach Z3"
+            damaged_queries = queries_sent(logs, manifest)
+            assert query_keys <= damaged_queries, "both exact queries must reach Z3"
+            print(f"stdlib distinct check-sat wires: cold={len(observed)}, damaged={len(damaged_queries)}, "
+                  f"shared={len(observed & damaged_queries)}")
+
+
+def author_compound_scan(client, name):
+    # Both exact unit-step scans now have portable proofs. This valid
+    # compound subscript is outside the atomic byte-read schema.
+    return author(client, name, "1",
+                  "(bytes: ByteSlice, needle: U8) -> Option<Usize>",
+                  """{
+        let mut index: Usize = 0;
+        let length = slice::len(bytes);
+        while index < length {
+            if bytes[index + 0] == needle { return Some(index); }
+            index = index + 1;
+        }
+        None
+    }""", [{"kind": "ensures", "predicate": "first_byte(bytes, needle)"}])
+
+
+def author_unprovenanced(client, name):
+    # The quantified scan now issues a portable certificate. Use the
+    # shipped array load for the independent local-verdict controls.
+    from unified_libm_lanes import lane_ops
+    from unified_size_spelling_e2e import apply, create
+    contracts, ops = lane_ops()
+    rule, = (op for op in contracts if op["id"] == "load")
+    index, = (i for i, op in enumerate(ops) if op.get("name") == "libm.simd_load_u8x16")
+    function, interface, binding = ops[index - 1:index + 2]
+    return scope(apply(client, create(client, name), "load", [
+        {"op": "set_version", "version": "1", "expected_version": None},
+        rule, function, dict(interface, name=name + ".simd_load_u8x16"), binding]))
+
+
+def check_search_certificate(executable, root):
+    from unified_stdlib_byte_sequence_e2e import fixture, ORIGINAL, SEARCH_RULE, operations, create, apply
+    _, signature, source = fixture("first_byte", ORIGINAL)
+    edits = operations("first_byte", signature, source, SEARCH_RULE)
+    name = "search_probe"
+    edits[2]["name"] = name + ".first_byte"
+    state = root / "search"
+    with server(executable, state) as client:
+        args = scope(apply(client, create(client, name), "search", [
+            {"op": "set_version", "version": "1", "expected_version": None}, *edits]))
+        first = client.call("verify_workspace", args)
+        check = body_check(first)
+        assert first["report"]["ok"] and check["solver_check"] is True, check
+        assert check["checked_certificate"]["format"] == "llmlang-sequence-fragments/v1"
+        shutil.rmtree(state / "proof-cache")
+        warm = client.call("verify_workspace", args)
+        replay = body_check(warm)
+        evidence = replay["verification_run_reuse"]
+        assert warm["report"]["ok"] and replay["solver_check"] is False
+        assert evidence["run_id"] in first["run_ids"] and evidence["source"] == "local"
+        assert evidence["certificate_rechecked"] and evidence["solver_check_avoided"]
 
 
 def check_local_run(executable, root):
@@ -152,7 +214,7 @@ def check_local_run(executable, root):
         first = client.call("verify_workspace", args)
         check = body_check(first)
         assert first["report"]["ok"] and check["solver_check"] is True, check
-        assert "checked_certificate" not in check and history_counts(first) == STATS
+        assert check["checked_certificate"]["format"] == "llmlang-sequence-fragments/v1" and history_counts(first) == STATS
         implementation = check["implementation_hash"]
 
         # This edit changes the current proof query while keeping the rule.
@@ -173,11 +235,20 @@ def check_local_run(executable, root):
         assert changed["solver_check"] is True and "verification_run_reuse" not in changed, changed
         assert changed["history_query_digest"] != check["history_query_digest"], changed
 
+        # The quantified search below must stay behind the AG-3 gate.
+        refused = client.call("create_package", {
+            "name": "search_probe", "language_version": "2.5.8.1.1", "unified": True,
+        }, succeeds=False)
+        assert refused["code"] == "UnsupportedProfile", refused
+
+
+def check_verdict_only_run(executable, root, *, unified):
+    stage = author_unprovenanced if unified else author_compound_scan
     # An independent workspace proves an exact local verdict can survive the
     # loss of all ordinary receipts and satisfy commit through its run row.
     state = root / "commit"
     with server(executable, state) as client:
-        args = author(client, "run_cache", "1", APPEND_BYTE_SIGNATURE, BODY, [rule])
+        args = stage(client, "run_cache")
         first = client.call("verify_workspace", args)
         assert first["report"]["ok"] and body_check(first)["solver_check"] is True
         shutil.rmtree(state / "proof-cache")
@@ -194,57 +265,113 @@ def check_local_run(executable, root):
 
     with server(executable, root / "verdict-import") as client:
         imported = client.call("import_package", {"path": committed["package_path"]})
-        workspace = client.call("open_workspace", {"snapshot_id": imported["snapshot_id"]})
+        selection = {"package_name": "run_cache"} if unified else {"snapshot_id": imported["snapshot_id"]}
+        workspace = client.call("open_workspace", selection)
         result = client.call("verify_workspace", scope(workspace))
         assert result["report"]["ok"] and body_check(result)["solver_check"] is True
         assert history_counts(result) == STATS
 
 
-def check_local_provenance(executable, root):
+def check_local_provenance(executable, root, *, unified):
+    stage = author_unprovenanced if unified else author_compound_scan
     root.mkdir()
     wrapper, _ = traced_z3(root)
-    state = root / "original"
-    rule = {"kind": "ensures", "predicate": "append_initialized_byte(dst, prefix, byte)"}
-    with patch.dict(os.environ, Z3=str(wrapper)):
+    def fresh(state):
         with server(executable, state, state_store="json") as client:
-            args = author(client, "run_provenance", "1", APPEND_BYTE_SIGNATURE, BODY, [rule])
+            args = stage(client, "run_provenance")
             first = client.call("verify_workspace", args)
             assert first["report"]["ok"] and body_check(first)["solver_check"] is True
+            rows = []
+            for key in first["run_ids"]:
+                uri = f"llmlang://workspace/{args['workspace_id']}/object/verification_runs/{key}"
+                rows.append(read_object(client, uri)["row"])
         stop_suite_daemon(state)
+        return args, first, rows
 
-        for variation in ("changed-row", "changed-toolchain"):
+    state = root / "original"
+    with patch.dict(os.environ, Z3=str(wrapper)):
+        args, first, rows = fresh(state)
+        variations = ["unchanged", "changed-row", "changed-toolchain"]
+        if unified:
+            variations.insert(1, "invalid-id")
+        for variation in variations:
             # Copy the owner-private markers, leaving the ordinary cache empty.
             target = root / variation
             target.mkdir(mode=0o700)
             shutil.copytree(state / "run-provenance", target / "run-provenance")
-            seed = json.loads((state / "state.json").read_text())
-            if variation == "changed-row":
-                rows = seed["workspaces"][args["workspace_id"]]["program"]["tables"]["verification_runs"]
-                for key in first["run_ids"]:
-                    rows[key]["checked_at"] = "1"
-            else:
+            filename = "state.pb" if unified else "state.json"
+            seed = (state / filename).read_bytes()
+            request = args
+            if variation == "invalid-id":
+                # A timestamp change without a new run ID must fail recovery.
+                def earlier(match):
+                    value = match[1]
+                    return match[0][:-1] + (b"1" if value.endswith(b"0") else b"0")
+
+                seed, count = re.subn(rb"checked_at:.(\d+)", earlier, seed, flags=re.DOTALL)
+                assert count == len(first["run_ids"])
+            elif variation == "changed-row" and not unified:
+                data = json.loads(seed)
+                stored = data["workspaces"][args["workspace_id"]]["program"]["tables"]["verification_runs"]
+                assert stored.keys() == set(first["run_ids"])
+                for row in stored.values():
+                    row["checked_at"] = str(int(row["checked_at"]) - 1)
+                seed = json.dumps(data).encode()
+            elif variation == "changed-row":
+                # Let MCP produce valid IDs and canonical table ordering.
+                # Only the original state's provenance was copied above.
+                other = root / "independent"
+                request, second, changed = fresh(other)
+                assert set(first["run_ids"]).isdisjoint(second["run_ids"])
+                assert rows and len(rows) == len(changed)
+                for old, new in zip(sorted(rows, key=lambda r: r["obligation_hash"]),
+                                    sorted(changed, key=lambda r: r["obligation_hash"])):
+                    assert old["checked_at"] != new["checked_at"]
+                    assert {**old, "checked_at": new["checked_at"], "run_id": new["run_id"]} == new
+                seed = (other / "state.pb").read_bytes()
+            elif variation == "changed-toolchain":
                 with wrapper.open("a") as stream:
                     stream.write("# different configured executable digest\n")
-            (target / "state.json").write_text(json.dumps(seed))
+            (target / filename).write_bytes(seed)
+            if variation == "invalid-id":
+                try:
+                    with server(executable, target, state_store="json"):
+                        raise AssertionError("accepted mismatched verification run identity")
+                except OSError as error:
+                    assert "ValidationFailed: verification run identity mismatch" in str(error), error
+                continue
             with server(executable, target, state_store="json") as client:
-                result = client.call("verify_workspace", args)
+                result = client.call("verify_workspace", request)
                 proof = body_check(result)
-                assert result["report"]["ok"] and proof["solver_check"] is True, proof
-                assert history_counts(result) == STATS
+                assert result["report"]["ok"], proof
+                if variation == "unchanged":
+                    assert proof["solver_check"] is False, proof
+                    assert proof["verification_run_reuse"]["run_id"] in first["run_ids"]
+                    assert history_counts(result) == {**STATS, "local_rows": 1, "solver_checks_avoided": 1}
+                    assert not (target / "proof-cache").exists()
+                else:
+                    assert proof["solver_check"] is True and history_counts(result) == STATS, proof
+                    assert result["cache_stats"]["direct_z3_checks_started"] > 0
 
 
-def test(executable, root):
+def test(executable, conformance, root):
     check_shipped_certificates(executable, root / "stdlib")
     check_local_run(executable, root)
-    check_local_provenance(executable, root / "provenance")
+    check_search_certificate(conformance, root)
+    for binary, profile, unified in [(executable, "labeled", False), (conformance, "unified", True)]:
+        folder = root / profile
+        folder.mkdir()
+        check_verdict_only_run(binary, folder, unified=unified)
+        check_local_provenance(binary, folder / "provenance", unified=unified)
 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("server", type=Path)
+    parser.add_argument("--conformance", type=Path, required=True)
     args = parser.parse_args()
     with TemporaryDirectory() as directory:
         try:
-            test(args.server.resolve(), Path(directory))
+            test(args.server.resolve(), args.conformance.resolve(), Path(directory))
         finally:
             shutdown_suite_daemons()

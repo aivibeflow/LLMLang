@@ -24,7 +24,44 @@ Use the [ADR crosswalk](research/research-management/ACCEPTED-ADR-RESEARCH-BASEL
 
 The stages express dependencies. Work in parallel on independent questions. When another study needs a choice that has no accepted answer yet, run the relevant alternatives under explicit assumptions and carry the differences into synthesis. Use [§2](#autonomous-research) for research completion even where an older issue, study or linked implementation plan calls for a decision or a participant.
 
-The [synchronous file I/O migration plan](plan-stdlib-io.md) tracks the language and package changes needed for the hosted Linux implementation.
+### Implementation plans
+
+[Package migration support](draft/adr/079-release-only-package-migration.md)
+applies to all plans. Support package migration only between released
+versions. Build current development packages with the current toolchain.
+Agents adapt minor format differences in the same change and revalidate
+affected dependencies. Earlier development revisions require no legacy
+build, migration path or CI matrix. Archived evidence and focused codec
+fixtures do not extend support.
+
+| Work | Scope and handoff |
+| --- | --- |
+| [Unified imports and identity](plan-adr.md) | U001–U149 track the adoption of ADR-073/074/075 and the separate ADR-080 word types and size spelling. Check the profile before using a new identity or replay rule. |
+| [Structures](plan-classes.md) | C01–C08 cover types, ordinary functions and invariants. C11 checks the integrated examples. |
+| [Threads](plan-threads.md) and [libc](plan-libc.md) | T06 and T11 supply the in-process runtime. L04 and L06 consume it before cross-library checks. L07 feeds T15. T16a–c are optional. |
+| [Synchronous I/O and cleanup](plan-stdlib-io.md) | IO01–IO06 check file behavior, IO07–IO08 check cleanup and IO09 adds coroutine constraints. |
+| [Bootstrap](plan-bootstrap.md) | B0–B5 distinguish the seed, independent rebuilds, full release and server. |
+| [Verifier soundness](plan-verification.md) | The proposed sequence starts with the ordinary server’s decision for a small fragment and connects source guarantees to independent system and binary proofs. |
+| [Dafny parity](plan-dafny.md) and [Lean](plan-lean.md) | D00–D08 define the shared corpus. LEAN-00–06 begin with the P01 specification and executable fixture. |
+| [TLA+](plan-tla.md) | TLA-01–05 check the model, implementation correspondence and trace evidence alongside T15. |
+
+Read each task's scope in its numbered section. The register gives its
+direct prerequisites for acceptance, applicable ADR numbers, edition or
+target profile, positive case, negative control, evidence and remaining work.
+A dash means no entry. The local section describes conditional checks such
+as suspension or a particular ABI. A scoped edge such as `D05:P01`
+requires only that deliverable. `LL-020` names the production decision below.
+For libc, L01–L07 map to steps 1–7. The unified plan retains its numbered
+audit table and evidence vocabulary. Prefix those numbers with U across plans.
+
+Use `planned` for outstanding work, `ready` when prerequisites are met,
+`in_progress` for active work, `blocked` with the missing input in Remaining,
+and `partial` for bounded evidence with open criteria. Use `done` only with
+reproducible evidence for the declared scope, including the negative case,
+and no remaining work. Cite the revision, commands and observed results
+in the task section or a linked report. Keep historical results scoped to
+their original inputs. These implementation states are separate from the
+research vocabulary below. Run `python3 tools/check_plans.py` after edits.
 
 The following proposed plans connect contribution checks to broad distribution. Begin contract experiments during bootstrap. The release decision requires both self-hosted components and independent checks of their contracts.
 
@@ -34,6 +71,23 @@ The following proposed plans connect contribution checks to broad distribution. 
 | [Self-hosted SAT/SMT](plan-smt.md) | SMT-01–40 cover independent checking, native search and theory modules, integration, measured parity and independently justified bootstrap. |
 | [Trusted toolchain](plan-trusted-toolchain.md) | TT01–TT07 protect the checker and independently qualify the compiler, the native server and release recovery. |
 | [Adoption](plan-adoption.md) | A01–A09 progress from experiments and limited trials to independent evidence and a decision on broad distribution. |
+
+#### Verifier soundness register
+
+The [verification plan](plan-verification.md#3-compose-the-proofs) defines
+the arguments and failure controls for V1–V7. These tasks address the
+first checked fragment. The two proof chains can proceed in parallel
+against a fixed typed query interface.
+
+| ID | Status | Depends on | ADRs | Edition / profile | Acceptance | Negative control | Evidence | Remaining |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| V1 | planned | - | 082 | Source and contract | Reconcile parser and independent decoder | Reject a substituted contract | - | Prove resolution preserves meaning |
+| V2 | planned | V1 | 082 | Typed verification IR | Simulate all source behaviors including faults | Detect a lost error tag | - | Prove lowering simulation |
+| V3 | planned | V2 | 082 | Condition generation | Prove path coverage and safety | Detect a deleted overflow path | - | Prove generator soundness |
+| V4 | planned | - | 083 | Typed solver queries | Prove exact encoding and polarity | Reject an extra premise | - | Prove query correspondence |
+| V5 | planned | V4 | 083 | Certificate checking | Check proof rules against the exact query | Reject an unrelated certificate | - | Prove checker soundness |
+| V6 | planned | V1, V2, V3, V4, V5 | 082, 083 | Server admission | Bind every obligation and assumption to the same subject | Reject stale evidence and preserve the active package | - | Derive premises from admission |
+| V7 | planned | V6 | 082, 083 | Lean composition | Derive the source theorem and audit axioms | Replay a refusal on a clean checkout | - | Establish executable or validator correspondence |
 
 ## 2. Status vocabulary
 
@@ -645,6 +699,9 @@ Compare candidate SPG object envelopes and rules for rebuilding derived stores f
 - [x] Determine which SPG object envelopes support exact reconstruction of a replica from Git. Rebuild derived stores under each candidate envelope after interrupted writes and communication loss. Compare the recovered object graph and references with the pinned source and list untested power-loss guarantees. [Evidence](research/toolchain-and-collaboration/RT-19/RT-19-TWO-REMOTE-PUBLICATION-2026-11-25.md) The [replica envelope recovery](research/toolchain-and-collaboration/RT-19/RT-19-REPLICA-OBJECT-ENVELOPE-RECOVERY.md) restores all three candidate object layouts after local transport loss and interrupted writes and verifies exact graph and reference identities.
   [Study `replica-object-recovery`](research/research-management/registry/stage-4.json)
 
+- [ ] Attribute memory to each scale-test stage. The [bounded large-SPG report](research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md) records historical stage times and whole-process memory. The [proof-bearing migration preregistration](research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/proof-workload-amendment.md) pins the exact executables and matched roster. The [current control attempt](research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/proof-workload-control-blocked.md) hit the registered PID limit before collecting workloads. Per-stage memory attribution remains open.
+  [Study `unified-spg-scale`](research/research-management/registry/stage-4.json)
+
 ## 4.2 Git representation and repository model
 
 **Estimated research complexity:** **6/10** — repository mapping and semantic versioning need consistency with SPG identity.
@@ -713,7 +770,7 @@ Start with a small executable example that exercises the semantic core and initi
 
 Compare extensions of the accepted type and ownership rules covering primitive, algebraic and dependent representations, polymorphism, native ownership and typestate, effects, inference and provider compatibility.
 
-Start with ownership, borrowing, transfer and synchronization semantics shared by all three implementation plans. Develop canonical structure references and MCP authoring alongside that work. The first object slice builds an owned record, resolves a method with an explicit receiver and verifies an invariant. Add composition and managed publication after the effect and synchronization checks are available. Validate inheritance and dynamic protocols on their own acceptance cases. [Decision index](draft/ARCHITECTURE-DECISIONS.md) · [Structure and object plan](plan-classes.md)
+Start with ownership, borrowing, transfer and synchronization semantics shared by all three implementation plans. Develop canonical structure references and MCP authoring alongside that work. The first object slice builds an owned record, calls an ordinary function with an explicit structure argument and verifies an invariant. Add composition and managed publication after the effect and synchronization checks are available. Validate inheritance and dynamic protocols on their own acceptance cases. [Decision index](draft/ARCHITECTURE-DECISIONS.md) · [Structure and object plan](plan-classes.md)
 
 - [ ] Compare type and ownership extensions at a provider boundary. Test an owned record with an explicit receiver and invariant. Compare admission, inferred effects, ownership transfer and typestate across alternative representations and provider changes. Exercise composition and publication under synchronization, then test inheritance and dynamic dispatch separately with incompatible implementations. [Evidence](research/language-design/RT-04/RT-04-TYPE-CONTRACT-RELATION-2026-11-25.md) The [owned receiver comparison](research/language-design/RT-04/RT-04-OWNED-RECEIVER-PROVIDERS.md) observes exact flat rebind and native flat and nested transfers, and retains the unsupported combined invariant handoff. The [synchronized provider study](research/language-design/RT-04/RT-04-SYNCHRONIZED-PROVIDER-COMPOSITION.md) checks ordinary publication, staged reader and writer behavior in the emitted runtime, explicit parent projection and incompatible foreign callbacks. The combined ownership and invariant handoff remains open. The [managed receiver handoff](research/language-design/RT-04/RT-04-MANAGED-RECEIVER-HANDOFF.md) exercises the same owner and runtime invariant through two layouts and two revisions. Static effects and nominal contracted handoff remain open. The [nominal managed handoff replay](research/language-design/RT-04/RT-04-NOMINAL-MANAGED-HANDOFF.md) observes separate owner consumption and admission of a distinct post-state record and records refusal of direct managed return. The [static owned provider replay](research/language-design/RT-04/RT-04-STATIC-OWNED-PROVIDERS.md) compares flat move-only and embedded copyable invariant routes with embedded move-only and direct typestate refusals. The [exact-layout owned receiver replay](research/language-design/RT-04/RT-04-EXACT-OWNED-RECEIVER.md) checks a private explicit receiver across host and network layouts, native observations and refusal of an invariant loss in an unread field. The [Managed prepare and retain replay](research/language-design/RT-04/RT-04-MANAGED-PREPARE-RETAIN.md) keeps the old owner through separate candidate admission and checks direct, aliased and delegated forwarding through the ordinary Toolchain.
   The [owned provider rebinding replay](research/language-design/RT-04/RT-04-OWNED-PROVIDER-REBIND.md) checks two flat move-only layouts, exact inferred effects, retained old pins and verified receiver boundaries. By-value verification and broader ownership composition stay open.
@@ -734,7 +791,7 @@ For runtime integration, implement native threads and TLS, then validate the com
 
 ### 5.2.1 Hierarchical resource accounting and limits (RT-26)
 
-**Status** — ADR-056 and ADR-057 establish the accounting and limit policies. The experiments have bounded coverage. Runtime integration starts with stable task and scope identity at dispatch and cleanup, and exact invocation identity through foreign settlement and delegated blocking work. These boundaries are owned by T08, T10 and T13 in the threads plan. They can be tested independently of the budget API. [Threads and coroutine plan](plan-threads.md) · [Accounting decision](draft/adr/056-resource-accounting-and-attribution.md) · [Limits decision](draft/adr/057-resource-limits-and-policy.md)
+**Status** — The accepted ADR-056 and ADR-057 establish the accounting and limit policies. The experiments have bounded coverage. Runtime integration starts with stable task and scope identity at dispatch and cleanup, and exact invocation identity through foreign settlement and delegated blocking work. These boundaries are owned by T08, T10 and T13 in the threads plan. They can be tested independently of the budget API. [Threads and coroutine plan](plan-threads.md) · [Accounting decision](draft/adr/056-resource-accounting-and-attribution.md) · [Limits decision](draft/adr/057-resource-limits-and-policy.md)
 
 1. **Test a shared logical-read budget.** Compare a model with the available executor and cancellation paths. Reserve capacity in the task and ancestors before mediated I/O. For a shared limit of five bytes, grant an initial three-byte reservation and refuse a competing request for three. A two-byte terminal result releases one byte of the reservation and makes three available for a new request. A cancellation acknowledgment keeps the hold pending until the matching invocation settles. [Reservation study](research/runtime-and-systems/RT-26/RT-26-COOPERATIVE-BUDGET-RESERVATION.md) · [Cancellation study](research/runtime-and-systems/RT-26/RT-26-CANCELLATION-ACCOUNTING.md)
 2. **Compare modeled attribution with observations from available executors and providers.** Account for CPU per execution interval on its worker, sum intervals by stable task identity, and verify delegated attribution and cleanup after migration. Report separate logical, virtual and resident memory metrics, and distinguish delivered data from device or transport traffic. Expose missing coverage in the observation. [Task-switch study](research/runtime-and-systems/RT-26/RT-26-TASK-SWITCH-ACCOUNTING-2026-11-25.md) · [Native I/O study](research/runtime-and-systems/RT-26/RT-26-NATIVE-READ-ADMISSION-AND-RESOURCE-SYNTHESIS-2026-11-25.md)
@@ -841,6 +898,12 @@ Start with an explicit reference semantics for the subset shared by the backends
 - [x] Compare direct lowering from typed SPG with lowering through a normalized target-independent IR. Track source locations, errors, ordered effects and proof obligations on identical inputs. Report divergences and the cost of each translation step. [ADR-039](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md) adopts shared resolved typed SPG semantics but leaves the internal layout of the lowering boundary open. [Bounded direct and normalized native lowering](research/compiler-and-translation/RT-09/RT-09-NATIVE-LOWERING-BOUNDARIES.md).
   [Study `direct-and-normalized-lowering`](research/research-management/registry/stage-6.json)
 
+- [ ] Derive and replay a complete fixed output loan in the current typed caller and selected native output. The [fixed ABI loan report](research/compiler-and-translation/RT-09/RT-09-FIXED-ABI-LOANS.md) records the bounded geometry comparison and historical Linux wrapper observations.
+  [Study `fixed-abi-loan-evidence`](research/research-management/registry/stage-6.json)
+
+- [ ] Check that ordinary target-word lowering preserves explicit integer conversions and their evidence when the selected ABI changes. The [detached i686 replay](research/compiler-and-translation/RT-09/WORD-LOCAL-I686-01/REPORT.md) records the cross-build, host launch and emulated observations under their separate scopes.
+  [Study `target-word-abi-replay`](research/research-management/registry/stage-6.json)
+
 Recommend an IR boundary and document the preservation argument, assumptions and unresolved cases for each route. [ADR-076](draft/adr/076-target-profile-capability-bitset.md) accepts textual feature sets, `only_features` over the exact reachable closure, and the composite C11/Rust bootstrap profile. Track implementation of the adopting rule and metadata encodings, target-aware analysis, profile admission and backend conformance separately. Accepted selectors do not imply target support.
 
 <a name="required-bidirectional-translation-study-rt-30"></a>
@@ -874,7 +937,7 @@ Broaden platform and effect coverage using the same reference programs on at lea
 - [x] Recommend an initial configuration and fallback behavior. List non-goals, unsupported target combinations and evidence that would change the recommendation. [ADR-016](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md) establishes the Rust bootstrap route and calls for fallback investigation. The production backend configuration remains open. [Scoped native backend study](research/compiler-and-translation/RT-13/RT-13-SHARED-LLVM-MODES.md).
   [Study `backend-fallback-policy`](research/research-management/registry/stage-6.json)
 
-Extend the target matrix and check target-specific preservation under optimization, including overflow, pointer bounds and ordered effects.
+Use direct LLVM IR for B3a through B4a. Compare production candidates under LL-020 before B4b. Extend the target matrix and lowering validation. Check target-specific preservation under optimization, including overflow, pointer bounds and ordered effects. Apply the accepted size-aware transformation policy to the future LLVM backend. [Optimization decision](draft/adr/081-size-aware-llvm-optimization.md)
 
 ## 6.4 Implementation discovery, selection, and optimization
 
@@ -1767,7 +1830,7 @@ Use the §0.1 provenance findings to distinguish each of the eight original runs
 
 - **GitHub issue:** [#347](https://github.com/aivibeflow/LLMLang/issues/347)
 
-- **Status:** Repository dump profile decided; cross-profile canonical encoding and migration policy open.
+- **Status:** Repository dump profile and release-only package migration scope decided. Cross-profile canonical encoding and digest migration mechanisms remain open.
 - **Decision record:** [ADR-024](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/024-package-directory-and-protobuf-dumps.md), [ADR-030](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/030-per-table-package-dumps.md) apply only to repository packages.
 - **Priority:** P0
 - **Question:** What canonical serialization, domain separation, digest format, and hash-algorithm migration policy should LLMLang use?
@@ -1943,7 +2006,7 @@ Use the §0.1 provenance findings to distinguish each of the eight original runs
 - **Priority:** P1
 - **Question:** Should the public API mirror POSIX closely, or expose a safer typed façade while preserving a documented mapping to POSIX semantics?
 - **Context:** A direct mapping improves familiarity and portability; a typed façade can make ownership, errors, and capabilities explicit but may change the surface API.
-- **Decision for files:** Use the typed `stdlib.io` interface for LLMLang. A POSIX compatibility interface follows its own descriptor and error conventions. Implementation and end-to-end validation are pending. [ADR-060](draft/adr/060-stdlib-io-sync-files.md)
+- **Decision for files:** Use the typed `stdlib.io` interface for LLMLang. A POSIX compatibility interface follows its own descriptor and error conventions. The [stdlib 0.9.42 baseline](draft/packages/stdlib/README.md#available-backends) covers seven regular-file operations and three standard-stream constructors on hosted Linux x86-64 and Apple Silicon macOS. Check each target independently. [IO06–IO09](plan-stdlib-io.md#io06-public-parity) separate parity from provider, borrower and coroutine cleanup. [ADR-060](draft/adr/060-stdlib-io-sync-files.md)
 - **Related:** [POSIX Runtime Architecture](research/runtime-and-systems/RT-10/POSIX-RUNTIME-ARCHITECTURE.md), section 13.
 
 <a name="ll-015--define-the-first-portable-and-native-runtime-vertical-slices"></a>
@@ -2020,7 +2083,7 @@ Use the §0.1 provenance findings to distinguish each of the eight original runs
 
 - **GitHub issue:** [#364](https://github.com/aivibeflow/LLMLang/issues/364)
 
-- **Status:** Production backend decision open; shared typed semantics and the Rust bootstrap route accepted.
+- **Status:** Production backend decision open. Shared typed semantics and the Rust seed are accepted. The [bootstrap plan](plan-bootstrap.md) uses direct LLVM IR for the first native full compiler and its self-rebuild.
 - **Decision record:** [ADR-016](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/016-compiler-bootstrap.md), [ADR-039](https://github.com/aivibeflow/LLMLang/blob/523cb96d38dce567e42341a256f8a9af6e1c67be/draft/adr/039-unified-compilation-and-contract-verification.md) do not select LLVM or a Debug/Release/JIT split.
 - **Priority:** P1
 - **Question:** Should LLVM be the initial native-code backend, an optional backend among several, or only one implementation of a replaceable backend interface; and what exact semantic guarantees must the LLMLang-to-LLVM lowering preserve?
@@ -2032,8 +2095,8 @@ Use the §0.1 provenance findings to distinguish each of the eight original runs
   - WebAssembly through LLVM or a dedicated toolchain, evaluated as a target/runtime profile rather than assumed to be a separate compiler architecture.
   - A mode-specific strategy (for example, different backends for Debug, Release, and JIT) only if the same semantic conformance requirements can be demonstrated.
   - A target support matrix covering architecture, operating system, ABI, object format, linker, sysroot/system libraries, runtime, and required tooling.
-- **Recommendation:** Keep every backend behind a replaceable boundary and preserve SPG/LLMLang semantics as the source of truth. Evaluate LLVM as the leading native-code candidate. Establish a small semantic subset and conservative lowering contract before implementation claims. Compare candidates on the same reproducible workloads for compilation latency and throughput, runtime behavior, output size, memory use, target coverage, diagnostics, debug information, toolchain burden and semantic conformance. Do not build a custom backend merely for architectural purity. Treat LLVM verification and compilation as distinct from proof of source-contract correctness.
-- **Research output:** Report the target support matrix, benchmark protocol, workload corpus, semantic-conformance checks, candidate results and maintenance costs. Explain which initial configuration and Debug/Release/JIT split the evidence supports, or why the choice remains open. Label unknown and unsupported combinations explicitly. A favorable benchmark cannot compensate for missing correctness evidence.
+- **Recommendation:** Keep every backend behind a replaceable boundary and preserve SPG/LLMLang semantics as the source of truth. Evaluate LLVM as the leading native-code candidate. The first LLVM build establishes feasibility for its tested inputs. Establish a small semantic subset and conservative lowering contract before implementation claims. Select the production backend and any Debug/Release/JIT split after comparing the same reproducible workloads for compile latency and throughput, runtime behavior, output size, memory use, target coverage, diagnostics, debug information, toolchain burden and semantic conformance. Build a custom backend only where the evidence justifies that choice. Treat LLVM verification and compilation as distinct from proof of source-contract correctness.
+- **Decision gate:** Report the target support matrix, benchmark protocol, workload corpus, semantic-conformance checks, candidate results and maintenance costs. Explain which initial configuration and Debug/Release/JIT split the evidence supports or why the decision remains open. Record unknown and unsupported combinations explicitly. Require semantic-conformance evidence alongside benchmark results.
 - **Related** — [LLVM Backend Architecture](research/compiler-and-translation/RT-13/LLVM-BACKEND-ARCHITECTURE.md) · [Translation and Target Backends](research/compiler-and-translation/RT-13/TRANSLATION-AND-TARGET-BACKENDS.md) · [LLVM integer preservation evidence](research/compiler-and-translation/RT-13/RESEARCH-SCENARIO-96A-LLVM-INTEGER-PRESERVATION.md)
 
 <a name="ll-021--define-semantic-action-caching-and-incremental-compilation"></a>

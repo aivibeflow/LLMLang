@@ -1,0 +1,312 @@
+{
+  "lowering": {
+    "query": {
+      "application_admitted": false,
+      "caller_source_hash": "6e0b0a98eed322d82c88a50f9132e0e3934107a610be0946ae8602911927d494",
+      "dispatch_result_effects_approved": false,
+      "explicit_syscalls_in_comparison": [
+        0,
+        1,
+        3,
+        7,
+        293
+      ],
+      "kernel_memory": "ASSUMED",
+      "memory_query": "fb86ad1987ef8e815277881381c78534a688e2758e0fc85156d40ff2e387d993",
+      "native_binary_verified": false,
+      "native_source": {
+        "comparison_hash": "3a4af93545707def8dcf6a2ff818b8891d6d70bd21ed428cc36ff52127690832",
+        "primitive_runtime_hash": "a9b897921b2c6859c5b9d3d465379035ac052ee98e79680dbbdda2ace7f3bfd8",
+        "selected_body_checks": [
+          "1aca6871a66021e2bec1ca07d71530b86366198aaf1671f85028a8bd8d4fe68d",
+          "f80f23d296090914bef065b3d125aececccb8ec9d3eeb6cd1f6d016dfb9c0d69",
+          "8c5b9726ebbcdae6a4824af0b8424f319cea5aa207540bd5a2236b74316467e2"
+        ],
+        "wrapper_items": [
+          "unsafe fn pipe2 (fildes : & mut [i32 ; 2] , flags : i32) -> i64 { unsafe { llmlang_source_7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037 (293u16 as usize , core :: ptr :: from_mut (fildes) as usize , flags as isize as usize , 0usize , 0usize , 0usize , 0usize) } }",
+          "unsafe fn poll (ufds : & mut PollFrame , nfds : u32 , timeout_msecs : i32) -> i64 { unsafe { llmlang_source_7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037 (7u16 as usize , core :: ptr :: from_mut (ufds) as usize , nfds as usize , timeout_msecs as isize as usize , 0usize , 0usize , 0usize) } }"
+        ],
+        "wrappers": [
+          {
+            "errno": [
+              -4095,
+              -1
+            ],
+            "proposed_effects": [
+              "allocate_descriptor",
+              "modify_user_buffer",
+              "create_pipe"
+            ],
+            "proposed_result": "status",
+            "registers": [
+              "rax",
+              "rdi",
+              "rsi",
+              "rdx",
+              "r10",
+              "r8",
+              "r9"
+            ],
+            "return": "unchanged_rax_i64",
+            "role": "pipe2",
+            "signature": "(fildes: MutPtr<I32>, flags: I32) -> I64",
+            "source": "{ builtin::syscall(293, fildes, flags) }",
+            "success": [
+              0,
+              0
+            ],
+            "words": [
+              293,
+              [
+                "fildes",
+                "MutPtr<I32>",
+                "require_valid_address"
+              ],
+              [
+                "flags",
+                "I32",
+                "sign_extend_i32"
+              ],
+              0,
+              0,
+              0,
+              0
+            ]
+          },
+          {
+            "errno": [
+              -4095,
+              -1
+            ],
+            "proposed_effects": [
+              "modify_user_buffer",
+              "suspend_calling_thread"
+            ],
+            "proposed_result": "event_count",
+            "registers": [
+              "rax",
+              "rdi",
+              "rsi",
+              "rdx",
+              "r10",
+              "r8",
+              "r9"
+            ],
+            "return": "unchanged_rax_i64",
+            "role": "poll",
+            "signature": "(ufds: MutPtr<pollfd>, nfds: U32, timeout_msecs: I32) -> I64",
+            "source": "{ builtin::syscall(7, ufds, nfds, timeout_msecs) }",
+            "success": [
+              0,
+              2147483647
+            ],
+            "words": [
+              7,
+              [
+                "ufds",
+                "MutPtr<pollfd>",
+                "require_valid_address"
+              ],
+              [
+                "nfds",
+                "U32",
+                "zero_extend_u32"
+              ],
+              [
+                "timeout_msecs",
+                "I32",
+                "sign_extend_i32"
+              ],
+              0,
+              0,
+              0
+            ]
+          }
+        ]
+      },
+      "ownership": {
+        "assumed_inputs": "abstract_success_or_failure_and_exclusive_table_slots",
+        "conditional_paths": 21,
+        "foreign_memory_checked": false,
+        "issuers": [
+          "pipe2"
+        ],
+        "kernel_issuance_checked": false,
+        "native_correspondence_checked": false,
+        "protected_storage_checked": false,
+        "scope": "ADR-065/D",
+        "source_hash": "6e0b0a98eed322d82c88a50f9132e0e3934107a610be0946ae8602911927d494"
+      },
+      "primitive": {
+        "binding": {
+          "binding_arch": "x86_64",
+          "binding_os": "linux",
+          "interface": {
+            "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+            "name": "builtin.syscall",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+          },
+          "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+          "target_arch": "x86_64",
+          "target_os": "linux"
+        },
+        "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "process_restart_exclusion_checked": false,
+      "requirements": {
+        "syscalls.close": {
+          "function_signature_hash": "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c",
+          "package_slot": "syscalls",
+          "qualified_interface": "syscalls.close",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "required_interface_hash": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7"
+        },
+        "syscalls.read": {
+          "function_signature_hash": "68b526b5059f7a948be2372868046e3b5d74159c0427b564237bf12bfec0fa91",
+          "package_slot": "syscalls",
+          "qualified_interface": "syscalls.read",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "required_interface_hash": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e"
+        },
+        "syscalls.write": {
+          "function_signature_hash": "ac9e194923f7bb1ba295f2d036683ca3b5c3abaaeae7235b41f76eca3018252a",
+          "package_slot": "syscalls",
+          "qualified_interface": "syscalls.write",
+          "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "required_interface_hash": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5"
+        },
+        "version": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "selected": {
+        "syscalls.close": {
+          "binding": {
+            "binding_arch": "x86_64",
+            "binding_os": "linux",
+            "interface": {
+              "interface_hash": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+              "name": "syscalls.close",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+            },
+            "provider_inputs_hash": "3f60fc90b89834fe45eff63a2d2dec429b3d556349c72b94355ee9122c4494da",
+            "target_arch": "x86_64",
+            "target_os": "linux"
+          },
+          "implementation": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba"
+        },
+        "syscalls.read": {
+          "binding": {
+            "binding_arch": "x86_64",
+            "binding_os": "linux",
+            "interface": {
+              "interface_hash": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+              "name": "syscalls.read",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+            },
+            "provider_inputs_hash": "3f60fc90b89834fe45eff63a2d2dec429b3d556349c72b94355ee9122c4494da",
+            "target_arch": "x86_64",
+            "target_os": "linux"
+          },
+          "implementation": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627"
+        },
+        "syscalls.write": {
+          "binding": {
+            "binding_arch": "x86_64",
+            "binding_os": "linux",
+            "interface": {
+              "interface_hash": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+              "name": "syscalls.write",
+              "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+            },
+            "provider_inputs_hash": "3f60fc90b89834fe45eff63a2d2dec429b3d556349c72b94355ee9122c4494da",
+            "target_arch": "x86_64",
+            "target_os": "linux"
+          },
+          "implementation": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c"
+        }
+      },
+      "status": "PRIVATE_COMPARISON",
+      "target": [
+        "x86_64",
+        "linux"
+      ]
+    },
+    "query_hash": "946c6f4e97a9c8bfe0f31ddb83fefe4c70e95716bfa5c31459b181b3c618cd20"
+  },
+  "outcomes": {
+    "boogie_sha256": "29a21fbacbe3aa10e1e8d24de60ca3377bf066c1c9b4c81114d67ec4a14d4706",
+    "identity": {
+      "implementation_hash": "3b3d21b38270b3b9d73ac5ac516499d77e2644ca78162c8e1e5efd44fa1cf04d",
+      "provided_contract_hash": "0031c21edb1bd7362fcd35107a2bb5f26dcabc05af7664930e5e841dfb6d7729",
+      "required_or_public_contract_hash": "0031c21edb1bd7362fcd35107a2bb5f26dcabc05af7664930e5e841dfb6d7729"
+    },
+    "post": "(result == 0 or result == 1 or result == 2) and ((result == 0) == (status != 0)) and ((result == 2) == (status == 0 and initial == 0 and written == 1 and ready == 1 and input and received == 1 and value == 120 and output_close == 0 and input_close == 0))",
+    "rejected": [
+      {
+        "boogie_sha256": "ad5136e23c5d59a722a967f4ce7e87d8ef2dd4ac4cde417a3644dfbb00e844b3",
+        "errors": 1,
+        "new": "status ==",
+        "old": "status !="
+      },
+      {
+        "boogie_sha256": "b014346ba5c3105821efeab6fdccf77d53de89e073720ca4eb87496f49a6b781",
+        "errors": 1,
+        "new": "initial ==",
+        "old": "initial !="
+      },
+      {
+        "boogie_sha256": "2c6fd9e2ed25156381a1863061c1dd2975482341f9cce4ad98f9d6e9ad3e0dee",
+        "errors": 1,
+        "new": "written ==",
+        "old": "written !="
+      },
+      {
+        "boogie_sha256": "edc58b2d83ca976e47358f77c7eb20c3b558ef7a9f8f9cf10d3dd411dff626d9",
+        "errors": 1,
+        "new": "ready ==",
+        "old": "ready !="
+      },
+      {
+        "boogie_sha256": "737190ac113cdc921d70d1eb0433c85d4bd1920d4372e266bec121ef22dd4d05",
+        "errors": 1,
+        "new": "received ==",
+        "old": "received !="
+      },
+      {
+        "boogie_sha256": "20abf458c8bf12b854a1e2a7685377804de61b1037873d7fc980a81779d36882",
+        "errors": 1,
+        "new": "value ==",
+        "old": "value !="
+      },
+      {
+        "boogie_sha256": "d48eaa89bbe0518d4e9bd2d72e27f1bdbe830c604e3430273efe096b7e82d5a5",
+        "errors": 1,
+        "new": "output_close ==",
+        "old": "output_close !="
+      },
+      {
+        "boogie_sha256": "65fce3beff2c11232c1afcfca9baf8964ca86217f584f89cbc828626bf4d0625",
+        "errors": 1,
+        "new": "input_close ==",
+        "old": "input_close !="
+      },
+      {
+        "boogie_sha256": "a5f8435a495e7fbe3c1e3375ffc733cbeb47311b3150651919f37938eefda620",
+        "errors": 1,
+        "new": "input == true",
+        "old": "input == false"
+      }
+    ],
+    "signature": "(status: I64, initial: I64, written: I64, ready: I64, input: Bool, received: I64, value: I32, output_close: I64, input_close: I64) -> I32",
+    "source": "{ if status != 0i64 { return 0i32; } if initial != 0i64 || written != 1i64 || ready != 1i64 || input == false || received != 1i64 || value != 120i32 { return 1i32; } if output_close != 0i64 || input_close != 0i64 { return 1i32; } return 2i32; }",
+    "summary": {
+      "errors": 0,
+      "expected_input_domain_probe_errors": 0,
+      "verified": 2
+    }
+  }
+}

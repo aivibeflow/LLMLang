@@ -234,6 +234,7 @@ pub(super) fn execute(
     if !output.executable {
         return Err(validation("process cases require an executable"));
     }
+    super::unified_native::stage_shared(&output, area.path())?;
     native::compile(&output, &artifact, native::LINUX_X86_64, false, false, Some(&server.root))?;
     Ok(Value::Array(
         cases
@@ -357,7 +358,7 @@ fn observe(artifact: &Path, case: &Case) -> Result<Value> {
     Ok(json!({"exit":code, "stdout":output, "stderr":encode_file(errors)?}))
 }
 
-fn check(artifact: &Path, obligation: &Value) -> Result<Value> {
+pub(super) fn check(artifact: &Path, obligation: &Value) -> Result<Value> {
     let case: Case = serde_json::from_value(obligation["case"].clone()).map_err(validation)?;
     let observation = observe(artifact, &case)?;
     let status = if observation["status"] == "TIMEOUT" {

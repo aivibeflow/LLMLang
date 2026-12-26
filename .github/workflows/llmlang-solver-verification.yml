@@ -1,0 +1,74 @@
+name: LLMLang solver verification (optional)
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/llmlang-solver-verification.yml'
+      - '.github/workflows/llmlang-linux-syscalls.yml'
+      - 'draft/src/**'
+      - 'draft/build/server/**'
+      - 'draft/build/library/**'
+      - 'draft/packages/**'
+      - 'draft/examples/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  solver-verification:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RUSTUP_TOOLCHAIN: "1.85.1"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "8.0.x"
+      - name: Install pinned tools
+        run: |
+          rustup toolchain install 1.85.1 --profile minimal
+          python -m pip install z3-solver==4.13.3.0
+          dotnet tool install Boogie --version 3.5.5 --tool-path "$RUNNER_TEMP/boogie"
+          echo "$RUNNER_TEMP/boogie" >> "$GITHUB_PATH"
+      - name: Verify the ignored solver cases
+        shell: bash
+        run: |
+          set -euo pipefail
+          boogie /version
+          z3 --version
+          # U139 covers solver-only cases. Hosted transfer tests need separate publications.
+          cases=(
+            tests::unified_verification_derives_obligations_from_the_canonical_ast
+            tests::unified_vertical_path_runs_a_minimal_package
+            tests::unified_mcp_cycle_covers_the_full_vertical_path
+            migration::tests::migration_records_a_proved_call_and_refuses_a_counterexample
+            float_channels_tests::z3_proof_model_agrees_with_the_oracle_on_float_fixtures
+            float_channels_tests::z3_proof_model_agrees_with_the_oracle_on_word_fixtures
+            float_channels_tests::z3_channel_detects_injected_divergences
+            float_channels_tests::native_execution_agrees_with_the_oracle
+            float_channels_tests::z3_word_complement_and_contextual_literals_match_truncation_bits
+            provider_admission::forwarded_i32_requires_public_precondition_and_rechecks_changed_provider
+            provider_admission::portable_caller_admission_rechecks_changed_provider_on_caller_cache_hit
+            native::exact_layout_tests::cleanup_exit::own_cleanup_provider_commits_and_imported_caller_still_uses_public_contract
+            sequence_proof::checked_first_iterator_event
+            sequence_proof::checked_iterator_observation
+            sequence_proof::checked_slice_observation
+          )
+          log="$RUNNER_TEMP/solver-tests.log"
+          cargo +1.85.1 test --locked --manifest-path draft/build/server/Cargo.toml --lib -- \
+            --ignored --exact --format pretty --color never "${cases[@]}" | tee "$log"
+          # A missing libtest filter normally succeeds with zero tests.
+          for name in "${cases[@]}"; do
+            grep -Fxq "test $name ... ok" "$log" || {
+              echo "::error::Missing successful result for $name"
+              exit 1
+            }
+          done

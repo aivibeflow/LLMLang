@@ -20,7 +20,8 @@ Follow the [proof-first test rule](AGENTS.md#do-not-duplicate-formal-proofs-with
 
 Store package function bodies in SPG records. Do not generate or commit
 standalone `.llmlang` files. For a readable view, inspect `canonicalBody`
-in the package's `functions.json` debug dump.
+in the `functions` table with `inspect_spg` or in an optional `functions.json`
+debug export. Unified publications contain only binary package data by default.
 
 ## Keep the RFC in sync with ADRs
 

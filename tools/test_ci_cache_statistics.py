@@ -3,7 +3,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 import unittest
 
-from ci_cache_statistics import FIELDS, markdown, summarise
+from ci_cache_statistics import BACKEND, FIELDS, markdown, summarise
 
 
 def sample(*, native_cleanup_proofs=None, operation="verify_workspace", **counters):
@@ -19,7 +19,154 @@ def sample(*, native_cleanup_proofs=None, operation="verify_workspace", **counte
                        "cache_stats": stats}) + "\n"
 
 
+def traced(workspace="a", context="c", toolchain="d", decision="absent", intent="unspecified"):
+    row = json.loads(sample())
+    event = dict(route="sequence", obligation="b" * 64, context=context * 64, toolchain=toolchain * 64,
+                 decision=decision, outcome="verified")
+    row["trace"] = dict(workspace=workspace * 64, events=[event], intent=intent, dropped=0, unavailable=0)
+    return row
+
+
 class CacheStatisticsTest(unittest.TestCase):
+    def test_backend_coverage_survives_trace_cap_and_legacy_records(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "one"
+            r = json.loads(sample(operation="commit_workspace", z3_started=3, history_hits=3,
+                                  certificates_rechecked=2, verdict_hits=3, generation_hits=4))
+            r["cache_stats"].update(boogie_batches_started=2, generation_disk=dict(hits=2, misses=1))
+            r["backend"] = dict.fromkeys(BACKEND, 0)
+            r["backend"].update(scalar_batches_requested=2, refinement_batches_requested=1,
+                                batch_process_complete=1, z3_unknown=1, z3_unsat=2, receipt_full=1,
+                                receipt_partial=1, receipt_miss=2, receipt_unavailable=4,
+                                package_certificates=1, local_certificates=1, local_verdicts=1)
+            r["trace"] = traced()["trace"]
+            r["trace"]["dropped"] = 44
+            path.write_text(json.dumps(r) + "\n" + sample(z3_started=7))
+            report = summarise([("suite", path), ("empty", Path(root) / "absent")], {})
+            c = report["total"]
+            self.assertEqual(c["z3_started"], 10)
+            self.assertEqual(c["backend_records"], 1)
+            self.assertEqual(c["generation_disk_hits"], 2)
+            self.assertEqual(c["verdict_hits"], 3)
+            self.assertEqual(report["jobs"]["suite"]["operations"]["commit_workspace"]["receipt_partial"], 1)
+            text = markdown(report)
+            self.assertIn("Backend detail covers 1/2", text)
+            self.assertIn("1/4 (25.0%)", text)
+            self.assertIn("Unstarted / started without completion | 1 / 1", text)
+            self.assertIn("Z3 work inside Boogie is unobserved", text)
+            self.assertNotIn("0 / 7", text)
+
+    def test_invalid_backend_detail_never_erases_public_counts(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "one"
+            rows = []
+            for field, value in [("z3_sat", 1), ("batch_process_complete", 1), ("local_verdicts", 1),
+                                 ("prepared_hits", True), ("receipt_partial", "secret")]:
+                row = json.loads(sample(generation_hits=1))
+                row["cache_stats"].update(boogie_batches_started=0, generation_disk={"hits": "secret"})
+                row["backend"] = dict.fromkeys(BACKEND, 0)
+                row["backend"][field] = value
+                rows.append(row)
+            path.write_text("\n".join(map(json.dumps, rows)))
+            report = summarise([("suite", path)], {})
+            self.assertEqual(report["total"]["generation_hits"], 5)
+            self.assertEqual(report["total"]["backend_invalid"], 5)
+            self.assertEqual(report["total"]["generation_disk_invalid"], 5)
+            self.assertNotIn("secret", json.dumps(report))
+
+    def test_decimal_replay_distinguishes_bad_witness_from_local_repair(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "decimal"
+            rows = [traced(decision=d) for d in ("package", "unadmitted", "local")]
+            for row in rows:
+                row["trace"]["events"][0]["route"] = "decimal_certificate"
+            rows[1]["trace"]["events"][0]["outcome"] = "fallback"
+            path.write_text("\n".join(map(json.dumps, rows)))
+            report = summarise([("one", path)], {})
+            detail = report["proof_identities"]["routes"]["decimal_certificate"]
+            self.assertEqual(detail["events"], 3)
+            self.assertEqual(detail["same_workspace_later_operation"], 2)
+            self.assertEqual(detail["later_reported_reuse"], 1)
+            self.assertEqual(report["total"]["history_hits"], 0)
+
+    def test_identity_repeats_do_not_imply_history_admission(self):
+        with TemporaryDirectory() as root:
+            left, right = Path(root) / "one", Path(root) / "two"
+            rows = [traced(), traced(decision="local"), traced(workspace="f"), traced(context="e"),
+                    traced(toolchain="e"), traced(intent="negative")]
+            rows[-1]["trace"]["dropped"] = 2
+            left.write_text("\n".join(map(json.dumps, rows)))
+            right.write_text(sample() + json.dumps(traced(intent="cold")))
+            result = summarise([("one", left), ("two", right), ("absent", Path(root) / "missing")], {})
+            self.assertFalse(result["complete"])
+            detail = result["proof_identities"]
+            self.assertEqual(detail["coverage"], dict(reported=7, legacy=1, dropped=2, unavailable=0))
+            self.assertEqual(detail["routes"]["sequence"], dict(
+                keys=3, repeated_keys=1, cross_job_keys=1, same_workspace_later_operation=2, later_reported_reuse=1, events=7))
+            self.assertEqual(detail["examples"][0]["jobs"], {"one": 4, "two": 1})
+            self.assertEqual({e["intent"] for e in detail["breakdown"]}, {"cold", "negative", "unspecified"})
+            self.assertEqual(result["total"]["history_hits"], 0)
+            self.assertIn("Cross-job keys", markdown(result))
+
+    def test_malformed_optional_traces_do_not_erase_counters_or_echo_content(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "bad"
+            rows = [traced() for _ in range(6)]
+            rows[0]["trace"]["events"][0]["decision"] = "secret"
+            rows[1]["trace"]["events"][0]["context"] = "secret"
+            rows[2]["trace"]["events"] *= 33
+            rows[3]["trace"]["events"][0]["route"] = []
+            rows[4]["trace"]["unavailable"] = True
+            rows[5]["trace"]["intent"] = "secret"
+            path.write_text("\n".join(map(json.dumps, rows)))
+            result = summarise([("test", path)], {})
+            self.assertEqual(result["total"]["records"], 6)
+            self.assertEqual(result["proof_identities"]["coverage"], {"invalid": 6})
+            self.assertNotIn("secret", json.dumps(result))
+            self.assertNotIn("secret", markdown(result))
+
+    def test_summary_cap_counts_omitted_observations(self):
+        from unittest.mock import patch
+        with TemporaryDirectory() as root, patch("ci_proof_trace.MAX_EVENTS", 1):
+            path = Path(root) / "bounded"
+            path.write_text((json.dumps(traced()) + "\n") * 3)
+            result = summarise([("test", path)], {})
+            self.assertEqual(result["proof_identities"]["coverage"]["summary_dropped"], 2)
+            self.assertEqual(result["total"]["records"], 3)
+
+
+    def test_boogie_starts_have_separate_coverage(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "batches"
+            entry = json.loads(sample(operation="commit_workspace"))
+            entry["cache_stats"]["boogie_batches_started"] = 6
+            path.write_text(sample(z3_started=10) + json.dumps(entry))
+            result = summarise([("test", path)], {})
+            self.assertEqual(result["total"]["z3_started"], 10)
+            self.assertEqual(result["jobs"]["test"]["operations"]["commit_workspace"]["boogie_batches_started"], 6)
+            self.assertIn("6 across 1/2 recorded operations", markdown(result))
+            entry["cache_stats"]["boogie_batches_started"] = False
+            path.write_text(json.dumps(entry))
+            self.assertFalse(summarise([("test", path)], {})["complete"])
+
+    def test_misses_preserve_operation_and_legacy_coverage(self):
+        with TemporaryDirectory() as root:
+            path = Path(root) / "mixed"
+            entry = json.loads(sample(history_misses=3, operation="commit_workspace"))
+            entry["history_misses"] = dict(no_candidate=2, unadmitted_candidate=1, secondary_hits=2)
+            path.write_text(sample(history_misses=7) + json.dumps(entry))
+            result = summarise([("test", path)], {})
+            self.assertEqual(result["total"]["history_misses"], 10)
+            self.assertIn("| Total | 1/2 | 2 | 1 | 2 |", markdown(result))
+            by_op = result["jobs"]["test"]["operations"]
+            self.assertNotIn("history_secondary_hits", by_op["verify_workspace"])
+            self.assertEqual(by_op["commit_workspace"]["history_secondary_hits"], 2)
+            for bad in (dict(no_candidate=1), dict(secondary_hits=4),
+                        dict(secondary_hits=-1), dict(unadmitted_candidate=True)):
+                changed = dict(entry, history_misses={**entry["history_misses"], **bad})
+                path.write_text(json.dumps(changed))
+                self.assertFalse(summarise([("test", path)], {})["complete"])
+
     def test_sums_counts_and_separates_package_from_local(self):
         with TemporaryDirectory() as root:
             a = Path(root) / "a"

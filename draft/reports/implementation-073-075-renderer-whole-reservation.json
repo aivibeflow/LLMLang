@@ -1,0 +1,232 @@
+{
+  "append_contract_hash": "c1a92bcb814947fea9a792e3da58c59f46d457ea22f7cb3419f28fca68a4a08c",
+  "append_impl_hash": "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc",
+  "body_hash": "18400befa664def4887f32158bb9fa020392c85ce1a53b5d4faf75ee945cc291",
+  "calibration": {
+    "file": "renderer_whole_reservation_calibration.rs",
+    "sha256": "6b99d9a2e4c4bfd14190ee69feaf0b5434293b07e30b0773844871612c2ddcc5"
+  },
+  "checked_assembly_sha256": "459d5e7cd6b4df37285962135bef7760e49beaab1273371bf10eec844d4fc499",
+  "corpus": {
+    "file": "corpus.bin",
+    "sha256": "fd09df1539f75edeaa77b8f335b954898e06bb33a41379e16118e757f30bb1e2"
+  },
+  "frame_hex": "4c5357026300000000",
+  "helper_oracle_bytes": "666e2068656c7065722870303a206933322c2070313a2069333229202d3e204f7074696f6e3c6933323e207b0a202020206c6574207630303a20693332203d20307830303030303030305f753332206173206933323b0a20202020536f6d6528763030290a7d0a",
+  "observations_per_profile": 4,
+  "observer": {
+    "file": "renderer_whole_reservation_driver.rs",
+    "sha256": "48be130e41dbb5e767f015672b68ff43b02a02d8c774785d77e88cf8ca019415"
+  },
+  "ordinary_corpus_observations_per_profile": 66180,
+  "ordinary_oracle_bytes": "70756220666e207363616c61722870303a206933322c2070313a2069333229202d3e204f7074696f6e3c6933323e207b0a202020206c6574207630303a20693332203d20307830303030303030305f753332206173206933323b0a20202020536f6d6528763030290a7d0a",
+  "owner_inputs": {
+    "imports": {
+      "stdlib:native_package": "036018458e73a6ed74438e813fa84eae1bc1d6a85712c17b1efa301bb2fcaf28"
+    },
+    "version_hash": "cdaa867f8a40c6f2deb3a5694cc699e6be7b764bcadfe4f89fc6af04816eb306"
+  },
+  "profiles": {
+    "O0": {
+      "exact_append_call_site": "llmlang_source_9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc (& mut b10 , & (b\"    let \") [..])",
+      "instrumented_executable": {
+        "file": "observer-o0",
+        "sha256": "7a847d06e6ca939eb5ca4a51f6cfd63d275cd07090c72e93b7b3019cd9c7c15e"
+      },
+      "instrumented_source": {
+        "file": "observer-o0.rs",
+        "sha256": "542a73d5eb22fa67a44695d75b135ff48d2ed9a7ed85cf89fb77b82206ba5604"
+      },
+      "observations": {
+        "allow": {
+          "returncode": 0,
+          "stderr": "enter exact guarded renderer\nobserved header allocation: 49 align=1\nobserved header-pointer growth: 49->98 align=1\n",
+          "stdout": "returned: bytes=107 captures=1 growths=1 armed=false\n"
+        },
+        "alternate_header": {
+          "returncode": 0,
+          "stderr": "enter exact guarded renderer\n",
+          "stdout": "returned: bytes=103 captures=0 growths=0 armed=true\n"
+        },
+        "deny": {
+          "returncode": -6,
+          "stderr": "enter exact guarded renderer\nobserved header allocation: 49 align=1\nobserved header-pointer growth: 49->98 align=1\nsynthetically denied exactly one growth\nmemory allocation of 98 bytes failed\n",
+          "stdout": ""
+        },
+        "guard": {
+          "returncode": 0,
+          "stderr": "enter exact guarded renderer\n",
+          "stdout": "returned: bytes=0 captures=0 growths=0 armed=true\n"
+        }
+      },
+      "ordinary_artifact_origin": "retained_binary",
+      "ordinary_executable": {
+        "file": "renderer0",
+        "sha256": "848a33a584f47f3de6f98a5b54ab3b2068d382406d166eab36bfd714c70c668b"
+      },
+      "ordinary_execution": "checked 66180 complete results (805504 bytes)\n",
+      "ordinary_rustc_invocation": {
+        "file": "ordinary-o0-rustc.json",
+        "sha256": "07b1a207519fef26f7dfba9c3ceba108317ddba9c6e5792252ab02432d99624b"
+      },
+      "ordinary_source": {
+        "file": "ordinary-o0.rs",
+        "sha256": "bd58af929ebb1735244d690f9d83977a46a56357e520b9b6d04a37b8b799356d"
+      },
+      "rustc_flags": [
+        "--edition=2021",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--crate-name",
+        "llmlang_native",
+        "--crate-type",
+        "bin",
+        "-C",
+        "overflow-checks=yes",
+        "-C",
+        "target-cpu=x86-64",
+        "-C",
+        "debuginfo=2"
+      ],
+      "separate_site_calibration": {
+        "executable": {
+          "file": "site-calibration-o0",
+          "sha256": "771e2f352893c0e7f2d150795032982f3e17f8ff57f19b5ea57e7423cee0a5fd"
+        },
+        "observations": {
+          "allow": {
+            "returncode": 0,
+            "stderr": "enter exact guarded renderer\nobserved header allocation: 49 align=1\nselected append site before growth: captured pointer, 49 bytes, source=8\nobserved header-pointer growth: 49->98 align=1\n",
+            "stdout": "returned: bytes=107 captures=1 growths=1 armed=false\n"
+          },
+          "deny": {
+            "returncode": -6,
+            "stderr": "enter exact guarded renderer\nobserved header allocation: 49 align=1\nselected append site before growth: captured pointer, 49 bytes, source=8\nobserved header-pointer growth: 49->98 align=1\nsynthetically denied exactly one growth\nmemory allocation of 98 bytes failed\n",
+            "stdout": ""
+          }
+        },
+        "source": {
+          "file": "site-calibration-o0.rs",
+          "sha256": "18053de83a365db6144de6b8a45f391f1304c52ddc8f94592488307878ea773d"
+        }
+      },
+      "site_offset_relative_to_renderer": 12159
+    },
+    "O3": {
+      "exact_append_call_site": "llmlang_source_9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc (& mut b10 , & (b\"    let \") [..])",
+      "instrumented_executable": {
+        "file": "observer-o3",
+        "sha256": "5670d8f5370360e127a1bfbc43fba75f86a1fdf197d795e9d8dd4501ad0089f5"
+      },
+      "instrumented_source": {
+        "file": "observer-o3.rs",
+        "sha256": "542a73d5eb22fa67a44695d75b135ff48d2ed9a7ed85cf89fb77b82206ba5604"
+      },
+      "observations": {
+        "allow": {
+          "returncode": 0,
+          "stderr": "enter exact guarded renderer\nobserved header allocation: 49 align=1\nobserved header-pointer growth: 49->98 align=1\n",
+          "stdout": "returned: bytes=107 captures=1 growths=1 armed=false\n"
+        },
+        "alternate_header": {
+          "returncode": 0,
+          "stderr": "enter exact guarded renderer\n",
+          "stdout": "returned: bytes=103 captures=0 growths=0 armed=true\n"
+        },
+        "deny": {
+          "returncode": -6,
+          "stderr": "enter exact guarded renderer\nobserved header allocation: 49 align=1\nobserved header-pointer growth: 49->98 align=1\nsynthetically denied exactly one growth\nmemory allocation of 98 bytes failed\n",
+          "stdout": ""
+        },
+        "guard": {
+          "returncode": 0,
+          "stderr": "enter exact guarded renderer\n",
+          "stdout": "returned: bytes=0 captures=0 growths=0 armed=true\n"
+        }
+      },
+      "ordinary_artifact_origin": "retained_binary",
+      "ordinary_executable": {
+        "file": "renderer3",
+        "sha256": "03c8e5c272c46cd8845a0270af3d2afed3e11e4ee09fe4ca84de363bd9da5a4a"
+      },
+      "ordinary_execution": "checked 66180 complete results (805504 bytes)\n",
+      "ordinary_rustc_invocation": {
+        "file": "ordinary-o3-rustc.json",
+        "sha256": "57d321b507006b6d678edfa86d081f455ba77601d50efa9db3fd0fcad6469e08"
+      },
+      "ordinary_source": {
+        "file": "ordinary-o3.rs",
+        "sha256": "bd58af929ebb1735244d690f9d83977a46a56357e520b9b6d04a37b8b799356d"
+      },
+      "rustc_flags": [
+        "--edition=2021",
+        "--target",
+        "x86_64-unknown-linux-gnu",
+        "--crate-name",
+        "llmlang_native",
+        "--crate-type",
+        "bin",
+        "-C",
+        "overflow-checks=yes",
+        "-C",
+        "target-cpu=x86-64",
+        "-C",
+        "debuginfo=2",
+        "-C",
+        "opt-level=3"
+      ],
+      "separate_site_calibration": {
+        "executable": {
+          "file": "site-calibration-o3",
+          "sha256": "53c03acd0d9d23b2c17fca8f436eb42d7323f16aad0c9498e7a97268088c71e0"
+        },
+        "observations": {
+          "allow": {
+            "returncode": 0,
+            "stderr": "enter exact guarded renderer\nobserved header allocation: 49 align=1\nselected append site before growth: captured pointer, 49 bytes, source=8\nobserved header-pointer growth: 49->98 align=1\n",
+            "stdout": "returned: bytes=107 captures=1 growths=1 armed=false\n"
+          },
+          "deny": {
+            "returncode": -6,
+            "stderr": "enter exact guarded renderer\nobserved header allocation: 49 align=1\nselected append site before growth: captured pointer, 49 bytes, source=8\nobserved header-pointer growth: 49->98 align=1\nsynthetically denied exactly one growth\nmemory allocation of 98 bytes failed\n",
+            "stdout": ""
+          }
+        },
+        "source": {
+          "file": "site-calibration-o3.rs",
+          "sha256": "18053de83a365db6144de6b8a45f391f1304c52ddc8f94592488307878ea773d"
+        }
+      },
+      "site_offset_relative_to_renderer": 12159
+    }
+  },
+  "query_hash": "0857dcb3c54e1e7c821e351d8c139ff2127dfe4942f84c61da2f0754646b970a",
+  "receipt": {
+    "file": "receipt.log",
+    "sha256": "137dc6989bf39f11caca90d64d9822c079921ade25065463f05c78f74b8334ad"
+  },
+  "renderer_impl_hash": "fdf7a01c0ebfc89ade78d867b0b9ffbfe17ce8ea8915d6af9b28e7e9a16ef0c9",
+  "reservation_policy": "OPEN",
+  "runner": {
+    "file": "renderer_whole_reservation_e2e.py",
+    "sha256": "fd2c6d02b6e58355648b40b7f32af3b249a326518805f6b38277ab4a5d08ce96"
+  },
+  "rustc": {
+    "file": "rustc",
+    "sha256": "f8d033fd72e878ec60493788c8bffec2e6c154dcab6f0cb4c145af8ada26a7ed",
+    "version": "rustc 1.85.1 (4eb161250 2025-03-15)\nbinary: rustc\ncommit-hash: 4eb161250e340c8f48f66e2b929ef4a5bed7c181\ncommit-date: 2025-03-15\nhost: x86_64-unknown-linux-gnu\nrelease: 1.85.1\nLLVM version: 19.1.7"
+  },
+  "selected_provider_context": {
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls:native_package": "5740ad6ac92ab064dd72a45b9bd62bd767c55bd82beedb8b32e9c6b8eb421afe"
+    },
+    "version_hash": "036018458e73a6ed74438e813fa84eae1bc1d6a85712c17b1efa301bb2fcaf28"
+  },
+  "separate_calibrations_per_profile": 2,
+  "status": "BOUNDED_OBSERVATION_EXACT_GUARDED_RENDERER_WITH_SYNTHETIC_ALLOCATOR",
+  "target": [
+    "x86_64",
+    "linux"
+  ]
+}

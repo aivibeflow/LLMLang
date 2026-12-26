@@ -2,6 +2,42 @@
   "version": 1,
   "studies": [
     {
+      "id": "unified-spg-scale",
+      "goal": "Measure time and memory across the five large unified SPG surfaces in plan item 135.",
+      "status": "partial",
+      "reports": {
+        "r1": "research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md",
+        "r2": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/proof-workload-amendment.md",
+        "r3": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/proof-workload-control-blocked.md",
+        "r4": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/protocol.md",
+        "r5": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/observations.md",
+        "r6": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/checkpoint-50671aae/allocation.md",
+        "r7": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/reachable-1fdbc716/protocol.md",
+        "r8": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/reachable-1fdbc716/observations.md",
+        "r9": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/probes-fad805c6/protocol.md",
+        "r10": "research/semantic-representation/spg-and-identity/LARGE-SPG-SCALE-01/probes-fad805c6/observations.md"
+      },
+      "criteria": [
+        {
+          "id": "c1",
+          "test": "Attribute memory use to each measured stage on the matched fixture and distinguish it from the whole-process high-water mark.",
+          "status": "open",
+          "evidence": [
+            "r1",
+            "r2",
+            "r3",
+            "r4",
+            "r5",
+            "r6",
+            "r7",
+            "r8",
+            "r9",
+            "r10"
+          ]
+        }
+      ]
+    },
+    {
       "id": "replica-object-recovery",
       "goal": "Determine which SPG object envelopes support exact reconstruction of a replica from Git.",
       "status": "completed",

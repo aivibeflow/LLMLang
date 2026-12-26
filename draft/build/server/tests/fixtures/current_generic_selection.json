@@ -1,0 +1,377 @@
+{
+  "calls": {
+    "examples/profiles/linux-descriptors/0003-calculator": {
+      "by_name": {
+        "stdlib.and_then": 1,
+        "stdlib.checked_add": 1,
+        "stdlib.checked_mul": 1,
+        "stdlib.checked_sub": 1,
+        "stdlib.filter": 1,
+        "stdlib.is_empty": 1,
+        "stdlib.iter_mut": 1,
+        "stdlib.next": 1,
+        "stdlib.position": 1,
+        "stdlib.split": 1,
+        "stdlib.zip": 1
+      },
+      "callers": 1,
+      "compatibility": 11,
+      "inputs": "a2d97c572a1410ca44ab8344e5e37d771cd2464a1f29fc4bf068fce67d95ba45",
+      "references": 11
+    },
+    "examples/profiles/linux-descriptors/0010-balance-transfer": {
+      "by_name": {
+        "stdlib.and_then": 1,
+        "stdlib.checked_add": 1,
+        "stdlib.checked_mul": 1,
+        "stdlib.is_empty": 1,
+        "stdlib.iter": 1,
+        "stdlib.iter_mut": 1,
+        "stdlib.zip": 1
+      },
+      "callers": 1,
+      "compatibility": 7,
+      "inputs": "67518a06a3e6b30dd6ca87f8bfeec4a10976d6525f6fbb9bd61ee8dd9c16d546",
+      "references": 7
+    },
+    "examples/profiles/linux-x86_64/0003-calculator": {
+      "by_name": {
+        "stdlib.and_then": 1,
+        "stdlib.checked_add": 1,
+        "stdlib.checked_mul": 1,
+        "stdlib.checked_sub": 1,
+        "stdlib.filter": 1,
+        "stdlib.is_empty": 1,
+        "stdlib.iter_mut": 1,
+        "stdlib.next": 1,
+        "stdlib.position": 1,
+        "stdlib.split": 1,
+        "stdlib.zip": 1
+      },
+      "callers": 1,
+      "compatibility": 11,
+      "inputs": "91eb6e87390dace4cdddade4e74840b6b0413964acf43a286b54f772ec06938e",
+      "references": 11
+    },
+    "examples/profiles/linux-x86_64/0010-balance-transfer": {
+      "by_name": {
+        "stdlib.and_then": 1,
+        "stdlib.checked_add": 1,
+        "stdlib.checked_mul": 1,
+        "stdlib.is_empty": 1,
+        "stdlib.iter": 1,
+        "stdlib.iter_mut": 1,
+        "stdlib.zip": 1
+      },
+      "callers": 1,
+      "compatibility": 7,
+      "inputs": "06a87b732d67c88a006795150cbe8834b4a3530429c751f3b9d87e79724506dd",
+      "references": 7
+    },
+    "packages/bootstrap_rust_compiller": {
+      "by_name": {
+        "stdlib.extend_from_slice": 14,
+        "stdlib.to_vec": 17
+      },
+      "callers": 17,
+      "compatibility": 0,
+      "inputs": "af7f68ea66c42e811e57287abe9df67c396fec7f5aa37590c6357c38372ae2c2",
+      "references": 31
+    },
+    "packages/bootstrap_spg_framing": {
+      "by_name": {
+        "stdlib.extend_from_slice": 29,
+        "stdlib.push_value": 26,
+        "stdlib.to_vec": 31
+      },
+      "callers": 31,
+      "compatibility": 0,
+      "inputs": "06038ab8973859ed70d0314f3c3fd34133de684564f587e34c4c58a91a256c27",
+      "references": 86
+    },
+    "packages/profiles/linux-descriptor-bootstrap/bootstrap_rust_compiller": {
+      "by_name": {
+        "stdlib.extend_from_slice": 14,
+        "stdlib.to_vec": 17
+      },
+      "callers": 17,
+      "compatibility": 0,
+      "inputs": "642d156458b6c8ce1277db2079435023f55ebb75bfca25650760f958185fe413",
+      "references": 31
+    },
+    "packages/profiles/linux-descriptor-bootstrap/bootstrap_spg_framing": {
+      "by_name": {
+        "stdlib.extend_from_slice": 29,
+        "stdlib.push_value": 26,
+        "stdlib.to_vec": 31
+      },
+      "callers": 31,
+      "compatibility": 0,
+      "inputs": "82ceee5882ae907da834b7c1f660d38935942acecb2b1cee1e1d6a6adce97c78",
+      "references": 86
+    }
+  },
+  "declarations": "d8d513392f73ee07592f93b290ef0a02e4ecbd85fa47a8e7ba739f50aaa15ecf",
+  "implementations": {
+    "1947213cf368f2656ee0d83f25f0f9561395c974f29fdde9be3d48e35bcdfca6": {
+      "body": "6dec79c355349146c4145bcefc83e65e4bf2177fb6c38ee584175fbfcf29b227",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "names": [
+        "stdlib.result_ok"
+      ],
+      "scope": [
+        "x86_64",
+        "linux"
+      ],
+      "signature": "<T, E>(value: Result<T,E>) -> Option<T>"
+    },
+    "1eda5da52fce5accec677611290fdbdfe6ddb45040b5ed2d3ba64d56065949ac": {
+      "body": "85f25e9a54e1d548c40a67148711d9316c9afb47c53acb824b08d1daf2008fbd",
+      "contract": "a50b874877e3fe5f0d7090112980498dced352cdd48f15d94584b21677a2064f",
+      "names": [
+        "stdlib.next"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(value: MutIterator<T>) -> Option<T>"
+    },
+    "2586a4057dfe353139650e34f95ac01cb28ed18d4efc279fd853a9e82444f628": {
+      "body": "8f7f4de5f55360562b9a3ccbaa10895008a6e3a797f8cf593dac21f381edcbcd",
+      "contract": "77536620875eca013366ee649bb4c55271bd8163ed4702e774a018146adb940f",
+      "names": [
+        "stdlib.to_vec"
+      ],
+      "scope": [
+        "x86_64",
+        "linux"
+      ],
+      "signature": "<T>(value: CloneSequence<T>) -> Vector<T>"
+    },
+    "2c44de07399afa3c9970e7befdcbed51069b8403ae1d7062407a2e49eeb11d90": {
+      "body": "9a66f940579b5bc4ad02288fffaa458433b903735eed14177b73857b131d91ad",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "names": [
+        "stdlib.is_empty"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(value: Sequence<T>) -> Bool"
+    },
+    "2d9ba7bbb0dadb2442456445f754abce47fde3272fbba3a44e297916297ca2dc": {
+      "body": "0e27e53821d919a2218df27822712f8efb5e30c63d8bd2671fa8f5d87da03ba2",
+      "contract": "c9334c0aba3f160263ea4087d1c1c0b6d4a4de6c39a38b3bc6363223d248d76f",
+      "names": [
+        "stdlib.split"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<Sequence<T>>"
+    },
+    "34f8dc74f48460e75a09a18d07ecc15231b1cfdff4f487ae95959d1fbb34d715": {
+      "body": "28bc714f642488182366ea449f47eea360d2d5cb00d64892e93ecdc607c7e5cc",
+      "contract": "8c957cf72501319d03fc2f7e709890a97477ef8021e1675dfead896e8cb7dd3a",
+      "names": [
+        "stdlib.position"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(value: Sequence<T>, predicate: CallableMut<Shared<T>,Bool>) -> Option<USize>"
+    },
+    "39330e8a8a93210c7da6d20e7f3aecb619b44f92d197d0a2a0ad3eeef5d1ef3b": {
+      "body": "c92654325630bde5ef63037e7a0952d77cd6749858708d6373ff8d472dfcc649",
+      "contract": "d03005eb596e6eee124d9203729523d61205a19891522f818f03b126834fd1cc",
+      "names": [
+        "stdlib.checked_mul"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(value: FixedInteger<T>, other: T) -> Option<T>"
+    },
+    "5e8596840885d783aabd722139fbbac0769392def749da160ba89a3e110ddb49": {
+      "body": "9be45f8588d8ecb92584606d27ebbe67889c993f60211519f4ade9c359ae2f52",
+      "contract": "0b63a74af5ea05181b63f677d87a987abcd3f220149ee950187d2c207932fffe",
+      "names": [
+        "stdlib.checked_add"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(value: FixedInteger<T>, other: T) -> Option<T>"
+    },
+    "5ecd24bdd0b10bca494c39e2a66fbd719fd63e87b55913e16c600b395e4d934f": {
+      "body": "1667e947e0a0a34cdff8ccccdb701d4408df11f40210e41c33b798541253072c",
+      "contract": "cdeea1c91c9aa35d29da111587958fb7d543fc4fca168eb81bc4557cb4735a52",
+      "names": [
+        "stdlib.iter"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(value: Sequence<T>) -> Iterator<Shared<T>>"
+    },
+    "6e9922db409a09f8bfaccd7f7f1932b0553e9e388f60bf96f31aa54695984353": {
+      "body": "6dec79c355349146c4145bcefc83e65e4bf2177fb6c38ee584175fbfcf29b227",
+      "contract": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "names": [
+        "stdlib.ok"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T, E>(value: Result<T,E>) -> Option<T>"
+    },
+    "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc": {
+      "body": "c230c71d4fba914975b5acb4bb26846fbc57a3fa3356454c62d49796bf7851fb",
+      "contract": "c1a92bcb814947fea9a792e3da58c59f46d457ea22f7cb3419f28fca68a4a08c",
+      "names": [
+        "stdlib.extend_from_slice"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(output: MutVector<T>, source: CloneSequence<T>) -> Unit"
+    },
+    "98ffd638e86aa16a997b72dc63bf399ef37583eea80b355a2ca8236f040070f4": {
+      "body": "8883edd774538620ce0c6361cb67f0798c43b62e7d5d866ff1d2e8c9aa8951c5",
+      "contract": "8c957cf72501319d03fc2f7e709890a97477ef8021e1675dfead896e8cb7dd3a",
+      "names": [
+        "stdlib.position_iter"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(value: MutIterator<T>, predicate: CallableMut<T,Bool>) -> Option<USize>"
+    },
+    "99ff685409b7ffb77cb16beba36d9c71dc7478ecc9e02494af808c24e6179586": {
+      "body": "0dbb85e3735d0138fc4f8d1915057156418a8804971949c94dd471a09f9da6f7",
+      "contract": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+      "names": [
+        "stdlib.push_value"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(output: MutVector<T>, value: T) -> Unit"
+    },
+    "a09c356c24cb7f23035d7b307b4c654c096fe21b052e35650d2231280eb66333": {
+      "body": "89d11fe1448d5f759b2e5024d501b8801afe23371108eb178b86be2ad9108243",
+      "contract": "8f6d9460e07f7c2ec4566ef6c9741a238ec484efdd2ee1d5881a1b1f464e8a3c",
+      "names": [
+        "stdlib.iter_mut"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(value: MutSequence<T>) -> Iterator<Exclusive<T>>"
+    },
+    "b5e37518b6721d88d14f71a0b5123437ecd00a7e9fa54be38d3adfdd395eab43": {
+      "body": "615ecdc84a80d8339c3968850e979f59540a0b453df610b46a5df6305681ebbc",
+      "contract": "006f67c5dbb7b1b8523587c5e836698e10683589d10bd2f59a0c90681595ea01",
+      "names": [
+        "stdlib.checked_sub"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(value: FixedInteger<T>, other: T) -> Option<T>"
+    },
+    "cd15f9cc9ed2f8b17890de9654d0fbc00ba4c86c3efe296ebc17abf8d659f992": {
+      "body": "74e13ce1bdbb23f1145ec890aec2bf297ccf90ec90cc4d7f829f63626ef3e602",
+      "contract": "18fa62431b449f6237b5b73563c78a7e0d32da16c4a0238d23b5af8ed11486ac",
+      "names": [
+        "stdlib.zip"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T, U>(left: Iterator<T>, right: IntoIterator<U>) -> Iterator<Pair<T,U>>"
+    },
+    "d06f1afad62b988c217bd955dfff8f5a9c9c5ea0e6a8ce1f59ac21ba60c05abc": {
+      "body": "ff0db9535ae15297112f3449fab96863785685bf3449764a05d1b7bd507e93ef",
+      "contract": "2629c3a9065764439057ade995a0d805ed38edf50e3a9c6c058134b5b360b819",
+      "names": [
+        "stdlib.filter"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T>(value: Iterator<T>, predicate: CallableMut<Shared<T>,Bool>) -> Iterator<T>"
+    },
+    "d1714d5481c1a0859dd247c467c28c925f8873f8d173a5e00982acb086f7fc13": {
+      "body": "3e1d6b91be6dbfec7ea1ec73ab53b3733f3ea15c153df8851276868bc91f63a0",
+      "contract": "dd6c4581c618e1914bc3e37e09bddc727caa7edc818ee019a6a676c2a86af8dc",
+      "names": [
+        "stdlib.and_then"
+      ],
+      "scope": [
+        "",
+        ""
+      ],
+      "signature": "<T, U>(value: Option<T>, other: Callable<T,Option<U>>) -> Option<U>"
+    },
+    "eb4f54d3cf9b690ded8d7dd3fb711368d07a0ef2411b1ab89174a8e15497d159": {
+      "body": "0dbb85e3735d0138fc4f8d1915057156418a8804971949c94dd471a09f9da6f7",
+      "contract": "75b2cd30fae106516f98523cf2cdf25bd7cb979ce0a1737a66ac4f9585916f37",
+      "names": [
+        "stdlib.push_value"
+      ],
+      "scope": [
+        "x86_64",
+        "linux"
+      ],
+      "signature": "<T>(output: MutVector<T>, value: T) -> Unit"
+    }
+  },
+  "profiles": {
+    "packages/profiles/darwin/stdlib": {
+      "bindings": "27bd72f1f7b6f40d35c66d38d780d08e9302ae64f94ee660734018d70cc11834",
+      "count": 16,
+      "version": "6831691c6ed2f47d0d2e9b5b39b488f43ab0ef19b7e435f14dd7960050e54d41"
+    },
+    "packages/profiles/linux-core/stdlib": {
+      "bindings": "bdd86b4af1ad8d5840b84f5c206fd6aa1cb4d5e37580cc5ac747c4bece2aa3c1",
+      "count": 19,
+      "version": "fda3e677bb767ab27d9b95501ff9e922da9f118988ad8070e31b64b6d27fa1b2"
+    },
+    "packages/profiles/linux-descriptor-bootstrap/stdlib": {
+      "bindings": "e9d1108404b27ec32143d6eaf87d943d8bb56b5b94c634b87f66aeb0b06aed32",
+      "count": 4,
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+    },
+    "packages/profiles/linux-descriptors/stdlib": {
+      "bindings": "1f9967bdce90aec461019fcd569f8766a1f943f03d7d227758a92a3a81e30b80",
+      "count": 18,
+      "version": "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438"
+    },
+    "packages/profiles/linux-examples/stdlib": {
+      "bindings": "bdd86b4af1ad8d5840b84f5c206fd6aa1cb4d5e37580cc5ac747c4bece2aa3c1",
+      "count": 19,
+      "version": "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314"
+    },
+    "packages/profiles/linux-framing/stdlib": {
+      "bindings": "e9d1108404b27ec32143d6eaf87d943d8bb56b5b94c634b87f66aeb0b06aed32",
+      "count": 4,
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+    }
+  }
+}

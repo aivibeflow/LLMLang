@@ -14,6 +14,39 @@ use syn::{
     Block, ExprStruct, Ident, Member, Path, Type, TypePath,
 };
 
+/// Emit the affine descriptor take and its guarded callback for a resource record.
+pub(super) fn resource_release_method(field: &Ident) -> syn::ImplItemFn {
+    parse_quote! {
+        pub(super) fn __llmlang_resource_release(
+            &mut self,
+            release: impl FnOnce(i32) -> isize,
+        ) -> i64 {
+            let acquired = core::mem::replace(&mut self.#field, -1);
+            if acquired == -1 {
+                return 0;
+            }
+            release(acquired) as i64
+        }
+    }
+}
+
+/// Emit the checked release comparison inside the descriptor's defining module.
+pub(super) fn checked_resource_release_method(field: &Ident) -> syn::ImplItemFn {
+    parse_quote! {
+        pub(super) fn __llmlang_resource_release_checked<E>(
+            &mut self,
+            release: impl FnOnce(i32) -> core::result::Result<i64, E>,
+        ) -> core::result::Result<(), E> {
+            let acquired = core::mem::replace(&mut self.#field, -1);
+            if acquired == -1 {
+                return core::result::Result::Ok(());
+            }
+            let _ = release(acquired)?;
+            core::result::Result::Ok(())
+        }
+    }
+}
+
 fn named_path(path: &Path) -> Option<String> {
     let first = path.segments.first()?;
     if first.ident != "record"
@@ -156,54 +189,87 @@ pub(super) fn exact_record_literal(mut value: &syn::Expr) -> Option<String> {
     exact_path(&record.path)
 }
 
-fn named_record_binding(statement: &syn::Stmt) -> Option<(&Ident, String)> {
-    let syn::Stmt::Local(local) = statement else { return None };
-    let syn::Pat::Ident(binding) = &local.pat else { return None };
-    let init = local.init.as_ref()?;
-    if binding.by_ref.is_some() || binding.subpat.is_some() || init.diverge.is_some() {
-        return None;
+fn local_name(expr: &syn::Expr) -> Option<String> {
+    match expr {
+        syn::Expr::Paren(p) => local_name(&p.expr),
+        syn::Expr::Path(path) if path.qself.is_none() => Some(path.path.get_ident()?.unraw().to_string()),
+        _ => None,
     }
-    Some((&binding.ident, exact_record_literal(&init.expr)?))
 }
 
-pub(super) fn scope_owned_records(package: &Package, block: &mut Block) -> Result<BTreeSet<String>> {
+/// A use alone does not prove a move out of the coroutine. Follow a definite
+/// return through simple moves. An intervening early exit or suspension can
+/// still destroy the old owner (including cancellation while parked).
+pub(super) fn scope_owned_records(
+    package: &Package, block: &Block, root: bool, parameters: &BTreeMap<String, String>,
+    initializer: impl Fn(&syn::Expr) -> BTreeSet<String>,
+) -> Result<BTreeSet<String>> {
     let mut records = BTreeSet::new();
-    let Some(first) = block.stmts.iter().position(|statement| named_record_binding(statement).is_some()) else {
-        return Ok(records);
-    };
-    let mut uses = OwnershipUses::default();
-    for statement in block.stmts[first..].iter_mut().rev() {
-        if let Some((name, hash)) = named_record_binding(statement) {
-            if uses.retains_record(package, name, &hash)? {
-                records.insert(hash);
+    let mut steps = block.stmts.as_slice();
+    let mut transferred = None;
+    if root {
+        if let Some((syn::Stmt::Expr(expr, semi), rest)) = steps.split_last() {
+            transferred = match expr {
+                syn::Expr::Return(r) => r.expr.as_deref().and_then(local_name),
+                _ if semi.is_none() => local_name(expr),
+                _ => None,
+            };
+            if transferred.is_some() {
+                steps = rest;
             }
         }
-        uses.visit_stmt_mut(statement);
+    }
+    let mut updated = BTreeSet::new();
+    for statement in steps.iter().rev() {
+        match statement {
+            syn::Stmt::Local(local) => {
+                let Some(init) = &local.init else {
+                    transferred = None;
+                    continue;
+                };
+                let moves_out = matches!(&local.pat, syn::Pat::Ident(binding)
+                    if binding.by_ref.is_none() && binding.subpat.is_none() && init.diverge.is_none()
+                    && transferred.as_ref() == Some(&binding.ident.unraw().to_string()));
+                for hash in initializer(&init.expr) {
+                    if !moves_out || !updated.is_empty() && !scalar_updates(package, &hash, &updated)? {
+                        records.insert(hash);
+                    }
+                }
+                if moves_out {
+                    transferred = local_name(&init.expr);
+                } else if !matches!(init.expr.as_ref(), syn::Expr::Lit(_) | syn::Expr::Path(_)) {
+                    transferred = None;
+                }
+            }
+            syn::Stmt::Expr(syn::Expr::Assign(assignment), Some(_)) => {
+                if let Some((owner, field)) = exclusive_field_place(&assignment.left) {
+                    if transferred.as_ref() == Some(&owner.unraw().to_string())
+                        && matches!(assignment.right.as_ref(), syn::Expr::Lit(_))
+                    {
+                        updated.insert(field.unraw().to_string());
+                        continue;
+                    }
+                }
+                transferred = None;
+            }
+            _ => transferred = None,
+        }
+    }
+    if root {
+        for (name, hash) in parameters {
+            if transferred.as_ref() != Some(name) || !updated.is_empty() && !scalar_updates(package, hash, &updated)? {
+                records.insert(hash.clone());
+            }
+        }
     }
     Ok(records)
 }
 
-#[derive(Default)]
-struct OwnershipUses {
-    names: BTreeSet<String>,
-    exclusive_fields: BTreeMap<String, BTreeSet<String>>,
-    in_closure: bool,
-}
-
-impl OwnershipUses {
-    fn retains_record(&self, package: &Package, name: &Ident, hash: &str) -> Result<bool> {
-        let name = name.unraw().to_string();
-        if self.names.contains(&name) {
-            return Ok(false);
-        }
-        let Some(fields) = self.exclusive_fields.get(&name) else {
-            return Ok(true);
-        };
-        let record = declaration(package, hash)?;
-        Ok(fields.iter().all(|name| {
-            record.fields.iter().any(|field| field.name == *name && matches!(field.kind, MemberType::Scalar(_)))
-        }))
-    }
+fn scalar_updates(package: &Package, hash: &str, fields: &BTreeSet<String>) -> Result<bool> {
+    let record = declaration(package, hash)?;
+    Ok(fields.iter().all(|name| {
+        record.fields.iter().any(|field| field.name == *name && matches!(field.kind, MemberType::Scalar(_)))
+    }))
 }
 
 fn exclusive_field_place(place: &syn::Expr) -> Option<(&Ident, &Ident)> {
@@ -217,46 +283,6 @@ fn exclusive_field_place(place: &syn::Expr) -> Option<(&Ident, &Ident)> {
         return None;
     }
     Some((path.path.get_ident()?, member))
-}
-
-impl VisitMut for OwnershipUses {
-    fn visit_stmt_mut(&mut self, statement: &mut syn::Stmt) {
-        if !self.in_closure {
-            if let syn::Stmt::Expr(syn::Expr::Assign(assignment), Some(_)) = statement {
-                if let Some((owner, field)) = exclusive_field_place(&assignment.left) {
-                    // This loan is confined to the assignment place. Only a
-                    // scalar field may be replaced without changing the drop graph.
-                    self.exclusive_fields.entry(owner.unraw().to_string())
-                        .or_default().insert(field.unraw().to_string());
-                    self.visit_expr_mut(&mut assignment.right);
-                    return;
-                }
-            }
-        }
-        visit_mut::visit_stmt_mut(self, statement);
-    }
-
-    fn visit_ident_mut(&mut self, name: &mut Ident) {
-        self.names.insert(name.unraw().to_string());
-    }
-
-    fn visit_expr_reference_mut(&mut self, reference: &mut syn::ExprReference) {
-        // A direct shared borrow keeps the owner in its drop scope. A closure
-        // can capture the owner by value even if its body only borrows it.
-        if !self.in_closure && reference.mutability.is_none()
-            && matches!(reference.expr.as_ref(), syn::Expr::Path(path)
-                if path.qself.is_none() && path.path.get_ident().is_some())
-        {
-            return;
-        }
-        visit_mut::visit_expr_reference_mut(self, reference);
-    }
-
-    fn visit_expr_closure_mut(&mut self, closure: &mut syn::ExprClosure) {
-        let previous = std::mem::replace(&mut self.in_closure, true);
-        visit_mut::visit_expr_closure_mut(self, closure);
-        self.in_closure = previous;
-    }
 }
 
 /// `size_of` takes one explicit, exact C record type and no value operands.
@@ -341,9 +367,11 @@ pub(super) fn receiver_binding(
         .iter()
         .filter_map(|parameter| parameter["name"].as_str().map(str::to_owned))
         .collect();
-    let source = function["canonical_body"]
-        .as_str()
-        .ok_or_else(|| validation("associated operations require a source implementation"))?;
+    let source = if function["canonical_body"]["body"]["kind"] == llmlang_spg::named_function_text::record_mutation::KIND {
+        function["named_text"]["text"].as_str()
+    } else {
+        function["canonical_body"].as_str()
+    }.ok_or_else(|| validation("associated operations require a source implementation"))?;
     collect(source.parse().map_err(validation)?, &mut names);
     let mut binding = "__llmlang_self".to_owned();
     while names.contains(&binding) {
@@ -507,13 +535,42 @@ pub(super) struct Reachable {
     constants: BTreeSet<String>,
     exact_types: BTreeMap<String, String>,
     ordinary_exact_types: BTreeSet<String>,
+    foreign_layouts: BTreeMap<String, ExactLayout>,
+    checked_release_records: BTreeSet<String>,
 }
 
 type Definitions = BTreeMap<String, Vec<(Ident, TokenStream)>>;
 
 impl Reachable {
+    /// Select the checked release helper and verified geometry for this exact File record.
+    pub(super) fn add_checked_release(&mut self, layout: &ExactLayout) -> Result<()> {
+        let record = layout.declaration_hash().to_owned();
+        self.pins.insert(record.clone());
+        self.checked_release_records.insert(record.clone());
+        self.add_foreign_layouts(&BTreeMap::from([(record, layout.clone())]))
+    }
+
     pub fn into_pins(self) -> BTreeSet<String> {
         self.pins
+    }
+
+    /// Retain the selected record even though the size query's signature contains no record.
+    pub(super) fn add_layout_size(&mut self, layout: &ExactLayout) -> Result<()> {
+        let record = layout.declaration_hash().to_owned();
+        self.pins.insert(record.clone());
+        self.add_foreign_layouts(&BTreeMap::from([(record, layout.clone())]))
+    }
+
+    pub fn add_foreign_layouts(&mut self, layouts: &BTreeMap<String, ExactLayout>) -> Result<()> {
+        for (pin, layout) in layouts {
+            if let Some(previous) = self.foreign_layouts.insert(pin.clone(), layout.clone()) {
+                if previous != *layout {
+                    return Err(validation(format!("conflicting foreign layouts for {pin}: {} and {}",
+                        previous.layout_hash(), layout.layout_hash())));
+                }
+            }
+        }
+        Ok(())
     }
 
     pub fn add_signature(&mut self, signature: &Value) {
@@ -526,6 +583,7 @@ impl Reachable {
 
     fn add_signature_pins(&mut self, kind: &Value, exact_source: Option<&str>) {
         match kind {
+            Value::String(_) => self.pins.extend(llmlang_spg::callback_records(kind).map(|(pin, _)| pin.to_owned())),
             Value::Array(values) => values.iter().for_each(|value| self.add_signature_pins(value, exact_source)),
             Value::Object(fields) => {
                 if let Some(hash) = fields.get("struct_impl_hash").and_then(Value::as_str) {
@@ -634,9 +692,13 @@ impl Reachable {
         if self.pins.is_empty() {
             return Ok((BTreeMap::new(), self.constants, false));
         }
-        let mut combined = package.clone();
-        combined.manifest.dependencies.clear();
-        let graph = llmlang_spg::Graph::from_package(&combined).map_err(validation)?;
+        let graph = if package.is_unified_profile() {
+            None
+        } else {
+            let mut combined = package.clone();
+            combined.manifest.dependencies.clear();
+            Some(llmlang_spg::Graph::from_package(&combined).map_err(validation)?)
+        };
         let mut pending = self.pins;
         let mut resolved = BTreeSet::new();
         let mut ordered = Vec::new();
@@ -672,8 +734,6 @@ impl Reachable {
                 .rsplit_once('.')
                 .expect("admitted qualified declaration")
                 .0;
-            let row = &package.tables["structures"][&hash];
-            let type_hash = row["type_hash"].as_str().expect("admitted structure type");
             if let Some(variants) = &declaration.variants {
                 let name = symbol(&hash);
                 let definition = native_constant::enum_definition(
@@ -695,9 +755,18 @@ impl Reachable {
                         let ident = symbol(struct_impl_hash);
                         parse_quote!(#ident)
                     }
+                    MemberType::FixedArray { .. } => {
+                        return Err(validation("fixed array fields are unsupported in native record lowering"));
+                    }
                     MemberType::Constant { constant_hash } => {
                         let ident = native_constant::symbol(constant_hash);
                         parse_quote!(#ident)
+                    }
+                    MemberType::Scalar(kind) if matches!(kind.as_str(),"IWord"|"UWord") && package.is_unified_profile() => {
+                        let abi = self.foreign_layouts.get(&hash)
+                            .ok_or_else(|| validation("missing exact record word layout"))?.target_abi_profile();
+                        let resolved = llmlang_spg::target_word::record_scalar(abi,kind).map_err(validation)?;
+                        native::library_type(&package.manifest.language_version,&Value::String(resolved.to_owned()),true)?
                     }
                     MemberType::Scalar(kind) => native::library_type(
                         &package.manifest.language_version,
@@ -718,10 +787,16 @@ impl Reachable {
             let derive = (declaration.copy_policy == CopyPolicy::Copyable)
                 .then(|| quote!(#[derive(Clone, Copy)]));
             let name = symbol(&hash);
-            let layout = graph
-                .c_structure_layout(type_hash)
-                .ok_or_else(|| validation("missing target layout for record"))?;
+            let layout = if let Some(graph) = &graph {
+                package.tables["structures"][&hash]["type_hash"].as_str()
+                    .and_then(|pin| graph.c_structure_layout(pin))
+            } else {
+                self.foreign_layouts.get(&hash).map(ExactLayout::geometry)
+            }.ok_or_else(|| validation("missing target layout for record"))?;
             let geometry = check_geometry(&name, members.iter().map(|(name, _)| name), layout);
+            if declaration.cleanup.is_some() != cleanups.contains_key(&hash) {
+                return Err(validation(format!("cleanup selection differs from declaration {hash}")));
+            }
             let cleanup = cleanups.get(&hash).map(|implementation| {
                 let function = native::source_symbol(implementation);
                 quote! {
@@ -741,6 +816,9 @@ impl Reachable {
             let definition = if let Some(resource) = &declaration.resource {
                 let module = format_ident!("llmlang_resource_{hash}");
                 let field = field_ident(&resource.field)?;
+                let release_method = resource_release_method(&field);
+                let checked_release = self.checked_release_records.contains(&hash)
+                    .then(|| checked_resource_release_method(&field));
                 let mut arguments = Vec::new();
                 let mut initializers = Vec::new();
                 for (index, (name, ty)) in members.iter().enumerate() {
@@ -770,16 +848,8 @@ impl Reachable {
                                 self.#field
                             }
 
-                            pub(super) fn __llmlang_resource_release(
-                                &mut self,
-                                release: impl FnOnce(i32) -> isize,
-                            ) -> i64 {
-                                let acquired = core::mem::replace(&mut self.#field, -1);
-                                if acquired == -1 {
-                                    return 0;
-                                }
-                                release(acquired) as i64
-                            }
+                            #release_method
+                            #checked_release
                         }
                     }
                     pub use #module::#name;
@@ -839,7 +909,7 @@ impl Reachable {
     }
 }
 
-fn check_geometry<'a>(
+pub(super) fn check_geometry<'a>(
     record: &Ident, fields: impl Iterator<Item = &'a Ident>,
     layout: &llmlang_spg::RecordLayout,
 ) -> TokenStream {
@@ -886,7 +956,9 @@ pub(super) fn exact_record_definition<'a>(
                 parse_quote!(#symbol)
             }
             MemberType::Scalar(kind) => native::library_type(EXACT_LAYOUTS_LANGUAGE_VERSION, &Value::String(kind), true)?,
-            MemberType::Constant { .. } => return Err(validation("unsupported exact record member type")),
+            MemberType::Constant { .. } | MemberType::FixedArray { .. } => {
+                return Err(validation("unsupported exact record member type"));
+            }
         };
         let arg = format_ident!("value_{index}");
         arguments.push(quote!(#arg: #ty));

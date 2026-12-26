@@ -241,12 +241,29 @@ def check_task_errno_callback(root, client, packages, library, target, environme
             *export(interface, "safe (value: I32) -> I32", f"{{ {name}::{native}(value) }}"),
         ])
 
+    # The task-side test has one fixed synchronous C target. An arbitrary
+    # CFunction has no inline effect bound. Exercise that refusal separately
+    # and keep actual indirect invocation on the delegated worker below.
+    direct = declaration("update_task", "update_task_errno", archive)
+    direct["signature"] = "(slot: CMutPtr<I32>, expected: I32, replacement: I32) -> I32"
+    direct["c_import"].pop("signature")
+    imports.extend([direct, *binding("update_task", target=True)])
+
     program = publish_package(client.call, name, {
         "builtin": packages["builtin"], "libc": packages["libc"],
     }, [
         *imports,
         *export("slot_address", "safe () -> U64", "{ unsafe { libc::errno_location() as U64 } }"),
         *export("invoke", "safe (seed: I32, replacement: I32) -> Bool", """{
+            unsafe {
+                let slot = libc::errno_location();
+                let worker = task_errno_callback::worker_id(0i32);
+                let observed = task_errno_callback::update_task(slot, seed, replacement);
+                observed == worker && task_errno_callback::worker_id(0i32) == worker
+                    && libc::errno_location() == slot && libc::errno_get() == replacement
+            }
+        }""".replace("task_errno_callback::", f"{name}::")),
+        *export("invoke_unclassified", "safe (seed: I32, replacement: I32) -> Bool", """{
             unsafe {
                 let slot = libc::errno_location();
                 let worker = task_errno_callback::worker_id(0i32);
@@ -289,8 +306,10 @@ def check_task_errno_callback(root, client, packages, library, target, environme
                 return -1i64;
             }
             libc::errno_set(61i32);
-            if !task_errno_callback::invoke(61i32, 161i32)
-                || task_errno_callback::host_errno_exchange(91i32) != 91i32 { return -2i64; }
+            let source_host_before = task_errno_callback::host_errno_exchange(91i32);
+            let source_called = task_errno_callback::invoke(61i32, 161i32);
+            let source_host_after = task_errno_callback::host_errno_exchange(source_host_before);
+            if !source_called || source_host_after != 91i32 { return -2i64; }
             if !builtin::task_switch_worker().await { return -3i64; }
             let destination = task_errno_callback::worker_id(0i32);
             if destination == source || task_errno_callback::slot_address() != address
@@ -372,17 +391,15 @@ def check_task_errno_callback(root, client, packages, library, target, environme
 
             libc::errno_set(99i32);
             let source = task_errno_callback::worker_id(0i32);
-            let host_before = task_errno_callback::host_errno_exchange(91i32);
             let moved = builtin::task_run_movable_pair_i64(task_errno_callback::move_once(source),
                                                          task_errno_callback::child(51i32, 151i32));
-            let host_after = task_errno_callback::host_errno_exchange(host_before);
             match moved {
                 Some(pair) if pair.first > 0i64 && pair.second > 0i64 && pair.first != pair.second
                     && pair.first as U64 != caller && pair.second as U64 != caller => {},
                 _ => return 5,
             }
             if task_errno_callback::worker_id(0i32) != source || task_errno_callback::slot_address() != caller
-                || libc::errno_get() != 99i32 || host_after != 91i32 { return 6; }
+                || libc::errno_get() != 99i32 { return 6; }
 
             libc::errno_set(103i32);
             if builtin::task_run_movable_fiber_i64(|| task_errno_callback::delegate_callback()) != Some(1i64) {
@@ -395,6 +412,16 @@ def check_task_errno_callback(root, client, packages, library, target, environme
     restored = client.call("import_package", {"path": program["package_path"]})
     assert restored["snapshot_id"] == program["snapshot_id"], restored
     workspace = client.call("open_workspace", {"snapshot_id": program["snapshot_id"]})
+    for label, signature in (("async", "async () -> Bool"), ("fiber", "() -> Bool effects(suspends)")):
+        rejected = client.call("apply_change_set", apply_request(
+            workspace["workspace_id"], workspace["revision"], f"opaque-callback-{label}", [
+                {"op": "put_contract", "id": "plain", "rules": []},
+                *export("opaque_callback", signature, f"{{ {name}::invoke_unclassified(61i32, 137i32) }}"),
+            ],
+        ), succeeds=False)
+        assert rejected["code"] == "ValidationFailed", rejected
+        assert "inline coroutine invocation requires a no-thread-block guarantee" in rejected["message"], rejected
+        assert f"{name}::invoke_unclassified -> c_invoke" in rejected["message"], rejected
     invoke = f"if !{name}::invoke(61i32, 137i32) {{ return -1i64; }}"
     switch = "if !builtin::task_fiber_switch_worker() { return -2i64; }"
     for label, first, second in (("before", invoke, switch), ("after", switch, invoke)):

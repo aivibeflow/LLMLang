@@ -107,9 +107,10 @@ fn fixture_for_edition(typed: Value, source: &str, edition: &str) -> (Program, I
     }
     let program = Program {
         name: "example".into(),
-        selection: Selection { binding_version: Some("1".into()), entry_point: None },
+        selection: Selection { binding_version: Some("1".into()), entry_point: None, publication_projection: false },
         manifest: package.manifest,
         tables: package.tables,
+            unified: false,
     };
     let expected = InterfacePin {
         name: "example.main".into(), version_hash: version,
@@ -276,7 +277,7 @@ fn compile_legacy_cli(body: &str, executable: &std::path::Path, optimize: bool) 
     let mut bindings = crate::native::CallBindings::default();
     bindings.interfaces.insert(implementation.into(), catalog.into());
     let output = crate::native::lower(
-        &program.name, &package, &exports, &bindings, &owners, LINUX_X86_64, None, None,
+        &program.name, &package, &exports, &bindings, &owners, LINUX_X86_64, None, None, None,
     ).unwrap();
     crate::native::compile(&output, executable, LINUX_X86_64, false, optimize, None).unwrap();
 }

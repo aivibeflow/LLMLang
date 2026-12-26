@@ -1,0 +1,133 @@
+{
+  "corrected_to_historical": {
+    "00007c546c4a1020657c5077109ac5033da0d93fa84a9e6e6da94e07f441d266": "b287925062b745c4d4f740d8f0e40c9a8d2299cfa66fd24a1ceb0371e59851d8",
+    "1de55d2bf13732522fe22aa44d629f557a69956442f6b0f8bf6f05c1fae75ee6": "b8c5dde532656b215296d3a723dc23e79da411f3a7c0120250274e8c43185498",
+    "863ce6bbd76d75d124cc6588a97004e1746ef7f308f9202c2c31090cfe5b5570": "fec6b6e4fc4d076f9e72daa5041ebb57e326df4a528ab3c55953ac160fcf7aef",
+    "c3f976b336692f04cacc2e96950cf913de63b4bf464866857936e4dd726972e0": "4ed2e20c22700e7f68553dc7c4360d8fc218a4fb8ff84046a30732d891db97bc",
+    "e4fa40c6b439c0d73c2fcbed266087f2a8667b2953e49f1ccc0ae5a1e18cfd2e": "dcba8f545356617dc53d8d631976fdd9ccb253e58e0bc81ba1e3c11504fd0e34"
+  },
+  "packages": {
+    "0001-hello-world": {
+      "bindings": "a0a49e9195f99c87581e36a2b3d7b40aefd8b3ad10aad9e19eca15c6e1749b61",
+      "functions": "5f51eaa8302d6d4271a56775ccfe11d648c37ccb99f3b7433c15e22c37116fc0",
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "rows": 1,
+      "selected": 1,
+      "version": "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc"
+    },
+    "0009-syscall-hello-world": {
+      "bindings": "3d46a13b3a2e02e665f1fe25f45de15b4f89d8fb39efefc6322d86881e546b07",
+      "functions": "a034cfc3cd4757fc76f0f7cf2c6f39fa6f3138aab6d76658f4bd9d2b3b5c5d3c",
+      "imports": {
+        "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "rows": 1,
+      "selected": 1,
+      "version": "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc"
+    },
+    "balance_ops": {
+      "bindings": "e66940cf17bc971418c7e5ed357744e1187fd5f6595ed1922bbf8e6dea077b3f",
+      "functions": "544ff8f85f272342e60be1a951ec69ff39fe29d9e3b535c67af6edecc3018665",
+      "imports": {},
+      "rows": 4,
+      "selected": 3,
+      "version": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335"
+    },
+    "bootstrap_rust_compiller": {
+      "bindings": "2b7f45ac26ef0d02fca4b024df0b05ec50c6d002d00d72430513a426e4ae9a7e",
+      "functions": "791539b158eea0715de44bb0d92e518ca33e6da8849ea20fcb7c6aafa142b342",
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "rows": 35,
+      "selected": 35,
+      "version": "2ef59756066084b94e0c534c9cb961df8762e9b61eb4b03215f57f47e8c3ed49"
+    },
+    "bootstrap_scalar_stdio": {
+      "bindings": "4143950a863de4871ca200df0f6a4ae9899e341b2a2702b0de5ee1d045e6c220",
+      "functions": "7b1fdadb19f6d06b0be04253da5be69b595e18d26ff258d0db7cc0fdadb2ef8f",
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "rows": 4,
+      "selected": 4,
+      "version": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7"
+    },
+    "bootstrap_spg_framing": {
+      "bindings": "e46242d466b93590fb9450e1436fb8affd200bedaae65b9073c380bfdacd8a0e",
+      "functions": "aa993450c68ff777b915e5d7637091b5983d938322cfa81e237dab511ae1ef86",
+      "imports": {
+        "stdlib:native_package": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "rows": 55,
+      "selected": 55,
+      "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a"
+    },
+    "builtin": {
+      "bindings": "f47d7c5bcc1fbed944cb0aedd0ef2313d12ebbf0833c965caa1597cbb74ecc8e",
+      "functions": "5b98464aa2801b10804385c9f2281ddde1297ad068d9a4946ab7c984c98886d9",
+      "imports": {},
+      "rows": 4,
+      "selected": 4,
+      "version": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+    },
+    "calculator_ops": {
+      "bindings": "48643f5975579ccf0677b059b96b303ae28aa0d93a92f3bdb20978485117f599",
+      "functions": "14415f9a28c8136a97d48c087370af579bf35163fd517644f3f4a0cbf3bf0c0b",
+      "imports": {},
+      "rows": 4,
+      "selected": 4,
+      "version": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737"
+    },
+    "libc": {
+      "bindings": "0c4bf6b8e68be899fa6efe8e95012991253bd1a6b5075b0dceec2bf8c6f2d0e9",
+      "functions": "4a420aade83324664b7e2291cfad0472d67ba6d0b957c0ed62018fb3516d7f18",
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "rows": 9,
+      "selected": 6,
+      "version": "4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589"
+    },
+    "libm": {
+      "bindings": "6ff283ae049e503e3b6dbcc17c1c34c71722f59c9ee145d3851cf9a6f03a103b",
+      "functions": "ac76a61976471606504195911c69ce317204dd62477044374ac2d35006281226",
+      "imports": {},
+      "rows": 121,
+      "selected": 113,
+      "version": "a8d5a70d86c5d6d0570a61fd490a5e162ecbf9cfc1adb94796917dffa4313a27"
+    },
+    "linux_net": {
+      "bindings": "ed430547934b0d2634dee73df894f9068b0c5ea5dccd05ef529baf8b485264a8",
+      "functions": "a7584b063679de6928265942b0afce070e1a9e3ee121178e96f9d7c6c6caaac1",
+      "imports": {},
+      "rows": 2,
+      "selected": 2,
+      "version": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091"
+    },
+    "stdlib": {
+      "bindings": "c140c40d6b429221cbd88e917cafda4231836dcf74c92030dbd2d16666f9302d",
+      "functions": "5203d3452a3ad2ce4a095fcece680c329af82dcafe8c50d99d2533a71bf23497",
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      },
+      "rows": 25,
+      "selected": 25,
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+    },
+    "syscalls": {
+      "bindings": "449a1b7f0a7a911d82276527e8e872d65c25a1d74d90396ad04e42e20165e574",
+      "functions": "a8914ead5fa5cf68e86b9ca2dc293aa5d675b802fb9c970b2d092cb9b3527139",
+      "imports": {
+        "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      },
+      "rows": 9,
+      "selected": 9,
+      "version": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    }
+  }
+}

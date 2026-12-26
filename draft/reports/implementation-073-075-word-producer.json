@@ -1,0 +1,56 @@
+{
+  "cache": {
+    "boogie_batches_started": 0,
+    "certificates": {
+      "generated": 3,
+      "replayed": 50
+    },
+    "direct_z3_checks_started": 2,
+    "generation": {
+      "hits": 5,
+      "misses": 1
+    },
+    "generation_disk": {
+      "hits": 0,
+      "misses": 0
+    },
+    "verdicts": {
+      "hits": 15,
+      "misses": 2
+    },
+    "verification_runs": {
+      "certificates_rechecked": 50,
+      "local_rows": 0,
+      "lookups": {
+        "hits": 57,
+        "misses": 11
+      },
+      "package_rows": 50,
+      "package_solver_checks_avoided": 50,
+      "solver_checks_avoided": 50
+    }
+  },
+  "issued": {
+    "2719309d4ee78471367f9680affe59cc59107e319c83a2144d3a4844de1361c3": {
+      "digest": "d4773960a4a732483c5569f1bf9e57b4f76d7b0268e67eb87015206287def8c8",
+      "format": "llmlang-sequence-fragments/v1",
+      "obligation": "9a9cb15f53b7ccaab80a785ebd6ab730d6ce34e630d879927366ad3de3d339cb",
+      "query": "640ab87e027b939bcfaae39514e6bd82ca6eb96d5b16154aa2a9e02cd19cfc87",
+      "selector": 5,
+      "size": 322
+    },
+    "9846968ae413e77e2272e7582d5f55eb04cd4b318c085f6b7e9964cf7a918743": {
+      "digest": "e6f9e56e932c0f4d542bd1a97353d72f6492e79538719510901b2b8bd7c9aaa0",
+      "format": "llmlang-sequence-valuation/v1",
+      "obligation": "a86aeddec456e6cbef31e78436b218a19ddba3194364e5f1feea33abf1e89e65",
+      "query": "e0573fa720690a47622a6f352fb1cf09db3adddea07f25b511b5b0c4c7150632",
+      "selector": 0,
+      "size": 67
+    }
+  },
+  "new": 1894,
+  "old": 1648,
+  "publication": "40274ad0ae06759f31ab20287a37d68392a3db4ff4cfed39c1f13d6d64671d59",
+  "source": "135a410f7a56730d462b439ca0cf3177db3ffa57b5b136549a54e2276e9dad31",
+  "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a"
+}

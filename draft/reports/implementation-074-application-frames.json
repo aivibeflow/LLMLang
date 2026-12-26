@@ -1,0 +1,962 @@
+{
+  "matrix": {
+    "0006-syscall-pipe-poll": {
+      "edges": {
+        "syscalls.close": {
+          "archive_impl": "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd",
+          "interface": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+          "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "scope": [
+            "x86_64",
+            "linux"
+          ],
+          "selected": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+          "signature": "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c"
+        },
+        "syscalls.pipe2": {
+          "archive_impl": "796d4563d4c314bd25e1a6cb9cc61f16bf836836bcd9cc22d69c82ab90b72583",
+          "missing_role": "the unified profile does not admit the MutPtr<I32> type"
+        },
+        "syscalls.poll": {
+          "archive_impl": "766da7c90fda0713c2f8f1e30069f32ade063ca689368d65664c44e074f16467",
+          "missing_role": "the unified profile does not admit the MutPtr<pollfd> type"
+        },
+        "syscalls.read": {
+          "archive_impl": "3c031b9d4aeaeabca997a31c3b7210f6c4631d06176e3a1ed3ca1d73007ee04e",
+          "interface": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+          "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "scope": [
+            "x86_64",
+            "linux"
+          ],
+          "selected": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+          "signature": "68b526b5059f7a948be2372868046e3b5d74159c0427b564237bf12bfec0fa91"
+        },
+        "syscalls.write": {
+          "archive_impl": "964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88",
+          "interface": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+          "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "scope": [
+            "x86_64",
+            "linux"
+          ],
+          "selected": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+          "signature": "ac9e194923f7bb1ba295f2d036683ca3b5c3abaaeae7235b41f76eca3018252a"
+        }
+      },
+      "entry_refusal": "pipe frame still requires pipe2 and poll contracts and descriptor ownership",
+      "frame": {
+        "application_admitted": false,
+        "close_slots": [
+          1,
+          0
+        ],
+        "exclusive_pair_loan": false,
+        "kind": "pipe",
+        "missing": [
+          "pipe2",
+          "poll"
+        ],
+        "pair_bytes": 8,
+        "poll_count": 1,
+        "required_pollfd": {
+          "align": 4,
+          "fields": [
+            "I32",
+            "I16",
+            "I16"
+          ],
+          "offsets": [
+            0,
+            4,
+            6
+          ],
+          "size": 8
+        },
+        "slot_offsets": [
+          0,
+          4
+        ],
+        "source_hash": "5d6d8979f04c339e68962472b685cbe181a83ec0dbbaa90414a86e1ee6a96003",
+        "timeouts": [
+          10,
+          1000
+        ]
+      },
+      "implementation": "fbb1a22a70c581e9debf8dda57348cc61bbb40b5d216c0fb1b9929ab297c94b0",
+      "imports": {
+        "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      }
+    },
+    "0007-syscall-child": {
+      "edges": {
+        "builtin.trap": {
+          "archive_impl": "39c2bac38cc6a404e0448efeb1113004c3089fd70c1ea3a3e3e82f9fae774324",
+          "interface": "bade2269c9d12db483a36295cf56f9864b34f66e8fbfe33777a5e12b08acaeb7",
+          "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "scope": [
+            "",
+            ""
+          ],
+          "selected": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2",
+          "signature": "67794dc3f92b5bfd0be9780ae6796e04eeeb621090d64fa0551deba9965a8de3"
+        },
+        "syscalls.execve": {
+          "archive_impl": "a89451eab30b154c4ad45870a410e5b9a920d98cdd67257a5596d8e063d55b6c",
+          "missing_role": "the unified profile does not admit the CString type"
+        },
+        "syscalls.exit": {
+          "archive_impl": "5c526d0fe2d18b5966d95aacfc1966e6d0bf67eb9c0510350ddf3204e76b47e4",
+          "missing_role": "scalar body line 2, column 5: expected let, return, or if"
+        },
+        "syscalls.fork": {
+          "archive_impl": "ee28307faab25672c453e4c09e56aa192384a9fd17251c12f3d9f9cd626cf8d0",
+          "missing_role": "scalar body line 2, column 5: expected let, return, or if"
+        },
+        "syscalls.wait4": {
+          "archive_impl": "52acebefaef2b32b3b863059291a98c104348ece224eb95fb56e6d6d5044bfc2",
+          "missing_role": "the unified profile does not admit the Nullable<MutPtr<I32>> type"
+        }
+      },
+      "entry_refusal": "child frame still requires pointer lifetimes and process contracts",
+      "frame": {
+        "application_admitted": false,
+        "argv": [
+          [
+            115,
+            104,
+            0
+          ],
+          [
+            45,
+            99,
+            0
+          ],
+          [
+            101,
+            120,
+            105,
+            116,
+            32,
+            50,
+            51,
+            0
+          ],
+          null
+        ],
+        "envp": [
+          null
+        ],
+        "kind": "child",
+        "missing": [
+          "fork",
+          "execve",
+          "exit",
+          "wait4"
+        ],
+        "path": [
+          47,
+          98,
+          105,
+          110,
+          47,
+          115,
+          104,
+          0
+        ],
+        "pointer_lifetime_checked": false,
+        "pointer_table_bytes": [
+          32,
+          8
+        ],
+        "source_hash": "5f13269341efdbfcb69694771722cd5c3181eaffa2c4845408e1ae5a7e797403",
+        "wait_status_bytes": 4
+      },
+      "implementation": "f98e481e195d7acb9acb027e95ea30004566498423ba19c98d22c29918f4f43d",
+      "imports": {
+        "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      }
+    },
+    "0008-syscall-tcp-echo": {
+      "edges": {
+        "linux_net.sockaddr_in_loopback": {
+          "archive_impl": "e2d87546fb7fd3e3dbaad11df18f7f8717b5cc8c691a7d9c88bead4a19a48c38",
+          "interface": "9b7268b3807ce304620b39671c919da100c4668c77916913244a076351eaea13",
+          "provided": "c765b2d24e3c45faa6206689bf092a99a37ed33babafa4dfe5b72c0bde548bf7",
+          "public": "c765b2d24e3c45faa6206689bf092a99a37ed33babafa4dfe5b72c0bde548bf7",
+          "scope": [
+            "x86_64",
+            "linux"
+          ],
+          "selected": "d3e6ee306f71adcc819e8526d24a54370cf82a54e8f0597582df1a6da31292d1",
+          "signature": "e1568c2b0e80834915952276c280ebc44b1f2aa860ed2a5a9665d3b821ba661f"
+        },
+        "linux_net.sockaddr_in_size": {
+          "archive_impl": "1a2747ef1eb0f81bf586ff125e4da94f17fe6c54dcf4a4a4a4a07fc514d0b15a",
+          "interface": "2279cd2c628f3cf376d380738fad3a90c1c6c9ad0dc846bdc17761e7477eaae8",
+          "provided": "c9b4280c32e68d204db3f1c6d8d191d826160e77fe25813888aa707fe3a12d04",
+          "public": "c9b4280c32e68d204db3f1c6d8d191d826160e77fe25813888aa707fe3a12d04",
+          "scope": [
+            "x86_64",
+            "linux"
+          ],
+          "selected": "784aae39f704fa332069fc45750b2abeff7b11e46dfb2a2cdc97599919a1e89a",
+          "signature": "e779f6d7355ad50d2370a849f8dd48a7c8968fa77e5c64d61995ad38d845df87"
+        },
+        "syscalls.accept": {
+          "archive_impl": "4808942c2916fd3fd0b39a4ba1339f62302c67384bf2ff159e5d0c23c6bfcf80",
+          "missing_role": "the unified profile does not admit the Nullable<MutPtr<sockaddr>> type"
+        },
+        "syscalls.bind": {
+          "archive_impl": "d22d7a26b3c5602e5fd4136226efdccd166021ab5ae05be3832ae0cf2fa1311b",
+          "missing_role": "the unified profile does not admit the MutPtr<sockaddr> type"
+        },
+        "syscalls.close": {
+          "archive_impl": "f110cded299a0c02ce07b3155baa9b8967a466786208f8aa0d16841fbf6b1fdd",
+          "interface": "41b2b2cb8b0424afe9d48b6c82222d1d8958704f6ae87de9c3885262ceb724c7",
+          "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "scope": [
+            "x86_64",
+            "linux"
+          ],
+          "selected": "7b792bc42d2d36f1c6b0cd4a8e1910ac91f5c740d775c073811dd15d177cbcba",
+          "signature": "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c"
+        },
+        "syscalls.connect": {
+          "archive_impl": "702ca0a20c160294aa47a1652f83b14037cec0b97d83ea8a36ab087d087306d5",
+          "missing_role": "the unified profile does not admit the MutPtr<sockaddr> type"
+        },
+        "syscalls.getsockname": {
+          "archive_impl": "6d4fe3fa6dfa02e5915a06a8adf8e4757ec95301bfe4013d9f84c2fc426b507a",
+          "missing_role": "the unified profile does not admit the MutPtr<sockaddr> type"
+        },
+        "syscalls.listen": {
+          "archive_impl": "fa97818ae89eba81f3c44d2db8b03baed9492dd072a49bc48d99d0dc93f47b07",
+          "missing_role": "scalar body line 2, column 5: expected let, return, or if"
+        },
+        "syscalls.read": {
+          "archive_impl": "3c031b9d4aeaeabca997a31c3b7210f6c4631d06176e3a1ed3ca1d73007ee04e",
+          "interface": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+          "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "scope": [
+            "x86_64",
+            "linux"
+          ],
+          "selected": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+          "signature": "68b526b5059f7a948be2372868046e3b5d74159c0427b564237bf12bfec0fa91"
+        },
+        "syscalls.socket": {
+          "archive_impl": "da76ccebec313bd8cd59bfaf97ff588c7001696d2b1d736549c97835ba8d072c",
+          "missing_role": "scalar body line 2, column 34: expected an expression"
+        },
+        "syscalls.write": {
+          "archive_impl": "964206d68d5b014cbed8f8e84a1e256e89f3202e777b22cabbf7836c662edc88",
+          "interface": "37a1a3eebb3bb09d9075bae07484c3137ca7465344564a952ba8d664cb8911b5",
+          "provided": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "public": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "scope": [
+            "x86_64",
+            "linux"
+          ],
+          "selected": "65e6369cadcce500030242b786c7380541fe5cc3064e6feb1703dd655ea2f97c",
+          "signature": "ac9e194923f7bb1ba295f2d036683ca3b5c3abaaeae7235b41f76eca3018252a"
+        }
+      },
+      "entry_refusal": "socket frame still requires address output bounds, socket contracts and descriptor ownership",
+      "frame": {
+        "application_admitted": false,
+        "close_order": [
+          "server",
+          "client",
+          "listener"
+        ],
+        "kind": "socket",
+        "length_slot_bytes": 4,
+        "missing": [
+          "socket",
+          "bind",
+          "listen",
+          "getsockname",
+          "connect",
+          "accept"
+        ],
+        "payload_bytes": 19,
+        "requirements": {
+          "linux_net.sockaddr_in_loopback": {
+            "function_signature_hash": "e1568c2b0e80834915952276c280ebc44b1f2aa860ed2a5a9665d3b821ba661f",
+            "package_slot": "linux_net",
+            "qualified_interface": "linux_net.sockaddr_in_loopback",
+            "required_contract_hash": "c765b2d24e3c45faa6206689bf092a99a37ed33babafa4dfe5b72c0bde548bf7",
+            "required_interface_hash": "9b7268b3807ce304620b39671c919da100c4668c77916913244a076351eaea13"
+          },
+          "linux_net.sockaddr_in_size": {
+            "function_signature_hash": "e779f6d7355ad50d2370a849f8dd48a7c8968fa77e5c64d61995ad38d845df87",
+            "package_slot": "linux_net",
+            "qualified_interface": "linux_net.sockaddr_in_size",
+            "required_contract_hash": "c9b4280c32e68d204db3f1c6d8d191d826160e77fe25813888aa707fe3a12d04",
+            "required_interface_hash": "2279cd2c628f3cf376d380738fad3a90c1c6c9ad0dc846bdc17761e7477eaae8"
+          }
+        },
+        "returned_length_checked": false,
+        "selected_layout": {
+          "layout": {
+            "abi": "linux-x86_64-sysv",
+            "body_hash": "aa35a6d9965621fe668ad340dd9e1fbda46fa76d0d434c998af8c2263eda3cb8",
+            "declaration_hash": "fc0ee5b11d681cc82910e01cdb4eae7828d690cea2b2238b5815d2ba4a1018b7",
+            "geometry": {
+              "alignment": 4,
+              "array_stride": 16,
+              "field_offsets": [
+                0,
+                2,
+                4,
+                8,
+                12
+              ],
+              "internal_padding": [],
+              "size": 16,
+              "trailing_padding": 0
+            },
+            "implementation_hash": "784aae39f704fa332069fc45750b2abeff7b11e46dfb2a2cdc97599919a1e89a",
+            "layout_hash": "ac1baf70c4426ff85fa1aa8578e4a8776440b69983d00c7a7086ba29613fe940",
+            "owner": "linux_net",
+            "owner_version_hash": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091",
+            "type_hash": "d0ac0b047eb59170efe48fc18c089ea4a172cdc18ca91d6b29cb00202e492c9e",
+            "version": 1
+          },
+          "linux_net.sockaddr_in_loopback": "d3e6ee306f71adcc819e8526d24a54370cf82a54e8f0597582df1a6da31292d1",
+          "linux_net.sockaddr_in_size": "784aae39f704fa332069fc45750b2abeff7b11e46dfb2a2cdc97599919a1e89a"
+        },
+        "source_hash": "e9eff9a521e7f118ca1f8951a63369377ceb5a972b907bdca56037c1d5a7fe25",
+        "version": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091"
+      },
+      "implementation": "c18a9169736826c65952e16d8f51e736e923c51c0f61ccc54ea9d59633c13be0",
+      "imports": {
+        "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+        "linux_net": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091",
+        "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      }
+    }
+  },
+  "pure": {
+    "child_frame": {
+      "contracts": {
+        "00677d2568c1fd4a265bbed43bcf76604e41391192af83bad2f540628810c080": "d45fc60d7a099e2542cb11621ede4433872a3a3347812cbb353dfbd800b9f6f3",
+        "15df0a3a6813bb5acac929b1f30af494b920e79584da268c5ab1ae3f438d22ca": "1523fae8f748d55e0e3dc8818e8b1a0f6bcfa22d7d5783cda15a906a2b861e0c",
+        "1b3dfd436cad3fb51e366d378d80a60455acaac0d27e39f45840b9f747341a4c": "18fd5ec35237bfe8b29c04b685edaada1fdb384eb9e7dffffb4b6fd6c4a886d2",
+        "99976d16fe05cc04823f04d609adf2691ef433ab44a7cbdf46c148e662f4b832": "4d3c1b306a698d2885b23eeed5fdfbc77e7eb79b9e720481710260b90f067956",
+        "da419db0c0d00bd4afdd61a2a653746b7727e90d19e550910cadc11f76b8bc9c": "7abf985d2fcfe221a3d331d43bf368e5f3e97b73f64b9726c55a8cc436121c1f"
+      },
+      "rejected": [
+        [
+          "parent_pid",
+          "2147483647",
+          "2147483646"
+        ],
+        [
+          "exec_error",
+          "raw < 0",
+          "raw <= 0"
+        ],
+        [
+          "retry_wait",
+          "-4",
+          "-10"
+        ],
+        [
+          "retry_wait",
+          "return still_pending;",
+          "return true;"
+        ],
+        [
+          "can_decode",
+          "produced != 4i32",
+          "produced != 2i32"
+        ],
+        [
+          "can_decode",
+          "return same_child;",
+          "return true;"
+        ],
+        [
+          "can_decode",
+          "waited != expected",
+          "waited == expected"
+        ],
+        [
+          "can_decode",
+          "released == false",
+          "released == true"
+        ]
+      ],
+      "requirement": {
+        "function_signature_hash": "ab0fdea6aecfda566500f5bc84165bb62ebb0d304d987d5d999096c1fa6c0467",
+        "package_slot": "syscall_example_ops",
+        "qualified_interface": "syscall_example_ops.wait_result",
+        "required_contract_hash": "345fe1e5516632d1cfa331f3c87cad1d2fa4680af5d37d32591fa4643546099e",
+        "required_interface_hash": "a9f9dc8515d662281eb944279e4fe233a419cc205ad113f72e58281742479779"
+      },
+      "version": "38690e424cef1d3e7610e7d861b53e94b1074dd0e2d882d81516afce866643e8"
+    },
+    "pipe_frame": {
+      "contracts": {
+        "4200b3091c7538829cb4ec8a25323b110acee839fbc1c2a050be49f93803dafa": "464e4405eb78a835eb3c305d80a4afab3b84bd19d756dcd2ec27f2a7194e6c65",
+        "7b84da8d15bf46fa61611deaf1b40d4e473526222628908cb4786992a523ba0f": "bf164e2711a7ae4fb91fb7209a30908cea0f0fc45312ac909b7385f1dc356857",
+        "80a455ddaf3526592cce048dc4daaee78d3f19eefa68e01c4ec354198319ae14": "f8f61e0e416145f6ee11f2fa5ade0cd2bfb3fcf559b58f4edb5557cc8f0a8782",
+        "bd8db4d62441aa1a48e12c5caee79803d07df9c5bda2350d249fcb162199f059": "36ea7943b2392c9eadd454f9b1aee681c669cea427e716e69fc3c60ee27fbd26",
+        "fd870fde0c627395bf49d88d010e8329835fbf3acecc8904baf2364d72eeec81": "df1be20ea208e5e2215fb45bdade9b472da10d3ffcf8b7f38976d439384e8fcb"
+      },
+      "rejected": [
+        [
+          "pair_prefix",
+          "8i32",
+          "4i32"
+        ],
+        [
+          "pair_fields",
+          "reader != writer",
+          "reader == writer"
+        ],
+        [
+          "poll_frame",
+          "6i32",
+          "4i32"
+        ],
+        [
+          "poll_continue",
+          "1000i32",
+          "10i32"
+        ],
+        [
+          "poll_continue",
+          "raw != 1",
+          "raw == -4 { return true; } if raw != 1"
+        ],
+        [
+          "poll_frame",
+          "return released;",
+          "return true;"
+        ]
+      ],
+      "requirement": {
+        "function_signature_hash": "6314ad8dc7395ebe83341414f071293dcab180f131403e31c4d59e1cc6bf636e",
+        "package_slot": "syscall_example_ops",
+        "qualified_interface": "syscall_example_ops.pipe_result",
+        "required_contract_hash": "cee688bbcce347b41b2e99e2db13d16ccdf5fdaf30cc92ed8935c4d82a569046",
+        "required_interface_hash": "f8baf59a376b02a138ebca09209dae489c1b863678b6edee9118e58571c60aaa"
+      },
+      "version": "927a82b24b237b9dbf145595bbfd8fc35d4323c1a503f0993e03df4743b00ceb"
+    },
+    "stream_frame": {
+      "contracts": {
+        "3138b0282d2e71a4d08a75e7c8418dcb6b72bd05198569a0a6bbc3ee5c82bdf6": "da8fe7a00a4aa0218221497a796b5e45a0776f9c2e5150bcc77c8f8df58ce42e",
+        "4a1d886a63bd24f80beebf4899732e2a1be582b34441300f87f23c2eafe42a3b": "54d1816625eae103de3540ae88ee88e86fe750ec54068f201d3ddee7709a819d",
+        "65ea67db0b6cde5c742eac10d2c6f2aa6abef4501b8a898d3e6f50c28bdc71f6": "0bf9d7feef87ebf1e4764024ba9d6a08dca23bf128567b570c0f9035efea47c4",
+        "7dce353e4eabbc1882913e0d8ff62e57c8371d1a104afe0457a079df155330c3": "338bcb3ea314fbcdecca814a101cf230c1f2ebb6d7c46e1758aea6d55ca60205",
+        "80a4284a254b1661e6f6689e327c31289ede92deb51a37c27a81c7eae897439c": "01b9dd1b38d93fb6720be3f1d7c12c913b2aff6a7fce1c0fef37ba63f652bd14",
+        "a279bcbdb5030a9972db54acea37973910012e04ad0683f4c1cf0bfd2dbfa5f8": "7f6fdcae8d30b824c8ed2cacedebc46235243e7ae8e239ed3ccc430c1e51a3ae",
+        "d11c0647a5f5b0993419ddcf4f552b8f0d79b028c46b501098c3418380ec5e15": "886675de56e3bb6830095ff5def1bf8fed851451ad06343df3f92f6c1eeb26e2"
+      },
+      "rejected": [
+        [
+          "send_extent",
+          "produced - sent",
+          "capacity - sent"
+        ],
+        [
+          "receive_end",
+          "stored != raw",
+          "stored < 0"
+        ],
+        [
+          "copy_open_error",
+          "return output;",
+          "return input;"
+        ],
+        [
+          "endpoint_frame",
+          "reported != 16i32",
+          "reported < 16i32"
+        ],
+        [
+          "loopback_fields",
+          "16777343u32",
+          "2130706433u32"
+        ],
+        [
+          "socket_word",
+          "2147483647",
+          "2147483648"
+        ],
+        [
+          "cleanup_depth",
+          "server == client",
+          "server == listener"
+        ]
+      ],
+      "requirement": {
+        "function_signature_hash": "267c193171ec30e964b8709aedbc027f7966955ebf813276a1f1ed376537cec9",
+        "package_slot": "syscall_example_ops",
+        "qualified_interface": "syscall_example_ops.advance",
+        "required_contract_hash": "199610a87098b5729d46c29bb39e27ebdc8bb1b003364ba3d2c22859c2ccb5fd",
+        "required_interface_hash": "94c225a36ca725bf334290429c2a1543e804ffb9895c49cbcc82e92321e65e88"
+      },
+      "version": "3be057dae6580a764d52a8687939dc8ea7c1cbe435496a23dc26a3e09bc13019"
+    }
+  },
+  "unchecked_builds": {
+    "0": {
+      "child_frame": {
+        "artifact_kind": "native",
+        "bindings": [
+          {
+            "impl_hash": "00677d2568c1fd4a265bbed43bcf76604e41391192af83bad2f540628810c080",
+            "interface_hash": "4439b8d729a96bc108d33f3486f990ea9d71ed32661fa4fa374ad73fffb88bbc",
+            "package_name": "child_frame"
+          },
+          {
+            "impl_hash": "1b3dfd436cad3fb51e366d378d80a60455acaac0d27e39f45840b9f747341a4c",
+            "interface_hash": "4e4a58a883e592baf2f0ec5becec63b66e07d5f0c0980d36630eeb4d299d2144",
+            "package_name": "child_frame"
+          },
+          {
+            "impl_hash": "15df0a3a6813bb5acac929b1f30af494b920e79584da268c5ab1ae3f438d22ca",
+            "interface_hash": "9e452b0fd85684b3f9e42a717e5bd62abd865f0000a99cfc2e2a33a8cef7c5d8",
+            "package_name": "child_frame"
+          },
+          {
+            "impl_hash": "99976d16fe05cc04823f04d609adf2691ef433ab44a7cbdf46c148e662f4b832",
+            "interface_hash": "9e5b7a098fe99b802294b10949e6e6e4c31372f4084f9b692d65418a45e7569b",
+            "package_name": "child_frame"
+          },
+          {
+            "impl_hash": "da419db0c0d00bd4afdd61a2a653746b7727e90d19e550910cadc11f76b8bc9c",
+            "interface_hash": "ea4ebaa312297c6fd172401f0371a2c9986cf5fecb5c356488af72d54f30852c",
+            "package_name": "child_frame"
+          },
+          {
+            "impl_hash": "2c9b4752df4e44fe22db9913c94cd8e13f683375b5126f44ce3ef16516f63a53",
+            "interface_hash": "a9f9dc8515d662281eb944279e4fe233a419cc205ad113f72e58281742479779",
+            "package_name": "syscall_example_ops"
+          }
+        ],
+        "capability_graph_digest": "192ff02491c4df30d3b1ee6cd5deea903570cd50c394c65aaaa1752f955e0735",
+        "generated_source_sha256": "944d432b2c4c2d90c0c5ef1fd983df8d699a14e88e10b0a9ca43f530f2073f2d",
+        "imports": {
+          "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+        },
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "2.5.8.1.1",
+        "native_resolutions": [],
+        "optimize": false,
+        "package_name": "child_frame",
+        "pinned_heavy_loop": null,
+        "pinned_heavy_policy": null,
+        "pinned_heavy_quantum_ns": null,
+        "resolved_dependencies": [
+          {
+            "importer": "child_frame",
+            "imports": {},
+            "library": "syscall_example_ops",
+            "version_hash": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+          }
+        ],
+        "runtime_profile": "auto",
+        "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+        "target": "linux-x86_64",
+        "version_hash": "38690e424cef1d3e7610e7d861b53e94b1074dd0e2d882d81516afce866643e8"
+      },
+      "linux_net": {
+        "artifact_kind": "native",
+        "bindings": [
+          {
+            "impl_hash": "784aae39f704fa332069fc45750b2abeff7b11e46dfb2a2cdc97599919a1e89a",
+            "interface_hash": "2279cd2c628f3cf376d380738fad3a90c1c6c9ad0dc846bdc17761e7477eaae8",
+            "package_name": "linux_net"
+          },
+          {
+            "impl_hash": "d3e6ee306f71adcc819e8526d24a54370cf82a54e8f0597582df1a6da31292d1",
+            "interface_hash": "9b7268b3807ce304620b39671c919da100c4668c77916913244a076351eaea13",
+            "package_name": "linux_net"
+          }
+        ],
+        "capability_graph_digest": "5fc7ea6b44acf28ad6e06103400718a61a6754ca5d91409f1cda3a2e32ec6f6b",
+        "generated_source_sha256": "67f2b98cb420d0793b2f3f803e6e2123764ece3de50c1407e597a686806dd0a6",
+        "imports": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "2.5.8.1.1",
+        "native_resolutions": [],
+        "optimize": false,
+        "package_name": "linux_net",
+        "pinned_heavy_loop": null,
+        "pinned_heavy_policy": null,
+        "pinned_heavy_quantum_ns": null,
+        "resolved_dependencies": [],
+        "runtime_profile": "auto",
+        "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+        "target": "linux-x86_64",
+        "version_hash": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091"
+      },
+      "pipe_frame": {
+        "artifact_kind": "native",
+        "bindings": [
+          {
+            "impl_hash": "bd8db4d62441aa1a48e12c5caee79803d07df9c5bda2350d249fcb162199f059",
+            "interface_hash": "5df4fabed69fca88b9e97ad032064172ec8328ea15982120a069e740c998e129",
+            "package_name": "pipe_frame"
+          },
+          {
+            "impl_hash": "80a455ddaf3526592cce048dc4daaee78d3f19eefa68e01c4ec354198319ae14",
+            "interface_hash": "7280dafab5ff224920e9669852bea0cfaad6c47731e18f5dc8b5b7f0222af70f",
+            "package_name": "pipe_frame"
+          },
+          {
+            "impl_hash": "fd870fde0c627395bf49d88d010e8329835fbf3acecc8904baf2364d72eeec81",
+            "interface_hash": "b95edbc2906799d780cd79ed7b1337ff3d7b1b0213cb40f6e54fe01e025b7518",
+            "package_name": "pipe_frame"
+          },
+          {
+            "impl_hash": "7b84da8d15bf46fa61611deaf1b40d4e473526222628908cb4786992a523ba0f",
+            "interface_hash": "ca28f46a882f259c5a46b16566f73bddaef4ada6c7a975568afbdfd7cb87928b",
+            "package_name": "pipe_frame"
+          },
+          {
+            "impl_hash": "4200b3091c7538829cb4ec8a25323b110acee839fbc1c2a050be49f93803dafa",
+            "interface_hash": "e42d6db599368ad192a5cc25707600e90342cdfa93c5d83bcc3971224768baba",
+            "package_name": "pipe_frame"
+          },
+          {
+            "impl_hash": "25e0db4fb2006139fa046e814c9721a36d96ffed363e64cbf990241994cd1005",
+            "interface_hash": "f8baf59a376b02a138ebca09209dae489c1b863678b6edee9118e58571c60aaa",
+            "package_name": "syscall_example_ops"
+          }
+        ],
+        "capability_graph_digest": "06155a2db54c5b636e44dbc03b1bbc63c56debd700ca8d00f2fe0e02ce88eb69",
+        "generated_source_sha256": "51315d6685c09e00bd5bcb14bec5c78ccc740900300724b6dad7a829d2bea179",
+        "imports": {
+          "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+        },
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "2.5.8.1.1",
+        "native_resolutions": [],
+        "optimize": false,
+        "package_name": "pipe_frame",
+        "pinned_heavy_loop": null,
+        "pinned_heavy_policy": null,
+        "pinned_heavy_quantum_ns": null,
+        "resolved_dependencies": [
+          {
+            "importer": "pipe_frame",
+            "imports": {},
+            "library": "syscall_example_ops",
+            "version_hash": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+          }
+        ],
+        "runtime_profile": "auto",
+        "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+        "target": "linux-x86_64",
+        "version_hash": "927a82b24b237b9dbf145595bbfd8fc35d4323c1a503f0993e03df4743b00ceb"
+      },
+      "stream_frame": {
+        "artifact_kind": "native",
+        "bindings": [
+          {
+            "impl_hash": "a279bcbdb5030a9972db54acea37973910012e04ad0683f4c1cf0bfd2dbfa5f8",
+            "interface_hash": "38c2997e5d584996ab7c55371065abab7c93af932d92ecbb25e09e477e69d5ec",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "80a4284a254b1661e6f6689e327c31289ede92deb51a37c27a81c7eae897439c",
+            "interface_hash": "38f12135afd88d6453ea32415fcde62ee645e658ecda798beadb6673e37b4801",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "4a1d886a63bd24f80beebf4899732e2a1be582b34441300f87f23c2eafe42a3b",
+            "interface_hash": "6eec4e8b17de59ec09abb23c05a4e940d05e000eef9ffabedaaa81ec0aea3fd8",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "d11c0647a5f5b0993419ddcf4f552b8f0d79b028c46b501098c3418380ec5e15",
+            "interface_hash": "7f2713a92f0ebe64b77498c058995b969455b841f31f682d40418125c8c366eb",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "3138b0282d2e71a4d08a75e7c8418dcb6b72bd05198569a0a6bbc3ee5c82bdf6",
+            "interface_hash": "bfcb521d70a5a603b1a8c795583e6ff8dcdd751c4e1453243e2512c75ed2ee3c",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "65ea67db0b6cde5c742eac10d2c6f2aa6abef4501b8a898d3e6f50c28bdc71f6",
+            "interface_hash": "c19645fefe9e7d73346fc10851d1a817f3d00cfe4d3d2bc17dca20542136bdc0",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "7dce353e4eabbc1882913e0d8ff62e57c8371d1a104afe0457a079df155330c3",
+            "interface_hash": "db4e3c55ad637e786a48f7a63f8765514ed8605265be0af13e6c8425d84da6f3",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "bd3574148e0edc0e0e4f0235239dfa6ba496b8f87fb0cbcfc4d5ebaebbe5759b",
+            "interface_hash": "94c225a36ca725bf334290429c2a1543e804ffb9895c49cbcc82e92321e65e88",
+            "package_name": "syscall_example_ops"
+          }
+        ],
+        "capability_graph_digest": "f77eec43b4545b55617e909835bbe7c0cec974b2b083a6e91654b31bdb25a567",
+        "generated_source_sha256": "8856c57f71b66cc55182fc06f58196d565c3f3613ace5be5e1046e15586b6989",
+        "imports": {
+          "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+        },
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "2.5.8.1.1",
+        "native_resolutions": [],
+        "optimize": false,
+        "package_name": "stream_frame",
+        "pinned_heavy_loop": null,
+        "pinned_heavy_policy": null,
+        "pinned_heavy_quantum_ns": null,
+        "resolved_dependencies": [
+          {
+            "importer": "stream_frame",
+            "imports": {},
+            "library": "syscall_example_ops",
+            "version_hash": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+          }
+        ],
+        "runtime_profile": "auto",
+        "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+        "target": "linux-x86_64",
+        "version_hash": "3be057dae6580a764d52a8687939dc8ea7c1cbe435496a23dc26a3e09bc13019"
+      }
+    },
+    "3": {
+      "child_frame": {
+        "artifact_kind": "native",
+        "bindings": [
+          {
+            "impl_hash": "00677d2568c1fd4a265bbed43bcf76604e41391192af83bad2f540628810c080",
+            "interface_hash": "4439b8d729a96bc108d33f3486f990ea9d71ed32661fa4fa374ad73fffb88bbc",
+            "package_name": "child_frame"
+          },
+          {
+            "impl_hash": "1b3dfd436cad3fb51e366d378d80a60455acaac0d27e39f45840b9f747341a4c",
+            "interface_hash": "4e4a58a883e592baf2f0ec5becec63b66e07d5f0c0980d36630eeb4d299d2144",
+            "package_name": "child_frame"
+          },
+          {
+            "impl_hash": "15df0a3a6813bb5acac929b1f30af494b920e79584da268c5ab1ae3f438d22ca",
+            "interface_hash": "9e452b0fd85684b3f9e42a717e5bd62abd865f0000a99cfc2e2a33a8cef7c5d8",
+            "package_name": "child_frame"
+          },
+          {
+            "impl_hash": "99976d16fe05cc04823f04d609adf2691ef433ab44a7cbdf46c148e662f4b832",
+            "interface_hash": "9e5b7a098fe99b802294b10949e6e6e4c31372f4084f9b692d65418a45e7569b",
+            "package_name": "child_frame"
+          },
+          {
+            "impl_hash": "da419db0c0d00bd4afdd61a2a653746b7727e90d19e550910cadc11f76b8bc9c",
+            "interface_hash": "ea4ebaa312297c6fd172401f0371a2c9986cf5fecb5c356488af72d54f30852c",
+            "package_name": "child_frame"
+          },
+          {
+            "impl_hash": "2c9b4752df4e44fe22db9913c94cd8e13f683375b5126f44ce3ef16516f63a53",
+            "interface_hash": "a9f9dc8515d662281eb944279e4fe233a419cc205ad113f72e58281742479779",
+            "package_name": "syscall_example_ops"
+          }
+        ],
+        "capability_graph_digest": "192ff02491c4df30d3b1ee6cd5deea903570cd50c394c65aaaa1752f955e0735",
+        "generated_source_sha256": "944d432b2c4c2d90c0c5ef1fd983df8d699a14e88e10b0a9ca43f530f2073f2d",
+        "imports": {
+          "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+        },
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "2.5.8.1.1",
+        "native_resolutions": [],
+        "optimize": true,
+        "package_name": "child_frame",
+        "pinned_heavy_loop": null,
+        "pinned_heavy_policy": null,
+        "pinned_heavy_quantum_ns": null,
+        "resolved_dependencies": [
+          {
+            "importer": "child_frame",
+            "imports": {},
+            "library": "syscall_example_ops",
+            "version_hash": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+          }
+        ],
+        "runtime_profile": "auto",
+        "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+        "target": "linux-x86_64",
+        "version_hash": "38690e424cef1d3e7610e7d861b53e94b1074dd0e2d882d81516afce866643e8"
+      },
+      "linux_net": {
+        "artifact_kind": "native",
+        "bindings": [
+          {
+            "impl_hash": "784aae39f704fa332069fc45750b2abeff7b11e46dfb2a2cdc97599919a1e89a",
+            "interface_hash": "2279cd2c628f3cf376d380738fad3a90c1c6c9ad0dc846bdc17761e7477eaae8",
+            "package_name": "linux_net"
+          },
+          {
+            "impl_hash": "d3e6ee306f71adcc819e8526d24a54370cf82a54e8f0597582df1a6da31292d1",
+            "interface_hash": "9b7268b3807ce304620b39671c919da100c4668c77916913244a076351eaea13",
+            "package_name": "linux_net"
+          }
+        ],
+        "capability_graph_digest": "5fc7ea6b44acf28ad6e06103400718a61a6754ca5d91409f1cda3a2e32ec6f6b",
+        "generated_source_sha256": "67f2b98cb420d0793b2f3f803e6e2123764ece3de50c1407e597a686806dd0a6",
+        "imports": {},
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "2.5.8.1.1",
+        "native_resolutions": [],
+        "optimize": true,
+        "package_name": "linux_net",
+        "pinned_heavy_loop": null,
+        "pinned_heavy_policy": null,
+        "pinned_heavy_quantum_ns": null,
+        "resolved_dependencies": [],
+        "runtime_profile": "auto",
+        "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+        "target": "linux-x86_64",
+        "version_hash": "e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091"
+      },
+      "pipe_frame": {
+        "artifact_kind": "native",
+        "bindings": [
+          {
+            "impl_hash": "bd8db4d62441aa1a48e12c5caee79803d07df9c5bda2350d249fcb162199f059",
+            "interface_hash": "5df4fabed69fca88b9e97ad032064172ec8328ea15982120a069e740c998e129",
+            "package_name": "pipe_frame"
+          },
+          {
+            "impl_hash": "80a455ddaf3526592cce048dc4daaee78d3f19eefa68e01c4ec354198319ae14",
+            "interface_hash": "7280dafab5ff224920e9669852bea0cfaad6c47731e18f5dc8b5b7f0222af70f",
+            "package_name": "pipe_frame"
+          },
+          {
+            "impl_hash": "fd870fde0c627395bf49d88d010e8329835fbf3acecc8904baf2364d72eeec81",
+            "interface_hash": "b95edbc2906799d780cd79ed7b1337ff3d7b1b0213cb40f6e54fe01e025b7518",
+            "package_name": "pipe_frame"
+          },
+          {
+            "impl_hash": "7b84da8d15bf46fa61611deaf1b40d4e473526222628908cb4786992a523ba0f",
+            "interface_hash": "ca28f46a882f259c5a46b16566f73bddaef4ada6c7a975568afbdfd7cb87928b",
+            "package_name": "pipe_frame"
+          },
+          {
+            "impl_hash": "4200b3091c7538829cb4ec8a25323b110acee839fbc1c2a050be49f93803dafa",
+            "interface_hash": "e42d6db599368ad192a5cc25707600e90342cdfa93c5d83bcc3971224768baba",
+            "package_name": "pipe_frame"
+          },
+          {
+            "impl_hash": "25e0db4fb2006139fa046e814c9721a36d96ffed363e64cbf990241994cd1005",
+            "interface_hash": "f8baf59a376b02a138ebca09209dae489c1b863678b6edee9118e58571c60aaa",
+            "package_name": "syscall_example_ops"
+          }
+        ],
+        "capability_graph_digest": "06155a2db54c5b636e44dbc03b1bbc63c56debd700ca8d00f2fe0e02ce88eb69",
+        "generated_source_sha256": "51315d6685c09e00bd5bcb14bec5c78ccc740900300724b6dad7a829d2bea179",
+        "imports": {
+          "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+        },
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "2.5.8.1.1",
+        "native_resolutions": [],
+        "optimize": true,
+        "package_name": "pipe_frame",
+        "pinned_heavy_loop": null,
+        "pinned_heavy_policy": null,
+        "pinned_heavy_quantum_ns": null,
+        "resolved_dependencies": [
+          {
+            "importer": "pipe_frame",
+            "imports": {},
+            "library": "syscall_example_ops",
+            "version_hash": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+          }
+        ],
+        "runtime_profile": "auto",
+        "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+        "target": "linux-x86_64",
+        "version_hash": "927a82b24b237b9dbf145595bbfd8fc35d4323c1a503f0993e03df4743b00ceb"
+      },
+      "stream_frame": {
+        "artifact_kind": "native",
+        "bindings": [
+          {
+            "impl_hash": "a279bcbdb5030a9972db54acea37973910012e04ad0683f4c1cf0bfd2dbfa5f8",
+            "interface_hash": "38c2997e5d584996ab7c55371065abab7c93af932d92ecbb25e09e477e69d5ec",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "80a4284a254b1661e6f6689e327c31289ede92deb51a37c27a81c7eae897439c",
+            "interface_hash": "38f12135afd88d6453ea32415fcde62ee645e658ecda798beadb6673e37b4801",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "4a1d886a63bd24f80beebf4899732e2a1be582b34441300f87f23c2eafe42a3b",
+            "interface_hash": "6eec4e8b17de59ec09abb23c05a4e940d05e000eef9ffabedaaa81ec0aea3fd8",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "d11c0647a5f5b0993419ddcf4f552b8f0d79b028c46b501098c3418380ec5e15",
+            "interface_hash": "7f2713a92f0ebe64b77498c058995b969455b841f31f682d40418125c8c366eb",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "3138b0282d2e71a4d08a75e7c8418dcb6b72bd05198569a0a6bbc3ee5c82bdf6",
+            "interface_hash": "bfcb521d70a5a603b1a8c795583e6ff8dcdd751c4e1453243e2512c75ed2ee3c",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "65ea67db0b6cde5c742eac10d2c6f2aa6abef4501b8a898d3e6f50c28bdc71f6",
+            "interface_hash": "c19645fefe9e7d73346fc10851d1a817f3d00cfe4d3d2bc17dca20542136bdc0",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "7dce353e4eabbc1882913e0d8ff62e57c8371d1a104afe0457a079df155330c3",
+            "interface_hash": "db4e3c55ad637e786a48f7a63f8765514ed8605265be0af13e6c8425d84da6f3",
+            "package_name": "stream_frame"
+          },
+          {
+            "impl_hash": "bd3574148e0edc0e0e4f0235239dfa6ba496b8f87fb0cbcfc4d5ebaebbe5759b",
+            "interface_hash": "94c225a36ca725bf334290429c2a1543e804ffb9895c49cbcc82e92321e65e88",
+            "package_name": "syscall_example_ops"
+          }
+        ],
+        "capability_graph_digest": "f77eec43b4545b55617e909835bbe7c0cec974b2b083a6e91654b31bdb25a567",
+        "generated_source_sha256": "8856c57f71b66cc55182fc06f58196d565c3f3613ace5be5e1046e15586b6989",
+        "imports": {
+          "syscall_example_ops:native_package": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+        },
+        "language_component_registry_digest": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+        "language_version": "2.5.8.1.1",
+        "native_resolutions": [],
+        "optimize": true,
+        "package_name": "stream_frame",
+        "pinned_heavy_loop": null,
+        "pinned_heavy_policy": null,
+        "pinned_heavy_quantum_ns": null,
+        "resolved_dependencies": [
+          {
+            "importer": "stream_frame",
+            "imports": {},
+            "library": "syscall_example_ops",
+            "version_hash": "28dce4556338c343ebfcfc9d1807c9129960c86bcdb9d25cea24c6888a82bbc7"
+          }
+        ],
+        "runtime_profile": "auto",
+        "rustc": "rustc 1.85.1 (4eb161250 2025-03-15)",
+        "target": "linux-x86_64",
+        "version_hash": "3be057dae6580a764d52a8687939dc8ea7c1cbe435496a23dc26a3e09bc13019"
+      }
+    }
+  }
+}

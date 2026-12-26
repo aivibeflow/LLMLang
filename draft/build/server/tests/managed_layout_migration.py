@@ -38,7 +38,7 @@ def structure_shapes(declarations):
 
 
 def legacy_shapes(executable, root):
-    managed = Path(__file__).resolve().parents[3] / "examples/0010-balance-transfer/managed.py"
+    managed = Path(__file__).with_name("historical") / "managed.py"
     fixture = runpy.run_path(str(managed))
     with server(executable, root / "legacy-author") as client:
         committed, _ = fixture["publish"](client.call)

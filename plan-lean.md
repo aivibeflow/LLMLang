@@ -78,16 +78,19 @@ relationship.
 
 ### LEAN-00. Freeze the first claim and fixtures
 
-**Depends on:** none.  
-Use P01 from the Dafny plan. Record exact package, function, contract,
-edition, target, toolchain, expected ABI, and admitted instruction
-subset. Specify observation boundaries and the preconditions on the
-source and destination regions, lengths, stack, and address arithmetic.
-Define which state is observable and which ABI scratch is exempt. Reject
-inputs outside the chosen profile rather than make the theorem vacuous.
-Record a runnable baseline through ordinary publication and native
-execution; if source support is missing, record the corresponding
-Dafny-plan dependency rather than replacing the real body with a fixture.
+**Depends on:** the P01 specification from [D00](plan-dafny.md#d00-establish-the-common-corpus-and-current-coverage).
+
+Pin its revision and test vectors. Carry over the count domain, disjoint
+borrows, exclusive destination access, address bounds and zero-length
+rule. Define the observable state, permitted writes, stack assumptions,
+ABI scratch, target, toolchain and admitted instruction subset. Treat
+any smaller machine domain as a separate, explicitly restricted claim.
+Show that the domain admits the positive fixtures.
+
+Record the exact package, function, contract, edition and native baseline
+when available. If support is missing, identify the outstanding D02–D05
+work. This stage can finish specifying the claim while LEAN-01 and
+LEAN-03 await the real package.
 
 **Exit:** A shared contract, exact scope and test matrix cover zero length,
 a normal copy, the largest chosen boundary cases, and faulty source and
@@ -96,7 +99,9 @@ admitted machine counts or restricted to a specified cap.
 
 ### LEAN-01. Bind the typed SPG subject to Lean semantics
 
-**Depends on:** LEAN-00 and the required P01 source constructs.  
+**Depends on:** LEAN-00 and the published, replayable P01 case from
+[D05](plan-dafny.md#d05-ship-the-first-two-end-to-end-cases). P02 is independent.
+
 Give the admitted typed fragment an executable reference semantics in
 Lean, including typed memory regions, bounds, normal return and ordered
 memory effects where observable. Import canonical records and pin their
@@ -129,7 +134,11 @@ undeclared axioms or unchecked solver results in an unconditional claim.
 
 ### LEAN-03. Establish the exact linked machine subject
 
-**Depends on:** LEAN-00. Can run alongside LEAN-01 and LEAN-02.  
+**Depends on:** LEAN-00 and the same published P01 case from
+[D05](plan-dafny.md#d05-ship-the-first-two-end-to-end-cases) as LEAN-01.
+The artifact inventory can start earlier. The build can run alongside
+LEAN-01 and LEAN-02.
+
 Build through the selected existing native route, initially with one
 pinned optimization level and with supported instructions only. Capture
 the final ELF, entry symbol, executable extent, relocation and load
@@ -141,8 +150,10 @@ Bind machine semantics to decoded bytes; a separately rendered listing
 can help diagnosis but is not the checked artifact.
 
 **Exit:** The receipt identifies the exact runnable artifact and admitted
-entry bytes. Unsupported instructions, unaccounted relocations, hidden
-calls and mismatched code or ABI pins fail closed.
+entry bytes. Reproduce the ordinary native baseline for the exact
+package and D00 specification revision. Unsupported instructions,
+unaccounted relocations, hidden calls and mismatched code or ABI pins
+fail closed.
 
 ### LEAN-04. Check source-to-machine preservation
 
@@ -163,7 +174,9 @@ all admitted inputs, or reports a smaller scope explicitly. A changed
 store offset, reordered observable effect where applicable, bad
 callee-saved register handling, modified reachable instruction or
 unresolved helper cannot satisfy the original claim. An equality of
-return values alone is insufficient.
+return values alone is insufficient. Reject an out-of-frame write to
+caller memory even when a later store restores its original value.
+Check the absence of buffer accesses on the zero-length path.
 
 ### LEAN-05. Compose the claim and admit scoped evidence
 
@@ -197,12 +210,18 @@ of the first routine.
 
 **Exit:** At least one optimization variant and one compositional
 provider case demonstrate exact binding and failure on invalid evidence.
+In an adopting import profile, apply the
+[shared dependency replacement regression](plan-dafny.md#shared-dependency-replacement-regression)
+to a reachable provider. Change the transitive implementation with the
+same direct provider version. Recheck the affected bridge and composition
+premises, refuse a stale artifact receipt and replay the original ELF
+with its recorded dependencies.
 Any broader coverage is reported as a separately checked increment.
 
 ## 3. First implementation pull request
 
-Start with LEAN-00 and LEAN-01 for the smallest source fragment that
-matches P01. Record the existing build route and fail closed at the
+Start with LEAN-00. Add LEAN-01 as soon as the D05 P01 package is
+available. Record the existing build route and fail closed at the
 first unsupported node or unknown machine dependency. In parallel,
 prepare the artifact and ABI inventory from LEAN-03; do not wait for
 compiler self-hosting. The first checkpoint is a replayable Lean source
@@ -211,3 +230,15 @@ claim bound to an exact SPG package, not an end-to-end binary claim.
 ## Related kernel research
 
 [X64 end-to-end verification research](research/runtime-and-systems/RT-38/RT-38-SEL4-X64-END-TO-END.md) extends the source-to-binary proof approach to an explicitly privileged kernel profile. The hosted copy milestone remains unchanged and does not certify the kernel. Reuse checked source and translation machinery; separate machine semantics, policy, initialization, concurrency and optional external l4v replay.
+
+## Task register
+
+| ID | Status | Depends on | ADRs | Edition / profile | Acceptance | Negative control | Evidence | Remaining |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| LEAN-00 | planned | D00:P01 | 018, 039 | Linux x86-64 System V | Pin P01 domain and observation boundaries | Reject a vacuous input domain | - | Freeze fixtures and ABI assumptions |
+| LEAN-01 | planned | LEAN-00, D05:P01 | 018, 039 | P01 typed SPG | Replay the decoded Lean proposition | Reject a changed observation order | - | Check decoding and semantic correspondence |
+| LEAN-02 | planned | LEAN-01 | 018, 052 | P01 Lean source | Prove copy, bounds, frame and termination | Reject an off-by-one write | - | Audit axioms and proof dependencies |
+| LEAN-03 | planned | LEAN-00, D05:P01 | 018, 039 | Linux x86-64 ELF | Identify exact linked bytes and callees | Reject an unresolved helper | - | Capture ABI, relocations and load assumptions |
+| LEAN-04 | planned | LEAN-01, LEAN-03 | 018, 039 | P01 machine semantics | Prove source-to-machine preservation | Reject a restored out-of-frame write | - | Check effects, return and termination |
+| LEAN-05 | planned | LEAN-02, LEAN-04 | 018, 069 | P01 composed theorem | Replay composed theorem from fresh checkout | Refuse missing proof dependencies | - | Record assumptions and exact scope |
+| LEAN-06 | planned | LEAN-05 | 018, 069, 073, 075 | optimized and provider cases | Validate optimization and external call separately | Reject stale transitive provider evidence | - | Compare validation costs and reuse |

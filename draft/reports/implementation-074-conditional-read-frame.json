@@ -1,0 +1,291 @@
+{
+  "evidence": {
+    "admitted": false,
+    "caller_requires": [
+      "length <= 9223372036854775807",
+      "live initialized exclusive destination through observation",
+      "receiver, result and errno storage disjoint from destination",
+      "stable applicable synchronous buffered Linux descriptor",
+      "no alias, signal or external interference through observation"
+    ],
+    "checks": {
+      "eof/deferred_write": {
+        "query": "240e373c85f88ee40d4a53029c44f39b132ce876d88f4edc6af4d62d9d233bfb",
+        "result": "sat"
+      },
+      "eof/frame": {
+        "query": "2152e4b3b4e2faf2cbe2a0e0615e7a237bf3ab49187a2db307aed399bc4755ff",
+        "result": "unsat"
+      },
+      "eof/interfering_write": {
+        "query": "0ee4c1e20b134a289218911a006bc14ebcff0688aad2a0b4ef86f53aa85f9960",
+        "result": "sat"
+      },
+      "eof/unbounded_write": {
+        "query": "96ccb0e3243c2e922f055e5a63ef5f3aebb3506052d1fc68f2ba2ea1f59f5713",
+        "result": "sat"
+      },
+      "error/deferred_write": {
+        "query": "5c80fdb293e12449f12c73d43bea1bd1778bf8c1aea9dc0cee55eb7dde49d731",
+        "result": "sat"
+      },
+      "error/dirty_suffix": {
+        "query": "7a3c66ffc84936981469d2c5cc98fae4fe8574c691c349127b63e5434c36241d",
+        "result": "sat"
+      },
+      "error/frame": {
+        "query": "f26ab550cc3c13fbeee6d281aed13a2d6e43c56587cb6c2d4fc36e8dccdbaabc",
+        "result": "unsat"
+      },
+      "error/interfering_write": {
+        "query": "1b327723ca8cdf604b1223058800982c8e9bcf5cd8473c31a1eed1954a185a52",
+        "result": "sat"
+      },
+      "error/unbounded_write": {
+        "query": "52523a082ff335cd58723c9594cc3225e067b337cf0cf070822e8cad16015eb4",
+        "result": "sat"
+      },
+      "progress/deferred_write": {
+        "query": "9b520e90a23bbac1375eb1a3412db8555b10c88cd8eca2ed2e87c995fc7a6b99",
+        "result": "sat"
+      },
+      "progress/frame": {
+        "query": "da34dadb9dc8e3786527621ba3a2b1591db3c868b25a39981277e35ce081f5b4",
+        "result": "unsat"
+      },
+      "progress/interfering_write": {
+        "query": "94b1b47f01b5ec56994005c7c9eb16cd7a7624e7fb8a3c1f5e80074a000f3e64",
+        "result": "sat"
+      },
+      "progress/unbounded_write": {
+        "query": "2f1edf81ded2c153463fe37f01e7a10fd49022dcae3e35b461b1b80875c62436",
+        "result": "sat"
+      },
+      "retry/deferred_write": {
+        "query": "2b9b7b09e4d9f91583a2ad26cdce5c94114334c9e10fda06d2d7299024aad6d6",
+        "result": "sat"
+      },
+      "retry/dirty_suffix": {
+        "query": "ffc4cebaa393653c063ca094fe3acb0ddda00eb9717afaa11eeab1df0585c17f",
+        "result": "sat"
+      },
+      "retry/frame": {
+        "query": "e3489edd3f0072f5c8796481e047907bacaffd60f71f2768cfe280c97b602f2e",
+        "result": "unsat"
+      },
+      "retry/interfering_write": {
+        "query": "9b792f22a1d7fc5fcbd8798887a92aafb5ae465cf25b552bd1c0f1aa68610514",
+        "result": "sat"
+      },
+      "retry/unbounded_write": {
+        "query": "b72b583c73d9ebad54e7abf31f39420676b44e8af014b60b2657320e07931651",
+        "result": "sat"
+      }
+    },
+    "complete": "complete_without_new_loan",
+    "error": "end_call_loan_then_return",
+    "invalid_access": "return without kernel loan or prefix change",
+    "kernel": {
+      "call": {
+        "binding": {
+          "binding_arch": "x86_64",
+          "binding_os": "linux",
+          "interface": {
+            "interface_hash": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e",
+            "name": "syscalls.read",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+          },
+          "provider_inputs_hash": "3f60fc90b89834fe45eff63a2d2dec429b3d556349c72b94355ee9122c4494da",
+          "target_arch": "x86_64",
+          "target_os": "linux"
+        },
+        "callee_impl_hash": "ee30be7192c42af4629e78a1e56f32b68c6d21f1df37be1d25039d0746b91627",
+        "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "errno": [
+        -4095,
+        -1
+      ],
+      "errno_suffix": "unspecified",
+      "every_normal_return": {
+        "deferred": false,
+        "retained": false,
+        "writes_only": "[base+p,base+n)"
+      },
+      "primitive": {
+        "binding": {
+          "binding_arch": "x86_64",
+          "binding_os": "linux",
+          "interface": {
+            "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+            "name": "builtin.syscall",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+          },
+          "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+          "target_arch": "x86_64",
+          "target_os": "linux"
+        },
+        "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "provider_query": "345b98ff27ba5f7d4968272e6c81f348f778f67444ae90a9b722b36af4207451",
+      "query_hash": "5978dd01dedfa20d5611956ead76b3287acc98ab7337e8bab9b8f311160383dd",
+      "scope": "native synchronous Linux read, no interposition, excluding direct and asynchronous IO",
+      "status": "ASSUMED",
+      "success_count_max": "min(n-p,0x7ffff000)",
+      "target": [
+        "x86_64",
+        "linux"
+      ]
+    },
+    "loan_scope": [
+      {
+        "duration": "selected_call",
+        "mode": "exclusive",
+        "parameter": 0
+      },
+      {
+        "duration": "selected_call",
+        "mode": "exclusive",
+        "parameter": 1,
+        "range": "[cursor,length)"
+      }
+    ],
+    "normal_return": "foreign access ends before matching the owned outcome",
+    "positive": "release then advance by the reported count",
+    "prefix_induction": {
+      "eof/missing_frame": {
+        "query": "9642c59728ce32ee17f0a3fcbc7cc8381eb98a5fdf74a7cb1a9fb5e32eb34471",
+        "result": "sat"
+      },
+      "eof/overreported_count": {
+        "query": "82fd6b1967d534f350fc159a01fe498bd851270f6c7327fc69a9c89ebb070eea",
+        "result": "sat"
+      },
+      "eof/preserve": {
+        "query": "ae6340bc4d8d6f55b8fd7348c8feff242a1a36d6a4f9b85f1e7793cfb36fea0d",
+        "result": "unsat"
+      },
+      "error/missing_frame": {
+        "query": "565db86182f1f0add0d89a544534a10e00c21e805a3b4770492a011539d816a2",
+        "result": "sat"
+      },
+      "error/overreported_count": {
+        "query": "da726a976d824290ddcec17f0bc2d93a08f8ae49edc4fa3c1c4c72236ed17779",
+        "result": "sat"
+      },
+      "error/preserve": {
+        "query": "d332280e8b02464238b84bf1b883139278cb23964f8b10ccf21b80484e013bc7",
+        "result": "unsat"
+      },
+      "progress/missing_frame": {
+        "query": "5cc338b3df8350c52b49ce8f8812c48acce246f293f91c6ad14e3e681c0fd51d",
+        "result": "sat"
+      },
+      "progress/overreported_count": {
+        "query": "3dc0cf965e2f1f551289b1ae4a9866945bf9620ed07474995afb54aae0c19032",
+        "result": "sat"
+      },
+      "progress/preserve": {
+        "query": "66313388bdd9ad6e2ca242ce9fac55f789ce8436b76423511b02a9df677ad4cf",
+        "result": "unsat"
+      },
+      "retry/missing_frame": {
+        "query": "9622be9b5e58f5ea918397a337ac08332611c7b2b226a461082b9ecb43c35b67",
+        "result": "sat"
+      },
+      "retry/overreported_count": {
+        "query": "fae4c54869cdbb520e69ea9e7644b221bddc06e751ad779a9869ef0cbf977ad5",
+        "result": "sat"
+      },
+      "retry/preserve": {
+        "query": "38d09c4915b835aa99a9f7953e0e8c605ee91acd11bf9f2c0739af34499fc3e5",
+        "result": "unsat"
+      }
+    },
+    "progress_query": "68409f1343ced77254a95c3ae13b365640c0d2cd663c1cc96224d503b41f6bb9",
+    "result": "nominal_values_contain_no_borrow",
+    "retry": "end_call_loan_then_retry_at_same_cursor",
+    "status": "CHECKED_CONDITIONAL",
+    "stream_position_and_content_isolation": "unproved",
+    "termination": "unproved"
+  },
+  "observations": {
+    "read": [
+      "0 6 Ok(Bytes(2))",
+      "2 4 Err(Interrupted)",
+      "2 4 Ok(Bytes(2))",
+      "4 2 Ok(Eof)"
+    ],
+    "source": "8037f72f2cd8ff00c66c097bc56c9de20ecbffea204e475c908f82c2cd16d90a",
+    "status": "unchecked",
+    "writes": [
+      {
+        "calls": [
+          [
+            0,
+            6,
+            "0x2"
+          ],
+          [
+            2,
+            4,
+            "-1 EFBIG"
+          ]
+        ],
+        "cause": "Other",
+        "injected_eintr": false,
+        "transferred": 2
+      },
+      {
+        "calls": [
+          [
+            0,
+            6,
+            "0x2"
+          ],
+          [
+            2,
+            4,
+            "-1 EINTR"
+          ],
+          [
+            2,
+            4,
+            "0x2"
+          ],
+          [
+            4,
+            2,
+            "-1 EFBIG"
+          ]
+        ],
+        "cause": "Other",
+        "injected_eintr": true,
+        "transferred": 4
+      }
+    ]
+  },
+  "reader": {
+    "interface": "6b0c837ec4153365f82379cde86c322649c3dfe09f0961c212a25e64cdace5c8",
+    "provided": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907",
+    "public": "e32822e53a58d3fae394ba8e70159de7ad5dd5e7cc205fb912f73776a0a5c907",
+    "selected": "90fe191633b62f2cb8405586009c94d3ed6c22ecb44b9bbe6058d0651bccdd2e",
+    "signature": "eec74cdfed96840264c98700426a5ec5862d09074308f59e438b5c76abd0ac7d"
+  },
+  "requirement": {
+    "function_signature_hash": "68b526b5059f7a948be2372868046e3b5d74159c0427b564237bf12bfec0fa91",
+    "package_slot": "syscalls",
+    "qualified_interface": "syscalls.read",
+    "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+    "required_interface_hash": "b6d5a4e68e346421c285e824941e3a7dca1714fe24db79359029436008a8df6e"
+  },
+  "site": "5fa403c8306b46c76e09e58121774c72e6a79480e0b7b1c0000dafd3136bd059",
+  "versions": {
+    "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+    "stdlib": "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314",
+    "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+  }
+}

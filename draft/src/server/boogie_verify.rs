@@ -1,8 +1,10 @@
 //! Check prepared scalar obligations and keep receipts for discharged procedures.
 
+pub(super) mod probe;
+
 use super::{
     boogie_lower, boogie_process, boogie_report,
-    proof_receipts::{digest, ProofReceipts},
+    proof_receipts::ProofReceipts,
     run_timing,
     z3_solver::{configured_path, tracked_file_digest, tracked_file_digests},
 };
@@ -25,6 +27,31 @@ static TOOL_FAILURE: LazyLock<Regex> = LazyLock::new(|| {
     Regex::new(r"(?i)prover (?:error|warning)|fatal error|internal error").unwrap()
 });
 
+/// Run the single contract-only VC without reusing body proofs. Require
+/// an unambiguous successful result, including the procedure count.
+pub(super) fn dependency_refinement(source: &str) -> super::Result<()> {
+    super::ci_trace::backend(|b| b.refinement_batches_requested += 1);
+    let result = boogie_process::run(&json!({"action":"prove", "source":source, "procedures":[]}));
+    let output = format!("{}\n{}", result["stdout"].as_str().unwrap_or_default(),
+        result["stderr"].as_str().unwrap_or_default());
+    let mut summaries = SUMMARY.captures_iter(&output);
+    if result["status"] == "complete" && result["returncode"] == 0
+        && !TOOL_FAILURE.is_match(&output) && !INDETERMINATE.is_match(&output)
+        && summaries.next().is_some_and(|summary| &summary[1] == "1" && &summary[2] == "0")
+        && summaries.next().is_none()
+    {
+        return Ok(());
+    }
+    let reason = if output.contains(boogie_lower::PROVIDER_REQUIREMENT) {
+        "candidate public precondition may be stronger than required"
+    } else if output.contains(boogie_lower::PROVIDER_GUARANTEE) {
+        "candidate public guarantees may be weaker than required"
+    } else {
+        "missing or inconclusive dependency refinement proof"
+    };
+    Err(super::ServerError::new("VerificationFailed", reason))
+}
+
 fn proof_cache(request: &Value, toolchain: &Value) -> Option<ProofReceipts> {
     let settings = &request["proof_cache"];
     let directory = PathBuf::from(settings["directory"].as_str()?);
@@ -32,15 +59,11 @@ fn proof_cache(request: &Value, toolchain: &Value) -> Option<ProofReceipts> {
         .map(|(key, value)| (key.as_bytes().to_vec(), value.as_bytes().to_vec()))
         .collect();
     environment.sort_unstable();
-    let scope = digest(json!([
-        "llmlang-rust-boogie-proof/v2",
-        settings["server_digest"],
-        std::env::consts::ARCH,
-        std::env::consts::OS,
-        toolchain,
-        TIMEOUT_SECONDS,
+    let scope = probe::proof_scope(probe::ProofInputs {
+        server: settings["server_digest"].clone(),
+        tools: toolchain.clone(),
         environment,
-    ]))?;
+    })?;
     Some(ProofReceipts::new(directory, scope))
 }
 
@@ -126,7 +149,7 @@ fn toolchain(boogie: &Path, z3: &Path, tools: &Value) -> super::Result<Value> {
     let files = run_timing::measure("backend-detail", "digest Boogie and .NET files", || {
         Ok::<_, super::ServerError>(tracked_file_digests(files)?
             .into_iter()
-            .map(|(path, digest)| (path.to_string_lossy().into_owned(), digest))
+            .map(|(path, digest, _)| (path.to_string_lossy().into_owned(), digest))
             .collect::<BTreeMap<_, _>>())
     })?;
     Ok(json!([tools, files, solver]))
@@ -158,6 +181,15 @@ fn successful_parts(check: &Value) -> Value {
         proof.insert("domains".into(), json!(domains));
     }
     Value::Object(proof)
+}
+
+fn procedures_for(check: &Value) -> impl Iterator<Item = &str> {
+    [
+        check["body_procedure"].as_str(),
+        check["refinement_procedure"].as_str(),
+        check["domains"]["provided"]["procedure"].as_str(),
+        check["domains"]["public"]["procedure"].as_str(),
+    ].into_iter().flatten()
 }
 
 fn restore(check: &mut Value, proof: &Value, reused: &mut BTreeSet<String>) -> (usize, usize) {
@@ -219,34 +251,76 @@ fn tool_error(report: Value, result: &Value) -> Value {
     }
 }
 
+// Derived only from an immutable scalar projection or a fresh portable
+// lowering. Never deserialize a receipt key or a verdict from the plan.
+pub(super) struct Query {
+    pub(super) canonical: String,
+    modular: String,
+}
+
+pub(super) struct Prepared {
+    source: String,
+    source_hash: String,
+    checks: Vec<Value>,
+    contract_only: Value,
+    queries: BTreeMap<String, Query>,
+}
+
+impl Prepared {
+    pub(super) fn new(mut lowered: Value, manifest: &Value) -> super::Result<Self> {
+        run_timing::measure("generator", "prepare Boogie query identities", || {
+            let mut queries = BTreeMap::new();
+            for (name, input) in lowered["proof_inputs"].as_object().expect("lowered inputs") {
+                let query = (
+                    "llmlang-boogie-query/v2", &manifest["language_version"],
+                    &manifest["language_component_registry_digest"], input,
+                );
+                queries.insert(name.clone(), Query {
+                    canonical: super::hash(&("llmlang-canonical-proof-query/v1", &query))?,
+                    modular: super::hash(&query)?,
+                });
+            }
+            let source = serde_json::from_value::<String>(lowered["source"].take())?;
+            Ok(Self {
+                source_hash: format!("{:x}", Sha256::digest(source.as_bytes())),
+                source,
+                checks: std::mem::take(lowered["checks"].as_array_mut().expect("typed checks")),
+                contract_only: lowered["contract_only"].take(),
+                queries,
+            })
+        })
+    }
+}
+
 pub(super) fn verify(
     request: &Value, program: &Value, contracts: &Value,
-    prepared: &OnceLock<Value>,
+    prepared: &OnceLock<Prepared>,
     queries: &super::proof_derivations::Derivations<boogie_lower::Chunk>,
 ) -> super::Result<Value> {
     let prepared = if let Some(prepared) = prepared.get() {
+        super::ci_trace::backend(|b| b.prepared_hits += 1);
         prepared
     } else {
+        super::ci_trace::backend(|b| b.prepared_misses += 1);
         let lowered = run_timing::measure("backend-detail", "assemble Boogie obligations", || {
-            boogie_lower::lower(program, contracts, &request["package"]["manifest"], queries)
+            let manifest = &request["package"]["manifest"];
+            Prepared::new(boogie_lower::lower(program, contracts, manifest, queries)?, manifest)
         });
         match lowered {
             Ok(lowered) => prepared.get_or_init(|| lowered),
             Err(error) => return Ok(json!({"status":"UNSUPPORTED", "diagnostic":error.message, "checks":[]})),
         }
     };
-    let source = prepared["source"].as_str().expect("prepared Boogie source");
-    let mut checks = prepared["checks"]
-        .as_array()
-        .expect("prepared checks")
-        .clone();
+    let source = prepared.source.as_str();
+    let mut checks = prepared.checks.clone();
     let mut report = json!({
-        "checks": checks, "boogie_source_sha256":format!("{:x}", Sha256::digest(source.as_bytes())),
+        "checks": checks, "boogie_source_sha256":prepared.source_hash,
         "timeout_seconds":TIMEOUT_SECONDS,
     });
     let (boogie, z3) = match (executable("BOOGIE", "boogie"), executable("Z3", "z3")) {
         (Ok(boogie), Ok(z3)) => (boogie, z3),
         (boogie, z3) => {
+            super::ci_trace::backend(|b| b.missing_backend += 1);
             let missing = [
                 ("Boogie", "BOOGIE", "boogie", boogie.is_err()),
                 ("Z3", "Z3", "z3", z3.is_err()),
@@ -271,7 +345,12 @@ pub(super) fn verify(
     };
     let mut tools = Map::new();
     for (label, path) in [("Boogie", &boogie), ("Z3", &z3)] {
-        let result = boogie_process::run(&json!({"action":"version", "tool":label}));
+        let run = || boogie_process::run(&json!({"action":"version", "tool":label}));
+        let result = if label == "Boogie" && request["proof_cache"].is_object() {
+            probe::version(&boogie, &z3, run)
+        } else {
+            run()
+        };
         if result["status"] != "complete" || result["returncode"] != 0 {
             if result["status"] == "timeout" {
                 return Ok(verdict(
@@ -330,44 +409,69 @@ pub(super) fn verify(
     let mut reused = BTreeSet::new();
     let mut reused_verified = 0;
     let mut reused_probes = 0;
-    if let Some(cache) = &cache {
-        for check in &mut checks {
-            let name = check["function"]
-                .as_str()
-                .expect("typed function check")
-                .to_owned();
-            let manifest = &request["package"]["manifest"];
-            let query = json!([
-                "llmlang-boogie-query/v2",
-                manifest["language_version"],
-                manifest["language_component_registry_digest"],
-                prepared["proof_inputs"][&name],
-            ]);
-            if let Some(key) = cache.key(&query) {
-                if let Some((verified, probes)) = cache.reuse(&key, |proof| {
-                    let restored = restore(check, &proof, &mut reused);
-                    (restored != (0, 0)).then_some(restored)
-                }) {
-                    reused_verified += verified;
-                    reused_probes += probes;
+    let public_calls = request["package"]["tables"]["package_declarations"].is_object();
+    run_timing::measure("backend-detail", "derive Boogie keys and restore receipts", || {
+        if cache.is_some() || public_calls {
+            for check in &mut checks {
+                let name = check["function"]
+                    .as_str()
+                    .expect("typed function check")
+                    .to_owned();
+                let query = &prepared.queries[&name];
+                // Only a caller relying entirely on public declarations can
+                // omit concrete selections from its stored proof context.
+                // Keep direct pins and platform-specific assumptions exact.
+                if public_calls && prepared.contract_only[&name] == true {
+                    check["modular_query_hash"] = json!(query.modular);
                 }
-                keys.insert(name, key);
+                let Some(cache) = &cache else { continue };
+                if let Some(key) = cache.boogie_key(query) {
+                    if let Some((verified, probes)) = cache.reuse(&key, |proof| {
+                        let restored = restore(check, &proof, &mut reused);
+                        (restored != (0, 0)).then_some(restored)
+                    }) {
+                        reused_verified += verified;
+                        reused_probes += probes;
+                    }
+                    super::ci_trace::record(|| {
+                        use super::ci_trace::Event;
+                        let expected = procedures_for(check).count();
+                        let decision = match check["reused_procedures"].as_array().map(Vec::len) {
+                            Some(n) if n == expected => "receipt",
+                            Some(_) => "partial",
+                            None => "miss",
+                        };
+                        Some(Event::new("boogie_receipt", (query.modular.clone(), key.clone()),
+                            cache.fingerprint().into(), decision, "lookup"))
+                    });
+                    keys.insert(name, key);
+                }
             }
         }
-    }
+        Ok::<_, super::ServerError>(())
+    })?;
     let fresh = checks
         .iter()
-        .flat_map(|check| {
-            [
-                check["body_procedure"].as_str(),
-                check["refinement_procedure"].as_str(),
-                check["domains"]["provided"]["procedure"].as_str(),
-                check["domains"]["public"]["procedure"].as_str(),
-            ]
-        })
-        .flatten()
+        .flat_map(procedures_for)
         .filter(|name| !reused.contains(*name))
         .collect::<Vec<_>>();
+    super::ci_trace::backend(|b| {
+        for check in &checks {
+            let name = check["function"].as_str().unwrap_or_default();
+            if !keys.contains_key(name) {
+                b.receipt_unavailable += 1;
+            } else {
+                match check["reused_procedures"].as_array().map(Vec::len) {
+                    Some(n) if n == procedures_for(check).count() => b.receipt_full += 1,
+                    Some(_) => b.receipt_partial += 1,
+                    None => b.receipt_miss += 1,
+                }
+            }
+        }
+        b.procedures_restored += reused.len() as u64;
+        b.procedures_fresh += fresh.len() as u64;
+        b.scalar_batches_requested += u64::from(!fresh.is_empty());
+    });
     if !reused.is_empty() {
         report["reused_obligations"] = json!(reused.len());
         report["reused_checks"] = json!(checks
@@ -395,6 +499,12 @@ pub(super) fn verify(
     };
     let result =
         boogie_process::run(&json!({"action":"prove", "source":source, "procedures":procedures}));
+    super::ci_trace::record(|| {
+        use super::ci_trace::{digest, Event};
+        Some(Event::new("boogie_batch", (digest(&source)?, digest(&procedures)?),
+            cache.as_ref()?.fingerprint().into(), "submitted",
+            if result["status"] == "complete" { "complete" } else { "other" }))
+    });
     if result["status"] != "complete" {
         report["checks"] = json!(checks);
         return Ok(tool_error(report, &result));
@@ -406,7 +516,7 @@ pub(super) fn verify(
     )
     .replace("\r\n", "\n");
     let probes = run_timing::measure("backend-detail", "replay Boogie counterexamples", || {
-        boogie_report::record(&output, &mut checks, program, contracts, &reused)
+        boogie_report::record(&request["package"], &output, &mut checks, program, contracts, &reused)
     })?;
     let summary = SUMMARY.captures(&output).and_then(|matched| {
         Some((
@@ -494,6 +604,67 @@ pub(super) fn verify(
 #[cfg(test)]
 mod toolchain_inventory_tests {
     use super::*;
+
+    #[test]
+    fn proof_scope_preserves_v2_bytes_and_rechecks_every_input() {
+        let _scope = probe::Scope::start();
+        let make = || probe::ProofInputs {
+            server: json!("renderer"),
+            tools: json!([{"Boogie":"driver"}, {"lib.so":"runtime"}, {"Z3":"image"}]),
+            environment: vec![(b"A".to_vec(), vec![0xff]), (b"B".to_vec(), b"flag".to_vec())],
+        };
+        let check = |input: probe::ProofInputs| {
+            let prior = super::super::proof_receipts::digest(json!([
+                "llmlang-rust-boogie-proof/v2", input.server, std::env::consts::ARCH,
+                std::env::consts::OS, input.tools, TIMEOUT_SECONDS, input.environment,
+            ])).unwrap();
+            assert_eq!(probe::proof_scope(input).unwrap(), prior);
+            prior
+        };
+        let initial = check(make());
+        assert_eq!(check(make()), initial);
+        let mut changed = make();
+        changed.environment[0].1[0] = 0xfe;
+        assert_ne!(check(changed), initial);
+        let mut changed = make();
+        changed.tools[1]["lib.so"] = json!("other");
+        assert_ne!(check(changed), initial);
+        let mut changed = make();
+        changed.server = json!("different renderer");
+        assert_ne!(check(changed), initial);
+    }
+
+    #[test]
+    fn prepared_query_preserves_receipt_and_modular_identity() {
+        let manifest = json!({"language_version":"edition","language_component_registry_digest":"registry"});
+        let make = |manifest: &Value, input: Value| {
+            let lowered = json!({"proof_inputs":{"f":input}, "source":"procedure f();", "checks":[]});
+            let prepared = Prepared::new(lowered, manifest).unwrap();
+            let prior = json!(["llmlang-boogie-query/v2", manifest["language_version"],
+                               manifest["language_component_registry_digest"], input]);
+            let query = &prepared.queries["f"];
+            assert_eq!(query.modular, crate::hash(&prior).unwrap());
+            let key = |solver: &str| {
+                let cache = ProofReceipts::new(PathBuf::new(), solver.into());
+                assert_eq!(cache.boogie_key(query), cache.key(&prior));
+                cache.boogie_key(query).unwrap()
+            };
+            assert_ne!(key("current"), key("other"));
+            key("current")
+        };
+        let input = json!([["body"],["linux-x86_64"],["public"]]);
+        let initial = make(&manifest, input.clone());
+        for i in 0..3 {
+            let mut changed = input.clone();
+            changed[i][0] = json!("different");
+            assert_ne!(make(&manifest, changed), initial);
+        }
+        for key in ["language_version", "language_component_registry_digest"] {
+            let mut changed = manifest.clone();
+            changed[key] = json!("different");
+            assert_ne!(make(&changed, input.clone()), initial);
+        }
+    }
 
     #[test]
     fn managed_files_preserve_symlink_rules_and_rediscover_added_inputs() {

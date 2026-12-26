@@ -2,7 +2,10 @@
 
 import argparse
 import json
+import operator
+import os
 from pathlib import Path
+import subprocess
 from tempfile import TemporaryDirectory
 
 from mcp_e2e import apply_request, local, read_object, scope, server, shutdown_suite_daemons
@@ -152,6 +155,35 @@ def verify_specializations(client, package):
     return evidence
 
 
+def observe_published_specializations(client, provider, directory):
+    built = client.call("build_package", {
+        "snapshot_id": provider["snapshot_id"], "target": "linux-x86_64", "optimize": False,
+    })
+    operations = {"add": operator.add, "sub": operator.sub, "mul": operator.mul}
+    assertions = []
+    for name, calculate in operations.items():
+        export = built["exports"][f"stdlib.checked_{name}"]
+        for kind in INTEGER_TYPES:
+            suffix = kind.lower()
+            low, high = typed_bounds(kind)
+            edges = {low, low + 1, 0, 1, high - 1, high}
+            if low < 0:
+                edges.add(-1)
+            for left in sorted(edges):
+                for right in sorted(edges):
+                    value = calculate(left, right)
+                    expected = f"Some({value}{suffix})" if low <= value <= high else "None"
+                    assertions.append(f"assert_eq!({export}(&({left}{suffix}), {right}{suffix}), {expected});")
+    source = directory / "published_integers.rs"
+    source.write_text("use llmlang_native::*;\nfn main() {\n" + "\n".join(assertions) + "\n}\n", encoding="utf-8")
+    executable = source.with_suffix("")
+    subprocess.run([os.environ.get("RUSTC", "rustc"), "--edition=2021", str(source),
+                    "--extern", f"llmlang_native={built['artifact']}", "-o", str(executable)], check=True)
+    subprocess.run([executable], check=True, timeout=10)
+    return {"target": "linux-x86_64", "snapshot_id": provider["snapshot_id"],
+            "specializations": len(operations) * len(INTEGER_TYPES), "observations": len(assertions)}
+
+
 def check_generic_import(client, provider):
     declarations = [
         {"op": "pin_dependency", "name": "stdlib", "version": provider["version"],
@@ -255,8 +287,9 @@ def main():
                     for dependency in args.dependency:
                         client.call("import_package", {"path": str(dependency.resolve())})
                     provider = args.provider.resolve()
-                    client.call("import_package", {"path": str(provider)})
+                    imported = client.call("import_package", {"path": str(provider)})
                     evidence = verify_specializations(client, provider)
+                    evidence["native_observations"] = observe_published_specializations(client, imported, Path(state))
                 else:
                     evidence = check_generic_checked_arithmetic(client)
         finally:

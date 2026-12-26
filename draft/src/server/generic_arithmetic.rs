@@ -28,7 +28,7 @@ pub(super) fn providers<'a>(
     let mut providers = BTreeSet::new();
     for &id in ids {
         let row = &package.tables["functions"][id];
-        if row["canonical_body"]
+        if unified(row) || row["canonical_body"]
             .as_str()
             .is_some_and(|source| source.contains("try_arithmetic"))
         {
@@ -39,6 +39,34 @@ pub(super) fn providers<'a>(
         }
     }
     Ok(providers)
+}
+
+pub(super) fn unified(row: &Value) -> bool {
+    row["canonical_body"]["body"]["callable_form"] == "fixed_integer_option"
+}
+
+/// One typed lowering for the native method and all eight scalar proof instances.
+pub(super) fn checked_ir(package: &Package, row: &Value) -> Result<Value> {
+    use llmlang_spg::canonical_ast::{CheckedArithmetic, Expression, Statement};
+    if let Some(source) = row["canonical_body"].as_str() {
+        return scalar_source::lower_overflow_option(source);
+    }
+    let envelope = super::unified_source::decode_row(package, row)?;
+    let [Statement::Return { value: Expression::CheckedArithmetic { operator, left, right } }] =
+        envelope.body.statements.as_slice() else {
+        return Err(validation("expected checked integer operation"));
+    };
+    if !unified(row) || !matches!(left.as_ref(), Expression::Binding { id: 0 })
+        || !matches!(right.as_ref(), Expression::Binding { id: 1 }) {
+        return Err(validation("changed checked integer receiver or operand"));
+    }
+    let symbol = match operator {
+        CheckedArithmetic::Add => "+",
+        CheckedArithmetic::Subtract => "-",
+        CheckedArithmetic::Multiply => "*",
+        _ => return Err(validation("unsupported checked integer operator")),
+    };
+    Ok(json!([["return", ["bin", symbol, ["var", "value"], ["var", "other"]]]]))
 }
 
 fn substitute_bounds(predicate: &str, low: i128, high: i128) -> String {
@@ -126,10 +154,7 @@ pub(super) fn specialize(
                 "integer_min and integer_max are reserved for fixed integer bounds",
             ));
         }
-        let source = row["canonical_body"]
-            .as_str()
-            .expect("generic arithmetic source");
-        let body = scalar_source::lower_overflow_option(source)?;
+        let body = checked_ir(package, row)?;
         let bindings = package.tables["bindings"]
             .iter()
             .filter(|(_, row)| row["impl_hash"] == implementation);

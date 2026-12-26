@@ -1,0 +1,1338 @@
+{
+  "approval": "PENDING",
+  "capabilities": {
+    "f16c": "CPUID.1:ECX[26..29] all set and (XGETBV(0) & 6) == 6",
+    "sse2": "Linux x86-64 baseline, enabled and preserved XMM state",
+    "sse3": "CPUID.1:ECX[0]",
+    "sse4.1": "CPUID.1:ECX[19]",
+    "sse4.2": "CPUID.1:ECX[20]",
+    "sse4a": "CPUID.80000001H:ECX[6]",
+    "ssse3": "CPUID.1:ECX[9]"
+  },
+  "capability_checks": {
+    "f16c": [
+      {
+        "claim": "ready byte selects exactly the required CPU and state bits",
+        "negation": "unsat",
+        "smt_sha256": "51807883765ab0c2e2c116b1dcc18d50c467015b5eb9982402d2ec434d679050"
+      },
+      {
+        "claim": "feature arm reachable",
+        "negation": "sat",
+        "smt_sha256": "cabcf9facf7152d311d8a578c968c3d1ee9ad0d74e9c7819e4f82ad45fcceee1"
+      },
+      {
+        "claim": "fallback reachable",
+        "negation": "sat",
+        "smt_sha256": "1a0a2f0fbd90f54c685017cde66c06129961734427ac6e5db777f92edbeea379"
+      },
+      {
+        "claim": "wrong feature permits unsafe entry",
+        "negation": "sat",
+        "smt_sha256": "b2ff751550fbe675fa9680216b4699033e46990c2d82e2473768797017b7978d"
+      }
+    ],
+    "sse3": [
+      {
+        "claim": "ready byte selects exactly the required CPU and state bits",
+        "negation": "unsat",
+        "smt_sha256": "58ffa7872bde014d3a7098164eebd6b48f0ad267e542619b99c26d2f2b2d5d3b"
+      },
+      {
+        "claim": "feature arm reachable",
+        "negation": "sat",
+        "smt_sha256": "3e4e37f19e65a4053346243d7fb6d2b091782b852c1e489c38a9da00be723148"
+      },
+      {
+        "claim": "fallback reachable",
+        "negation": "sat",
+        "smt_sha256": "b2de5e6e3ed9115e2d1a47ed9173adcc57b81693e2d10242bffa1dafe67e0fe9"
+      },
+      {
+        "claim": "wrong feature permits unsafe entry",
+        "negation": "sat",
+        "smt_sha256": "afb7f6dba3729b3ccd2c4ba00518e38de664fce9286a7886cc51b87b83d95efe"
+      }
+    ],
+    "sse4.1": [
+      {
+        "claim": "ready byte selects exactly the required CPU and state bits",
+        "negation": "unsat",
+        "smt_sha256": "aa025744030689e3b2ab0a0fa63d5b7ce91247321afd1585feaaef78595fafe7"
+      },
+      {
+        "claim": "feature arm reachable",
+        "negation": "sat",
+        "smt_sha256": "27011933bbe21f47b3f608efb795ed575bdf94947dadf7b9d58192ab367079a7"
+      },
+      {
+        "claim": "fallback reachable",
+        "negation": "sat",
+        "smt_sha256": "e8ce9834f54205bd1885b99ebe72bf7ad3f485a85262e5586dcb82ba1e19eee1"
+      },
+      {
+        "claim": "wrong feature permits unsafe entry",
+        "negation": "sat",
+        "smt_sha256": "480b4ce1954db35f1741803ee573d562d1d4c418acf001447100a56ddcfe9a9e"
+      }
+    ],
+    "sse4.2": [
+      {
+        "claim": "ready byte selects exactly the required CPU and state bits",
+        "negation": "unsat",
+        "smt_sha256": "aec3bebbcace6a6e29ab7351b1ddfa0ea55236e7296723104dc3f484213a21df"
+      },
+      {
+        "claim": "feature arm reachable",
+        "negation": "sat",
+        "smt_sha256": "83f79c66ca5db8cef6ee118b0ef2ae3b52c7fcf2205c8b261e528d6fb11c95a4"
+      },
+      {
+        "claim": "fallback reachable",
+        "negation": "sat",
+        "smt_sha256": "1616c9d4cd43e095a5efe980d8fe1d321a57a0990ca67139f3d7efdc1a551d09"
+      },
+      {
+        "claim": "wrong feature permits unsafe entry",
+        "negation": "sat",
+        "smt_sha256": "f04e994d3e12c8eb581b3e91e8e44fd0a449a9fe551bd33f45b6735b7f5cfa8b"
+      }
+    ],
+    "sse4a": [
+      {
+        "claim": "ready byte selects exactly the required CPU and state bits",
+        "negation": "unsat",
+        "smt_sha256": "88167419f0d75931584d6b299e365c977d68ae204029564ffb014d5e2bcfcf1c"
+      },
+      {
+        "claim": "feature arm reachable",
+        "negation": "sat",
+        "smt_sha256": "5a6d50aee8dc6d34dabaafbddf1b37b81239507273e7ffed26c615c00f543635"
+      },
+      {
+        "claim": "fallback reachable",
+        "negation": "sat",
+        "smt_sha256": "c316faaf20fbca141bbcfe2a66d4243df24f75c57bea827d569a60da2d99d672"
+      },
+      {
+        "claim": "wrong feature permits unsafe entry",
+        "negation": "sat",
+        "smt_sha256": "13beafae64dd298234a5a14cd19ec8f0f8d419f4fcdbccf7a509a56f88e3afd3"
+      }
+    ],
+    "ssse3": [
+      {
+        "claim": "ready byte selects exactly the required CPU and state bits",
+        "negation": "unsat",
+        "smt_sha256": "a5be28cd0d4a4f02950dfde56f784dd04d0113e11ff97c3eb5981fb4a708b2b6"
+      },
+      {
+        "claim": "feature arm reachable",
+        "negation": "sat",
+        "smt_sha256": "6a4192d77d6c217e4b64dd568580d36dfae6043fb118a5442a4894782d7622a6"
+      },
+      {
+        "claim": "fallback reachable",
+        "negation": "sat",
+        "smt_sha256": "cd86110749c6ff5f6f80ba4454ae557b0b3987fd7b64d8ac6d465f8785b2ce49"
+      },
+      {
+        "claim": "wrong feature permits unsafe entry",
+        "negation": "sat",
+        "smt_sha256": "f037d349084ea025216b1f38bb063e8e8e5eb4c07c812106607dd2e4ecda3cd5"
+      }
+    ]
+  },
+  "context": {
+    "component_registry": "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6",
+    "language": "2.5.8.1.1",
+    "runtime": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+    "runtime_inputs": {
+      "builtin.rs": "bb47bb06edd3104c97026c119a92964393c7b6155b0570cf6cb16e5c8dc4a1ec",
+      "c_abi.rs": "56b3ea9e5e3ef7a134e43582ebe08d6c69c0904f1526642a69a0562d7bef94c9",
+      "native.rs": "d3ad975461cf4db3521ce05b16be2882d3c3251ac01aeb802a7077c56d650659",
+      "native_atomic_runtime.rs": "f908f477222b0ee2e85dcc79f9d07e3870824928748ac1dd437a5c9a4d5b67c1",
+      "native_errno.rs": "cc55de8998f528493bb364a6b83bc3b8d68c415beb8980aeed84fffce26ab273",
+      "native_errno_provider.rs": "200167b3fc86f7ba9a57ba82fde62f1964f46221ab54f6bacd553266241ca70d",
+      "native_errno_start.rs": "cf74d87e362e3c0dd7b7f25c2971a7002d4d7d6bf367417aec67607cdae0efbe",
+      "native_f80.rs": "fe4425c1737954907b84ac58f94eadf9e6098ec70a142676cb445e36204b5167",
+      "native_host_thread.rs": "4977d856800ce755423d90e2c40ca138ca2f5a3fdedcbe5c0558fcab557ae976",
+      "native_local_tasks.rs": "f33238f461361d2e1b5b9ca931591e9d34852d647c36546cbe88349671bd0eac",
+      "native_pthread.rs": "e0caf0c5c288419e589a2b9f6af1b04fa5b1f3dc2cae8ec4fad776b2edc79d98",
+      "native_runtime.rs": "046cbc94ee0ee36472a827b4abb22a21ea521b0bf1614569dbe7cf8cb941cbb4",
+      "native_runtime_std.rs": "5a539521b3492fc14ed284482647508c23ca93523e63f88670410d416fdd192c",
+      "native_simd.rs": "f129a14e8dfb0231d15d798203367f3b3972adce01b6ab8d2ab618271ee49cc3",
+      "native_small_float.rs": "8a3fc3cf8d5e995287391df4d44913201e3f33bdff7592d77afb65f1c2b62dc3",
+      "native_start.rs": "144b99ed0166ca7eb1bf7ff26d596bdcce04a512a568960e7e1c4be459a46669"
+    },
+    "target": {
+      "arch": "x86_64",
+      "os": "linux"
+    }
+  },
+  "evidence": {
+    "driver_sha256": "9140c75bd2a576c3e2cf0f00e5ea4128f8a3886ab453556c521508baef89149b",
+    "family_packet_sha256": "84ef9bfbffb520bdbe36325d9b0c35aaaaaa426dfeb4e5c054967206ef302fb8",
+    "family_version": "4bcf3312d83a4baf393487441c1f750dce2ca888c0b612950e791deb1ddc4714",
+    "guarded_version": "8de805d2b0e7add439af9cf8653389fd0ed20c2a9497c186ab37eab7c48247e6",
+    "mcp_status": "PARTIALLY_VERIFIED",
+    "model_sha256": "f6d6c70390ef89806ef20987af33b481f935a3f8b8bde71b5d209ec47d86e8ce",
+    "simd_version": "661e64b0725e900492308f84ab6d989ca32df436efdbc202ff5fafd1d35898a8",
+    "z3": "4.13.3"
+  },
+  "lemmas": [
+    {
+      "claim": "signed I32 product fits I64",
+      "negation": "unsat",
+      "smt_sha256": "6b0757f9bde16677c032c4df802baf4fd4f4c340a31d88ed72420a4d48711042"
+    },
+    {
+      "claim": "CRC32C serial XOR unconsumed invariant, 32 steps",
+      "negation": "unsat",
+      "smt_sha256": "aa7058def4e975367784a4d91e6a8df2613420510182b7efe12ab8db68f08964"
+    },
+    {
+      "claim": "binary64 RNE and any hardware NaN encoding",
+      "negation": "unsat",
+      "smt_sha256": "980ec879300096d09aaec03d9d102b92926d1bf1ca587ab23167ae90895ef11d"
+    }
+  ],
+  "negative_controls": [
+    {
+      "edit": "primitive_runtime_digest",
+      "refused": "runtime drift"
+    },
+    {
+      "edit": "target",
+      "refused": "scope or status drift"
+    },
+    {
+      "edit": "status",
+      "refused": "scope or status drift"
+    },
+    {
+      "edit": "implementation_hash",
+      "refused": "premise drift"
+    },
+    {
+      "edit": "primitive_contract_hash",
+      "refused": "premise drift"
+    },
+    {
+      "edit": "changed guard, old body hash",
+      "refused": "changed body"
+    },
+    {
+      "edit": "feature substitution",
+      "refused": "wrong feature"
+    },
+    {
+      "edit": "unknown load proof",
+      "refused": "missing lane proof"
+    },
+    {
+      "edit": "wrong block provider",
+      "refused": "wrong block call"
+    },
+    {
+      "claim": "mutant crc32c_u32",
+      "negation": "sat",
+      "smt_sha256": "3934f04dad6448365012bdbe08c61c012c162ae5900a5b5e4d5e9ae81a529212"
+    },
+    {
+      "claim": "mutant pshufb_u8x16",
+      "negation": "sat",
+      "smt_sha256": "0f2faa78f26f2713fe082ee293b2ca9c6a1535c65272a7173de2ef0f6dba87e0"
+    },
+    {
+      "claim": "mutant extrq_u64",
+      "negation": "sat",
+      "smt_sha256": "0bb05e88ff889963b4b6706f1025a866241f9f885a5d76f33e3ad967120427a6"
+    },
+    {
+      "claim": "mutant haddpd_bits_i32x4",
+      "negation": "sat",
+      "smt_sha256": "8840347945f33070109a173df5cfcf3c640af845401f4d0755a4bd5ca3b9fcfb"
+    },
+    {
+      "claim": "mutant add_sat_u8x16",
+      "negation": "sat",
+      "smt_sha256": "b87e5cb5181137262ed574b83852784a7acf9e0ca56011575131b04d169269f6"
+    }
+  ],
+  "providers": {
+    "2e8472b5519565de90613c1f12dd83db20a4565c6d7133b49125e9aca42d1bb3": {
+      "block_proofs": {},
+      "body": "cb1672a5ecfaefc22e4b0d010e9723ae661773d84722750575675e680b8752a0",
+      "feature": "sse2",
+      "interface": {
+        "functionSignatureHash": "1d5557e97f24934187d1cb030953017379c08c16c3ee57a985be3c99d708a5b6",
+        "interfaceHash": "dcafacee4a3200a7ef872e3ecb289383ce53986c6cc7c1efdc1f0c889867fd1b",
+        "name": "libm.simd_add_sat_i16x8",
+        "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "named_source": "{ asm_xmm_v128(\"paddsw {dst}, {src}\", a, b) }",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "premises have a model",
+              "negation": "sat",
+              "smt_sha256": "b13653dfd01ddc182d7e7070ab4593eb54aeef9cdf0ba9f84568baf80387233e"
+            },
+            {
+              "claim": "without ISA relation counterexample exists",
+              "negation": "sat",
+              "smt_sha256": "8c024438766e09b1c4677d7bc25c6fb0786b56acf5a00f432f310af94c0e0732"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "db3c405b99a90f4d2b882ca2ec1bc4e74c83ccc971d2a46667dfdbaf14cabb57"
+            }
+          ],
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "paddsw {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": null,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "premises": {
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "2e8472b5519565de90613c1f12dd83db20a4565c6d7133b49125e9aca42d1bb3",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:f3858374d8edb8e5b01b1c32ce470891e80d1df043076985a99b77f2954ce8c8",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "8 signed sums clamped to [-32768,32767]"
+    },
+    "5340b7c2722e20fb3052f42f197028129bc38820917009ad7b37e89711fdb2da": {
+      "block_proofs": {},
+      "body": "5c4fbf28748276d0580f1efa32078e405f514bac39ba4ec5a2cd8a0aca114476",
+      "feature": "sse4.2",
+      "interface": {
+        "functionSignatureHash": "6a0153751d6b3540b53e2b9d8fbb5ec68f71d77b97f33a7372a5cf4ecc324cbd",
+        "interfaceHash": "18170095f2401bf9dcd3268285ba2953c77a2126043b6fbe5a33e4af618f56e4",
+        "name": "libm.simd_crc32c_u32",
+        "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "named_source": "{\n    if cpu_supports(\"sse4.2\") {\n        asm_reg_u32(\"crc32 {dst:e}, {src:e}\", accumulator, word)\n    } else {\n        let mut crc = accumulator ^ word;\n        for _ in 0u32..32u32 {\n            crc = (crc >> 1u32) ^ (if crc & 1u32 != 0u32 { 0x82f6_3b78u32 } else { 0u32 });\n        }\n        crc\n    }\n}",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "premises have a model",
+              "negation": "sat",
+              "smt_sha256": "2861fbb16e691f22de87a7ba15dfbd7423c17bd785edab3360a5217064f41677"
+            },
+            {
+              "claim": "without ISA relation counterexample exists",
+              "negation": "sat",
+              "smt_sha256": "90d8800fffad2666bcc62d128d03b532ae1eef9d2b7d6b290c3cb3113c392043"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "7ff26a7305cbf17ea2fd77adfaf327fa7eb78a766ae3a3201ae9ab7054606660"
+            }
+          ],
+          "register_forms": [
+            [
+              "asm_reg_u32",
+              "crc32 {dst:e}, {src:e}",
+              "sse4.2"
+            ]
+          ],
+          "required_report": true,
+          "result_scope": "conditional on proposed ISA"
+        },
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "domain, indices, loop measures and checked operations",
+              "negation": "unsat",
+              "smt_sha256": "38db02d13b18f3242a562285047a560c710e78a9364cd956b6783d5e5d6b3fc1"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "e5eca53830f2da6d28c993ec8a316298d8dbf96af0cd41589ac756d37a8cf5aa"
+            }
+          ],
+          "register_forms": [],
+          "required_report": false,
+          "result_scope": "software given branch selection"
+        }
+      ],
+      "premises": {
+        "cpu_supports": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "5340b7c2722e20fb3052f42f197028129bc38820917009ad7b37e89711fdb2da",
+          "kind": "primitive_conformance",
+          "primitive": "cpu_supports",
+          "primitive_contract": {
+            "correspondence": "requires an accurate report of the current process's CPU capabilities"
+          },
+          "primitive_contract_hash": "sha256:885f66b33ede3b7e4ee3f312bea483af4bec2d33288971863c89d9e0e21b7932",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "5340b7c2722e20fb3052f42f197028129bc38820917009ad7b37e89711fdb2da",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:1821f1c44cccfc29e8efaf1079188b737dd1d5bb2823e4faab3773ad5a225bc7",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "32 reflected steps LSB first, polynomial 0x82f63b78, no complements"
+    },
+    "7fd24fc275a59a9bc823ee6ecfe6b898864f72d20a5e0f769c7935eecd1ba9de": {
+      "body": "533562f8f7dc4af785ce4c466d1148427efc2a4819955542bdf54016a2e4971a",
+      "feature": "f16c",
+      "form": "vcvtps2ph",
+      "named_source": "{\n    if cpu_supports(\"f16c\") {\n        if call(\"1c20e7438ae7ae70368307a47df33857280b62317b8ad6f90928ee9297c439ca\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value) & 0x7fff_ffffu32 > 0x7f80_0000u32 {\n            call(\"073ae169ddf78d731831308307017e39906d6a993b5ec4ffc2fc4edbc63d9cbf\", \"59403a9846ea731c9cadc041b02686009da8ee5c2d9002c8fb7fa74ce7952e46\", 0x7e00u16)\n        } else {\n            asm_xmm_f16c(\"vcvtps2ph\", value)\n        }\n    } else {\n        call(\"b9c1167badca768932179350c661a58c6d7e929f009560936020732059b48c28\", \"e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44\", value as F64)\n    }\n}",
+      "premises": {
+        "cpu_supports": {
+          "calls": [],
+          "contract_hash": "e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44",
+          "implementation_hash": "7fd24fc275a59a9bc823ee6ecfe6b898864f72d20a5e0f769c7935eecd1ba9de",
+          "kind": "primitive_conformance",
+          "primitive": "cpu_supports",
+          "primitive_contract": {
+            "correspondence": "requires an accurate report of the current process's CPU capabilities"
+          },
+          "primitive_contract_hash": "sha256:9a79d479c80d9d9fc5b588b6d4586e62a6258e3aba86aba811bcab1cef629106",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "e0e50c8288cc25ed684c3a352ca88a81c0c81c2fa85a24afb90cd035e8a52e44",
+          "implementation_hash": "7fd24fc275a59a9bc823ee6ecfe6b898864f72d20a5e0f769c7935eecd1ba9de",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:76dc7caafa4f99a10c24da70221ba3d80fe6627176e0fc75147a4bfee2beef3e",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "non-NaN binary32 to low binary16, immediate 0 RNE",
+      "result_scope": "existing guarded floating proof with exact listed premises"
+    },
+    "82b4121f578c2608fd2c3a67aca8eacaf2abe72d58139ecbc3d474ce79c96bdf": {
+      "block_proofs": {},
+      "body": "887634026c29203a8c79371d54b104a4ef5648661e75594b4a7cf2475edeb06b",
+      "feature": "sse2",
+      "interface": {
+        "functionSignatureHash": "1d5557e97f24934187d1cb030953017379c08c16c3ee57a985be3c99d708a5b6",
+        "interfaceHash": "5a9611ee5149f382c1951c315e1b64b1440b22de61eaf6b0e60c1340922e3bce",
+        "name": "libm.simd_add_wrap_i16x8",
+        "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "named_source": "{ asm_xmm_v128(\"paddw {dst}, {src}\", a, b) }",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "premises have a model",
+              "negation": "sat",
+              "smt_sha256": "b497fc4846792f6b1b84db4afe24dff64a1102e3e92fd0f190967768482e36cb"
+            },
+            {
+              "claim": "without ISA relation counterexample exists",
+              "negation": "sat",
+              "smt_sha256": "4084018e1069609469115bd28c32cf5af876a46064718da967522f5c6a67dc8a"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "bd36b4bdfaae1d93009be6c79b9255a6b827e9e60b47e09d8bb9d7d92963a103"
+            }
+          ],
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "paddw {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": null,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "premises": {
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "82b4121f578c2608fd2c3a67aca8eacaf2abe72d58139ecbc3d474ce79c96bdf",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:3373a56d319a517dffd8dd011c11f3acb87351ea225ac32129981f6b0b598528",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "8 sums modulo 65536"
+    },
+    "833720ca8b475102defe73f6eba9d97bf8e0a9a0c3a64c2ba2cfdbbf53c1add6": {
+      "block_proofs": {},
+      "body": "0c18560b7ffed25a87c714e7ee0267137f93fa7cb2652d0ca122bcbaa5b34229",
+      "feature": "sse4a",
+      "interface": {
+        "functionSignatureHash": "f93166bf603bea0cab95e9f2acaee3761e9ce7e35ee872c7c90244a8137fcea0",
+        "interfaceHash": "4b2867d600e242657739ba53e029570b607eba0d6ab60d48e7b833b4f3fc6d07",
+        "name": "libm.simd_extrq_u64",
+        "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "named_source": "{\n    let start = index & 63u8;\n    let requested = length & 63u8;\n    let requested = if requested == 0u8 { 64u8 } else { requested };\n    let available = 64u8 - start;\n    let width = if requested < available { requested } else { available };\n    let control = ((start as U64) << 8u8) | ((width & 63u8) as U64);\n    if cpu_supports(\"sse4a\") {\n        asm_xmm_u64(\"extrq {dst}, {src}\", word, control)\n    } else {\n        (word >> start) & (!0u64 >> (64u8 - width))\n    }\n}",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "domain, indices, loop measures and checked operations",
+              "negation": "unsat",
+              "smt_sha256": "62bad76909be2b14cc5e908529f52f5c95c0ebe47a88f4f70cb610eade48e864"
+            },
+            {
+              "claim": "premises have a model",
+              "negation": "sat",
+              "smt_sha256": "8fa22daab6c7475b67b67d01d2dc3265439e8a0e3aa5235d409c13c153f2f65c"
+            },
+            {
+              "claim": "without ISA relation counterexample exists",
+              "negation": "sat",
+              "smt_sha256": "17e0369120e6ed4f58d9f06fc47ce699500a7aba979b4c2f5742804ffb8ca376"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "50c8510d37a137800b8333ecce8df1fa85f28fc0ca43abbeadb7848aea079ca7"
+            }
+          ],
+          "register_forms": [
+            [
+              "asm_xmm_u64",
+              "extrq {dst}, {src}",
+              "sse4a"
+            ]
+          ],
+          "required_report": true,
+          "result_scope": "conditional on proposed ISA"
+        },
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "domain, indices, loop measures and checked operations",
+              "negation": "unsat",
+              "smt_sha256": "a62871d4b9ccfe2eaaf28b1c9f67251d0a7ff60f988670ad645913e0d573d691"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "325d67bb71b0b6d2770de985df4f5a555c17d0e7140abc78e7b25e5c09ce29da"
+            }
+          ],
+          "register_forms": [],
+          "required_report": false,
+          "result_scope": "software given branch selection"
+        }
+      ],
+      "premises": {
+        "cpu_supports": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "833720ca8b475102defe73f6eba9d97bf8e0a9a0c3a64c2ba2cfdbbf53c1add6",
+          "kind": "primitive_conformance",
+          "primitive": "cpu_supports",
+          "primitive_contract": {
+            "correspondence": "requires an accurate report of the current process's CPU capabilities"
+          },
+          "primitive_contract_hash": "sha256:f2e44363fca6e29a71e9421be8c120a7afc22cce388cefef3802ce75a3c4e0b2",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "833720ca8b475102defe73f6eba9d97bf8e0a9a0c3a64c2ba2cfdbbf53c1add6",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:f2741fa48985fac0c2d7443068026e2528a35afaba4133bdad3c47bc55a7c625",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "zero-extended field at index mod 64, length mod 64 (0 means 64), clipped at end"
+    },
+    "838398366aa19689e04536845d99e7eea356a387750700ea228d771cf05e7adc": {
+      "block_proofs": {
+        "load": {
+          "contract": "e4e9f1afc30fe11ea19bbbb4b2e85cae4c2210bbf1859abd954b729299ed9b2c",
+          "implementation": "b65c44389364f135d6b2dbb2f7251607a269c5e391f78a7d7fc0b16d0c2c864e",
+          "rule": "bd89316503d50137aaa1a92ed9682319d78698523dd421b93b4707151a699c79"
+        },
+        "store": {
+          "contract": "435e255b601e5ca0de5d6e83a8968b264bb7c09215041bbf232970b1ca68de6c",
+          "implementation": "f8a64c41dc5a2cd54a09bb29cc667f23861859974a2b846de7aeeba5a94c5a61",
+          "rule": "78085ad8a38541c5fcf5d735fa958587f2337f24a74f53b173433c22da664257"
+        }
+      },
+      "body": "175e34c9767e137aab8c13f05ef8cfcc1ec656c0fbdcf930edfff21173611417",
+      "feature": "ssse3",
+      "interface": {
+        "functionSignatureHash": "15cf5c4ee5af69931f577e3e3391c49a08ce92b0c8f88f31da3f7133e1ea6ab8",
+        "interfaceHash": "3ec25921076480ebed29b4d7bea58c5e97ffb3be0617e3381a83c2d1aa75089b",
+        "name": "libm.simd_pshufb_u8x16",
+        "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "named_source": "{\n    if cpu_supports(\"ssse3\") {\n        asm_xmm_v128(\"pshufb {dst}, {src}\", value, control)\n    } else {\n        let mut input = [0u8; 16];\n        let mut selectors = [0u8; 16];\n        libm::simd_store_u8x16(&mut input, value);\n        libm::simd_store_u8x16(&mut selectors, control);\n        for lane in 0usize..16usize {\n            let selector = selectors[lane];\n            selectors[lane] = if selector & 128u8 == 0u8 { input[(selector & 15u8) as Usize] } else { 0u8 };\n        }\n        libm::simd_load_u8x16(&selectors)\n    }\n}",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "premises have a model",
+              "negation": "sat",
+              "smt_sha256": "bb47a2a185a81cfc990244dc4b3b18b7012b86102a0b857d0095f84770648885"
+            },
+            {
+              "claim": "without ISA relation counterexample exists",
+              "negation": "sat",
+              "smt_sha256": "20a2e0ee1297ba04fea5d7b61006a8d0e1ea68e5a1ccd311fc542045c5429da3"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "f52e421c97ef11655b8ba0fbbcb97de09c33d1882451e80dd91a57f3fb01dbd3"
+            }
+          ],
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "pshufb {dst}, {src}",
+              "ssse3"
+            ]
+          ],
+          "required_report": true,
+          "result_scope": "conditional on proposed ISA"
+        },
+        {
+          "block_effects": [
+            [
+              "store",
+              "Vector<U8,16>",
+              2
+            ],
+            [
+              "store",
+              "Vector<U8,16>",
+              3
+            ],
+            [
+              "load",
+              "Vector<U8,16>",
+              3
+            ]
+          ],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "domain, indices, loop measures and checked operations",
+              "negation": "unsat",
+              "smt_sha256": "25fde30e569f25c0418cf8e41b8a3a8499fcfe5e2d9ecec629c4846f436bbe0b"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "f84f72ab34886f819409f2a3251a77f2931ba15bf726012e8a9a020181feed95"
+            }
+          ],
+          "register_forms": [],
+          "required_report": false,
+          "result_scope": "software given branch selection"
+        }
+      ],
+      "premises": {
+        "cpu_supports": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "838398366aa19689e04536845d99e7eea356a387750700ea228d771cf05e7adc",
+          "kind": "primitive_conformance",
+          "primitive": "cpu_supports",
+          "primitive_contract": {
+            "correspondence": "requires an accurate report of the current process's CPU capabilities"
+          },
+          "primitive_contract_hash": "sha256:630e120b5a06fc5072af9a684650de528c1505d0231bbba0b6b3ba31f7765cd2",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "838398366aa19689e04536845d99e7eea356a387750700ea228d771cf05e7adc",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:c82e043a5fa49f701f2ac467601e4768182092c9e58e5487bbae04e3f620d4b7",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "16 bytes, zero on selector bit 7, otherwise select by low nibble"
+    },
+    "861f1e953b24407399c15bf814cb19bf0ffc02b8ed1fe72c534e24faa593c8bb": {
+      "block_proofs": {},
+      "body": "bfccd46c6189b8bb84cb32e6aab4969a93577fbbe4fb1b92302635d03e0ddf29",
+      "feature": "sse3",
+      "interface": {
+        "functionSignatureHash": "1aa7ceadece672dce945a88b13a550c6fa5bca3d7e1c9329726a5252284404f1",
+        "interfaceHash": "ccb39088980469567ed1b3c5ac14a39733afa2acb93d62b8f549ae3018a1308d",
+        "name": "libm.simd_haddpd_bits_i32x4",
+        "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "named_source": "{\n    let result = if cpu_supports(\"sse3\") {\n        asm_xmm_v128(\"haddpd {dst}, {src}\", a, b)\n    } else {\n        let low = asm_xmm_v128(\"unpcklpd {dst}, {src}\", a, b);\n        let high = asm_xmm_v128(\"unpckhpd {dst}, {src}\", a, b);\n        asm_xmm_v128(\"addpd {dst}, {src}\", low, high)\n    };\n    let mut lanes = vector_to_array(result);\n    for high in [1usize, 3usize] {\n        let magnitude = lanes[high] & 0x7fff_ffffi32;\n        if magnitude > 0x7ff0_0000i32 || (magnitude == 0x7ff0_0000i32 && lanes[high - 1usize] != 0i32) {\n            lanes[high - 1usize] = 0i32;\n            lanes[high] = 0x7ff8_0000i32;\n        }\n    }\n    vector_from_array(lanes)\n}",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "save, 0x1f80, restore",
+          "proofs": [
+            {
+              "claim": "domain, indices, loop measures and checked operations",
+              "negation": "unsat",
+              "smt_sha256": "8df7e0b1a4c9a8980cee3d498bea74eb4475cdc549ecc335b0e953b3aca2e193"
+            },
+            {
+              "claim": "premises have a model",
+              "negation": "sat",
+              "smt_sha256": "f99676579be0f7f66275545d17a7bf1f2902ca690456cb0a06d93034fb4d5837"
+            },
+            {
+              "claim": "without ISA relation counterexample exists",
+              "negation": "sat",
+              "smt_sha256": "c22d26c632ac000a7dd142acb4f267faee197977ab4319fe3df3586b8453ca8f"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "41fce973faa6ac8b4eeb316b99fdc8591ac646ab745befa74abcf2b71502819a"
+            }
+          ],
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "haddpd {dst}, {src}",
+              "sse3"
+            ]
+          ],
+          "required_report": true,
+          "result_scope": "conditional on proposed ISA"
+        },
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "save, 0x1f80, restore",
+          "proofs": [
+            {
+              "claim": "domain, indices, loop measures and checked operations",
+              "negation": "unsat",
+              "smt_sha256": "8df7e0b1a4c9a8980cee3d498bea74eb4475cdc549ecc335b0e953b3aca2e193"
+            },
+            {
+              "claim": "premises have a model",
+              "negation": "sat",
+              "smt_sha256": "289a52a392d3175758c8a7a3191a0463258eb51051d53faa487a6a833f5ec7e9"
+            },
+            {
+              "claim": "without ISA relation counterexample exists",
+              "negation": "sat",
+              "smt_sha256": "2d57078674598cc55c80f6ed531dd07d5d77863517c90a252fb1f6557bc828d4"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "689e18e47351784a3cf54b114cd5cebe40e4f6467dc53a127d13b4a83bcefb06"
+            }
+          ],
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "unpcklpd {dst}, {src}",
+              "sse2"
+            ],
+            [
+              "asm_xmm_v128",
+              "unpckhpd {dst}, {src}",
+              "sse2"
+            ],
+            [
+              "asm_xmm_v128",
+              "addpd {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": false,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "premises": {
+        "cpu_supports": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "861f1e953b24407399c15bf814cb19bf0ffc02b8ed1fe72c534e24faa593c8bb",
+          "kind": "primitive_conformance",
+          "primitive": "cpu_supports",
+          "primitive_contract": {
+            "correspondence": "requires an accurate report of the current process's CPU capabilities"
+          },
+          "primitive_contract_hash": "sha256:90c64e421c371703159adf451189e838938fcb3d110ca48fb514d6783a53ce4e",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "861f1e953b24407399c15bf814cb19bf0ffc02b8ed1fe72c534e24faa593c8bb",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:6f44835e9656ac7a02a648d58a9ec1e590565f164c4d6b9149777cd261ee307e",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "adjacent binary64 sums within a then b, RNE, NaN 0x7ff8000000000000"
+    },
+    "968aa554728fb4fb4ab53858968a664b483362fae9040aa19b712cb2fc9f133e": {
+      "block_proofs": {},
+      "body": "ecf2ab094bb6a3f79582e0d719cd593c7c83f0d00927d73e8fab0666e8ca578c",
+      "feature": "sse2",
+      "interface": {
+        "functionSignatureHash": "106081f4de85774b8f40e6abf750f5c24082787e0744f3f53405dea94ed7e3cb",
+        "interfaceHash": "cd23d175017078002fd1252b61b8504b9d0b2cebdaa4ccc5dbc5834995a5454f",
+        "name": "libm.simd_add_wrap_u8x16",
+        "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "named_source": "{ asm_xmm_v128(\"paddb {dst}, {src}\", a, b) }",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "premises have a model",
+              "negation": "sat",
+              "smt_sha256": "ed70ea2037d3e7d189b2ce35f7bf560edbcf6a8934c145fced90b973fc83a6d0"
+            },
+            {
+              "claim": "without ISA relation counterexample exists",
+              "negation": "sat",
+              "smt_sha256": "6efb62efb5981468c5e68aa751ebec36c6fcfa217402e97876f370f788985b3b"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "6a050d25b344f13557ca98784d6ffddf3067158315a915a3f5d9b7ae634a1813"
+            }
+          ],
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "paddb {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": null,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "premises": {
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "968aa554728fb4fb4ab53858968a664b483362fae9040aa19b712cb2fc9f133e",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:370e235aef5e15a2fc9949fc50938f53a75d6d5e797af0c88429991edc7a42da",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "16 sums modulo 256"
+    },
+    "9b3c65f8d466a5cb91b69da57f661a4049286c5c57413780ac38c8dc122a4cd8": {
+      "body": "0cedba7afe0866c8086a89e408bd92f529dde95263adbed1b4ba05fc5d0f9e46",
+      "feature": "f16c",
+      "form": "vcvtph2ps",
+      "named_source": "{\n    if cpu_supports(\"f16c\") {\n        let bits = call(\"ae3ff30025fd2f3df8381bd693e44a5a8a24ffa15838bf020d9a04096c6bdd5f\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value);\n        if bits & 0x7fffu16 > 0x7c00u16 {\n            call(\"13dc2124a1230eaedaad443413059bb05250b89b9eaa9618c1e56bc756d5e3af\", \"59403a9846ea731c9cadc041b02686009da8ee5c2d9002c8fb7fa74ce7952e46\", 0x7fc0_0000u32 | (((bits & 0x8000u16) as U32) << 16u32))\n        } else if bits & 0x7fffu16 < 0x0400u16 {\n            call(\"402b0dce0014c92549938ba39c45e1dd3e779947703245c2b05e9b778ea7489c\", \"0ddb172679b6c461edaefd7dc9771ca9362491f281ff2832fbe0855da0a19207\", value) as F32\n        } else {\n            asm_xmm_f16c(\"vcvtph2ps\", value)\n        }\n    } else {\n        call(\"402b0dce0014c92549938ba39c45e1dd3e779947703245c2b05e9b778ea7489c\", \"0ddb172679b6c461edaefd7dc9771ca9362491f281ff2832fbe0855da0a19207\", value) as F32\n    }\n}",
+      "premises": {
+        "cpu_supports": {
+          "calls": [],
+          "contract_hash": "7eb44ddd6ef62f2424527653853e6b0bb20ef8e51c0499938d01fabf8b8ac33b",
+          "implementation_hash": "9b3c65f8d466a5cb91b69da57f661a4049286c5c57413780ac38c8dc122a4cd8",
+          "kind": "primitive_conformance",
+          "primitive": "cpu_supports",
+          "primitive_contract": {
+            "correspondence": "requires an accurate report of the current process's CPU capabilities"
+          },
+          "primitive_contract_hash": "sha256:c6b9b01fd6a5dbcbea05a95872a33c625aba50c0c371161845998c636861ab83",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "7eb44ddd6ef62f2424527653853e6b0bb20ef8e51c0499938d01fabf8b8ac33b",
+          "implementation_hash": "9b3c65f8d466a5cb91b69da57f661a4049286c5c57413780ac38c8dc122a4cd8",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:73e800a587cdee9249cddd97b3ce79beeabb269c01bd37154c68b4f95e6bd5a5",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "non-NaN, non-subnormal binary16 to exact binary32, zero upper inputs",
+      "result_scope": "existing guarded floating proof with exact listed premises"
+    },
+    "cb3a86a1ab211db96c15f691bfc77caf4877835a72c631e461a67ec625ade2e0": {
+      "block_proofs": {
+        "load": {
+          "contract": "e4e9f1afc30fe11ea19bbbb4b2e85cae4c2210bbf1859abd954b729299ed9b2c",
+          "implementation": "67e1c58223193d94fde75db31e2cbc91c76b20f1d8310d922d67bf1e3112ca5a",
+          "rule": "bd89316503d50137aaa1a92ed9682319d78698523dd421b93b4707151a699c79"
+        },
+        "store": {
+          "contract": "435e255b601e5ca0de5d6e83a8968b264bb7c09215041bbf232970b1ca68de6c",
+          "implementation": "e1e9a03096105bcc38c490b13e0666981d01328c7aa313bf3a37f25c6b2280af",
+          "rule": "78085ad8a38541c5fcf5d735fa958587f2337f24a74f53b173433c22da664257"
+        }
+      },
+      "body": "d05fc5038ef027409eeb475c2d5bfaeefdfd8fbc91ad2af041abdfeb3fab4f91",
+      "feature": "sse4.1",
+      "interface": {
+        "functionSignatureHash": "1aa7ceadece672dce945a88b13a550c6fa5bca3d7e1c9329726a5252284404f1",
+        "interfaceHash": "0dc510bc7469b2d51c6c4f3053ab75b8da1f721286861d14cea6ac1f9b9cf7e1",
+        "name": "libm.simd_mul_wrap_i32x4",
+        "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "named_source": "{\n    if cpu_supports(\"sse4.1\") {\n        asm_xmm_v128(\"pmulld {dst}, {src}\", a, b)\n    } else {\n        let mut left = [0i32; 4];\n        let mut right = [0i32; 4];\n        libm::simd_store_i32x4(&mut left, a);\n        libm::simd_store_i32x4(&mut right, b);\n        let product = [\n            ((left[0] as I64) * (right[0] as I64)) as I32,\n            ((left[1] as I64) * (right[1] as I64)) as I32,\n            ((left[2] as I64) * (right[2] as I64)) as I32,\n            ((left[3] as I64) * (right[3] as I64)) as I32,\n        ];\n        libm::simd_load_i32x4(&product)\n    }\n}",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "premises have a model",
+              "negation": "sat",
+              "smt_sha256": "6b8093d9071767dbfa90620cbddd15b391043e3bcd7588e27f2003e81e24a36b"
+            },
+            {
+              "claim": "without ISA relation counterexample exists",
+              "negation": "sat",
+              "smt_sha256": "cc52b877e057e8e5ec81b44904b041507440f486c4f1c73f472c10ac23f30eb7"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "2321f8512c97538d7ca2e34876c7a9877e05b56636390d12cb55d548e21145da"
+            }
+          ],
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "pmulld {dst}, {src}",
+              "sse4.1"
+            ]
+          ],
+          "required_report": true,
+          "result_scope": "conditional on proposed ISA"
+        },
+        {
+          "block_effects": [
+            [
+              "store",
+              "Vector<I32,4>",
+              2
+            ],
+            [
+              "store",
+              "Vector<I32,4>",
+              3
+            ],
+            [
+              "load",
+              "Vector<I32,4>",
+              4
+            ]
+          ],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "domain, indices, loop measures and checked operations",
+              "negation": "unsat",
+              "smt_sha256": "bca54d49393fad9eb6d335fd87a3e6b15be03e3719b7db95e4a1f1620eb1c706"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "1578aaaa2f5f70dd8b4c336f33c1446c26d012f709b7cd825eecd1e9e852d0dd"
+            }
+          ],
+          "register_forms": [],
+          "required_report": false,
+          "result_scope": "software given branch selection"
+        }
+      ],
+      "premises": {
+        "cpu_supports": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "cb3a86a1ab211db96c15f691bfc77caf4877835a72c631e461a67ec625ade2e0",
+          "kind": "primitive_conformance",
+          "primitive": "cpu_supports",
+          "primitive_contract": {
+            "correspondence": "requires an accurate report of the current process's CPU capabilities"
+          },
+          "primitive_contract_hash": "sha256:dcb3e6d66bcb8a23b657d6727c6091dab6ba6751c62e85812edf9033eb04051a",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "cb3a86a1ab211db96c15f691bfc77caf4877835a72c631e461a67ec625ade2e0",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:26ed099c6721daf03c6d712eddac0b39daae8ffc086b7ba4ffbbb16393e66de3",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "4 products modulo 2^32"
+    },
+    "cc43e8950d3f3a56fbac279577034affee7375b536bb8cfa0f52407012e10ee7": {
+      "block_proofs": {},
+      "body": "fcc83271f447c8b57f70e88a8b4aea18d83441c5e37bbeb8c9a5b96980d1ffd5",
+      "feature": "sse2",
+      "interface": {
+        "functionSignatureHash": "106081f4de85774b8f40e6abf750f5c24082787e0744f3f53405dea94ed7e3cb",
+        "interfaceHash": "b0189f90cb6e1f37ac1fb2e6860124fad8724e819ee06537db1ccddcab2858b5",
+        "name": "libm.simd_add_sat_u8x16",
+        "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "named_source": "{ asm_xmm_v128(\"paddusb {dst}, {src}\", a, b) }",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "premises have a model",
+              "negation": "sat",
+              "smt_sha256": "f678ddeeb80641b54815d384da07af5da4c8f88be0282182379ced239b6b9bfe"
+            },
+            {
+              "claim": "without ISA relation counterexample exists",
+              "negation": "sat",
+              "smt_sha256": "1c3a16325f08e601378b9cd7d33dca47fd311e15d203d4d52d474996d40d20c4"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "25443989dc138c99ff02eb46855dc6d96774b3f2518268be4df3b7d0730092ad"
+            }
+          ],
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "paddusb {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": null,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "premises": {
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "cc43e8950d3f3a56fbac279577034affee7375b536bb8cfa0f52407012e10ee7",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:f42b20030e59c1c622316818b7f7219e55475e0e8bb73373bc19ec304f90a043",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "16 unsigned sums clamped to [0,255]"
+    },
+    "dd0eb1e8e3e24bac8d14178fead9653556d98a0e547ee1db4085e42eb8a104d0": {
+      "body": "cc2297990b9fe6aa198709e95f42a0ca5e104e41e8c402dfda159c3adb271717",
+      "feature": "f16c",
+      "form": "vcvtph2ps; sqrtss; vcvtps2ph",
+      "named_source": "{\n    if cpu_supports(\"f16c\") {\n        let bits = call(\"ae3ff30025fd2f3df8381bd693e44a5a8a24ffa15838bf020d9a04096c6bdd5f\", \"b0ebe7c62b44cd19309ebf7dd39ea34bca2ce176151ad328edd7ba5258fdff7b\", value);\n        if bits & 0x7fffu16 == 0u16 {\n            value\n        } else if bits > 0x7c00u16 {\n            call(\"073ae169ddf78d731831308307017e39906d6a993b5ec4ffc2fc4edbc63d9cbf\", \"59403a9846ea731c9cadc041b02686009da8ee5c2d9002c8fb7fa74ce7952e46\", 0x7e00u16)\n        } else {\n            asm_xmm_f16c(\"vcvtph2ps; sqrtss; vcvtps2ph\", value)\n        }\n    } else {\n        call(\"606e7b1037e19b2bb4b00c9dbdb2859bbd9b57f8c255dd2bddba483168886cfd\", \"bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee\", value)\n    }\n}",
+      "premises": {
+        "cpu_supports": {
+          "calls": [],
+          "contract_hash": "bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee",
+          "implementation_hash": "dd0eb1e8e3e24bac8d14178fead9653556d98a0e547ee1db4085e42eb8a104d0",
+          "kind": "primitive_conformance",
+          "primitive": "cpu_supports",
+          "primitive_contract": {
+            "correspondence": "requires an accurate report of the current process's CPU capabilities"
+          },
+          "primitive_contract_hash": "sha256:b8e16e6c2772c32ccf558effc031ed1487734a4eb5080a3801b75741dde79270",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        },
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "bd3d019d29f6bca990af13288ca416cacebd41f850509d8b1b43e89e11b307ee",
+          "implementation_hash": "dd0eb1e8e3e24bac8d14178fead9653556d98a0e547ee1db4085e42eb8a104d0",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:3f463b01832b3f8097b51476352f015c90989cb1af1d2a420c5ff8fe6dc70714",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "ordered nonnegative binary16 including -0, widen exactly, binary32 RNE sqrt, binary16 RNE",
+      "result_scope": "existing guarded floating proof with exact listed premises"
+    },
+    "f34bc8a8f8fbd94d3a9cfee22fc0bafe4c0215813825afafd6077489cf61d474": {
+      "block_proofs": {},
+      "body": "e628db214249bbe0e5f684ec48b524ab236afc22e784c86fa8c019e226277fb7",
+      "feature": "sse2",
+      "interface": {
+        "functionSignatureHash": "1aa7ceadece672dce945a88b13a550c6fa5bca3d7e1c9329726a5252284404f1",
+        "interfaceHash": "5c93f6ca55ab7230549ec33d975bbd8004292315464fa34e3b23c1cb4204b962",
+        "name": "libm.simd_add_wrap_i32x4",
+        "publicContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
+      },
+      "named_source": "{ asm_xmm_v128(\"paddd {dst}, {src}\", a, b) }",
+      "paths": [
+        {
+          "block_effects": [],
+          "frame": "ordinary value inputs only, writes restricted to private locals",
+          "mxcsr": "unchanged",
+          "proofs": [
+            {
+              "claim": "premises have a model",
+              "negation": "sat",
+              "smt_sha256": "93d76861dd1bc384911dce92f0a64ba099a7ab8096a2f9f73c1ad380404e0f25"
+            },
+            {
+              "claim": "without ISA relation counterexample exists",
+              "negation": "sat",
+              "smt_sha256": "d1afde59c2f8cc591bc99e7188fada8005ca0606dd81720624dd969847541be6"
+            },
+            {
+              "claim": "observed result",
+              "negation": "unsat",
+              "smt_sha256": "f5da9f4b587c7eca1f2bc93a75556dc5d18444854bf0e0dc98eb942992a81000"
+            }
+          ],
+          "register_forms": [
+            [
+              "asm_xmm_v128",
+              "paddd {dst}, {src}",
+              "sse2"
+            ]
+          ],
+          "required_report": null,
+          "result_scope": "conditional on proposed ISA"
+        }
+      ],
+      "premises": {
+        "register_asm": {
+          "calls": [],
+          "contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "implementation_hash": "f34bc8a8f8fbd94d3a9cfee22fc0bafe4c0215813825afafd6077489cf61d474",
+          "kind": "primitive_conformance",
+          "primitive": "register_asm",
+          "primitive_contract": {
+            "correspondence": "requires instruction semantics and caller preconditions for the admitted register template"
+          },
+          "primitive_contract_hash": "sha256:7920b26a4ac66421ccb0dd0826c02c0ca28226ebc2f2ee6a938e051a55aa506c",
+          "primitive_runtime_digest": "sha256:6df81729ac7f3d2b062b95cbb34263cfc0ecb3a9944a3dc8f938c3bbbf08f536",
+          "status": "ASSUMED",
+          "target": {
+            "arch": "x86_64",
+            "os": "linux"
+          }
+        }
+      },
+      "result": "4 sums modulo 2^32"
+    }
+  },
+  "schema": "libm-conditional-review/v1",
+  "scope": {
+    "baseline": "Linux x86-64, SSE2 and OS-preserved XMM, independent optional features",
+    "environment": "CPUID leaves accessible, stable process capabilities, valid XGETBV(0), correct cache publication and progress",
+    "excluded": [
+      "hardware approval",
+      "linked-code domination",
+      "compiler equivalence",
+      "timing",
+      "asynchronous observation",
+      "unobserved upper lanes",
+      "computed NaN payloads"
+    ],
+    "frame": "no caller memory writes, register output only, EFLAGS preserved. Private scratch, feature cache and MXCSR effects as documented",
+    "reference": "implementation-073-075-libm-instruction-review.md"
+  }
+}

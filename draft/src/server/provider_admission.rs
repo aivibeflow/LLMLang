@@ -86,7 +86,7 @@ fn unsupported_provider(implementation: &str) -> ServerError {
     )
 }
 
-fn verified_exact_provider(report: &Value, implementation: &str, provided: &Value, required: &str) -> bool {
+pub(super) fn verified_exact_provider(report: &Value, implementation: &str, provided: &Value, required: &str) -> bool {
     report["checks"].as_array().into_iter().flatten().any(|check| {
         check["function"].as_str().is_some_and(|name| {
             let identity = &report["identities"][name];
@@ -229,6 +229,7 @@ impl Server {
         let (caller, contracts, prepared) =
             boogie_lower::prepare_portable_call(implementation, &manifest, pin, argument, &public, &goal, &self.boogie_queries)?;
         let caller_input = prepared["proof_inputs"]["portable_caller"].clone();
+        let prepared = boogie_verify::Prepared::new(prepared, &manifest)?;
         let request = json!({
             "package": {"manifest": manifest},
             "proof_cache": {"directory": self.root.join("portable-caller-cache"),

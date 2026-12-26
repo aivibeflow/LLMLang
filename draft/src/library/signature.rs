@@ -1,5 +1,7 @@
 //! Canonical function signature text and its language-versioned identity.
 
+pub(crate) mod size;
+
 use super::{invalid, Manifest, Package, Result};
 use serde_json::{json, Value};
 use sha2::{Digest, Sha256};
@@ -289,7 +291,10 @@ enum NamedType {
 }
 
 fn named_type(name: &str) -> bool {
-    name.contains("Structure<") || name.contains("Enum<")
+    // Pinned callback operands are already resolved. Only the complete
+    // registry spelling may bypass ordinary source-name elaboration.
+    (name.contains("Structure<") || name.contains("Enum<"))
+        && super::c_function_type(super::CALLABLE_EFFECTS_LANGUAGE_VERSION, name).is_none()
 }
 
 fn map_type_names(value: &mut Value, map: &mut impl FnMut(NamedType, &str) -> Result<Option<Value>>) -> Result<()> {
@@ -397,7 +402,7 @@ pub fn parse_authored_function_signature_with_constants(
     Ok(FunctionSignature { typed })
 }
 
-fn decode_signature(text: &str) -> Result<Value> {
+pub(crate) fn decode_signature(text: &str) -> Result<Value> {
     let (text, safety) = if let Some(rest) = text.strip_prefix("safe ") {
         (rest, Some("safe"))
     } else if let Some(rest) = text.strip_prefix("unsafe ") {
@@ -463,6 +468,7 @@ fn decode_signature(text: &str) -> Result<Value> {
 }
 
 fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
+    crate::checked_callback::check_signature(manifest, typed)?;
     fn contains_cancel_request(kind: &Value) -> bool {
         match kind {
             Value::String(name) => name.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
@@ -523,8 +529,12 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         kind: &Value,
         record_types: bool,
         exact_layouts: bool,
+        direct: bool,
     ) -> Result<()> {
         match kind {
+            Value::String(_) if (!direct || exact_layouts) && crate::callback_records(kind).next().is_some() => {
+                return Err(invalid("aggregate C callbacks require direct callable-effects slots"));
+            }
             Value::String(name) if record_types && named_type(name) => {
                 return Err(invalid("canonical signatures require exact named type references"));
             }
@@ -564,12 +574,12 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
                     return Err(invalid("borrowed exact structure types require shared or exclusive mode"));
                 }
                 for value in fields.values() {
-                    validate_structure_references(value, record_types, exact_layouts)?;
+                    validate_structure_references(value, record_types, exact_layouts, false)?;
                 }
             }
             Value::Array(values) => {
                 for value in values {
-                    validate_structure_references(value, record_types, exact_layouts)?;
+                    validate_structure_references(value, record_types, exact_layouts, false)?;
                 }
             }
             _ => {}
@@ -715,7 +725,7 @@ fn check_signature_types(manifest: &Manifest, typed: &Value) -> Result<()> {
         .chain([&typed["result"]])
     {
         validate_constant_references(kind, super::constant::supports(&manifest.language_version))?;
-        validate_structure_references(kind, callable_effects, exact_layouts)?;
+        validate_structure_references(kind, callable_effects, exact_layouts, true)?;
         let Some(kind) = kind.as_str() else { continue };
         if kind.split(['<', '>', ',']).any(|name| name == "CFunction" || super::c_pointer_constructor(name)) {
             if !super::is_c_indirect_type(native_type_edition, kind) {
@@ -786,7 +796,119 @@ pub fn scalar_integer_kind(name: &str) -> Option<&'static str> {
     }
 }
 
+/// Access granted by a dependent byte-buffer parameter during a call.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub enum ByteBufferAccess {
+    /// A shared initialized byte range.
+    Read,
+    /// An exclusive writable byte range.
+    Write,
+}
+
+/// A dependent borrow in a resolved prototype, using zero-based positions.
+#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+pub struct DependentByteBuffer {
+    pub parameter: usize,
+    pub length_parameter: usize,
+    pub access: ByteBufferAccess,
+}
+
+/// Check forwarded dependent loans against the callee's resolved prototype.
+/// Each argument slot names a caller parameter or is `None` for an expression
+/// without direct forwarding evidence. Type checking of other arguments is separate.
+pub fn check_forwarded_byte_buffers(
+    caller: &[DependentByteBuffer],
+    callee: &[DependentByteBuffer],
+    arguments: &[Option<usize>],
+) -> Result<()> {
+    let mut exclusive = BTreeSet::new();
+    for required in callee {
+        let resolve = |slot| {
+            arguments.get(slot).copied().flatten()
+                .ok_or_else(|| invalid("dependent byte buffer and extent require direct forwarding evidence"))
+        };
+        let buffer = resolve(required.parameter)?;
+        let count = resolve(required.length_parameter)?;
+        let actual = caller.iter().find(|loan| loan.parameter == buffer)
+            .ok_or_else(|| invalid("dependent byte buffer operand has no declared borrow"))?;
+        if actual.length_parameter != count || actual.access != required.access {
+            return Err(invalid("dependent byte buffer access or length operand differs from its declared borrow"));
+        }
+        if actual.access == ByteBufferAccess::Write && !exclusive.insert(buffer) {
+            return Err(invalid("an exclusive dependent byte buffer cannot be forwarded twice in one call"));
+        }
+    }
+    Ok(())
+}
+
+/// Detect the reserved buffer constructors inside canonical type descriptors.
+fn contains_dependent_buffer(ty: &Value) -> bool {
+    match ty {
+        Value::String(name) => name.split(|c: char| !c.is_ascii_alphanumeric() && c != '_')
+            .any(|part| matches!(part, "ReadBuffer" | "WriteBuffer")),
+        Value::Array(children) => children.iter().any(contains_dependent_buffer),
+        Value::Object(children) => children.values().any(contains_dependent_buffer),
+        _ => false,
+    }
+}
+
 impl FunctionSignature {
+    /// Resolve a byte-buffer borrow's extent to a parameter position. Names
+    /// remain in signature text; call checks consume the resolved positions.
+    pub fn dependent_byte_buffers(&self) -> Result<Vec<DependentByteBuffer>> {
+        let parameters = self.typed["parameters"].as_array()
+            .ok_or_else(|| invalid("missing dependent-buffer signature parameters"))?;
+        if contains_dependent_buffer(&self.typed["result"]) {
+            return Err(invalid("a dependent byte buffer cannot escape as a result"));
+        }
+        parameters.iter().enumerate().filter_map(|(parameter, entry)| {
+            let kind = &entry["type"];
+            contains_dependent_buffer(kind).then(|| {
+                let (name, access) = kind.as_str()
+                    .and_then(|kind| {
+                        kind.strip_prefix("ReadBuffer<").map(|name| (name, ByteBufferAccess::Read))
+                            .or_else(|| kind.strip_prefix("WriteBuffer<").map(|name| (name, ByteBufferAccess::Write)))
+                    })
+                    .and_then(|(name, access)| name.strip_suffix('>').map(|name| (name, access)))
+                    .filter(|(name, _)| identifier(name))
+                    .ok_or_else(|| invalid("expected a direct ReadBuffer or WriteBuffer parameter"))?;
+                let mut lengths = parameters.iter().enumerate().filter(|(_, entry)| entry["name"] == name);
+                let (length_parameter, length) = lengths.next()
+                    .ok_or_else(|| invalid("dependent byte buffer length must name a parameter"))?;
+                if length["type"] != "USize" || lengths.next().is_some() {
+                    return Err(invalid("dependent byte buffer length requires one USize parameter"));
+                }
+                Ok(DependentByteBuffer { parameter, length_parameter, access })
+            })
+        }).collect()
+    }
+
+    /// Interface declarations can name opaque types. Neither the hosted
+    /// executor operand nor an inferred cold local carries a callable pin
+    /// across a unified function boundary. Check executable rows only.
+    pub fn check_unified_computation_signature(&self) -> Result<()> {
+        let check = |kind: &Value, role: &str| -> Result<()> {
+            let Some(name) = kind.as_str() else { return Ok(()) };
+            if self.typed["type_parameters"].as_array().is_some_and(|vars| vars.contains(kind)) {
+                return Ok(());
+            }
+            let origin = if name == "ComputationI64" {
+                "a hosted executor operand"
+            } else if name.starts_with("Computation<") && name.ends_with('>') {
+                "an inferred cold local"
+            } else {
+                return Ok(());
+            };
+            Err(invalid(format!(
+                "unsupported unified future {role}: {name} is {origin} without a signature-level provider, result contract, capture lifetime or activation effect binding"
+            )))
+        };
+        for param in self.typed["parameters"].as_array().into_iter().flatten() {
+            check(&param["type"], "parameter")?;
+        }
+        check(&self.typed["result"], "result")
+    }
+
     /// Return the execution mode of a validated canonical signature.
     pub fn callable_kind(&self) -> CallableKind {
         match self.typed["callable_kind"].as_str() {
@@ -801,7 +923,16 @@ impl FunctionSignature {
     }
 
     /// Convert the common typed signature to the scalar verifier's input shape.
-    pub fn into_scalar(mut self) -> Result<Self> {
+    pub fn into_scalar(self) -> Result<Self> {
+        self.scalar_signature(false)
+    }
+
+    /// Select the unified scalar verifier surface without changing the stored signature.
+    pub fn into_unified_scalar(self) -> Result<Self> {
+        self.scalar_signature(true)
+    }
+
+    fn scalar_signature(mut self, unified: bool) -> Result<Self> {
         if self.typed.get("safety").is_some() {
             return Err(invalid("explicit callable safety is outside the scalar fragment"));
         }
@@ -813,14 +944,17 @@ impl FunctionSignature {
                 "generic signatures are outside the scalar fragment",
             ));
         }
-        fn scalar_type(value: &Value) -> Result<&str> {
+        let scalar_type = |value: &Value| -> Result<&'static str> {
             match value.as_str() {
                 Some("Bool") => Ok("bool"),
+                Some("USize") if unified => Ok("usize"),
+                Some("IWord") if unified => Ok("iword"),
+                Some("UWord") if unified => Ok("uword"),
                 Some(name) => scalar_integer_kind(name)
                     .ok_or_else(|| invalid("unsupported scalar signature type")),
                 None => Err(invalid("unsupported scalar signature type")),
             }
-        }
+        };
         let parameters = self.typed["parameters"]
             .as_array()
             .ok_or_else(|| invalid("missing signature parameters"))?
@@ -832,7 +966,7 @@ impl FunctionSignature {
     }
 }
 
-fn digest(manifest: &Manifest, text: &str) -> String {
+pub(crate) fn digest(manifest: &Manifest, text: &str) -> String {
     let mut digest = Sha256::new();
     digest.update(b"llmlang-function-signature/v2\0");
     digest.update(manifest.language_version.as_bytes());
@@ -872,7 +1006,7 @@ pub fn resolve_function_signature(
     hash: &str,
     text: &str,
 ) -> Result<FunctionSignature> {
-    let signature = parse_function_signature(manifest, text)?;
+    let signature = crate::record_checks::prototype(manifest, text)?;
     if digest(manifest, text) != hash {
         return Err(invalid("function signature hash mismatch"));
     }
@@ -896,6 +1030,11 @@ impl Package {
         super::check_manifest(&self.manifest, super::SUPPORTED_LANGUAGE_VERSIONS)?;
         let text = function_signature_text(typed)?;
         check_signature_types(&self.manifest, typed)?;
+        if self.is_unified_profile() {
+            let signature = FunctionSignature { typed: typed.clone() };
+            signature.dependent_byte_buffers()?;
+            signature.check_unified_size_types()?;
+        }
         let hash = digest(&self.manifest, &text);
         let rows = self
             .tables
@@ -920,7 +1059,11 @@ impl Package {
         let text = row["function_signature_content"]
             .as_str()
             .ok_or_else(|| invalid("missing function signature content"))?;
-        resolve_linked_signature(&self.manifest, self.legacy_signatures.contains(hash), hash, text)
+        let signature = resolve_linked_signature(&self.manifest, self.legacy_signatures.contains(hash), hash, text)?;
+        if let Some(text) = function.get("named_text") {
+            crate::record_checks::named_signature(text, &signature)?;
+        }
+        Ok(signature)
     }
 }
 
@@ -942,6 +1085,96 @@ pub(crate) fn validate_block(source: &str) -> Result<()> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn aggregate_callback_requires_a_direct_slot_and_canonical_pins() {
+        let manifest = Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let operand = format!("Structure<{}:{}>", "ab".repeat(32), "cd".repeat(32));
+        let callback = format!("CFunction<{operand},{operand}>");
+        let text = format!("unsafe (cb: {callback}) -> {callback}");
+        let signature = parse_authored_function_signature(&manifest, &text, |_| unreachable!()).unwrap();
+        assert_eq!(function_signature_text(&signature.typed).unwrap(), text);
+        for value in [json!({"borrow":"shared","type":callback}), json!({"result":[callback,"I32"]})] {
+            assert!(parse_function_signature(&manifest, &format!("unsafe (cb: {value}) -> I32")).is_err());
+        }
+    }
+
+    #[test]
+    fn computation_spelling_is_not_an_executable_future_pin() {
+        let manifest = Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        for text in [
+            "async (held: Computation<I64>) -> I64",
+            "(value: I64) -> Computation<Bool>",
+            "(held: ComputationI64) -> I64",
+            "(value: I64) -> ComputationI64",
+        ] {
+            let signature = parse_function_signature(&manifest, text).unwrap();
+            assert_eq!(function_signature_text(&signature.typed).unwrap(), text);
+            assert!(signature.check_unified_computation_signature().is_err());
+        }
+        for text in ["async (value: I64) -> I64", "(value: I64) -> I64"] {
+            parse_function_signature(&manifest, text).unwrap()
+                .check_unified_computation_signature().unwrap();
+        }
+    }
+
+    #[test]
+    fn dependent_byte_buffers_resolve_separate_slots_for_access_and_extent() {
+        let manifest = Manifest {
+            language_version: crate::CALLABLE_EFFECTS_LANGUAGE_VERSION.into(),
+            language_component_registry_digest: crate::language_component_registry_digest(),
+            dependencies: Default::default(),
+        };
+        let resolve = |text| parse_function_signature(&manifest, text).unwrap().dependent_byte_buffers();
+        let buffers = resolve("(capacity: USize, dst: WriteBuffer<capacity>, src: ReadBuffer<initialized>, initialized: USize) -> I64").unwrap();
+        assert_eq!(buffers, [
+            DependentByteBuffer { parameter: 1, length_parameter: 0, access: ByteBufferAccess::Write },
+            DependentByteBuffer { parameter: 2, length_parameter: 3, access: ByteBufferAccess::Read },
+        ]);
+        assert_eq!(resolve("(limit: USize, output: WriteBuffer<limit>, input: ReadBuffer<len>, len: USize) -> I64").unwrap(), buffers);
+        let callee = resolve("(input: ReadBuffer<length>, output: WriteBuffer<capacity>, length: USize, capacity: USize) -> I64").unwrap();
+        assert!(check_forwarded_byte_buffers(&buffers, &callee, &[Some(2), Some(1), Some(3), Some(0)]).is_ok());
+        for arguments in [
+            [Some(2), Some(1), Some(0), Some(3)],
+            [Some(1), Some(2), Some(0), Some(3)],
+            [Some(2), Some(1), Some(3), None],
+        ] {
+            assert!(check_forwarded_byte_buffers(&buffers, &callee, &arguments).is_err());
+        }
+
+        let twice = resolve("(a: WriteBuffer<limit>, b: WriteBuffer<limit>, limit: USize) -> I64").unwrap();
+        assert!(check_forwarded_byte_buffers(&buffers, &twice, &[Some(1), Some(1), Some(0)]).is_err());
+        let twice = resolve("(a: ReadBuffer<length>, b: ReadBuffer<length>, length: USize) -> I64").unwrap();
+        assert!(check_forwarded_byte_buffers(&buffers, &twice, &[Some(2), Some(2), Some(3)]).is_ok());
+
+        let mut unified = Package::empty(manifest.clone()).as_unified_profile().unwrap();
+        for text in [
+            "(count: USize, buf: WriteBuffer<missing>) -> I64",
+            "(count: I64, buf: WriteBuffer<count>) -> I64",
+            "(count: Usize, buf: WriteBuffer<count>) -> I64",
+            "(count: USize, buf: Option<ReadBuffer<count>>) -> I64",
+            "(count: USize) -> ReadBuffer<count>",
+        ] {
+            let signature = parse_function_signature(&manifest, text).unwrap();
+            assert!(signature.dependent_byte_buffers().is_err(), "{text}");
+            assert!(unified.stage_function_signature(&signature.typed).is_err(), "{text}");
+            let hash = digest(&manifest, text);
+            let row = json!({"function_signature_hash": hash, "function_signature_content": text});
+            assert!(crate::check_semantic_record(
+                crate::record::WireProfile::Unified, &manifest, "function_signatures", &hash, &row, true,
+            ).is_err(), "{text}");
+        }
+        assert!(unified.tables["function_signatures"].is_empty());
+        assert!(resolve("(count: USize, value: OtherReadBuffer) -> I64").unwrap().is_empty());
+    }
 
     #[test]
     fn managed_signatures_require_distinct_role_members() {

@@ -1,0 +1,811 @@
+{
+  "families": {
+    "fixture/linux-x86_64/0011-atomic-publication/hosted_execution": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "d8b980f9cbb83700f8fdc2f86c9ef6ae6c809bb2a174fbece021d8985e1ca381",
+      "rows": 1
+    },
+    "fixture/linux-x86_64/builtin/hosted_primitive": {
+      "bodies": 13,
+      "implementations": 13,
+      "receipt": "f482e755bfa2a6289a8c32a9c9ec8d5fc9d11a90f69e8ec060b6088a6e438b6d",
+      "rows": 13
+    },
+    "fixture/linux-x86_64/waits/hosted_execution": {
+      "bodies": 4,
+      "implementations": 4,
+      "receipt": "bc0228ea41d7c0f6198f1cabee7434ef506c95f5bc4c6d008821dbc1f160b4f8",
+      "rows": 4
+    },
+    "fixture/unscoped/completion_work/statements": {
+      "bodies": 5,
+      "implementations": 5,
+      "receipt": "442cf678fa675716c80001ff13b3b41cd0f73f2e233be97d3015f8db102aa65a",
+      "rows": 5
+    },
+    "named/linux-x86_64/0001-hello-world/stdio_entry": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "0e8e0dca8df232376249fe51d88cc995dc59b3d4cd288c37b04a2ab0752bdc7c",
+      "rows": 1
+    },
+    "named/linux-x86_64/0002-echo/stdio_entry": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "761d7bb2be18e0fc448e14aa8867fe4030e9abc724301d0b4706bd2f1871ec2c",
+      "rows": 1
+    },
+    "named/linux-x86_64/0003-calculator/stdio_entry": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "df7baee2cd9b60eb57a33916b2ac1fa0c5cd968cda32816c77992f6dd767b3d3",
+      "rows": 1
+    },
+    "named/linux-x86_64/0009-syscall-hello-world/literal_write_loop": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "0e8cf73d83e9fed3358f99141321a70fac22cedd6660f4a3a497ccd62e42c366",
+      "rows": 1
+    },
+    "named/linux-x86_64/0010-balance-transfer/stdio_entry": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "0ad18946b472c47a3e4f504fadbf20000b37dd7e11cebef36aabf630af34c2cb",
+      "rows": 1
+    },
+    "named/linux-x86_64/bootstrap_rust_compiller/ordinary_compiler_launcher": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "363dc2eaa0aa08aba41e44a9faee65763eeefa2f971d3b398e8685f64a4fe207",
+      "rows": 1
+    },
+    "named/linux-x86_64/bootstrap_rust_compiller/ordinary_project_helper": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "575611fadf2350f0ea9effb914f12071e22492247aed16cd402d23fd5864c03d",
+      "rows": 1
+    },
+    "named/linux-x86_64/bootstrap_rust_compiller/ordinary_run_frame": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "e5483a8962a6f12bf8cf926dbeac219289e56c461180cfd90971374d2920cc3f",
+      "rows": 1
+    },
+    "named/linux-x86_64/bootstrap_rust_compiller/statements": {
+      "bodies": 20,
+      "implementations": 20,
+      "receipt": "15435f30871c25e1bdd0655aa447bf509b0e576612456013d7555aa18ceb738c",
+      "rows": 20
+    },
+    "named/linux-x86_64/bootstrap_scalar_stdio/bootstrap_read_forward": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "f5cc81ec056ea749188c143dfd96203918fb954ffe32d45823195620f32ba3f5",
+      "rows": 1
+    },
+    "named/linux-x86_64/bootstrap_scalar_stdio/bootstrap_stdin_forward": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "eb8a1ef20a979083b1d5b099da7fda27d60e33b98a495d1476d3d23525713448",
+      "rows": 1
+    },
+    "named/linux-x86_64/bootstrap_scalar_stdio/bootstrap_stdout_forward": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "705c27a031cb9d7c58df017dc4933a84910c669e1e24ed063f69832fc1085e75",
+      "rows": 1
+    },
+    "named/linux-x86_64/bootstrap_scalar_stdio/bootstrap_write_all_forward": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "b22226829579b97eb7f96b76473de9bf4ad064096ace2df41e3a257551fad78f",
+      "rows": 1
+    },
+    "named/linux-x86_64/bootstrap_spg_framing/checked_byte_program": {
+      "bodies": 39,
+      "implementations": 39,
+      "receipt": "14f27d59d08966a45b1ca28dd2089253dd37c99f82e3a032c18be29c3d2266af",
+      "rows": 39
+    },
+    "named/linux-x86_64/bootstrap_spg_framing/checked_stream_dispatch": {
+      "bodies": 2,
+      "implementations": 2,
+      "receipt": "10b94957c83c02f93fd0ad4d5dca8050e330e7c090090472eaaf4e523ea951e5",
+      "rows": 2
+    },
+    "named/linux-x86_64/bootstrap_spg_framing/scoped_file_buffer": {
+      "bodies": 2,
+      "implementations": 2,
+      "receipt": "3396f2b7f176c4893011608624ea1db53e69d0500800a55f262a21271a461d32",
+      "rows": 2
+    },
+    "named/linux-x86_64/bootstrap_spg_framing/statements": {
+      "bodies": 7,
+      "implementations": 7,
+      "receipt": "6ba1038da82b576884b3e7d42ba3008658872853c2db024ab7a9014d3b07d009",
+      "rows": 7
+    },
+    "named/linux-x86_64/builtin/statements": {
+      "bodies": 3,
+      "implementations": 3,
+      "receipt": "27c902375d80aa5b5209e3365aabec4f1f8d68b0c6da30a908c977b4bd3c6607",
+      "rows": 3
+    },
+    "named/linux-x86_64/copy_arity/statements": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "6c3190699b4b0335ee294255cff0b5155ec65eb8dd1bc32184817bfe781dc369",
+      "rows": 1
+    },
+    "named/linux-x86_64/libc/bounded_errno_message": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "be87262dc31d37f1ee39d262c7595de53317d1d80e3eb13b8d2fd40a62f1a5b1",
+      "rows": 2
+    },
+    "named/linux-x86_64/libc/linux_errno_adapter": {
+      "bodies": 5,
+      "implementations": 5,
+      "receipt": "ad9ee735456cf3efef67dbe7377be54ed6d489152095a00c9b580eba9441b1a2",
+      "rows": 5
+    },
+    "named/linux-x86_64/libm/statements": {
+      "bodies": 11,
+      "implementations": 11,
+      "receipt": "c8020d49081e9f8426036ec59a34d2a82d45a9a0447feeee9fd837d85454bda4",
+      "rows": 11
+    },
+    "named/linux-x86_64/linux_net/statements": {
+      "bodies": 2,
+      "implementations": 2,
+      "receipt": "c6e4f1bc275e89894d989070da714eb6089185502284fc9737ef7fbd20fda004",
+      "rows": 2
+    },
+    "named/linux-x86_64/pipe_frame/statements": {
+      "bodies": 5,
+      "implementations": 5,
+      "receipt": "b1bfba102d9671e42c1671fdfd641071b1ff066f2b0f44dabe73d8c16c6a0b8a",
+      "rows": 5
+    },
+    "named/linux-x86_64/stdlib/append_utf8_char": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "c569863346186d03a54f840180c89388c520e60eb01daa062c7f2a904568638b",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/append_utf8_owner": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "ebe95d594b59608eb9fb491bc540acc83914d83c65fc53357b022a05a0fe5742",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/checked_byte_join": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "2a4f111f627668d3919490e02429417c661cdf2fb35a3f0b2147d7256dc3b937",
+      "rows": 1
+    },
+    "named/linux-x86_64/stdlib/checked_c_string": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "f6c2a7e7330010d61c5f0546bcba94afaf4c68891896ddff82e7781c6fda04e3",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/copy_utf8_owner": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "2903342077dc2ee12c23d73d76bfb3e7c9deb4d28501816d8f3da707cecf62c1",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/decimal_text": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "15db9ef1c7b13062a2a4dca7ff08af3e3fda4861665fbdbcbd41072e7339ce53",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/file_acquisition": {
+      "bodies": 3,
+      "implementations": 3,
+      "receipt": "f048edcce15c3a435e7095df3b5468f5606e54cd3848dd513aa0c38fb933788a",
+      "rows": 9
+    },
+    "named/linux-x86_64/stdlib/file_close": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "df9085354e3f764b807516b7a3cc7963a2e1c9d909ce03ed230110fc5c28b91e",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/file_open": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "286827d3835f7a7ba36f4f16e44876231f053cdecaf009765fb71e2919ddb4b6",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/file_read": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "d0b51b45a203c937f6a51b52b5448e4952b145bf5b4dd55a8b661f5b678e3e42",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/file_release": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "24c8fe6f9b2c120bd796a6ed6f5143b1c0451fc35638cafb8848297214f6b2d4",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/file_seek": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "8d6330506666973929ce32e77ec33bc112226a6d723fb3349bcaa667cb75d7f0",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/file_write": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "7f24d1086d2907cae80e196fb112b6c5ab803de17c88d1e3785e45e4f9bee085",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/file_write_all": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "bad6aac8f11ae13414baeb188c4988e1c6a442538e6bf136b1f6c8bbb5e6b28e",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/generic_vector_clone": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "7e9a8c11b1a4e28fe5f2ad10ff1a5e7fdc543b0783f9d5155265a365b503c15c",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/generic_vector_push": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "c60a6fccc7b86c5349f4c278b1d8fc3efd65626628923b0c8994cb78499429a5",
+      "rows": 3
+    },
+    "named/linux-x86_64/stdlib/reserved_byte_join": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "e3fbc845bb4c782284a3a7bda1cd7d23fc08f4e9d9f3e842130c2242c1b3e3be",
+      "rows": 1
+    },
+    "named/linux-x86_64/stdlib/statements": {
+      "bodies": 5,
+      "implementations": 5,
+      "receipt": "aef18326c86734674c700c3c4a3b3bc012715ee0d7bb5b7bfda4f11baac083b1",
+      "rows": 15
+    },
+    "named/linux-x86_64/syscall_entry_flow/statements": {
+      "bodies": 6,
+      "implementations": 6,
+      "receipt": "489c1aae4531b47a27fc3fc98bc01e934d57c1817f7f32fa2ae3351558692006",
+      "rows": 6
+    },
+    "named/linux-x86_64/syscalls/statements": {
+      "bodies": 9,
+      "implementations": 9,
+      "receipt": "4b2120f8848cd44c4069eefa9992bceb3dbf0fd1a314e25b821216e1ec9bc69a",
+      "rows": 9
+    },
+    "named/macos-aarch64/darwin_io/foreign": {
+      "bodies": 9,
+      "implementations": 10,
+      "receipt": "0e739d60d2015559e15915e183e3d540100a679921da4d3d5aa1f39883039ee8",
+      "rows": 10
+    },
+    "named/unscoped/balance_ops/statements": {
+      "bodies": 4,
+      "implementations": 4,
+      "receipt": "f8a0484cc50abff748fafa4382bbe407119f07d341dec97cd9528e9e0513bdbf",
+      "rows": 4
+    },
+    "named/unscoped/bootstrap_rust_compiller/statements": {
+      "bodies": 12,
+      "implementations": 12,
+      "receipt": "1c5d7ffd0254e616c9a404333e83b06820100266d73d0e1151e8706708b40e46",
+      "rows": 12
+    },
+    "named/unscoped/bootstrap_spg_framing/checked_byte_program": {
+      "bodies": 2,
+      "implementations": 2,
+      "receipt": "3cc526a91b0419545c1dc67122237af8dbf8e4b6bdffcb3800b0eab530e87399",
+      "rows": 2
+    },
+    "named/unscoped/bootstrap_spg_framing/statements": {
+      "bodies": 3,
+      "implementations": 3,
+      "receipt": "8817067dce52f1568d0d60aa7e8533e8544a0f60b3fd54b5afeb2748f6577c7d",
+      "rows": 3
+    },
+    "named/unscoped/builtin/statements": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "2d1324592ac86a932da0e9c6b9fab60348303017abe9e975474bddfc4d1cd847",
+      "rows": 1
+    },
+    "named/unscoped/calculator_ops/statements": {
+      "bodies": 4,
+      "implementations": 4,
+      "receipt": "6bebd5c53586bb5abd37ca72f16817147793ff8c746234d0e45fa5e25245c3db",
+      "rows": 4
+    },
+    "named/unscoped/libc/statements": {
+      "bodies": 3,
+      "implementations": 3,
+      "receipt": "b5884df8f235b3dfe0c07c8be6b378f80f7584ae49a6aaa38156d8d4a78a8cc7",
+      "rows": 3
+    },
+    "named/unscoped/libm/statements": {
+      "bodies": 110,
+      "implementations": 110,
+      "receipt": "c53314f5b74e778694f46df09fd2c62992ad83ce3c57ed8864b42d64e00dcde0",
+      "rows": 110
+    },
+    "named/unscoped/stdlib/generic_vector_extend": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "bf8469c141a706e80b57215793c4846d080803e6f8d892cd273431809f3de1d3",
+      "rows": 4
+    },
+    "named/unscoped/stdlib/generic_vector_push": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "9439329be31498f0e6e955707a611a563a0bbb19730c7a46a72b84d8338d4fff",
+      "rows": 3
+    },
+    "named/unscoped/stdlib/sequence_provider": {
+      "bodies": 9,
+      "implementations": 9,
+      "receipt": "2bfbb98c53d1a767d86937c2de4e23052121914d3a186cfe4a6117f16023a9b3",
+      "rows": 26
+    },
+    "named/unscoped/stdlib/statements": {
+      "bodies": 10,
+      "implementations": 10,
+      "receipt": "2e8bba350c5fa749b0a4b619e9856ab3c57c3a97a17d34c0be979f2adb8d6500",
+      "rows": 32
+    },
+    "named/unscoped/syscall_entry_flow/statements": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "afabd6f8a87720ccf163a9f34ba665dc94ae624bef7378e8ac9eaec9239cc4ec",
+      "rows": 1
+    },
+    "named/unscoped/syscall_example_ops/statements": {
+      "bodies": 8,
+      "implementations": 8,
+      "receipt": "e8443994bf41574511ace524a26d9e830f4f8095ef01a31f1ca57a1a76dba891",
+      "rows": 8
+    }
+  },
+  "hosts": [
+    "x86_64",
+    "aarch64"
+  ],
+  "inventory": "291ce0a26fea183358f64a2eeb5dcc44ff553fb9cefc2d9b952bb1ae13a8a77f",
+  "rejected": {
+    "adapter": 9,
+    "missing_version": 440,
+    "package": 112,
+    "scalar": 115,
+    "stale_body": 440,
+    "stale_impl": 440,
+    "trap": 3,
+    "unknown_version": 440
+  },
+  "replay": "d716828b136644289e08c088bcfe9e227bf4c9c68e72e815f30d99de05911fcd",
+  "scopes": {
+    "fixture/linux-x86_64": {
+      "bodies": 18,
+      "implementations": 18,
+      "receipt": "43b05c2b8541fec75876e2325df5103f7d08f0b0a9f8f4b5c675250688684fb5",
+      "rows": 18
+    },
+    "fixture/unscoped": {
+      "bodies": 5,
+      "implementations": 5,
+      "receipt": "442cf678fa675716c80001ff13b3b41cd0f73f2e233be97d3015f8db102aa65a",
+      "rows": 5
+    },
+    "named/linux-x86_64": {
+      "bodies": 149,
+      "implementations": 149,
+      "receipt": "8b9dd623eb34c1216f637d9a573ec70ea1d3ba2fe63576014fca9fc75efdf71f",
+      "rows": 194
+    },
+    "named/macos-aarch64": {
+      "bodies": 9,
+      "implementations": 10,
+      "receipt": "0e739d60d2015559e15915e183e3d540100a679921da4d3d5aa1f39883039ee8",
+      "rows": 10
+    },
+    "named/unscoped": {
+      "bodies": 169,
+      "implementations": 169,
+      "receipt": "2e3d11663e5778717edbaae1a4aae187f8cebf32216394c7a5d54e12f8748963",
+      "rows": 213
+    }
+  },
+  "selections": {
+    "build/server/tests/fixtures/completion_work": {
+      "bodies": 5,
+      "implementations": 5,
+      "receipt": "442cf678fa675716c80001ff13b3b41cd0f73f2e233be97d3015f8db102aa65a",
+      "rows": 5
+    },
+    "build/server/tests/fixtures/hosted_typed/0011-atomic-publication": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "d8b980f9cbb83700f8fdc2f86c9ef6ae6c809bb2a174fbece021d8985e1ca381",
+      "rows": 1
+    },
+    "build/server/tests/fixtures/hosted_typed/builtin": {
+      "bodies": 13,
+      "implementations": 13,
+      "receipt": "f482e755bfa2a6289a8c32a9c9ec8d5fc9d11a90f69e8ec060b6088a6e438b6d",
+      "rows": 13
+    },
+    "build/server/tests/fixtures/hosted_typed/waits": {
+      "bodies": 4,
+      "implementations": 4,
+      "receipt": "bc0228ea41d7c0f6198f1cabee7434ef506c95f5bc4c6d008821dbc1f160b4f8",
+      "rows": 4
+    },
+    "examples/profiles/linux-x86_64/0001-hello-world": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "0e8e0dca8df232376249fe51d88cc995dc59b3d4cd288c37b04a2ab0752bdc7c",
+      "rows": 1
+    },
+    "examples/profiles/linux-x86_64/0002-echo": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "761d7bb2be18e0fc448e14aa8867fe4030e9abc724301d0b4706bd2f1871ec2c",
+      "rows": 1
+    },
+    "examples/profiles/linux-x86_64/0003-calculator": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "df7baee2cd9b60eb57a33916b2ac1fa0c5cd968cda32816c77992f6dd767b3d3",
+      "rows": 1
+    },
+    "examples/profiles/linux-x86_64/0009-syscall-hello-world": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "0e8cf73d83e9fed3358f99141321a70fac22cedd6660f4a3a497ccd62e42c366",
+      "rows": 1
+    },
+    "examples/profiles/linux-x86_64/0010-balance-transfer": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "0ad18946b472c47a3e4f504fadbf20000b37dd7e11cebef36aabf630af34c2cb",
+      "rows": 1
+    },
+    "packages/bootstrap_rust_compiller": {
+      "bodies": 35,
+      "implementations": 35,
+      "receipt": "caa060a662c842fd506a70081a91f7a0b4741824543fbbc309ccc92f8cae3456",
+      "rows": 35
+    },
+    "packages/bootstrap_scalar_stdio": {
+      "bodies": 4,
+      "implementations": 4,
+      "receipt": "2213e98442b86d96fdbe30cdc79535d6b5cb3fa88cf812dd957a8cb1bd1b10ed",
+      "rows": 4
+    },
+    "packages/bootstrap_spg_framing": {
+      "bodies": 55,
+      "implementations": 55,
+      "receipt": "6b663c7ea95c3d52eb3d58e83b8647afad6633d28559937227981e2c3e770f76",
+      "rows": 55
+    },
+    "packages/profiles/darwin/darwin_io": {
+      "bodies": 9,
+      "implementations": 10,
+      "receipt": "0e739d60d2015559e15915e183e3d540100a679921da4d3d5aa1f39883039ee8",
+      "rows": 10
+    },
+    "packages/profiles/darwin/stdlib": {
+      "bodies": 21,
+      "implementations": 21,
+      "receipt": "c7c925d296f7d9e0f99cfbbcb0777fe02f1bbbc46713ca095af7443814eb03e9",
+      "rows": 21
+    },
+    "packages/profiles/linux-core/libc": {
+      "bodies": 9,
+      "implementations": 9,
+      "receipt": "2fddc678502648118cc33b255b9601a27090d4a1b5f6f66bd23048e0de22505f",
+      "rows": 9
+    },
+    "packages/profiles/linux-core/libm": {
+      "bodies": 121,
+      "implementations": 121,
+      "receipt": "d3f1cd432159c72aafe0a1278a28e52a50e39f580baa7646e51c29be3dcb79d1",
+      "rows": 121
+    },
+    "packages/profiles/linux-core/stdlib": {
+      "bodies": 41,
+      "implementations": 44,
+      "receipt": "804702dff3de614259873a076be62929bf4467e03771f77e81576fe0da9ebc7c",
+      "rows": 44
+    },
+    "packages/profiles/linux-examples/balance_ops": {
+      "bodies": 4,
+      "implementations": 4,
+      "receipt": "f8a0484cc50abff748fafa4382bbe407119f07d341dec97cd9528e9e0513bdbf",
+      "rows": 4
+    },
+    "packages/profiles/linux-examples/calculator_ops": {
+      "bodies": 4,
+      "implementations": 4,
+      "receipt": "6bebd5c53586bb5abd37ca72f16817147793ff8c746234d0e45fa5e25245c3db",
+      "rows": 4
+    },
+    "packages/profiles/linux-examples/stdlib": {
+      "bodies": 40,
+      "implementations": 43,
+      "receipt": "bdc286536fa029369a5cb96386567ef3d8f29fb17b51f6eb649473324640e518",
+      "rows": 43
+    },
+    "packages/profiles/linux-framing/builtin": {
+      "bodies": 4,
+      "implementations": 4,
+      "receipt": "1ceebc7612cbc0db51cb610e64500f7a02da6b0d942d051eea0ae0771f358baf",
+      "rows": 4
+    },
+    "packages/profiles/linux-framing/stdlib": {
+      "bodies": 25,
+      "implementations": 25,
+      "receipt": "1e25bf949c21891692375e5104e8180096f716ea143737194e94e7c36f4427a8",
+      "rows": 25
+    },
+    "packages/profiles/linux-framing/syscalls": {
+      "bodies": 9,
+      "implementations": 9,
+      "receipt": "4b2120f8848cd44c4069eefa9992bceb3dbf0fd1a314e25b821216e1ec9bc69a",
+      "rows": 9
+    },
+    "packages/profiles/linux-syscall-examples/copy_arity": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "6c3190699b4b0335ee294255cff0b5155ec65eb8dd1bc32184817bfe781dc369",
+      "rows": 1
+    },
+    "packages/profiles/linux-syscall-examples/libc": {
+      "bodies": 1,
+      "implementations": 1,
+      "receipt": "ac46a02c5edcfb0f56f6a1bbc7d9851db83652c468af73cac59204b0d7ca0ac0",
+      "rows": 1
+    },
+    "packages/profiles/linux-syscall-examples/linux_net": {
+      "bodies": 2,
+      "implementations": 2,
+      "receipt": "c6e4f1bc275e89894d989070da714eb6089185502284fc9737ef7fbd20fda004",
+      "rows": 2
+    },
+    "packages/profiles/linux-syscall-examples/pipe_frame": {
+      "bodies": 5,
+      "implementations": 5,
+      "receipt": "b1bfba102d9671e42c1671fdfd641071b1ff066f2b0f44dabe73d8c16c6a0b8a",
+      "rows": 5
+    },
+    "packages/profiles/linux-syscall-examples/syscall_entry_flow": {
+      "bodies": 7,
+      "implementations": 7,
+      "receipt": "9e27a3cce079fe2f83d12be7fcf840318e575efe61d8a8a04efe14032631005d",
+      "rows": 7
+    },
+    "packages/profiles/linux-syscall-examples/syscall_example_ops": {
+      "bodies": 8,
+      "implementations": 8,
+      "receipt": "e8443994bf41574511ace524a26d9e830f4f8095ef01a31f1ca57a1a76dba891",
+      "rows": 8
+    }
+  },
+  "total": {
+    "bodies": 347,
+    "implementations": 351,
+    "receipt": "604a80269dfce4e98c58a2b3057e762051d50b46c021962111c901e7b2ca3fd3",
+    "rows": 440
+  },
+  "unscoped_product": {
+    "balance_ops/statements": {
+      "39b0dc8f627b8906fb4eab56779a17cc10d132dfef5e3ea19bb73ba6585c2ee9": "88ebfe232fb9a78a15d3275babac872b048054347a45ebf29f02e4a38e0373cd",
+      "53a4817e0c160596b30d0c7def850e1b8c2f230f45833bafaf6f73d8f7f77d24": "98d5715d019a4ae7e0942dbf8b8aa2051bdc12d745b891a295e28686098f246c",
+      "a274a9d9042453fb6249d60250b4bf15fe807a04c17fad5c04ee38189ed815be": "52ebf76da27051df72d78b8b986250d8862e6cf5dcb6712d4c8cc9914b3959d8",
+      "fa2bf1701893ecd4a9cce19dd38acc96674f43abaaddc1a9f98e2f9686388cc3": "cccf2ea921cf27fdeaf4934bd0af44944c0794e6cf5ad28a1ea220a22a097875"
+    },
+    "bootstrap_rust_compiller/statements": {
+      "1e7222ad99ceb96ed99a992df63c941a42c8d6f14cd0718c5ee3d677ba17ada7": "1ea40dc936004c5dab06fb9265007d9a89c0ffeab152363488ee4365186eafee",
+      "37de9364406ac9ae8346eb35557242d30784be671f5a2d6ece265a380c28f0a3": "bd54fe05c66a7883d85b89a30318d4fbfa697f04ec1629d9c9ec82fd07e6e703",
+      "4c54dcb67c1a3570d9e6ab35594ce17bebc3ad1375221f96d09d12a2054a1f0c": "56a089347fc925cbd944fd09e5c321de7cc004a9e4f37ee38985eb8a44e6e124",
+      "66c2af40bde20f3b669ee7c82f11f90f7fabaee2858140f66a64a5607354316b": "d8e92b09a78e556ab2f9ce0b00d505905b5b5e9331cbd78889e8a492f2fb46d7",
+      "7064c024c63163b5c86c10b4eeeccd130bbc810a374f9ec4287faf3ca07351c1": "9dd87f123c184382278aee5316d5d49f494518d6cc78e72e546a20e9f16ee96b",
+      "7e78603ed7132d8b439a73660e497eab5f9fbee3197ef57f8c4bdbfd9ff812cd": "6609de78e235a0667a5a89e1c925f9085cde802f96c01903c2f07c02912b82e8",
+      "9cad208e72c24b3c3f4f225d6a89d492cfd88b096e3877885673b70c7bcd1e78": "f3df7643d615f21861c58286608439026da9f776249663bfcfe09af98ca86a63",
+      "bbfb4499c22449c9ec2f20b8f6e98608aec26163eb2052c6d04403e51f582c74": "04be7ddec148ce3928f8d9b121f36eb0a54b848060818a47c40f9d6de1661fdc",
+      "d9fa7126b614d19e3bf11508cafcb56627b77d4baa24424a0c55d046b42c61ca": "9a51ba91dd5e103949fbdb0342bea2abbe0e679976cd37f8830ba92ca5d67460",
+      "dc03f74b0334f275a80c039cfebaecfec7732d1545208027f98bbd52c3e15e94": "efb3050e55fa372f976876ae6f974c4787e7314fadd6e524b29da530c3b7e3aa",
+      "e73407dc02d4c2c0644b34e186a58d2eac39d07c5179fe86afee709efbc6546c": "246af525d052d995242c13824ce545d272bf0146480b897f4c55a7e720d21ac8",
+      "eae53721b60e18058289ae7fb3f1688c64593750f5352b76f70faed67d0e752b": "22edaed4e9e454800c9609a5919923d498ccf5ac7ed0c0d4857cba591cf12ce3"
+    },
+    "bootstrap_spg_framing/checked_byte_program": {
+      "148bc8cd12ab247c911f0359fe477048c350abe0d6527c8afd79f33b03ad6490": "5e7b58221b8c51756ada095f0315a4b91274cffa63ee50cd66c441903c9a42d5",
+      "882e0007a1f887cec7da36377506448558095180e25b82333457e459b779b534": "1b27f12401c1bdc7a7595374f5e738779664be2b35bf9404c3ca8537702223c9"
+    },
+    "bootstrap_spg_framing/statements": {
+      "52d02e0b18d989dab634d22ceba4c94f19668cb0967c89ec7209389f98e40945": "c4f7df033320dbc1af886b7a2299206e2c4e87aba393ec4fa74d38f6ea462895",
+      "70ec1672d4a2b9337ab41ce047345ea5e9a399a92cf0a90b9156327c4b427dc4": "0fcb7145e36fcb8dd23b7522fc7da7e2899e579c788e01d196c679e649c3d4ed",
+      "d808b6db429e86d55cc9ed51d6b0c1bd22c87e1a65b13dbd3d390c0dd2d9f117": "a7222735504579d8f4295f1f1da30dcbf16b5cf1c591c328ae7503dda7df802d"
+    },
+    "builtin/statements": {
+      "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2": "c086bead01c2f6cfd712d9e26d1e0ccc1ca3acef538bf4995e312c5e8417803e"
+    },
+    "calculator_ops/statements": {
+      "478c0a02c0402dda1f91accc316ebece85e8b4fce858779b4703e510ae88bb60": "7908a698028e3555a08c1fdb6833ae0716be96fb4c39206bd888cbb3bb6c52b2",
+      "d1d7fb326d957522dbe2115c091a97f7a4a5e6325984fe17cd38067e63de134a": "81d0d358bfa9a83ef0317b459752dcbc3f068faabe11356896dc4602ae1d55db",
+      "e1d3ee9b4eacb4c7d7b5daa19286686c627560163be4cf7a8dc4b54956f19038": "de9fa632d939a4fbc030f3285e187b02a8e315e8ecaa3f4f7783e3e2849a7cf4",
+      "ef036fd0f83cdecc40d51c1f4265a6c0911b4a06066692e1c369644549749e93": "bf888f2aeb0c4b20d07b03f1ccdf26b270829f925e7a02d4939a60e2ea013ab5"
+    },
+    "libc/statements": {
+      "463e753baf78670b1ecc5e1118196f0eee7e4a615144d929c78d51373e35a943": "64636d950d244ddb52f6c93cd098e01e75f8a6f0db0913844d7d4fa434720cb9",
+      "66195ac55dfc3efedd3d738e5c3069e3aa604c7155e178710560750c557d9f2f": "a8c239b0881e11646d743e441d372cdc476e4942499fa21edf48c1f0972e0f6a",
+      "6c40184a85f11e7c14578713f86d0e7a94bb797b9e6f1d7db0f66c3cebbdd07d": "cd0914e54d57a713d048c699ff93f98c68ee027410bd013490dda4dbd751563a"
+    },
+    "libm/statements": {
+      "01dd95b7f2febc0dbb6bddbea43c08faefbd8ef5c4111d155fc7635bc77e2e07": "c0e623c3a1111a09c70bddb0cee651d0c31b03974c63724be11bd50ffa92b99e",
+      "06983fd78466f2929c3dae95c8a148aeca599dd90d73f85133cee46d1d535606": "157168e3163093968f62d9c09ea65f5ec4ba41ff1a8392d8fcd56b0fe5001bbc",
+      "073ae169ddf78d731831308307017e39906d6a993b5ec4ffc2fc4edbc63d9cbf": "2f30b72e01c2d60a0c1aa1437fe94ffdcb1666e94a0983f01718634dc79e648c",
+      "08050b4b622cc1c7c8e391982333a2ccfcd3dbd9a856213bd1eed5286af15d39": "133e9e0c9cafbac042048827a46b0aab6e8f1165ea8019a93c906347868c5dab",
+      "09b330d1aa90f37b291b8ed5bb5dcdf3e135fd8b0d2d5b08208e72c357f86a4a": "06cd7e9e00bc6dd855d70318fca942fa3a94069ead9ddfede68c7f42886ff1cf",
+      "0aee4abebf46ddd9b823bb1422709001818284ae35c5521ea3e673f3b695e363": "b0c7c13ddf6b571836231f329d5390d85ebfe1a953f6af27b93d085f49fe5e01",
+      "0ba9440a2a6995ddcf53ad18c2bab3e6af770d83c1142e3438f105f431efd6c8": "0d35a96e7054bcc3797b7fe7e122aa164c123f8fcdc8892e0abcbfee32de7041",
+      "0ca4b058947fc9ca8945e9949f2493ff0a4caccace2649f1fa619ba75643b495": "2cbce7f1a32ea10448a3b3c80d0a75358d844c05d1a93fcbd3cb5609da460713",
+      "0cc79421ae7590b03c3e8db262cc2f1a2da76d601f5a14b5e63b007f00962672": "dd29e2f594386e446ccb00a6a64333b90e35db33f3fa738622f491d9c0bf2a6d",
+      "0ebf015427df3e162b8e35db8dacaf0232c71ad6a88a1b9ae51b1f590b4b7b39": "7a9500604bd62b1ccd6b0851f22f71bf1b2b809d1d127c87708966579e2023b6",
+      "0f531ea27a28c14b8327ddcb9b372dfa31c3b8bc435f0218a349e5ddfd2d7682": "883f4bedb5a574e7fde2923d0587106399ad29437aa3122da4e83f7e34ef41c3",
+      "121c3e347a65bf6d6131b29a14b5882717827b7ef62ed876e2da3779e10adf70": "14a35e71475a0da47236a9c59918e255ec42378718d900816909fae24a68abb6",
+      "13dc2124a1230eaedaad443413059bb05250b89b9eaa9618c1e56bc756d5e3af": "5f9d13d0257191e5c283551791aa8a8442cbf2d2a4deea03ff94cbe0c5f8fffc",
+      "17e609a4efd318b1825f1598435ec36f8b475419a5ad67d92797a82993378770": "ba5ca528ce6a195c6d16e9122bc16ae6c587cd89ea4c6a594bb6f97ead22fc14",
+      "1afb1fac570ddcdc3b51b6f2745a93facfc13b77c40311250fe1def37417d2e9": "2b1fd29973961816aeb8a206ecada74b675c7982486dcb22dc6b1a0a710c36ec",
+      "1b2303796d893b78a3f0fad401bab562bf7294fbcbe914d56c7ad5602288e7f2": "769564ca090460403c44e9aa014458d4c5c221c619b0a74aebc5076dc1c11036",
+      "1c20e7438ae7ae70368307a47df33857280b62317b8ad6f90928ee9297c439ca": "eff6a5d678af121141175732b6c1a433a09e648fc52a06b67a55545508cbf760",
+      "1d560ae3862a6d2a179d10e03a497e3d08fd2b85e67a02e7bff293352c0fae79": "3f65768dbd4c96661a527bc4c93a35d2a0cd85089c53743de9cad77cd50abedf",
+      "23bcbcd8dde8a3762d0ea6457092f0c96b4bf82a23ed70d04a425d0581b9e424": "b8bea35749848bce4495e2d5afe3c41b52b7a5fa27ff8f1916f1695290982d3f",
+      "27c70956106a24525a18614c2e7a4c6961111c2ae6f6bf0e8add4afc3694d657": "01789d10a3690d9c477584f0154e7c2de9172e4c904a19c52c85408186653751",
+      "28422d34eb25422a5de34d2b1782c369664870180dfa97dbf19628bc6c38f178": "71868758a50cc1e51caf663b9a934bd5062ab33c3218c859f38c7340046a42dd",
+      "2acbe88ae09c84f861b7f32204c80f6a8850b1102781eccb8ba129b75dd12620": "aa73c2c5d16a27e000438db9c5772f49fa29616f38f051a096225839872e6ea8",
+      "2dad614045543de10ed4e8c2fc2b3a91df235f76a766b681a593d0357dfe336e": "3327ef292b39a7a9dfcbceb53d2ee23e9de1a512d82ef15d02147f0499404e22",
+      "2dc8e188e8b3c10a4e00f626dc74197230518c06200a76e8f5db998aacf36408": "6c87f929bc5577b5fd78fedfef30cbe3f23ca3b4709807efbe2d3536efabd753",
+      "2f4ab809a0bccb6c3af9c16067cc44265e1cf51bb80a6ac031e97cc889a788fa": "772d837ee1ba12fbfe4164c9a4fce0bbff76edc61ec67d65063e0795f5762920",
+      "308cf894d025c91276ad96732123d8864134d03bba0a0f7540d01421ce1fa854": "2c6caa7d2d2ab98044531ee7aa908f05913aa1e0b8500f34f501eb885209b0ea",
+      "33bf6522b557ab60a7be6a8f6f21ed807685debb08f36f59412acf072826ccae": "b961f99f1457108f9c35440ea191287fd6a92631bfb227869c391dd5050d9765",
+      "3888de0b842b06ab5f9571753f7392b7f2eca09b7c9e3ce8d7320f27d990017d": "54880fdad39d7ef790d57ce2d7097a1de033b5ceceeb8fbdfc8af94686beb193",
+      "38ce5a03b3a02d32495174f15f2f463655eabac3cc48b7056ff6d773bac0d8a3": "c5c5b1f0c2d68802fb0755056f02e8eded6f10b7f7cb871e264aa35197630dfb",
+      "3a9304b7a5311d8867bf97a4a6c64a2b599636756c062f22635e16ea1f6c031e": "cf6f63ad8cc55d73e63c7576ecb6705b23d77d36dd948d2cd4aadd6b4a17dd63",
+      "3e5813bc92b1c1a69a29138f132ce67d699e16134fcbaae113f5793c94c43c5e": "c75b33d3502723ddada2f74fb111c6c65d74dbe27fe9c75434e8cd8593c04605",
+      "402b0dce0014c92549938ba39c45e1dd3e779947703245c2b05e9b778ea7489c": "355fb590010902b50a03b0debb869bf588058c9653953cedc7b15a20622f1f4f",
+      "449d0311d6501b9a4f95d20e17f80b5cfb8f320e0f04b033eb91a348758a595c": "662b5afdb9d37ff9fcfd835cd938d6f43e88f5868979f3af5e98f2b889267521",
+      "4553ee30b6de2d33999b13d857787f37ea639d4575ebbbd258832f05c85932a7": "6d8c5bfd78555c927a0c479ab4c5eb04958638af8e48f29a60b694aeffb1118e",
+      "4596118f050e5ba7507b96d3836c7d0bc67cecafd91a7f6616d68ff7f950405a": "07004a6607f7d3f42be89c7eb39a67cf4b8df4f9c1845a99781d8f6694cfe05b",
+      "4cb9abc44221180167bf1d6d4e752661b95f82ddc0bfa5d49eba8ad436911e17": "a8b620a4f40d7e34a57dd16d8ee9adbacf184e0bca02c27ac3b2dc6dc8567d83",
+      "4e0545da6784cb73461f3a6deb0c8837f30bf7db066381119e8cff1e00891786": "5d3638adb1384a761950871007d4611703eacc4dad1cedb611912a32a04314b2",
+      "4e739ecfae5b72c65d6833d5949686395bef67c57510f0048497c6b46d2f5f79": "d66ac53f05d38890fa3344bd82bea51e96777d2126c8ecfdc5f62ed14e665799",
+      "52452bb9474155ac6543bbc9f9a4c457a8ac3ffd6734b4347c6c648066003e05": "9d860ae0b16ed1666c2db45a34531087bba87af839f7a6e433a92247dc6c3d26",
+      "57427e295e76cc41a34c9d5d78edc96c9f14f07f019ba5725e6f20fbbe85b5f8": "8fc809e782ea21ae3a099bdd599f7aaaca6be3ce708399af7fd0a573ca6b2e40",
+      "591b4ec90ca9153cc2bfefba5105e50b53d6faf99bfc37c5c3313942c8e5a6b8": "0701ef4ecd2b72d82024bd359b1810b2093a688aa0c619d9377ea3c5aa9f1169",
+      "5a0f27175fae2498d15e19ae50a4ae2b0f9087d59290e4978cb2711624d982f0": "a1f9c39ae3351ec3f58802db1d7014786d40f21b11cd29994d1ddec7457a1afb",
+      "5caad2c4abd65b95da1c1e50ab3c920ec88a07e9a0d33580b43a759aadf315d8": "e22c19f70aa0802686736fab691165710248ffc9e0a2a5fb310a08802763312c",
+      "5cb209736f74d363f2342d405b101762a61ac727749d40c76f7440122bab4f46": "6759c0b12fc8bb6311bef5dd91d6623ca4cd3a0912a9b1991a42523e8c202fb0",
+      "606e7b1037e19b2bb4b00c9dbdb2859bbd9b57f8c255dd2bddba483168886cfd": "052c1cddf715562b39980ad03a23ddde6f757d882413f771dc5a500e8b04b409",
+      "63ea58f5b05ff817d74abd0a0aea759c948259be3e19263b553907fbb7ec9678": "8d959d63628ff5f19b29bff53db578cd9a891f3991991e53d425b29b5ee8f853",
+      "645b90c2ebad0727bfe94a1149fc1caf590d056f0630ed5bada88cbd54cf2f5a": "e94193c4f881fc226faf4e55290c9b771b3e71c3d1027fedc1295875f1638e1a",
+      "65fb0ad1ef6df836169853bbc58170d7957527c3c0f621a856af43e397a2c25f": "ab76432cc361d9ba386dad88183cc9b5abc0c023f10b7cb1f5c12f2709abf93f",
+      "67dea348e9e6a0f6b3736c14a0166f77cee2a43be4486b2f553162745765c0e0": "488a70f89928d923f3dc5bc40dbe5cfebaf2e553706820bd6cddee2d500b7d9c",
+      "6905007c25abd91d93b3e7609a8075e9c8a1d96be5556d8b0dc04f50e920dc69": "49802564449f806e7b706dc92b0504af143c774b40a62d1acc2c8264dbaa61ad",
+      "6a51e87ef8b2a3446fd61b58c2012a176cd2af987f22fbe129dd62d12ad72af9": "8d508938faea68af3a06f3500c7077371a772a389f66d16a94394795f0ded1da",
+      "6a637067c1d3b666556eab4bc9c734b1240e736d99f3139c2a9ab6feb665c279": "d0559999cef5d4553db775ca26229e54b406906c0c6fe38ec9762eec9ae06a71",
+      "6adaa30f131e8fbf967116126d22bda17be767f6a2daca8b5d8c84cde1fa6779": "5cf91d975aaea09e475b32b302c6eb07547f8bd2a0819d7d5823faa723d4fcd7",
+      "6b331a3952dd712bcaface2734f248bbb0ae780417f10cffa62f20baa480d3e9": "9154a1d94d6ffa13b4287359a634d53d632ce4b901653efb794d3b730b46a78b",
+      "6cc795e2459335d5459037c640feb9efe21086fa178cdc194f4470eab904b383": "68e9b6216bda6306b17de38147d39ed2697c3e103b5bbc65bc01387fcade4dc8",
+      "6dd0b6e327d610626d9920f92871a835fa055c25fc6cab56413ebb7778b6636d": "3674ea5dc679917d548760efb7d48022c1354624780b9cf1e66f6e0a9c74be50",
+      "6ff6c1cc61277d9e7225f5a857555b4475560579277246cd2c086bc1b4c60f6f": "d4eeaac8cc8a4fca9bbff677fa0460d0c5f4b1b1c9b50d32d0093a0506e0dfc6",
+      "7082350e90f3c594ad3900bca843d86e33862e3676508c223ce6f9fdd3eb32bf": "4ff6cbd899f167bc8bd5c65a7e49a40e912ef2e8b6ee41502f710e6033bf8cb0",
+      "7106f09c0c757119cb75bf4f5d9f9e377b872cf88b6487924bcde307e95916fe": "54d76387d5eda81e0e1e18409533bddbc910aa20b4a77085ad060028302f7117",
+      "74048164ffc5f74f35c552b4f698b6a246e1a34a3dc7f4baede4a7ec4bd25546": "a81fc39f2608d11683b641b71b8fc2f1a2ce084bea758471b43d330614f5cdd9",
+      "75bf6285be9ea72fcd658bdf154fb607e2eeccf3a84253a3fc0f9ebc450507d6": "0b9d4ca6f18d3110e86d95a34fa6704e1153ed2c4fd43c0476b197d0cc3932a6",
+      "7bf6b888d40e1cc25fbd26fd41fc7df3b698d2dcbaa5226c7111ffb2be7a6526": "70dc129d288da1c883e76e8bb0e4100c3b1fd00cc4e8829555dcc14e1123172d",
+      "7c084fc6ea6530cda4f2c72b93c0477bc9cfd4204b36cfd8dfe643f4ba89df50": "cc0ddcbf2eacb576a9b5191f881ea27255fba54fa17e40d0272d07277fb948df",
+      "85281efeb1bf627a50f592f0cee22be8ceb8f1cf369338a44c4f413afb1f4f98": "01ca5df7c2220170dcaa9680180b004f7f2d81ab9e88182ee6d1f3dedc15227c",
+      "8549595c9d007a3963d1c37ba67db1b5eea9ae643e22737b3027509c5ae87033": "2bb1cb4afb1191d7eb45704634cfd68d2902a41b4b096012b2c4b898edff41a6",
+      "86d1612a27aae2f2c01fb040a09b597cdbda57e841fa39aae384f81b57a93667": "831d5eb4163cb8bbba64a24f3deaf49e4c6c882adc1991332b5611a1f21c1c3e",
+      "8b023ae83297a07e5209eab75488f37d1eb44c6cc6f9ccd2fb07c039b9dc1350": "c89d91bc890caa3a63546dc23f245dfe413af2e9fb9092c8dd35794f7696ec38",
+      "8e9cef03c197021ee99c872ee1018655d24172026925b08308066e6a328a7f89": "23ed00fec13f7be71ea323b93558faf584540c2e1dc8d8b53f332741acf2606b",
+      "9991a3765abddb793d2fd8b3876d5e191839b696b5f8989aef1dac5e0df4f310": "418ce8c0c3f5933505b422ea06e8485634e8fc3b99b3543ee9525a9d106f866e",
+      "99ecab57f476d63a4612cef38fbd398078bcdadff5cbd8539a89447ec6272622": "a91c7691ff5b550764de7946cbeb3631d4c7dbeb158a77ac3f1ae3e8704489cb",
+      "9ab6641e2c1c7cabbd6585659fc702a9c8444d064a3e90642a4f89f06ff6b21d": "7d2818029b19ea44b35abf247e14fba17380b5af722b126ac94a9cdc8b219e34",
+      "a3131068a5c4747853ea97e26c603fa6f7659f7ace6513fc3dc6060baa257613": "3ade2a5ef23377e115f7e9d457500839661bfaf84faabe0a5c4f7e3586265972",
+      "a63f60d4ef51358b0b8a0da27c68e47c55c8a6844f452bd6c626b284d3f86899": "24104c53325b1fc8f8cac97525b44e602210d4ad54351649bd237d0841b905d2",
+      "a7e0152ce71eade70a0c2cde9d337e9957323c2be86292fcf63ddabd24406217": "1d2b19c5a43f7c9af07dbcdf85e4a2fab61112a589d1093cf46ea776dc58e62e",
+      "aa005e97c9e0c8e90e4cdee30b163bce854c662866224608ea51f5dec7e40836": "77cb0778d5dcf6d9bcae15e5cc4bda7118b4e59f3e3ed9fb2e167dcdc7f94048",
+      "abd7cce15e6f507bca8eabcc6bbbd67972255e29440ed9c06ba9bcac4fc75707": "dbb4b46626a2281617e85f6e7466a8f37a0585b3cb1916645096df0e7957f109",
+      "ad887b716693a5e53f31b813c7c41f90921c5c0e8326dae45b836cd7618ce716": "d631edac4a109e7070c25b44a1237197158886955af475c55f92e4bf4a625301",
+      "add8f32de48c4b97d104af455f828070dd9e4f3a51c40cd9f58d6e4a1ae168ff": "8a71d8d43b99f2a3ba7267793e14a64311bb74ee3be08bd5702a6c38171f56ec",
+      "ae3ff30025fd2f3df8381bd693e44a5a8a24ffa15838bf020d9a04096c6bdd5f": "c4666063a69f002521c4507c7e06ad703aa2f4449e60ecce5fe347b2ccd8486e",
+      "b081a66e4cea8f03317fe19fb2be8394c1b4a97318a7bc49fd688d5bffb3ffc6": "707bc1b11ee87ad31f7c8cbca9190f5cac961e5621903addf20344b2f4ed0326",
+      "b1beeb83166c809313cf390ba473b554cd8513b9a79b32f50e81886e4125f8a9": "0e5a2fa46385de20b9a02b0eede2b0787b85365e4417485b0f12fa4d473521bf",
+      "b2df6fd2e9b313cd490293a9b5f25c7955d9ae03fcbbfeeefd8e05f28dbb4a4b": "035b9c35dcfc58a49b3aa5df31c79f01d75a7ab1cb412e3fd227f0090b493597",
+      "b7dd265b67f2d5d3cc6b26ae177669178a305694982823188779fe6f4a9636de": "22aa038de79d71d53dfe30779ddf51ff8de48e682e73591ece887c13bc2e2635",
+      "b9c1167badca768932179350c661a58c6d7e929f009560936020732059b48c28": "f0c0015e5047bad34eac16301f814aa58b0a41e09c9e4ce0a8e82757189b907b",
+      "bab33c5e98a89bef64f17b95cefabb84e31bc722ff886dd826f15181db1de6fd": "883f9b50cde62280a8a05ed3cb6bdda0819f21aaf09eca6d05e24be290cea857",
+      "be1f011e7de8ca97072f0af8a3a70c73c701507948784fdd50fb66b858bccf2f": "d45148d73ade0bc7573e6a2d0901eab9ece18e5f23658248dd2909976529d6dc",
+      "be6e4573b8f80817a942051624e8bf56605d1e470092036867f71380959c894e": "f90e3fd47dbd1e035be696a1930103aa7ab7aadd7600b6efab527632efe07ecc",
+      "befa3a5f38a0d756fd657f65124032f42aa37655b338689f922744b0b0b85660": "43e662952e8c2a6136f46e71b184c91d3cd1c1dc08a8aa4bcb5e0dda34733d65",
+      "c172b0fb3b6b936f3430e82acf7125348a9213adc6f0cbae86a5c0f817e0375f": "4905b57b662deeb39db17c7a40dbc51ff11a1d5f60c55046058d89fb832ccd29",
+      "c5d549f80d2a37210ad1aef45885e5c771d3793d2c9c13c2ade8769be062b70c": "28a8845294d615fcd4ad411b2ad3842974ad75f5ed1552a005b657efc343b7cd",
+      "cb3708cba280ed8360c07f399a44525f0a2cec87815f3acad3675c71bd0e65f7": "e3de5773ce98f53b552518da80ff32cceb106ac4f770716f889cbf0e75bda09c",
+      "cd59935a87e14bac906815929b11dfd49a608b4f575666a040dfb40ada057fc2": "6e1fa9b8ce7a187e2ade75bfa883cf828e49b9d71ceabe0e03d1ba7696c3cb2b",
+      "d00916d62dee1cc5fd1a8c2c757e56f113aeb151a0401abce70e7aff9f0b1605": "743370be7e015aae77a2d0a56be3d616e8ad7ddafdcc36e7c623c072c3939a9f",
+      "d2972dce7c681387ff44a1ab8f8d50cf0657c24fff05bf735fedd3e927a6fd98": "0d2e010a993e0679dfa4d52933ee9ec893300d0f0799d234e95991c29d46d035",
+      "dfbbb2c889b3f6d257143dd906707cf50af5be0aa10e7e244db834f3c9f55bef": "c6de793651136d97342cea5a510a5237dd6c78a628a7392e19667e1520928f56",
+      "e087f237ddcd8ba806143738a1aa383a18b2f8a7330b93788fe09c102c2bd0b8": "d83c90f793cbb3fa3b3a17d45c30bfd0da53a0d6b272991b805d46537ada7de5",
+      "e223e829684f382fdb31a3d509243d15cb4bec4ead2c4433354a7d9ab9bade69": "757d38a4559a0e6ec6d24a8d2e03c298785d90f3343196cf51c553b489252dc0",
+      "e3292a73fe7d775c0f95811342b79ac153651f68887d044a2c98b971f2b9ce08": "92e7f95a6c8a6eb3e059bd45c4518c138646aa58261e44eaddb2d8bbe5d51d72",
+      "e43c764f201bcd8f3b81dc0c9214c5d40a2bb55426d361c348bc054dd855ac71": "7db95cf2ee249e665e2ec30698dedc642c1c8d37acc4ff41516c74c7dc4afcae",
+      "e58799f858a62675c7228b22d0f993c011573085f859f74d8b573deb48bb9735": "9314ea9d221ad0f978866747cff860f0877926da13a24f1aa94678cb45e4d2ed",
+      "e58a285d7d641a9ffe93dbe5e7d9e9ba6369341a3e10b3bddd920d0005788984": "edc0a94926f551c8cfc17347bedf5475f48013642c56ea7b10510c48100f4433",
+      "e631ec1048f22e29a49237292869c12e1e30128458b743a4dfba0f49fe1c565a": "8f69d50aa12e15f7971ddd366e7dfc3eeb0157a5ece694e37295e85d413ed237",
+      "e71f16bbf718142b71bd44a027c4d6e99b227f5a7375054b7e772bd9eb96542f": "276d557729c5b8ea3220e3aed57c14a46fd5e8d5046087517e96f0c06fad56be",
+      "ea21749ddc976e17791cbd18dc4e64ec5dff4f1b2fdaaf28ede7a9e5810105a4": "6bc0824b2c04f09adcb2d951f607d07d857a1e9ce6e6787c966431adf90e01a7",
+      "f6f13a28449d942b2c9d9d0fab94e3c23d4d77adcfa760063ec78fcec92a7292": "d1eab5aa0db378fe456cd220bd63d285d051f231b80db725aad24e500b1c5f69",
+      "f82010425e4f5f227b426d76d6fd1603d4be8018bf8f89de187faf9c6d47c9ba": "912ed85b7afeba8f4e1aafb6280646ce834eabab3e19c8519b2b24e29edbd2cc",
+      "f90f7f390fcb960b10ace69420f8a072a933a1a6d34b8dd7af6264b966e02a20": "b739615cdf5f2afa5c08c302eed02c99456b2701a4e12e9330bcb96c7111df9b",
+      "fb1d7a2ad5b22946eec841c39a89c7494874494b3bd44c199a38ec325e3b1a40": "ebc3c6f1d32e5b71e4e0142362d93f2a401a51ef9318e3a7180057f81be425e1",
+      "fd4b05aa15a44296467e3806abd07049b9346e6af80c542ebb452c23d13758dd": "b8b140d6aa628387efd834d6cc44d5df6b2845b9d388521835a74fbad9c12fde",
+      "ff8d89903705e74fb67f9927dbd4fef26da8c99142a190714eea75f3ac39579d": "0523183468345430a2261cdd95b6e3b299deda87659463b9188a5301936dfd7a"
+    },
+    "stdlib/generic_vector_extend": {
+      "9293088e7264fc9ac352b2c2a434e5e315c3ec8c8baec69b9550939b5456e6fc": "c230c71d4fba914975b5acb4bb26846fbc57a3fa3356454c62d49796bf7851fb"
+    },
+    "stdlib/generic_vector_push": {
+      "99ff685409b7ffb77cb16beba36d9c71dc7478ecc9e02494af808c24e6179586": "0dbb85e3735d0138fc4f8d1915057156418a8804971949c94dd471a09f9da6f7"
+    },
+    "stdlib/sequence_provider": {
+      "1eda5da52fce5accec677611290fdbdfe6ddb45040b5ed2d3ba64d56065949ac": "85f25e9a54e1d548c40a67148711d9316c9afb47c53acb824b08d1daf2008fbd",
+      "2d9ba7bbb0dadb2442456445f754abce47fde3272fbba3a44e297916297ca2dc": "0e27e53821d919a2218df27822712f8efb5e30c63d8bd2671fa8f5d87da03ba2",
+      "34f8dc74f48460e75a09a18d07ecc15231b1cfdff4f487ae95959d1fbb34d715": "28bc714f642488182366ea449f47eea360d2d5cb00d64892e93ecdc607c7e5cc",
+      "5ecd24bdd0b10bca494c39e2a66fbd719fd63e87b55913e16c600b395e4d934f": "1667e947e0a0a34cdff8ccccdb701d4408df11f40210e41c33b798541253072c",
+      "98ffd638e86aa16a997b72dc63bf399ef37583eea80b355a2ca8236f040070f4": "8883edd774538620ce0c6361cb67f0798c43b62e7d5d866ff1d2e8c9aa8951c5",
+      "a09c356c24cb7f23035d7b307b4c654c096fe21b052e35650d2231280eb66333": "89d11fe1448d5f759b2e5024d501b8801afe23371108eb178b86be2ad9108243",
+      "cd15f9cc9ed2f8b17890de9654d0fbc00ba4c86c3efe296ebc17abf8d659f992": "74e13ce1bdbb23f1145ec890aec2bf297ccf90ec90cc4d7f829f63626ef3e602",
+      "d06f1afad62b988c217bd955dfff8f5a9c9c5ea0e6a8ce1f59ac21ba60c05abc": "ff0db9535ae15297112f3449fab96863785685bf3449764a05d1b7bd507e93ef",
+      "d1714d5481c1a0859dd247c467c28c925f8873f8d173a5e00982acb086f7fc13": "3e1d6b91be6dbfec7ea1ec73ab53b3733f3ea15c153df8851276868bc91f63a0"
+    },
+    "stdlib/statements": {
+      "2b5ad4c52b078aa53662d1aa5efbf2b7776eb41c17d5c39de415549a59df4bcf": "207d818a0ecf9bfbc8233fa0c5ac978dcf2a04140dc518e47fdd11b35b7664ce",
+      "2c44de07399afa3c9970e7befdcbed51069b8403ae1d7062407a2e49eeb11d90": "9a66f940579b5bc4ad02288fffaa458433b903735eed14177b73857b131d91ad",
+      "39330e8a8a93210c7da6d20e7f3aecb619b44f92d197d0a2a0ad3eeef5d1ef3b": "c92654325630bde5ef63037e7a0952d77cd6749858708d6373ff8d472dfcc649",
+      "5927db9561853c7c17f0ea6984716b7ad62d3dc9946c65b1aad84f28e541421d": "18b9f35525bd938966afc09fdb7a608531c4a41875761f53e6e57e823f7af69d",
+      "5e8596840885d783aabd722139fbbac0769392def749da160ba89a3e110ddb49": "9be45f8588d8ecb92584606d27ebbe67889c993f60211519f4ade9c359ae2f52",
+      "64b31dbe4463940f24626f0867c06699743a7945b1ae5275f55cc05bfe496d01": "d476aac7e71e7f65a4df5f2561e55fc170537380ab721421c913b4c6d9984714",
+      "6e9922db409a09f8bfaccd7f7f1932b0553e9e388f60bf96f31aa54695984353": "6dec79c355349146c4145bcefc83e65e4bf2177fb6c38ee584175fbfcf29b227",
+      "b5e37518b6721d88d14f71a0b5123437ecd00a7e9fa54be38d3adfdd395eab43": "615ecdc84a80d8339c3968850e979f59540a0b453df610b46a5df6305681ebbc",
+      "c7d2343012155cd5789a531748e5c513912a42068be185b0635d62ad9e63ca9a": "06e724c4360757768d041dba50ee530a6d77c3cd279865dae9ad3c928b53535f",
+      "fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc": "96b92200ad27ac6a06708ac0a91a45a1edf44c8bf7a55a342b423601b16af670"
+    },
+    "syscall_entry_flow/statements": {
+      "1a4d8c2d5dbd2dfb0b73f4f82aabeb12ebb54dd68d8de1a45102113f3dcdb94c": "2b8a8ab79d898f8dd653a171abc4043d79620bf8eaa68549fe3cced0574e4828"
+    },
+    "syscall_example_ops/statements": {
+      "11a4ddaf4936268f854df89ee299e0bd256b8cce43e01e383abbb7d52a830a93": "7f3cdfaa4e67048e1ceac7463a11ff6252fbcdb7583e17c7e7ca0750dd96ca97",
+      "24096039a6be11f21010503b0f6a08cc9b6fee7aff5aebacdae27d6f3ca59979": "91211b28946e34a861e468f1264d00f584131f14f26b7815587f016af1da3ab8",
+      "25e0db4fb2006139fa046e814c9721a36d96ffed363e64cbf990241994cd1005": "b3d3dfd58cd6d809521bfac6491e5b896437c7526a589863e4838316f2347a1a",
+      "2c1140967264d4bcde2c89cbb37fc0dabc7a428b8e6d722199e760975c5c46a2": "98ca9468bcbc4f2edc93288a0dc64dc0653d8511e0b72297cf91b2e0d1999523",
+      "2c9b4752df4e44fe22db9913c94cd8e13f683375b5126f44ce3ef16516f63a53": "95683faf259ecf03736d1a9b8f52592d40782c924dd659be084d109816179a23",
+      "bd3574148e0edc0e0e4f0235239dfa6ba496b8f87fb0cbcfc4d5ebaebbe5759b": "64d4af67a9cd7436c00d5d26a1017ea4f2b087e2583ce065a7776c0858caba91",
+      "c30126f7e1b443a0111b12799132575ff7165a8fbb969faf86d6aaca21e01462": "ef98f6087ffe5bc2e3f556e2b2a89221baff2500e2777e4fa85c5431783d35bb",
+      "f63fe36f8c137d8b2b36a207517a9a060b792896e4096c9f621629630e736aed": "60d6c2894ffd158e3caa2d66f6b98093dfbc6debe8d84a70467f3211a3e26694"
+    }
+  }
+}

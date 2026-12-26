@@ -163,7 +163,7 @@ def main():
         str(reader / "draft/build/server/tests/bootstrap_spg_framing_e2e.py")
     )["make_byte_observer"]
     core_package = PACKAGES / "bootstrap_scalar"
-    provider_package = PACKAGES / "bootstrap_scalar_stdio"
+    provider_package = Path(__file__).resolve().parent / "fixtures/bootstrap_scalar_stdio"
     dependencies = read_json(core_package, "manifest")["dependencies"]
 
     with tempfile.TemporaryDirectory() as directory:

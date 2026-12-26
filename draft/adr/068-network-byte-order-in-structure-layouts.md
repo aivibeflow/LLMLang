@@ -30,11 +30,9 @@ The package declares the structure first, then declares one or more
 layouts for it. Each layout selects an exact `struct_impl_hash` and
 specifies byte order by field name. A structure type selects one
 exact layout. The package binds a published name in a binding version
-and target ABI profile to that type. This decision amends ADR-021's
-layout identity and ADR-028's structure projection and exact
-signature references in the language edition and repository profile
-that adopt it. The draft native implementation continues to use its
-existing profile until the new edition and table encoding ship.
+and target ABI profile to that type. This physical selection amends ADR-021 and ADR-028. The current logical
+signature rule in ADR-054 supersedes the earlier proposal to include
+layout identity in signatures.
 
 | Table | Required fields and relationships |
 | --- | --- |
@@ -86,6 +84,52 @@ Validate all references, geometry, and computed hashes at package
 admission. Persist these records as typed fields in an adopting
 repository profile.
 
+### Fixed scalar array members (candidate increment)
+
+Fixed scalar array members are declaration and layout data in the
+adopting unified exact-layout profile. The initial capability stages
+their schemas and derives their layouts. It does not select these
+types for execution.
+
+| Affected schema | Fields and constraints |
+| --- | --- |
+| `StructureDeclaration.fields` | Existing ordered list of `StructureField {name: Identifier, type: MemberType}`. The field name is unique among the record's members, including parent subobjects. The `MemberType` union gains the alternative `{"fixed_array":{"element":"I64","length":3}}`, distinct from a scalar, a nested record, and an enum payload. The `structures` row remains keyed by `struct_impl_hash`, and its `identity_hash` commits to the ordered logical member kinds. |
+| `FixedScalarArray` | A closed value containing required `element: String` and `length: U64`. On `linux-x86_64-sysv` version 1, the supported element names are `Bool`, `I8`, `U8`, `I16`, `U16`, `I32`, `U32`, `I64`, `U64`, `F32`, and `F64`. Length is positive. The member extent is positive and does not exceed `I64::MAX` bytes. Reject unknown or missing fields and unregistered element kinds. |
+| `LayoutDescriptor` | No new columns. The array occupies one entry in `field_offsets`. Use the target C scalar alignment and stride, with total member size given by checked multiplication of length and element stride. The containing layout still derives size, alignment, padding, and array stride by the target's record layout rules. Reject a nested `layout_hash` or any explicit `byte_order` on the array field. |
+| `structure_types` and `structure_bindings` | No new columns or key changes. A staged `type_hash` identifies exactly one `layout_hash`. Reject a structure binding whose selected declaration or transitive inline member or parent declaration contains a fixed scalar array in this increment. |
+
+Persist the new member as Protobuf `MemberType.fixed_array` oneof tag
+6, whose `FixedScalarArray` message has `optional string element = 1`
+and `optional uint64 length = 2`. Both fields must be present.
+ProtoJSON uses `fixedArray` and writes `length` as a decimal string.
+Existing oneof tags 1–5 and their encodings are unchanged. Non-array
+records keep their canonical bytes and hash preimages. The full
+array member kind, including the element and length, appears in
+the appropriate shape and declaration preimages. Use
+`llmlang-structure-shape/v2`, `llmlang-structure-declaration/v2`,
+`llmlang-structure-layout/v2`, and `llmlang-structure-type/v3` for
+the existing exact hash relationships.
+
+For example, a fixed `I64` array of length 3 occupies 24 bytes
+aligned to 8. It is one field in a containing record and has a
+different logical identity from a nested record containing three
+`I64` fields, even if their storage geometry agrees. The eighteenth
+member of Linux x86-64 `struct stat` is one such array.
+
+This increment does not admit array-bearing structure bindings,
+static initializers, canonical record values, state contracts,
+foreign call signatures, or native lowering that needs these members.
+Matching C layout supplies neither an exclusive borrow nor a
+foreign effect or result premise. The capability adds no syscall
+admission rule.
+
+Use the new member only in profiles that explicitly adopt its logical
+and wire encoding. Older profiles that lack that support reject the
+new member. Add no reader or converter for an unreleased revision.
+Any migration between explicitly released profiles follows the
+release-only package migration decision. Existing immutable packages
+retain their original profile and bytes.
+
 ### Hashes and signature resolution
 
 The canonical hash inputs, in dependency order, are:
@@ -130,11 +174,11 @@ build closure have no effect on the check.
 
 A name in an authored function signature resolves against the binding
 for the selected binding version and target profile. The canonical
-structure argument or result uses `{"type_hash": "…"}`. A shared or
-exclusive borrow wraps that same type reference. The function
-signature hash commits to the chosen type, so signatures that use
-such a type are target-specific. Preserve the exact layout as a
-dependency of code generation, ABI evidence, and proofs.
+structure argument or result uses `{"struct_impl_hash":"…"}`. A shared
+or exclusive borrow wraps that same declaration. The Function ABI
+Contract checks the selected physical representation separately.
+Preserve the exact layout as a dependency of code generation, ABI
+evidence and layout-sensitive proofs.
 Resolve a logical member declaration through the containing type's
 pinned nested layout when checking a field access.
 
@@ -145,18 +189,18 @@ type and layout.
 ```mermaid
 flowchart LR
     B["structure_bindings<br/>version, name, target profile"]
-    F["Canonical function signature<br/>argument type_hash"]
+    F["Canonical function signature<br/>argument struct_impl_hash"]
     T["structure_types<br/>type_hash and layout_hash"]
     L["structure_layouts<br/>layout_hash, struct_impl_hash, field byte orders"]
     S["structures<br/>struct_impl_hash and logical declaration"]
     B -->|type_hash| T
-    F -->|type_hash| T
+    F -->|struct_impl_hash| S
     T -->|layout_hash| L
     L -->|struct_impl_hash| S
 ```
 
 Arrows show stored references. The declaration, layout and type can be
-hashed in that order. Bindings and signatures both select the type.
+hashed in that order. Check that both paths end at the same declaration.
 
 ### Field access and contracts
 
@@ -213,13 +257,12 @@ explicit byte-order conversion.
 
 For example, the authored signature
 `(addr: Structure<example.SockaddrIn>) -> U16` resolves to the
-following typed signature. `T` stands for the hash selected by the
-binding in the compilation target's profile.
+following typed signature. `D` stands for the selected logical declaration hash.
 
 ```json
 {
   "parameters": [
-    { "name": "addr", "type": { "type_hash": "T" } }
+    { "name": "addr", "type": { "struct_impl_hash": "D" } }
   ],
   "result": "U16"
 }
@@ -236,18 +279,14 @@ values as ordinary unsigned integers and centralizes conversion at
 the field boundary. It requires the checker, lowerer, and ABI evidence
 to agree on the exact resolved layout.
 
-A target-neutral signature could select a layout later through a
-target-to-layout map. Selecting a single layout in the type instead
-gives each canonical signature a reproducible representation. The
-same authored signature must be resolved separately whenever the
-compilation target needs a different layout.
+Pinning layout in the canonical signature would change semantic
+identity for a purely physical change. The logical model instead
+requires every consumer to revalidate its exact selected layout.
 
 ## Integration and validation
 
-The adopting profile must assign versioned table and signature
-encodings and define how layout-sensitive uses of declaration pins,
-including package statics, cleanup receivers, and managed-region
-records, select the exact type when those features are enabled.
+Use the binding version and target ABI profile to resolve the layout
+of each logical declaration, including managed-region records.
 
 - Check raw bytes and logical round trips for each supported width and byte order,
   including zero, the maximum value, and a non-symmetric byte pattern.

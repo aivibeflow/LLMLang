@@ -19,6 +19,8 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          # The event base can lag the merge candidate after a concurrent
+          # update to main. Both the classifier and the ADR check need it.
           # Research transitions use the history between the base and the candidate.
           fetch-depth: 0
           persist-credentials: false
@@ -44,6 +46,11 @@ jobs:
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
         run: python3 tools/check_architecture.py --base "$PR_BASE"
+      - name: Check plan dependencies, evidence and ADR references
+        run: |
+          python3 -B tools/check_plans.py
+          python3 -B tools/check_unified_coverage.py
+          python3 -B -m unittest discover -s tools -p 'test_check_*.py'
       - name: Check research registry and plan evidence
         env:
           PR_BASE: ${{ github.event.pull_request.base.sha }}
@@ -184,7 +191,8 @@ jobs:
           --job llmlang-server/abi=ci-cache-journals/llmlang-cache-statistics-llmlang-server-abi/ci-cache-stats.jsonl
           --job llmlang-server/io=ci-cache-journals/llmlang-cache-statistics-llmlang-server-io/ci-cache-stats.jsonl
           --job llmlang-server/scheduling=ci-cache-journals/llmlang-cache-statistics-llmlang-server-scheduling/ci-cache-stats.jsonl
-          --job llmlang-linux-syscalls/rust=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls-rust/ci-cache-stats.jsonl
+          --job llmlang-linux-syscalls/rust-general=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls-rust-general/ci-cache-stats.jsonl
+          --job llmlang-linux-syscalls/rust-callbacks=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls-rust-callbacks/ci-cache-stats.jsonl
           --job llmlang-linux-syscalls/packages=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls-packages/ci-cache-stats.jsonl
           --job llmlang-linux-syscalls/migrations=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls-migrations/ci-cache-stats.jsonl
           --job llmlang-native-concurrency=ci-cache-journals/llmlang-cache-statistics-llmlang-native-concurrency/ci-cache-stats.jsonl

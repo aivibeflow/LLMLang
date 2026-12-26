@@ -1,4 +1,6 @@
 //! Canonical state contract declarations and predicate type checking.
+mod startup;
+pub use startup::StaticConstruction;
 
 use super::{
     invalid,
@@ -6,7 +8,7 @@ use super::{
     Graph, Package, Result, Row,
 };
 use serde::{Deserialize, Serialize};
-use serde_json::json;
+use serde_json::{json, Value};
 use std::collections::{BTreeMap, BTreeSet};
 
 /// Logical state declarations are independent of their record storage layouts.
@@ -130,8 +132,9 @@ enum Operator {
     Sub,
 }
 
-#[derive(Clone, Copy, Debug, Eq, PartialEq)]
+#[derive(Clone, Debug, Eq, PartialEq)]
 enum Sort {
+    Enum(String),
     Bool,
     Int,
 }
@@ -168,7 +171,8 @@ fn path_type(
 }
 
 impl Signature {
-    fn validate(&self, kind: Kind, resolve: &Resolve<'_>) -> Result<()> {
+    fn validate(&self, kind: Kind, resolve: &Resolve<'_>, unified: bool) -> Result<()> {
+        let kind_is_structure = kind == Kind::Structure;
         if self.roles.is_empty()
             || (kind == Kind::Structure
                 && (self.roles.len() != 1
@@ -207,14 +211,35 @@ impl Signature {
                             MemberType::Structure { struct_impl_hash } => {
                                 resolve(struct_impl_hash)?;
                             }
-                            MemberType::Scalar(kind) if super::c_scalar_type(kind).is_some() => {}
+                            MemberType::Scalar(kind) if super::c_scalar_type(kind).is_some()
+                                || (unified && kind_is_structure && matches!(kind.as_str(), "IWord" | "UWord")) => {}
                             MemberType::Scalar(kind) => {
                                 return Err(invalid(format!("unsupported state field type {kind}")))
                             }
-                            MemberType::Constant { .. } => {
-                                return Err(invalid("state views do not support enum-typed fields"));
+                            MemberType::FixedArray { .. } => {
+                                return Err(invalid("fixed array fields are unsupported in state contracts"));
                             }
+                            MemberType::Constant { constant_hash } if unified && kind_is_structure => {
+                                super::check_hash(constant_hash)?;
+                            }
+                            MemberType::Constant { .. } => return Err(invalid("enum fields require unified structure views")),
                         }
+                    }
+                }
+            }
+        }
+        Ok(())
+    }
+
+    fn check_enums(&self, mut resolve: impl FnMut(&str) -> Result<Value>) -> Result<()> {
+        for role in &self.roles {
+            let Shape::View {fields} = &role.shape else { continue };
+            for field in fields {
+                if let MemberType::Constant {constant_hash} = &field.kind {
+                    let row = resolve(constant_hash)?;
+                    super::structure_layout::unit_enum_geometry(constant_hash, &row)?;
+                    if row["canonical_declaration"]["copy_policy"] != "copyable" {
+                        return Err(invalid("state enum fields must be copyable"));
                     }
                 }
             }
@@ -280,7 +305,9 @@ impl Predicate {
                 }
                 match signature.field_type(role, path, resolve)? {
                     MemberType::Scalar(kind) if kind == "Bool" => Sort::Bool,
-                    MemberType::Scalar(kind) if super::scalar_integer_kind(&kind).is_some() => {
+                    MemberType::Constant {constant_hash} if signature.roles.iter().any(|r|
+                        r.name == *role && matches!(r.shape,Shape::View {..})) => Sort::Enum(constant_hash),
+                    MemberType::Scalar(kind) if super::scalar_integer_kind(&kind).is_some() || matches!(kind.as_str(),"IWord"|"UWord") => {
                         Sort::Int
                     }
                     _ => {
@@ -362,7 +389,10 @@ impl Package {
                 row["canonical_declaration"].clone(),
             )?)
         };
-        signature.validate(kind, &resolve)?;
+        signature.validate(kind, &resolve, self.is_unified_profile())?;
+        signature.check_enums(|pin| std::iter::once(&self.tables).chain(dependencies.iter().copied())
+            .find_map(|tables| tables.get("constants")?.get(pin)).cloned()
+            .ok_or_else(|| invalid("missing state enum declaration")))?;
         let mut canonical = BTreeMap::new();
         for rule in rules {
             let hash = rule_hash(rule, signature, &resolve)?;
@@ -456,7 +486,7 @@ pub(crate) fn check_structure_attachment(
     signature.check_self(record, &|pin| declaration(graph, pin))
 }
 
-pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
+pub(crate) fn validate_graph(graph: &Graph, unified: bool) -> Result<()> {
     let resolve = |hash: &str| declaration(graph, hash);
     let mut rules = BTreeMap::<&str, Vec<&super::ContractRule>>::new();
     for node in graph.objects() {
@@ -487,7 +517,12 @@ pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
         if serde_json::to_value(&signature)? != *typed {
             return Err(invalid("state signature is not canonical"));
         }
-        signature.validate(kind, &resolve)?;
+        signature.validate(kind, &resolve, unified)?;
+        signature.check_enums(|pin| {
+            let node = graph.get("constants", &[pin]).ok_or_else(|| invalid("missing state enum"))?;
+            let Row::Constant(row) = &node.object().row else { return Err(invalid("expected enum")) };
+            Ok(json!({"name":row.name,"canonical_declaration":row.canonical_declaration}))
+        })?;
         let mut hashes = BTreeSet::new();
         for rule in attached {
             if rule.error_label.is_some() {
@@ -512,5 +547,17 @@ pub(crate) fn validate_graph(graph: &Graph) -> Result<()> {
             )));
         }
     }
+    Ok(())
+}
+
+#[test]
+fn word_views_require_unified_structure_contracts() -> Result<()> {
+    let signature: Signature = serde_json::from_value(json!({
+        "roles":[{"name":"self","shape":{"fields":[{"path":["size"],"type":"UWord"}]}}]
+    }))?;
+    let resolve = |_: &str| unreachable!();
+    signature.validate(Kind::Structure, &resolve, true)?;
+    assert!(signature.validate(Kind::Structure, &resolve, false).is_err());
+    assert!(signature.validate(Kind::Domain, &resolve, true).is_err());
     Ok(())
 }

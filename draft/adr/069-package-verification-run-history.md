@@ -54,7 +54,9 @@ New run identifiers hash the ordered tuple of the run schema domain
 and check time. Existing records can retain their run identifiers when
 migrated. The obligation's context identifies the inputs of the check.
 The certificate is not part of the run identifier; when present it is
-part of the run row's content hash and package snapshot identity.
+part of the run row's content hash. Historical profiles retain their
+original package identity rules. Verification history stays outside
+the unified VersionHash and does not select a publication.
 
 ### Optional inline certificate
 
@@ -201,9 +203,13 @@ at the cost of making import depend on diagnostic retention.
 
 The binary field number previously used for the report locator is
 reserved. Packages written with the previous run record must be
-migrated or republished, with updated run table indexes and snapshot
-identifiers. For existing server state, use `--migrate-v11-copy` on an
+migrated or republished, with updated run table indexes and, in historical profiles,
+updated snapshot identifiers. For existing server state, use `--migrate-v11-copy` on an
 offline copy. The migration verifies old snapshot identities, normalizes
 the run rows, and regenerates package tables and snapshot metadata. The
 repository packages retain their run identifiers and exact dependency
 versions.
+
+## Static initialization under ADR-062
+
+Persist checked construction evidence through the ordinary initializer function obligation and verification_runs. Keep the declaration and the run separate. A static revision cannot own a proof.

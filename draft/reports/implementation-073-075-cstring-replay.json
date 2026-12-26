@@ -1,0 +1,836 @@
+{
+  "controls": {
+    "cross-sqlite": {
+      "obligation": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+      "proof": "09010a0b0c0180020a0b0c8009",
+      "run": "53dc11dc1dca8c7e86854cdf7a1d3a6b1a798cf7ac5e31a0dc738cbc5bdb44ec",
+      "store": "sqlite",
+      "wires": []
+    },
+    "wrong-file": {
+      "obligation": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+      "proof": "09010a0b0c0180020a0b0c8009",
+      "run": "d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac",
+      "store": "file",
+      "wires": [
+        "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+      ]
+    },
+    "wrong-sqlite": {
+      "obligation": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+      "proof": "09010a0b0c0180020a0b0c8009",
+      "run": "d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac",
+      "store": "sqlite",
+      "wires": [
+        "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+      ]
+    }
+  },
+  "framing": {
+    "consume": {
+      "checks": "28908c97a9aba1f8982f6c72932dcd30abca58646dde254ad54ec1081db61e7e",
+      "phases": [
+        {
+          "history": null,
+          "package": "builtin",
+          "passed": 0,
+          "phase": "import",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": null,
+          "package": "syscalls",
+          "passed": 0,
+          "phase": "import",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": null,
+          "package": "stdlib",
+          "passed": 20,
+          "phase": "import",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": null,
+          "package": "bootstrap_spg_framing",
+          "passed": 19,
+          "phase": "import",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": {
+            "certificates_rechecked": 55,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 74,
+              "misses": 0
+            },
+            "package_rows": 55,
+            "package_solver_checks_avoided": 55,
+            "solver_checks_avoided": 55
+          },
+          "package": "bootstrap_spg_framing",
+          "passed": 74,
+          "phase": "cold",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": {
+            "certificates_rechecked": 55,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 74,
+              "misses": 0
+            },
+            "package_rows": 55,
+            "package_solver_checks_avoided": 55,
+            "solver_checks_avoided": 55
+          },
+          "package": "bootstrap_spg_framing",
+          "passed": 74,
+          "phase": "warm",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": {
+            "certificates_rechecked": 55,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 74,
+              "misses": 0
+            },
+            "package_rows": 55,
+            "package_solver_checks_avoided": 55,
+            "solver_checks_avoided": 55
+          },
+          "package": "bootstrap_spg_framing",
+          "passed": 74,
+          "phase": "commit",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": {
+            "certificates_rechecked": 55,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 74,
+              "misses": 0
+            },
+            "package_rows": 55,
+            "package_solver_checks_avoided": 55,
+            "solver_checks_avoided": 55
+          },
+          "package": "bootstrap_spg_framing",
+          "passed": 74,
+          "phase": "restart",
+          "refused": 0,
+          "starts": 0
+        }
+      ],
+      "projection": "a4cc91522851bc95f5c22e246acc0af33f7f223b89d13c106e9a18e72eb9b798",
+      "server": "f3bae1c2a8e5be39571eb8b263d2577421b9d67a6c2ed17ff31bb83a6e7c6292",
+      "status": "PARTIALLY_VERIFIED",
+      "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a",
+      "wires": []
+    },
+    "previous": {
+      "checks": "38947251191d1ff89bdb5846119e802b2fc39c2d0e4bca684eaa8311ebe2c97b",
+      "phases": [
+        {
+          "history": null,
+          "package": "builtin",
+          "passed": 0,
+          "phase": "import",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": null,
+          "package": "syscalls",
+          "passed": 0,
+          "phase": "import",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": null,
+          "package": "stdlib",
+          "passed": 18,
+          "phase": "import",
+          "refused": 0,
+          "starts": 1
+        },
+        {
+          "history": null,
+          "package": "bootstrap_spg_framing",
+          "passed": 17,
+          "phase": "import",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": {
+            "certificates_rechecked": 54,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 71,
+              "misses": 0
+            },
+            "package_rows": 54,
+            "package_solver_checks_avoided": 54,
+            "solver_checks_avoided": 54
+          },
+          "package": "bootstrap_spg_framing",
+          "passed": 71,
+          "phase": "cold",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": {
+            "certificates_rechecked": 54,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 71,
+              "misses": 0
+            },
+            "package_rows": 54,
+            "package_solver_checks_avoided": 54,
+            "solver_checks_avoided": 54
+          },
+          "package": "bootstrap_spg_framing",
+          "passed": 71,
+          "phase": "warm",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": {
+            "certificates_rechecked": 54,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 71,
+              "misses": 0
+            },
+            "package_rows": 54,
+            "package_solver_checks_avoided": 54,
+            "solver_checks_avoided": 54
+          },
+          "package": "bootstrap_spg_framing",
+          "passed": 71,
+          "phase": "commit",
+          "refused": 0,
+          "starts": 0
+        },
+        {
+          "history": {
+            "certificates_rechecked": 54,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 71,
+              "misses": 0
+            },
+            "package_rows": 54,
+            "package_solver_checks_avoided": 54,
+            "solver_checks_avoided": 54
+          },
+          "package": "bootstrap_spg_framing",
+          "passed": 71,
+          "phase": "restart",
+          "refused": 0,
+          "starts": 0
+        }
+      ],
+      "projection": "a4cc91522851bc95f5c22e246acc0af33f7f223b89d13c106e9a18e72eb9b798",
+      "server": "2b879b29d9162672fe3795c001cde1fa2a7318aee7b41cd1734fc85e4e9ef786",
+      "status": "PARTIALLY_VERIFIED",
+      "version": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a",
+      "wires": [
+        "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+      ]
+    }
+  },
+  "linked": {
+    "checker": {
+      "checker": "native-sequence-fragments/v1",
+      "format": "llmlang-sequence-fragments/v1"
+    },
+    "contract": "39cf0682270133c09d7e3c11c2317291fe299581c404d75b242bf4fb2bd560f6",
+    "format": "llmlang-sequence-fragments/v1",
+    "implementation": "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b",
+    "issuer": "01738334d6e97656cd94740edc88eba85e8dab24327fb6ae44e30f116c9d8a1d",
+    "obligation": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+    "predicate": "owns_c_string(input)",
+    "rule": "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640",
+    "run": "d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac",
+    "selector": 9,
+    "size": 77
+  },
+  "owner": {
+    "damaged": {
+      "added": [],
+      "archive": "9fe1f5f71f6741b63e63f8b476dbd9d697222fe43f1772503c35ab08b22703d9",
+      "import_wires": [
+        "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+      ],
+      "mode": "damaged",
+      "obligations": 59,
+      "phases": [
+        {
+          "batches": 0,
+          "phase": "builtin",
+          "starts": 0
+        },
+        {
+          "batches": 0,
+          "phase": "syscalls",
+          "starts": 0
+        },
+        {
+          "batches": 0,
+          "phase": "import",
+          "starts": 1
+        },
+        {
+          "assumptions": [
+            "sha256:53c081e8b5c0249a4583f1018e308e0b9a6b7e635741ccdca286cd222425ae23"
+          ],
+          "batches": 0,
+          "certificates": {
+            "generated": 2,
+            "replayed": 9
+          },
+          "checks": "a388c73ce57464037b528ab2cb037bdfaf4cdc3887a5eaa0512ecbc6f21d4af2",
+          "history": {
+            "certificates_rechecked": 9,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 27,
+              "misses": 3
+            },
+            "package_rows": 9,
+            "package_solver_checks_avoided": 9,
+            "solver_checks_avoided": 9
+          },
+          "phase": "cold",
+          "projection": "23509f33041368dc4e3b35867096fdd8efe50050b0d3ecf2a1171a0559816004",
+          "providers": [
+            {
+              "implementation_hash": "fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc",
+              "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693"
+            },
+            {
+              "implementation_hash": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+              "rule_hash": "466e9296ed3adb4cb705da2d87276e5ee0bc6c61bd5fe66f933daf883c54f0f8"
+            }
+          ],
+          "starts": 3,
+          "status": "PARTIALLY_VERIFIED",
+          "target": {
+            "implementation_hash": "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b",
+            "predicate": "owns_c_string(input)",
+            "rule_hash": "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640",
+            "solver_check": false,
+            "status": "VERIFIED",
+            "verification_run_reuse": null
+          }
+        },
+        {
+          "assumptions": [
+            "sha256:53c081e8b5c0249a4583f1018e308e0b9a6b7e635741ccdca286cd222425ae23"
+          ],
+          "batches": 0,
+          "certificates": {
+            "generated": 1,
+            "replayed": 10
+          },
+          "checks": "a388c73ce57464037b528ab2cb037bdfaf4cdc3887a5eaa0512ecbc6f21d4af2",
+          "history": {
+            "certificates_rechecked": 10,
+            "local_rows": 1,
+            "lookups": {
+              "hits": 30,
+              "misses": 0
+            },
+            "package_rows": 9,
+            "package_solver_checks_avoided": 9,
+            "solver_checks_avoided": 10
+          },
+          "phase": "warm",
+          "projection": "23509f33041368dc4e3b35867096fdd8efe50050b0d3ecf2a1171a0559816004",
+          "providers": [
+            {
+              "implementation_hash": "fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc",
+              "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693"
+            },
+            {
+              "implementation_hash": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+              "rule_hash": "466e9296ed3adb4cb705da2d87276e5ee0bc6c61bd5fe66f933daf883c54f0f8"
+            }
+          ],
+          "starts": 0,
+          "status": "PARTIALLY_VERIFIED",
+          "target": {
+            "implementation_hash": "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b",
+            "predicate": "owns_c_string(input)",
+            "rule_hash": "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640",
+            "solver_check": false,
+            "status": "VERIFIED",
+            "verification_run_reuse": {
+              "certificate_rechecked": true,
+              "obligation_hash": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+              "solver_check_avoided": true,
+              "source": "local"
+            }
+          }
+        },
+        {
+          "batches": 0,
+          "certificates": {
+            "generated": 1,
+            "replayed": 10
+          },
+          "history": {
+            "certificates_rechecked": 10,
+            "local_rows": 1,
+            "lookups": {
+              "hits": 30,
+              "misses": 0
+            },
+            "package_rows": 9,
+            "package_solver_checks_avoided": 9,
+            "solver_checks_avoided": 10
+          },
+          "phase": "commit",
+          "starts": 0
+        },
+        {
+          "assumptions": [
+            "sha256:53c081e8b5c0249a4583f1018e308e0b9a6b7e635741ccdca286cd222425ae23"
+          ],
+          "batches": 0,
+          "certificates": {
+            "generated": 1,
+            "replayed": 10
+          },
+          "checks": "a388c73ce57464037b528ab2cb037bdfaf4cdc3887a5eaa0512ecbc6f21d4af2",
+          "history": {
+            "certificates_rechecked": 10,
+            "local_rows": 1,
+            "lookups": {
+              "hits": 30,
+              "misses": 0
+            },
+            "package_rows": 9,
+            "package_solver_checks_avoided": 9,
+            "solver_checks_avoided": 10
+          },
+          "phase": "restart",
+          "projection": "23509f33041368dc4e3b35867096fdd8efe50050b0d3ecf2a1171a0559816004",
+          "providers": [
+            {
+              "implementation_hash": "fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc",
+              "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693"
+            },
+            {
+              "implementation_hash": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+              "rule_hash": "466e9296ed3adb4cb705da2d87276e5ee0bc6c61bd5fe66f933daf883c54f0f8"
+            }
+          ],
+          "starts": 0,
+          "status": "PARTIALLY_VERIFIED",
+          "target": {
+            "implementation_hash": "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b",
+            "predicate": "owns_c_string(input)",
+            "rule_hash": "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640",
+            "solver_check": false,
+            "status": "VERIFIED",
+            "verification_run_reuse": {
+              "certificate_rechecked": true,
+              "obligation_hash": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+              "solver_check_avoided": true,
+              "source": "local"
+            }
+          }
+        }
+      ],
+      "rows": 290,
+      "server": "f3bae1c2a8e5be39571eb8b263d2577421b9d67a6c2ed17ff31bb83a6e7c6292",
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "wires": [
+        "ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11",
+        "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+      ],
+      "witness": {
+        "digest": "b6abf545955587d4ec43934e72bcde42c905dd798510421813eeedc0f32058f3",
+        "issuer": "01738334d6e97656cd94740edc88eba85e8dab24327fb6ae44e30f116c9d8a1d",
+        "obligation": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+        "run": "d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac"
+      }
+    },
+    "owner": {
+      "added": [],
+      "archive": "655e169ac734fee2f9e7b4e9a82cd95a0e96c74adc4b656ad467895f56cb7409",
+      "import_wires": [],
+      "mode": "owner",
+      "obligations": 59,
+      "phases": [
+        {
+          "batches": 0,
+          "phase": "builtin",
+          "starts": 0
+        },
+        {
+          "batches": 0,
+          "phase": "syscalls",
+          "starts": 0
+        },
+        {
+          "batches": 0,
+          "phase": "import",
+          "starts": 0
+        },
+        {
+          "assumptions": [
+            "sha256:53c081e8b5c0249a4583f1018e308e0b9a6b7e635741ccdca286cd222425ae23"
+          ],
+          "batches": 0,
+          "certificates": {
+            "generated": 1,
+            "replayed": 10
+          },
+          "checks": "a388c73ce57464037b528ab2cb037bdfaf4cdc3887a5eaa0512ecbc6f21d4af2",
+          "history": {
+            "certificates_rechecked": 10,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 30,
+              "misses": 0
+            },
+            "package_rows": 10,
+            "package_solver_checks_avoided": 10,
+            "solver_checks_avoided": 10
+          },
+          "phase": "cold",
+          "projection": "23509f33041368dc4e3b35867096fdd8efe50050b0d3ecf2a1171a0559816004",
+          "providers": [
+            {
+              "implementation_hash": "fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc",
+              "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693"
+            },
+            {
+              "implementation_hash": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+              "rule_hash": "466e9296ed3adb4cb705da2d87276e5ee0bc6c61bd5fe66f933daf883c54f0f8"
+            }
+          ],
+          "starts": 3,
+          "status": "PARTIALLY_VERIFIED",
+          "target": {
+            "implementation_hash": "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b",
+            "predicate": "owns_c_string(input)",
+            "rule_hash": "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640",
+            "solver_check": false,
+            "status": "VERIFIED",
+            "verification_run_reuse": {
+              "certificate_rechecked": true,
+              "obligation_hash": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+              "run_id": "d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac",
+              "solver_check_avoided": true,
+              "source": "package"
+            }
+          }
+        },
+        {
+          "assumptions": [
+            "sha256:53c081e8b5c0249a4583f1018e308e0b9a6b7e635741ccdca286cd222425ae23"
+          ],
+          "batches": 0,
+          "certificates": {
+            "generated": 1,
+            "replayed": 10
+          },
+          "checks": "a388c73ce57464037b528ab2cb037bdfaf4cdc3887a5eaa0512ecbc6f21d4af2",
+          "history": {
+            "certificates_rechecked": 10,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 30,
+              "misses": 0
+            },
+            "package_rows": 10,
+            "package_solver_checks_avoided": 10,
+            "solver_checks_avoided": 10
+          },
+          "phase": "warm",
+          "projection": "23509f33041368dc4e3b35867096fdd8efe50050b0d3ecf2a1171a0559816004",
+          "providers": [
+            {
+              "implementation_hash": "fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc",
+              "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693"
+            },
+            {
+              "implementation_hash": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+              "rule_hash": "466e9296ed3adb4cb705da2d87276e5ee0bc6c61bd5fe66f933daf883c54f0f8"
+            }
+          ],
+          "starts": 0,
+          "status": "PARTIALLY_VERIFIED",
+          "target": {
+            "implementation_hash": "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b",
+            "predicate": "owns_c_string(input)",
+            "rule_hash": "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640",
+            "solver_check": false,
+            "status": "VERIFIED",
+            "verification_run_reuse": {
+              "certificate_rechecked": true,
+              "obligation_hash": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+              "run_id": "d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac",
+              "solver_check_avoided": true,
+              "source": "package"
+            }
+          }
+        },
+        {
+          "batches": 0,
+          "certificates": {
+            "generated": 1,
+            "replayed": 10
+          },
+          "history": {
+            "certificates_rechecked": 10,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 30,
+              "misses": 0
+            },
+            "package_rows": 10,
+            "package_solver_checks_avoided": 10,
+            "solver_checks_avoided": 10
+          },
+          "phase": "commit",
+          "starts": 0
+        },
+        {
+          "assumptions": [
+            "sha256:53c081e8b5c0249a4583f1018e308e0b9a6b7e635741ccdca286cd222425ae23"
+          ],
+          "batches": 0,
+          "certificates": {
+            "generated": 1,
+            "replayed": 10
+          },
+          "checks": "a388c73ce57464037b528ab2cb037bdfaf4cdc3887a5eaa0512ecbc6f21d4af2",
+          "history": {
+            "certificates_rechecked": 10,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 30,
+              "misses": 0
+            },
+            "package_rows": 10,
+            "package_solver_checks_avoided": 10,
+            "solver_checks_avoided": 10
+          },
+          "phase": "restart",
+          "projection": "23509f33041368dc4e3b35867096fdd8efe50050b0d3ecf2a1171a0559816004",
+          "providers": [
+            {
+              "implementation_hash": "fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc",
+              "rule_hash": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693"
+            },
+            {
+              "implementation_hash": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+              "rule_hash": "466e9296ed3adb4cb705da2d87276e5ee0bc6c61bd5fe66f933daf883c54f0f8"
+            }
+          ],
+          "starts": 0,
+          "status": "PARTIALLY_VERIFIED",
+          "target": {
+            "implementation_hash": "7b18c96da9b46d827de4ef40b31042a5843dae91f000d484b95583c597901c0b",
+            "predicate": "owns_c_string(input)",
+            "rule_hash": "b9617a0f9b47dd38dbd6e1de8e4c2b7143ee31c401ca820c86aa1844d7a94640",
+            "solver_check": false,
+            "status": "VERIFIED",
+            "verification_run_reuse": {
+              "certificate_rechecked": true,
+              "obligation_hash": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+              "run_id": "d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac",
+              "solver_check_avoided": true,
+              "source": "package"
+            }
+          }
+        }
+      ],
+      "rows": 290,
+      "server": "f3bae1c2a8e5be39571eb8b263d2577421b9d67a6c2ed17ff31bb83a6e7c6292",
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "wires": [
+        "ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11"
+      ],
+      "witness": {
+        "digest": "d5c41c0983963093a8d36b6eeda1f097a45fe58bbaaeccfe32509a4935083f12",
+        "issuer": "01738334d6e97656cd94740edc88eba85e8dab24327fb6ae44e30f116c9d8a1d",
+        "obligation": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+        "run": "d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac"
+      }
+    }
+  },
+  "publications": {
+    "file": {
+      "added": [
+        "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2"
+      ],
+      "after": 290,
+      "archive": "f56e20260fcde0a04e186e7d05340c4090ccd964a64d1c44f0488222c5bba9a9",
+      "import_wires": [
+        "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+      ],
+      "issued": {
+        "184686ab6d139d25ffb111b393c58ab10c872ed909ad989d47141e8d060375a4": {
+          "digest": "d57281def4db35036c9fbbaf884eca0faa14ff1d308ebaa76872f0eb04b23655",
+          "obligation": "aa053cbfe0bb30792e22344f48c351885b3a5a04ec93be5c31d2d9ff71d12359",
+          "query": "f71cb1d2be7133ad34b428fe03e615cdbc212a5baac7fe4909fedfbd9d8684cf",
+          "selector": 1,
+          "size": 169
+        },
+        "53dc11dc1dca8c7e86854cdf7a1d3a6b1a798cf7ac5e31a0dc738cbc5bdb44ec": {
+          "digest": "d5c41c0983963093a8d36b6eeda1f097a45fe58bbaaeccfe32509a4935083f12",
+          "obligation": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+          "query": "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b",
+          "selector": 9,
+          "size": 77
+        }
+      },
+      "mode": "publish",
+      "obligations": 58,
+      "phases": [
+        {
+          "batches": 0,
+          "phase": "builtin",
+          "starts": 0
+        },
+        {
+          "batches": 0,
+          "phase": "syscalls",
+          "starts": 0
+        },
+        {
+          "batches": 0,
+          "phase": "import",
+          "starts": 1
+        },
+        {
+          "batches": 0,
+          "certificates": {
+            "generated": 2,
+            "replayed": 9
+          },
+          "history": {
+            "certificates_rechecked": 9,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 27,
+              "misses": 3
+            },
+            "package_rows": 9,
+            "package_solver_checks_avoided": 9,
+            "solver_checks_avoided": 9
+          },
+          "phase": "commit",
+          "starts": 3
+        }
+      ],
+      "publication": "a2ee3f0f65dae0683c6572c28db4317fb4bebac08ebf634e7df51224f6abe7df",
+      "rows": 253,
+      "server": "f3bae1c2a8e5be39571eb8b263d2577421b9d67a6c2ed17ff31bb83a6e7c6292",
+      "store": "file",
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "wires": [
+        "ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11",
+        "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+      ]
+    },
+    "sqlite": {
+      "added": [
+        "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2"
+      ],
+      "after": 290,
+      "archive": "f56e20260fcde0a04e186e7d05340c4090ccd964a64d1c44f0488222c5bba9a9",
+      "import_wires": [
+        "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+      ],
+      "issued": {
+        "62f9499c0b05463512452d85eb13b893a6c905f4cc978711b06f88c231d5cc8d": {
+          "digest": "d57281def4db35036c9fbbaf884eca0faa14ff1d308ebaa76872f0eb04b23655",
+          "obligation": "aa053cbfe0bb30792e22344f48c351885b3a5a04ec93be5c31d2d9ff71d12359",
+          "query": "f71cb1d2be7133ad34b428fe03e615cdbc212a5baac7fe4909fedfbd9d8684cf",
+          "selector": 1,
+          "size": 169
+        },
+        "d0a795552f1c290179741d2a9e0ebc73c75ffc1b0f57a0dc17255ecacc9b61ac": {
+          "digest": "d5c41c0983963093a8d36b6eeda1f097a45fe58bbaaeccfe32509a4935083f12",
+          "obligation": "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2",
+          "query": "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b",
+          "selector": 9,
+          "size": 77
+        }
+      },
+      "mode": "publish",
+      "obligations": 58,
+      "phases": [
+        {
+          "batches": 0,
+          "phase": "builtin",
+          "starts": 0
+        },
+        {
+          "batches": 0,
+          "phase": "syscalls",
+          "starts": 0
+        },
+        {
+          "batches": 0,
+          "phase": "import",
+          "starts": 1
+        },
+        {
+          "batches": 0,
+          "certificates": {
+            "generated": 2,
+            "replayed": 9
+          },
+          "history": {
+            "certificates_rechecked": 9,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 27,
+              "misses": 3
+            },
+            "package_rows": 9,
+            "package_solver_checks_avoided": 9,
+            "solver_checks_avoided": 9
+          },
+          "phase": "commit",
+          "starts": 3
+        }
+      ],
+      "publication": "655e169ac734fee2f9e7b4e9a82cd95a0e96c74adc4b656ad467895f56cb7409",
+      "rows": 253,
+      "server": "f3bae1c2a8e5be39571eb8b263d2577421b9d67a6c2ed17ff31bb83a6e7c6292",
+      "store": "sqlite",
+      "version": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+      "wires": [
+        "ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11",
+        "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+      ]
+    }
+  }
+}

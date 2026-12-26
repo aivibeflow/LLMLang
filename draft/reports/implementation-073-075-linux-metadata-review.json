@@ -1,0 +1,422 @@
+{
+  "builtin": {
+    "binding": {
+      "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+      "name": "builtin.syscall",
+      "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+    },
+    "body_hash": "c529afadfe2b2a3ef29b3ddc6d942192c74f802d9c3394d9ef701a800b235abd",
+    "impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+    "imports": {},
+    "primitive_reference": "sha256:21897e1982b774950870dddc43d15732340ad77b0f85287ff59062d0210690b7",
+    "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+    "signature": "(number: USize, arg0: USize, arg1: USize, arg2: USize, arg3: USize, arg4: USize, arg5: USize) -> I64",
+    "signature_hash": "5b53e40873ea7f6caa58df1c20539be37d31eae4bd0f3a318416c5ede81de014",
+    "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+  },
+  "catalog": {
+    "contract_rules": {
+      "32dc254716e4265bf80aea7bd218a6185d6cfe244b03c50baa9c53586b40f297:dece819a629f81ed96168dc25ee278994946c4ff2d8e1fbbbe3a9e15ef58d339": {
+        "contract_hash": "32dc254716e4265bf80aea7bd218a6185d6cfe244b03c50baa9c53586b40f297",
+        "kind": "syscall_boundary",
+        "predicate": {
+          "syscall_boundary": {
+            "abi_call_sources": [
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+              "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+            ],
+            "abi_error_sources": [
+              "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+              "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+            ],
+            "assumptions": [
+              "native_linux_x86_64",
+              "no_return_interposition"
+            ],
+            "entry": {
+              "declaration": {
+                "conditions": {
+                  "sources": [
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n63",
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n99"
+                  ],
+                  "text": "Supply a NUL-terminated pathname. The final symlink is followed. Supply writable storage for the native kernel stat structure."
+                },
+                "errors": {
+                  "clause": {
+                    "sources": [
+                      "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n229"
+                    ],
+                    "text": "Documented failures include EBADF for invalid applicable descriptors, EFAULT for bad user memory, EACCES, ELOOP, ENOENT, ENOTDIR and ENAMETOOLONG for lookup conditions, EINVAL for invalid flags in the at form and EOVERFLOW for unrepresentable data."
+                  },
+                  "kind": "open"
+                },
+                "observable_effects": {
+                  "sources": [
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n63",
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n99"
+                  ],
+                  "text": "Copies metadata including file type, mode, owner, inode, size and time fields. In concurrent use, fields can reflect different instants."
+                },
+                "success": {
+                  "sources": [
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n224"
+                  ],
+                  "text": "Returns zero and writes file metadata."
+                }
+              },
+              "effects": [
+                "modify_user_buffer",
+                "observe_file_metadata"
+              ],
+              "number": 4,
+              "outcome": {
+                "can_fail": true,
+                "kind": "value_range",
+                "max_success": 0,
+                "meaning": "status",
+                "min_success": 0
+              },
+              "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+              "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "sources": [
+                "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L16",
+                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n63",
+                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n99",
+                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n224",
+                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n229"
+              ],
+              "state": "recorded",
+              "syscall": "stat"
+            },
+            "implementation_hash": "a209fe150b3feab75c9b16f48fdd2c8d8ef1073c6cea52227c1daeb49aed83c0",
+            "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+            "legacy_builtin_implementations": {}
+          }
+        },
+        "rule_hash": "dece819a629f81ed96168dc25ee278994946c4ff2d8e1fbbbe3a9e15ef58d339"
+      },
+      "d267dbe5f79ce987cb600a6a476aa33723e5a88eaca3bb91240e869e3869f7d7:4c9364b6ca924909c4df7c8b9438d058c0da38d9f7708e1bd462b4df7d57064d": {
+        "contract_hash": "d267dbe5f79ce987cb600a6a476aa33723e5a88eaca3bb91240e869e3869f7d7",
+        "kind": "syscall_boundary",
+        "predicate": {
+          "syscall_boundary": {
+            "abi_call_sources": [
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+              "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+              "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+            ],
+            "abi_error_sources": [
+              "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+              "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+            ],
+            "assumptions": [
+              "native_linux_x86_64",
+              "no_return_interposition"
+            ],
+            "entry": {
+              "declaration": {
+                "conditions": {
+                  "sources": [
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n63",
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n99"
+                  ],
+                  "text": "fd identifies an open file. Supply writable storage for the native kernel stat structure."
+                },
+                "errors": {
+                  "clause": {
+                    "sources": [
+                      "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n229"
+                    ],
+                    "text": "Documented failures include EBADF for invalid applicable descriptors, EFAULT for bad user memory, EACCES, ELOOP, ENOENT, ENOTDIR and ENAMETOOLONG for lookup conditions, EINVAL for invalid flags in the at form and EOVERFLOW for unrepresentable data."
+                  },
+                  "kind": "open"
+                },
+                "observable_effects": {
+                  "sources": [
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n63",
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n99"
+                  ],
+                  "text": "Copies metadata including file type, mode, owner, inode, size and time fields. In concurrent use, fields can reflect different instants."
+                },
+                "success": {
+                  "sources": [
+                    "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n224"
+                  ],
+                  "text": "Returns zero and writes file metadata."
+                }
+              },
+              "effects": [
+                "modify_user_buffer",
+                "observe_file_metadata"
+              ],
+              "number": 5,
+              "outcome": {
+                "can_fail": true,
+                "kind": "value_range",
+                "max_success": 0,
+                "meaning": "status",
+                "min_success": 0
+              },
+              "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+              "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+              "sources": [
+                "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L17",
+                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n63",
+                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n99",
+                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n224",
+                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/stat.2?id=0b390e80034f9e134560309840fc4053196523f9#n229"
+              ],
+              "state": "recorded",
+              "syscall": "fstat"
+            },
+            "implementation_hash": "e105486f8ceb5e5c9a3df493f9a3c3c64dcb35b9065e6cc2634ea85156dee4a7",
+            "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+            "legacy_builtin_implementations": {}
+          }
+        },
+        "rule_hash": "4c9364b6ca924909c4df7c8b9438d058c0da38d9f7708e1bd462b4df7d57064d"
+      }
+    },
+    "digest": "9509ef568203da09957cbd5e9ca5b19bd6c4f572d9e7be47e0308eca92be36f5"
+  },
+  "frame": {
+    "alignment": 8,
+    "bytes": 144,
+    "exclusive": true,
+    "layout_hash": "68367ac96f43012661292c3326aee71c5bb4b6d3fbec2afdcb09dc17363e2df2",
+    "mode": {
+      "bytes": 4,
+      "offset": 24,
+      "status": 0
+    },
+    "offset": 0,
+    "on_error": "unspecified",
+    "output_parameter": 1
+  },
+  "schema": "llmlang-linux-metadata-review/v1",
+  "status": "candidate",
+  "target": "linux-x86_64",
+  "wrappers": {
+    "fstat": {
+      "comparison": {
+        "body_hash": "774ffb25b3bd53a7781a6e3bb74daddbbfd6c887acae5bbe9415d1d73147d931",
+        "impl_hash": "e105486f8ceb5e5c9a3df493f9a3c3c64dcb35b9065e6cc2634ea85156dee4a7"
+      },
+      "interface_hash": "05d53f2dca7c0ad89bb33f3f5511758e77eb6c9edf943fc1bbc6d35edfb25787",
+      "ordinary": {
+        "body_hash": "86c3e3bfbd3274fbdc8fa891c7ab429ab4b665595f9ec563c1cd56dde01eab75",
+        "canonical_ast": {
+          "body": {
+            "parameters": [
+              "u32",
+              "ScopedStatOutput"
+            ],
+            "result": "i64",
+            "statements": [
+              {
+                "kind": "return",
+                "value": {
+                  "arguments": [
+                    {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "5"
+                    },
+                    {
+                      "id": 0,
+                      "kind": "binding"
+                    },
+                    {
+                      "id": 1,
+                      "kind": "binding"
+                    },
+                    {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "0"
+                    },
+                    {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "0"
+                    },
+                    {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "0"
+                    },
+                    {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "0"
+                    }
+                  ],
+                  "kind": "package_call",
+                  "reference": {
+                    "function_signature_hash": "5b53e40873ea7f6caa58df1c20539be37d31eae4bd0f3a318416c5ede81de014",
+                    "package_slot": "builtin",
+                    "qualified_interface": "builtin.syscall",
+                    "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "required_interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d"
+                  },
+                  "signature": {
+                    "abi_operands": [
+                      {
+                        "kind": "word"
+                      },
+                      {
+                        "kind": "zero_extend_u32"
+                      },
+                      {
+                        "kind": "stat_output_address"
+                      },
+                      {
+                        "kind": "word"
+                      },
+                      {
+                        "kind": "word"
+                      },
+                      {
+                        "kind": "word"
+                      },
+                      {
+                        "kind": "word"
+                      }
+                    ],
+                    "result": "i64"
+                  }
+                }
+              }
+            ]
+          },
+          "encoding_version": 1
+        },
+        "impl_hash": "a0515dde50c8f1bc9f4425141dadc35f776634d9ee41ef036a79560bfa07e2f5",
+        "primitive_obligation": {
+          "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+          "caller_impl_hash": "a0515dde50c8f1bc9f4425141dadc35f776634d9ee41ef036a79560bfa07e2f5",
+          "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligation_hash": "95c4de91eb21ae08e827c22b0c1252dbd540d0c890ffc10f4f00d384e62da11c",
+          "verification_context_hash": "10bb8a00a47ae1c9e80b6feb1bf9ed97c199800acc777f41969894b49c394ada"
+        }
+      },
+      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "signature": "(fd: U32, statbuf: MutPtr<stat>) -> I64",
+      "signature_hash": "bbbf4a70bd4bef71332bf49abaf87a2a397a45d8b9b202f4dc4847187070f9db",
+      "source_implementation": "507db3c4e002153baf031401628a6fa66a0e0d43c55492db6bdc7b15111ba93f"
+    },
+    "stat": {
+      "comparison": {
+        "body_hash": "a2e2728629223b8de98e4185dc225484cb94061244d05c0c633c407fc83b450f",
+        "impl_hash": "a209fe150b3feab75c9b16f48fdd2c8d8ef1073c6cea52227c1daeb49aed83c0"
+      },
+      "interface_hash": "03211f99b4f12c6c18784176c47f10ef0fd521cea7fab5f31d39e7ef3b906b7f",
+      "ordinary": {
+        "body_hash": "fae2a2b8142793c4cdcf03a94f44e03e643274d877c1fe757eaadc48cb49276a",
+        "canonical_ast": {
+          "body": {
+            "parameters": [
+              "ScopedCString",
+              "ScopedStatOutput"
+            ],
+            "result": "i64",
+            "statements": [
+              {
+                "kind": "return",
+                "value": {
+                  "arguments": [
+                    {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "4"
+                    },
+                    {
+                      "id": 0,
+                      "kind": "binding"
+                    },
+                    {
+                      "id": 1,
+                      "kind": "binding"
+                    },
+                    {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "0"
+                    },
+                    {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "0"
+                    },
+                    {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "0"
+                    },
+                    {
+                      "kind": "integer",
+                      "ty": "usize",
+                      "value": "0"
+                    }
+                  ],
+                  "kind": "package_call",
+                  "reference": {
+                    "function_signature_hash": "5b53e40873ea7f6caa58df1c20539be37d31eae4bd0f3a318416c5ede81de014",
+                    "package_slot": "builtin",
+                    "qualified_interface": "builtin.syscall",
+                    "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                    "required_interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d"
+                  },
+                  "signature": {
+                    "abi_operands": [
+                      {
+                        "kind": "word"
+                      },
+                      {
+                        "kind": "c_string_address"
+                      },
+                      {
+                        "kind": "stat_output_address"
+                      },
+                      {
+                        "kind": "word"
+                      },
+                      {
+                        "kind": "word"
+                      },
+                      {
+                        "kind": "word"
+                      },
+                      {
+                        "kind": "word"
+                      }
+                    ],
+                    "result": "i64"
+                  }
+                }
+              }
+            ]
+          },
+          "encoding_version": 1
+        },
+        "impl_hash": "c34b83bd8c36d3c5d07e0a045714fb7510eff7fcfaa5fa97a0d8e31a37616c8c",
+        "primitive_obligation": {
+          "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+          "caller_impl_hash": "c34b83bd8c36d3c5d07e0a045714fb7510eff7fcfaa5fa97a0d8e31a37616c8c",
+          "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+          "kind": "call_compatibility",
+          "obligation_hash": "e61e9ece426d9947d2be6670fe244f955ee9ea365b468e62f53fe9612142b5b7",
+          "verification_context_hash": "10bb8a00a47ae1c9e80b6feb1bf9ed97c199800acc777f41969894b49c394ada"
+        }
+      },
+      "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+      "signature": "(filename: CString, statbuf: MutPtr<stat>) -> I64",
+      "signature_hash": "50a5c57845310bc5884846fe8b75b55b41500865b0ff04c1e86b67edfa7b5117",
+      "source_implementation": "69fbc5a1878bb32d9bd16aab579c45d7c5df6ab95a84b9100ac3cdc43f2d912e"
+    }
+  }
+}

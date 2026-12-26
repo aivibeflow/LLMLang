@@ -1,0 +1,586 @@
+{
+  "builtin": {
+    "implementations": {
+      "builtin.syscall": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+      "builtin.trap": "211017b738173b852d702f73b7b2626c5e0acbea3a37d408198be12f49d7f8a2"
+    },
+    "imports": {},
+    "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+    "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+  },
+  "comparison_packet": "ab89acfd5a07f6c6294ff1607899d24b60819734a0e0d08a754b5b4d6dc0c301",
+  "composed": {
+    "implementations": 274,
+    "libc_files": "0179d106064e35630fc53118e7f3f69e36cb91a6b11ba2f9fc25c8dd918452c7",
+    "packages": 13,
+    "selected": 262
+  },
+  "historical_private": {
+    "probe_create": "29b71b77b0ede32e25c033e311c3646ace3a67f19ccee3e2870770abe413d3a9",
+    "probe_join": "9f7ae7b0059efb7020e8a4c38267d8afa8fed9d5b2cc53ebb2901c842f3d0fbf",
+    "probe_output": "eb500bc722d251c6256e79ef6f4cd5abb326ffa4ff11c269399b2af21d722d4f"
+  },
+  "libc": {
+    "file": {
+      "cold": {
+        "callers": "9240569cab4449a1b5f67134f5abe3aa1fab7c57d8377eceeb8fbc1d386399ef",
+        "reused": 0,
+        "scalar": "ab3a6965bfd49c37e8df302a23530192b89f58b985be1aa5b3971d1447737820",
+        "verdicts": {
+          "hits": 2,
+          "misses": 3
+        }
+      },
+      "inputs": "7ff286b40e94a85568b00cbaaa22f0508ffe89e7e6df81eed341d8ae58177731",
+      "selected": [
+        "18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250",
+        "2bce5495193319104bc541d4f3d22dbec3b2b77083eb25b092f3b06883d2fbde",
+        "5508735daf28f40b2f7c31f09cff7177c35ac934713b2010b6de456cf29048c7",
+        "646d8bab92158c8c4e158af4908ff56638b00625ca8bdd299c6b49fcb464de82",
+        "966547bc0ab815088734eca87d0129a5b21cb684338c48fe6069eb38d426dc0c",
+        "f94dd24c9b3944221daaff2144bec2f806f58c31dc6d338d2a0ea5af6f250812"
+      ]
+    },
+    "imports": {
+      "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+      "syscalls:native_package": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+    },
+    "initial": {
+      "callers": "9240569cab4449a1b5f67134f5abe3aa1fab7c57d8377eceeb8fbc1d386399ef",
+      "reused": 0,
+      "scalar": "ab3a6965bfd49c37e8df302a23530192b89f58b985be1aa5b3971d1447737820",
+      "verdicts": {
+        "hits": 2,
+        "misses": 3
+      }
+    },
+    "loans": {
+      "openat": [
+        "read at most through NUL plus seven initialized bytes, no writes",
+        "loan ends on every return with no retained or deferred access"
+      ],
+      "read": [
+        "writes confined to the loan on every return, suffix preserved on success",
+        "loan ends on every return with no retained or deferred access"
+      ],
+      "write": [
+        "read only the loan and preserve the allocation on every return",
+        "loan ends on every return with no retained or deferred access"
+      ]
+    },
+    "private": {
+      "probe_create": "463e753baf78670b1ecc5e1118196f0eee7e4a615144d929c78d51373e35a943",
+      "probe_join": "66195ac55dfc3efedd3d738e5c3069e3aa604c7155e178710560750c557d9f2f",
+      "probe_output": "6c40184a85f11e7c14578713f86d0e7a94bb797b9e6f1d7db0f66c3cebbdd07d"
+    },
+    "sqlite": {
+      "cold": {
+        "callers": "9240569cab4449a1b5f67134f5abe3aa1fab7c57d8377eceeb8fbc1d386399ef",
+        "reused": 0,
+        "scalar": "ab3a6965bfd49c37e8df302a23530192b89f58b985be1aa5b3971d1447737820",
+        "verdicts": {
+          "hits": 2,
+          "misses": 3
+        }
+      },
+      "inputs": "7ff286b40e94a85568b00cbaaa22f0508ffe89e7e6df81eed341d8ae58177731",
+      "selected": [
+        "18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250",
+        "2bce5495193319104bc541d4f3d22dbec3b2b77083eb25b092f3b06883d2fbde",
+        "5508735daf28f40b2f7c31f09cff7177c35ac934713b2010b6de456cf29048c7",
+        "646d8bab92158c8c4e158af4908ff56638b00625ca8bdd299c6b49fcb464de82",
+        "966547bc0ab815088734eca87d0129a5b21cb684338c48fe6069eb38d426dc0c",
+        "f94dd24c9b3944221daaff2144bec2f806f58c31dc6d338d2a0ea5af6f250812"
+      ]
+    },
+    "version": "4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589",
+    "warm": {
+      "callers": "9240569cab4449a1b5f67134f5abe3aa1fab7c57d8377eceeb8fbc1d386399ef",
+      "reused": 6,
+      "scalar": "ab3a6965bfd49c37e8df302a23530192b89f58b985be1aa5b3971d1447737820",
+      "verdicts": {
+        "hits": 5,
+        "misses": 0
+      }
+    }
+  },
+  "libc_remaining": {
+    "additional_addresses": [
+      "pipe2",
+      "pread",
+      "pwrite",
+      "truncate"
+    ],
+    "loans": [
+      "openat",
+      "read",
+      "write"
+    ],
+    "scalar": [
+      "dup",
+      "dup3",
+      "fchmod",
+      "fsync",
+      "ftruncate"
+    ],
+    "thread_protocol": [
+      "pthread_create",
+      "pthread_join"
+    ]
+  },
+  "pending": {
+    "admission": false,
+    "comparison_catalog": "071720bd75682603180532986d6b461091e6d4dacec9c92f474b62e5635e5843",
+    "other_scalar_preimages": "4510573cf90a54e524322c38cc05b27bd15e306de9a73a098f4a683fd3b3f638",
+    "wrappers": {
+      "dup": {
+        "comparison": "0c6947df64d33dc226708294f3c6a1345e90ad33bbd0d05b3bb28d18418c0d01",
+        "historical": "aeff512073626fb3a8316766aa94848e23030f0df96c908f2dfc33c893364256",
+        "number": 32,
+        "proposed": {
+          "body_hash": "566e9a3b7e86bc09fc2e72738d5ee7b2f2053b683209035fb8e8431625cf0571",
+          "impl_hash": "50936240791d74927d6c2c484cd6caff37f40a53db5858f38495d543c8fae794",
+          "interface_hash": "6981c87d525e4645a095573e95d32bcbacd1d645cec49e9b965c99caf9151be8",
+          "obligation_hash": "228b287bc648f576003f71da6e912eb2fa0c62373828cf69d857bd16a1db5a10"
+        },
+        "signature": "(fildes: U32) -> I64",
+        "signature_hash": "19713f1677e264ed564ecc4567c39182068241c77d1ac157a52e2e8fa9a6d535"
+      },
+      "dup3": {
+        "comparison": "403311d1ddc5e715409f8789b6c7499dded8335df917e8bb93d5d792b2b0d06c",
+        "historical": "655670bc98d440ab4b5ff7d999788aa95fa47e20186f2917f1acb66cde40fe94",
+        "number": 292,
+        "proposed": {
+          "body_hash": "37fb04f29edafbdef06ed729053caf41db54e6ecc5b60dd63c4f270009158f63",
+          "impl_hash": "379b0a330e864d361d1500685d0c0c35f4b2a46925950891edf8c52de8ae53bb",
+          "interface_hash": "1817d7888d357c933bd6135fa41819d65bff4f586619be34483ed9ea29f23779",
+          "obligation_hash": "5556a568ff0b0943be7c5a425ceff91331f3838b2cc401ce53e428b81db9faed"
+        },
+        "signature": "(oldfd: U32, newfd: U32, flags: I32) -> I64",
+        "signature_hash": "05cb7d804e117da59450cad813dfe2222c31f94a87bf1dc1d52b562a838dd763"
+      },
+      "fchmod": {
+        "comparison": "2184f423944fe1c2bbe4a9b08f51710bebe06c785cdb7b936a1602ae2ae7bca5",
+        "historical": "c79cb5e5d853bae7840390e8feb475abefd34af0dc27b1bbb90c2f4c470fb955",
+        "number": 91,
+        "proposed": {
+          "body_hash": "09bfb16ed26cd63a26ad39a06d7cb6ebf0c456acf74c4149b987b63185705030",
+          "impl_hash": "cdb9e78d14b69780582bbdd9072174515c276ec339c5d1221514e93d566bf8c8",
+          "interface_hash": "011459195b21aa95402af221ce4133afa9237b31bce8abab233a1a3629957c88",
+          "obligation_hash": "1fb1f284671630b75e09b4fa45f04e845906067d6a847e81d37bef08f83ef5e7"
+        },
+        "signature": "(fd: U32, mode: U16) -> I64",
+        "signature_hash": "3ca52d85e5b73ad78355122ac3766c08e196ec63b3f2a852bf629c6483292cd5"
+      },
+      "fsync": {
+        "comparison": "937897341fb47a824e9d09a220647497a033e29b7a02ff4a4a8d91806742f13f",
+        "historical": "8a62873f02b13eded1ae9169c4b36517c0ffbac9d12e5e590125458fdae15023",
+        "number": 74,
+        "proposed": {
+          "body_hash": "acf17f413adb04e14d6687006d94ad545d902c56b110a91c4c2f6eb0fbcd0151",
+          "impl_hash": "02409564876fd6fb4599afef1130769fa4e8f88c6b4dd88289e2273e9badb26d",
+          "interface_hash": "68e46090d67c1b76d6898272bc87337cbf844498c8d89a8e3b585d6ad13e8bb1",
+          "obligation_hash": "cd32fb5cdef5cabb264c13081f3d28f2bb12f2ea6f00492a9f580a1302317e34"
+        },
+        "signature": "(fd: U32) -> I64",
+        "signature_hash": "c5854ed57c954c5a997b5eb6b63af44ce0a7657cbadcd9569b1a2bf15f941b2c"
+      },
+      "ftruncate": {
+        "comparison": "d61249685a8defa2484e81c1e164507b6d14f329358f64997eeed73c63b9f728",
+        "historical": "35e3f4468573d7b62be01490a005228241898132d303d5644a0217b3e91d8b03",
+        "number": 77,
+        "proposed": {
+          "body_hash": "705629b2c95b2db8abb75174cb75b7f25cbd0f8a515a0adb313cbc3bc9bc4fe1",
+          "impl_hash": "33d59a2b0937ba0be6034f57222a4ae006e309677094cd2c57f91e75624ccbe3",
+          "interface_hash": "29776ea515d5afd05e0a5392ab72cc972b319e61c15ad87689090d32f5f60620",
+          "obligation_hash": "1c8e06ccd7808538c2f29aa60d0f81242ed34e19a106f5b49491422f9aab8d65"
+        },
+        "signature": "(fd: U32, length: I64) -> I64",
+        "signature_hash": "2f456070198864d562fe28d67c7f164c937d3ccf25fa8baedd23a91795ee7653"
+      }
+    }
+  },
+  "syscall_groups": {
+    "buffer_non_size_count": [
+      "getcwd",
+      "init_module",
+      "kexec_file_load",
+      "readlink",
+      "readlinkat",
+      "setdomainname",
+      "sethostname",
+      "setsockopt"
+    ],
+    "buffer_other_operation": [
+      "flistxattr"
+    ],
+    "buffer_with_other_addresses": [
+      "add_key",
+      "fgetxattr",
+      "fsetxattr",
+      "getxattr",
+      "lgetxattr",
+      "listxattr",
+      "llistxattr",
+      "lsetxattr",
+      "mq_timedreceive",
+      "mq_timedsend",
+      "recvfrom",
+      "sendto",
+      "setxattr"
+    ],
+    "byte_count": [
+      "getrandom",
+      "pread64",
+      "pwrite64"
+    ],
+    "contextual_control": [
+      "clone",
+      "clone3",
+      "reboot",
+      "restart_syscall"
+    ],
+    "dedicated_continuation": [
+      "rt_sigreturn",
+      "uretprobe",
+      "vfork"
+    ],
+    "fork_continuations": [
+      "fork"
+    ],
+    "integer_address_or_context": [
+      "brk",
+      "io_destroy",
+      "kcmp",
+      "madvise",
+      "map_shadow_stack",
+      "mlock",
+      "mlock2",
+      "mlockall",
+      "mmap",
+      "mprotect",
+      "mremap",
+      "mseal",
+      "msync",
+      "munlock",
+      "munlockall",
+      "munmap",
+      "pkey_mprotect",
+      "remap_file_pages",
+      "semctl",
+      "set_mempolicy_home_node",
+      "sysfs"
+    ],
+    "no_normal_return": [
+      "exit",
+      "exit_group"
+    ],
+    "other_scalar": [
+      "alarm",
+      "close_range",
+      "dup2",
+      "epoll_create",
+      "epoll_create1",
+      "eventfd",
+      "eventfd2",
+      "fadvise64",
+      "fallocate",
+      "fanotify_init",
+      "fchdir",
+      "fchown",
+      "fdatasync",
+      "flock",
+      "fsmount",
+      "getegid",
+      "geteuid",
+      "getgid",
+      "getpgid",
+      "getpgrp",
+      "getpid",
+      "getppid",
+      "getpriority",
+      "getsid",
+      "gettid",
+      "getuid",
+      "inotify_init",
+      "inotify_init1",
+      "inotify_rm_watch",
+      "ioperm",
+      "iopl",
+      "ioprio_get",
+      "ioprio_set",
+      "kill",
+      "landlock_restrict_self",
+      "listen",
+      "memfd_secret",
+      "msgget",
+      "pause",
+      "personality",
+      "pidfd_getfd",
+      "pidfd_open",
+      "pkey_alloc",
+      "pkey_free",
+      "process_mrelease",
+      "readahead",
+      "sched_get_priority_max",
+      "sched_get_priority_min",
+      "sched_getscheduler",
+      "sched_yield",
+      "semget",
+      "setfsgid",
+      "setfsuid",
+      "setgid",
+      "setns",
+      "setpgid",
+      "setpriority",
+      "setregid",
+      "setresgid",
+      "setresuid",
+      "setreuid",
+      "setsid",
+      "setuid",
+      "shmget",
+      "shutdown",
+      "socket",
+      "sync",
+      "sync_file_range",
+      "syncfs",
+      "tee",
+      "tgkill",
+      "timer_delete",
+      "timer_getoverrun",
+      "timerfd_create",
+      "tkill",
+      "umask",
+      "unshare",
+      "userfaultfd",
+      "vhangup"
+    ],
+    "path": [
+      "access",
+      "acct",
+      "chdir",
+      "chmod",
+      "chown",
+      "chroot",
+      "creat",
+      "delete_module",
+      "faccessat",
+      "faccessat2",
+      "fanotify_mark",
+      "fchmodat",
+      "fchmodat2",
+      "fchownat",
+      "finit_module",
+      "fremovexattr",
+      "fsopen",
+      "fspick",
+      "inotify_add_watch",
+      "lchown",
+      "link",
+      "linkat",
+      "lremovexattr",
+      "memfd_create",
+      "mkdir",
+      "mkdirat",
+      "mknod",
+      "mknodat",
+      "move_mount",
+      "mq_unlink",
+      "open_tree",
+      "pivot_root",
+      "removexattr",
+      "rename",
+      "renameat",
+      "renameat2",
+      "request_key",
+      "rmdir",
+      "swapoff",
+      "swapon",
+      "symlink",
+      "symlinkat",
+      "truncate",
+      "umount2",
+      "unlink",
+      "unlinkat"
+    ],
+    "pointer": [
+      "accept",
+      "accept4",
+      "adjtimex",
+      "bind",
+      "cachestat",
+      "capget",
+      "capset",
+      "clock_adjtime",
+      "clock_getres",
+      "clock_gettime",
+      "clock_nanosleep",
+      "clock_settime",
+      "connect",
+      "copy_file_range",
+      "epoll_ctl",
+      "epoll_pwait",
+      "epoll_pwait2",
+      "epoll_wait",
+      "fstatfs",
+      "futex_requeue",
+      "futex_wait",
+      "futex_waitv",
+      "futex_wake",
+      "get_mempolicy",
+      "get_robust_list",
+      "getcpu",
+      "getdents",
+      "getdents64",
+      "getgroups",
+      "getitimer",
+      "getpeername",
+      "getresgid",
+      "getresuid",
+      "getrlimit",
+      "getrusage",
+      "getsockname",
+      "getsockopt",
+      "gettimeofday",
+      "io_cancel",
+      "io_getevents",
+      "io_pgetevents",
+      "io_setup",
+      "io_submit",
+      "io_uring_enter",
+      "io_uring_setup",
+      "kexec_load",
+      "landlock_add_rule",
+      "landlock_create_ruleset",
+      "listmount",
+      "lsm_get_self_attr",
+      "lsm_list_modules",
+      "lsm_set_self_attr",
+      "mbind",
+      "migrate_pages",
+      "mincore",
+      "modify_ldt",
+      "move_pages",
+      "mq_getsetattr",
+      "mq_notify",
+      "msgctl",
+      "msgrcv",
+      "msgsnd",
+      "nanosleep",
+      "open_by_handle_at",
+      "perf_event_open",
+      "pidfd_send_signal",
+      "pipe",
+      "pipe2",
+      "poll",
+      "ppoll",
+      "preadv",
+      "preadv2",
+      "prlimit64",
+      "process_madvise",
+      "process_vm_readv",
+      "process_vm_writev",
+      "pselect6",
+      "pwritev",
+      "pwritev2",
+      "quotactl_fd",
+      "readv",
+      "recvmmsg",
+      "recvmsg",
+      "rseq",
+      "rt_sigaction",
+      "rt_sigpending",
+      "rt_sigprocmask",
+      "rt_sigqueueinfo",
+      "rt_sigsuspend",
+      "rt_sigtimedwait",
+      "rt_tgsigqueueinfo",
+      "sched_getaffinity",
+      "sched_getattr",
+      "sched_getparam",
+      "sched_rr_get_interval",
+      "sched_setaffinity",
+      "sched_setattr",
+      "sched_setparam",
+      "sched_setscheduler",
+      "select",
+      "semop",
+      "semtimedop",
+      "sendfile",
+      "sendmmsg",
+      "sendmsg",
+      "set_mempolicy",
+      "set_robust_list",
+      "set_tid_address",
+      "setgroups",
+      "setitimer",
+      "setrlimit",
+      "settimeofday",
+      "shmat",
+      "shmctl",
+      "shmdt",
+      "sigaltstack",
+      "signalfd",
+      "signalfd4",
+      "socketpair",
+      "splice",
+      "statmount",
+      "sysinfo",
+      "syslog",
+      "time",
+      "timer_create",
+      "timer_gettime",
+      "timer_settime",
+      "timerfd_gettime",
+      "timerfd_settime",
+      "times",
+      "uname",
+      "ustat",
+      "vmsplice",
+      "wait4",
+      "waitid",
+      "writev"
+    ],
+    "pointer_and_path": [
+      "fsconfig",
+      "futimesat",
+      "lstat",
+      "mount",
+      "mount_setattr",
+      "mq_open",
+      "name_to_handle_at",
+      "newfstatat",
+      "openat2",
+      "quotactl",
+      "statfs",
+      "statx",
+      "utime",
+      "utimensat",
+      "utimes"
+    ],
+    "profiled_commands": [
+      "arch_prctl",
+      "bpf",
+      "futex",
+      "io_uring_register",
+      "ioctl",
+      "keyctl",
+      "membarrier",
+      "prctl",
+      "ptrace",
+      "seccomp"
+    ],
+    "replace_process_image": [
+      "execve",
+      "execveat"
+    ],
+    "scalar_descriptor": [
+      "dup",
+      "dup3",
+      "fchmod",
+      "fsync",
+      "ftruncate"
+    ]
+  }
+}

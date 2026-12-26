@@ -1,0 +1,385 @@
+{
+    "builtin": {
+        "binding": {
+            "interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d",
+            "name": "builtin.syscall",
+            "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+        },
+        "body_hash": "c529afadfe2b2a3ef29b3ddc6d942192c74f802d9c3394d9ef701a800b235abd",
+        "impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+        "imports": {},
+        "primitive_reference": "sha256:21897e1982b774950870dddc43d15732340ad77b0f85287ff59062d0210690b7",
+        "provider_inputs_hash": "8ea2092f2503f9c401dd559c51db86b0f57a91b7dec9e42467043de3fdceea2f",
+        "signature": "(number: USize, arg0: USize, arg1: USize, arg2: USize, arg3: USize, arg4: USize, arg5: USize) -> I64",
+        "signature_hash": "5b53e40873ea7f6caa58df1c20539be37d31eae4bd0f3a318416c5ede81de014",
+        "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+    },
+    "candidate_catalog": {
+        "contract_rules": {
+            "2d9e1ae5d0794ccee03b0a7d483634ed31a63f4009d1fc91b90a80e99919a9f2:400297f8bda124e0e07feeff02b90f4fd066e05e17e1f0df6eda670da4651f24": {
+                "contract_hash": "2d9e1ae5d0794ccee03b0a7d483634ed31a63f4009d1fc91b90a80e99919a9f2",
+                "kind": "syscall_boundary",
+                "predicate": {
+                    "syscall_boundary": {
+                        "abi_call_sources": [
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+                            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+                        ],
+                        "abi_error_sources": [
+                            "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+                            "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+                        ],
+                        "assumptions": [
+                            "native_linux_x86_64",
+                            "no_return_interposition"
+                        ],
+                        "entry": {
+                            "declaration": {
+                                "conditions": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n30",
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n62"
+                                    ],
+                                    "text": "fd identifies a seekable open file description. whence selects SEEK_SET, SEEK_CUR, SEEK_END, SEEK_DATA or SEEK_HOLE; support for data and hole reporting depends on the filesystem. This declaration describes regular files; descriptor-specific operations can additionally interpret the offset as unsigned."
+                                },
+                                "errors": {
+                                    "clause": {
+                                        "sources": [
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n170"
+                                        ],
+                                        "text": "EBADF for an invalid fd, EINVAL for invalid whence, negative offset result or unseekable device, ENXIO for data/hole search beyond its allowed region, EOVERFLOW for an unrepresentable result and ESPIPE for pipe, socket or FIFO."
+                                    },
+                                    "kind": "open"
+                                },
+                                "observable_effects": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n30",
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n62"
+                                    ],
+                                    "text": "Sets the shared open-file position; seeking beyond EOF does not by itself extend the file."
+                                },
+                                "qualifications": [
+                                    {
+                                        "sources": [
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n170",
+                                            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/drivers/char/mem.c#L579-L613",
+                                            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/read_write.c#L35-L65"
+                                        ],
+                                        "text": "The man-page EINVAL description covers negative regular-file offsets. Linux v6.12 permits large unsigned offsets on some devices. Such output words can be signed-negative on x86-64, so the unconditional interval covers the entire signed word."
+                                    }
+                                ],
+                                "success": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n162"
+                                    ],
+                                    "text": "Returns the resulting position in bytes from the start of the file."
+                                }
+                            },
+                            "effects": [
+                                "change_file_offset"
+                            ],
+                            "number": 8,
+                            "outcome": {
+                                "can_fail": true,
+                                "kind": "value_range",
+                                "max_success": 9223372036854775807,
+                                "meaning": "file_offset",
+                                "min_success": -9223372036854775808
+                            },
+                            "primitive_implementation_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+                            "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                            "sources": [
+                                "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L20",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n30",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n62",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n162",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n170"
+                            ],
+                            "state": "recorded",
+                            "syscall": "lseek"
+                        },
+                        "implementation_hash": "2b87dc618d040822737a34b60414ae55fe919737e10a463f7b711ecd117d194c",
+                        "kernel_commit": "adc218676eef25575469234709c2d87185ca223a",
+                        "legacy_builtin_implementations": {}
+                    }
+                },
+                "rule_hash": "400297f8bda124e0e07feeff02b90f4fd066e05e17e1f0df6eda670da4651f24"
+            }
+        },
+        "digest": "887fc5befc0070e56980a957a80843bf77676b2c44995979b13f481feb8736fc",
+        "status": "candidate"
+    },
+    "historical": {
+        "catalog": "syscall catalog 83cc4698bcb6d70cb5e9d2392e4235a07fbb275f1e264e82de9470f0ff0fcb04",
+        "primitive_obligation": {
+            "calleeImplHash": "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7",
+            "callerImplHash": "56adfcfbc610b734123b587eb3fb78282a89952f48e0f524e094be86da5e8263",
+            "callerRequiredContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "kind": "call_compatibility",
+            "obligationHash": "a855a31a014d6ea3efab30adf6aa1f320cb32b69f92c47baafa4fae2bfffd2eb",
+            "verificationContextHash": "63a42a220eb38ffe778cc72927143746e8cd00d6f8294c0e28ac8ab8c599552b"
+        },
+        "replayed_primitive_obligation": {
+            "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+            "caller_impl_hash": "d70ff1efcbb69ef59db1629122a3f27deec7727d81f08cd7b28d31266b470a3f",
+            "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+            "kind": "call_compatibility",
+            "obligation_hash": "f8fe6489f437ce12332177d6e46e5abdcc4d0461c5e0a9dcb21cf10f7d6c689f",
+            "verification_context_hash": "76ed1c5118e606e9d8ed3044f31b3c3dff20871eba78cbc267a5224f13119a5d"
+        },
+        "rule": {
+            "contractHash": "d6b55ca8faaf76f42b6651e4dac3e9a3698399ceec3e76bf90e7fafea7903a1e",
+            "kind": "syscall_boundary",
+            "predicate": {
+                "syscallBoundary": {
+                    "abiCallSources": [
+                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n158",
+                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/syscall.2?id=0b390e80034f9e134560309840fc4053196523f9#n306",
+                        "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/entry_64.S#L56-L77"
+                    ],
+                    "abiErrorSources": [
+                        "https://github.com/mkerrisk/man-pages/blob/091fbf1fef4808f0ccfe0ff8c333aedf833b8782/man2/syscalls.2#L62-L71",
+                        "https://github.com/bminor/glibc/blob/3d1aed874918c466a4477af1da35983ab036690e/sysdeps/unix/sysv/linux/x86_64/sysdep.h#L41-L47"
+                    ],
+                    "assumptions": [
+                        "native_linux_x86_64",
+                        "no_return_interposition"
+                    ],
+                    "entry": {
+                        "recorded": {
+                            "declaration": {
+                                "conditions": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n30",
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n62"
+                                    ],
+                                    "text": "fd identifies a seekable open file description. whence selects SEEK_SET, SEEK_CUR, SEEK_END, SEEK_DATA or SEEK_HOLE; support for data and hole reporting depends on the filesystem. This declaration describes regular files; descriptor-specific operations can additionally interpret the offset as unsigned."
+                                },
+                                "errors": {
+                                    "clause": {
+                                        "sources": [
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n170"
+                                        ],
+                                        "text": "EBADF for an invalid fd, EINVAL for invalid whence, negative offset result or unseekable device, ENXIO for data/hole search beyond its allowed region, EOVERFLOW for an unrepresentable result and ESPIPE for pipe, socket or FIFO."
+                                    },
+                                    "kind": "open"
+                                },
+                                "observableEffects": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n30",
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n62"
+                                    ],
+                                    "text": "Sets the shared open-file position; seeking beyond EOF does not by itself extend the file."
+                                },
+                                "qualifications": [
+                                    {
+                                        "sources": [
+                                            "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n170",
+                                            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/drivers/char/mem.c#L579-L613",
+                                            "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/fs/read_write.c#L35-L65"
+                                        ],
+                                        "text": "The man-page EINVAL description covers negative regular-file offsets. Linux v6.12 permits large unsigned offsets on some devices. Such output words can be signed-negative on x86-64, so the unconditional interval covers the entire signed word."
+                                    }
+                                ],
+                                "success": {
+                                    "sources": [
+                                        "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n162"
+                                    ],
+                                    "text": "Returns the resulting position in bytes from the start of the file."
+                                }
+                            },
+                            "effects": [
+                                "change_file_offset"
+                            ],
+                            "number": 8,
+                            "outcome": {
+                                "canFail": true,
+                                "kind": "value_range",
+                                "maxSuccess": "9223372036854775807",
+                                "meaning": "file_offset",
+                                "minSuccess": "-9223372036854775808"
+                            },
+                            "primitiveImplementationHash": "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7",
+                            "providedContractHash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                            "sources": [
+                                "https://github.com/torvalds/linux/blob/adc218676eef25575469234709c2d87185ca223a/arch/x86/entry/syscalls/syscall_64.tbl#L20",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n30",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n62",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n162",
+                                "https://git.kernel.org/pub/scm/docs/man-pages/man-pages.git/tree/man/man2/lseek.2?id=0b390e80034f9e134560309840fc4053196523f9#n170"
+                            ],
+                            "syscall": "lseek"
+                        }
+                    },
+                    "implementationHash": "56adfcfbc610b734123b587eb3fb78282a89952f48e0f524e094be86da5e8263",
+                    "kernelCommit": "adc218676eef25575469234709c2d87185ca223a",
+                    "legacyBuiltinImplementations": {
+                        "19658493cb4c10f2de01323bd32426b74f36e3e869b080e9de3f50b26b3fded7": "e2c435ac21767d998e75075c05e256cd60c67de91ead5a46ddd2763bb37e2c2e",
+                        "39c2bac38cc6a404e0448efeb1113004c3089fd70c1ea3a3e3e82f9fae774324": "cc68ebd0dec2bd53dbfbfdfea443c14d49770252dae4255e25d52c30661f9aba"
+                    }
+                }
+            },
+            "ruleHash": "b22cda916723b411f8b67158826d5bd7b80df85ef8bd942450c1e14acb122fc4"
+        },
+        "signature": "(fd: U32, offset: I64, whence: U32) -> AbiResult",
+        "signature_hash": "8e4970d1718fadac3b1a3e37e899e56a226816c1d3aa5d655853e6601ebb275a",
+        "snapshot_id": "01727a36a17aa09cb464d3bcbc3f294534c9966636f925fd4c6d581420c01661",
+        "source_implementation": "56adfcfbc610b734123b587eb3fb78282a89952f48e0f524e094be86da5e8263"
+    },
+    "schema": "llmlang-linux-lseek-review/v1",
+    "status": "candidate",
+    "target": "linux-x86_64",
+    "wrapper": {
+        "comparison": {
+            "body_hash": "eb77d09ae605779cceb7a01bfca1c633f723dcc83564a6a64e1e7e6bceee7ede",
+            "canonical_ast": {
+                "body": {
+                    "call": {
+                        "function_signature_hash": "5b53e40873ea7f6caa58df1c20539be37d31eae4bd0f3a318416c5ede81de014",
+                        "package_slot": "builtin",
+                        "qualified_interface": "builtin.syscall",
+                        "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                        "required_interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d"
+                    },
+                    "kind": "syscall_adapter",
+                    "number_operand": 8,
+                    "transfer": {
+                        "kind": "return"
+                    },
+                    "words": [
+                        {
+                            "kind": "integer",
+                            "parameter": 0,
+                            "source": "u32"
+                        },
+                        {
+                            "kind": "integer",
+                            "parameter": 1,
+                            "source": "i64"
+                        },
+                        {
+                            "kind": "integer",
+                            "parameter": 2,
+                            "source": "u32"
+                        },
+                        {
+                            "kind": "zero"
+                        },
+                        {
+                            "kind": "zero"
+                        },
+                        {
+                            "kind": "zero"
+                        }
+                    ]
+                },
+                "encoding_version": 1
+            },
+            "impl_hash": "2b87dc618d040822737a34b60414ae55fe919737e10a463f7b711ecd117d194c"
+        },
+        "interface_hash": "53da54e9690356d30fc6f8bed593cb996180adc06fc03c24a8395075bc4f8484",
+        "ordinary": {
+            "body_hash": "59f85c80ec89074f4f1fc83ecef8f890a4285d5714a0f8d659c68f3c45e6a5fc",
+            "canonical_ast": {
+                "body": {
+                    "parameters": [
+                        "u32",
+                        "i64",
+                        "u32"
+                    ],
+                    "result": "i64",
+                    "statements": [
+                        {
+                            "kind": "return",
+                            "value": {
+                                "arguments": [
+                                    {
+                                        "kind": "integer",
+                                        "ty": "usize",
+                                        "value": "8"
+                                    },
+                                    {
+                                        "id": 0,
+                                        "kind": "binding"
+                                    },
+                                    {
+                                        "id": 1,
+                                        "kind": "binding"
+                                    },
+                                    {
+                                        "id": 2,
+                                        "kind": "binding"
+                                    },
+                                    {
+                                        "kind": "integer",
+                                        "ty": "usize",
+                                        "value": "0"
+                                    },
+                                    {
+                                        "kind": "integer",
+                                        "ty": "usize",
+                                        "value": "0"
+                                    },
+                                    {
+                                        "kind": "integer",
+                                        "ty": "usize",
+                                        "value": "0"
+                                    }
+                                ],
+                                "kind": "package_call",
+                                "reference": {
+                                    "function_signature_hash": "5b53e40873ea7f6caa58df1c20539be37d31eae4bd0f3a318416c5ede81de014",
+                                    "package_slot": "builtin",
+                                    "qualified_interface": "builtin.syscall",
+                                    "required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                                    "required_interface_hash": "ff770f6fb402b2334146450bfb7ee3957f549f88449acffab47e42818e26bb6d"
+                                },
+                                "signature": {
+                                    "abi_operands": [
+                                        {
+                                            "kind": "word"
+                                        },
+                                        {
+                                            "kind": "zero_extend_u32"
+                                        },
+                                        {
+                                            "kind": "word"
+                                        },
+                                        {
+                                            "kind": "zero_extend_u32"
+                                        },
+                                        {
+                                            "kind": "word"
+                                        },
+                                        {
+                                            "kind": "word"
+                                        },
+                                        {
+                                            "kind": "word"
+                                        }
+                                    ],
+                                    "result": "i64"
+                                }
+                            }
+                        }
+                    ]
+                },
+                "encoding_version": 1
+            },
+            "impl_hash": "29329a0a8524261b263cb27e7a73a677df4ca9737f88d02dc1a97ac951e9482f",
+            "primitive_obligation": {
+                "callee_impl_hash": "7ac885a17a6fdc78e088dda5da3f867d6743fbae03709e9a25adecb8af9dd037",
+                "caller_impl_hash": "29329a0a8524261b263cb27e7a73a677df4ca9737f88d02dc1a97ac951e9482f",
+                "caller_required_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+                "kind": "call_compatibility",
+                "obligation_hash": "38f4ff0e7347f4d956adc779e8ebadc0d571bed6b3361042e7593752e18d2f50",
+                "verification_context_hash": "10bb8a00a47ae1c9e80b6feb1bf9ed97c199800acc777f41969894b49c394ada"
+            }
+        },
+        "provided_contract_hash": "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509",
+        "signature": "(fd: U32, offset: I64, whence: U32) -> I64",
+        "signature_hash": "68bab3ae71ec76c8a61fdb25956a2e124c949cd0756eb23f5f2c41994da85d3f"
+    }
+}

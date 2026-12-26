@@ -9,6 +9,7 @@ use serde_json::Value;
 use syn::{Expr, ExprCall, ExprStruct, Lit, Pat, Stmt};
 
 pub(super) mod affine;
+pub(super) mod stdio_shape;
 #[cfg(test)]
 mod direct_acquisition_tests;
 
@@ -38,7 +39,7 @@ pub(super) fn movable_stdio_result(package: &Package, signature: &Value) -> Resu
         && record.fields.iter().all(|field| match &field.kind {
             MemberType::Scalar(kind) => kind == "Bool" || llmlang_spg::scalar_integer_kind(kind).is_some(),
             MemberType::Constant { constant_hash } => is_enum(constant_hash),
-            MemberType::Structure { .. } => false,
+            MemberType::Structure { .. } | MemberType::FixedArray { .. } => false,
         })
         && is_enum(error))
 }

@@ -173,7 +173,7 @@ fn darwin_process_start_us() -> io::Result<u64> {
 fn write_endpoint_file(path: &Path, url: &str, token: Option<&str>, store: StateStore) -> io::Result<()> {
     let store = match store {
         StateStore::Memory => "memory",
-        StateStore::Json => "json",
+        StateStore::File => "json",
         StateStore::Sqlite => "sqlite",
     };
     let payload = json!({
@@ -245,6 +245,9 @@ pub(crate) fn serve(
         .map_err(|error| error.to_string())?
         .join(ENDPOINT_FILE);
     let runtime = tokio::runtime::Builder::new_current_thread()
+        // Blocking requests project and validate nested typed expressions.
+        // In debug builds these recursive readers exceed the 2 MiB default.
+        .thread_stack_size(16 * 1024 * 1024)
         .enable_all()
         .build()
         .map_err(|error| error.to_string())?;
@@ -372,7 +375,7 @@ async fn handle(State(state): State<HttpState>, request: Request) -> Response {
     let mut service = state.service.lock_owned().await;
     let session_id = session_id.map(str::to_owned);
     let version = version.map(str::to_owned);
-    match tokio::task::spawn_blocking(move || {
+    match run_blocking_request(move || {
         service.dispatch(session_id.as_deref(), version.as_deref(), message)
     })
     .await
@@ -380,6 +383,18 @@ async fn handle(State(state): State<HttpState>, request: Request) -> Response {
         Ok(response) => response,
         Err(_) => StatusCode::INTERNAL_SERVER_ERROR.into_response(),
     }
+}
+
+async fn run_blocking_request<T: Send + 'static>(
+    request: impl FnOnce() -> T + Send + 'static,
+) -> Result<T, tokio::task::JoinError> {
+    tokio::task::spawn_blocking(move || {
+        // Parsing spans are local to one request. Reused blocking workers
+        // must discard earlier source locations before parsing again.
+        proc_macro2::extra::invalidate_current_thread_spans();
+        request()
+    })
+    .await
 }
 
 fn authorized(headers: &HeaderMap, token_digest: &[u8; 32]) -> bool {
@@ -441,7 +456,7 @@ async fn inspect_spg(State(state): State<HttpState>, request: Request) -> Respon
         match Json::<Value>::from_request(request, &state).await {
             Ok(Json(input)) => {
                 let mut service = state.service.lock_owned().await;
-                match tokio::task::spawn_blocking(move || {
+                match run_blocking_request(move || {
                     service.adapter.server.call("inspect_spg", input)
                 })
                 .await
@@ -572,6 +587,35 @@ mod tests {
     use serde_json::Value;
     use std::os::unix::fs::PermissionsExt;
 
+    #[test]
+    fn blocking_requests_reset_parser_spans_on_a_reused_worker() {
+        fn marker() -> (std::thread::ThreadId, String) {
+            let ident: syn::Ident = syn::parse_str("\n  marker").unwrap();
+            let span = ident.span();
+            let start = span.start();
+            assert_eq!((start.line, start.column), (2, 2));
+            assert_eq!(span.source_text().as_deref(), Some("marker"));
+            (std::thread::current().id(), format!("{span:?}"))
+        }
+
+        let runtime = tokio::runtime::Builder::new_current_thread()
+            .max_blocking_threads(1)
+            .build()
+            .unwrap();
+        runtime.block_on(async {
+            let first = run_blocking_request(|| {
+                let first = marker();
+                let second = marker();
+                assert_ne!(first.1, second.1);
+                first
+            })
+            .await
+            .unwrap();
+            let next = run_blocking_request(marker).await.unwrap();
+            assert_eq!(first, next);
+        });
+    }
+
     fn read_endpoint(path: &Path) -> Value {
         let bytes = fs::read(path).expect("endpoint file must exist");
         serde_json::from_slice(&bytes).expect("endpoint file must hold valid JSON")
@@ -590,7 +634,7 @@ mod tests {
     fn endpoint_file_holds_json_with_owner_only_permissions() {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join(ENDPOINT_FILE);
-        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", Some("secret"), StateStore::Json)
+        write_endpoint_file(&path, "http://127.0.0.1:8765/mcp", Some("secret"), StateStore::File)
             .unwrap();
 
         let endpoint = read_endpoint(&path);
@@ -640,7 +684,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         for (store, label) in [
             (StateStore::Memory, "memory"),
-            (StateStore::Json, "json"),
+            (StateStore::File, "json"),
             (StateStore::Sqlite, "sqlite"),
         ] {
             let path = directory.path().join(ENDPOINT_FILE);
@@ -662,7 +706,7 @@ mod tests {
         let directory = tempfile::tempdir().unwrap();
         let path = directory.path().join(ENDPOINT_FILE);
         // A leftover file from a previous run.
-        write_endpoint_file(&path, "http://127.0.0.1:1/mcp", Some("previous"), StateStore::Json)
+        write_endpoint_file(&path, "http://127.0.0.1:1/mcp", Some("previous"), StateStore::File)
             .unwrap();
 
         write_endpoint_file(&path, "http://127.0.0.1:2/mcp", None, StateStore::Memory).unwrap();

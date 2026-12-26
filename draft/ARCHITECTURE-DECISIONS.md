@@ -66,12 +66,36 @@
 - [ADR-076 — Textual target capabilities and feature-restricted contracts](adr/076-target-profile-capability-bitset.md) — Accepted on 2026-12-10.
 - [ADR-077 — Pin the required contract in a callback type](adr/077-checked-callback-contract-syntax.md) — Accepted on 2026-12-10.
 - [ADR-078 — Function descriptions and caller contract derivations](adr/078-function-descriptions-and-caller-derivations.md) — Accepted on 2026-12-10.
+- [ADR-079 — Support package migration only between releases](adr/079-release-only-package-migration.md) — Accepted on 2026-12-15.
+- [ADR-080 — Target ABI word integers](adr/080-target-abi-word-integers.md) — Accepted on 2026-12-15.
 - [ADR-081 — Size-aware optimization policy for the LLMLang LLVM backend](adr/081-size-aware-llvm-optimization.md) — Accepted on 2026-12-15.
 - [ADR-082 — Own the Verification IR and verification condition generator](adr/082-native-verification-ir-and-vcg.md) — Accepted on 2026-12-18.
 - [ADR-083 — Self-hosted SAT/SMT solver and certified proof checking](adr/083-self-hosted-sat-smt-and-certified-proof-checking.md) — Accepted on 2026-12-18.
 - [ADR-084 — End-to-end seL4 x86-64 verification research](adr/084-sel4-x64-end-to-end-verification.md) — Proposed.
 - [ADR-085 — Compose function contracts in SPG packages](adr/085-function-contract-composition.md) — Proposed.
 <!-- end ADR list -->
+
+## Adoption of the unified SPG profile
+
+ADR-073, ADR-074 and ADR-075 are accepted. Section 10 of the unified
+profile design specifies separate adoption gates. The library recognizes the format and the
+server can rehearse conversion on an offline copy. The
+[conformance build](docs/server.md#author-a-unified-profile-package)
+exercises edition `2.5.8.1.1`. The default server rejects unified
+authoring, import, publication and builds with `UnsupportedProfile`.
+
+| Scope | Implementation boundary |
+| --- | --- |
+| Identity (AG-1) | The profile identifier equals the language version. Section 4.6 uses the owner-approved generic ContentHash revision for each package-local name. Section 3.1 separates package selection from exact replay. The [reference vectors](../tools/check_unified_vectors.py) exercise the candidate encodings. |
+| Edition coverage (AG-2 and AG-3) | Semantic equivalence with the historical frontend and complete AST family admission for the edition remain open. See the [coverage inventory](build/server/tests/fixtures/package_equivalence_snapshot.json). |
+| Publication (AG-4) | The [server](src/server/publication.rs) validates the candidate's multi-target publication closure and reconstructs it on import. The build traverses the dependencies reached for its selected target. Closure checks cover the admitted constructs. |
+| Verification (ADR-069 and ADR-073) | The [dependency checks](src/server/dependency_upgrade.rs) compare caller and provider contracts for supported scalar calls. Unsupported or inconclusive obligations block publication. [Native build receipts](src/server/unified_native.rs) record artifact and ABI choices. Foreign contracts remain assumptions. |
+
+The [glossary](GLOSSARY.md#unified-spg-profile-terminology) distinguishes
+the three identities and the two closures. ADR-079 limits
+[supported package migration](docs/server.md#package-migration-support) to transitions between designated
+releases. The [offline rehearsal](docs/server.md#unified-profile-migration-of-an-offline-copy)
+does not designate a release.
 
 ## Acceptance order for memory, concurrency, and object semantics
 

@@ -1,0 +1,60 @@
+{"category":"generator","elapsed_ns":218337,"start_ns":4608940107560,"status":"passed","step":"floating contract obligations"}
+{"category":"generator","elapsed_ns":77404,"start_ns":4608940434542,"status":"passed","step":"floating contract obligations"}
+{"category":"generator","elapsed_ns":50364,"start_ns":4608940538688,"status":"passed","step":"floating contract obligations"}
+{"category":"generator","elapsed_ns":47041,"start_ns":4608940610284,"status":"passed","step":"floating contract obligations"}
+{"category":"generator","elapsed_ns":45314,"start_ns":4608940677362,"status":"passed","step":"floating contract obligations"}
+{"category":"generator","elapsed_ns":45076,"start_ns":4608940745483,"status":"passed","step":"floating contract obligations"}
+{"category":"generator","elapsed_ns":45000,"start_ns":4608940809987,"status":"passed","step":"floating contract obligations"}
+{"category":"generator","elapsed_ns":6021825,"start_ns":4608940874235,"status":"passed","step":"floating contract obligations"}
+{"category":"generator","elapsed_ns":153068,"start_ns":4608947171915,"status":"passed","step":"floating contract obligations"}
+{"category":"generator","elapsed_ns":94761,"start_ns":4608947372904,"status":"passed","step":"floating contract obligations"}
+{"category":"generator","elapsed_ns":173311,"start_ns":4608947492701,"status":"passed","step":"floating contract obligations"}
+{"category":"generator","elapsed_ns":131588,"start_ns":4608947703018,"status":"passed","step":"floating contract obligations"}
+{"category":"mcp-stage","elapsed_ns":22131665,"start_ns":4608948194261,"status":"passed","step":"verify_revision/publication gate"}
+{"category":"mcp-stage","elapsed_ns":23876647,"start_ns":4608970382566,"status":"passed","step":"verify_revision/publication projection"}
+{"category":"mcp-stage","elapsed_ns":57823,"start_ns":4608994760024,"status":"passed","step":"verify_revision/dependency upgrade"}
+{"category":"generator","elapsed_ns":89192176,"start_ns":4608998197010,"status":"passed","step":"workspace obligations"}
+{"category":"generator","elapsed_ns":7867558,"start_ns":4609099008877,"status":"passed","step":"floating contract obligations"}
+{"category":"backend-detail","elapsed_ns":3992283,"start_ns":4609107509218,"status":"passed","step":"expand floating scalar body"}
+{"category":"solver","elapsed_ns":20300220,"start_ns":4609111780648,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":130861383,"start_ns":4609132576248,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":54859833,"start_ns":4609263947972,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":69211298,"start_ns":4609319350239,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":59831906,"start_ns":4609389101281,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":30117039,"start_ns":4609449484853,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":53652954,"start_ns":4609480113520,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":73170370,"start_ns":4609534339838,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":38398864,"start_ns":4609607952273,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":64909606,"start_ns":4609646788347,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":54172440,"start_ns":4609712199723,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":20840531,"start_ns":4609766807415,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":28435616,"start_ns":4609788360791,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":61741846,"start_ns":4609817186600,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":332823671,"start_ns":4609879353774,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":24484779,"start_ns":4610213609585,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":85384713,"start_ns":4610238893397,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":76377705,"start_ns":4610324955355,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":101246618,"start_ns":4610403755846,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":66039788,"start_ns":4610506078782,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":84206301,"start_ns":4610572798091,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":81805561,"start_ns":4610658266892,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":31230072,"start_ns":4610740876076,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":38070558,"start_ns":4610772717912,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":85541648,"start_ns":4610811597532,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":58040990,"start_ns":4610897803096,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":64962121,"start_ns":4610956644462,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":79575922,"start_ns":4611022312531,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":59303725,"start_ns":4611102528738,"status":"passed","step":"Z3"}
+{"category":"generator","elapsed_ns":247612,"start_ns":4611168960558,"status":"passed","step":"floating contract obligations"}
+{"category":"solver","elapsed_ns":11512351,"start_ns":4611169339267,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":2302056,"start_ns":4611181028666,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":4458056,"start_ns":4611183620546,"status":"passed","step":"Z3"}
+{"category":"generator","elapsed_ns":293958,"start_ns":4611188850290,"status":"passed","step":"floating contract obligations"}
+{"category":"solver","elapsed_ns":1855717,"start_ns":4611189215242,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":1785344,"start_ns":4611191203182,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":2402652,"start_ns":4611193106746,"status":"passed","step":"Z3"}
+{"category":"generator","elapsed_ns":232968,"start_ns":4611196240959,"status":"passed","step":"floating contract obligations"}
+{"category":"solver","elapsed_ns":5042426,"start_ns":4611196547058,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":1630252,"start_ns":4611201736259,"status":"passed","step":"Z3"}
+{"category":"solver","elapsed_ns":2583677,"start_ns":4611203541301,"status":"passed","step":"Z3"}
+{"category":"mcp","step":"verify_workspace","start_ns":4608839165843,"elapsed_ns":2382004039,"status":"passed"}

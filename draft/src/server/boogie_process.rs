@@ -47,7 +47,15 @@ fn run_tool(frame: &Value) -> io::Result<Value> {
             let mut command = Command::new(executable(tool)?);
             command.arg(flag);
             run_timing::measure("backend-detail", &format!("{tool} version"), || {
-                run_command(&mut command)
+                run_counted(&mut command, DEADLINE, MAX_OUTPUT, || {
+                    super::ci_trace::backend(|b| {
+                        if tool == "Boogie" {
+                            b.boogie_version_started += 1;
+                        } else {
+                            b.z3_version_started += 1;
+                        }
+                    });
+                })
             })
         }
         Some("prove") => {
@@ -88,20 +96,36 @@ fn run_tool(frame: &Value) -> io::Result<Value> {
                 command.arg(flag);
             }
             command.arg("obligations.bpl");
-            run_timing::measure("solver", "Boogie and Z3", || run_command(&mut command))
+            run_timing::measure("solver", "Boogie and Z3", || {
+                run_counted(
+                    &mut command,
+                    DEADLINE,
+                    MAX_OUTPUT,
+                    super::cache_stats::boogie_batch,
+                ).inspect(|result| {
+                    super::ci_trace::backend(|b| {
+                        b.batch_process_complete += u64::from(result["status"] == "complete");
+                    });
+                })
+            })
         }
         _ => Err(invalid("unexpected solver request")),
     }
-}
-
-fn run_command(command: &mut Command) -> io::Result<Value> {
-    run_bounded(command, DEADLINE, MAX_OUTPUT)
 }
 
 pub(super) fn run_bounded(
     command: &mut Command,
     limit: Duration,
     max_output: u64,
+) -> io::Result<Value> {
+    run_counted(command, limit, max_output, || {})
+}
+
+fn run_counted(
+    command: &mut Command,
+    limit: Duration,
+    max_output: u64,
+    started: impl FnOnce(),
 ) -> io::Result<Value> {
     let mut stdout = tempfile::tempfile()?;
     let mut stderr = tempfile::tempfile()?;
@@ -111,6 +135,7 @@ pub(super) fn run_bounded(
         .stdout(stdout.try_clone()?)
         .stderr(stderr.try_clone()?)
         .spawn()?;
+    started();
     let deadline = Instant::now() + limit;
     let status = loop {
         match child.try_wait() {
