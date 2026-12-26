@@ -376,7 +376,14 @@ fn prove_sequence_provider(
         "verify", provider, &package, Some(&roots), &dependencies, false,
     )?;
     let unsupported: Vec<_> = plan.unsupported.iter().collect();
-    let result = server.check_plan("verify", &plan, &package, None, &unsupported)?;
+    // Replay only the selected provider's independently checked witnesses.
+    // This result is embedded in a dependency context, not a publication
+    // of its own. Keep volatile run metadata out of the caller's identity.
+    let mut scoped = verification_runs::History::selected_certificates(server, provider, &dependencies)?;
+    scoped.embedded = true;
+    let result = server.check_plan_in_context(
+        "verify", &plan, &package, None, &unsupported, None, Some(&scoped),
+    )?;
     let checks = result["report"]["sequence_checks"].as_array()
         .ok_or_else(|| validation("the selected generic provider lacks its ordered sequence proof"))?;
     let rule = package.tables["contract_rules"].values().find(|rule| rule["contract_hash"] == public)

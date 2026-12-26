@@ -1,0 +1,380 @@
+{
+  "avoided": {
+    "c4fb0a6d35ca6a6cc67820cf8579b743b015eb6b51976c94de42d5d710585907": {
+      "digest": "cc4c50ad9f334e5ecd5297bea77d6a8e83cb31896ed94c7058eb4d59ef914eeb",
+      "obligation": "47214b75f1c68907d77be3426215a587c4748b5cff3259fdc532e64f564190df",
+      "query": "0564c2d5ea55615a4c6d8867550386d088423abc5ad67861c116af88efaba627",
+      "size": 159
+    },
+    "c50206c73c82e54f2633ce99c8400294b68e598bfaff04176b6b714afb50664b": {
+      "digest": "fc59fe9b77585758fec599caf9634f9e6518dd9c87e90c667e5fbcdf60b15677",
+      "obligation": "f5480599b118edf8a2ab7de24cdba13beb5373e013bf5621fc50941234b54615",
+      "query": "9fe78684ecd8cd950bfce19e7f5a3edb0938e4a146b8bf32a5c4a21896e19bc4",
+      "size": 377
+    },
+    "db9005c23adbb501057418721265bc0c9d5bd272dfe2987becf339d4eb72197e": {
+      "digest": "8dddb8ab56b8d8891368bbb0e887f6d27a4224f87f68d60bd073d7cdb5e37964",
+      "obligation": "f6fb4e337e5bf23f9bc9aba35e9b9479183083ad1da6a975f3d13e20f676bf7b",
+      "query": "b096200c690a5cab1b39a7269c9b830eba53572787211bf9fedd36891c7b87d2",
+      "size": 82
+    },
+    "e639e22055b878e0c7f679bd04a21555c45e66371147e3803e46b1040973f521": {
+      "digest": "4285fbf09c48ff6182aab5537caf777150cbb589652e9b66de8db98123fe52ee",
+      "obligation": "7384b663a9dddd5808742875e81d378e0a1499ad5a8be34569938652c4d3ca65",
+      "query": "445810030339971fc07211fadb29f3669720a811fef8abe43f5506df349e5d1a",
+      "size": 507
+    },
+    "ec5fb6cc5a37af424fd45862eff67e238728b31a2e7f7b494d9dad0140bb9ab4": {
+      "digest": "c90b9e57609935b079a06d374618b501981ff421d235cf967862703db9ea6caf",
+      "obligation": "92ac08302341f6ad8320a2ede6856887810a77e1d626cf627d0da011974e8495",
+      "query": "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e",
+      "size": 1162
+    }
+  },
+  "damaged_run": "ec5fb6cc5a37af424fd45862eff67e238728b31a2e7f7b494d9dad0140bb9ab4",
+  "imports": {
+    "damaged": {
+      "phases": [
+        {
+          "events": {},
+          "name": "builtin",
+          "queries": [],
+          "starts": 0
+        },
+        {
+          "events": {},
+          "name": "syscalls",
+          "queries": [],
+          "starts": 0
+        },
+        {
+          "events": {
+            "certificate/llmlang-sequence-fragments/v1/failed": 2,
+            "certificate/llmlang-sequence-fragments/v1/passed": 14,
+            "solver/Z3/passed": 3
+          },
+          "name": "stdlib",
+          "queries": [
+            "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb",
+            "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e",
+            "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+          ],
+          "starts": 3
+        },
+        {
+          "events": {
+            "certificate/llmlang-sequence-fragments/v1/failed": 2,
+            "certificate/llmlang-sequence-fragments/v1/passed": 14
+          },
+          "name": "bootstrap_spg_framing",
+          "queries": [],
+          "starts": 0
+        }
+      ],
+      "reader": "ff456444c5a0ae42bace9dfb8283ced3b6c6a7b8543af21d63db2e356b633629",
+      "source": "31876d2fb6ad0dae9903e3b994fc2a384fd843eb425591f8783cd4845c1b0ddb"
+    },
+    "fresh": {
+      "phases": [
+        {
+          "events": {},
+          "name": "builtin",
+          "queries": [],
+          "starts": 0
+        },
+        {
+          "events": {},
+          "name": "syscalls",
+          "queries": [],
+          "starts": 0
+        },
+        {
+          "events": {
+            "certificate/llmlang-sequence-fragments/v1/passed": 16,
+            "solver/Z3/passed": 2
+          },
+          "name": "stdlib",
+          "queries": [
+            "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb",
+            "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+          ],
+          "starts": 2
+        },
+        {
+          "events": {
+            "certificate/llmlang-sequence-fragments/v1/passed": 16
+          },
+          "name": "bootstrap_spg_framing",
+          "queries": [],
+          "starts": 0
+        }
+      ],
+      "reader": "ff456444c5a0ae42bace9dfb8283ced3b6c6a7b8543af21d63db2e356b633629",
+      "source": "60ccc612b7dd230852278f0abf044bdf8fcc6fd79c75e4cb5810a90d23e42b08"
+    },
+    "prior": {
+      "phases": [
+        {
+          "events": {},
+          "name": "builtin",
+          "queries": [],
+          "starts": 0
+        },
+        {
+          "events": {},
+          "name": "syscalls",
+          "queries": [],
+          "starts": 0
+        },
+        {
+          "events": {
+            "certificate/llmlang-sequence-fragments/v1/passed": 16,
+            "solver/Z3/passed": 2
+          },
+          "name": "stdlib",
+          "queries": [
+            "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb",
+            "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b"
+          ],
+          "starts": 2
+        },
+        {
+          "events": {
+            "certificate/llmlang-sequence-fragments/v1/passed": 8,
+            "solver/Z3/passed": 5
+          },
+          "name": "bootstrap_spg_framing",
+          "queries": [
+            "0564c2d5ea55615a4c6d8867550386d088423abc5ad67861c116af88efaba627",
+            "445810030339971fc07211fadb29f3669720a811fef8abe43f5506df349e5d1a",
+            "9fe78684ecd8cd950bfce19e7f5a3edb0938e4a146b8bf32a5c4a21896e19bc4",
+            "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e",
+            "b096200c690a5cab1b39a7269c9b830eba53572787211bf9fedd36891c7b87d2"
+          ],
+          "starts": 5
+        }
+      ],
+      "reader": "c0caab96f878704aac8f53cb5a9e466b088fd81f9971895e47da089c290a5713",
+      "source": "60ccc612b7dd230852278f0abf044bdf8fcc6fd79c75e4cb5810a90d23e42b08"
+    }
+  },
+  "stores": [
+    "file",
+    "sqlite"
+  ],
+  "versions": {
+    "bootstrap_spg_framing": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a",
+    "builtin": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
+    "stdlib": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918",
+    "syscalls": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+  },
+  "workspace": {
+    "base": {
+      "checks": "38947251191d1ff89bdb5846119e802b2fc39c2d0e4bca684eaa8311ebe2c97b",
+      "cold_solved": [
+        "a948853c293ea21a57353fb0d33943ddcffa2065b7442ec00ebbb2f1babe0d33"
+      ],
+      "linked": {},
+      "phases": [
+        {
+          "certificates": {
+            "generated": 3,
+            "replayed": 51
+          },
+          "direct": 1,
+          "history": {
+            "certificates_rechecked": 51,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 59,
+              "misses": 9
+            },
+            "package_rows": 51,
+            "package_solver_checks_avoided": 51,
+            "solver_checks_avoided": 51
+          },
+          "phase": "cold"
+        },
+        {
+          "certificates": {
+            "generated": 3,
+            "replayed": 51
+          },
+          "direct": 0,
+          "history": {
+            "certificates_rechecked": 51,
+            "local_rows": 1,
+            "lookups": {
+              "hits": 60,
+              "misses": 8
+            },
+            "package_rows": 51,
+            "package_solver_checks_avoided": 51,
+            "solver_checks_avoided": 52
+          },
+          "phase": "warm"
+        },
+        {
+          "certificates": {
+            "generated": 3,
+            "replayed": 51
+          },
+          "direct": 0,
+          "history": {
+            "certificates_rechecked": 51,
+            "local_rows": 1,
+            "lookups": {
+              "hits": 60,
+              "misses": 8
+            },
+            "package_rows": 51,
+            "package_solver_checks_avoided": 51,
+            "solver_checks_avoided": 52
+          },
+          "phase": "commit"
+        },
+        {
+          "certificates": {
+            "generated": 3,
+            "replayed": 51
+          },
+          "direct": 0,
+          "history": {
+            "certificates_rechecked": 51,
+            "local_rows": 1,
+            "lookups": {
+              "hits": 60,
+              "misses": 8
+            },
+            "package_rows": 51,
+            "package_solver_checks_avoided": 51,
+            "solver_checks_avoided": 52
+          },
+          "phase": "restart"
+        }
+      ],
+      "projection": "a4cc91522851bc95f5c22e246acc0af33f7f223b89d13c106e9a18e72eb9b798",
+      "status": "PARTIALLY_VERIFIED"
+    },
+    "final": {
+      "checks": "38947251191d1ff89bdb5846119e802b2fc39c2d0e4bca684eaa8311ebe2c97b",
+      "cold_solved": [
+        "a948853c293ea21a57353fb0d33943ddcffa2065b7442ec00ebbb2f1babe0d33"
+      ],
+      "linked": {
+        "0564c2d5ea55615a4c6d8867550386d088423abc5ad67861c116af88efaba627": {
+          "checker": {
+            "checker": "native-sequence-fragments/v1",
+            "format": "llmlang-sequence-fragments/v1"
+          },
+          "contract": "531a0d6392db57590c802b73207d45fad215f9df1dd2465c4cd1b0b9d9a4f127",
+          "format": "llmlang-sequence-fragments/v1",
+          "implementation": "c9272f7797e3d75f84560efffdd7dec6bfcd8e4295d5076bd1cf6a5bb0cfb18a",
+          "issuer": "1e46b4484bc15afcb75693f5a40ea72a61288c8062ebcc71d60fb9bac84e2db1",
+          "obligation": "47214b75f1c68907d77be3426215a587c4748b5cff3259fdc532e64f564190df",
+          "predicate": "appends_bytes_within_capacity(output, input)",
+          "rule": "466e9296ed3adb4cb705da2d87276e5ee0bc6c61bd5fe66f933daf883c54f0f8",
+          "run": "c4fb0a6d35ca6a6cc67820cf8579b743b015eb6b51976c94de42d5d710585907",
+          "selector": 4,
+          "size": 159
+        },
+        "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e": {
+          "checker": {
+            "checker": "native-sequence-fragments/v1",
+            "format": "llmlang-sequence-fragments/v1"
+          },
+          "contract": "10a6eabe43e1b8cc1291e5987598ac41bb8dd2f5ebeb7d4215e283b490d9f352",
+          "format": "llmlang-sequence-fragments/v1",
+          "implementation": "fa38e20e0acf48d234b60979c9f7ffab78184c40e05ee18793e266caf2fac1fc",
+          "issuer": "7ab08d7cc1e9f93626eeddf9691d5775067b7b9825f09b5e9075490ac93a9104",
+          "obligation": "92ac08302341f6ad8320a2ede6856887810a77e1d626cf627d0da011974e8495",
+          "predicate": "first_byte(bytes, needle)",
+          "rule": "0b97477b002474015d953c86191a4a92ad48d47811b69c9a3e2844f7eaee6693",
+          "run": "ec5fb6cc5a37af424fd45862eff67e238728b31a2e7f7b494d9dad0140bb9ab4",
+          "selector": 6,
+          "size": 1162
+        }
+      },
+      "phases": [
+        {
+          "certificates": {
+            "generated": 1,
+            "replayed": 53
+          },
+          "direct": 1,
+          "history": {
+            "certificates_rechecked": 53,
+            "local_rows": 0,
+            "lookups": {
+              "hits": 69,
+              "misses": 2
+            },
+            "package_rows": 53,
+            "package_solver_checks_avoided": 53,
+            "solver_checks_avoided": 53
+          },
+          "phase": "cold"
+        },
+        {
+          "certificates": {
+            "generated": 1,
+            "replayed": 53
+          },
+          "direct": 0,
+          "history": {
+            "certificates_rechecked": 53,
+            "local_rows": 1,
+            "lookups": {
+              "hits": 70,
+              "misses": 1
+            },
+            "package_rows": 53,
+            "package_solver_checks_avoided": 53,
+            "solver_checks_avoided": 54
+          },
+          "phase": "warm"
+        },
+        {
+          "certificates": {
+            "generated": 1,
+            "replayed": 53
+          },
+          "direct": 0,
+          "history": {
+            "certificates_rechecked": 53,
+            "local_rows": 1,
+            "lookups": {
+              "hits": 70,
+              "misses": 1
+            },
+            "package_rows": 53,
+            "package_solver_checks_avoided": 53,
+            "solver_checks_avoided": 54
+          },
+          "phase": "commit"
+        },
+        {
+          "certificates": {
+            "generated": 1,
+            "replayed": 53
+          },
+          "direct": 0,
+          "history": {
+            "certificates_rechecked": 53,
+            "local_rows": 1,
+            "lookups": {
+              "hits": 70,
+              "misses": 1
+            },
+            "package_rows": 53,
+            "package_solver_checks_avoided": 53,
+            "solver_checks_avoided": 54
+          },
+          "phase": "restart"
+        }
+      ],
+      "projection": "a4cc91522851bc95f5c22e246acc0af33f7f223b89d13c106e9a18e72eb9b798",
+      "status": "PARTIALLY_VERIFIED"
+    }
+  }
+}

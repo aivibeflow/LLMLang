@@ -149,12 +149,12 @@ def compare_catalog(root):
                 total = sum(r["events"].get("solver/Boogie and Z3", [0])[0] for r in selected)
                 assert total == {"import": 1, "cold": 3}.get(phase, 0)
                 if phase == "import":
-                    assert direct == (10 if mode == "baseline" else 9)
+                    assert direct == (10 if mode == "baseline" else 4)
                     continue
                 assert direct == ((11 if mode == "baseline" else 5 + 52 - TOTAL) if phase == "cold" else 0)
                 histories = [r["cache"]["verification_runs"] for r in selected]
                 for field in ("package_rows", "certificates_rechecked", "package_solver_checks_avoided"):
-                    assert sum(h[field] for h in histories) == (48 if mode == "baseline" else 8 + TOTAL)
+                    assert sum(h[field] for h in histories) == (48 if mode == "baseline" else 8 + TOTAL + 2)
                 assert sum(h["local_rows"] for h in histories) == (0 if phase == "cold" else (6 if mode == "baseline" else 52 - TOTAL))
         first, second = per_store
         assert first == second
@@ -162,7 +162,6 @@ def compare_catalog(root):
     changes = [(r["package"], r["phase"], a[2], b[2])
                for r, a, b in zip(expected[1], arms["baseline"], arms["consume"]) if a[2] != b[2]]
     assert changes == [("stdlib", "import", 8, 2),
-                       ("bootstrap_spg_framing", "import", 0, 5),
                        ("bootstrap_spg_framing", "cold", 6, 52 - TOTAL)]
 
 

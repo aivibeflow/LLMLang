@@ -3152,6 +3152,7 @@ pub(super) fn solve(
             && check.get("join_providers").is_none())
             .then(|| boolean::key(manifest, wire)).flatten();
         let history_candidate = history.zip(history_key.as_deref());
+        let report_history = history.is_some_and(|h| !h.embedded);
         let receipt = receipts.as_ref().and_then(|cache| {
             let input = json!([
                 "llmlang-sequence-query/v1", manifest["language_version"],
@@ -3172,16 +3173,21 @@ pub(super) fn solve(
                         let Ok(certificate) = serde_json::from_value::<VerificationCertificate>(value.clone()) else {
                             return false;
                         };
+                        // The standalone provider report participates in the
+                        // dependency digest. Replay against the current wire,
+                        // but leave its established evidence shape intact.
+                        let mut scratch = json!({});
+                        let evidence = if report_history { &mut *check } else { &mut scratch };
                         let accepted = super::run_timing::measure("certificate", format, || {
                             let valid = if format == boolean::FORMAT {
-                                boolean::replay(wire, key, certificate.payload(), check)
+                                boolean::replay(wire, key, certificate.payload(), evidence)
                             } else {
-                                sequence::replay(wire, key, &certificate, format == sequence::FRAGMENTS, check)
+                                sequence::replay(wire, key, &certificate, format == sequence::FRAGMENTS, evidence)
                             };
                             valid.then_some(()).ok_or(())
                         }).is_ok();
                         if accepted {
-                            history.certificate_hit(check, run);
+                            if report_history { history.certificate_hit(check, run); }
                             return true;
                         }
                         return false;
@@ -3203,7 +3209,7 @@ pub(super) fn solve(
                     Outcome::Unsat(_) => {
                         if let Some((cache, key)) = &receipt {
                             cache.save(key, &json!({"status":"VERIFIED"}));
-                            if history_candidate.is_some() {
+                            if report_history && history_candidate.is_some() {
                                 check["local_run_proof_key"] = json!(key);
                             }
                         }
@@ -3223,7 +3229,7 @@ pub(super) fn solve(
         {
             boolean::record(directory, manifest, wire, check);
             if let Some(key) = history_key.as_deref().filter(|_| check.get("checked_certificate").is_none()) {
-                sequence::record(wire, key, check, history.is_some());
+                sequence::record(wire, key, check, report_history);
             }
         }
         if let Some(key) = history_key.or_else(|| check["certificate_evidence"]["query_digest"].as_str().map(str::to_owned)) {
