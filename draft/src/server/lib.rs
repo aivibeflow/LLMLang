@@ -201,6 +201,7 @@ mod migration;
 mod size_spelling;
 mod obligations;
 mod owned_byte_vec;
+mod owned_byte_update;
 mod owned_text;
 mod owned_c_string;
 mod utf8_transfer;
@@ -2151,7 +2152,9 @@ impl Server {
         }).collect::<BTreeSet<_>>();
         let mut frame_requirements = BTreeSet::new();
         for &id in &emitted {
-            if frame_layout::checked_row(package, &package.tables["functions"][id])?.is_some() {
+            if frame_layout::checked_row(package, &package.tables["functions"][id])?.is_some()
+                || owned_byte_update::checked_row(package, &package.tables["functions"][id])?.is_some()
+            {
                 frame_requirements.insert(id);
             }
         }
@@ -2233,6 +2236,7 @@ impl Server {
             });
             let missing_layout_evidence = bindings.layout_sizes.values().any(|plan| !plan.verified(&report["report"]));
             let missing_buffer_evidence = byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
+                || owned_byte_update::missing_proof(package, emitted.iter().copied(), &report["report"])?
                 || buffer_requirements.iter().any(|(implementation, rule)| {
                     !report["report"]["sequence_checks"].as_array().is_some_and(|checks| checks.iter().any(|check| {
                         check["kind"] == "body_conformance" && check["status"] == "VERIFIED"
@@ -3714,6 +3718,10 @@ impl Server {
                     frame_proofs.insert(hash);
                     sequence_checks.push(memory_read::loop_job(package, hash, &package.tables["functions"][hash])?);
                 }
+                if let Some(job) = owned_byte_update::proof_job(package, &package.tables["functions"][hash])? {
+                    frame_proofs.insert(hash);
+                    sequence_checks.push(job);
+                }
                 if let Some(job) = frame_layout::proof_job(package, &package.tables["functions"][hash])? {
                     frame_proofs.insert(hash);
                     sequence_checks.push(job);
@@ -4401,7 +4409,11 @@ impl Server {
             }
         }
         if report["ok"] == true
-            && byte_update::missing_proof(&package, program.tables["functions"].keys().map(String::as_str), &report["report"])?
+            && (byte_update::missing_proof(
+                &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
+            )? || owned_byte_update::missing_proof(
+                &package, program.tables["functions"].keys().map(String::as_str), &report["report"],
+            )?)
         {
             report["ok"] = json!(false);
             report["report"]["status"] = json!("REJECTED");

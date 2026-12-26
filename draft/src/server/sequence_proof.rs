@@ -3312,6 +3312,19 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         checks[index]["status"] = json!("UNKNOWN");
         checks[index]["reason"] = json!("exclusive byte reborrow lacks its exact provider body proof");
     }
+    // Check the owner after invalidating any writer whose own leaf
+    // failed. A solver result alone cannot stand in for that chain.
+    let missing: Vec<_> = checks.iter().enumerate().filter_map(|(index, check)| {
+        let provider = check.get("owned_byte_provider")?;
+        (check["status"] == "VERIFIED" && !checks.iter().any(|receipt|
+            super::byte_update::verified(receipt, &provider["implementation_hash"],
+                &provider["contract_hash"], &provider["rule_hash"])
+        )).then_some(index)
+    }).collect();
+    for index in missing {
+        checks[index]["status"] = json!("UNKNOWN");
+        checks[index]["reason"] = json!("owned byte update lacks its exact exclusive writer proof");
+    }
     reply["report"]["sequence_solver"] = checks[0]["solver"].clone();
     if reply["ok"] == true {
         if checks.iter().all(|check| check["status"] == "VERIFIED") {

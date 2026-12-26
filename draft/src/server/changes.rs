@@ -2078,6 +2078,21 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, serde_json::to_value(body)?,
             provided, (arch, os), Some(text));
     }
+    if super::owned_byte_update::covers(&parsed.typed) {
+        if (arch, os) != ("", "") {
+            return Err(invalid("the owned byte update requires a portable caller"));
+        }
+        let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;
+        let text = llmlang_spg::named_function_text::NamedFunctionText::from_source_tokens(
+            named.to_token_stream(),
+        ).map_err(crate::validation)?;
+        let body = text.owned_update(&parsed).map_err(crate::validation)?;
+        super::owned_byte_update::resolve(package, provided, &body)?;
+        let ast = serde_json::to_value(llmlang_spg::canonical_ast::AstEnvelope {
+            encoding_version: 1, body,
+        })?;
+        return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
+    }
     let byte_search = super::byte_search::covers(&parsed.typed);
     if byte_search || super::byte_update::covers(&parsed.typed) {
         let named: syn::Block = syn::parse_str(source).map_err(crate::validation)?;

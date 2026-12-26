@@ -636,6 +636,10 @@ pub(super) fn reference_ir(package: &Package, row: &Value) -> Result<Value> {
     if let Some(calls) = super::frame_layout::checked_row(package, row)? {
         return Ok(json!(calls));
     }
+    if let Some(call) = super::owned_byte_update::checked_row(package, row)? {
+        return Ok(json!([{"callee_impl_hash":call.callee_impl_hash,
+                          "required_contract_hash":call.required_contract_hash}]));
+    }
     if checked_byte_read(package, row)?.is_some() || checked_owned_byte_vec(package, row)?.is_some() {
         // The structural check discharges the range and ownership obligations.
         // These bodies have no call references and stay outside scalar IR.

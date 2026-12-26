@@ -3005,6 +3005,7 @@ struct BindingIds {
     checked_link_join: bool,
     checked_link_validator: bool,
     checked_call_projector: bool,
+    checked_owned_update: bool,
 }
 
 impl BindingIds {
@@ -8046,6 +8047,7 @@ impl ScalarBody {
             checked_link_join: link_join::checked_body(self),
             checked_link_validator: link_validator::checked_body(self),
             checked_call_projector: call_projector::checked_body(self),
+            checked_owned_update: crate::named_function_text::owned_update_reference(self).is_some(),
             ..BindingIds::default()
         };
         let mut active = BTreeMap::new();

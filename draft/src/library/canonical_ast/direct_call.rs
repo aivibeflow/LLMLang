@@ -198,6 +198,19 @@ impl DirectCallSignature {
             return Err(invalid("invalid direct argument roles or arity"));
         }
         if argument_roles == &[ArgumentRole::Exclusive, ArgumentRole::Value, ArgumentRole::Value] {
+            if ids.checked_owned_update {
+                // Only the exact move/loan/return body keeps this local live
+                // without overlapping access or use of the moved parameter.
+                if !matches!(arguments, [Expression::Binding { id: 3 }, Expression::Binding { id: 1 },
+                        Expression::Binding { id: 2 }])
+                    || !active.get(&3).is_some_and(|ty| byte_vector(ty)
+                        && role_compatible(&parameters[0], ty, ArgumentRole::Exclusive))
+                    || active.get(&1) != Some(&parameters[1]) || active.get(&2) != Some(&parameters[2])
+                {
+                    return Err(invalid("expected a complete exclusive view of the moved ByteVec"));
+                }
+                return Ok(result.clone());
+            }
             // A complete synchronous reborrow. Neither scalar argument can
             // retain or alias the storage. The owning package resolves the
             // pins and restricts the provider to the checked update leaf.
@@ -533,6 +546,34 @@ mod tests {
     use super::*;
     use crate::semantic_identity::{body_hash, SemanticFunction};
     use serde_json::json;
+
+    #[test]
+    fn owned_update_commits_move_loan_and_return() {
+        use crate::{FunctionSignature, named_function_text::NamedFunctionText};
+        let signature = FunctionSignature { typed: json!({
+            "parameters":[{"name":"data","type":"ByteVec"},{"name":"at","type":"USize"},
+                {"name":"byte","type":"U8"}], "result":"ByteVec"
+        }) };
+        let source = format!(r#"{{ let mut cells = data;
+            let next = call("{}", "{}", &mut cells[..], at, byte);
+            return cells; }}"#, "ab".repeat(32), "cd".repeat(32));
+        let text = NamedFunctionText::from_source_tokens(source.parse().unwrap()).unwrap();
+        let body = text.owned_update(&signature).unwrap();
+        let ast = json!({"encoding_version":1,"body":body});
+        let hash = body_hash(&ast).unwrap();
+        for (path, wrong) in [
+            ("/0/initializer/id", json!(3)), ("/1/initializer/arguments/0/id", json!(0)),
+            ("/1/initializer/signature/argument_roles/0", json!("shared")),
+            ("/1/initializer/arguments/2/id", json!(1)), ("/2/value/id", json!(0)),
+        ] {
+            let mut changed = ast.clone();
+            *changed["body"]["statements"].pointer_mut(path).unwrap() = wrong;
+            assert!(body_hash(&changed).is_err(), "{path}");
+        }
+        let mut changed = ast.clone();
+        changed["body"]["statements"][1]["initializer"]["reference"]["impl_hash"] = json!("ef".repeat(32));
+        assert_ne!(body_hash(&changed).unwrap(), hash);
+    }
 
     #[test]
     fn append_reborrow_commits_the_role_and_both_provider_pins() {
