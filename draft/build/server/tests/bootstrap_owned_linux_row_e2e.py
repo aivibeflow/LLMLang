@@ -52,6 +52,73 @@ def vector_inputs(stdlib):
     return "".join(pins).encode()
 
 
+def author_launcher(client, tool, links, callable_body):
+    graph = package_tables(client, COMPILER)
+    stdlib = package_tables(client, "stdlib")
+    names = ("row_projector", "command_multi")
+    rows = {name: source_frame(graph, selected(graph, name)) for name in names}
+    for keys, _ in rows.values():
+        row = graph["functions"][keys[0]]
+        assert (row["arch"], row["os"]) == ("x86_64", "linux")
+    assert 98_305 <= len(rows["command_multi"][1]) < WINDOW
+    vectors = vector_inputs(stdlib)
+    signature, source = main_source()
+    assert source.count("98305") == 2
+    profile = dict(zip(("builtin", "stdlib"), links, strict=True))
+    candidate = source_candidate(tool, source.replace("98305", str(WINDOW)),
+                                 [frame for _, frame in rows.values()], "".join(links).encode(), vectors, profile, callable_body)
+    workspace = open_workspace(client, COMPILER)
+    assert "byte_index += 1" in candidate
+    refuse_edit(client, workspace, "changed-owned-source-copy",
+                operations(signature, candidate.replace("byte_index += 1", "byte_index += 2", 1)))
+    for name, first, changed in (
+        ("changed-token-receive-size", "source_length + header_length", "source_length"),
+        ("changed-token-rank", "word_end += 1", "word_end += 2"),
+        ("changed-token-selector", 'b"inspect-linux-bootstrap-tokens" => 11', 'b"inspect-linux-bootstrap-tokens" => 10'),
+    ):
+        assert first in candidate, first
+        refuse_edit(client, workspace, name, operations(signature, candidate.replace(first, changed, 1)))
+    if callable_body:
+        callable_mutations = [
+            ("changed-callable-ownership", 'b"into_values"', 'b"copy_values"'),
+            ("changed-callable-bound", "2147483647", "2147483648"),
+            ("changed-typed-checked-read", "InvalidInput", "ArithmeticOverflow"),
+            ("changed-typed-multiply", "checked_mul", "checked_add"),
+        ]
+        if "owner_callable_implementation" in candidate:
+            callable_mutations.extend([
+                ("changed-allocation-query", "crate::llmlang_allocation_capacity",
+                 "crate::llmlang_allocation_len"),
+                ("changed-exclusive-allocation", 'b"&mut Allocation<u8>"', 'b"&Allocation<u8>"'),
+                ("changed-inner-allocation-result", 'b"Err(v_"', 'b"Ok(v_"'),
+            ])
+        for name, before, after in callable_mutations:
+            assert before in candidate
+            refuse_edit(client, workspace, name, operations(signature, candidate.replace(before, after, 1)))
+    assert package_tables(client, COMPILER) == graph
+    staged = apply(client, workspace, "owned-linux-row-launcher", operations(signature, candidate))
+    implementation = staged["identities"]["main"]
+    proof = verify(client, staged)["report"]["report"]["ordinary_compiler_launcher"][implementation]
+    assert proof["status"] == "CHECKED_LINKED_RUST"
+    expected_window = 262_145 if callable_body else OWNED_WINDOW
+    assert proof["subject"]["receive"]["buffer_capacity"] == expected_window
+    receipt = proof["subject"]["bootstrap_source_token_profile"]
+    assert receipt["links"] == profile and receipt["admission"] is False
+    assert receipt["version"] == "scalar-token-body/v1"
+    assert receipt["reservation"]["max_capacity"] == expected_window - 1 + receipt["reservation"]["header_bytes"]
+    subjects = proof["subject"]["owned_linux_projections"]
+    for name, (keys, frame) in rows.items():
+        subject = subjects[f"{COMPILER}.{name}"]
+        assert subject["implementation_hash"] == keys[0] and subject["frame_bytes"] == len(frame)
+        named_size = len(graph["functions"][keys[0]]["canonicalBody"].encode())
+        assert subject["copied_source_bytes"] > named_size // 2
+    publication = publish(client, staged)
+    main = record(client, "main", implementation, (
+        "owned_source", "chunk_index", "byte_index", "source_token_profile", "word_end", "token_output",
+    ))
+    return publication, main, proof, rows
+
+
 def replay(server, tool, catalog, helper_receipt, observer, output, stage0, previous=None, callable_body=False):
     base = json.loads((catalog / "replay.json").read_bytes())
     retained = json.loads(helper_receipt.read_bytes())
@@ -71,69 +138,11 @@ def replay(server, tool, catalog, helper_receipt, observer, output, stage0, prev
     with session(server, output / "author") as client:
         assert client.call("inspect_spg", {})["packages"] == []
         restore(client, catalog, base, owner=(Path(retained["archive"]), retained["publication"]))
-        graph = package_tables(client, COMPILER)
-        stdlib = package_tables(client, "stdlib")
-        names = ("row_projector", "command_multi")
-        rows = {name: source_frame(graph, selected(graph, name)) for name in names}
-        for keys, _ in rows.values():
-            row = graph["functions"][keys[0]]
-            assert (row["arch"], row["os"]) == ("x86_64", "linux")
-        assert 98_305 <= len(rows["command_multi"][1]) < WINDOW
-        vectors = vector_inputs(stdlib)
-        signature, source = main_source()
-        assert source.count("98305") == 2
-        profile = dict(zip(("builtin", "stdlib"), links, strict=True))
-        candidate = source_candidate(tool, source.replace("98305", str(WINDOW)),
-                                     [frame for _, frame in rows.values()], "".join(links).encode(), vectors, profile, callable_body)
-        workspace = open_workspace(client, COMPILER)
-        assert "byte_index += 1" in candidate
-        refuse_edit(client, workspace, "changed-owned-source-copy",
-                    operations(signature, candidate.replace("byte_index += 1", "byte_index += 2", 1)))
-        for name, first, changed in (
-            ("changed-token-receive-size", "source_length + header_length", "source_length"),
-            ("changed-token-rank", "word_end += 1", "word_end += 2"),
-            ("changed-token-selector", 'b"inspect-linux-bootstrap-tokens" => 11', 'b"inspect-linux-bootstrap-tokens" => 10'),
-        ):
-            assert first in candidate, first
-            refuse_edit(client, workspace, name, operations(signature, candidate.replace(first, changed, 1)))
-        if callable_body:
-            callable_mutations = [
-                ("changed-callable-ownership", 'b"into_values"', 'b"copy_values"'),
-                ("changed-callable-bound", "2147483647", "2147483648"),
-                ("changed-typed-checked-read", "InvalidInput", "ArithmeticOverflow"),
-                ("changed-typed-multiply", "checked_mul", "checked_add"),
-            ]
-            if "owner_callable_implementation" in candidate:
-                callable_mutations.extend([
-                    ("changed-allocation-query", "crate::llmlang_allocation_capacity",
-                     "crate::llmlang_allocation_len"),
-                    ("changed-exclusive-allocation", 'b"&mut Allocation<u8>"', 'b"&Allocation<u8>"'),
-                    ("changed-inner-allocation-result", 'b"Err(v_"', 'b"Ok(v_"'),
-                ])
-            for name, before, after in callable_mutations:
-                assert before in candidate
-                refuse_edit(client, workspace, name, operations(signature, candidate.replace(before, after, 1)))
-        assert package_tables(client, COMPILER) == graph
-        staged = apply(client, workspace, "owned-linux-row-launcher", operations(signature, candidate))
-        implementation = staged["identities"]["main"]
-        proof = verify(client, staged)["report"]["report"]["ordinary_compiler_launcher"][implementation]
-        assert proof["status"] == "CHECKED_LINKED_RUST"
-        expected_window = 262_145 if callable_body else OWNED_WINDOW
-        assert proof["subject"]["receive"]["buffer_capacity"] == expected_window
-        receipt = proof["subject"]["bootstrap_source_token_profile"]
-        assert receipt["links"] == profile and receipt["admission"] is False
-        assert receipt["version"] == "scalar-token-body/v1"
-        assert receipt["reservation"]["max_capacity"] == expected_window - 1 + receipt["reservation"]["header_bytes"]
+        publication, main, proof, rows = author_launcher(client, tool, links, callable_body)
+        implementation = main["implHash"]
         subjects = proof["subject"]["owned_linux_projections"]
-        for name, (keys, frame) in rows.items():
-            subject = subjects[f"{COMPILER}.{name}"]
-            assert subject["implementation_hash"] == keys[0] and subject["frame_bytes"] == len(frame)
-            named_size = len(graph["functions"][keys[0]]["canonicalBody"].encode())
-            assert subject["copied_source_bytes"] > named_size // 2
-        publication = publish(client, staged)
-        main = record(client, "main", implementation, (
-            "owned_source", "chunk_index", "byte_index", "source_token_profile", "word_end", "token_output",
-        ))
+        expected_window = proof["subject"]["receive"]["buffer_capacity"]
+        names = tuple(rows)
         archive = clean_git_package(output / "publication", publication)
     receipt = {"publication": publication, "archive": str(archive), "evidence": proof, "main": main}
     (output / "receipt.json").write_text(json.dumps(receipt, sort_keys=True) + "\n")

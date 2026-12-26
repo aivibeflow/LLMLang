@@ -1446,7 +1446,7 @@ comparison because there is no shipped standalone input of this form.
 
 ### Shipped nested-record inventory and project-call helpers
 
-At the `39e8f165` baseline the shipped [compiler](draft/packages/bootstrap_rust_compiller/structures.json),
+At the `39e8f165` baseline the shipped [compiler](draft/build/server/tests/fixtures/bootstrap_rust_compiller/structures.json),
 [scalar stdio](draft/packages/bootstrap_scalar_stdio/structures.json) and
 [SPG framing](draft/build/server/tests/fixtures/bootstrap_spg_framing/structures.json) packages
 contain zero structure declarations. The five [stdlib declarations](draft/packages/stdlib/structures.json)
@@ -4240,7 +4240,7 @@ that entry. The clean unified Stage 2 route first requires published
 validator and renderer providers, then the complete `run_frame` and
 selected launcher. Stage 1 must execute on the same complete current
 compiler sources and reproduce the Stage 2 output under the normal build
-and verification gates. [Selected binding](draft/packages/bootstrap_rust_compiller/bindings.json)
+and verification gates. [Selected binding](draft/build/server/tests/fixtures/bootstrap_rust_compiller/bindings.json)
 · [Argument authoring](draft/src/server/launch_arguments.rs)
 
 The [current frame preflight](draft/build/server/tests/bootstrap_current_frame_preflight_e2e.py)
@@ -4407,7 +4407,7 @@ Cold authoring in File and SQLite reproduced the same frame diagnostic
 after importing the four-export `bootstrap_scalar_stdio` publication
 `f70491ea…`. The selection still uses the four direct `stdlib.io`
 requirements. The hosted launcher still needs the exact local Linux
-`run_frame` binding. The [archived projector](draft/packages/bootstrap_rust_compiller/functions.json)
+`run_frame` binding. The [archived projector](draft/build/server/tests/fixtures/bootstrap_rust_compiller/functions.json)
 at `d5f79482…` consumes the companion through four old Rust symbols.
 It expects a single I/O result. A current projected caller needs
 the active symbols and explicit handling of both result layers.
@@ -6127,7 +6127,7 @@ RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_framing_vect
 ```sh
 RUSTUP_TOOLCHAIN=1.85.1 python3 -B draft/build/server/tests/unified_launch_arguments_e2e.py \
   draft/build/server/target/debug/llmlang-server \
-  --launcher-package draft/packages/bootstrap_rust_compiller --stock-receive
+  --launcher-package draft/build/server/tests/fixtures/bootstrap_rust_compiller --stock-receive
 ```
 
 | Historical Linux interface | Implementation under stdlib 0.9.42 |

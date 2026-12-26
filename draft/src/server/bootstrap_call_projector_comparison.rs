@@ -150,7 +150,7 @@ fn archived_project_call_preserves_field_roles_calls_and_frames() -> Result<()> 
     use quote::quote;
     use std::path::Path;
 
-    let package = Server::load_snapshot(&Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?
         .0
         .package();
     let bootstrap = lower_entry_with_probe(

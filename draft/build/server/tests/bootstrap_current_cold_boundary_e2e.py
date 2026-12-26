@@ -1,4 +1,4 @@
-"""Restore the shipped compiler from two cold bundles and observe its first self-projection gate."""
+"""Restore the V15 comparison compiler from two cold bundles and observe its first self-projection gate."""
 
 import argparse
 import hashlib
@@ -9,7 +9,8 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
-from bootstrap_scalar_e2e import COMPILER, COMPILER_BINDINGS, COMPILER_CONTRACT
+from bootstrap_spg_framing_e2e import historical_package
+from bootstrap_scalar_e2e import PACKAGES, COMPILER, COMPILER_BINDINGS, COMPILER_CONTRACT
 from bootstrap_scalar_call_projection_e2e import field_spans, project
 from bootstrap_scalar_recursive_validator_e2e import VALIDATOR_PROJECTORS
 from bootstrap_spg_framing_e2e import field_bytes
@@ -165,7 +166,7 @@ def check_native(artifact, pins, links, frame):
 
 
 def exercise(stage0, packages, work):
-    compiler = packages / COMPILER
+    compiler = historical_package(COMPILER) if packages == PACKAGES else packages / COMPILER
     pins, frame, expected_links = exact_frame(compiler)
     verify_call_projection_pins(compiler)
     bindings = [{"interface": name, "required_contract": COMPILER_CONTRACT, "implementation": identity}

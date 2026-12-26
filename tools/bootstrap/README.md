@@ -8,7 +8,7 @@ same package and builds that output as Stage 2. Stage 2 emits Rust from
 the same package again. The driver compares the Stage 1 and Stage 2
 emissions byte for byte.
 
-The current [v24 LLMLang-to-Rust compiler package](../../draft/packages/bootstrap_rust_compiller)
+The [v24 comparison package](../../draft/build/server/tests/fixtures/bootstrap_rust_compiller)
 is independently buildable with the [Stage 0 bundle and exact binding selection](../../draft/build/server/STAGE0.md#translate-the-compiler-kernel).
 The historical `bootstrap_scalar` runs below use frozen source revisions
 and retain their exact package, binding, and snapshot identities.

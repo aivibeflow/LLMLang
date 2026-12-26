@@ -4389,7 +4389,7 @@ mod tests {
     #[test]
     fn shipped_renderer_selects_a_complete_static_view_on_a_bool_binding() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4442,7 +4442,7 @@ mod tests {
     #[test]
     fn shipped_renderer_header_keeps_ordered_tuple_observations() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4529,7 +4529,7 @@ mod tests {
         }
 
         let package = llmlang_spg::load(
-            &std::path::Path::new(crate::native_projection::PACKAGES).join("bootstrap_rust_compiller"),
+            &std::path::Path::new(crate::native_projection::PACKAGES).join(crate::bootstrap_tokens::ARCHIVE),
             llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
             llmlang_spg::LoadOptions::default(),
         ).unwrap();
@@ -4562,7 +4562,7 @@ mod tests {
     #[test]
     fn archived_renderer_keeps_record_stride_and_inner_unit_measure() {
         let package = llmlang_spg::load(
-            &std::path::Path::new(crate::native_projection::PACKAGES).join("bootstrap_rust_compiller"),
+            &std::path::Path::new(crate::native_projection::PACKAGES).join(crate::bootstrap_tokens::ARCHIVE),
             llmlang_spg::SUPPORTED_LANGUAGE_VERSIONS,
             llmlang_spg::LoadOptions::default(),
         ).unwrap();
@@ -4590,7 +4590,7 @@ mod tests {
     #[test]
     fn renderer_operation_match_preserves_the_early_empty_return() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4672,7 +4672,7 @@ mod tests {
     #[test]
     fn renderer_byte_conditions_preserve_operator_and_size_branches() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4729,7 +4729,7 @@ mod tests {
     #[test]
     fn renderer_annotation_match_preserves_guards_and_fallthrough() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4870,7 +4870,7 @@ mod tests {
     #[test]
     fn shipped_renderer_hex_digits_keep_the_typed_unsigned_remainder() {
         let archive: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let renderer = archive.iter().find(|row| {
             row["implHash"] == canonical::BOOTSTRAP_SCALAR_FRAME_RENDERER
@@ -4928,7 +4928,7 @@ mod tests {
         use llmlang_spg::canonical_ast::{ACTIVE_BOOTSTRAP_SIGNED_READ, BOOTSTRAP_LENGTH_CONTRACT};
         let old_reader = "c9a88278ef7f90135613ec97fd04e9b72b4a1e0fa30ca75d4006778351fa150c";
         let archived: Vec<serde_json::Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let layout = archived.iter().find(|row| {
             row["implHash"].as_str().is_some_and(|pin| pin.starts_with("5719c493"))
@@ -5030,7 +5030,7 @@ mod tests {
             }
         }
         let rows: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let archived = |prefix: &str| rows.iter().find(|row| {
             row["implHash"].as_str().unwrap().starts_with(prefix)
@@ -5107,7 +5107,7 @@ mod tests {
         };
         let historical_layout = "5719c493aed854c2dff5b4cdd11f541cdacd00f8639f7f709dac159558f0f274";
         let rows: Vec<Value> = serde_json::from_str(include_str!(
-            "../../packages/bootstrap_rust_compiller/functions.json"
+            "../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
         )).unwrap();
         let archived = |prefix: &str| rows.iter().find(|row| {
             row["implHash"].as_str().unwrap().starts_with(prefix)

@@ -95,7 +95,7 @@ def inventory(files, read):
                     if re.fullmatch(r"draft/(packages|examples)/[^/]+/(manifest|package|functions)\.json", path)})
     # Keep the historical ledger and current binary package disjoint.
     labels = {}
-    for owner in ("bootstrap_spg_framing", "bootstrap_scalar_stdio"):
+    for owner in ("bootstrap_spg_framing", "bootstrap_scalar_stdio", "bootstrap_rust_compiller"):
         archived = "draft/build/server/tests/fixtures/" + owner
         current = "draft/packages/" + owner
         if archived + "/package.json" in files:
@@ -278,6 +278,9 @@ def report(args):
         live_named += [TESTS + "current_framing_catalog_e2e.py", TESTS + "framing_contract_pins.py"]
         live_named += sorted(path for path in files if path.startswith((
             "draft/packages/bootstrap_spg_framing/", "draft/packages/profiles/linux-framing/")))
+    if TESTS + "fixtures/bootstrap_rust_compiller/package.json" in files:
+        live_named += [TESTS + "current_compiler_catalog_e2e.py", TESTS + "fixtures/compiler_publication.json"]
+        live_named += sorted(path for path in files if path.startswith("draft/packages/bootstrap_rust_compiller/"))
     if TESTS + "fixtures/bootstrap_scalar_stdio/package.json" in files:
         live_named += [TESTS + "current_stdio_catalog_e2e.py", TESTS + "fixtures/stdio_proofs.json"]
         live_named += sorted(path for path in files if path.startswith("draft/packages/bootstrap_scalar_stdio/"))

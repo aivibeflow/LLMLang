@@ -86,7 +86,7 @@ pub(super) fn compare(package: &Package, bootstrap: &Bootstrap, file: &syn::File
 /// Reject a substituted provider, changed bound, checked error arm or final length check.
 #[test]
 fn archived_frame_layout_keeps_exact_stride_and_reader() -> Result<()> {
-    let package = Server::load_snapshot(&Path::new(super::native_projection::PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(super::native_projection::PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     let (old, new) = compare(&package, &bootstrap, &file)?;
@@ -112,7 +112,7 @@ fn archived_frame_layout_keeps_exact_stride_and_reader() -> Result<()> {
 fn archived_frame_layout_observes_exact_input_length() -> Result<()> {
     use std::process::Command;
 
-    let package = Server::load_snapshot(&Path::new(super::native_projection::PACKAGES).join(OWNER))?.0.package();
+    let package = Server::load_snapshot(&Path::new(super::native_projection::PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0.package();
     let bootstrap = framing_projection::lower_entry(OWNER, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;
     historical(&file)?;

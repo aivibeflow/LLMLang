@@ -7,12 +7,13 @@ import subprocess
 import sys
 import tempfile
 
+from bootstrap_spg_framing_e2e import historical_package
 from mcp_e2e import server, shutdown_suite_daemons
 
 
 PACKAGES = Path(__file__).resolve().parents[3] / "packages"
 COMPILER = "bootstrap_rust_compiller"
-COMPILER_METADATA = json.loads((PACKAGES / COMPILER / "package.json").read_text())
+COMPILER_METADATA = json.loads((historical_package(COMPILER) / "package.json").read_text())
 COMPILER_SNAPSHOT = COMPILER_METADATA["snapshot_id"]
 COMPILER_CONTRACT = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
 COMPILER_BINDINGS = {
@@ -103,7 +104,7 @@ def check_emitter(artifact, work):
 
 
 def check_compiler_import(client):
-    snapshot = client.call("import_package", {"path": str(PACKAGES / COMPILER)})
+    snapshot = client.call("import_package", {"path": str(historical_package(COMPILER))})
     assert snapshot["snapshot_id"] == COMPILER_SNAPSHOT, snapshot
     assert snapshot["verification_status"] == "unchecked", snapshot
     observed = client.call("inspect_spg", {"snapshot_id": COMPILER_SNAPSHOT})

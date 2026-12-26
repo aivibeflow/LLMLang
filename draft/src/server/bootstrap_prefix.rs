@@ -224,7 +224,7 @@ pub(super) fn compare_prefix(
 #[test]
 fn prefix_rewrite_retains_guard_order_suffix_and_owned_output() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?
         .0
         .package();
     let source = package.tables["functions"][PREFIX_REWRITE]["canonical_body"]
@@ -263,7 +263,7 @@ fn prefix_rewrite_retains_guard_order_suffix_and_owned_output() -> Result<()> {
 #[test]
 fn pinned_renderer_preserves_provider_pins_flag_and_borrowed_suffix() -> Result<()> {
     use super::{native_projection::PACKAGES, Server};
-    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(OWNER))?
+    let package = Server::load_snapshot(&std::path::Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?
         .0
         .package();
     let source = package.tables["functions"][PINNED_RENDERER]["canonical_body"]
