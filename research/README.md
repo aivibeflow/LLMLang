@@ -84,6 +84,8 @@ The [accepted ADR research crosswalk](research-management/ACCEPTED-ADR-RESEARCH-
 
 [ADR-076](../draft/adr/076-target-profile-capability-bitset.md) fixes the target feature and `only_features` model used by the translation, embedded and kernel research. Implementation and target-conformance evidence remain separate.
 
+The [ordinary signed-index diagnostic](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-NATIVE-INDEX-01/REPORT.md) detects three redirected requests and three wrong slots in the shifted body. Formal admission remains unsupported.
+
 The [direct-source ByteSlice model](formal-verification/PROOF-OBLIGATION-BENCHMARK/POB025-DIRECT-SOURCE-MODEL.md) distinguishes bounded computed indices, actual addresses and byte results for the open POB-025 obligations.
 
 The [isolated contract role protocol](language-design/RT-01/CONTRACT-ROLE-ISOLATED-04/PROTOCOL.md) freezes tool-free public packets and independent review before any new trials.
