@@ -40,9 +40,10 @@ Before running a study, read [the completion rules](PLAN.md#autonomous-research)
 and the [registry guide](research/research-management/registry/README.md).
 Use the [report template](research/templates/REPORT-TEMPLATE.md). Work from
 a named commit and check the current plan, research register, applicable ADRs
-and other agents' recent changes. On a shared branch use an isolated worktree,
-stage only your files and fetch again before publishing. Integrate concurrent
-changes and rerun the affected checks. Never force-push or discard someone
+and other agents' recent changes. Use an isolated task branch/worktree under
+the current coordinator grant. A shared branch is allowed only under an
+explicit, recorded transitional exception; stage only your files and fetch
+again before publishing. Integrate concurrent changes and rerun affected checks. Never force-push or discard someone
 else's work. Keep updates local to your study.
 
 Do not create plan snapshots, replay old checklists or audit the history of
@@ -98,9 +99,13 @@ of the evolving plan, registry, indexes and branch history.
    and a distinct independent check. Keep selection and held-out work separate.
 5. Run `python3 -B tools/check_research_registry.py --write-index` after
    updating the JSON. Keep manual text outside the generated block. Stage
-   new reports and run `python3 -B tools/check_research_registry.py --base
-   "$(git rev-parse origin/main)"` and `python3 -B tools/check_research_transitions.py
-   --base "$(git rev-parse origin/main)"` against the PR base. After integrating
+   new reports and use the exact current PR target base SHA as `BASE_SHA`
+   (dev for a task PR, main for promotion or a legacy main PR). Run
+   `python3 -B tools/check_research_registry.py --base "$BASE_SHA"` and
+   `python3 -B tools/check_research_transitions.py --base "$BASE_SHA"`;
+   add `--previous <full previous PR head SHA>` when checking a synchronized
+   PR with a previous head. Fetch the actual SHA and keep full history. Never
+   substitute origin/main when the PR targets dev. After integrating
    parallel changes, regenerate from both sets of records. Run the study's
    own reproduction and applicable repository checks. Describe blocked checks and what remains.
    Review the evidence behind each verdict separately from document structure.
