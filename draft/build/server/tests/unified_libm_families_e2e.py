@@ -92,7 +92,7 @@ def refusals(client):
     print("Unsupported families and private dependencies", counts)
 
 
-def small_oracle(build, root):
+def small_oracle(build, root, *, owner="builtin"):
     """Exhaustive FP8 integral rounding with an independent rational decoder."""
     from fractions import Fraction
     import math
@@ -121,7 +121,7 @@ def small_oracle(build, root):
                     n = rounded((-1 if sign else 1) * decoded[magnitude])
                     expected.append(sign | positive[abs(n)])
             name = operation + "_" + suffix
-            symbol = build["exports"]["builtin." + name]
+            symbol = build["exports"][owner + "." + name]
             lines.append(f"""
                 let expected: [u8; 256] = {expected};
                 for bits in 0u8..=255 {{

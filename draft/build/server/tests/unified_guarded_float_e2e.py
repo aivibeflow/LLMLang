@@ -64,7 +64,7 @@ def strengthen(ops, functions, providers):
         ops.append({"op": "put_contract", "id": contract, "rules": [{"kind": "ensures", "predicate": rule}]})
         op["provided_contract"] = {"local": contract}
 
-def author(client, mutate=False, additional=(), packet=None, extended=False, lanes=False, builtin_review=None):
+def prepared_plan(mutate, additional, extended, lanes):
     ops, ids, roots, closure, hardware = plan(True, mutate, additional)
     functions = {ids[o["id"]]: o for o in ops if o["op"] == "put_function"}
     active_lane_casts(functions)
@@ -97,25 +97,18 @@ def author(client, mutate=False, additional=(), packet=None, extended=False, lan
     if extended:
         strengthen(ops, functions, providers)
     if lanes:
-        from unified_libm_lanes import lane_ops, check_lanes
+        from unified_libm_lanes import lane_ops
         lane_contracts, lane_providers = lane_ops()
         replacements = {o["id"]: o for o in lane_providers if "id" in o}
         for op in ops:
             if op.get("id") in replacements:
                 op.update(replacements[op["id"]])
         ops.extend(lane_contracts)
-    if builtin_review:
-        from builtin_instruction_e2e import route_providers
-        route_providers(ops)
-    else:
-        # Archive comparison retains the typed bodies, while current
-        # ownership puts every raw operation in the builtin package.
-        for op in ops:
-            if op["op"] == "put_interface":
-                op["name"] = op["name"].replace("libm.", "builtin.")
-            if op["op"] == "put_function" and ids[op["id"]] in simd:
-                op["canonical_body"] = op["canonical_body"].replace("libm::simd_", "builtin::simd_")
-    workspace = create(client, "builtin")
+    return ops, ids, roots, closure, hardware, functions, providers, simd
+
+
+def stage(client, workspace, prepared, *, check_targets=False):
+    ops, ids, roots, closure, hardware, functions, providers, simd = prepared
     edited = apply(client, workspace, "contracts", [o for o in ops if o["op"] == "put_contract"])
     contracts = edited["identities"]
     for op in functions.values():
@@ -144,7 +137,7 @@ def author(client, mutate=False, additional=(), packet=None, extended=False, lan
                 continue
             layer.append({**op, "canonical_body": body})
         assert layer
-        if not mutate and not additional:
+        if check_targets:
             for op in layer:
                 if ids[op["id"]] not in hardware:
                     continue
@@ -180,6 +173,25 @@ def author(client, mutate=False, additional=(), packet=None, extended=False, lan
     edited = apply(client, edited, "exports", exports)
     current.update({ids[o["id"]]: edited["identities"][o["id"]] for o in dispatch})
     print("Staged", len(current), "implementations")
+    return edited, current
+
+
+def author(client, mutate=False, additional=(), packet=None, extended=False, lanes=False, builtin_review=None):
+    prepared = prepared_plan(mutate, additional, extended, lanes)
+    ops, ids, roots, closure, hardware, functions, providers, simd = prepared
+    if builtin_review:
+        from builtin_instruction_e2e import route_providers
+        route_providers(ops)
+    else:
+        # Archive comparison retains the typed bodies, while current
+        # ownership puts every raw operation in the builtin package.
+        for op in ops:
+            if op["op"] == "put_interface":
+                op["name"] = op["name"].replace("libm.", "builtin.")
+            if op["op"] == "put_function" and ids[op["id"]] in simd:
+                op["canonical_body"] = op["canonical_body"].replace("libm::simd_", "builtin::simd_")
+    edited, current = stage(client, create(client, "builtin"), prepared,
+                            check_targets=not mutate and not additional)
     # A single family shares one verifier deadline. Retry only exhausted
     # deadlines while the same workspace is making progress. The verifier
     # validates its own receipts and rechecks the assumed bodies each time.
@@ -261,6 +273,7 @@ def author(client, mutate=False, additional=(), packet=None, extended=False, lan
     if extended:
         platform = {current[k] for k in simd}
         if lanes:
+            from unified_libm_lanes import check_lanes
             check_lanes(report)
             assert not empty
         else:
