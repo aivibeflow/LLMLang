@@ -1501,7 +1501,8 @@ pub(super) fn compare_syscall_rejections(server: &Server, owner: &Program) -> Re
 }
 
 pub(super) fn check(server: &Server, program: &Program, previous: &str) -> Result<Option<Value>> {
-    check_in(server, program, previous, None)
+    let views = publication::Views::new(server, program);
+    views.during(|| check_in(server, program, previous, Some(&views)))
 }
 
 pub(super) fn check_in(

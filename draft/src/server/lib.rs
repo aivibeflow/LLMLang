@@ -4162,8 +4162,16 @@ impl Server {
         require_profile(program.unified, &program.manifest.language_version)?;
         self.check_workspace_base(workspace)?;
         let views = publication::Views::new(self, program);
+        views.during(|| self.verify_admitted(args, workspace, &views, &stats))
+    }
+
+    fn verify_admitted(
+        &self, args: &RevisionInput, workspace: &Workspace, views: &publication::Views,
+        stats: &cache_stats::Scope,
+    ) -> Result<RevisionVerification> {
+        let program = &workspace.program;
         let package = run_timing::measure("admission", "validate revision", || {
-            self.validate_in(program, Some(&views))
+            self.validate_in(program, Some(views))
         })
             .map_err(|error| dependency_upgrade::with_verified_selection(self, workspace, error))?;
         run_timing::measure("admission", "live inputs", || {
@@ -4171,20 +4179,20 @@ impl Server {
         })?;
         // The same closure check runs again on the final stamped candidate.
         let checked = run_timing::measure("mcp-stage", "verify_revision/publication gate", || {
-            publication::check_revision_projection(self, program, Some(&views))
+            publication::check_revision_projection(self, program, Some(views))
         })?;
         // Diagnostic-only ADR-075 publication projection: reported in the
         // verify response, never written to the wire or any publication path.
         let publication = run_timing::measure(
             "mcp-stage", "verify_revision/publication projection",
-            || Ok::<_, ServerError>(publication::revision_diagnostic(self, program, checked, Some(&views))),
+            || Ok::<_, ServerError>(publication::revision_diagnostic(self, program, checked, Some(views))),
         )?;
         let changed_pins = self.changed_package_pins_diagnostic(workspace, program);
         // Re-run this gate in commit (which calls verify_revision), even
         // without a direct pin edit. An active transitive selection can
         // change beneath an otherwise unchanged direct VersionHash.
         let upgrade = run_timing::measure("mcp-stage", "verify_revision/dependency upgrade", || {
-            dependency_upgrade::check_in(self, program, &workspace.base_snapshot, Some(&views))
+            dependency_upgrade::check_in(self, program, &workspace.base_snapshot, Some(views))
         })?;
         if let Some(ref gate) = upgrade {
             if gate["ok"] != true {

@@ -40,20 +40,51 @@ use llmlang_spg::unified_imports::{self, Import};
 use llmlang_spg::Graph;
 use serde_json::{json, Map, Value};
 use std::collections::{BTreeMap, BTreeSet};
-use std::{cell::RefCell, sync::Arc};
+use std::{cell::RefCell, rc::Rc, sync::Arc};
 
-/// One verification borrows its entire catalog and candidate immutably.
-/// Share only the owner's target-independent publication graph, never
-/// selections, lifecycle checks, proof results or reads of live files.
+type GraphMap = Rc<RefCell<BTreeMap<(bool, String), Arc<Graph>>>>;
+
+/// Only the pruned, target-independent owner graph is shared. Every walk
+/// resolves its own bindings, lifecycle, caller requirements and proofs.
 pub(super) struct Views<'a> {
     server: &'a Server,
     root: &'a Program,
-    graphs: RefCell<BTreeMap<String, Arc<Graph>>>,
+    graphs: GraphMap,
+}
+
+// Nested verification routines also invoke the ordinary publication walkers.
+// The request runs synchronously. Address tokens are only compared, never
+// dereferenced. The private guard cannot escape during(), which borrows both
+// objects for the entire operation, including early returns and unwinding.
+#[derive(Clone)]
+struct NestedViews {
+    server: *const Server,
+    root: *const Program,
+    graphs: GraphMap,
+}
+
+thread_local! {
+    static NESTED: RefCell<Option<NestedViews>> = const { RefCell::new(None) };
 }
 
 impl<'a> Views<'a> {
     pub(super) fn new(server: &'a Server, root: &'a Program) -> Self {
-        Self { server, root, graphs: RefCell::default() }
+        Self { server, root, graphs: Rc::default() }
+    }
+
+    pub(super) fn during<T>(&self, operation: impl FnOnce() -> T) -> T {
+        struct Restore(Option<NestedViews>);
+        impl Drop for Restore {
+            fn drop(&mut self) {
+                NESTED.replace(self.0.take());
+            }
+        }
+        let _restore = Restore(NESTED.replace(Some(self.nested())));
+        operation()
+    }
+
+    fn nested(&self) -> NestedViews {
+        NestedViews { server: self.server, root: self.root, graphs: self.graphs.clone() }
     }
 }
 
@@ -63,24 +94,29 @@ pub(super) fn owner_graph(
     let build = || crate::run_timing::measure("admission", "build owner graph", || {
         publication_view(server, owner).map(Arc::new)
     });
-    let Some(views) = views.filter(|v| owner.unified && std::ptr::eq(v.server, server)) else {
+    let scope = views.map(Views::nested).or_else(|| NESTED.with(|v| v.borrow().clone()));
+    let Some(scope) = scope.filter(|v| owner.unified && std::ptr::eq(v.server, server)) else {
         return build();
     };
-    // A staged root and the active row can have identical names and version
-    // hashes but different imports. Only the exact borrowed object qualifies.
-    let expected = if owner.name == views.root.name {
-        Some(views.root)
-    } else {
-        server.state.snapshots.get(&super::publication_storage::unified_key(&owner.name))
-    };
-    if !expected.is_some_and(|p| std::ptr::eq(owner, p)) {
+    // A staged root and its active row may even have the same version.
+    // Do not admit transient comparison programs or replacement overlays.
+    let root = std::ptr::eq(scope.root, owner);
+    if !root && !server.state.snapshots.get(&super::publication_storage::unified_key(&owner.name))
+        .is_some_and(|current| std::ptr::eq(current, owner))
+    {
         return build();
     }
-    if let Some(graph) = views.graphs.borrow().get(&owner.name) {
-        return crate::run_timing::measure("admission", "reuse owner graph", || Ok(graph.clone()));
+    let key = (root, owner.name.clone());
+    if let Some(graph) = scope.graphs.borrow().get(&key) {
+        let event = match (views.is_some(), root) {
+            (true, _) => "reuse owner graph",
+            (false, true) => "reuse nested candidate",
+            (false, false) => "reuse nested snapshot",
+        };
+        return crate::run_timing::measure("admission", event, || Ok(graph.clone()));
     }
     let graph = build()?;
-    views.graphs.borrow_mut().insert(owner.name.clone(), graph.clone());
+    scope.graphs.borrow_mut().insert(key, graph.clone());
     Ok(graph)
 }
 
@@ -1579,6 +1615,15 @@ mod tests {
         assert!(!Arc::ptr_eq(&graph, &separate));
         replacement.tables.get_mut("functions").unwrap().insert("invalid".into(), json!({}));
         assert!(owner_graph(&server, &replacement, Some(&views)).is_err());
+        views.during(|| {
+            let nested = || owner_graph(&server, root, None).unwrap();
+            assert!(Arc::ptr_eq(&graph, &nested()));
+            assert!(owner_graph(&server, &replacement, None).is_err());
+            let other = Views::new(&server, root);
+            other.during(|| assert!(!Arc::ptr_eq(&graph, &nested())));
+            assert!(Arc::ptr_eq(&graph, &nested()));
+        });
+        assert!(!Arc::ptr_eq(&graph, &owner_graph(&server, root, None).unwrap()));
         let next = Views::new(&server, root);
         let fresh = owner_graph(&server, root, Some(&next)).unwrap();
         assert!(!Arc::ptr_eq(&graph, &fresh));

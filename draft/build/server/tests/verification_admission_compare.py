@@ -14,7 +14,8 @@ STAGES = {
 ADMISSION = (
     "validate revision", "call membership", "owner identities", "native validation",
     "live inputs", "candidate owner", "dependency owner", "lifecycle",
-    "build owner graph", "reuse owner graph", "provider package", "reuse provider package",
+    "build owner graph", "reuse owner graph", "reuse nested candidate", "reuse nested snapshot",
+    "provider package", "reuse provider package",
     "derive owner contract", "reuse owner contract", "derive unified callee", "reuse unified callee",
 )
 
@@ -56,11 +57,11 @@ def measurements(base, candidate):
             row[f"{label}_{clock}_ms"] = round(request[f"{clock}_ns"] / 1e6, 3)
         for name, key in STAGES.items():
             row[f"{label}_{name}_ms"] = round(event(request, key)[1] / 1e6, 3)
-    for name in ADMISSION:
-        count, ns = event(candidate, "admission/" + name)
-        field = "candidate_" + name.replace(" ", "_")
-        row[field + "_count"] = count
-        row[field + "_ms"] = round(ns / 1e6, 3)
+        for name in ADMISSION:
+            count, ns = event(request, "admission/" + name)
+            field = label + "_" + name.replace(" ", "_")
+            row[field + "_count"] = count
+            row[field + "_ms"] = round(ns / 1e6, 3)
     return row
 
 
