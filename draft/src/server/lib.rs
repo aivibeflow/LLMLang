@@ -5,6 +5,7 @@ mod boogie_process;
 mod boogie_report;
 mod boogie_verify;
 mod boolean_certificates;
+mod boolean_requirement;
 pub use boolean_certificates::session as boolean_session;
 mod bootstrap_scalar;
 pub use bootstrap_scalar::emit_bootstrap_scalar;
@@ -439,8 +440,13 @@ impl Server {
             "find_functions_by_parameter_types" => self.find_functions_by_parameter_types(args),
             "apply_change_set" => self.apply(serde_json::from_value(args)?),
             "verify_workspace" => {
+                let mut args = args;
+                let requirement = boolean_requirement::Requirement::take(&mut args)?;
                 let args: RevisionInput = serde_json::from_value(args)?;
                 let verification = self.verify_revision(&args)?;
+                if let Some(required) = requirement {
+                    required.check(&verification.response)?;
+                }
                 cache_stats::journal("verify_workspace", &verification.response["cache_stats"]);
                 let mut next = self.state.clone();
                 let workspace = next.workspaces.get_mut(&args.workspace_id).unwrap();
