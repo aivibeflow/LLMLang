@@ -4400,6 +4400,16 @@ inclusive ranges, and the empty byte argument to the exact stdlib fallback.
 The half-open variant fails closed. Full-body proof and publication for
 the three callers remain open.
 
+### Import-free scalar translation evidence (122, 128)
+
+The [conditional semantic preservation check](draft/packages/bootstrap_rust_compiller/README.md#conditional-scalar-semantic-preservation)
+relates the typed LLMLang and emitted Rust syntax trees for the admitted
+v2 scalar unit. The [receipt](draft/build/server/tests/fixtures/compiler_scalar_semantics.json)
+covers 27 leaf shapes and their reversed callers with symbolic operands.
+It separates unpublished syntax subjects from verified package evidence.
+This leaves the full clean bootstrap gate, production compiler proof
+ledger and runtime assumptions unchanged.
+
 ### Bootstrap length-field reader and ordered byte dispatch (018, 128, 149, 150)
 
 The complete shipped `d74cc35d` body agrees with the independent
