@@ -254,7 +254,8 @@
         "r49": "research/research-management/RT-00/RT-00-RUNTIME-RESIDUAL.md",
         "r50": "research/research-management/RT-00/RT-00-SEMANTIC-RESIDUAL.md",
         "r51": "research/research-management/RT-00/RT-00-COMPILER-RESIDUAL.md",
-        "r52": "research/research-management/RT-00/RT-00-EMBEDDED.md"
+        "r52": "research/research-management/RT-00/RT-00-EMBEDDED.md",
+        "r53": "research/research-management/RT-00/CSV-CLAIMS-01/REPORT.md"
       },
       "criteria": [
         {
@@ -320,7 +321,8 @@
             "r49",
             "r50",
             "r51",
-            "r52"
+            "r52",
+            "r53"
           ]
         },
         {

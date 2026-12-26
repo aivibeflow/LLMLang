@@ -1,0 +1,46 @@
+task	prior_group	variant	report_lines	width/mask	rows	first_row	first_reply_ref_to_variant	first_changed_fields_ref_to_variant
+T07	88.1	sale_restock	24-28	6/2,4	8855	161	[0]>[0]	available 0>1, sold 1>0
+T07	88.1	shortage_debits	24-28	6/2	26565	1	[1]>[1]	available 0>-1
+T08	90.1	claim_failed_id	26-30	23/9,10,11	992	1	[3, 0]>[3, 0]	order1.phase 0>1, order1.item 0>1, order1.quantity 0>1
+T08	90.1	claim_failed_id	26-30	23/9,10,11,12	992	2	[3, 0]>[3, 0]	order1.phase 0>1, order1.item 0>1, order1.quantity 0>1, order1.member 0>1
+T08	90.1	claim_failed_id	26-30	23/14,15,16	992	13	[3, 0]>[3, 0]	order2.phase 0>1, order2.item 0>1, order2.quantity 0>1
+T08	90.1	claim_failed_id	26-30	23/14,15,16,17	992	14	[3, 0]>[3, 0]	order2.phase 0>1, order2.item 0>1, order2.quantity 0>1, order2.member 0>1
+T08	90.1	double_ship	26-30	23/7,8	96	1371	[5, 0]>[5, 0]	B.held 1>0, B.sold 1>2
+T08	90.1	double_ship	26-30	23/4,5	96	39619	[5, 0]>[5, 0]	A.held 1>0, A.sold 1>2
+T10	94.1	check_each_line	25-30	7/1,2	260	3136	[3, 0]>[1, 500]	tag 3>1, net 0>500
+T10	94.1	check_each_line	25-30	9/1,2	1160	3280	[3, 0]>[1, 750]	tag 3>1, net 0>750
+T10	94.1	check_each_line	25-30	11/1,2	5588	4144	[3, 0]>[1, 900]	tag 3>1, net 0>900
+T10	94.1	check_each_line	25-30	9/1,2,6,7,13,14,20,21	702	18694	[3, 0]>[1, 1362]	tag 3>1, net 0>1362, B.available 1>0, B.held 0>1, cancel.B.available 1>0, cancel.B.held 0>1, ship.B.available 1>0, ship.B.held 0>1
+T10	94.1	check_each_line	25-30	9/1,2,3,4,10,11,17,18	702	18712	[3, 0]>[1, 1006]	tag 3>1, net 0>1006, A.available 1>0, A.held 0>1, cancel.A.available 1>0, cancel.A.held 0>1, ship.A.available 1>0, ship.A.held 0>1
+T10	94.1	check_each_line	25-30	11/1,2,6,7,13,14,20,21	5736	18910	[3, 0]>[1, 1968]	tag 3>1, net 0>1968, B.available 1>0, B.held 0>1, cancel.B.available 1>0, cancel.B.held 0>1, ship.B.available 1>0, ship.B.held 0>1
+T10	94.1	check_each_line	25-30	11/1,2,3,4,10,11,17,18	5736	19036	[3, 0]>[1, 1256]	tag 3>1, net 0>1256, A.available 1>0, A.held 0>1, cancel.A.available 1>0, cancel.A.held 0>1, ship.A.available 1>0, ship.A.held 0>1
+T10	94.1	partial_debit	25-30	7/3,4,10,11,17,18	216	15550	[3, 0]>[3, 0]	A.available 1>0, A.held 0>1, cancel.A.available 1>0, cancel.A.held 0>1, ship.A.available 1>0, ship.A.held 0>1
+T10	94.1	partial_debit	25-30	9/3,4,10,11,17,18	2250	15604	[3, 0]>[3, 0]	A.available 1>0, A.held 0>1, cancel.A.available 1>0, cancel.A.held 0>1, ship.A.available 1>0, ship.A.held 0>1
+T10	94.1	partial_debit	25-30	11/3,4,10,11,17,18	13800	15928	[3, 0]>[3, 0]	A.available 1>0, A.held 0>1, cancel.A.available 1>0, cancel.A.held 0>1, ship.A.available 1>0, ship.A.held 0>1
+T10	94.1	per_line_rebates	25-30	7/2	258	7798	[1, 459]>[1, 460]	net 459>460
+T10	94.1	per_line_rebates	25-30	9/2	822	11050	[1, 688]>[1, 690]	net 688>690
+T10	94.1	per_line_rebates	25-30	11/2	1372	13468	[1, 900]>[1, 1000]	net 900>1000
+T20	110.1	borrow_other_order	25-31	42/9,10,32,35	413	5092	[6, 0, 0, 0]>[6, 0, 0, 0]	B.held 1>0, B.sold 0>1, order2.B.held 1>0, order2.B.shipped 0>1
+T20	110.1	borrow_other_order	25-31	42/12,13,20,23	387	5116	[6, 0, 0, 0]>[6, 0, 0, 0]	C.held 1>0, C.sold 0>1, order1.C.held 1>0, order1.C.shipped 0>1
+T20	110.1	borrow_other_order	25-31	42/12,13,33,36	387	5176	[6, 0, 0, 0]>[6, 0, 0, 0]	C.held 1>0, C.sold 0>1, order2.C.held 1>0, order2.C.shipped 0>1
+T20	110.1	borrow_other_order	25-31	42/9,10,19,22	413	5192	[6, 0, 0, 0]>[6, 0, 0, 0]	B.held 1>0, B.sold 0>1, order1.B.held 1>0, order1.B.shipped 0>1
+T20	110.1	borrow_other_order	25-31	42/6,7,31,34	465	69688	[6, 0, 0, 0]>[6, 0, 0, 0]	A.held 1>0, A.sold 0>1, order2.A.held 1>0, order2.A.shipped 0>1
+T20	110.1	borrow_other_order	25-31	42/6,7,18,21	465	69788	[6, 0, 0, 0]>[6, 0, 0, 0]	A.held 1>0, A.sold 0>1, order1.A.held 1>0, order1.A.shipped 0>1
+T20	110.1	borrow_other_order	25-31	120/12,13,33,36	1	989688	[6, 0, 0, 0]>[6, 0, 0, 0]	C.held 1>0, C.sold 0>1, order2.C.held 1>0, order2.C.shipped 0>1
+T20	110.1	return_already_shipped	25-31	42/11,13,36,39	744	920	[8, 0, 0, 1]>[8, 0, 0, 1]	C.available 1>2, C.sold 1>0, order2.C.shipped 1>0, order2.C.released 1>2
+T20	110.1	return_already_shipped	25-31	42/11,13,23,26	744	1180	[8, 0, 0, 1]>[8, 0, 0, 1]	C.available 1>2, C.sold 1>0, order1.C.shipped 1>0, order1.C.released 1>2
+T20	110.1	return_already_shipped	25-31	42/8,10,35,38	1042	3640	[8, 0, 0, 1]>[8, 0, 0, 1]	B.available 0>1, B.sold 1>0, order2.B.shipped 1>0, order2.B.released 0>1
+T20	110.1	return_already_shipped	25-31	42/8,10,22,25	1042	3900	[8, 0, 0, 1]>[8, 0, 0, 1]	B.available 0>1, B.sold 1>0, order1.B.shipped 1>0, order1.B.released 0>1
+T20	110.1	return_already_shipped	25-31	42/8,10,11,13,35,36,38,39	477	7520	[8, 0, 0, 1]>[8, 0, 0, 1]	B.available 0>1, B.sold 1>0, C.available 1>2, C.sold 1>0, order2.B.shipped 1>0, order2.C.shipped 1>0, order2.B.released 0>1, order2.C.released 1>2
+T20	110.1	return_already_shipped	25-31	42/8,10,11,13,22,23,25,26	477	8300	[8, 0, 0, 1]>[8, 0, 0, 1]	B.available 0>1, B.sold 1>0, C.available 1>2, C.sold 1>0, order1.B.shipped 1>0, order1.C.shipped 1>0, order1.B.released 0>1, order1.C.released 1>2
+T20	110.1	return_already_shipped	25-31	42/5,7,34,37	1057	68240	[8, 0, 0, 1]>[8, 0, 0, 1]	A.available 0>1, A.sold 1>0, order2.A.shipped 1>0, order2.A.released 0>1
+T20	110.1	return_already_shipped	25-31	42/5,7,21,24	1057	68500	[8, 0, 0, 1]>[8, 0, 0, 1]	A.available 0>1, A.sold 1>0, order1.A.shipped 1>0, order1.A.released 0>1
+T20	110.1	return_already_shipped	25-31	42/5,7,11,13,34,36,37,39	385	72120	[8, 0, 0, 1]>[8, 0, 0, 1]	A.available 0>1, A.sold 1>0, C.available 1>2, C.sold 1>0, order2.A.shipped 1>0, order2.C.shipped 1>0, order2.A.released 0>1, order2.C.released 1>2
+T20	110.1	return_already_shipped	25-31	42/5,7,11,13,21,23,24,26	385	72900	[8, 0, 0, 1]>[8, 0, 0, 1]	A.available 0>1, A.sold 1>0, C.available 1>2, C.sold 1>0, order1.A.shipped 1>0, order1.C.shipped 1>0, order1.A.released 0>1, order1.C.released 1>2
+T20	110.1	return_already_shipped	25-31	42/5,7,8,10,34,35,37,38	584	88360	[8, 0, 0, 1]>[8, 0, 0, 1]	A.available 0>1, A.sold 1>0, B.available 0>1, B.sold 1>0, order2.A.shipped 1>0, order2.B.shipped 1>0, order2.A.released 0>1, order2.B.released 0>1
+T20	110.1	return_already_shipped	25-31	42/5,7,8,10,21,22,24,25	584	89060	[8, 0, 0, 1]>[8, 0, 0, 1]	A.available 0>1, A.sold 1>0, B.available 0>1, B.sold 1>0, order1.A.shipped 1>0, order1.B.shipped 1>0, order1.A.released 0>1, order1.B.released 0>1
+T20	110.1	return_already_shipped	25-31	42/5,7,8,10,11,13,34,35,36,37,38,39	253	105400	[8, 0, 0, 1]>[8, 0, 0, 1]	A.available 0>1, A.sold 1>0, B.available 0>1, B.sold 1>0, C.available 1>2, C.sold 1>0, order2.A.shipped 1>0, order2.B.shipped 1>0, order2.C.shipped 1>0, order2.A.released 0>1, order2.B.released 0>1, order2.C.released 1>2
+T20	110.1	return_already_shipped	25-31	42/5,7,8,10,11,13,21,22,23,24,25,26	253	107100	[8, 0, 0, 1]>[8, 0, 0, 1]	A.available 0>1, A.sold 1>0, B.available 0>1, B.sold 1>0, C.available 1>2, C.sold 1>0, order1.A.shipped 1>0, order1.B.shipped 1>0, order1.C.shipped 1>0, order1.A.released 0>1, order1.B.released 0>1, order1.C.released 1>2
+T20	110.1	return_already_shipped	25-31	120/8,10,22,25	1	989684	[8, 2, 1, 0]>[8, 2, 1, 0]	B.available 2>3, B.sold 1>0, order1.B.shipped 1>0, order1.B.released 1>2
+T20	110.1	return_already_shipped	25-31	120/5,7,112,115	1	989694	[8, 0, 10, 0]>[8, 0, 10, 0]	A.available 0>10, A.sold 10>0, order8.A.shipped 10>0, order8.A.released 0>10
+T20	110.1	return_already_shipped	25-31	120/11,13,101,104	1	989695	[8, 0, 0, 5]>[8, 0, 0, 5]	C.available 5>10, C.sold 5>0, order7.C.shipped 5>0, order7.C.released 5>10

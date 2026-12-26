@@ -3895,6 +3895,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [RT-00 semantic representation evidence review](research/research-management/RT-00/RT-00-SEMANTIC-RESIDUAL.md)
   - [RT-00 compiler and remaining corpus evidence review](research/research-management/RT-00/RT-00-COMPILER-RESIDUAL.md)
   - [RT-00 independent claims inside mixed records](research/research-management/RT-00/RT-00-EMBEDDED.md)
+  - [RT-00 paired replies and state in compressed CSV tables](research/research-management/RT-00/CSV-CLAIMS-01/REPORT.md)
 - **technical-review-cohorts** (completed) — Apply the proposed Q1–Q5 review criteria separately to the document queue and the claim handoff.
   - [Stage 0.2 — Independent reviewer handoff (unreviewed)](research/quality-audit/2026-11-23-independent-review-handoff.md)
   - [Research Quality Review Protocol (proposed pilot)](research/research-management/QUALITY-REVIEW-PROTOCOL.md)
