@@ -4985,6 +4985,7 @@ impl Server {
             manifest: package.manifest,
             tables: package.tables,
         };
+        verification_runs::check_identities(&program)?;
         let id = if let Some(pin) = expected {
             run_timing::measure("mcp-stage", "import_package/check snapshot identity", || {
                 let id = snapshot_id(&program)?;
@@ -5546,12 +5547,8 @@ impl Server {
             if !workspace.program.unified {
                 continue;
             }
-            // Drafts have no live dump to compare. Replay their own typed
-            // text and the exact inputs to any retained idempotency receipt.
-            for (key, row) in &workspace.program.tables["functions"] {
-                llmlang_spg::semantic_identity::SemanticFunction::from_row(key, row)
-                    .map_err(|e| validation(format!("workspace {id}: {e}")))?;
-            }
+            publication::check_draft_selection(self, &workspace.program)
+                .map_err(|e| validation(format!("workspace {id}: {e}")))?;
             let mut seen = BTreeSet::new();
             for (key, receipt) in &workspace.requests {
                 let revision = receipt.result["revision"].as_u64()
@@ -5871,6 +5868,7 @@ fn check_current_state(state: &State) -> Result<()> {
         .chain(state.workspaces.values().map(|workspace| &workspace.program))
     {
         verification_runs::check_layout(program)?;
+        verification_runs::check_identities(program)?;
     }
     let versions: BTreeSet<_> = state
         .snapshots
