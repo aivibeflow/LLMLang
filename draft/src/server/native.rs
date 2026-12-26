@@ -5737,7 +5737,12 @@ pub(super) fn lower(
                 &llmlang_spg::FunctionSignature { typed: signature.clone() });
         let native_type = |kind: &Value, parameter: bool| {
             if generic_sum_call && variables.is_empty() {
-                return super::sum_call::native_type(kind.as_str().unwrap_or_default());
+                let spelling = kind.as_str().unwrap_or_default();
+                if let Some(inner) = spelling.strip_prefix("Shared<").and_then(|s| s.strip_suffix('>')).filter(|_| parameter) {
+                    let inner = super::sum_call::native_type(inner)?;
+                    return Ok(parse_quote!(&#inner));
+                }
+                return super::sum_call::native_type(spelling);
             }
             if owned_cursor && !parameter {
                 return Ok(parse_quote!(impl ::core::iter::Iterator<Item = u8>));
