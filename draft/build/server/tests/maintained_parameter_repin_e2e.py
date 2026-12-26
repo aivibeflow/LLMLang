@@ -1,10 +1,17 @@
 """ADR-054 discovery and a checked caller across two maintained stdlib versions."""
 import argparse
+from concurrent.futures import ThreadPoolExecutor
+from contextlib import ExitStack, contextmanager
+import json
+from threading import Barrier
+from unittest.mock import patch
 import os
 from pathlib import Path
 import sys
 
 from maintained_parameter_search_e2e import CATALOG, DRAFT, session
+from mcp_e2e import TestSession, connect_http
+from mcp_test_daemon import daemon
 from unified_first_block_e2e import package_tables
 from unified_parameter_discovery import LINUX, TOOL, create, exact, local, named, publish, query, scope, verify
 from unified_record_mutation import run_native_witness
@@ -193,10 +200,68 @@ def damage(c, state):
             path.write_bytes(original)
 
 
+@contextmanager
+def clients(binary, state, store):
+    with daemon(binary, "--state-store", store, "--state-dir", state,
+                startup_timeout=300, shutdown_timeout=180) as (url, token), ExitStack() as stack:
+        yield [TestSession(stack.enter_context(connect_http(url, token=token, timeout=900)), state)
+               for _ in range(4)]
+
+
+def read_during_commit(writer, readers, cursor, operation, replacing):
+    # Independent HTTP sessions share the daemon's serialized service. Release
+    # three requests alongside the actual commit, accepting either serial order.
+    requests = [dict(scope=CLIENT, parameters=TRIPLE, target=LINUX, **extra)
+                for extra in ({}, dict(cursor=cursor), FILTER)]
+    gate = Barrier(len(readers) + 1, timeout=60)
+
+    def observe(index):
+        result = readers[index].client.call_tool(TOOL, requests[index])
+        if result.get("isError"):
+            return (result.get("structuredContent") or json.loads(result["content"][0]["text"]))["code"]
+        return result["structuredContent"]
+
+    def race(index):
+        gate.wait()
+        return observe(index)
+
+    call = writer.call
+    observations = []
+
+    def commit(name, args, **options):
+        if name != "commit_workspace":
+            return call(name, args, **options)
+        before = [observe(i) for i in range(len(readers))]
+        with ThreadPoolExecutor(max_workers=len(readers)) as pool:
+            tasks = [pool.submit(race, i) for i in range(len(readers))]
+            gate.wait()
+            result = call(name, args, **options)
+            during = [task.result() for task in tasks]
+        after = [observe(i) for i in range(len(readers))]
+        missing, valid = (after, before) if replacing else (before, after)
+        assert missing == ["MissingDependency"] * 3, missing
+        assert len(valid[0]["matches"]) == 5 and valid[2]["matches"]
+        if replacing:
+            assert valid[1]["matches"] == valid[0]["matches"][1:]
+        else:
+            assert valid[1] == "InvalidArguments"
+        for old, seen, new in zip(before, during, after):
+            assert seen in (old, new), (old, seen, new)
+            observations.append("before" if seen == old else "after")
+        return result
+
+    with patch.object(writer, "call", commit):
+        publication = operation()
+    assert len(observations) == 3
+    print("provider" if replacing else "client", observations, flush=True)
+    return publication
+
+
 def replay(binary, directory, store):
     directory.mkdir(parents=True)
     state = directory / "state"
-    with session(binary, state, store) as c:
+    with clients(binary, state, store) as sessions:
+        c, *readers = sessions
         versions = {}
         for path in CATALOG["profiles"]["linux-framing"][:3] + ["packages/profiles/linux-syscall-examples/" + OPS]:
             pub = c.call("import_package", dict(path=str(DRAFT / path)))
@@ -217,13 +282,13 @@ def replay(binary, directory, store):
         damage(c, state)
         assert query(c, CLIENT, TRIPLE) == original
         print(store, "damage refused", flush=True)
-        changed = extend(c)
+        changed = read_during_commit(c, readers, cursor, lambda: extend(c), replacing=True)
         version = changed["version_hash"]
         assert version == CATALOG["pins"]["packages/profiles/linux-examples/stdlib"]
         assert refusal(c, CLIENT, TRIPLE)["code"] == "MissingDependency"
         update = apply(c, c.call("open_workspace", CLIENT), "repin", [pin("stdlib", version)])
         verify(c, update)
-        current = publish(c, update)
+        current = read_during_commit(c, readers, cursor, lambda: publish(c, update), replacing=False)
         assert current["version_hash"] == client["version_hash"] and current["imports"] != client["imports"]
         assert query(c, CLIENT, TRIPLE) == original
         error = refusal(c, CLIENT, TRIPLE, cursor=cursor)

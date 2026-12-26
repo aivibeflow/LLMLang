@@ -586,7 +586,7 @@ pub struct Server {
     /// import for unified-profile programs.
     body_index: FunctionIndex,
     /// Decoded discovery inputs only. Every lookup rereads the live files.
-    discovery_scans: std::sync::Mutex<std::collections::VecDeque<std::sync::Arc<parameter_discovery::Decoded>>>,
+    discovery_scans: std::sync::Mutex<parameter_discovery::Scans>,
     /// Exact slot selections for committed roots. These derived receipts
     /// are invalidated with the catalog on replacement.
     resolution_receipts:
@@ -8805,7 +8805,12 @@ mod tests {
             let draft_scope = json!({"workspace_id": draft["workspace_id"], "expected_revision": 0});
             server.call("verify_workspace", draft_scope.clone()).unwrap();
 
+            server.call("find_functions_by_parameter_types", json!({
+                "scope": {"package_name": "helper"}, "parameters": []
+            })).unwrap();
+            assert!(!server.discovery_scans.lock().unwrap().is_empty());
             let (helper, new_pin) = replace_unified_provider(&mut server, "helper", "2", 8);
+            assert!(server.discovery_scans.lock().unwrap().is_empty());
             assert!(server.body_index.candidates(&old_body).next().is_none());
             let replacement = republish_with_changed_pin(
                 &mut server, first_id, "helper", &new_pin, "provider-repin",

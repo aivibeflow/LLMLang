@@ -3,7 +3,8 @@ use super::{hash, invalid, missing, native, validation, Result, Server, ServerEr
 use llmlang_spg::Package;
 use serde::{Deserialize, Serialize};
 use serde_json::{json, Value};
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, VecDeque};
+use std::sync::Arc;
 
 #[derive(Deserialize)]
 #[serde(deny_unknown_fields)]
@@ -92,10 +93,59 @@ struct BindingTarget<'a> {
 
 // Retain decoded rows, never the answer to a query or a proof decision.
 // The selection belongs to package.pb, outside the table scan.
-pub(super) struct Decoded {
+struct Decoded {
     program: super::Program,
     scan: llmlang_spg::UnifiedScan,
     features: llmlang_spg::capabilities::FunctionFeatures,
+}
+
+// The SPG capture already limits compressed dumps. Bound the additional
+// decoded payload independently, including highly compressible rows. This
+// charge is compact JSON length, not an estimate of allocator overhead.
+const MAX_SCANS: usize = 8;
+const MAX_PAYLOAD: usize = 16 << 20;
+
+struct Budget(usize);
+
+impl std::io::Write for Budget {
+    fn write(&mut self, bytes: &[u8]) -> std::io::Result<usize> {
+        self.0 = self.0.checked_sub(bytes.len()).ok_or_else(|| std::io::Error::other("scan budget"))?;
+        Ok(bytes.len())
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> { Ok(()) }
+}
+
+fn payload_charge(value: &impl Serialize, limit: usize) -> Option<usize> {
+    let mut budget = Budget(limit);
+    serde_json::to_writer(&mut budget, value).ok()?;
+    Some(limit - budget.0)
+}
+
+#[derive(Default)]
+pub(super) struct Scans(VecDeque<(usize, Arc<Decoded>)>);
+
+impl Scans {
+    fn get(&mut self, name: &str) -> Option<Arc<Decoded>> {
+        let index = self.0.iter().position(|(_, entry)| entry.program.name == name)?;
+        let item = self.0.remove(index)?;
+        let entry = Arc::clone(&item.1);
+        self.0.push_front(item);
+        Some(entry)
+    }
+
+    fn insert(&mut self, entry: Decoded, charge: usize) {
+        self.0.retain(|(_, old)| old.program.name != entry.program.name);
+        let mut total = self.0.iter().map(|(size, _)| size).sum::<usize>() + charge;
+        while self.0.len() >= MAX_SCANS || total > MAX_PAYLOAD {
+            let Some((size, _)) = self.0.pop_back() else { return };
+            total -= size;
+        }
+        self.0.push_front((charge, Arc::new(entry)));
+    }
+
+    #[cfg(test)]
+    pub(super) fn is_empty(&self) -> bool { self.0.is_empty() }
 }
 
 impl Server {
@@ -111,9 +161,7 @@ impl Server {
             }
             // Do not hold the lock over filesystem access or decoding. A
             // concurrent insertion can only displace a reusable parse.
-            let previous = self.discovery_scans.lock().ok().and_then(|entries| {
-                entries.iter().find(|entry| entry.program.name == active.name).cloned()
-            });
+            let previous = self.discovery_scans.lock().ok().and_then(|mut entries| entries.get(&active.name));
             if let Some(entry) = previous {
                 if entry.program.same_stored_program(active)
                     && entry.scan.matches(&path, super::VERSIONS, &active.manifest).map_err(validation)?
@@ -133,10 +181,14 @@ impl Server {
             }
             let features = measure("discovery", "derive features", || program.feature_index())?;
             features.check_stored(&path).map_err(validation)?;
-            if let (Some(scan), Ok(mut entries)) = (capture, self.discovery_scans.lock()) {
-                entries.retain(|entry| entry.program.name != program.name);
-                entries.push_front(std::sync::Arc::new(Decoded { program, scan, features }));
-                entries.truncate(8);
+            if let Some(scan) = capture {
+                // Exceeding the private reuse budget leaves this validated
+                // search intact. Subsequent requests simply decode again.
+                if let Some(charge) = payload_charge(&(&program, &features), MAX_PAYLOAD) {
+                    if let Ok(mut entries) = self.discovery_scans.lock() {
+                        entries.insert(Decoded { program, scan, features }, charge);
+                    }
+                }
             }
             Ok(())
         };
@@ -484,4 +536,12 @@ fn resolved_signature_pins(package: &Package, value: &Value) -> bool {
         Value::Array(items) => items.iter().all(|value| resolved_signature_pins(package, value)),
         _ => true,
     }
+}
+
+#[test]
+fn scan_payload_budget_counts_escaped_and_nested_data() {
+    let rows = json!([{"text": r"a\b\c", "items": [[null], [true], [12]]}]);
+    let bytes = serde_json::to_vec(&rows).unwrap().len();
+    assert_eq!(payload_charge(&rows, bytes), Some(bytes));
+    assert_eq!(payload_charge(&rows, bytes - 1), None);
 }
