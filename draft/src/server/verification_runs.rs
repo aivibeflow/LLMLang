@@ -356,11 +356,12 @@ impl<'a> History<'a> {
     }
 
     pub fn trace_identity(&self, check: &Value, sequence: Option<&str>) -> Option<(String, String)> {
-        let (mut row, context) = match sequence {
-            Some(key) => (sequence_row(check), sequence_context(check, key)),
-            None => (state_row(check), state_context(check)),
+        // Trace the same selected owner's premises as the history lookup.
+        let (mut row, context, owner) = match sequence {
+            Some(key) => (sequence_row(check), sequence_context(check, key), self.sequence_owner(check)),
+            None => (state_row(check), state_context(check), None),
         };
-        let id = obligation(&mut row, &context, &self.input).ok()?;
+        let id = obligation(&mut row, &context, &owner.unwrap_or(self).input).ok()?;
         Some((id, row["verification_context_hash"].as_str()?.to_owned()))
     }
 
@@ -1326,6 +1327,11 @@ mod tests {
         let select = |deps, package: &llmlang_spg::Package| -> Result<_> {
             let history = History::selected_output(&server, &consumer, deps, package, &downstream.sequence_checks)?;
             let candidate = history.sequence(check, SEARCH).next().cloned();
+            if let Some(selected_run) = &candidate {
+                let (id, context) = history.trace_identity(check, Some(SEARCH)).unwrap();
+                assert_eq!(selected_run["obligation_hash"], id);
+                assert_eq!(provider.tables["verification_obligations"][&id]["verification_context_hash"], context);
+            }
             Ok(candidate)
         };
         assert_eq!(select(&deps, &linked)?.as_ref(), Some(run));
