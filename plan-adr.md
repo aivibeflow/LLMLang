@@ -12456,3 +12456,28 @@ is the byte-for-byte `acquisition.json` from this command, SHA-256
 It retains build inputs, exact provider calls, assumptions and the
 unchecked witness source digests. The next application check needs
 the live descriptor and path premises before any entry can be admitted.
+
+### U147 ordinary finite scalar control flow
+
+[Counted scalar evidence](draft/reports/implementation-074-counted-scalars.md)
+covers the ordinary synchronous literal-bound unit-step while, including
+nested counts, guarded loop exits, early returns and checked direct calls.
+Preserve the original measured AST and derive the complete finite expansion
+only for proof and native lowering. General iteration and dynamic loop
+invariants remain outside this result.
+
+### U147 fixed scalar traversal and bounded control
+
+[Static iteration evidence](draft/reports/implementation-074-static-iteration.md)
+covers named fixed-array For, wildcard and binding scopes, mixed nested
+branches and exits, checked direct and imported calls, inclusive and
+zero-trip While and fixed extent guards. Proof and native paths expand
+the validated finite iteration count while the stored AST retains one
+source call site. Dynamic invariant and general iterator authority remain
+separate. The report supersedes the earlier expansion budgets.
+
+U147 [ordinary fixed value choices](draft/reports/implementation-074-fixed-values.md)
+covers scalar and equal-shape array expression joins, checked local
+updates and snapshots, and pinned calls through named replay, verification
+and Linux observations. General aggregate aliases, statement-bearing
+arms and suspension remain outside this projection.
