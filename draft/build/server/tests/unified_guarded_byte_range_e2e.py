@@ -7,6 +7,7 @@ from pathlib import Path
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_spg_framing_e2e import historical_package
 from mcp_e2e import DRAFT, local, scope
 from unified_cycle_e2e import publish, verify
 from unified_duplicates_e2e import create, session
@@ -91,7 +92,7 @@ def expected(prefix, form):
 
 
 def check_original_guard():
-    compiler = DRAFT / "packages/bootstrap_rust_compiller"
+    compiler = historical_package("bootstrap_rust_compiller")
     rows = json.loads((compiler / "functions.json").read_bytes())
     original, = (row["canonicalBody"] for row in rows
                  if row["implHash"] == "747fc02618aa2c07932188f96f05a74bb17533af69db641c7905717361ace868")

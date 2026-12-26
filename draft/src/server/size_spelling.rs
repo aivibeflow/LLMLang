@@ -592,7 +592,7 @@ fn usize_publication_rehearsal() -> Result<()> {
 fn bootstrap_size_literal_inventory_matches_published_sources() -> Result<()> {
     let root = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let (compiler, snapshot) =
-        Server::load_snapshot(&root.join("draft/packages/bootstrap_rust_compiller"))?;
+        Server::load_snapshot(&root.join("draft/build/server/tests/fixtures/bootstrap_rust_compiller"))?;
     let expected: Value = read_json(&root.join("review/2026-12-15-u149-bootstrap-literals.json"))?;
     let mut rows = BTreeMap::new();
     for (id, row) in &compiler.tables["functions"] {

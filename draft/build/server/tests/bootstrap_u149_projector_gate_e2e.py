@@ -79,7 +79,7 @@ def check_gate(client):
     row = functions[VALIDATOR_PROJECTORS["row_projector"]]
     row_pins = pins(row)
     observer = make_byte_observer(client, imports["bootstrap_spg_framing"])
-    fields = observe_functions(observer, PACKAGES / COMPILER, {"row": row_pins})["row"]
+    fields = observe_functions(observer, historical_package(COMPILER), {"row": row_pins})["row"]
     id_span, span, *_, signature_span = field_spans(fields)
     body = fields[span]
     assert body == row["canonicalBody"].encode()

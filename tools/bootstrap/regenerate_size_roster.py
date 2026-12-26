@@ -55,7 +55,9 @@ def inventory():
     assert digest(HISTORICAL) == "9098d3d35212aa9bb66fcf055d684a446b547f92663c22d0fb722d1c673d1084"
     before = read(HISTORICAL)["publications"]
     paths = {n: DRAFT / row["path"] for n, row in before.items()}
-    paths["bootstrap_spg_framing"] = DRAFT / "build/server/tests/fixtures/bootstrap_spg_framing"
+    for owner in ("bootstrap_spg_framing", "bootstrap_scalar_stdio", "bootstrap_rust_compiller"):
+        if owner in before:
+            paths[owner] = DRAFT / "build/server/tests/fixtures" / owner
     paths.update({n: DRAFT / "packages" / n for n in ("darwin_io", "linux_net")})
     pins = {n: read(p / "package.json") for n, p in paths.items()}
     for name, row in before.items():

@@ -77,7 +77,7 @@ def check_output(artifact, work, label, expected_status, expected_bytes=b""):
 def check_directory_read(client, root):
     for dependency in ("builtin", "syscalls", "stdlib"):
         stdlib = client.call("import_package", {"path": str(PACKAGES / dependency)})
-    original = (PACKAGES / "bootstrap_rust_compiller" / "package.json").read_bytes()
+    original = (SERVER / "tests/fixtures/bootstrap_rust_compiller" / "package.json").read_bytes()
     assert original
     caller = publish_package(client.call, "directory_read_probe", {"stdlib": stdlib}, [
         *export("read_row", '(path: ByteSlice, bytes: "&mut [U8]") -> I32', READ_ROW),

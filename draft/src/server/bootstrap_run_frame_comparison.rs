@@ -281,7 +281,7 @@ pub(super) fn compare(
 #[test]
 fn archived_run_frame_matches_its_complete_hosted_lowering() -> Result<()> {
     let owner = crate::bootstrap_tokens::OWNER;
-    let path = std::path::Path::new(crate::native_projection::PACKAGES).join(owner);
+    let path = std::path::Path::new(crate::native_projection::PACKAGES).join(crate::bootstrap_tokens::ARCHIVE);
     let package = crate::Server::load_snapshot(&path)?.0.package();
     let bootstrap = crate::framing_projection::lower_entry(owner, &package)?;
     let file = syn::parse_file(&bootstrap.output.source).map_err(validation)?;

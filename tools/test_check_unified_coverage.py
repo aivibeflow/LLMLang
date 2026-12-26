@@ -71,11 +71,11 @@ class CatalogTests(unittest.TestCase):
 
         result = catalog_inventory(ROOT / "draft")
         self.assertEqual((result["roots"], result["bound"], result["private"], result["unified"]),
-                         (23, 582, 49, 97))
+                         (23, 580, 19, 132))
+        self.assertEqual(result["compiler_replaced"], 33)
         self.assertEqual(result["stdio_replaced"], 4)
         self.assertEqual({name: [pin[:8] for pin in pins] for name, pins in result["detached"].items()},
-                         {"packages/bootstrap_rust_compiller": ["184ee038"],
-                          "packages/syscalls": ["20e8194f", "b3922bab", "ce9b2060"]})
+                         {"packages/syscalls": ["20e8194f", "b3922bab", "ce9b2060"]})
 
     def test_reject_stale_stdio_import_and_same_count_debug_drift(self):
         from pathlib import Path
@@ -88,9 +88,23 @@ class CatalogTests(unittest.TestCase):
             ("manifest", b'"dependencies":{', b'"dependencies":{"bootstrap_scalar_stdio":"1",', "stale V15"),
             ("functions", b'"arch":""', b'"arch":"x86_64"', "row digests differ"),
         ):
-            path = base / "packages/bootstrap_rust_compiller" / (table + ".json")
+            path = base / "packages/stdlib" / (table + ".json")
             changed = original(path).replace(before, after, 1)
             self.assertNotEqual(changed, original(path))
             with patch.object(Path, "read_bytes", lambda p: changed if p == path else original(p)):
                 with self.assertRaisesRegex(ValueError, message):
                     catalog_inventory(base)
+
+    def test_reject_changed_compiler_evidence_with_same_length(self):
+        from pathlib import Path
+        from unittest.mock import patch
+        from check_unified_coverage import ROOT, catalog_inventory
+
+        base = ROOT / "draft"
+        original = Path.read_bytes
+        path = base / "packages/bootstrap_rust_compiller/verification_runs.dump"
+        raw = original(path)
+        changed = raw[:-1] + bytes([raw[-1] ^ 1])
+        with patch.object(Path, "read_bytes", lambda p: changed if p == path else original(p)):
+            with self.assertRaisesRegex(ValueError, "changed compiler verification_runs dump"):
+                catalog_inventory(base)

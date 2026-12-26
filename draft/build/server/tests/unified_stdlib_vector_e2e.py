@@ -9,6 +9,7 @@ import re
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_spg_framing_e2e import historical_package
 from bootstrap_project_subcommands_e2e import CAPACITY, CAPACITY_LSX, OFFSET as FRAME_OFFSET, emit_compiler
 from bootstrap_spg_framing_e2e import field_bytes
 from bootstrap_offset_reference import offset_hash
@@ -52,7 +53,7 @@ BUILD_PREFIX = {**BUILD, "package_name": COMPILER}
 
 
 def author_prefix(client, provider, vector_signatures):
-    package = DRAFT / "packages" / COMPILER
+    package = historical_package(COMPILER)
     row, = (row for row in json.loads((package / "functions.json").read_bytes()) if row["implHash"] == PREFIX)
     signature, = (prototype["functionSignatureContent"]
                   for prototype in json.loads((package / "function_signatures.json").read_bytes())
@@ -101,7 +102,7 @@ def author_prefix(client, provider, vector_signatures):
 
 def author_offset_emitter(client, prefix_pin):
     emitter, = (row for row in json.loads(
-        (DRAFT / "packages" / COMPILER / "functions.json").read_bytes())
+        (historical_package(COMPILER) / "functions.json").read_bytes())
         if row["implHash"].startswith("e9b8e772"))
     def operations(name, signature, body):
         function = public_function(COMPILER, name, signature, body)
@@ -1234,7 +1235,7 @@ def execute_link_emitters(work, artifact, level):
 def execute_row_projector(work, artifact, level, *, active_mode_three_links=None):
     symbol = artifact["exports"][f"{COMPILER}.row_projector"]
     capacity = historical_row(CAPACITY)
-    signatures = json.loads((DRAFT / "packages" / COMPILER / "function_signatures.json").read_bytes())
+    signatures = json.loads((historical_package(COMPILER) / "function_signatures.json").read_bytes())
     capacity_signature, = (row["functionSignatureContent"] for row in signatures
                            if row["functionSignatureHash"] == capacity["functionSignatureHash"])
     assert (capacity["arch"], capacity["os"]) == ("", "")
@@ -1365,7 +1366,7 @@ fn main() {{
 
 def execute_projector_cluster(work, artifact, level, historical):
     signatures = {row["functionSignatureHash"]: row["functionSignatureContent"] for row in json.loads(
-        (DRAFT / "packages" / COMPILER / "function_signatures.json").read_bytes()
+        (historical_package(COMPILER) / "function_signatures.json").read_bytes()
     )}
     def row_frame(row):
         pin, contract, signature = (row[k].encode() for k in ("implHash", "providedContractHash", "functionSignatureHash"))

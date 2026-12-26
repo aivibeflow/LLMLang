@@ -16,7 +16,7 @@ import tempfile
 
 HERE = Path(__file__).resolve().parent
 ROOT = HERE.parents[2]
-DECLARATION = ROOT / "draft/packages/bootstrap_rust_compiller/package.json"
+DECLARATION = ROOT / "draft/build/server/tests/fixtures/bootstrap_rust_compiller/package.json"
 DECLARATION_SHA = "e081dcd1ddace7dfabef90974d03cfa1512ea42048178cbd24d2bad8c9cfde79"
 SENTINEL = 0xA5
 

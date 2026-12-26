@@ -11,6 +11,7 @@ pub(super) const PACKAGES: &str = concat!(env!("CARGO_MANIFEST_DIR"), "/../../pa
 pub(super) fn archive_path(owner: &str) -> std::path::PathBuf {
     Path::new(PACKAGES).join(match owner {
         crate::framing_projection::OWNER => crate::framing_projection::ARCHIVE,
+        crate::bootstrap_tokens::OWNER => crate::bootstrap_tokens::ARCHIVE,
         "bootstrap_scalar_stdio" => "../build/server/tests/fixtures/bootstrap_scalar_stdio",
         name => name,
     })

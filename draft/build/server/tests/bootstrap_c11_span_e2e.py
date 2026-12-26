@@ -444,7 +444,7 @@ def check_closed_bundle(work, level, bundle, command, site_probe, selected, pins
     # A validly framed callee with changed bytes cannot pass exact row admission.
     offset_change = offset.replace(b"255_i32", b"254_i32", 1)
     assert offset_change != offset and len(offset_change) == len(offset)
-    _, validator_row = bundled_fields_row(PACKAGES / COMPILER, VALIDATOR)
+    _, validator_row = bundled_fields_row(historical_package(COMPILER), VALIDATOR)
     stale = caller.replace(b"end = last + 1_i32", b"end = last + 2_i32", 1)
     swapped = caller.replace(b", input, last)", b", input, @swap@)", 1)
     swapped = swapped.replace(b", input, end)", b", input, last)", 1).replace(b", input, @swap@)", b", input, end)", 1)
@@ -572,7 +572,7 @@ def main():
                 )
                 assert capacity_pins[0] == CAPACITY
                 observer = make_byte_observer(client, imports["bootstrap_spg_framing"])
-                package = PACKAGES / COMPILER
+                package = historical_package(COMPILER)
                 functions = observe(observer, package, "functions")
                 signatures = observe(observer, package, "function_signatures")
                 capacity_row = row_bytes(functions, capacity_pins[0], 6) + row_bytes(signatures, capacity_pins[2], 2)

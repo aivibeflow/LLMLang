@@ -25,7 +25,7 @@ at version `2`. Updating the reader dependency changed the publication
 and verification context. The 51 function implementations retain their
 identities.
 
-The fixture imports the exact [v24 compiler](../../../../../packages/bootstrap_rust_compiller)
+The fixture imports the exact [v24 compiler](../bootstrap_rust_compiller)
 snapshot and walks the MCP-resolved call graph from both Linux bindings.
 It counts portable dependencies reached by source calls. Host glue that
 the native backend inserts, including runtime allocation and cleanup,

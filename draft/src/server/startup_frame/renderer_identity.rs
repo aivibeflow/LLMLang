@@ -58,7 +58,7 @@ impl VisitMut for ActiveSizeSpelling {
 
 fn archive() -> Result<Block> {
     let functions: Vec<Value> = serde_json::from_str(include_str!(
-        "../../../packages/bootstrap_rust_compiller/functions.json"
+        "../../../build/server/tests/fixtures/bootstrap_rust_compiller/functions.json"
     ))?;
     let row = functions
         .iter()
@@ -74,7 +74,7 @@ fn archive() -> Result<Block> {
 }
 
 fn archived_owner() -> Result<Program> {
-    Ok(Server::load_snapshot(&Path::new(PACKAGES).join("bootstrap_rust_compiller"))?.0)
+    Ok(Server::load_snapshot(&Path::new(PACKAGES).join(crate::bootstrap_tokens::ARCHIVE))?.0)
 }
 
 fn active_replay_source(mut syntax: Block) -> String {

@@ -16,13 +16,14 @@ import shutil
 import subprocess
 from tempfile import TemporaryDirectory
 
+from bootstrap_spg_framing_e2e import historical_package
 from mcp_e2e import DRAFT
 from bootstrap_current_frame_preflight_e2e import import_receipt
 from bootstrap_current_stdio_preflight_e2e import build_input
 from bootstrap_projected_host_returning_io import capture_emission, check as check_returning_io
 from unified_duplicates_e2e import session
 
-COMPILER = DRAFT / "packages/bootstrap_rust_compiller"
+COMPILER = historical_package("bootstrap_rust_compiller")
 ARCHIVE_HELPER = "d5f79482a5e0eacb22931e917090eef116215f2824d4f10325e92df0a180bd26"
 ARCHIVE_FRAME = "55968948544817feadaeddee8153768c8cfa004bdd3e35ba8aefce0b8b4d9c45"
 STDIO = "bootstrap_scalar_stdio"

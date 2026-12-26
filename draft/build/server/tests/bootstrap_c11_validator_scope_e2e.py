@@ -357,10 +357,10 @@ def source_admission_probe(client, imported, fixture, pins):
     # executable fixture synchronized with that derivation.
     rows = {row["implHash"]: row["canonicalBody"].strip()
             for row in json.loads((LOWERING / "functions.json").read_bytes())}
-    span, validator = admissions(PACKAGES / COMPILER)
+    span, validator = admissions(historical_package(COMPILER))
     assert rows[SPAN_TOKENS] == span
     assert rows[VALIDATOR_TOKENS] == validator
-    assert rows[SOURCE_ADMISSION] == row_admission(PACKAGES / COMPILER, SPAN_TOKENS, VALIDATOR_TOKENS)
+    assert rows[SOURCE_ADMISSION] == row_admission(historical_package(COMPILER), SPAN_TOKENS, VALIDATOR_TOKENS)
     declarations = []
     for label, mode, start in (("span", 1, 448), ("validator", 2, 704)):
         for kind, target in (("typed", SOURCE_ADMISSION), ("legacy", LEGACY_ENVELOPE)):
@@ -1081,7 +1081,7 @@ def main():
                 _, pins = publish_exact_validator(client, COMPILER_SNAPSHOT)
                 assert pins["validate"][0] == VALIDATOR
                 observer = make_byte_observer(client, imported["bootstrap_spg_framing"])
-                selected = observe_functions(observer, PACKAGES / COMPILER, pins)
+                selected = observe_functions(observer, historical_package(COMPILER), pins)
                 prepared = compiler_package(client, fixture, prepared_spg=True)
                 sites = source_site_probe(client, fixture)
                 admissions_probe = source_admission_probe(client, imported, fixture, pins)
