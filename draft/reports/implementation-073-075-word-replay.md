@@ -67,6 +67,44 @@ proof counted by the request is outside the owner's published rows.
 The package version remains
 `f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a`.
 
+## Matched checks
+
+The base reader and the checker from
+`0f571245a76a87154b26d829bb93af083ed2e347` used identical refreshed
+package inputs in clean File and SQLite stores. A third arm altered
+only the submitted header witness while retaining its query key and
+the original run ID. Each store gave the following results. The
+[paired observations](implementation-073-075-word-replay.json)
+record each digest and distinguish starts from cache lookups.
+
+| Per store | Previous reader | Current reader | Damaged header |
+| --- | ---: | ---: | ---: |
+| Direct Z3 checks on provider imports | 3 | 3 | 3 |
+| Direct Z3 checks on framing import | 4 | 4 | 4 |
+| Cold framing checks with a distinct replayed package key | 50 | 51 | 50 |
+| Cold framing checks sent to Z3 | 2 | 1 | 2 |
+| Distinct exact queries sent across imports and verification | 9 | 8 | 9 |
+
+The 52 keys are the disjoint union of portable hits and direct
+checks at cold framing verification. The wrapper recorded the actual
+SMT inputs independently of the server counters. Only the header
+disappeared from the solver set. The other framing wire begins
+`a948853c`. The damaged input fell back to the exact original solver
+set. The matched checks preserved package identities and the verification
+projection. Package status stayed PARTIALLY_VERIFIED. Warm, commit and
+restart each used one local row plus 51 rechecked package rows in
+the current reader and two local rows plus 50 package rows in the
+previous reader. Neither started any additional solver checks.
+The damaged comparison ended after cold verification.
+
+All 17 focused Rust tests passed including the independent Z3 oracle.
+The captured header was UNSAT and all eight changed scripts were SAT.
+Changes covered byte order, shifts, length, limit and comparison direction.
+Tests also rejected substitutions at every proof byte, truncation,
+trailing data, a stale registry digest and the wrong fragment route.
+Packing controls span output widths 2 through 64 and include
+overshifts, reversed concatenation, malformed sorts and resource limits.
+
 ## Reproduction
 
 Build BASE from the commit above and NEW from this checkpoint with

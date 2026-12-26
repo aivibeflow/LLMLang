@@ -5,11 +5,10 @@ import json
 import os
 from pathlib import Path
 
-from framing_certificates_target import FRAGMENTS, FRAMING, PACKAGES, run, validate
+from framing_certificates_target import FRAGMENTS, FRAMING, HEADER, PACKAGES, run, validate
 from package_certificates_target import FORMAT, queries_sent, traced_z3
 
 HERE = Path(__file__).resolve().parent
-HEADER = "640ab87e027b939bcfaae39514e6bd82ca6eb96d5b16154aa2a9e02cd19cfc87"
 
 
 def compare(root):
@@ -29,8 +28,8 @@ def compare(root):
             cold = rows[4]
             for row in rows:
                 if "projection" in row:
-                    semantics.add(tuple(row[k] for k in ("version", "projection", "checks", "status") if k in row)
-                                  + (tuple(row["queries"]),))
+                    semantics.add((rows[3]["version"], row["projection"], row["checks"],
+                                   row["status"], tuple(row["queries"])))
             solved, hits = set(cold["solved"]), set(cold["proofs"])
             assert len(solved | hits) == 52 and not solved & hits
             assert (HEADER in hits) == (mode == "consume")

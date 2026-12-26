@@ -18,6 +18,7 @@ EXPECTED = {"ordering_trit(result)", "selected_record_writes()"}
 TOTAL = FRAMING_PACKAGE_HITS
 PRIOR = 46
 GROUND = 50
+HEADER = "640ab87e027b939bcfaae39514e6bd82ca6eb96d5b16154aa2a9e02cd19cfc87"
 FRAGMENTS = "llmlang-sequence-fragments/v1"
 SEQUENCE = "llmlang-sequence-valuation/v1"
 INVENTORY = json.loads(CATALOG.read_bytes())["packages"]
@@ -94,6 +95,11 @@ def compare_damaged(directory, paired):
                 refused = {c["query"] for c in checks if (c["reuse"] or {}).get("run_id") in changed}
                 assert len(refused) == 4 and refused.isdisjoint(solved)
                 solved |= refused
+            else:
+                # The pre-ground reader also lacks selector 5. This control
+                # damages only selector 4, leaving the header usable.
+                assert rows[-1]["proofs"][HEADER]["selector"] == 5
+                solved.remove(HEADER)
             assert solved == set(rows[-1]["solved"])
 
 
@@ -225,7 +231,7 @@ def run(binary, root, source, mode, store):
             word, = [r for r in issued if r["certificate"]["format"] == FRAGMENTS]
             proof = b64decode(word["certificate"]["payload"], validate=True)
             assert proof[64] == 5 and len(proof) == 322
-            assert proof[:64].decode() == "640ab87e027b939bcfaae39514e6bd82ca6eb96d5b16154aa2a9e02cd19cfc87"
+            assert proof[:64].decode() == HEADER
             output = Path(pub["package_path"])
             for f in source.iterdir():
                 if f.suffix in (".dump", ".pb") and not f.name.startswith("verification_runs."):
