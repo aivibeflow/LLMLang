@@ -17,6 +17,9 @@ impl Plan {
         if self.0.is_empty() {
             return Ok(String::new());
         }
+        if !executable && self.1.is_empty() {
+            return Err(validation("direct image requires checked static layouts"));
+        }
         let mut definitions = TokenStream::new();
         let mut stores = TokenStream::new();
         let mut records = BTreeSet::new();
@@ -223,7 +226,32 @@ mod tests {
 
     #[test]
     fn native_static_closed_arithmetic_matches_checked_projection() -> Result<()> {
+        probe_closed_constructor(Probe::Arithmetic)
+    }
+
+    #[test]
+    fn native_static_checked_helper_matches_checked_projection() -> Result<()> {
+        probe_closed_constructor(Probe::Leaf)
+    }
+
+    #[test]
+    fn native_static_helper_chain_matches_checked_projection() -> Result<()> {
+        probe_closed_constructor(Probe::Chain)
+    }
+
+    #[test]
+    fn native_static_signed_image_matches_checked_projection() -> Result<()> {
+        probe_closed_constructor(Probe::Signed)
+    }
+
+    enum Probe { Arithmetic, Leaf, Chain, Signed }
+
+    fn probe_closed_constructor(probe: Probe) -> Result<()> {
         use crate::changes::initializer_fixture as init;
+        let with_helper = matches!(probe, Probe::Leaf | Probe::Chain);
+        let signed = matches!(probe, Probe::Signed);
+        let kind = if signed { "I8" } else { "U8" };
+        let predicate = if signed { "record_result(n = -42)" } else { "record_result(n = 42)" };
         for store in [crate::StateStore::File, crate::StateStore::Sqlite] {
             let dir = crate::tests::private_state_directory();
             let mut server = Server::open_with_store(dir.path(), store)?;
@@ -238,9 +266,9 @@ mod tests {
             let mut ops = init::declarations();
             ops.extend([
                 json!({"op":"put_structure","id":"state","name":"arithmetic.State","parents":[],
-                    "copy_policy":"copyable","fields":[{"name":"n","type":"U8"}]}),
+                    "copy_policy":"copyable","fields":[{"name":"n","type":kind}]}),
                 json!({"op":"put_contract","id":"claim","rules":[{"kind":"ensures",
-                    "predicate":"record_result(n = 42)"}]}),
+                    "predicate":predicate}]}),
                 json!({"op":"put_function","id":"main","signature":"() -> ExitStatus",
                     "arch":"x86_64","os":"linux","provided_contract":{"local":"empty"},
                     "canonical_body":"{ return 9i32; }"}),
@@ -250,21 +278,64 @@ mod tests {
                     "arch":"x86_64","os":"linux","expected_implementation":null}),
                 json!({"op":"set_entry_point","implementation":{"local":"main"},"expected_implementation":null}),
             ]);
+            if with_helper {
+                ops.extend([
+                    json!({"op":"put_contract","id":"requires","rules":[
+                        {"kind":"requires","predicate":"x <= 41"},
+                        {"kind":"ensures","predicate":"result == x + 1"}]}),
+                    json!({"op":"put_function","id":"helper","signature":"(x: U8) -> U8",
+                        "provided_contract":{"local":"requires"},
+                        "canonical_body":"{ return x + 1u8; }"}),
+                ]);
+            }
             let types = stage("types", json!(0), json!(ops))?;
             let pin = types["identities"]["state"].as_str().unwrap();
             let claim = types["identities"]["claim"].as_str().unwrap();
-            let body = stage("body", types["revision"].clone(),
-                json!([init::constructor(pin, "n: (6u8 * 8u8) - 6u8", claim)]))?;
+            let mut revision = types["revision"].clone();
+            let fields = if signed {
+                "n: (-6i8 * 8i8) + 6i8".into()
+            } else if matches!(probe, Probe::Chain) {
+                let helper = &types["identities"]["helper"];
+                let required = &types["identities"]["requires"];
+                let inner = format!("call({helper}, {required}, x)");
+                let wrapper = format!("{{ return call({helper}, {required}, {inner}); }}");
+                let chain = stage("wrapper", revision, json!([
+                    {"op":"put_contract","id":"twice","rules":[
+                        {"kind":"requires","predicate":"x <= 40"},
+                        {"kind":"ensures","predicate":"result == x + 2"}]},
+                    {"op":"put_function","id":"wrapper","signature":"(x: U8) -> U8",
+                        "provided_contract":{"local":"twice"},"canonical_body":wrapper}
+                ]))?;
+                revision = chain["revision"].clone();
+                format!("n: call({}, {}, 5u8 * 8u8)", chain["identities"]["wrapper"], chain["identities"]["twice"])
+            } else if with_helper {
+                let helper = &types["identities"]["helper"];
+                let required = &types["identities"]["requires"];
+                format!("n: call({helper}, {required}, call({helper}, {required}, 5u8 * 8u8))")
+            } else {
+                "n: (6u8 * 8u8) - 6u8".into()
+            };
+            let body = stage("body", revision,
+                json!([init::constructor(pin, &fields, claim)]))?;
             let selected = stage("slot", body["revision"].clone(),
                 json!([init::slot(pin, body["identities"]["init"].as_str().unwrap(), claim)]))?;
             server.call("commit_workspace", json!({"workspace_id":workspace["workspace_id"],
                 "expected_revision":selected["revision"]}))?;
             let program = server.active_unified("arithmetic")?.unwrap().1;
-            let plan = publication::target_members(&server, program, native::LINUX_X86_64, false)?.static_plan()?;
+            let plan = publication::target_members(&server, program, native::LINUX_X86_64, false)?.static_plan_for(native::LINUX_X86_64)?;
             assert_eq!(plan.0.len(), 1);
             let symbol = format!("llmlang_slot_{}", plan.0[0].0);
+            let expected = if signed { "-42i8" } else { "42u8" };
             let source = plan.definitions(true)? + &plan.startup("fn main(){ hook(); }", "main")?
-                + &format!("fn hook(){{unsafe {{let s=(&*core::ptr::addr_of!({symbol})).assume_init_ref(); assert_eq!(s.0,42u8);}}}}");
+                + &format!("fn hook(){{unsafe {{let s=(&*core::ptr::addr_of!({symbol})).assume_init_ref(); assert_eq!(s.0,{expected});}}}}");
+            let source = if signed {
+                let mut missing = plan.clone();
+                missing.1.clear();
+                assert!(missing.definitions(false).is_err());
+                let image = plan.definitions(false)?;
+                assert!(!image.contains("llmlang_initialize_statics"));
+                format!("{image} fn main(){{unsafe {{assert_eq!((*core::ptr::addr_of!({symbol})).0,{expected});}}}}")
+            } else { source };
             let path = dir.path().join("arithmetic.rs");
             let exe = dir.path().join("probe");
             fs::write(&path, source)?;

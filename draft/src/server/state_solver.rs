@@ -1720,7 +1720,12 @@ impl Cache {
         {
             let rules = job["rules"].as_array()?.iter().filter(|r| r["kind"] == "invariant").collect::<Vec<_>>();
             if rows.len() != rules.len() || !rows.iter().zip(rules).all(|(row, rule)| {
-                row["kind"] == "structure_construction" && row["state"] == job["construction"]["fields"]
+                row["kind"] == "structure_construction"
+                    && row["state"] == job["construction"]["fields"]
+                    && row.get("component_path") == job["construction"].get("component_path")
+                    && row.get("root_struct_impl_hash") == job["construction"].get("root_struct_impl_hash")
+                    && row.get("root_layout_hash") == job.get("root_layout_hash")
+                    && row.get("root_type_hash") == job.get("root_type_hash")
                     && ["implementation_hash", "struct_impl_hash", "contract_hash", "type_hash", "layout_hash"]
                         .iter().all(|k| row[*k] == job[*k])
                     && row["rule_hash"] == rule["rule_hash"]

@@ -529,7 +529,19 @@ pub(super) fn project(
     let (named, mut node) =
         parent_record::project_with_factory(&sig.typed, source, &ty, &refs).map_err(validation)?;
     let ast = node.ast(&ty).map_err(validation)?;
-    if nested_literal {
+    let closed = sig.typed["parameters"] == json!([]) && matches!(&node, Initializer::Record {..});
+    fn arithmetic(n: &Initializer) -> bool {
+        match n {
+            Initializer::Record { members, .. } => members.iter().any(|(_, v)| arithmetic(v)),
+            Initializer::Fallible { complete, .. } => arithmetic(complete),
+            Initializer::Arithmetic { .. } => true,
+            _ => false,
+        }
+    }
+    if arithmetic(&node) && !(closed && relation) {
+        return Err(validation("closed component arithmetic requires record_result"));
+    }
+    if nested_literal || (closed && relation) {
         // The additional ADR-062 shape has no parent, factory, moves,
         // fallible completion or cleanup. Validate before specialization.
         llmlang_spg::structure_layout::closed_nested_return(&node, root, &layout, &|pin, hash| {
@@ -629,7 +641,7 @@ pub(super) fn project(
     } else {
         node
     };
-    if relation && !matches!(&node, Initializer::Projected {guard:false,..} | Initializer::Sources {..}) {
+    if relation && !closed && !matches!(&node, Initializer::Projected {guard:false,..} | Initializer::Sources {..}) {
         return Err(validation("typed record_result needs a direct projected constructor"));
     }
     if relation {
@@ -657,6 +669,13 @@ pub(super) fn project(
         }
     } else {
         plan.construct(complete, root, &layout, &mut Vec::new(), None)?;
+        if closed && relation {
+            for job in &mut plan.jobs {
+                if job["construction"]["fields"].as_object().unwrap().values().any(|v| v.get("integer").is_some()) {
+                    job["construction"]["component_inputs"] = json!([]);
+                }
+            }
+        }
     }
     lower_word_literals(&mut syntax, plan.used[root].target_abi_profile())?;
     for job in &mut plan.jobs {

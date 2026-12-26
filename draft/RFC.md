@@ -3652,13 +3652,25 @@ and affected selection through ordinary publication.
 
 The current toolchain admits the empty function contract for these
 closed constructors, including records without structure contracts.
-For a flat unsigned record the provided and required pins may also select
+For integer records the provided and required pins may also select
 the same single unconditional `record_result` guarantee. Spell every field
 in declaration order with its exact decimal result, as in
-`record_result(n = 42, other = 5)`. A direct record literal can use
+`record_result(n = 42, other = 5)`. Use a complete physical path for
+each nested integer leaf, for example
+`record_result(left.x = -2, right.x = 7)`. Check each component invariant
+and the result independently. A closed signed leaf may use addition,
+subtraction and multiplication at one explicit width. Check every
+intermediate before use. A direct record literal can use
 closed checked unsigned field expressions. Check the range at each
 operation, the divisor at each division and the destination width of
-each proof-mode conversion. Reject all other initializer calls.
+each proof-mode conversion. A flat direct constructor with this result
+guarantee may use the closed U8 helper calls described in the
+[typed AST implementation](adr/implementation-073-075-ast.md#initializers-for-package-statics).
+Resolve every exact required pin, check each actual argument against
+the precondition and verify each selected helper over its entire declared
+domain. Require a finite acyclic graph of these helpers and check every
+intermediate width and call precondition in evaluation order.
+Reject all other initializer calls.
 The supported Linux x86-64 profile checks one direct typed record
 return or a closed nested record tail expression. Require exact layout
 pins and copyable records without resources or cleanup. Verify the

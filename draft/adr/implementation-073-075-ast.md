@@ -78,15 +78,65 @@ without a structure contract under the empty function contract. Check
 every field type and literal independently. For a nested literal use the
 existing `parent_record` tree and the selected layout chain, including a
 record with structure fields and no parents. Require an explicit record
-at each occurrence. No call, partial completion, move, enum conversion,
+at each occurrence. No nested record factory, partial completion, move, enum conversion,
 word cast, cleanup or resource can enter the static value. The profile
 currently requires Linux x86-64 and copyable declarations. The function
-contract may be empty. A flat unsigned direct return also supports identical
+contract may be empty. A fixed integer return also supports identical
 provided and required pins for one unconditional `ensures` rule, exactly
 `record_result(n = 42, other = 5)` for these two fields and values.
 Construct the complete mapping in declaration order from the checked
 values and compare it to the stored predicate during graph admission.
-The ordinary result verifier checks the original body separately.
+The ordinary result verifier checks field arithmetic separately.
+
+For a closed nested return, qualify every integer assignment by the
+full physical path, including repeated components. A nullary signature
+has no input roles or input invariant assumptions. Use the exact output
+shape and the independently checked construction expressions. Prove
+each component's invariant at its declared boundary as well as the
+complete public mapping. Retain implementation, root and component
+type and layout pins, rule, boundary and occurrence path in the
+function evidence. A slot adds no proof subject.
+
+A closed signed integer field can use same-width addition, subtraction
+and multiplication of explicit I8, I16, I32 or I64 literals. Each
+intermediate is a safety goal. Build-time evaluation separately checks
+the range before passing a result to its parent. For the nested arithmetic
+form require the result guarantee. The complete projection must match
+the canonical decimal mapping, such as
+`record_result(left.x = -2, right.x = 7)`. Compare the layout derived
+for image installation to the selected constructor layout. A direct
+entry needs a fully materialized image without an initialization call.
+See [signed and nested recovery](../reports/static-typed-paths.md).
+
+A flat field under the nonempty guarantee may call a local portable
+`(x: U8) -> U8` function with exactly `requires x <= K` and
+`ensures result == x + D` for decimal U8 constants K and D. Its single
+return reads `x` once, followed by one or more checked additions of
+U8 literals on the right or direct unary applications of such helpers.
+Require identical provided and required contracts at every edge.
+Keep every argument and both pins in the original typed trees.
+
+Visit the selected finite graph in postorder. Refuse missing nodes and
+edges to active ancestors. Within one immutable resolution, reuse a
+completed result only for the exact implementation and contract pair.
+Starting with offset zero, the value after each step is `x + offset`.
+Before a call, require `K + offset` within the child's input bound.
+Add the child's independently derived increment or the literal. Check
+the new offset and `K + offset` both fit U8. Since each step is monotone
+with nonnegative increment, these checks cover all inputs from zero to K.
+Require the final offset to equal D. This proves the projection by
+induction over completed children. Finite expressions and decreasing
+dependency height establish termination separately from purity.
+
+For verification and lowering, evaluate each closed argument once,
+check it against the selected bound and use the proved increment.
+Compare original typed site order with named syntax before lowering.
+Keep ordinary body and call obligations for every helper, the conjunction
+of actual preconditions for each constructor call obligation and the
+full constructor result and invariant checks. Changing a transitive
+implementation or required contract entails repinning each affected
+caller through the constructor. The slot still pins only its own
+initializer call. See the [diamond replay](../reports/static-helper-dag.md).
 
 For flat unsigned fields, retain the original expression AST. Evaluate
 literal leaves, same-width checked addition, subtraction, multiplication,

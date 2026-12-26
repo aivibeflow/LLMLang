@@ -565,7 +565,7 @@ Each selected package version chooses one revision per declared local name. Sele
 
 An initializer change from 0 to 1 changes ContentHash and VersionHash and rebuilds startup initialization while preserving unchanged function ImplHash. Recheck proofs that consume the initial value against the selected ContentHash. Unrelated proofs and proofs using only type or invariant facts may replay when all exact consumed premises and other proof inputs still match. A VersionHash change alone does not invalidate them.
 
-Excluded: a version stamp, any initializer outside the closed literal profile of ADR-062, and any access from another package.
+Excluded: a version stamp, any initializer outside the closed build-time call profile of ADR-062, and any access from another package.
 
 ### 4.7 Interfaces and tables reused unchanged
 

@@ -125,7 +125,7 @@ fn test(e: &Expr, args: &[Value]) -> Result<Test> {
     Ok(Test::Compare { left, op, right })
 }
 
-fn parse(e: &Expr, args: &[Value], refs: &[ScalarReference]) -> Result<Init> {
+pub(super) fn parse(e: &Expr, args: &[Value], refs: &[ScalarReference]) -> Result<Init> {
     Ok(match strip(e) {
         Expr::If(branch) => {
             let (a, b) = super::super::scalar_choice(branch).ok_or_else(bad)?;

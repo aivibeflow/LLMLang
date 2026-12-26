@@ -138,7 +138,9 @@ pub(super) fn job(
     let mut job = obligation.clone();
     let mut script = String::new();
     let mut goals = Vec::new();
-    let flat = parameters.iter().all(|p| p["type"].is_string());
+    let closed = parameters.is_empty() && row["canonical_body"]["body"]["kind"]
+        == llmlang_spg::named_function_text::parent_record::KIND;
+    let flat = !closed && parameters.iter().all(|p| p["type"].is_string());
     let (types, output, premises) = if flat {
         let mut types = Fields::new();
         for p in sig["parameters"].as_array().unwrap() {
@@ -281,6 +283,15 @@ pub(super) fn job(
             .iter()
             .find(|j| j["construction"]["component_path"] == json!([]))
             .ok_or_else(|| validation("missing root construction"))?;
+        let mut resolved;
+        let construction = if closed {
+            if construction.get("projected_input").is_some() || premises["input"] != json!([]) {
+                return Err(validation("unexpected closed constructor input"));
+            }
+            resolved = construction.clone();
+            resolved["construction"]["component_inputs"] = json!([]);
+            &resolved
+        } else { construction };
         let mut input = premises["input"].clone();
         if construction["projected_input"].get("sources").is_none() {
             for r in input.as_array_mut().unwrap() {
@@ -288,7 +299,7 @@ pub(super) fn job(
             }
         }
         if construction["construction"]["parameters"] != json!(types)
-            || construction["projected_input"]["rules"] != input
+            || (!closed && construction["projected_input"]["rules"] != input)
         {
             return Err(validation("typed record_result input context mismatch"));
         }
