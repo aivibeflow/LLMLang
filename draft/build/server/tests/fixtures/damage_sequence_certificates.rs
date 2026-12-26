@@ -50,15 +50,32 @@ fn main() {
         })
         .map(|(id, _)| id.clone())
         .collect();
+    // Damage only the active subjects when the archive also retains
+    // certificates for the same wires under earlier runtime premises.
+    let mut ids = ids;
+    for (prior, current) in [
+        ("f81f1981ade3baf401708edd9afa23655d8021f534151212c604079cc9db0708",
+         "339898de7a7c5ed805da27f23172295c45c8bad9acb2a359b9cf3faf7ea331f9"),
+        ("aa053cbfe0bb30792e22344f48c351885b3a5a04ec93be5c31d2d9ff71d12359",
+         "1816c56901038a52a2ea1695528c83b863aa772dfe9b17fc61308f4498308211"),
+        ("f5480599b118edf8a2ab7de24cdba13beb5373e013bf5621fc50941234b54615",
+         "116646f37bfc90b5e835475c653bc154691765bebde43b0f8b8ed96ca90531e7"),
+    ] {
+        if ids.iter().any(|id| runs[id]["obligation_hash"] == current) {
+            assert!(ids.iter().any(|id| runs[id]["obligation_hash"] == prior));
+            ids.retain(|id| runs[id]["obligation_hash"] != prior);
+        }
+    }
     // Retain the historical trap context as a negative control.
-    let ids = if cstring && ids.len() == 5 {
+    let ids = if cstring && ids.len() == 6 {
         let old = "2bb7afbaa41d165258ddcec41985b7aa72380b5a3d63340091fb6db450d5e5d2";
         let previous = "73269a7aed6c84b6213c937137c136178afd0c3824504baa64908efcfc0868b7";
         assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == old));
         assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == previous));
         assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == "b153dcac3dc1a6c78524474f0c4bc6d48f6d47a90e445898685a1708957cfae6"));
         assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == "f44c0373e79080a9f2571baeca6f4b7daab7b826d2b4fc0c1b0985370830fa44"));
-        let current = "3c62006c689c767e0b9feb9c4bc033a67fc3357d4d4654b1a270756407253dfa";
+        assert!(ids.iter().any(|k| runs[k]["obligation_hash"] == "3c62006c689c767e0b9feb9c4bc033a67fc3357d4d4654b1a270756407253dfa"));
+        let current = "cc1bac2ad92a53bc313b3803fecc06cadfcfff788ac6ac64c5f84003c34c0bd2";
         let now: Vec<_> = ids.into_iter().filter(|k| runs[k]["obligation_hash"] == current).collect();
         assert_eq!(now.len(), 1);
         now

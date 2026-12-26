@@ -1,5 +1,11 @@
 //! Finite lexical release for noncopyable local records. The producer reads
-//! syntax. Replay uses a closed source grammar and the current SPG only.
+//! exact record literals and follows whole-local moves, including shadowing.
+//! Replay independently resolves bindings in the closed source grammar.
+//! The enclosing proof still requires the original bounded contract, record
+//! schema and exclusive disposer. Only one block-result transfer is modeled
+//! per early exit. It remains a counterexample to release in the inner scope.
+//! Partial moves, nested component cleanup and arbitrary provider effects
+//! require separate evidence and are outside this checker.
 use super::{native, proof_receipts::digest, sequence_proof, Package, Result};
 use serde_json::{json, Value};
 
@@ -101,10 +107,51 @@ fn subject(package: &Package, root: &str) -> Option<Value> {
     )
 }
 
-// Derive the initialized stack and unwind it on each syntactic edge.
-// Neither a release count nor the last return value can certify ownership.
-fn produce(q: &Value) -> Option<Value> {
-    use syn::{Expr, Stmt};
+// Each binding has its own drop position. A move consumes the source
+// slot and rebinds its exact record and acquisition at the new position.
+// Retain empty slots so a moved binding cannot resolve to an older shadow.
+#[derive(Default)]
+struct Locals {
+    slots: Vec<(syn::Ident, Option<usize>)>,
+    records: Vec<String>,
+}
+
+impl Locals {
+    fn take(&mut self, name: &syn::Ident) -> Option<usize> {
+        self.slots
+            .iter_mut()
+            .rev()
+            .find(|(id, _)| id == name)?
+            .1
+            .take()
+    }
+
+    fn bind(&mut self, local: &syn::Local) -> Option<usize> {
+        let syn::Pat::Ident(binding) = &local.pat else {
+            return None;
+        };
+        let init = local.init.as_ref()?;
+        if binding.by_ref.is_some() || binding.subpat.is_some() || init.diverge.is_some() {
+            return None;
+        }
+        let origin = match init.expr.as_ref() {
+            syn::Expr::Path(path) if path.qself.is_none() => self.take(path.path.get_ident()?)?,
+            value => {
+                self.records
+                    .push(super::native_record::exact_record_literal(value)?);
+                self.records.len() - 1
+            }
+        };
+        self.slots.push((binding.ident.clone(), Some(origin)));
+        Some(origin)
+    }
+
+    fn unwind(self) -> impl Iterator<Item = usize> {
+        self.slots.into_iter().rev().filter_map(|(_, slot)| slot)
+    }
+}
+
+fn bounded_source(q: &Value) -> Option<&str> {
     let source = q["body"].as_str()?;
     if source.len() > 4096
         || !source
@@ -114,13 +161,22 @@ fn produce(q: &Value) -> Option<Value> {
     {
         return None;
     }
+    Some(source)
+}
+
+// Derive the initialized stack and unwind it on each syntactic edge.
+// Neither a release count nor the last return value can certify ownership.
+fn produce(q: &Value) -> Option<Value> {
+    use syn::{Expr, Stmt};
+    let source = bounded_source(q)?;
     let block: syn::Block = syn::parse_str(source).ok()?;
     let mut rows = Vec::new();
     for stmt in block.stmts.split_last()?.1 {
         let Stmt::Expr(Expr::If(branch), None) = stmt else {
             return None;
         };
-        let mut stack = Vec::new();
+        let mut frame = Locals::default();
+        let mut values = Vec::new();
         let statements = branch.then_branch.stmts.as_slice();
         let mut early = false;
         let mut transfer = None;
@@ -136,7 +192,7 @@ fn produce(q: &Value) -> Option<Value> {
                 else {
                     return None;
                 };
-                transfer = Some(path.path.get_ident()?.to_string());
+                transfer = Some(path.path.get_ident()?);
                 early = true;
                 prefix
             }
@@ -145,8 +201,15 @@ fn produce(q: &Value) -> Option<Value> {
         for s in locals {
             match s {
                 Stmt::Local(local) => {
-                    let Expr::Struct(v) = &*local.init.as_ref()?.expr else {
+                    let origin = frame.bind(local)?;
+                    if frame.records[origin] != q["record"].as_str()? {
                         return None;
+                    }
+                    let Expr::Struct(v) = &*local.init.as_ref()?.expr else {
+                        if origin >= values.len() {
+                            return None;
+                        }
+                        continue;
                     };
                     let mut fields = v.fields.iter().map(|field| {
                         let Expr::Lit(l) = &field.expr else {
@@ -157,27 +220,25 @@ fn produce(q: &Value) -> Option<Value> {
                         };
                         i.base10_parse::<u64>().ok()
                     });
-                    stack.push((fields.next()??, fields.next()??, fields.next()??));
+                    values.push((fields.next()??, fields.next()??, fields.next()??));
                 }
                 Stmt::Expr(Expr::Return(_), Some(_)) => early = true,
                 _ => return None,
             }
         }
-        let acquired: Vec<_> = stack
+        let acquired: Vec<_> = values
             .iter()
             .map(|(id, _, keep)| json!([id, keep]))
             .collect();
         let outer = if let Some(name) = transfer {
-            let (id, live, keep) = stack.pop()?;
-            if name != format!("owner{id}") {
-                return None;
-            }
+            let (id, live, keep) = values[frame.take(name)?];
             json!([id, live, keep])
         } else {
             Value::Null
         };
         let mut exits = Vec::new();
-        while let Some((id, live, keep)) = stack.pop() {
+        for origin in frame.unwind() {
+            let (id, live, keep) = values[origin];
             exits.push(json!([id, live, keep]));
         }
         rows.push(json!({"count":acquired.len(),"failure":u8::from(early),"acquired":acquired,
@@ -200,43 +261,76 @@ fn replay(q: &Value, proof: &Value) -> Option<bool> {
         return None;
     }
     let record = q["record"].as_str()?;
-    let mut source = String::from("{ ");
+    let mut source = bounded_source(q)?.strip_prefix("{ ")?;
     let mut clean = true;
     for n in 0..=cap {
         for f in 0..=1 {
             let row = &rows[(2 * n + f) as usize];
-            source.push_str(&format!("if count == {n}i64 && failure == {f}i64 {{ "));
-            let moved = row["edge"] == "move";
-            if moved {
-                if n == 0 || f != 1 {
-                    return None;
-                }
-                source.push_str("let held = { ");
-                clean = false;
-            }
+            source =
+                source.strip_prefix(&format!("if count == {n}i64 && failure == {f}i64 {{ "))?;
             let mut acquired = Vec::new();
-            let mut disposals = Vec::new();
-            for tag in 0..n {
-                let keep = row["acquired"][tag as usize][1].as_u64()?;
-                if keep > 1 {
-                    return None;
+            // Independent replay tracks the most recent binding position of
+            // each acquisition, then sorts survivors by that position.
+            let mut names = std::collections::BTreeMap::new();
+            let mut positions = Vec::new();
+            let mut moved = false;
+            let mut position = 0;
+            while let Some(rest) = source.strip_prefix("let ") {
+                let (name, rhs) = rest.split_once(" = ")?;
+                syn::parse_str::<syn::Ident>(name)
+                    .ok()
+                    .filter(|id| id == &name)?;
+                if let Some(inner) = rhs.strip_prefix("{ ") {
+                    if moved || position != 0 || f != 1 {
+                        return None;
+                    }
+                    moved = true;
+                    source = inner;
+                    continue;
                 }
-                source.push_str(&format!("let owner{tag} = Record_{record} {{ tag : {tag}i64 , live : 1i64 , keep : {keep}i64 }} ; "));
-                acquired.push(json!([tag, keep]));
-                // The sole exclusive disposer assigns live := keep.
-                disposals.insert(0, json!([tag, 1, keep]));
-                clean &= keep == 0;
+                let (value, rest) = rhs.split_once(" ; ")?;
+                source = rest;
+                let origin = if value.contains(" { ") {
+                    let tag = acquired.len();
+                    let keep = row["acquired"][tag][1].as_u64()?;
+                    let expected = format!(
+                        "Record_{record} {{ tag : {tag}i64 , live : 1i64 , keep : {keep}i64 }}"
+                    );
+                    if keep > 1 || value != expected {
+                        return None;
+                    }
+                    acquired.push(json!([tag, keep]));
+                    positions.push(position);
+                    clean &= keep == 0;
+                    tag
+                } else {
+                    let origin = names.remove(value)?;
+                    positions[origin] = position;
+                    origin
+                };
+                names.insert(name, origin);
+                position += 1;
+            }
+            if acquired.len() != n as usize {
+                return None;
             }
             let outer = if moved {
-                source.push_str(&format!("owner{} }} ; ", n - 1));
-                disposals.remove(0)
+                let (name, rest) = source.split_once(" } ; ")?;
+                source = rest;
+                clean = false;
+                Some(*names.get(name)?)
             } else {
-                Value::Null
+                None
             };
+            let release = |tag: usize| json!([tag, 1, acquired[tag][1]]);
+            let mut order: Vec<_> = (0..positions.len()).filter(|i| Some(*i) != outer).collect();
+            order.sort_unstable_by_key(|&i| std::cmp::Reverse(positions[i]));
+            let disposals: Vec<_> = order.into_iter().map(release).collect();
+            let outer = outer.map(release).unwrap_or(Value::Null);
             if f == 1 {
-                source.push_str("return 1i64 ; ");
+                source = source.strip_prefix("return 1i64 ; ")?;
             }
-            source.push_str("} ");
+            source = source.strip_prefix("} ")?;
             if row
                 != &json!({"count":n,"failure":f,"acquired":acquired,"disposals":disposals,
                 "outer_disposal":outer,"edge":if moved {"move"}else if f==1 {"return"}else{"fallthrough"},"result":f})
@@ -245,8 +339,7 @@ fn replay(q: &Value, proof: &Value) -> Option<bool> {
             }
         }
     }
-    source.push_str("return 0i64 ; }");
-    (q["body"] == source).then_some(clean)
+    (source == "return 0i64 ; }").then_some(clean)
 }
 
 fn roles(q: &Value, proof: &Value) -> Vec<Value> {
@@ -320,7 +413,101 @@ mod tests {
             "if count == 0i64 && failure == 1i64 { return 1i64 ; } ",
             "if count == 1i64 && failure == 0i64 { let owner0 = Record_r { tag : 0i64 , live : 1i64 , keep : 0i64 } ; } ",
             "if count == 1i64 && failure == 1i64 { let owner0 = Record_r { tag : 0i64 , live : 1i64 , keep : 0i64 } ; return 1i64 ; } return 0i64 ; }");
-        json!({"body":source,"cap":1,"record":"r","dispose":"d","version":"v","rules":["a","b","c"]})
+        let pin = "a".repeat(64);
+        let source = source.replace("Record_r", &format!("Record_{pin}"));
+        json!({"body":source,"cap":1,"record":pin,"dispose":"d","version":"v","rules":["a","b","c"]})
+    }
+
+    fn two_owners(normal: &str, early: &str) -> Value {
+        let mut q = query();
+        let pin = q["record"].as_str().unwrap();
+        let body = q["body"]
+            .as_str()
+            .unwrap()
+            .strip_suffix("return 0i64 ; }")
+            .unwrap();
+        let pair = format!("let left = Record_{pin} {{ tag : 0i64 , live : 1i64 , keep : 0i64 }} ; let right = Record_{pin} {{ tag : 1i64 , live : 1i64 , keep : 0i64 }} ;");
+        q["body"] = json!(format!("{body}if count == 2i64 && failure == 0i64 {{ {normal} }} if count == 2i64 && failure == 1i64 {{ {early} return 1i64 ; }} return 0i64 ; }}").replace("PAIR", &pair));
+        q["cap"] = json!(2);
+        q
+    }
+
+    #[test]
+    fn local_moves_preserve_exact_record_origins() {
+        let a = "1".repeat(64);
+        let b = "2".repeat(64);
+        let block: syn::Block = syn::parse_str(&format!(
+            "{{ let x = Record_{a} {{ part: 4u8 }}; let y = Record_{b} {{}}; let z = x; let x = y; }}"
+        )).unwrap();
+        let mut frame = Locals::default();
+        for (stmt, origin) in block.stmts.iter().zip([0, 1, 0, 1]) {
+            let syn::Stmt::Local(local) = stmt else {
+                panic!()
+            };
+            assert_eq!(frame.bind(local), Some(origin));
+        }
+        assert_eq!(frame.records, [a, b]);
+        assert_eq!(frame.unwind().collect::<Vec<_>>(), [1, 0]);
+    }
+
+    #[test]
+    fn binding_position_orders_cleanup_on_both_exits() {
+        let q = two_owners(
+            "PAIR let tmp = left ; let last = tmp ;",
+            "PAIR let right = left ;",
+        );
+        let proof = produce(&q).unwrap();
+        for i in [4, 5] {
+            assert_eq!(proof["rows"][i]["disposals"], json!([[0, 1, 0], [1, 1, 0]]));
+        }
+        assert!(complete(&q, &roles(&q, &proof)));
+        let mut reordered = proof.clone();
+        reordered["rows"][4]["disposals"]
+            .as_array_mut()
+            .unwrap()
+            .reverse();
+        assert!(!complete(&q, &roles(&q, &reordered)));
+        let renamed = two_owners(
+            "PAIR let tmp = left ; let other = tmp ;",
+            "PAIR let right = left ;",
+        );
+        assert_eq!(replay(&renamed, &proof), None);
+    }
+
+    #[test]
+    fn block_result_moves_only_the_named_owner() {
+        let q = two_owners("PAIR", "let destination = { PAIR left } ;");
+        let mut proof = produce(&q).unwrap();
+        assert_eq!(proof["rows"][5]["disposals"], json!([[1, 1, 0]]));
+        assert_eq!(proof["rows"][5]["outer_disposal"], json!([0, 1, 0]));
+        assert_eq!(replay(&q, &proof), Some(false));
+        proof["rows"][5]["outer_disposal"] = json!([1, 1, 0]);
+        assert_eq!(replay(&q, &proof), None);
+    }
+
+    #[test]
+    fn rejected_moves_and_mismatched_types() {
+        let good = two_owners("PAIR", "PAIR");
+        let proof = produce(&good).unwrap();
+        for q in [
+            two_owners("PAIR let a = missing ;", "PAIR"),
+            two_owners("PAIR let a = left ; let b = left ;", "PAIR"),
+            two_owners(
+                "PAIR let right = left ; let a = right ; let b = right ;",
+                "PAIR",
+            ),
+            two_owners("PAIR", "let moved = { PAIR missing } ;"),
+            {
+                let mut q = good.clone();
+                q["record"] = json!("b".repeat(64));
+                q
+            },
+        ] {
+            assert!(produce(&q).is_none());
+            let mut forged = proof.clone();
+            forged["subject"] = json!(digest(q.clone()).unwrap());
+            assert_eq!(replay(&q, &forged), None);
+        }
     }
 
     #[test]
