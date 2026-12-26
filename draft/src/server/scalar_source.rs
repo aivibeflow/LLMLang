@@ -268,8 +268,9 @@ pub(super) fn project_canonical_source_with_references(
             ScalarCallableForm::Ordinary
         };
         let block = if form == ScalarCallableForm::Total { total_body(&syntax).unwrap() } else { &syntax };
+        let references = packages.keys().cloned().collect::<Vec<_>>();
         let context = SourceContext {
-            active_size: false, calls: Some(QualifiedCalls { imports, packages }),
+            active_size: false, calls: Some(QualifiedCalls { imports, references: &references }),
         };
         (form, signature.into_scalar().map_err(validation)?, json!(statements_with_calls(block, context)?))
     };
@@ -640,7 +641,7 @@ struct SourceContext<'a> {
 #[derive(Clone, Copy)]
 struct QualifiedCalls<'a> {
     imports: &'a [llmlang_spg::unified_imports::Import],
-    packages: &'a llmlang_spg::canonical_ast::ScalarPackageCallCatalog,
+    references: &'a [PackageCall],
 }
 
 /// The caller's declared slots and retained prototypes. Provider versions
@@ -699,6 +700,16 @@ pub(super) fn unified_requirement_context(package: &Package) -> Result<Option<Re
     if !package.is_unified_profile() {
         return Ok(None);
     }
+    let (imports, requirements) = retained_requirements(package)?;
+    if requirements.is_empty() {
+        return Ok(None);
+    }
+    checked_requirements(package, imports, &requirements).map(Some)
+}
+
+type Imports = Vec<llmlang_spg::unified_imports::Import>;
+
+fn retained_requirements(package: &Package) -> Result<(Imports, Vec<PackageCall>)> {
     let imports = llmlang_spg::unified_imports::from_rows(&package.tables["imports"], false)
         .map_err(validation)?;
     let mut requirements = BTreeSet::new();
@@ -719,14 +730,45 @@ pub(super) fn unified_requirement_context(package: &Package) -> Result<Option<Re
             });
         }
     }
-    if requirements.is_empty() {
-        return Ok(None);
-    }
+    Ok((imports, requirements.into_iter().collect()))
+}
+
+fn checked_requirements(
+    package: &Package, imports: Imports, requirements: &[PackageCall],
+) -> Result<RequirementContext> {
     let packages = llmlang_spg::canonical_ast::build_unified_scalar_package_catalog(
-        package, &imports, &requirements.into_iter().collect::<Vec<_>>(),
-        super::changes::exact_package_requirement_admission(package),
-    ).map_err(|error| validation(error.to_string()))?;
-    Ok(Some(RequirementContext { imports, packages }))
+        package, &imports, requirements, super::changes::exact_package_requirement_admission(package),
+    ).map_err(validation)?;
+    Ok(RequirementContext { imports, packages })
+}
+
+/// Resolve against the full retained set first, so even an incompatible
+/// overload makes a source path ambiguous. Require scalar types only for
+/// calls the body actually makes. This intermediate IR is never staged.
+pub(super) fn lower_unified_scalar(
+    package: &Package, source: &str, parameters: &[(String, String)],
+) -> Result<(Value, Option<RequirementContext>)> {
+    let (qualified, local_length) = qualified_calls(source);
+    let version = &package.manifest.language_version;
+    if !qualified {
+        return Ok((lower_typed(source, version, parameters)?, None));
+    }
+    let (imports, references) = retained_requirements(package)?;
+    if references.is_empty() && !local_length {
+        return Err(super::invalid(
+            "the qualified package calls do not resolve against the candidate's retained package requirements",
+        ));
+    }
+    let calls = Some(QualifiedCalls { imports: &imports, references: &references });
+    let ir = lower_source(source, version, SourceContext { active_size: true, calls }, parameters)?;
+    let mut used = BTreeSet::new();
+    super::obligations::collect_package_calls(&ir, &mut used)?;
+    if used.is_empty() {
+        return Ok((ir, None));
+    }
+    let context = checked_requirements(package, imports, &used.into_iter().collect::<Vec<_>>())?;
+    check_package_call_arguments(&ir, parameters, &context)?;
+    Ok((ir, Some(context)))
 }
 
 /// Lowering with the exact requirement resolver: identical mechanics to
@@ -737,7 +779,8 @@ pub(super) fn lower_with_requirements(
     source: &str, language_version: &str, parameters: &[(String, String)], context: &RequirementContext,
     active_size: bool,
 ) -> Result<Value> {
-    let calls = Some(QualifiedCalls { imports: &context.imports, packages: &context.packages });
+    let references = context.packages.keys().cloned().collect::<Vec<_>>();
+    let calls = Some(QualifiedCalls { imports: &context.imports, references: &references });
     let ir = lower_source(source, language_version, SourceContext { active_size, calls }, parameters)?;
     check_package_call_arguments(&ir, parameters, context)?;
     Ok(ir)
@@ -1306,7 +1349,11 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
             let count = count.base10_parse::<usize>().ok()
                 .filter(|n| attrs.is_empty() && count.suffix().is_empty() && (1..=256).contains(n))
                 .ok_or_else(|| diagnostic(expr.span(), "expected 1 to 256 initialized elements"))?;
-            if !matches!(array.expr.as_ref(), Expr::Lit(_)) {
+            // A signed integer literal is a unary node in syn. The ordinary
+            // literal reader below still checks suffix, width and range.
+            if !matches!(array.expr.as_ref(), Expr::Lit(_))
+                && !matches!(array.expr.as_ref(), Expr::Unary(u) if matches!(u.op, UnOp::Neg(_)))
+            {
                 return Err(diagnostic(expr.span(), "only a scalar literal can be repeated"));
             }
             let value = expression_with_calls(&array.expr, context)?;
@@ -1320,7 +1367,7 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
             Ok(json!(["index", base[1], index]))
         }
         Expr::Call(call) if context.active_size && super::callable_source::slice_len_path(call).is_some()
-            && !context.calls.is_some_and(|calls| calls.packages.keys().any(|p| p.qualified_interface == "slice.len")) => {
+            && !context.calls.is_some_and(|calls| calls.references.iter().any(|p| p.qualified_interface.replace("::", ".") == "slice.len")) => {
             if call.args.len() != 1 { return Err(diagnostic(call.span(), "expected one array binding")); }
             let base = expression_with_calls(&call.args[0], context)?;
             if base[0] != "var" { return Err(diagnostic(call.span(), "expected a local array")); }
@@ -1417,7 +1464,7 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
                 return Err(diagnostic(path.span(), "expected explicit qualified interface path"));
             }
             let authored = path.path.segments.iter().map(|segment| segment.ident.to_string()).collect::<Vec<_>>().join("::");
-            let reference = llmlang_spg::canonical_ast::resolve_scalar_package_call(&authored, qualified.imports, qualified.packages)
+            let reference = llmlang_spg::canonical_ast::resolve_retained_package_call(&authored, qualified.imports, qualified.references.iter())
                 .map_err(|error| diagnostic(path.span(), error))?;
             let arguments = call.args.iter().map(|arg| expression_with_calls(arg, context)).collect::<Result<Vec<_>>>()?;
             Ok(json!({"package_call": reference, "arguments": arguments}))
@@ -1952,6 +1999,26 @@ pub(crate) mod canonical_ast_tests {
                     }
                 }
             }
+        }
+    }
+
+    #[test]
+    fn signed_repeats_only_expand_checked_literals() {
+        let parse = |elements: &str| lower_unified(
+            &format!("{{ let mut fds = [{elements}]; return fds[0]; }}"),
+            llmlang_spg::EXACT_LAYOUTS_LANGUAGE_VERSION,
+        );
+        for literal in ["-1_i32", "-2147483648i32", "-128i8", "-32768i16"] {
+            assert_eq!(
+                parse(&format!("{literal}; 2")).unwrap(),
+                parse(&format!("{literal}, {literal}")).unwrap(),
+            );
+        }
+        for invalid in ["-1_u32", "-2147483649i32", "-fds", "-read()", "-(1 + 1)", "--1"] {
+            assert!(parse(&format!("{invalid}; 2")).is_err(), "{invalid}");
+        }
+        for count in ["0", "257", "2u32"] {
+            assert!(parse(&format!("-1_i32; {count}")).is_err(), "{count}");
         }
     }
 

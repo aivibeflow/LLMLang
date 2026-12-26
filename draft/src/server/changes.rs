@@ -2501,29 +2501,12 @@ fn put_scalar_function(
     // Provider versions stay outside the identity (ADR-073).
     // Unknown spellings, ambiguous slots and ambiguous
     // requirement revisions fail closed here.
-    let (qualified, local_length) = super::scalar_source::qualified_calls(source);
-    let requirement = if qualified {
-        let context = super::scalar_source::unified_requirement_context(package)?;
-        if context.is_none() && !local_length {
-            return Err(invalid(
-                "the qualified package calls do not resolve against the candidate's retained package requirements",
-            ));
-        }
-        context
-    } else {
-        None
-    };
     // Parameter types determine the width of writes to local copies and
     // check package-call arguments without collapsing the callable kind.
     let tags: Vec<(String, String)> = parameters.iter().map(|(name, kind)| {
         (name.clone(), serde_json::to_value(kind).unwrap().as_str().expect("scalar tag").to_owned())
     }).collect();
-    let ir = match &requirement {
-        Some(context) => super::scalar_source::lower_with_requirements(
-            source, &package.manifest.language_version, &tags, context, true,
-        )?,
-        None => super::scalar_source::lower_typed(source, &package.manifest.language_version, &tags)?,
-    };
+    let (ir, requirement) = super::scalar_source::lower_unified_scalar(package, source, &tags)?;
     if parsed.callable_kind() != llmlang_spg::CallableKind::Synchronous
         && super::scalar_source::requires_array_proof(&ir)
     {

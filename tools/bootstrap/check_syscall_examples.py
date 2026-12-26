@@ -97,6 +97,16 @@ def refusal(c, ws, label, ops):
     return err
 
 
+FIRST_REFUSAL = {
+    "0004": "scalar body line 2, column 22: expected 1 to 256 initialized elements",
+    "0005": ("expected ordered LaunchArgs count and byte dispatch: after the arity guard "
+             "only ordered argument byte tests and a final status are supported"),
+    "0006": "scalar body line 3, column 8: unsupported scalar expression",
+    "0007": "scalar body line 2, column 16: expected a scalar literal",
+    "0008": "scalar body line 2, column 20: unsupported scalar expression",
+}
+
+
 def blocked(c, tables, *, only=None):
     ws = c.call("open_workspace", dict(package_name="syscalls"))
     package = DRAFT / "packages/syscalls"
@@ -224,7 +234,8 @@ def blocked(c, tables, *, only=None):
         )
         for i in (0, 2):
             ops[i].update(io.TARGET)
-        refusal(c, candidate, path.name, ops)
+        err = refusal(c, candidate, path.name, ops)
+        assert err["code"] == "ValidationFailed" and err["message"] == FIRST_REFUSAL[path.name[:4]], err
 
 
 def generate(server, work):

@@ -11824,3 +11824,12 @@ fixtures now have fresh staging and ordinary clean-store replay evidence.
 The five labeled syscall entry proposals still fail on both stores.
 U005, U008, U009, U011, U012, U014, U026 and U150 remain partial at
 language scope. Independent presentation choice remains open.
+
+### U005, U008, U009 and U012 local syscall projection
+
+The [five-proposal replay](draft/reports/implementation-074-syscall-projection.md)
+isolates ordered startup guards, signed literal repeats and eight exact
+scalar calls with a retained non-scalar requirement. All five complete
+application changes still fail before typed body admission on both stores.
+The temporary local probes leave the selected products, foreign authority
+and independent presentation decision unchanged.
