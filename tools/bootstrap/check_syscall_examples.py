@@ -2,6 +2,7 @@
 
 import argparse
 from copy import deepcopy
+from hashlib import sha256
 import json
 from pathlib import Path
 import subprocess
@@ -173,6 +174,50 @@ def prefix_mutations(c, candidate, number, ops):
         changed[0]["canonical_body"] = body.replace(old, new, 1)
         err = refusal(c, candidate, f"prefix-{number}-{index}", changed)
         assert reason in err["message"], err
+
+
+def check_transfer(name, body, entry_row, report):
+    def digest(value):
+        return sha256(json.dumps(value, sort_keys=True, separators=(",", ":")).encode()).hexdigest()
+
+    receipt = deepcopy(report)
+    providers = receipt.pop("providers")
+    expected = providers.pop("query_hash")
+    assert receipt["source_hash"] == digest(["llmlang-transfer-source/v1", body])
+    assert expected == digest(["llmlang-bounded-transfer/v1", ["x86_64", "linux"], name, receipt, providers])
+    assert receipt["copy"] == name.startswith("0005")
+    capacity = 16384 if receipt["copy"] else 8192
+    assert receipt["capacity"] == capacity
+    assert receipt["syscalls_version"] == entry_row["imports"]["syscalls"]
+    assert receipt["application_admitted"] is False
+    assert providers["status"] == "CHECKED_CONDITIONAL", providers
+    assert providers["variables"] == ["sent", "positive_read_count", "written"]
+    assert providers["positive_write_bounds"] == [
+        dict(coefficients=lhs, upper=rhs) for lhs, rhs in (
+            ([-1, 0, 0], 0), ([1, -1, 0], -1), ([0, 1, 0], capacity),
+            ([0, 0, -1], -1), ([1, -1, 1], 0),
+        )
+    ]
+    for role in ("syscalls.read", "syscalls.write"):
+        edge = entry_row["edges"][role]
+        assert receipt["requirements"][role] == dict(
+            package_slot="syscalls", qualified_interface=role, required_interface_hash=edge["interface"],
+            required_contract_hash=edge["public"], function_signature_hash=edge["signature"],
+        )
+        call = providers["calls"][role]
+        assert call["implementation"] == edge["selected"]
+        assert call["binding"]["interface"]["interface_hash"] == edge["interface"]
+        assert edge["provided"] == edge["public"] == call["binding"]["interface"]["required_contract_hash"]
+        correspondence = call["correspondence"]
+        assert correspondence["status"] == "CONDITIONAL"
+        assert correspondence["ordinary_implementation_hash"] == edge["selected"]
+        reading = role == "syscalls.read"
+        frame = dict(kind="preserve_read_suffix", buffer_parameter=1, count_parameter=2)
+        assert correspondence["conditional_transfer"] == dict(
+            buffer_parameter=1, count_parameter=2, requires_writable_buffer=reading,
+            result=dict(errno_range=[-4095, -1], success_cap=0x7ffff000),
+            successful_read_frame=frame if reading else None,
+        )
 
 
 def blocked(c, tables, *, only=None, mutations=False):
@@ -353,18 +398,7 @@ def blocked(c, tables, *, only=None, mutations=False):
         matrix[path.name]["entry_refusal"] = err["message"]
         if path.name[:4] in ("0004", "0005"):
             report = err["verification"]["bounded_transfer"]
-            assert report["copy"] == path.name.startswith("0005")
-            assert report["capacity"] == (16384 if report["copy"] else 8192)
-            assert report["syscalls_version"] == matrix[path.name]["imports"]["syscalls"]
-            assert report["application_admitted"] is False
-            providers = report["providers"]
-            assert providers["status"] == "CHECKED_CONDITIONAL", providers
-            assert providers["positive_write_bounds"][2]["upper"] == report["capacity"]
-            for role in ("syscalls.read", "syscalls.write"):
-                call = providers["calls"][role]
-                assert call["implementation"] == edges[role]["selected"]
-                assert call["binding"]["interface"]["interface_hash"] == edges[role]["interface"]
-                assert edges[role]["provided"] == edges[role]["public"] == call["binding"]["interface"]["required_contract_hash"]
+            check_transfer(path.name, body, matrix[path.name], report)
             matrix[path.name]["transfer"] = report
     return matrix
 

@@ -1,4 +1,4 @@
-// Private Linux x86_64 witness. No transfer, application publication or inferred loan.
+// Private Linux x86_64 witness. No application publication or inferred loan.
 use std::alloc::{GlobalAlloc, Layout, System};
 use std::ffi::{c_char, CString};
 use std::fs;
@@ -64,7 +64,7 @@ fn close(fd: i64) -> i64 {
     status
 }
 
-fn acquire(args: &[&[u8]], continuation: i64) -> i64 {
+fn acquire(args: &[&[u8]], continuation: Option<i64>) -> i64 {
     if args.len() != 2 { return 2; }
     let source = match convert(0, args[0]) { Ok(path) => path, Err(_) => return 2 };
     let destination = match convert(1, args[1]) { Ok(path) => path, Err(_) => return 2 };
@@ -76,20 +76,32 @@ fn acquire(args: &[&[u8]], continuation: i64) -> i64 {
         return output;
     }
     assert_ne!(input, output);
-    // Stand in for a returning continuation, without any buffer operation.
+    let continuation = continuation.unwrap_or_else(|| copy(input, output));
     let output_closed = close(output);
     let input_closed = close(input);
+    // Inject close statuses only after both real releases and EBADF checks.
+    let output_closed = match MODE.get() { OutputError | WriteError => -5, _ => output_closed };
+    let input_closed = match MODE.get() { InputError | OutputError | WriteError => -9, _ => input_closed };
     if continuation != 0 { return continuation; }
     if output_closed < 0 { return output_closed; }
     input_closed
 }
 
 fn main() {
+    if let Some(expected) = std::env::args().nth(1) {
+        let status = echo();
+        assert_eq!(status, expected.parse::<i64>().unwrap());
+        if status == -11 {
+            assert_eq!(READS.load(SeqCst), 1);
+            assert_eq!(WRITES.load(SeqCst), 2);
+        }
+        return;
+    }
     fs::write("input", b"retained").unwrap();
     let count = || fs::read_dir("/proc/self/fd").unwrap().count();
     let before = count();
     let case = |args: &[&[u8]], status, expected, releases| {
-        assert_eq!(acquire(args, status), expected);
+        assert_eq!(acquire(args, Some(status)), expected);
         assert_eq!(RELEASES.swap(0, SeqCst), releases);
         assert!(OWNERS.iter().all(|x| x.load(SeqCst) == 0));
         assert_eq!(count(), before);
@@ -105,5 +117,81 @@ fn main() {
     case(&[b"input", b"second"], -5, -5, 21);
     for name in ["output", "second"] {
         assert_eq!(fs::metadata(name).unwrap().len(), 0);
+    }
+
+    let bytes: Vec<_> = (0..(2 * 16384 + 513)).map(|x| (x % 251) as u8).collect();
+    fs::write("data", &bytes).unwrap();
+    for (source, target, mode, status, complete) in [
+        ("data", "bulk", Real, 0, true),
+        (".", "directory", Real, -21, false),
+        ("data", "retry", Retry, 0, true),
+        ("data", "zero", Zero, 1, false),
+        ("data", "errors", WriteError, -28, false),
+        ("data", "both-close", OutputError, -5, true),
+        ("data", "input-close", InputError, -9, true),
+    ] {
+        MODE.set(mode);
+        READS.store(0, SeqCst);
+        WRITES.store(0, SeqCst);
+        assert_eq!(acquire(&[source.as_bytes(), target.as_bytes()], None), status);
+        assert_eq!(RELEASES.swap(0, SeqCst), 21);
+        assert!(OWNERS.iter().all(|x| x.load(SeqCst) == 0));
+        assert_eq!(count(), before);
+        let output = fs::read(target).unwrap();
+        if complete { assert_eq!(output, bytes); } else { assert!(output.is_empty()); }
+        if mode == Retry {
+            assert_eq!(READS.load(SeqCst), 5);
+            assert_eq!(WRITES.load(SeqCst), 5);
+        }
+    }
+}
+
+// Private shim. Only the injected outcomes below depart from the actual
+// Linux providers. The short write case in echo_cases uses a real pipe.
+const EINTR: i64 = 4;
+#[derive(Clone, Copy, PartialEq)]
+enum Mode { Real, Retry, Zero, WriteError, OutputError, InputError }
+use Mode::*;
+static READS: AtomicUsize = AtomicUsize::new(0);
+static WRITES: AtomicUsize = AtomicUsize::new(0);
+thread_local! { static MODE: std::cell::Cell<Mode> = const { std::cell::Cell::new(Real) }; }
+
+mod syscalls {
+    use super::*;
+    extern "C" {
+        fn exact_read(fd: u32, dst: *mut u8, n: usize) -> i64;
+        fn exact_write(fd: u32, src: *const u8, n: usize) -> i64;
+    }
+
+    pub unsafe fn read(fd: u32, dst: &mut [u8], n: usize) -> i64 {
+        assert_eq!(dst.len(), n);
+        let call = READS.fetch_add(1, SeqCst);
+        if MODE.get() == Retry && call == 0 { return -EINTR; }
+        let mut prior = [0u8; 16384];
+        prior[..n].copy_from_slice(dst);
+        let count = exact_read(fd, dst.as_mut_ptr(), n);
+        if count >= 0 {
+            let k = count as usize;
+            assert!(k <= n);
+            assert_eq!(&dst[k..], &prior[k..n]);
+        }
+        count
+    }
+
+    pub unsafe fn write(fd: u32, src: &[u8], n: usize) -> i64 {
+        assert_eq!(src.len(), n);
+        assert_ne!(n, 0);
+        let call = WRITES.fetch_add(1, SeqCst);
+        let request = match MODE.get() {
+            Retry if call == 1 => return -EINTR,
+            Retry if call == 0 => 257, // deliberately cap one real write
+            Zero => return 0,
+            WriteError => return -28,
+            _ => n,
+        };
+        assert!(request <= n);
+        let written = exact_write(fd, src.as_ptr(), request);
+        assert!(written <= request as i64);
+        written
     }
 }

@@ -72,14 +72,10 @@ fn copy_frame(statement: &Stmt) -> Result<usize> {
     let bad = || validation("copy requires both releases before transfer, output and input status priority");
     let Stmt::Local(local) = statement else { return Err(bad()) };
     let Expr::Block(block) = local.init.as_ref().ok_or_else(bad)?.expr.as_ref() else { return Err(bad()) };
-    let [Stmt::Local(input), _, Stmt::Local(output), _, middle @ .., a,b,c,d,e] = block.block.stmts.as_slice() else { return Err(bad()) };
-    let shell: Stmt = parse_quote!(let result = 'transfer: {};);
-    let mut stripped = statement.clone();
-    if let Stmt::Local(local) = &mut stripped {
-        if let Expr::Block(value) = local.init.as_mut().ok_or_else(bad)?.expr.as_mut() {
-            value.block.stmts.clear();
-        }
-    }
+    let statements = &block.block.stmts;
+    let [Stmt::Local(input), _, Stmt::Local(output), _, middle @ .., _, _, _, _, _] =
+        statements.as_slice() else { return Err(bad()) };
+    let shell = quote!(let result = 'transfer: { #(#statements)* };);
     let cleanup: Block = parse_quote!({
         let output_closed = unsafe { syscalls::close(output as U32) };
         let input_closed = unsafe { syscalls::close(input as U32) };
@@ -87,10 +83,10 @@ fn copy_frame(statement: &Stmt) -> Result<usize> {
         if output_closed < 0 { break 'transfer output_closed; }
         input_closed
     });
-    if stripped.to_token_stream().to_string() != shell.to_token_stream().to_string()
+    if statement.to_token_stream().to_string() != shell.to_string()
         || input.pat.to_token_stream().to_string() != "input"
         || output.pat.to_token_stream().to_string() != "output"
-        || !same(&[a.clone(),b.clone(),c.clone(),d.clone(),e.clone()], &cleanup)
+        || !same(&statements[statements.len() - 5..], &cleanup)
     { return Err(bad()) }
     frame(middle, true)
 }
@@ -101,6 +97,7 @@ pub(super) fn copy(package: &Package, source: &str, transfer: &Stmt) -> Result<(
 
 fn boundary(package: &Package, source: &str, capacity: usize, copy: bool) -> Result<()> {
     let slot = pinned_native_import(package, "syscalls")?;
+    let mut requirements = json!({});
     for (role, signature) in [
         (READ, "(fd: U32, buf: WriteBuffer<count>, count: USize) -> I64"),
         (WRITE, "(fd: U32, buf: ReadBuffer<count>, count: USize) -> I64"),
@@ -109,6 +106,7 @@ fn boundary(package: &Package, source: &str, capacity: usize, copy: bool) -> Res
         llmlang_spg::resolve_function_signature(&package.manifest, &reference.function_signature_hash, signature)
             .map_err(validation)?;
         if reference.required_contract_hash != EMPTY { return Err(validation("expected exact transfer contract")); }
+        requirements[role] = json!(reference);
     }
     let message = if copy {
         "copy transfer still requires pathname ownership, descriptor rights and application frame evidence"
@@ -117,7 +115,7 @@ fn boundary(package: &Package, source: &str, capacity: usize, copy: bool) -> Res
     };
     Err(validation(message).with_verification(json!({"bounded_transfer":{
         "capacity":capacity, "source_hash":hash(&("llmlang-transfer-source/v1",source))?,
-        "syscalls_version":slot.version, "copy":copy, "application_admitted":false,
+        "requirements":requirements, "syscalls_version":slot.version, "copy":copy, "application_admitted":false,
     }})))
 }
 
@@ -138,11 +136,18 @@ fn replay(server: &Server, owner: &Program, report: &Value) -> Result<Value> {
     let mut pins = RequiredPins::default();
     pins.path.push(owner.name.clone());
     let (_, provider) = pins.select(server, owner, &slot)?.ok_or_else(||pins.missing.expect("missing pin"))?;
-    let capacity = report["capacity"].as_u64().ok_or_else(||validation("missing transfer capacity"))?;
+    let capacity = match (report["copy"].as_bool(), report["capacity"].as_u64()) {
+        (Some(true), Some(16384)) => 16384,
+        (Some(false), Some(8192)) => 8192,
+        _ => return Err(validation("unexpected transfer capacity")),
+    };
     let target = native::LINUX_X86_64;
     let mut calls = json!({});
     for (role, mode) in [(READ, Mode::Read), (WRITE, Mode::Write)] {
         let required = pinned_package_requirement(&package, "syscalls", role)?;
+        if report["requirements"][role] != json!(required) {
+            return Err(validation("transfer requires the unchanged staged syscall requirement"));
+        }
         let selected = publication::select_package_binding(provider, &required, role, target)?;
         let implementation = selected.implementation_hash;
         let binding = selected.resolved_dependent_binding(target, &provider.publication_inputs()?)?;
