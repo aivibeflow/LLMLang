@@ -962,6 +962,7 @@ mod unified_admission {
         required_signature: String,
         structure: String,
         static_hash: String,
+        init: String,
         version: String,
     }
 
@@ -974,6 +975,36 @@ mod unified_admission {
 
     fn body(statements: Value) -> Value {
         json!({"encoding_version":1, "body":{"parameters":[], "result":"i64", "statements": statements}})
+    }
+
+    const PLAIN: &str = "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+
+    fn constructor(package: &mut Package, structure: &str, first: i64) -> String {
+        use llmlang_spg::structure_layout::{ExactLayout, TargetAbiProfile};
+        let declaration: Declaration = serde_json::from_value(
+            package.tables["structures"][structure]["canonical_declaration"].clone(),
+        ).unwrap();
+        let layout = ExactLayout::derive_record(
+            structure, &declaration,
+            TargetAbiProfile { abi: LINUX_X86_64_C_ABI.into(), version: 1 },
+            Default::default(), |_| None,
+        ).unwrap();
+        let ty = layout.type_hash().unwrap();
+        package.tables.get_mut("structure_types").unwrap().insert(ty.clone(),
+            json!({"type_hash":ty,"layout_hash":layout.layout_hash()}));
+        package.tables.get_mut("structure_layouts").unwrap().insert(layout.layout_hash().into(), json!(layout));
+        let sig = package.stage_function_signature(&json!({
+            "parameters":[], "result":{"struct_impl_hash":structure}
+        })).unwrap();
+        let signature = llmlang_spg::resolve_function_signature(&package.manifest, &sig,
+            package.tables["function_signatures"][&sig]["function_signature_content"].as_str().unwrap()).unwrap();
+        let (text, ast) = llmlang_spg::named_function_text::NamedFunctionText::from_record_constructor(
+            &format!("{{ return Record_{structure} {{ first: {first}i64, second: 0i64 }}; }}"), &signature, ty,
+        ).unwrap();
+        let mut init = SemanticFunction::new(&sig, json!(ast), PLAIN, "x86_64", "linux").unwrap();
+        init.named_text = Some(text);
+        package.tables.get_mut("functions").unwrap().insert(init.impl_hash.clone(), json!(init));
+        init.impl_hash
     }
 
     fn fixture() -> Fixture {
@@ -1051,15 +1082,18 @@ mod unified_admission {
             .insert(structure.clone(), structure_row);
 
         // The static variable with its package-bound identity (U-SV-2).
+        package.tables.get_mut("contracts").unwrap().insert(PLAIN.into(), contract_row(PLAIN));
+        let init = constructor(&mut package, &structure, 0);
+        let initializer = format!(r#"call("{init}", "{PLAIN}")"#);
         let static_hash = static_revision_key(PACKAGE_NAME,
-            "counter", &structure, "Pair { first: 0, second: 0 }",
+            "counter", &structure, &initializer,
         ).unwrap();
         package.tables.get_mut("static_variables").unwrap().insert(
             static_hash.clone(),
             json!({
                 "name": "counter",
                 "struct_impl_hash": structure,
-                "canonical_initializer": "Pair { first: 0, second: 0 }",
+                "canonical_initializer": initializer,
             }),
         );
 
@@ -1099,7 +1133,7 @@ mod unified_admission {
         // version row carrying the canonical selected manifest.
         let selected = SelectedManifest {
             profile: edition.into(),
-            implementations: vec![caller.impl_hash.clone(), callee.impl_hash.clone()],
+            implementations: vec![caller.impl_hash.clone(), callee.impl_hash.clone(), init.clone()],
             interfaces: vec![interface.clone()],
             bindings: vec![llmlang_spg::selected_manifest::FunctionBinding {
                 interface_hash: interface.clone(),
@@ -1120,7 +1154,7 @@ mod unified_admission {
             constants: vec![],
             structures: vec![structure.clone()],
             static_variables: vec![llmlang_spg::semantic_identity::static_revision(&static_hash).unwrap().1],
-            contract_requests: [entry, public, required.clone()].into_iter()
+            contract_requests: [entry, public, required.clone(), PLAIN.to_owned()].into_iter()
                 .map(|contract_hash| llmlang_spg::selected_manifest::ContractRequest {
                     contract_hash, user_request_texts: Default::default(),
                 }).collect(),
@@ -1161,6 +1195,7 @@ mod unified_admission {
             required_signature,
             structure,
             static_hash,
+            init,
             version,
         }
     }
@@ -1326,6 +1361,12 @@ mod unified_admission {
         let static_variable = graph.get("static_variables", &[&fixture.static_hash]).unwrap();
         assert!(matches!(static_variable.object().row, Row::StaticVariable(_)));
         assert!(static_variable.outgoing().any(|(relation, target)| {
+            relation == Relation::Implementation && target.object().storage_key == fixture.init
+        }));
+        assert!(static_variable.outgoing().any(|(relation, target)| {
+            relation == Relation::RequiredContract && target.object().storage_key == PLAIN
+        }));
+        assert!(static_variable.outgoing().any(|(relation, target)| {
             relation == Relation::Structure && target.object().storage_key == fixture.structure
         }));
     }
@@ -1367,6 +1408,7 @@ mod unified_admission {
         let export = format!("{}:{}", f.version, f.interface);
         let expected: &[(&str, &str)] = &[
             ("functions", &f.caller), ("functions", &f.callee),
+            ("functions", &f.init), ("contracts", PLAIN),
             ("interfaces", &f.interface), ("contracts", &f.required),
             ("contracts", &hash('c')), ("contracts", &hash('e')),
             ("bindings", &binding), ("exports", &export),
@@ -1689,12 +1731,31 @@ mod unified_admission {
     }
 
     #[test]
+    fn static_initializer_rejects_literal_and_extra_argument_even_with_fresh_identity() {
+        let f = fixture();
+        for source in [
+            "Pair { first: 0, second: 0 }".to_owned(),
+            format!(r#"call("{}", "{PLAIN}", 0)"#, f.init),
+        ] {
+            let mut package = f.package.clone();
+            let key = static_revision_key(PACKAGE_NAME, "counter", &f.structure, &source).unwrap();
+            let slots = package.tables.get_mut("static_variables").unwrap();
+            let mut row = slots.remove(&f.static_hash).unwrap();
+            row["canonical_initializer"] = json!(source);
+            slots.insert(key, row);
+            let error = Graph::from_named_package(&package, Some(PACKAGE_NAME)).unwrap_err();
+            assert!(error.to_string().contains("static initializer requires an exact nullary call"), "{error}");
+        }
+    }
+
+    #[test]
     fn static_names_are_unique_even_for_unselected_rows() {
         let fixture = fixture();
         let mut package = fixture.package;
-        let initializer = "Pair { first: 1, second: 0 }";
+        let other = constructor(&mut package, &fixture.structure, 1);
+        let initializer = format!(r#"call("{other}", "{PLAIN}")"#);
         let hash = static_revision_key(PACKAGE_NAME,
-            "counter", &fixture.structure, initializer,
+            "counter", &fixture.structure, &initializer,
         ).unwrap();
         package.tables.get_mut("static_variables").unwrap().insert(hash.clone(), json!({
             "name": "counter",
