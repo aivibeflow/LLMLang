@@ -67,7 +67,7 @@ pub(super) fn lower_typed(source: &str, language_version: &str, parameters: &[(S
 // than the function exit. Normalize its guarded exits to ordinary scalar
 // statements before type checking. Never rewrite a break in a loop, an
 // initializer, or a block with a different target.
-fn terminal_guards(block: &mut Block) -> Result<()> {
+fn terminal_guards(block: &mut Block, ordinary_control: bool) -> Result<()> {
     let Some(Stmt::Expr(Expr::Return(exit), Some(_))) = block.stmts.last() else {
         return Ok(());
     };
@@ -135,28 +135,18 @@ fn terminal_guards(block: &mut Block) -> Result<()> {
                     "scalar result requires an else block",
                 ));
             };
-            let Expr::Block(other) = otherwise.as_ref() else {
+            // A terminal else-if has the same projection as an explicit
+            // else { if ... }. Keep the existing outer return split and
+            // type the nested choice once, at its original guard depth.
+            if !ordinary_control && !matches!(otherwise.as_ref(), Expr::Block(_)) {
                 return Err(diagnostic(otherwise.span(), "expected a scalar else block"));
-            };
-            let ([yes], [no]) = (
-                branch.then_branch.stmts.as_slice(),
-                other.block.stmts.as_slice(),
-            ) else {
-                return Err(diagnostic(
-                    value.span(),
-                    "expected one scalar result in each arm",
-                ));
-            };
-            if !other.attrs.is_empty() || other.label.is_some() {
-                return Err(diagnostic(
-                    other.span(),
-                    "expected a plain scalar else block",
-                ));
             }
+            let (yes, no) = llmlang_spg::named_function_text::scalar_choice(branch)
+                .ok_or_else(|| diagnostic(value.span(), "expected one scalar result in each arm"))?;
             let mut guard = branch.clone();
-            let mut fallback = other.clone();
-            guard.then_branch.stmts = vec![tail(yes)?];
-            fallback.block.stmts = vec![tail(no)?];
+            let mut fallback: syn::ExprBlock = syn::parse_quote!({});
+            guard.then_branch.stmts = vec![returned(yes)];
+            fallback.block.stmts = vec![returned(no)];
             guard.else_branch = Some((Default::default(), Box::new(Expr::Block(fallback))));
             block.stmts.pop();
             block.stmts.push(Stmt::Expr(Expr::If(guard), None));
@@ -171,7 +161,7 @@ fn lower_source(
 ) -> Result<Value> {
     let mut syntax: Block = syn::parse_str(source).map_err(|error| diagnostic(error.span(), error))?;
     if context.active_size {
-        terminal_guards(&mut syntax)?;
+        terminal_guards(&mut syntax, context.ordinary_control)?;
     }
     let block = if language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION {
         total_body(&syntax).unwrap_or(&syntax)
@@ -1545,6 +1535,17 @@ fn expression_with_calls(expr: &Expr, context: SourceContext<'_>) -> Result<Valu
                 && matches!(call.func.as_ref(), Expr::Path(path) if path.qself.is_none() && path.attrs.is_empty() && path.path.is_ident("call")) =>
         {
             let mut args = call.args.iter();
+            // syn accepts suffixes on string literals. LitStr::value would
+            // silently drop them before the typed call and text are stored.
+            if context.ordinary_control {
+                for arg in call.args.iter().take(2) {
+                    if let Expr::Lit(syn::ExprLit { lit: Lit::Str(pin), .. }) = arg {
+                        if !pin.suffix().is_empty() {
+                            return Err(diagnostic(pin.span(), "call requires unsuffixed hash literals"));
+                        }
+                    }
+                }
+            }
             let callee = exact_hash(args.next(), call.span(), "implementation")?;
             let required = exact_hash(args.next(), call.span(), "contract")?;
             let arguments = args.map(|arg| expression_with_calls(arg, context)).collect::<Result<Vec<_>>>()?;
