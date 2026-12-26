@@ -866,6 +866,17 @@ pub(super) mod atomic {
         row: &Value,
         target: native::Target<'_>,
     ) -> Result<Option<Primitive>> {
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::primitive::HOSTED {
+            let name = crate::unified_source::primitive_name(row)?
+                .ok_or_else(|| validation("expected a hosted registration"))?;
+            if !name.starts_with(PREFIX) {
+                return Ok(None);
+            }
+            let operation = Primitive::named(name.strip_prefix(BUILTIN_PREFIX).unwrap())
+                .ok_or_else(|| validation("unavailable hosted operation"))?;
+            crate::hosted::check_registration(package, row, target, name, operation.evidence())?;
+            return Ok(Some(operation));
+        }
         let source = row["canonical_body"].as_str().unwrap_or_default();
         if !source.contains(PREFIX) {
             return Ok(None);
@@ -1699,6 +1710,17 @@ pub(super) mod host_thread {
         row: &Value,
         target: native::Target<'_>,
     ) -> Result<Option<Primitive>> {
+        if row["canonical_body"]["body"]["kind"] == llmlang_spg::primitive::HOSTED {
+            let name = crate::unified_source::primitive_name(row)?
+                .ok_or_else(|| validation("expected a hosted registration"))?;
+            if !raw_name(name) {
+                return Ok(None);
+            }
+            let operation = Primitive::named(name.strip_prefix(BUILTIN_PREFIX).unwrap())
+                .ok_or_else(|| validation("unavailable hosted operation"))?;
+            crate::hosted::check_registration(package, row, target, name, operation.evidence())?;
+            return Ok(Some(operation));
+        }
         let source = row["canonical_body"].as_str().unwrap_or_default();
         if !source.contains("builtin__thread_") && !source.contains("builtin__task_") {
             return Ok(None);

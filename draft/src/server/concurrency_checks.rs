@@ -1,4 +1,4 @@
-//! Check concurrency contracts over the extracted bounded execution.
+//! Check contracts over bounded memory executions or hosted completion domains.
 
 use super::{
     boogie_lower, concurrency_execution,
@@ -32,9 +32,71 @@ fn outcomes(raw: &Value) -> Outcomes {
     concurrency_execution::outcomes(&execution)
 }
 
+fn profile(job: &Value) -> &'static str {
+    if job.get("completion").is_some() {
+        super::completion::MODEL
+    } else {
+        MODEL_PROFILE
+    }
+}
+
+fn check_completion(mut row: Value) -> Value {
+    let mut evaluate = || -> std::result::Result<(), String> {
+        let domain: BTreeMap<i64, Value> =
+            serde_json::from_value(row["completion"]["domain"].clone())
+                .map_err(|e| e.to_string())?;
+        if domain.is_empty() {
+            return Err("missing completion domain".into());
+        }
+        row["possible_results"] = json!(domain.keys().collect::<Vec<_>>());
+        let mut inconclusive = false;
+        let rules = row["rules"]
+            .as_array()
+            .ok_or("missing completion rules")?
+            .clone();
+        for rule in rules {
+            let contract = contract_frontend::compile(&json!({
+                "parameters":[], "returns":if row["completion"]["result_type"]=="ExitStatus" {"I32"} else {"I64"},
+                "requires":[], "ensures":[rule["predicate"]], "errors":{},
+            })).map_err(|e|e.message)?;
+            for (&result, witness) in &domain {
+                let inputs = Map::from_iter([("result".into(), json!(result))]);
+                if boogie_lower::holds(&contract.ir["ensures"], &inputs).map_err(|e| e.message)? {
+                    continue;
+                }
+                if witness["source_confirmed"] != true {
+                    inconclusive = true;
+                    continue;
+                }
+                row["status"] = json!("REJECTED");
+                row["rule_hash"] = rule["rule_hash"].clone();
+                row["result"] = json!(result);
+                row["witness"] = witness.clone();
+                return Ok(());
+            }
+        }
+        if inconclusive {
+            return Err(
+                "postcondition excludes an abstract completion path without a confirmed schedule"
+                    .into(),
+            );
+        }
+        row["status"] = json!("VERIFIED");
+        Ok(())
+    };
+    if let Err(message) = evaluate() {
+        row["status"] = json!("UNSUPPORTED");
+        row["reason"] = json!(message);
+    }
+    row
+}
+
 fn check(job: &Value, executions: &mut BTreeMap<String, Outcomes>) -> Value {
     let mut row = job.clone();
-    row["model"] = json!(MODEL_PROFILE);
+    row["model"] = json!(profile(job));
+    if job.get("completion").is_some() {
+        return check_completion(row);
+    }
     let mut evaluate = || -> std::result::Result<(), String> {
         let execution = &job["execution"];
         let key = digest(execution.clone()).ok_or("cannot identify the extracted execution")?;
@@ -88,17 +150,29 @@ pub(super) fn run(request: &Value) -> Result<(Vec<Value>, usize)> {
     let mut executions = BTreeMap::new();
     let mut checks = Vec::with_capacity(jobs.len());
     let mut reused = 0;
-    run_timing::measure("solver", "bounded memory model", || {
+    let stage = if jobs.iter().any(|job| job.get("completion").is_some()) {
+        "concurrency contracts"
+    } else {
+        "bounded memory model"
+    };
+    run_timing::measure("solver", stage, || {
         for job in jobs {
             let manifest = &request["package"]["manifest"];
             let query = json!([
-                "llmlang-concurrency-query/v1", MODEL_PROFILE, manifest["language_version"],
-                manifest["language_component_registry_digest"], job,
+                "llmlang-concurrency-query/v1",
+                profile(job),
+                manifest["language_version"],
+                manifest["language_component_registry_digest"],
+                job,
             ]);
             let key = cache.as_ref().and_then(|cache| cache.key(&query));
             if let (Some(cache), Some(key)) = (&cache, &key) {
                 if let Some(proof) = cache.reuse(key, |proof| {
-                    (proof["status"] == "VERIFIED" && proof["model"] == MODEL_PROFILE).then_some(proof)
+                    (proof["status"] == "VERIFIED"
+                        && proof["model"] == profile(job)
+                        && (job.get("completion").is_none()
+                            || check(job, &mut executions) == proof))
+                        .then_some(proof)
                 }) {
                     checks.push(proof);
                     reused += 1;
@@ -115,4 +189,45 @@ pub(super) fn run(request: &Value) -> Result<(Vec<Value>, usize)> {
         }
         Ok((checks, reused))
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn completion_receipt_requires_current_worker_and_replayed_domain() {
+        let directory = tempfile::tempdir().unwrap();
+        let mut request = json!({
+            "proof_cache":{"directory":directory.path(),"server_digest":"current"},
+            "concurrency_jobs":[{
+                "completion":{"result_type":"I64","domain":{"19":{"source_confirmed":true}},
+                              "workers":{"tasks.producer":{"implementation_hash":"first"}}},
+                "rules":[{"predicate":"result == 19"}]
+            }]
+        });
+        let (rows, reused) = run(&request).unwrap();
+        assert_eq!(reused, 0);
+        assert_eq!(rows[0]["status"], "VERIFIED");
+        assert_eq!(run(&request).unwrap().1, 1);
+        let key = std::fs::read_dir(directory.path())
+            .unwrap()
+            .next()
+            .unwrap()
+            .unwrap()
+            .file_name();
+        // Even a well-encoded receipt with internally consistent integrity
+        // metadata must agree with this request's regenerated proof.
+        let mut stale = rows[0].clone();
+        stale["possible_results"] = json!([18]);
+        proof_cache(&request)
+            .unwrap()
+            .save(key.to_str().unwrap(), &stale);
+        assert_eq!(run(&request).unwrap(), (rows, 0));
+        request["concurrency_jobs"][0]["completion"]["workers"]["tasks.producer"]
+            ["implementation_hash"] = json!("second");
+        assert_eq!(run(&request).unwrap().1, 0);
+        request["proof_cache"]["server_digest"] = json!("different");
+        assert_eq!(run(&request).unwrap().1, 0);
+    }
 }

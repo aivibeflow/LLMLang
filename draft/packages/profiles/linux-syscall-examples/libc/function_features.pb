@@ -1,0 +1,12 @@
+HR
+package_name:libcRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfR∞
+rowsHR•
+Å18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250:93b81cdd45cf818438daf053854789ad5d179a394f6f324f8f77da79a124658aHR[
+analysis_context_digest:@93b81cdd45cf818438daf053854789ad5d179a394f6f324f8f77da79a124658aRF
+diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
+direct_featuresRM
+	impl_hash:@18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250R
+status:
+incompleteRP
+version_hash:@e0027bf6c35811422fd591b5c2d2d70c33942bdcf31cbf4cd718bd0b294d9023

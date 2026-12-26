@@ -263,6 +263,7 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
     }
     for evidence in report["concurrency_checks"].as_array().into_iter().flatten() {
         let kind = match evidence["status"].as_str() {
+            Some("REJECTED") if evidence["model"] == super::completion::MODEL => "completion-result-domain",
             Some("REJECTED") => "concurrent-result-domain",
             Some("UNSUPPORTED") => "unsupported-concurrency-proof",
             _ => continue,
@@ -402,7 +403,7 @@ pub(super) fn failures(package: &Package, report: &Value) -> Result<Vec<Value>> 
                 }
                 let kind = field(evidence, "kind")?;
                 let (role, failed_contract, comparison, callee) = match kind {
-                    "body-postcondition" | "narrowing-range" => (
+                    "body-postcondition" | "narrowing-range" | "array-bounds" => (
                         "provided",
                         field(identity, "provided_contract_hash")?,
                         None,

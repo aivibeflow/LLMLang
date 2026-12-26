@@ -1,0 +1,65 @@
+HR
+package_name:libcRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfRï
+rowsHR•
+Å18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250:93b81cdd45cf818438daf053854789ad5d179a394f6f324f8f77da79a124658aHR[
+analysis_context_digest:@93b81cdd45cf818438daf053854789ad5d179a394f6f324f8f77da79a124658aRF
+diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
+direct_featuresRM
+	impl_hash:@18791c53916bf23ba6ec8d2451bb4de61bbd988327c586e481cfcd87be222250R
+status:
+incompleteRª
+Å2bce5495193319104bc541d4f3d22dbec3b2b77083eb25b092f3b06883d2fbde:7d52a8a6c363597b4303167c78ad34a51d9bbfef97d9532b2cc5d4ed23555ca2HR[
+analysis_context_digest:@7d52a8a6c363597b4303167c78ad34a51d9bbfef97d9532b2cc5d4ed23555ca2R\
+diagnostics@RK:IValidationFailed: explicit callable safety is outside the scalar fragmentR
+direct_featuresRM
+	impl_hash:@2bce5495193319104bc541d4f3d22dbec3b2b77083eb25b092f3b06883d2fbdeR
+status:
+incompleteRÏ
+Å463e753baf78670b1ecc5e1118196f0eee7e4a615144d929c78d51373e35a943:36e1a0c658f9a57c61193d780c70737853ce1df43d2096fdbc20e3c3e85d8a92HR[
+analysis_context_digest:@36e1a0c658f9a57c61193d780c70737853ce1df43d2096fdbc20e3c3e85d8a92R
+diagnostics@R
+direct_features@RM
+	impl_hash:@463e753baf78670b1ecc5e1118196f0eee7e4a615144d929c78d51373e35a943R
+status:completeRí
+Å5508735daf28f40b2f7c31f09cff7177c35ac934713b2010b6de456cf29048c7:fd318399300e0c126137caa022de3038dad69b14c2159acbbb0379eddae20e8fHR[
+analysis_context_digest:@fd318399300e0c126137caa022de3038dad69b14c2159acbbb0379eddae20e8fR≤
+diagnostics@R†:ùValidationFailed: invalid unified AST envelope: unknown field `calls`, expected one of `callable_form`, `callable_kind`, `parameters`, `result`, `statements`R
+direct_featuresRM
+	impl_hash:@5508735daf28f40b2f7c31f09cff7177c35ac934713b2010b6de456cf29048c7R
+status:
+incompleteRí
+Å646d8bab92158c8c4e158af4908ff56638b00625ca8bdd299c6b49fcb464de82:e7721f09dcda3be7c4b4b82273eb5f4701b80e8bdde5563fcee01decc68e5ff3HR[
+analysis_context_digest:@e7721f09dcda3be7c4b4b82273eb5f4701b80e8bdde5563fcee01decc68e5ff3R≤
+diagnostics@R†:ùValidationFailed: invalid unified AST envelope: unknown field `calls`, expected one of `callable_form`, `callable_kind`, `parameters`, `result`, `statements`R
+direct_featuresRM
+	impl_hash:@646d8bab92158c8c4e158af4908ff56638b00625ca8bdd299c6b49fcb464de82R
+status:
+incompleteRÏ
+Å66195ac55dfc3efedd3d738e5c3069e3aa604c7155e178710560750c557d9f2f:16e8a1894db5af66f00dee91dac5b8a965c292936176aa70d4f3601db33ae4bdHR[
+analysis_context_digest:@16e8a1894db5af66f00dee91dac5b8a965c292936176aa70d4f3601db33ae4bdR
+diagnostics@R
+direct_features@RM
+	impl_hash:@66195ac55dfc3efedd3d738e5c3069e3aa604c7155e178710560750c557d9f2fR
+status:completeRÏ
+Å6c40184a85f11e7c14578713f86d0e7a94bb797b9e6f1d7db0f66c3cebbdd07d:fdf159d0b4e214778a48dbee9ad4f7e627b4f5d7e5451e3f57f8c6eb75c8df2cHR[
+analysis_context_digest:@fdf159d0b4e214778a48dbee9ad4f7e627b4f5d7e5451e3f57f8c6eb75c8df2cR
+diagnostics@R
+direct_features@RM
+	impl_hash:@6c40184a85f11e7c14578713f86d0e7a94bb797b9e6f1d7db0f66c3cebbdd07dR
+status:completeRÔ
+Å966547bc0ab815088734eca87d0129a5b21cb684338c48fe6069eb38d426dc0c:2982bbbb5d6bcc59620daf0410e118f724d6cf8bb74cca989fcc7434e5a5f1a1HR[
+analysis_context_digest:@2982bbbb5d6bcc59620daf0410e118f724d6cf8bb74cca989fcc7434e5a5f1a1Rè
+diagnostics@R~:|ValidationFailed: unsupported callback helper effect or ABI 966547bc0ab815088734eca87d0129a5b21cb684338c48fe6069eb38d426dc0cR
+direct_featuresRM
+	impl_hash:@966547bc0ab815088734eca87d0129a5b21cb684338c48fe6069eb38d426dc0cR
+status:
+incompleteRª
+Åf94dd24c9b3944221daaff2144bec2f806f58c31dc6d338d2a0ea5af6f250812:958bc2b6a833be7b393dba198ec95a2d68418e0bd28d22bab57da8833e905ebdHR[
+analysis_context_digest:@958bc2b6a833be7b393dba198ec95a2d68418e0bd28d22bab57da8833e905ebdR\
+diagnostics@RK:IValidationFailed: explicit callable safety is outside the scalar fragmentR
+direct_featuresRM
+	impl_hash:@f94dd24c9b3944221daaff2144bec2f806f58c31dc6d338d2a0ea5af6f250812R
+status:
+incompleteRP
+version_hash:@4f379209c5e3ea3ab5c839fdd87b6630b07e2851d6a53e9b6177ec6019d71589

@@ -60,6 +60,20 @@ pub fn project(
     close: &DirectCall,
     errno: &DirectCall,
 ) -> Result<Value> {
+    let expected = source_block();
+    let parsed: Block =
+        syn::parse_str(source).map_err(|_| invalid("invalid archived Darwin File close source"))?;
+    if file_close::prototype(&signature.typed) != Some((ARCHIVED_DARWIN_RECORD, ERROR))
+        || parsed.to_token_stream().to_string() != expected.to_token_stream().to_string()
+    {
+        return Err(invalid(
+            "changed archived Darwin File close signature or source",
+        ));
+    }
+    comparison_body(close, errno)
+}
+
+pub(super) fn source_block() -> Block {
     let error = format_ident!("Constant_{ERROR}");
     let expected: Block = parse_quote!({
         let mut file = file;
@@ -75,16 +89,7 @@ pub fn project(
         }
         Ok(())
     });
-    let parsed: Block =
-        syn::parse_str(source).map_err(|_| invalid("invalid archived Darwin File close source"))?;
-    if file_close::prototype(&signature.typed) != Some((ARCHIVED_DARWIN_RECORD, ERROR))
-        || parsed.to_token_stream().to_string() != expected.to_token_stream().to_string()
-    {
-        return Err(invalid(
-            "changed archived Darwin File close signature or source",
-        ));
-    }
-    comparison_body(close, errno)
+    expected
 }
 
 /// Reject any change to the closed comparison encoding.

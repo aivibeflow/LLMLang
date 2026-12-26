@@ -52,6 +52,10 @@ struct Snapshot<'a> {
     package: Package,
     combined: Option<Package>,
     catalog: Option<native::Catalog>,
+    // One immutable owner per admission. Cache only successful derivations,
+    // never caller compatibility or the result of admitting a whole edge.
+    identities: BTreeSet<String>,
+    contracts: BTreeSet<String>,
 }
 
 /// Authorize every resolved call pin against the exact authorized snapshots.
@@ -132,13 +136,11 @@ pub(super) fn validate_call_membership(
         // lowering; scalar catalog membership there remains future work.
         return Ok(());
     }
-    let (calls, package_calls) = obligations::from_ir(&authorized.local.package())?;
+    let local_package = authorized.local.package();
+    let (calls, package_calls) = obligations::from_ir(&local_package)?;
     let owners: Vec<&Program> = std::iter::once(authorized.local)
         .chain(authorized.dependencies.values().copied())
         .collect();
-    // The caller candidate's own package view, built once: it authorizes a
-    // required contract no authorized snapshot stages.
-    let local_package = authorized.local.package();
     let mut snapshots: Vec<Option<Snapshot>> = (0..owners.len()).map(|_| None).collect();
     for (caller, pins) in &calls {
         let caller_row = authorized.local.tables["functions"]
@@ -166,8 +168,14 @@ pub(super) fn validate_call_membership(
     } else {
         BTreeSet::new()
     };
+    // Each retained requirement has the same candidate slots, prototype
+    // catalog and set of authorized owners throughout this invocation.
+    let mut admitted_requirements = BTreeSet::new();
     for references in package_calls.values() {
         for reference in references {
+            if admitted_requirements.contains(reference) {
+                continue;
+            }
             let declared = if authorized.local.unified {
                 unified_slots.contains(&reference.package_slot)
             } else {
@@ -233,7 +241,9 @@ pub(super) fn validate_call_membership(
                     Err(_) => {}
                 }
             }
-            if !admitted {
+            if admitted {
+                admitted_requirements.insert(reference);
+            } else {
                 let reason = first_rejection.unwrap_or_else(|| {
                     "no authorized snapshot owns the retained requirement".to_owned()
                 });
@@ -449,7 +459,10 @@ fn rejected_package(
 
 impl<'a> Snapshot<'a> {
     fn new(program: &'a Program) -> Self {
-        Self { program, package: program.package(), combined: None, catalog: None }
+        Self {
+            program, package: program.package(), combined: None, catalog: None,
+            identities: BTreeSet::new(), contracts: BTreeSet::new(),
+        }
     }
 
     /// Admit one pinned callee row owned by this snapshot. `local_package` is
@@ -468,7 +481,7 @@ impl<'a> Snapshot<'a> {
         call: &obligations::ResolvedCall,
         package_calls: &obligations::PackageCallsByCaller,
     ) -> Result<Option<String>> {
-        if let Err(error) = changes::check_exact_function_contract(&self.package, &call.required_contract_hash) {
+        if let Err(error) = self.contract(&call.required_contract_hash) {
             if self.package.tables["contracts"].contains_key(&call.required_contract_hash) {
                 // The owning snapshot stages the contract row, so its
                 // defective membership is an authorized-snapshot corruption
@@ -506,6 +519,18 @@ impl<'a> Snapshot<'a> {
             )));
         }
         Ok(None)
+    }
+
+    fn contract(&mut self, hash: &str) -> Result<()> {
+        if !self.contracts.contains(hash) {
+            super::run_timing::measure("admission", "derive owner contract", || {
+                changes::check_exact_function_contract(&self.package, hash)
+            })?;
+            self.contracts.insert(hash.to_owned());
+        } else {
+            return super::run_timing::measure("admission", "reuse owner contract", || Ok(()));
+        }
+        Ok(())
     }
 
     /// Re-derive the callee row identity exactly like the authoring path
@@ -554,9 +579,16 @@ impl<'a> Snapshot<'a> {
         if super::unified_source::is_unified_row(package, row)
             || super::unified_source::is_foreign_row(package, row)
         {
-            return llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
-                .map(|_| ())
-                .map_err(validation);
+            if !self.identities.contains(implementation) {
+                super::run_timing::measure("admission", "derive unified callee", || {
+                    llmlang_spg::semantic_identity::SemanticFunction::from_row(implementation, row)
+                        .map_err(validation)
+                })?;
+                self.identities.insert(implementation.to_owned());
+            } else {
+                return super::run_timing::measure("admission", "reuse unified callee", || Ok(()));
+            }
+            return Ok(());
         }
         let signature = package.function_signature(row).map_err(validation)?;
         let contract = row["provided_contract_hash"]

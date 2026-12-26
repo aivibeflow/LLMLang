@@ -13,6 +13,7 @@ function {:inline} quotient(a: int, b: int): int {
 }
 "#;
 
+pub(super) const ARRAY_BOUND: &str = "local array bound: ";
 pub(super) const NARROW_REQUIREMENT: &str = "integer conversion range: ";
 pub(super) const CALL_REQUIREMENT: &str = "callee public precondition: ";
 pub(super) const PROVIDER_REQUIREMENT: &str = "provider strengthens public preconditions";
@@ -211,6 +212,7 @@ struct Procedure<'a> {
     contracts: &'a Value,
     errors: &'a ErrorTags,
     locals: Vec<String>,
+    arrays: BTreeMap<String, (String, String, usize)>,
 }
 
 impl Procedure<'_> {
@@ -219,6 +221,24 @@ impl Procedure<'_> {
         self.locals
             .push(format!("  var {name}: {};", bpl_type(kind)));
         name
+    }
+
+    // Materialize the place before emitting the RHS. The same local map
+    // is used on both sides of every branch and across successive stores.
+    fn place(&mut self, name: &Value, index: &Value, names: &Bindings, out: &mut Vec<String>)
+        -> Result<(String, String)>
+    {
+        let name = text(name)?;
+        let (array, kind, length) = self.arrays.get(name).cloned()
+            .ok_or_else(|| unsupported("missing verified array binding"))?;
+        let (index, width) = self.emit(index, names, out)?;
+        if width != "usize" { return Err(unsupported("expected USize index")); }
+        let position = self.local("usize");
+        out.push(format!("{position} := {index};"));
+        out.push(format!(
+            "assert {{:msg \"{ARRAY_BOUND}{name}:{length}\"}} 0 <= {position} && {position} < {length};"
+        ));
+        Ok((format!("{array}[{position}]"), kind))
     }
 
     fn emit(
@@ -242,6 +262,7 @@ impl Procedure<'_> {
             [_, value] if integer_type(kind).is_some() || kind == "bool" => {
                 Ok((value.to_string(), kind.into()))
             }
+            [_, name, index] if kind == "index" => self.place(name, index, names, out),
             [_, name] if kind == "var" => names
                 .get(text(name)?)
                 .cloned()
@@ -373,6 +394,24 @@ impl Procedure<'_> {
     fn block(&mut self, body: &[Value], mut names: Bindings, out: &mut Vec<String>) -> Result<()> {
         for statement in body {
             match list(statement)? {
+                [tag, name, kind, entries] if tag == "array" => {
+                    let kind = text(kind)?;
+                    let entries = list(entries)?;
+                    let target = format!("tmp_{}", self.locals.len());
+                    self.locals.push(format!("  var {target}: [int]{};", bpl_type(kind)));
+                    for (i, entry) in entries.iter().enumerate() {
+                        let (value, ty) = self.emit(entry, &names, out)?;
+                        if ty != kind { return Err(unsupported("unexpected element type")); }
+                        out.push(format!("{target}[{i}] := {value};"));
+                    }
+                    self.arrays.insert(text(name)?.into(), (target, kind.into(), entries.len()));
+                }
+                [tag, name, index, expr] if tag == "store" => {
+                    let (place, ty) = self.place(name, index, &names, out)?;
+                    let (value, kind) = self.emit(expr, &names, out)?;
+                    if ty != kind { return Err(unsupported("array store type mismatch")); }
+                    out.push(format!("{place} := {value};"));
+                }
                 [tag, name, expr] if tag == "let" => {
                     let (value, kind) = self.emit(expr, &names, out)?;
                     let target = self.local(&kind);
@@ -691,6 +730,7 @@ fn lower_function(
         contracts,
         errors,
         locals: Vec::new(),
+        arrays: BTreeMap::new(),
     };
     let mut statements = vec![
         format!("result_value := {default};"),

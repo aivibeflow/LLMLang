@@ -278,6 +278,15 @@ def report(args):
         live_named += [TESTS + "current_framing_catalog_e2e.py", TESTS + "framing_contract_pins.py"]
         live_named += sorted(path for path in files if path.startswith((
             "draft/packages/bootstrap_spg_framing/", "draft/packages/profiles/linux-framing/")))
+    if TESTS + "fixtures/darwin_publication.json" in files:
+        live_named += ["tools/bootstrap/current_darwin_providers.py", TESTS + "fixtures/darwin_publication.json",
+                       "tools/bootstrap/darwin_io_0_3_0_evidence.json"]
+        live_named += sorted(path for path in files if path.startswith("draft/packages/profiles/darwin/"))
+    if TESTS + "fixtures/libm_publication.json" in files:
+        live_named += ["tools/bootstrap/current_libm_provider.py", TESTS + "fixtures/libm_publication.json"]
+    if TESTS + "fixtures/core_publication.json" in files:
+        live_named += ["tools/bootstrap/current_core_providers.py", TESTS + "fixtures/core_publication.json"]
+        live_named += sorted(path for path in files if path.startswith("draft/packages/profiles/linux-core/"))
     if TESTS + "fixtures/bootstrap_rust_compiller/package.json" in files:
         live_named += [TESTS + "current_compiler_catalog_e2e.py", TESTS + "fixtures/compiler_publication.json"]
         live_named += sorted(path for path in files if path.startswith("draft/packages/bootstrap_rust_compiller/"))

@@ -189,7 +189,7 @@ pub(super) fn matches_syscall(
 pub(super) fn requires_platform(owner: &str, row: &Value) -> Result<bool> {
     if owner == BUILTIN {
         if let Some(name) = super::unified_source::primitive_name(row)? {
-            return Ok(name == builtin::SYSCALL || name.starts_with(errno::PREFIX));
+            return Ok(name == builtin::SYSCALL || name.starts_with(errno::PREFIX) || llmlang_spg::primitive::hosted_signature(name).is_some());
         }
     }
     Ok(llmlang_spg::is_c_import(row) || is_syscall_wrapper(owner, row)
@@ -2250,6 +2250,11 @@ fn resolve_source_body(
     bindings: &CallBindings,
     target: Target<'_>,
 ) -> Result<SourceResolution> {
+    let hosted;
+    let row = if super::hosted::covers(row) {
+        hosted = super::hosted::projected(row)?;
+        &hosted
+    } else { row };
     if target != LINUX_X86_64 && row["canonical_body"].as_str().is_some_and(uses_register_asm) {
         return Err(ServerError::new("MissingImplementation", "register assembly requires Linux x86-64"));
     }
@@ -3623,7 +3628,10 @@ fn lower_body_inner(
 ) -> Result<(syn::Block, BTreeSet<ResolvedCall>)> {
     require_function_target(row, target)?;
     let mut projected;
-    let row = if let Some(source) = super::unified_simd::source(row) {
+    let row = if super::hosted::covers(row) {
+        projected = super::hosted::projected(row)?;
+        &projected
+    } else if let Some(source) = super::unified_simd::source(row) {
         super::unified_simd::selected("", package, row, bindings)?;
         projected = row.clone();
         projected["canonical_body"] = json!(super::unified_simd::runtime_source(source));
@@ -4130,6 +4138,13 @@ fn lower_body_inner(
             };
             return Ok((body, direct.into_iter().chain(vectors).collect()));
         }
+        if let Some(call) = super::owned_byte_update::checked_row(package, row)? {
+            let signature = package.function_signature(row).map_err(validation)?;
+            pending.insert(call.callee_impl_hash.clone());
+            requirements.requires_std = true;
+            let body = super::owned_byte_update::lower(&signature.typed, &call)?;
+            return Ok((body, BTreeSet::from([call])));
+        }
         if let Some(body) = super::unified_source::checked_owned_byte_vec(package, row)? {
             let signature = package.function_signature(row).map_err(validation)?;
             if signature.typed["parameters"][0]["type"] == "Allocation<U8>" {
@@ -4170,8 +4185,10 @@ fn lower_body_inner(
                 super::byte_search::check_row(package, row, &signature)?;
                 super::byte_search::lower(&signature)?
             } else {
-                super::byte_update::check_row(package, row, &signature)?;
-                super::byte_update::lower(&signature)?
+                let provider = super::byte_update::check_row(package, row, &signature)?;
+                pending.extend(provider.iter().map(|call| call.callee_impl_hash.clone()));
+                let body = super::byte_update::lower(&signature, provider.as_ref())?;
+                return Ok((body, provider.into_iter().collect()));
             };
             return Ok((body, BTreeSet::new()));
         }
@@ -5050,7 +5067,7 @@ pub(super) fn lower(
             continue;
         }
         if export == &main_name {
-            let unified = super::unified_source::is_unified_row(package, row);
+            let unified = super::unified_source::is_unified_row(package, row) && !super::hosted::covers(row);
             let launch = if unified { super::launch_arguments::checked_row(package, row)? } else { None };
             if unified && super::startup_frame::ordinary_launcher::covers(row) {
                 requirements.checked_bootstrap_prefix =
@@ -5123,7 +5140,7 @@ pub(super) fn lower(
             let source = if unified {
                 None
             } else {
-                Some(row["canonical_body"].as_str().expect("native main source"))
+                Some(row["canonical_body"].as_str().or_else(||super::hosted::source(row)).expect("native main source"))
             };
             if !exact_layouts && unified {
                 // The unified hosted main unwraps the checked-error closure
@@ -5579,7 +5596,7 @@ pub(super) fn lower(
         // Named floating bodies reuse the native floating lowerer after
         // cross-checking the source against the stored AST and call pins.
         let source = if super::unified_source::is_unified_row(package, row) {
-            super::unified_float::source(row).or_else(|| super::unified_simd::source(row))
+            super::unified_float::source(row).or_else(|| super::unified_simd::source(row)).or_else(||super::hosted::source(row))
         } else {
             Some(row["canonical_body"].as_str().expect("native function source"))
         };
@@ -5671,7 +5688,7 @@ pub(super) fn lower(
         requirements.requires_std |= requirements.managed_regions;
         let primitive = super::unified_source::primitive_name(row)?;
         let wrapper = primitive.is_some();
-        let unified = !wrapper && super::unified_source::is_unified_row(package, row) && super::unified_float::source(row).is_none() && super::unified_simd::source(row).is_none();
+        let unified = !wrapper && !super::hosted::covers(row) && super::unified_source::is_unified_row(package, row) && super::unified_float::source(row).is_none() && super::unified_simd::source(row).is_none();
         #[cfg(test)]
         let transfer_comparison = bindings.byte_transfer_comparisons.contains_key(&implementation);
         #[cfg(not(test))]
@@ -5740,7 +5757,7 @@ pub(super) fn lower(
                     (Some(item), 1) => parse_quote!(impl FnMut(&#item) -> bool + 'slice),
                     _ if unified && super::bounded_byte_append::covers(&signature)
                         && parameter["type"] == "Sequence<U8>" => parse_quote!(&[u8]),
-                    _ if unified && super::owned_byte_vec::covers(&signature)
+                    _ if unified && (super::owned_byte_vec::covers(&signature) || super::owned_byte_update::covers(&signature))
                         && parameter["type"] == "ByteVec" => parse_quote!(Vec<u8>),
                     _ if primitive == Some(builtin::SYSCALL) && parameter["type"] == "USize" => {
                         // The fixed 64-bit source type maps to the native

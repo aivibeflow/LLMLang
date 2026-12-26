@@ -1,0 +1,19 @@
+HR
+package_name:	linux_netRS
+registry_digest:@64a50c5cad2271810f9ecff0975bde5612169244229c7238552fab32ab6c24dfR
+rowsHRΩ
+Å784aae39f704fa332069fc45750b2abeff7b11e46dfb2a2cdc97599919a1e89a:96825b3973e3fee066d8223c4ba84c2cdaeadb9a4c06d3c6988a53217a46a474HR[
+analysis_context_digest:@96825b3973e3fee066d8223c4ba84c2cdaeadb9a4c06d3c6988a53217a46a474R^
+diagnostics@RM:KValidationFailed: named layout size requires checked target layout loweringR
+direct_featuresRM
+	impl_hash:@784aae39f704fa332069fc45750b2abeff7b11e46dfb2a2cdc97599919a1e89aR
+status:
+incompleteR•
+Åd3e6ee306f71adcc819e8526d24a54370cf82a54e8f0597582df1a6da31292d1:9fdce6a1a440013b4de766ca4172752f29572c1dcf635b2d61d781dfd52c030bHR[
+analysis_context_digest:@9fdce6a1a440013b4de766ca4172752f29572c1dcf635b2d61d781dfd52c030bRF
+diagnostics@R5:3ValidationFailed: unsupported scalar signature typeR
+direct_featuresRM
+	impl_hash:@d3e6ee306f71adcc819e8526d24a54370cf82a54e8f0597582df1a6da31292d1R
+status:
+incompleteRP
+version_hash:@e7342b19f2109daf475b70cfa1df718122e7aa7298e2c9f51875179e3d49e091
