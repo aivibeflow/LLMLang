@@ -936,7 +936,8 @@
       "goal": "Which Linux binary interface can a user-space LLMLang service reproduce safely on the selected x86-64 profile?",
       "status": "partial",
       "reports": {
-        "elf1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REPORT.md"
+        "elf1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REPORT.md",
+        "elf-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-07-ELF-01/REVIEW.md"
       },
       "criteria": [
         {
@@ -948,9 +949,10 @@
         {
           "id": "c2",
           "test": "Compare a fixed unmodified ELF on Linux and the candidate using direct calls, errors, shared offsets and positioned reads. Independently check the result bytes and report unsupported operations and separate follow-up profiles.",
-          "status": "open",
+          "status": "met",
           "evidence": [
-            "elf1"
+            "elf1",
+            "elf-review"
           ]
         }
       ]

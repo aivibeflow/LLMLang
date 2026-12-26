@@ -182,7 +182,7 @@ Compare against an external log of actual effects. Report detection and restorat
 
 ## OS-07 Compatibility environments
 
-The [fixed ELF comparison](OS-07-ELF-01/REPORT.md) matched all four Linux and emulated service pairs on the [registered inputs](OS-07-ELF-01/protocol.md). Independent c2 review is pending. Native seL4 entry remains a c1 question.
+The [fixed ELF comparison](OS-07-ELF-01/REPORT.md) matched all four Linux and emulated service pairs on the [registered inputs](OS-07-ELF-01/protocol.md). The [review](OS-07-ELF-01/REVIEW.md) closes c2 for this static ELF and Unicorn file service. Native seL4 entry remains open under c1.
 
 **`os-linux-abi` · KRN-03, 05, 08, 10.** Keep a native API and [source-level POSIX support](../../RT-10/POSIX-RUNTIME-ARCHITECTURE.md) independent of Linux binary support. The [LLMLang libc plan](../../../../plan-libc.md) concerns a library calling Linux. This study asks how an OS can service the calls made by an existing binary.
 
