@@ -1,5 +1,9 @@
 # Contributing
 
+## Multi-agent development
+
+All agent contributions MUST follow the [multi-agent development protocol](MULTI-AGENT-DEVELOPMENT.md): claim a complete non-overlapping task scope via GitHub Issues and the project journal, integrate reviewed task PRs into `dev`, and run full required checks on the exact candidate before a promotion to `main`. Do not bypass the coordinator, branch protections, or evidence requirements. The activation and migration conditions in that protocol are mandatory.
+
 ## Project language
 
 Write project files in English, including documentation, plans, ADRs, RFCs, code comments, and user-facing strings.

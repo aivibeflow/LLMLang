@@ -2,6 +2,10 @@
 
 These repository-wide instructions apply to agents working on LLMLang. Follow existing repository contribution requirements and applicable scoped instructions. The research documentation and evidence rules do not adopt any candidate language semantics or research conclusion.
 
+## Multi-agent development
+
+The [multi-agent development protocol](MULTI-AGENT-DEVELOPMENT.md) is mandatory for every agent, account, task dispatcher and integrator. Before starting, resuming, handing off or merging work, obtain and validate a current scoped coordinator grant in the canonical GitHub project journal. Agent PRs target `dev`; only a fully checked promotion may enter `main`, subject to the protocol’s explicit exceptions. An issue assignment, label or draft PR is not a reservation. Follow the protocol's evidence-identity and research-chronology distinction; preserve existing provenance checks until the journal-based migration is accepted.
+
 ## Universal mechanisms, not case-specific implementations
 
 Implement general semantic mechanisms rather than solutions tailored to the current examples, package catalog or regression suite. This rule applies to the entire Toolchain: parsing and typed AST/IR, compilation and lowering, ABI/layout, verification and obligation generation, ownership, effects, runtime, persistence and admission.
