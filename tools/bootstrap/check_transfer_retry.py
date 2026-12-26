@@ -1,4 +1,5 @@
 """Replay conditional File progress at the selected Linux application profile."""
+from copy import deepcopy
 import json
 import os
 import re
@@ -164,6 +165,63 @@ def progress(client, ws, fn, evidence):
     return dict(site=site, review=evidence["loan_review"]["query_hash"], progress=q, rejected=mutations)
 
 
+def check_obligations(client, std, raw, checked):
+    # Reconcile the immutable rows independently of native exports and status.
+    def call(table, caller, callee, required):
+        (key, row), = [(key, edge) for key, edge in table["verification_obligations"].items()
+                       if edge["kind"] == "call_compatibility" and edge["callerImplHash"] == caller]
+        assert row["calleeImplHash"] == callee and row["callerRequiredContractHash"] == required
+        return key, row
+
+    local = group.package_tables(client, "stdlib")
+    wrappers = group.package_tables(client, "syscalls")
+    reader = checked["read"][0]["file_read"]
+    primitive = reader["primitive"]
+    call(local, std["write_all"]["selected"], std["write"]["selected"], std["write"]["public"])
+    for name, premise in (("read", reader["provider_correspondence"]),
+                          ("write", checked["write_all"]["source"]["writer_premise"])):
+        call(local, std[name]["selected"], raw[name]["selected"], raw[name]["public"])
+        key, edge = call(wrappers, raw[name]["selected"], primitive["callee_impl_hash"],
+                         primitive["required_contract_hash"])
+        assert key == premise["primitive_obligation_hash"]
+        assert edge["verificationContextHash"] == premise["verification_context_hash"]
+
+
+def reject_transfers(client, ws, std):
+    table = group.package_tables(client, "stdlib")
+    for name in ("read", "write"):
+        pin = std[name]
+        source = table["functions"][pin["selected"]]["canonicalBody"]
+        signature = table["function_signatures"][pin["signature"]]["functionSignatureContent"]
+        for index, (old, new) in enumerate([
+            ("- 4i64 =>", "- 27i64 =>"),  # EFBIG cannot stand for EINTR
+            ("- 4i64 =>", "- 4i64 | - 27i64 =>"),
+            ("- 1i64 |", "- 4i64 |"),  # earlier arm shadows EINTR
+            (":: Other ,", ":: Interrupted ,"),
+            (":: Interrupted ,", ":: Other ,"),
+            ("result as U64", "1u64"),
+        ]):
+            assert source.count(old) == 1
+            bad = io.linux_function("stdlib", name, signature, source.replace(old, new))[0]
+            bad["provided_contract"] = pin["provided"]
+            error = io.apply(client, ws, f"bad-{name}-transfer-{index}", [bad], succeeds=False)
+            assert error["code"] in ("ValidationFailed", "InvalidArguments") and "verification" not in error, error
+            if index < 5:
+                assert "unique EINTR mapping" in error["message"], error
+            else:
+                assert ("outcome branches" if name == "read" else "transfer") in error["message"], error
+
+
+def reject_stale(client, pub, inputs, raw):
+    for name, other in (("read", "write"), ("write", "read")):
+        stale = deepcopy(inputs)
+        edge, = [b for b in stale["bindings"] if b["package_name"] == "syscalls"
+                 and b["interface_hash"] == raw[name]["interface"]]
+        assert edge["impl_hash"] == raw[name]["selected"]
+        edge["impl_hash"] = raw[other]["selected"]
+        group.search.active.catalog.refuse(client, pub, expected_build_inputs=stale)
+
+
 def reject_writers(client, ws, std):
     table = group.package_tables(client, "stdlib")
     loop = std["write_all"]
@@ -268,18 +326,22 @@ def replay(server, root, graph, store):
         def inspect(fn, evidence):
             result.update(progress(client, ws, fn, evidence))
         refuse_read_exact(client, ws, inspect_progress=inspect)
+        reject_transfers(client, ws, std)
         result["writer_controls"] = reject_writers(client, ws, std)
         assert client.call("inspect_workspace", dict(workspace_id=ws["workspace_id"]))["revision"] == ws["revision"]
         for _ in range(2):
             report = verify(client, ws)["report"]["report"]
             checked = providers(report, std, raw, result)
             assert checked == result.setdefault("providers", checked)
+        check_obligations(client, std, raw, checked)
         for level in (0, 3):
             built = io.build(client, graph["stdlib"], level == 3)
             assert built["verification_status"] == "unchecked"
             for name, row in std.items():
                 assert built["exports"]["stdlib.io." + name] == "llmlang_source_" + row["selected"]
             inputs = built["build_inputs"]
+            if level == 0:
+                reject_stale(client, graph["stdlib"], inputs, raw)
             for edge in inputs["resolved_dependencies"]:
                 dep = graph[edge["library"]]
                 assert edge["version_hash"] == dep["version_hash"] and edge["imports"] == dep["imports"]
