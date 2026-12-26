@@ -156,7 +156,11 @@ def replay(server, work, profile, store, restore):
 def check_inventory(profile, report):
     # Pin the complete ordered result digests separately from the dynamic
     # table oracle so an accidentally reduced publication cannot pass.
-    evidence = json.loads((DRAFT / "reports/implementation-054-maintained-search.json").read_text())[profile]
+    # The original inventory predates the named compiler selfbuild and
+    # the 44-row application stdlib. Keep those two graphs separate.
+    report_name = ("implementation-054-wave11-search.json" if profile in ("linux-framing", "linux-examples")
+                   else "implementation-054-maintained-search.json")
+    evidence = json.loads((DRAFT / "reports" / report_name).read_text())[profile]
     expected = {name: {k: v for k, v in row.items() if k not in ("functions", "version_hash")}
                 for name, row in evidence["roots"].items()}
     assert expected == report, profile

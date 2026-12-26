@@ -12254,8 +12254,11 @@ It grants no new syntax, selection rule, proof eligibility, native Darwin
 execution, edition or release approval. U144 and U150 remain partial.
 
 From the repository root, use a unified-conformance server built as above.
-The annotated JSON digest must be
+The historical wave 9 annotated JSON digest was
 `5829d23196beddc0d38fbdf1effeaad103d5eca49a87616a2d10a747888ec3f2`.
+The [wave 11 replay](draft/reports/implementation-073-075-integration-wave11.md)
+adds the application position_iter trial. The commands below now check
+`06eaf31fc93d6cff1f2db57f9ac5ae555a46ee18d2a0daae6eb426189ff22b16`.
 
 ```sh
 python3 tools/check_unified_coverage.py

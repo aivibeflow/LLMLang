@@ -1,0 +1,166 @@
+{
+  "linux-examples": {
+    "roots": {
+      "0001-hello-world": {
+        "digest": "2bc8eeef2a777a80fc49718529efb0482e53785b9784f228d05a524e4370439a",
+        "functions": 1,
+        "groups": 18,
+        "imported": 24,
+        "local": 1,
+        "pages": 18,
+        "public": 1,
+        "version_hash": "6b9f2b950f94fc38a9b570094b34597e6576ea654fcddd47f37d586e86a685dc"
+      },
+      "0002-echo": {
+        "digest": "1071d1eefef76e19b157f5c483f8115dc49bb3285c86726b9fb17aa018edb7e3",
+        "functions": 1,
+        "groups": 19,
+        "imported": 24,
+        "local": 1,
+        "pages": 19,
+        "public": 1,
+        "version_hash": "1bb6826585e3dce78a42b49d2ba9d5bbabc618916cdedce6709c85fa79ebf2c0"
+      },
+      "0003-calculator": {
+        "digest": "20cbfceb90fe78ba26bccff6dcefa984b6b36b83dc0d9f43bea0d10df26eade3",
+        "functions": 1,
+        "groups": 19,
+        "imported": 28,
+        "local": 1,
+        "pages": 19,
+        "public": 1,
+        "version_hash": "2d625062059689ddae8281b73d0e1bd4c54c28c03a41ac4aa0e10a14078e8af8"
+      },
+      "0009-syscall-hello-world": {
+        "digest": "638ddc018356647b084b23126d50ee74399831c84bd5fe2e93e12ae674ced52e",
+        "functions": 1,
+        "groups": 10,
+        "imported": 9,
+        "local": 1,
+        "pages": 10,
+        "public": 1,
+        "version_hash": "22cfe17d1111b2041888d78d5cf8d48344d0ed85889a2b00ebe37c43b52496cc"
+      },
+      "0010-balance-transfer": {
+        "digest": "aeef9dc64bd97ba8c7e2b50c3f9f2735c4dc1d33f6cc7da54ee84abd363b5dad",
+        "functions": 1,
+        "groups": 22,
+        "imported": 27,
+        "local": 1,
+        "pages": 22,
+        "public": 1,
+        "version_hash": "b4f3e7a1f908b699440282ecc60d7d24d39888233302ac755bbf55b4fe71ed88"
+      },
+      "balance_ops": {
+        "digest": "469050312a9d3141079975812d000fd15ef7a5c00c6f0ffc86908d91e44e44d1",
+        "functions": 4,
+        "groups": 3,
+        "local": 4,
+        "pages": 3,
+        "public": 3,
+        "version_hash": "a14da9b7fd12483eda671351ac7acda8740f37743bd2685490cfc9d8fa015335"
+      },
+      "builtin": {
+        "digest": "3828047496162a521f573734c34b443a48d44160bc95d4dc29237f0cb83955b9",
+        "functions": 4,
+        "groups": 2,
+        "local": 4,
+        "pages": 2,
+        "public": 4,
+        "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      },
+      "calculator_ops": {
+        "digest": "37f4765c02260f6d8f76158dcccd5b471f4d1359ced3296a63965264575413bc",
+        "functions": 4,
+        "groups": 1,
+        "local": 4,
+        "pages": 2,
+        "public": 4,
+        "version_hash": "dce4c6f401954ae19e2b16194fedf9f0f64a190fc51625f932a7fe6c6ed1f737"
+      },
+      "stdlib": {
+        "digest": "d5c9eb028396984fc46410d66f0255e433ad17a8c89e21b27513276f254a7475",
+        "functions": 44,
+        "groups": 28,
+        "imported": 13,
+        "local": 25,
+        "pages": 29,
+        "public": 24,
+        "version_hash": "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314"
+      },
+      "syscalls": {
+        "digest": "92a7b6a6a910fea415e30256fed0e12c56933ce394fea02b180b928edaf3ff96",
+        "functions": 9,
+        "groups": 11,
+        "imported": 4,
+        "local": 9,
+        "pages": 11,
+        "public": 9,
+        "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      }
+    }
+  },
+  "linux-framing": {
+    "roots": {
+      "bootstrap_rust_compiller": {
+        "digest": "0bc1effd1709de7af303ebe53e81656bd2444de2795c432afb45c6480f73823e",
+        "functions": 35,
+        "groups": 33,
+        "imported": 21,
+        "local": 35,
+        "pages": 35,
+        "public": 35,
+        "version_hash": "6efa9576f5f6ed87c30d1c502cf2dcfdd7236d65b305af57d66b31629b890704"
+      },
+      "bootstrap_scalar_stdio": {
+        "digest": "0c77a20cfe103cdc425696847bd0c066ec9a3462507c89ffb7e2f80b4fe45ff9",
+        "functions": 4,
+        "groups": 15,
+        "imported": 21,
+        "local": 4,
+        "pages": 15,
+        "public": 4,
+        "version_hash": "f70491eabf661bb289473b93672cb784a29722c307249a2dd2dd72e713772ef7"
+      },
+      "bootstrap_spg_framing": {
+        "digest": "9dbaf4d61f570bb6a6cf193ca0325654be0a8fd7aa286df0f13fc1d5cb9cc7f7",
+        "functions": 55,
+        "groups": 30,
+        "imported": 21,
+        "local": 55,
+        "pages": 39,
+        "public": 55,
+        "version_hash": "f405fb9312b8637d040472a7d3029a339282185fac11d32959e3cc652bca1f0a"
+      },
+      "builtin": {
+        "digest": "3828047496162a521f573734c34b443a48d44160bc95d4dc29237f0cb83955b9",
+        "functions": 4,
+        "groups": 2,
+        "local": 4,
+        "pages": 2,
+        "public": 4,
+        "version_hash": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc"
+      },
+      "stdlib": {
+        "digest": "0c05e53045dfc067f6c1d8b7d948834ed0998694ff657f76d568356216cccd21",
+        "functions": 25,
+        "groups": 25,
+        "imported": 13,
+        "local": 21,
+        "pages": 26,
+        "public": 21,
+        "version_hash": "8f53be825faec07d4ce95b2f7934600e5b5e992868ab01c5fdcbfc8deecca918"
+      },
+      "syscalls": {
+        "digest": "92a7b6a6a910fea415e30256fed0e12c56933ce394fea02b180b928edaf3ff96",
+        "functions": 9,
+        "groups": 11,
+        "imported": 4,
+        "local": 9,
+        "pages": 11,
+        "public": 9,
+        "version_hash": "e827c23eea2c12aad0b060fb77ce0e52331ef04db0886ba8633af48b8f4dfe7d"
+      }
+    }
+  }
+}
