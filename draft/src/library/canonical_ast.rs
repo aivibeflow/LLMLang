@@ -3711,13 +3711,11 @@ fn normalize_statement(
                 }
                 _ => return Err(invalid("a for pattern binds the element or discards it")),
             };
-            if let Some((name, id)) = &binding {
-                scopes.last_mut().unwrap().insert(name.clone(), *id);
-            }
+            // The element is local to the iteration. Never overwrite an
+            // outer binding when the loop reuses its spelling.
+            scopes.push(binding.into_iter().collect());
             let body = normalize_block(body, scopes, next)?;
-            if let Some((name, _)) = &binding {
-                scopes.last_mut().unwrap().remove(name);
-            }
+            scopes.pop();
             Statement::For { iterator, pattern, body }
         }
         AuthoredStatement::Loop { body } => {
@@ -4016,7 +4014,8 @@ fn local_assign_count(statements: &[Statement], id: u32) -> usize {
                     count += local_assign_count(&arm.statements, id);
                 }
             }
-            Statement::While { body, .. } => count += local_assign_count(body, id),
+            Statement::While { body, .. } | Statement::For { body, .. }
+            | Statement::Loop { body } => count += local_assign_count(body, id),
             _ => {}
         }
     }
@@ -4040,7 +4039,8 @@ fn collect_assigned_locals(statements: &[Statement], assigned: &mut BTreeSet<u32
                     collect_assigned_locals(&arm.statements, assigned);
                 }
             }
-            Statement::While { body, .. } => collect_assigned_locals(body, assigned),
+            Statement::While { body, .. } | Statement::For { body, .. }
+            | Statement::Loop { body } => collect_assigned_locals(body, assigned),
             _ => {}
         }
     }
@@ -7750,7 +7750,9 @@ fn validate_block(
                 let id = match pattern {
                     Pattern::Binding { id } => *id,
                     Pattern::Wildcard => {
+                        *loops += 1;
                         validate_block(body, active, next, result, None, loops, in_closure)?;
+                        *loops -= 1;
                         continue;
                     }
                     // The traversal is not a sum: constructor patterns fail
@@ -9010,6 +9012,29 @@ pub(crate) fn project_named_scalar(
             _ => Err(invalid("unsupported scalar IR expression for experimental AST")),
         }
     }
+    fn array(
+        value: &Value, types: &Types, calls: &ScalarCallCatalog,
+        packages: &ScalarPackageCallCatalog, layouts: &ScalarLayoutQueryCatalog,
+    ) -> Result<(Vec<AuthoredExpression>, ScalarType)> {
+        let entries = value[1].as_array().filter(|items|
+            value.as_array().is_some_and(|parts| parts.len() == 2) && (1..=256).contains(&items.len()))
+            .ok_or_else(|| invalid("expected 1 to 256 initialized scalar elements"))?;
+        // All elements are evaluated in the enclosing scope. The
+        // new storage is not visible until initialization finishes.
+        let mut elements = Vec::new();
+        let mut kind = None;
+        for entry in entries {
+            let (operand, ty) = expr(entry, types, calls, packages, layouts)?;
+            if kind.replace(ty).is_some_and(|old| old != ty)
+                || matches!(ty, ScalarType::IWord | ScalarType::UWord)
+            {
+                return Err(invalid("expected one fixed scalar element type"));
+            }
+            elements.push(operand);
+        }
+        let element = kind.ok_or_else(|| invalid("empty scalar array"))?;
+        Ok((elements, element))
+    }
     fn block(
         ir: &Value,
         counted: bool,
@@ -9023,6 +9048,36 @@ pub(crate) fn project_named_scalar(
         let mut authored = Vec::with_capacity(items.len());
         for item in items {
             authored.push(match item.as_array().map(Vec::as_slice) {
+                Some([tag, name, source, body]) if !counted && tag == "for" => {
+                    let mut inner = types.clone();
+                    let mut mutable = writable.clone();
+                    let (iterator, element) = match source.as_array().map(Vec::as_slice) {
+                        Some([kind, array_name]) if kind == "var" => {
+                            let key = array_name.as_str().ok_or_else(|| invalid("expected local array"))?;
+                            let element = *types.arrays.get(key).ok_or_else(|| invalid("expected fixed scalar array"))?;
+                            mutable.remove(key);
+                            (AuthoredExpression::Name(key.into()), element)
+                        }
+                        Some([kind, _]) if kind == "array" => {
+                            let (elements, element) = array(source, &types, calls, packages, layouts)?;
+                            (AuthoredExpression::ArrayLiteral { elements }, element)
+                        }
+                        _ => return Err(invalid("scalar traversal requires a fixed array")),
+                    };
+                    let name = name.as_str().ok_or_else(|| invalid("expected scalar traversal pattern"))?;
+                    let pattern = if name == "_" {
+                        AuthoredPattern::Wildcard
+                    } else {
+                        mutable.remove(name);
+                        inner.arrays.remove(name);
+                        inner.scalars.insert(name.into(), element);
+                        AuthoredPattern::Binding(name.into())
+                    };
+                    AuthoredStatement::For {
+                        iterator, pattern,
+                        body: block(body, false, inner, mutable, calls, packages, layouts)?,
+                    }
+                }
                 Some([tag, condition, body]) if tag == "while" => AuthoredStatement::While {
                     condition: expr(condition, &types, calls, packages, layouts)?.0,
                     body: block(body, counted, types.clone(), writable.clone(), calls, packages, layouts)?,
@@ -9036,23 +9091,7 @@ pub(crate) fn project_named_scalar(
                 Some([tag]) if tag == "continue" => AuthoredStatement::Continue,
                 Some([tag, name, value]) if (tag == "let" || tag == "let_mut") && value[0] == "array" => {
                     let name = name.as_str().ok_or_else(|| invalid("expected an array binding"))?;
-                    let entries = value[1].as_array().filter(|items|
-                        value.as_array().is_some_and(|parts| parts.len() == 2) && (1..=256).contains(&items.len()))
-                        .ok_or_else(|| invalid("expected 1 to 256 initialized scalar elements"))?;
-                    // All elements are evaluated in the enclosing scope. The
-                    // new storage is not visible until initialization finishes.
-                    let mut elements = Vec::new();
-                    let mut kind = None;
-                    for entry in entries {
-                        let (operand, ty) = expr(entry, &types, calls, packages, layouts)?;
-                        if kind.replace(ty).is_some_and(|old| old != ty)
-                            || matches!(ty, ScalarType::IWord | ScalarType::UWord)
-                        {
-                            return Err(invalid("expected one fixed scalar element type"));
-                        }
-                        elements.push(operand);
-                    }
-                    let element = kind.ok_or_else(|| invalid("empty scalar array"))?;
+                    let (elements, element) = array(value, &types, calls, packages, layouts)?;
                     types.scalars.remove(name);
                     types.arrays.insert(name.into(), element);
                     if tag == "let_mut" { writable.insert(name.into()); } else { writable.remove(name); }

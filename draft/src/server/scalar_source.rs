@@ -848,6 +848,15 @@ fn check_package_call_arguments(
             }
             Some([tag, value]) if tag == "return" => walk(value, types, context),
             Some([tag, _]) if tag == "fail" => Ok(()),
+            Some([tag, name, source, body]) if tag == "for" => {
+                walk(source, types, context)?;
+                let mut inner = types.clone();
+                let element = ir_type(source, types, context)
+                    .and_then(|ty| ty.strip_prefix("array:").map(str::to_owned))
+                    .ok_or_else(|| validation("package calls require an exact scalar array type"))?;
+                inner.insert(name.as_str().ok_or_else(|| validation("expected element"))?.into(), element);
+                walk(body, &mut inner, context)
+            }
             Some([tag, condition, body]) if tag == "while" => {
                 walk(condition, types, context)?;
                 walk(body, &mut types.clone(), context)
@@ -1086,6 +1095,18 @@ fn statement(stmt: &Stmt, context: SourceContext<'_>, widths: &LocalWidths) -> R
                 }
             }
             Ok(json!(["return", expression_with_calls(value, context)?]))
+        }
+        Stmt::Expr(Expr::ForLoop(f), None) if context.scalar_loops && f.attrs.is_empty() && f.label.is_none() => {
+            let name = match f.pat.as_ref() {
+                Pat::Ident(p) if p.attrs.is_empty() && p.by_ref.is_none() && p.mutability.is_none()
+                    && p.subpat.is_none() => p.ident.to_string(),
+                Pat::Wild(p) if p.attrs.is_empty() => "_".into(),
+                _ => return Err(diagnostic(f.pat.span(), "expected immutable scalar element or wildcard")),
+            };
+            let mut inner = widths.clone();
+            inner.remove(&name);
+            Ok(json!(["for", name, expression_with_calls(&f.expr, context)?,
+                scoped_statements(&f.body, context, inner)?]))
         }
         Stmt::Expr(Expr::While(w), None) if context.scalar_loops && w.attrs.is_empty() && w.label.is_none() =>
             Ok(json!(["while", expression_with_calls(&w.cond, context)?,

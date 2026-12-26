@@ -102,8 +102,8 @@ def author(client):
         assert ws["identities"][key] == pin
     for key, text in {
         "unbounded": SIMPLE.replace("4u8", "value"),
-        "zero": SIMPLE.replace("4u8", "1u8"),
-        "budget": SIMPLE.replace("4u8", "100u8"),
+        "backwards": SIMPLE.replace("index < 4u8", "4u8 < index"),
+        "budget": "{ let mut i = 0u16; while i < 257u16 { i += 1u16; } return value; }",
         "progress": SIMPLE.replace("index += 1u8;", ""),
         "immutable": SIMPLE.replace("mut index", "index"),
         "write": SIMPLE.replace("total += index;", "index = 1u8;"),

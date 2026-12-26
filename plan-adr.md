@@ -11952,3 +11952,13 @@ nested counts, guarded loop exits, early returns and checked direct calls.
 Preserve the original measured AST and derive the complete finite expansion
 only for proof and native lowering. General iteration and dynamic loop
 invariants remain outside this result.
+
+### U147 fixed scalar traversal and bounded control
+
+[Static iteration evidence](draft/reports/implementation-074-static-iteration.md)
+covers named fixed-array For, wildcard and binding scopes, mixed nested
+branches and exits, checked direct and imported calls, inclusive and
+zero-trip While and fixed extent guards. Proof and native paths expand
+the validated finite iteration count while the stored AST retains one
+source call site. Dynamic invariant and general iterator authority remain
+separate. The report supersedes the earlier expansion budgets.

@@ -141,6 +141,10 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
                         .ok_or_else(|| invalid("missing error label"))?;
                     format!("return builtin__fail({name:?});")
                 }
+                Some([tag, name, iterator, body]) if packages && tag == "for" => {
+                    let name = name.as_str().ok_or_else(|| invalid("expected traversal pattern"))?;
+                    format!("for {name} in {} {}", expr(iterator, packages)?, block(body, false, packages, words)?)
+                }
                 Some([tag, condition, body]) if packages && tag == "while" =>
                     format!("while {} {}", expr(condition, packages)?, block(body, false, packages, words)?),
                 Some([tag]) if packages && (tag == "break" || tag == "continue") =>
@@ -299,6 +303,15 @@ pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<
 pub(super) fn statement_ir(block: &Block, paths: &PackagePaths<'_>, counted: bool) -> Result<Vec<Value>> {
     block.stmts.iter().map(|statement| {
         match statement {
+            Stmt::Expr(Expr::ForLoop(f), None) if !counted && f.label.is_none() && f.attrs.is_empty() => {
+                let name = match f.pat.as_ref() {
+                    Pat::Ident(p) if p.attrs.is_empty() && p.by_ref.is_none() && p.mutability.is_none()
+                        && p.subpat.is_none() => p.ident.to_string(),
+                    Pat::Wild(p) if p.attrs.is_empty() => "_".into(),
+                    _ => return Err(invalid("expected immutable scalar element or wildcard")),
+                };
+                Ok(json!(["for", name, expression(&f.expr, paths)?, statement_ir(&f.body, paths, false)?]))
+            }
             Stmt::Expr(Expr::While(w), None) if w.label.is_none() && w.attrs.is_empty() =>
                 Ok(json!(["while", expression(&w.cond, paths)?, statement_ir(&w.body, paths, counted)?])),
             Stmt::Expr(Expr::Assign(update), Some(_)) if counted => {
