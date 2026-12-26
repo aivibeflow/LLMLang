@@ -12745,6 +12745,11 @@ The [private path replay](draft/reports/implementation-074-scoped-path.md)
 keeps the selected owned conversion before open and passes the exact six
 initialized bytes in a stack-backed shared CStr through acquisition and
 fallback. The public implementation and allocation policy are unchanged.
+A separate [literal conversion library](draft/reports/implementation-074-literal-c-str.md)
+verifies nine borrowed C-string discriminants and refinements through
+ordinary MCP and clean Git recovery. It has no process or descriptor.
+Freestanding main still performs signal setup and exit, and selected File
+acquisition still requires hosted support.
 Hosted runtime effects remain unproved, so the environment premise stays
 unapplied and both publication and generic File.read_exact remain refused.
 A separate smaller owned-buffer Result control passes verification and Git

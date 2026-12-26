@@ -1611,6 +1611,12 @@ pub(super) fn put_unified_function(
         return stage_unified_function(package, parsed, ast, provided, (arch, os), Some(text));
     }
     parsed.check_unified_computation_signature().map_err(crate::validation)?;
+    if names.contains("as_c_str") && names.contains("slice") && names.contains("match") {
+        let (named, ast) = llmlang_spg::named_function_text::NamedFunctionText::from_c_str_match(parsed,source)
+            .map_err(crate::validation)?;
+        super::unified_source::check_c_str_intrinsic(package)?;
+        return stage_unified_function(package, parsed, serde_json::to_value(ast)?, provided, (arch, os), Some(named));
+    }
     if owner == "stdlib" && (arch, os) == native::LINUX_X86_64
         && ["open", "while", "read"].iter().all(|name| names.contains(*name))
         && super::memory_read::lexical::prototype(&parsed.typed)

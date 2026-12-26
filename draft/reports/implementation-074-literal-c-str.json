@@ -1,0 +1,472 @@
+{
+  "controls": {
+    "counterexample": "confirmed-source",
+    "refused": [
+      "abi",
+      "alias",
+      "bounds",
+      "callback",
+      "cleanup",
+      "descriptor",
+      "dynamic",
+      "escape",
+      "suffix",
+      "swapped",
+      "wrong_intrinsic"
+    ]
+  },
+  "native": {
+    "0": {
+      "allocator_events": 0,
+      "cases": 9,
+      "status": "unchecked"
+    },
+    "3": {
+      "allocator_events": 0,
+      "cases": 9,
+      "status": "unchecked"
+    }
+  },
+  "pins": {
+    "binary": "2069522acfa2c240e799ca85fd4bd090b5f92f97f1db185ba12974a47e6176f2",
+    "empty": "0c8beaa15094474616e73b56e99148cf6aad566783b355245322c9efb0aa443c",
+    "extra": "fff8d53cf4988837f711274bc7b71dab941156d024fd99fa9b5b0c0a66cec425",
+    "inner": "295681c952989bfe510a8b248a25bc5a22a889955f39343b836824383276cb1d",
+    "nul": "a021382ce284bf65a0cfefdddce08d8aa9b33e06ed7fe1f7bae77647ec5c342d",
+    "other": "e1d682b8b151f1db96374743d462292d290196a91117f678b8ad289004cd1085",
+    "pilot": "fd605d05fc625d591e75508a4e1c6deafb9317ba3c0e25e1ee5769e9a3fe3456",
+    "short": "25be4e833e916c06cbe196cb58e3fb2be6eaa94dc29f064d05be0de2da18b862",
+    "trailing": "a6be29bad640ffb40a21225817ae52f5e00e6d55c5a0fc26cf9be48d83fb14e2"
+  },
+  "proof": {
+    "checked": {
+      "0c8beaa15094474616e73b56e99148cf6aad566783b355245322c9efb0aa443c": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+      "2069522acfa2c240e799ca85fd4bd090b5f92f97f1db185ba12974a47e6176f2": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+      "25be4e833e916c06cbe196cb58e3fb2be6eaa94dc29f064d05be0de2da18b862": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+      "295681c952989bfe510a8b248a25bc5a22a889955f39343b836824383276cb1d": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+      "a021382ce284bf65a0cfefdddce08d8aa9b33e06ed7fe1f7bae77647ec5c342d": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+      "a6be29bad640ffb40a21225817ae52f5e00e6d55c5a0fc26cf9be48d83fb14e2": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+      "e1d682b8b151f1db96374743d462292d290196a91117f678b8ad289004cd1085": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+      "fd605d05fc625d591e75508a4e1c6deafb9317ba3c0e25e1ee5769e9a3fe3456": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+      "fff8d53cf4988837f711274bc7b71dab941156d024fd99fa9b5b0c0a66cec425": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2"
+    },
+    "source": "aefc5f6e9a1cdd35abec812a2b7328948d521c5680e9511b82bf66d72941a111",
+    "status": "VERIFIED"
+  },
+  "receipts": {
+    "obligations": {
+      "0c91e2aa295d9f2c846e6e22bf3ef4fc9ae0d00815d92d34f7f3133783b2f084": {
+        "callerImplHash": "295681c952989bfe510a8b248a25bc5a22a889955f39343b836824383276cb1d",
+        "kind": "body_conformance",
+        "obligationHash": "0c91e2aa295d9f2c846e6e22bf3ef4fc9ae0d00815d92d34f7f3133783b2f084",
+        "verificationContextHash": "1f0009c9858d07f984b7170ed582a45687446ea37c24e001fa1f7899a6ea6853"
+      },
+      "0efb93d07eeb089747f37202a18385f52cf5e8019c1b158069bee976e90bd494": {
+        "callerImplHash": "e1d682b8b151f1db96374743d462292d290196a91117f678b8ad289004cd1085",
+        "kind": "body_conformance",
+        "obligationHash": "0efb93d07eeb089747f37202a18385f52cf5e8019c1b158069bee976e90bd494",
+        "verificationContextHash": "ddeb2f56d12974e772831288b18c8c687e4fc17362ee4957e0fde8e61c1be3cf"
+      },
+      "0fa7f63a9d89678c15e8bdc77b422232780ec3305012ba13b170c4b23230d223": {
+        "callerImplHash": "2069522acfa2c240e799ca85fd4bd090b5f92f97f1db185ba12974a47e6176f2",
+        "kind": "public_refinement",
+        "obligationHash": "0fa7f63a9d89678c15e8bdc77b422232780ec3305012ba13b170c4b23230d223",
+        "publicContractHash": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+        "verificationContextHash": "4c4e4d81ead1be7c323d5b67a67df7e103944487b4bcfd8310133f06c45b070c"
+      },
+      "14efa86695b44f3cf264fc1f4a43d98863c9d5b03b15937b835affea236568f1": {
+        "callerImplHash": "fd605d05fc625d591e75508a4e1c6deafb9317ba3c0e25e1ee5769e9a3fe3456",
+        "kind": "body_conformance",
+        "obligationHash": "14efa86695b44f3cf264fc1f4a43d98863c9d5b03b15937b835affea236568f1",
+        "verificationContextHash": "ddeb2f56d12974e772831288b18c8c687e4fc17362ee4957e0fde8e61c1be3cf"
+      },
+      "1a71bb7a218d06d393c102ad15c5e367c0cb379e9c2adf6c3380c6d773969f2c": {
+        "callerImplHash": "a021382ce284bf65a0cfefdddce08d8aa9b33e06ed7fe1f7bae77647ec5c342d",
+        "kind": "public_refinement",
+        "obligationHash": "1a71bb7a218d06d393c102ad15c5e367c0cb379e9c2adf6c3380c6d773969f2c",
+        "publicContractHash": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+        "verificationContextHash": "1ecc31ed14791d9eadb451e040aafec298df4f36e551971c6f46bb0da9d6928b"
+      },
+      "2bf19a5827dd5da2b5bdf740a5699e52999f00cf6cf41b6b3feb636349fd7295": {
+        "callerImplHash": "fff8d53cf4988837f711274bc7b71dab941156d024fd99fa9b5b0c0a66cec425",
+        "kind": "public_refinement",
+        "obligationHash": "2bf19a5827dd5da2b5bdf740a5699e52999f00cf6cf41b6b3feb636349fd7295",
+        "publicContractHash": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+        "verificationContextHash": "3871edf87774c97abec2903fcf9b4aa57b291dc8bdcf399cb91e874c6fd746bc"
+      },
+      "2e6272c40f4d5085292dbea18fc7f8daf8b69d2e5df28a591f2a568bbc711ec5": {
+        "callerImplHash": "a6be29bad640ffb40a21225817ae52f5e00e6d55c5a0fc26cf9be48d83fb14e2",
+        "kind": "public_refinement",
+        "obligationHash": "2e6272c40f4d5085292dbea18fc7f8daf8b69d2e5df28a591f2a568bbc711ec5",
+        "publicContractHash": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+        "verificationContextHash": "d522d7991f50e157fe15f120cb1fa073b5b1536594fc8cdda42f324f555dd3e8"
+      },
+      "548fc0ee1dd061a2b32961a9b27595804a205f489a4c55b7f6579bdc4421ffa3": {
+        "callerImplHash": "295681c952989bfe510a8b248a25bc5a22a889955f39343b836824383276cb1d",
+        "kind": "public_refinement",
+        "obligationHash": "548fc0ee1dd061a2b32961a9b27595804a205f489a4c55b7f6579bdc4421ffa3",
+        "publicContractHash": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+        "verificationContextHash": "9331887e7309051f1905e4d64137f976f5c46170b10d5de5a831ac11a48e05f5"
+      },
+      "55cee57caf1b2b3e46a35d7a5708d815174d7f871d18518b0ceb5dbe3020b11f": {
+        "callerImplHash": "25be4e833e916c06cbe196cb58e3fb2be6eaa94dc29f064d05be0de2da18b862",
+        "kind": "public_refinement",
+        "obligationHash": "55cee57caf1b2b3e46a35d7a5708d815174d7f871d18518b0ceb5dbe3020b11f",
+        "publicContractHash": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+        "verificationContextHash": "0db1b04e505ddcc39393c881176640987f477a8848996751a6822b1ff762ac4a"
+      },
+      "84ac1d2d06827070d11f81a98c7e9daec9e985189dff4cab0e37437c3c694baf": {
+        "callerImplHash": "e1d682b8b151f1db96374743d462292d290196a91117f678b8ad289004cd1085",
+        "kind": "public_refinement",
+        "obligationHash": "84ac1d2d06827070d11f81a98c7e9daec9e985189dff4cab0e37437c3c694baf",
+        "publicContractHash": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+        "verificationContextHash": "6367237215bb525320954d1d652f41a9365b5526ff0a6ef1c41d84ee89464701"
+      },
+      "8e8eda1b267aa5578c712b1494ddc37465de427c22dbcf661eae68b9a7c521e1": {
+        "callerImplHash": "a6be29bad640ffb40a21225817ae52f5e00e6d55c5a0fc26cf9be48d83fb14e2",
+        "kind": "body_conformance",
+        "obligationHash": "8e8eda1b267aa5578c712b1494ddc37465de427c22dbcf661eae68b9a7c521e1",
+        "verificationContextHash": "1f0009c9858d07f984b7170ed582a45687446ea37c24e001fa1f7899a6ea6853"
+      },
+      "a0443035aca17fb21e3b2c2469b3d1413e63916fee9cfdeb99d8b73c34a4aedd": {
+        "callerImplHash": "fd605d05fc625d591e75508a4e1c6deafb9317ba3c0e25e1ee5769e9a3fe3456",
+        "kind": "public_refinement",
+        "obligationHash": "a0443035aca17fb21e3b2c2469b3d1413e63916fee9cfdeb99d8b73c34a4aedd",
+        "publicContractHash": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+        "verificationContextHash": "1012382a780d9bc53778c5def498520d632ef1546bfedbfb0f28a61e76d45134"
+      },
+      "a0f649a828253d671d4a1c0c5af6f972503db864262878fad21aa9bd5dfac670": {
+        "callerImplHash": "fff8d53cf4988837f711274bc7b71dab941156d024fd99fa9b5b0c0a66cec425",
+        "kind": "body_conformance",
+        "obligationHash": "a0f649a828253d671d4a1c0c5af6f972503db864262878fad21aa9bd5dfac670",
+        "verificationContextHash": "1f0009c9858d07f984b7170ed582a45687446ea37c24e001fa1f7899a6ea6853"
+      },
+      "cf71848f97b7cfb9bc31a736fa2070fe0323dd64c4b40f9dca40e75da88317fd": {
+        "callerImplHash": "0c8beaa15094474616e73b56e99148cf6aad566783b355245322c9efb0aa443c",
+        "kind": "body_conformance",
+        "obligationHash": "cf71848f97b7cfb9bc31a736fa2070fe0323dd64c4b40f9dca40e75da88317fd",
+        "verificationContextHash": "1f0009c9858d07f984b7170ed582a45687446ea37c24e001fa1f7899a6ea6853"
+      },
+      "d9f8fd69541ce14622a1d45852a209e499abcf6b033e751f22f2d81a8528af26": {
+        "callerImplHash": "0c8beaa15094474616e73b56e99148cf6aad566783b355245322c9efb0aa443c",
+        "kind": "public_refinement",
+        "obligationHash": "d9f8fd69541ce14622a1d45852a209e499abcf6b033e751f22f2d81a8528af26",
+        "publicContractHash": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+        "verificationContextHash": "adb13acfdb3473fe4203dd795701daaf85e5556a30b56484efee096df00b6b3b"
+      },
+      "d9fa87de61077cb88b029b46c4bd912ac86faf0518b16ecf83d8e11401ba15af": {
+        "callerImplHash": "2069522acfa2c240e799ca85fd4bd090b5f92f97f1db185ba12974a47e6176f2",
+        "kind": "body_conformance",
+        "obligationHash": "d9fa87de61077cb88b029b46c4bd912ac86faf0518b16ecf83d8e11401ba15af",
+        "verificationContextHash": "ddeb2f56d12974e772831288b18c8c687e4fc17362ee4957e0fde8e61c1be3cf"
+      },
+      "e26a170a31a23f582fcaa597fbe6288c1fe8f629aa7c0bf78595346eb5c9ef2d": {
+        "callerImplHash": "25be4e833e916c06cbe196cb58e3fb2be6eaa94dc29f064d05be0de2da18b862",
+        "kind": "body_conformance",
+        "obligationHash": "e26a170a31a23f582fcaa597fbe6288c1fe8f629aa7c0bf78595346eb5c9ef2d",
+        "verificationContextHash": "1f0009c9858d07f984b7170ed582a45687446ea37c24e001fa1f7899a6ea6853"
+      },
+      "e6f79620366a3ef32641441ce9cd4b3888470d94e6abaa998b9d5181a4e0a6c5": {
+        "callerImplHash": "a021382ce284bf65a0cfefdddce08d8aa9b33e06ed7fe1f7bae77647ec5c342d",
+        "kind": "body_conformance",
+        "obligationHash": "e6f79620366a3ef32641441ce9cd4b3888470d94e6abaa998b9d5181a4e0a6c5",
+        "verificationContextHash": "ddeb2f56d12974e772831288b18c8c687e4fc17362ee4957e0fde8e61c1be3cf"
+      }
+    },
+    "run_count": 36
+  },
+  "rows": {
+    "0c8beaa15094474616e73b56e99148cf6aad566783b355245322c9efb0aa443c": {
+      "arch": "",
+      "bodyHash": "374010adc853c8985057d7f6e27bbe7fb2cc6af3ebaa7f9beb69ade1bd481bf7",
+      "canonicalBody": "{ match slice::as_c_str(b\"\") { Some(_) => true, None => false, } }",
+      "canonicalTextVersion": 1,
+      "functionSignatureHash": "8ba382eb7e7e8306687b006111becc7bafca2c4e129431450e56a73f95ca0c23",
+      "implHash": "0c8beaa15094474616e73b56e99148cf6aad566783b355245322c9efb0aa443c",
+      "os": "",
+      "providedContractHash": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+      "semanticBody": {
+        "body": {
+          "parameters": [],
+          "result": "bool",
+          "statements": [
+            {
+              "kind": "return",
+              "value": {
+                "bytes": [],
+                "kind": "literal_c_str_match",
+                "length": 0
+              }
+            }
+          ]
+        },
+        "encoding_version": 1
+      }
+    },
+    "2069522acfa2c240e799ca85fd4bd090b5f92f97f1db185ba12974a47e6176f2": {
+      "arch": "",
+      "bodyHash": "4446503b9254f0d9ebfded38ce0443c0c1d326545b5f4732768e75752318acd4",
+      "canonicalBody": "{ match slice::as_c_str(b\"\\xFF\\0\") { Some(_) => true, None => false, } }",
+      "canonicalTextVersion": 1,
+      "functionSignatureHash": "8ba382eb7e7e8306687b006111becc7bafca2c4e129431450e56a73f95ca0c23",
+      "implHash": "2069522acfa2c240e799ca85fd4bd090b5f92f97f1db185ba12974a47e6176f2",
+      "os": "",
+      "providedContractHash": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+      "semanticBody": {
+        "body": {
+          "parameters": [],
+          "result": "bool",
+          "statements": [
+            {
+              "kind": "return",
+              "value": {
+                "bytes": [
+                  255,
+                  0
+                ],
+                "kind": "literal_c_str_match",
+                "length": 2
+              }
+            }
+          ]
+        },
+        "encoding_version": 1
+      }
+    },
+    "25be4e833e916c06cbe196cb58e3fb2be6eaa94dc29f064d05be0de2da18b862": {
+      "arch": "",
+      "bodyHash": "487b7de553e195a6f70ad799a9876704883b2608b8a63ab7085225daa1cfedf1",
+      "canonicalBody": "{ match slice::as_c_str(b\"input\") { Some(_) => true, None => false, } }",
+      "canonicalTextVersion": 1,
+      "functionSignatureHash": "8ba382eb7e7e8306687b006111becc7bafca2c4e129431450e56a73f95ca0c23",
+      "implHash": "25be4e833e916c06cbe196cb58e3fb2be6eaa94dc29f064d05be0de2da18b862",
+      "os": "",
+      "providedContractHash": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+      "semanticBody": {
+        "body": {
+          "parameters": [],
+          "result": "bool",
+          "statements": [
+            {
+              "kind": "return",
+              "value": {
+                "bytes": [
+                  105,
+                  110,
+                  112,
+                  117,
+                  116
+                ],
+                "kind": "literal_c_str_match",
+                "length": 5
+              }
+            }
+          ]
+        },
+        "encoding_version": 1
+      }
+    },
+    "295681c952989bfe510a8b248a25bc5a22a889955f39343b836824383276cb1d": {
+      "arch": "",
+      "bodyHash": "6b872ccbc8acc0797ff0a745f58cc56b5a42c9c112d69b0f652d01f94c65b0fd",
+      "canonicalBody": "{ match slice::as_c_str(b\"in\\0ut\\0\") { Some(_) => true, None => false, } }",
+      "canonicalTextVersion": 1,
+      "functionSignatureHash": "8ba382eb7e7e8306687b006111becc7bafca2c4e129431450e56a73f95ca0c23",
+      "implHash": "295681c952989bfe510a8b248a25bc5a22a889955f39343b836824383276cb1d",
+      "os": "",
+      "providedContractHash": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+      "semanticBody": {
+        "body": {
+          "parameters": [],
+          "result": "bool",
+          "statements": [
+            {
+              "kind": "return",
+              "value": {
+                "bytes": [
+                  105,
+                  110,
+                  0,
+                  117,
+                  116,
+                  0
+                ],
+                "kind": "literal_c_str_match",
+                "length": 6
+              }
+            }
+          ]
+        },
+        "encoding_version": 1
+      }
+    },
+    "a021382ce284bf65a0cfefdddce08d8aa9b33e06ed7fe1f7bae77647ec5c342d": {
+      "arch": "",
+      "bodyHash": "47c37a6233a6c29d660c903cee498d251996a3247d04d658199852ea0b21c79b",
+      "canonicalBody": "{ match slice::as_c_str(b\"\\0\") { Some(_) => true, None => false, } }",
+      "canonicalTextVersion": 1,
+      "functionSignatureHash": "8ba382eb7e7e8306687b006111becc7bafca2c4e129431450e56a73f95ca0c23",
+      "implHash": "a021382ce284bf65a0cfefdddce08d8aa9b33e06ed7fe1f7bae77647ec5c342d",
+      "os": "",
+      "providedContractHash": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+      "semanticBody": {
+        "body": {
+          "parameters": [],
+          "result": "bool",
+          "statements": [
+            {
+              "kind": "return",
+              "value": {
+                "bytes": [
+                  0
+                ],
+                "kind": "literal_c_str_match",
+                "length": 1
+              }
+            }
+          ]
+        },
+        "encoding_version": 1
+      }
+    },
+    "a6be29bad640ffb40a21225817ae52f5e00e6d55c5a0fc26cf9be48d83fb14e2": {
+      "arch": "",
+      "bodyHash": "6904776bfae8adb67b2c39ddb41a257bebf5cb09e408f2111c5b695f33415db1",
+      "canonicalBody": "{ match slice::as_c_str(b\"input\\0x\") { Some(_) => true, None => false, } }",
+      "canonicalTextVersion": 1,
+      "functionSignatureHash": "8ba382eb7e7e8306687b006111becc7bafca2c4e129431450e56a73f95ca0c23",
+      "implHash": "a6be29bad640ffb40a21225817ae52f5e00e6d55c5a0fc26cf9be48d83fb14e2",
+      "os": "",
+      "providedContractHash": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+      "semanticBody": {
+        "body": {
+          "parameters": [],
+          "result": "bool",
+          "statements": [
+            {
+              "kind": "return",
+              "value": {
+                "bytes": [
+                  105,
+                  110,
+                  112,
+                  117,
+                  116,
+                  0,
+                  120
+                ],
+                "kind": "literal_c_str_match",
+                "length": 7
+              }
+            }
+          ]
+        },
+        "encoding_version": 1
+      }
+    },
+    "e1d682b8b151f1db96374743d462292d290196a91117f678b8ad289004cd1085": {
+      "arch": "",
+      "bodyHash": "f41c653abde6d2f9dfe9963f9bae0a608edb50ef6c00434cb88898fe885d9b5f",
+      "canonicalBody": "{ match slice::as_c_str(b\"other\\0\") { Some(_) => true, None => false, } }",
+      "canonicalTextVersion": 1,
+      "functionSignatureHash": "8ba382eb7e7e8306687b006111becc7bafca2c4e129431450e56a73f95ca0c23",
+      "implHash": "e1d682b8b151f1db96374743d462292d290196a91117f678b8ad289004cd1085",
+      "os": "",
+      "providedContractHash": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+      "semanticBody": {
+        "body": {
+          "parameters": [],
+          "result": "bool",
+          "statements": [
+            {
+              "kind": "return",
+              "value": {
+                "bytes": [
+                  111,
+                  116,
+                  104,
+                  101,
+                  114,
+                  0
+                ],
+                "kind": "literal_c_str_match",
+                "length": 6
+              }
+            }
+          ]
+        },
+        "encoding_version": 1
+      }
+    },
+    "fd605d05fc625d591e75508a4e1c6deafb9317ba3c0e25e1ee5769e9a3fe3456": {
+      "arch": "",
+      "bodyHash": "207b0aed9c78234cc3951ec8588dbbe1aaa95e5b5afefdd6d83e150b58b4ba56",
+      "canonicalBody": "{ match slice::as_c_str(b\"input\\0\") { Some(_) => true, None => false, } }",
+      "canonicalTextVersion": 1,
+      "functionSignatureHash": "8ba382eb7e7e8306687b006111becc7bafca2c4e129431450e56a73f95ca0c23",
+      "implHash": "fd605d05fc625d591e75508a4e1c6deafb9317ba3c0e25e1ee5769e9a3fe3456",
+      "os": "",
+      "providedContractHash": "e41e04c77971b22a6f52f56366a121d66c5a9364db9301dfc64f7e5de67d527b",
+      "semanticBody": {
+        "body": {
+          "parameters": [],
+          "result": "bool",
+          "statements": [
+            {
+              "kind": "return",
+              "value": {
+                "bytes": [
+                  105,
+                  110,
+                  112,
+                  117,
+                  116,
+                  0
+                ],
+                "kind": "literal_c_str_match",
+                "length": 6
+              }
+            }
+          ]
+        },
+        "encoding_version": 1
+      }
+    },
+    "fff8d53cf4988837f711274bc7b71dab941156d024fd99fa9b5b0c0a66cec425": {
+      "arch": "",
+      "bodyHash": "fd32e0582193413e03816145bad3be7a2fbaefc752153b6dd42f6aeebadb0dbe",
+      "canonicalBody": "{ match slice::as_c_str(b\"input\\0\\0\") { Some(_) => true, None => false, } }",
+      "canonicalTextVersion": 1,
+      "functionSignatureHash": "8ba382eb7e7e8306687b006111becc7bafca2c4e129431450e56a73f95ca0c23",
+      "implHash": "fff8d53cf4988837f711274bc7b71dab941156d024fd99fa9b5b0c0a66cec425",
+      "os": "",
+      "providedContractHash": "9c2ba4da3786478ddbf38dd3232efd93fc69de61039f1d36806bdb570aaf90b2",
+      "semanticBody": {
+        "body": {
+          "parameters": [],
+          "result": "bool",
+          "statements": [
+            {
+              "kind": "return",
+              "value": {
+                "bytes": [
+                  105,
+                  110,
+                  112,
+                  117,
+                  116,
+                  0,
+                  0
+                ],
+                "kind": "literal_c_str_match",
+                "length": 7
+              }
+            }
+          ]
+        },
+        "encoding_version": 1
+      }
+    }
+  },
+  "version": "7bdf0616cde35378d2f067c743e057c61d8c088f04258eeb55a6327d11e4e9c3"
+}

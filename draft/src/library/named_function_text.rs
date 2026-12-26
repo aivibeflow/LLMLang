@@ -45,6 +45,7 @@ pub mod sequence_empty;
 mod ordinary_project_helper;
 mod ordinary_launcher;
 mod layout_size;
+mod c_str_match;
 mod unit_store;
 pub mod simd;
 pub mod instruction;
@@ -2378,6 +2379,7 @@ impl NamedFunctionText {
         if let Some(body) = self.bootstrap_stdio_forward_body()? {
             return Ok(body);
         }
+        if let Some(body) = self.c_str_match()? { return Ok(serde_json::to_value(body)?); }
         if let Some(body) = self.layout_size_body()? {
             return Ok(serde_json::to_value(body)?);
         }
@@ -2522,7 +2524,7 @@ impl NamedFunctionText {
             }
             return Ok(());
         }
-        if scoped_read::replay(self)?.is_some() || sum_call::replay(self)?.is_some() || parametric_sum::replay(self)?.is_some() {
+        if self.c_str_match()?.is_some() || scoped_read::replay(self)?.is_some() || sum_call::replay(self)?.is_some() || parametric_sum::replay(self)?.is_some() {
             if self.scalar_signature.as_deref() != Some(&crate::function_signature_text(&signature.typed)?) {
                 return Err(invalid("generic sum named signature mismatch"));
             }

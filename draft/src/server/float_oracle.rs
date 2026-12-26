@@ -1546,6 +1546,7 @@ fn evaluate(
         Expression::PackageCall { .. } => return Err(OracleError::Unsupported { node: "package_call" }),
         Expression::ByteString { .. } => return Err(OracleError::Unsupported { node: "byte_string" }),
         Expression::InterfaceCall { .. } => return Err(OracleError::Unsupported { node: "interface_call" }),
+        Expression::LiteralCStrMatch { .. } => return Err(OracleError::Unsupported { node: "literal_c_str_match" }),
         Expression::LayoutQuery { .. } => return Err(OracleError::Unsupported { node: "layout_query" }),
         Expression::RecordLiteral { .. } => return Err(OracleError::Unsupported { node: "record_literal" }),
         Expression::FieldAccess { .. } => return Err(OracleError::Unsupported { node: "field_access" }),

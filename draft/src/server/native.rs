@@ -4231,6 +4231,24 @@ fn lower_body_inner(
             return Ok((body, calls));
         }
         let mut ir = super::unified_source::lower_scalar_ir(package, row, true)?;
+        if row["canonical_body"]["body"]["statements"][0]["value"]["kind"] == "literal_c_str_match" {
+            let id = row["impl_hash"].as_str().ok_or_else(|| validation("missing C-string caller"))?;
+            if !bindings.interfaces.get(id).is_some_and(|catalog| collection_operation_is_intrinsic(
+                "slice::as_c_str", &package.manifest.language_version, catalog)) {
+                return Err(validation("C-string match must select the intrinsic"));
+            }
+            // Execute the checked borrowed conversion independently of the
+            // verifier's constant discriminant reduction. No view escapes.
+            let envelope = super::unified_source::decode_row(package, row)?;
+            use llmlang_spg::canonical_ast::{Statement, Expression};
+            let [Statement::Return { value: Expression::LiteralCStrMatch { bytes, .. } }]
+                = envelope.body.statements.as_slice()
+            else { return Err(validation("expected the closed C-string match")); };
+            let literal = syn::LitByteStr::new(bytes, proc_macro2::Span::call_site());
+            return Ok((parse_quote!({
+                Ok(core::ffi::CStr::from_bytes_with_nul(#literal).is_ok())
+            }), BTreeSet::new()));
+        }
         let caller = row["impl_hash"].as_str().ok_or_else(|| validation("missing caller identity"))?;
         if llmlang_spg::target_word::uses_words(&row["canonical_body"]) {
             let profile = llmlang_spg::structure_layout::TargetAbiProfile::for_word_target(target).map_err(validation)?;

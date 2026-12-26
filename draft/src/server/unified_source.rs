@@ -933,8 +933,18 @@ fn array_name(expr: &Expression, parameters: &[String]) -> Result<String> {
     }
 }
 
+pub(super) fn check_c_str_intrinsic(package: &Package) -> Result<()> {
+    if package.manifest.language_version != llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        || package.tables["interfaces"].values().any(|row| row["name"] == "slice.as_c_str")
+        || package.tables["imports"].values().any(|row| row["library"] == "slice") {
+        return Err(validation("ambiguous or unavailable slice::as_c_str intrinsic"));
+    }
+    Ok(())
+}
+
 fn expression(expr: &Expression, parameters: &[String]) -> Result<Value> {
     Ok(match expr {
+        Expression::LiteralCStrMatch { .. } => return Err(unsupported("nested C-string literal match")),
         Expression::Bool { value } => json!(["bool", value]),
         Expression::I64 { value } => json!(["i64", value]),
         Expression::Integer { ty, value } => integer(*ty, value)?,
@@ -1199,6 +1209,19 @@ pub(super) fn lower_scalar_ir(package: &Package, row: &Value, native: bool) -> R
         Default::default()
     };
     let parameters = binding_names(package, row)?;
+    if let [Statement::Return { value: Expression::LiteralCStrMatch { bytes, .. } }] = envelope.body.statements.as_slice() {
+        check_c_str_intrinsic(package)?;
+        let replay = llmlang_spg::named_function_text::NamedFunctionText::from_c_str_match(
+            &package.function_signature(row).map_err(validation)?,
+            row["named_text"]["text"].as_str().ok_or_else(|| validation("missing named literal match"))?,
+        ).map_err(validation)?;
+        if replay.1 != envelope || serde_json::to_value(replay.0)? != row["named_text"] {
+            return Err(validation("changed literal C-string match or references"));
+        }
+        // The only observable output is the discriminant. No UTF-8 or pointer fact.
+        let valid = bytes.split_last().is_some_and(|(last, prefix)| *last == 0 && !prefix.contains(&0));
+        return Ok(json!([["return", ["bool", valid]]]));
+    }
     if envelope.body.parameters == [BodyType::Scalar(ScalarType::Usize)]
         && envelope.body.result == BodyType::Scalar(ScalarType::Usize)
     {
