@@ -4602,6 +4602,21 @@ fn generic_variables(signature: &Value) -> Result<Vec<syn::Ident>> {
         .collect()
 }
 
+// The result of the two named searches is a fixed-width language index.
+// Validate and emit it through the same projection. This is deliberately
+// narrower than admitting USize at arbitrary generic argument positions.
+fn generic_result_type(version: &str, signature: &Value, variables: &[syn::Ident]) -> Result<Type> {
+    if version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+        && signature["result"] == "Option<USize>"
+        && llmlang_spg::function_signature_text(signature).ok()
+            .and_then(|sig| super::unified_source::SequenceProfile::recognize(&sig))
+            .is_some_and(|profile| matches!(profile.name, "stdlib.position" | "stdlib.position_iter"))
+    {
+        return Ok(parse_quote!(Option<u64>));
+    }
+    signature_rust_type(version, &signature["result"], false, variables)
+}
+
 pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Result<()> {
     if signature["parameters"].as_array().into_iter().flatten().any(|parameter| {
         parameter["type"].as_str().is_some_and(|kind| kind.starts_with("FixedInteger<"))
@@ -4612,13 +4627,7 @@ pub(super) fn validate_generic_signature(version: &str, signature: &Value) -> Re
     for parameter in signature["parameters"].as_array().into_iter().flatten() {
         signature_rust_type(version, &parameter["type"], true, &variables)?;
     }
-    if !(version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
-        && llmlang_spg::function_signature_text(signature).ok()
-            .and_then(|sig| super::unified_source::SequenceProfile::recognize(&sig))
-            .is_some_and(|profile| matches!(profile.name, "stdlib.position" | "stdlib.position_iter")))
-    {
-        signature_rust_type(version, &signature["result"], false, &variables)?;
-    }
+    generic_result_type(version, signature, &variables)?;
     if let Some((element, exclusive)) = borrowed_iterator_item(&signature["result"]) {
         let parameters = signature["parameters"].as_array().expect("typed generic signature");
         let sequence = if exclusive { "MutSequence" } else { "Sequence" };
@@ -5756,6 +5765,9 @@ pub(super) fn lower(
                 return Ok(parse_quote!(u64));
             }
             if unified && !parameter && kind == "Option<USize>" {
+                if !variables.is_empty() {
+                    return generic_result_type(version, &signature, &variables);
+                }
                 return Ok(parse_quote!(Option<u64>));
             }
             signature_rust_type(version, kind, parameter, &variables)

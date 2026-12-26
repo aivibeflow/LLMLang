@@ -17,7 +17,8 @@ use syn::{
     Expr, ItemFn,
 };
 
-const STDLIB: &str = "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438";
+const PRIOR_STDLIB: &str = "18fbccda0a2f4c223144aa50397f0948d90263590afcaa12afe0af97680c2438";
+const STDLIB: &str = "7bbedcb422bac0b005a549133916fd2369bf7778b1efdeec80e34120adf05314";
 
 pub(super) fn link(
     server: &Server,
@@ -57,8 +58,11 @@ pub(super) fn link(
     if helper_inputs["version_hash"] != expected
         || helper_inputs["imports"] != json!({})
         || import.version.is_none()
-        || evidence["stdlib"]["version_hash"] != STDLIB
-        || !file_graphs.contains(&evidence["stdlib"]["imports"])
+        || match evidence["stdlib"]["version_hash"].as_str() {
+            Some(PRIOR_STDLIB) => !file_graphs.contains(&evidence["stdlib"]["imports"]),
+            Some(STDLIB) => evidence["stdlib"]["imports"] != file_graphs[0],
+            _ => true,
+        }
     {
         return Err(validation(
             "numeric consumer requires the checked arithmetic and File graphs",
