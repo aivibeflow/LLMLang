@@ -171,8 +171,13 @@ fn projection_input(program: &Program, dependencies: &BTreeMap<String, &Program>
 }
 
 fn sequence_context(check: &Value, query_digest: &str) -> Value {
-    json!({"check_kind": "sequence_rule", "contract_hash": check["contract_hash"],
-        "rule_hash": check["rule_hash"], "certificate_query_digest": query_digest})
+    let mut context = json!({"check_kind": "sequence_rule", "contract_hash": check["contract_hash"],
+        "rule_hash": check["rule_hash"], "certificate_query_digest": query_digest});
+    if let Some(providers) = check.get("c_string_providers") {
+        context["c_string_providers"] = providers.clone();
+        context["primitive_assumptions"] = check["primitive_assumptions"].clone();
+    }
+    context
 }
 
 pub(super) fn state_context(check: &Value) -> Value {
@@ -207,6 +212,16 @@ pub(super) fn state_context(check: &Value) -> Value {
 
 fn sequence_row(check: &Value) -> Value {
     json!({"kind": "body_conformance", "caller_impl_hash": check["implementation_hash"]})
+}
+
+// Supplemental body equation scoped to the role using it. In particular
+// this is never a verdict on the entire call-compatibility obligation.
+fn decimal_context(check: &Value) -> Value {
+    json!({"check_kind":"unsigned_decimal_equation/v1", "role":check["kind"],
+        "rule_hash":check["rule_hash"], "contract_hash":check["contract_hash"],
+        "struct_impl_hash":check["struct_impl_hash"], "signature":check["signature"],
+        "interface_hash":check["interface_hash"], "caller_impl_hash":check["caller_impl_hash"],
+        "certificate_query_digest":check["record_equation_key"]})
 }
 
 fn state_row(check: &Value) -> Value {
@@ -327,6 +342,25 @@ impl<'a> History<'a> {
         check["implementation_hash"].as_str().and_then(|id| {
             self.linked.iter().find(|(ids, _)| ids.contains(id)).map(|(_, owner)| owner)
         })
+    }
+
+    // Restrict this first route to the exact approved signature and flat
+    // copyable declaration/layout. Projection also binds all resolved rows.
+    pub fn decimal_owner(&self, job: &Value) -> bool {
+        const RECORD: &str = "48942927b2643dfce0709bc0d866ff0303151f733d19bc656d0c5ad2337f2706";
+        const LAYOUT: &str = "ef62982a40f4dbe836c8a1787bf01d1d2351f24795cdbad26c581663b5c04258";
+        const SIGNATURE: &str = "524be8fbc94b4c387fb52dc660ac5d5f6af1670c9e0cf32c22656b45230e11a8";
+        let tables = &self.program.tables;
+        self.program.unified && !self.embedded && job["struct_impl_hash"] == RECORD
+            && matches!(job["kind"].as_str(), Some("body_conformance" | "public_refinement" | "call_refinement"))
+            && tables["structures"].contains_key(RECORD)
+            && tables["structure_layouts"].get(LAYOUT).is_some_and(|layout| layout["struct_impl_hash"] == RECORD)
+            && job["implementation_hash"].as_str().and_then(|id| tables["functions"].get(id))
+                .is_some_and(|function| function["function_signature_hash"] == SIGNATURE)
+    }
+
+    pub fn decimal(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
+        self.candidates(sequence_row(check), decimal_context(check))
     }
 
     pub fn state(&self, check: &Value) -> impl Iterator<Item = &'a Value> + '_ {
@@ -600,6 +634,13 @@ fn project<'a>(
                 json!({"contract_hash": contract, "check_kind": kind, "primitive": primitive}),
                 check,
             )?;
+        }
+    }
+    for check in rows(report, "record_result_checks") {
+        if check["status"] == "VERIFIED" && check["record_equation_key"].is_string()
+            && check.get("checked_certificate").is_some()
+            && check["implementation_hash"].as_str().is_some_and(|id| program.tables["functions"].contains_key(id)) {
+            add(sequence_row(check), decimal_context(check), Check { status: "VERIFIED", evidence: check })?;
         }
     }
     for check in rows(report, "sequence_checks") {
@@ -948,6 +989,52 @@ mod tests {
     use super::*;
 
     #[test]
+    fn decimal_equations_need_current_layout_owner_and_role() -> Result<()> {
+        let state = crate::tests::private_state_directory();
+        let mut server = Server::open(state.path())?;
+        let roots = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../packages/profiles/linux-framing");
+        for name in ["builtin", "syscalls"] {
+            server.call("import_package", json!({"path": roots.join(name)}))?;
+        }
+        let (program, _) = Server::load_snapshot(&roots.join("stdlib"))?;
+        let dependencies = server.dependency_packages(&program)?;
+        let package = server.combine_selected(&program, &dependencies)?;
+        let plan = server.prepare_selected_backend("verify", &program, &package, None, &dependencies, false)?;
+        let history = History::selected_certificates(&server, &program, &dependencies)?;
+        let mut changed = program.clone();
+        changed.tables.get_mut("structure_layouts").unwrap().clear();
+        let stale = History::selected_certificates(&server, &changed, &dependencies)?;
+        let incomplete = History::selected_certificates(&server, &program, &BTreeMap::new())?;
+        let mut ids = BTreeSet::new();
+        let jobs = plan.request["record_result_jobs"].as_array().unwrap();
+        assert_eq!(jobs.len(), 3);
+        for job in jobs {
+            assert!(history.decimal_owner(job));
+            assert!(!stale.decimal_owner(job));
+            let query = super::super::proof_receipts::digest(json!([
+                "llmlang-u64-decimal/v1",
+                "ac60a171102d1fa8bbaa58ce1b72af0772d47b8de055fd9bb76ddd7e7cc6fd11",
+                job
+            ])).unwrap();
+            let mut check = job.clone();
+            check["record_equation_key"] = json!(query);
+            let run = history.decimal(&check).next().expect("fresh role");
+            assert_eq!(run["certificate"]["format"], "llmlang-u64-decimal/v1");
+            ids.insert(run["obligation_hash"].as_str().unwrap());
+            assert!(stale.decimal(&check).next().is_none());
+            assert!(incomplete.decimal(&check).next().is_none());
+            for field in ["kind", "contract_hash", "rule_hash", "struct_impl_hash", "caller_impl_hash",
+                          "interface_hash", "implementation_hash", "record_equation_key", "signature"] {
+                let mut wrong = check.clone();
+                wrong[field] = json!("stale");
+                assert!(history.decimal(&wrong).next().is_none(), "{field}");
+            }
+        }
+        assert_eq!(ids.len(), 3);
+        Ok(())
+    }
+
+    #[test]
     fn scoped_sequence_history_requires_the_selected_projection_and_the_actual_rule() -> Result<()> {
         let state = crate::tests::private_state_directory();
         let mut server = Server::open(state.path())?;
@@ -972,7 +1059,16 @@ mod tests {
             if history.sequence(check, &key).next().is_none() { continue; }
             matches.insert(key.clone());
             matched_rows += 1;
-            if key == SEARCH || key == "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb" {
+            if key == CSTRING {
+                for path in ["/c_string_providers/0/implementation_hash", "/c_string_providers/0/rule_hash",
+                    "/c_string_providers/1/implementation_hash", "/c_string_providers/1/rule_hash",
+                    "/primitive_assumptions/0"] {
+                    let mut changed = check.clone();
+                    *changed.pointer_mut(path).unwrap() = json!("other");
+                    assert!(history.sequence(&changed, &key).next().is_none());
+                }
+            }
+            if key == CSTRING || key == SEARCH || key == "13051dc7861f3479c10c875ddf7a0255326e43962e32c086340d4bc33ec026eb" {
                 let run = history.sequence(check, &key).next().unwrap();
                 let mut changed = program.clone();
                 changed.tables.get_mut("verification_obligations").unwrap()
@@ -988,11 +1084,13 @@ mod tests {
                 assert!(history.sequence(&changed, &key).next().is_none());
             }
         }
-        assert_eq!((matched_rows, matches.len()), (10, 9));
+        assert_eq!((matched_rows, matches.len()), (11, 10));
+        assert!(matches.contains(CSTRING));
         assert!(matches.contains(SEARCH));
         Ok(())
     }
 
+    const CSTRING: &str = "feee615c7a544f31ff3a619368b311c7d8c5f897e670dc01c8887290c8b1d71b";
     const SEARCH: &str = "abad8e8ae90819bf22af437d84d115cb6833c01f31a774b14b63079e84c0a48e";
 
     #[test]

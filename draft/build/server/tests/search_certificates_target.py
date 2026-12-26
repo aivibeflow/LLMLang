@@ -45,6 +45,13 @@ def run(binary, root, store, source, mode, *, key=KEY, selector=6, size=1162):
             row["checks"] = digest([{k: c.get(k) for k in (
                 "implementation_hash", "kind", "rule_hash", "history_query_digest", "status")} for c in checks])
             selected, = (c for c in checks if c.get("history_query_digest") == key)
+            if selector == 9:
+                row["providers"] = selected["c_string_providers"]
+                row["assumptions"] = selected["primitive_assumptions"]
+                assert len(row["providers"]) == 2 and len(row["assumptions"]) == 1
+                for provider in row["providers"]:
+                    assert any(c["kind"] == "body_conformance" and c["status"] == "VERIFIED"
+                               and all(c[k] == v for k, v in provider.items()) for c in checks)
             row["target"] = {k: selected.get(k) for k in (
                 "implementation_hash", "rule_hash", "predicate", "status", "solver_check",
                 "verification_run_reuse")}
@@ -58,8 +65,10 @@ def run(binary, root, store, source, mode, *, key=KEY, selector=6, size=1162):
         imported = call("import", "import_package", {"path": str(source)})
         evidence["version"] = imported["version_hash"]
         old = inspect(client, "stdlib")
+        if selector == 9:
+            prior = client.call("inspect_spg", {"package_name": "stdlib", "include_record_graph": True})["tables"]["verification_obligations"]
         evidence["rows"] = len(old)
-        if selector == 7 and mode != "publish":
+        if selector in (7, 9) and mode != "publish":
             published, = (r for r in old.values() if "certificate" in r
                           and b64decode(r["certificate"]["payload"], validate=True).startswith(key.encode()))
             body = b64decode(published["certificate"]["payload"], validate=True)
@@ -74,12 +83,17 @@ def run(binary, root, store, source, mode, *, key=KEY, selector=6, size=1162):
             call("warm", "verify_workspace", args)
         pub = call("commit", "commit_workspace", args)
         new = inspect(client, "stdlib")
+        if selector == 9:
+            current = client.call("inspect_spg", {"package_name": "stdlib", "include_record_graph": True})["tables"]["verification_obligations"]
+            assert prior.items() <= current.items()
+            evidence.update(obligations=len(prior), added=sorted(current.keys() - prior.keys()))
         assert pub["version_hash"] == imported["version_hash"] and old.items() <= new.items()
         if mode == "publish":
             dst = Path(pub["package_path"])
             before, after = files(source), files(dst)
             assert before.keys() == after.keys()
-            assert {k for k in before if before[k] != after[k]} == HISTORY
+            expected = HISTORY | ({"verification_obligations.dump", "verification_obligations.index.pb"} if selector == 9 else set())
+            assert {k for k in before if before[k] != after[k]} == expected
             issued = {}
             for k, r in new.items():
                 if k in old or "certificate" not in r:

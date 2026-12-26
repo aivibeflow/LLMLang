@@ -5,7 +5,7 @@ import json
 import os
 from pathlib import Path
 
-from framing_certificates_target import FRAGMENTS, FRAMING, HEADER, LANE, LINKED, TRIM, PACKAGES, run, validate
+from framing_certificates_target import comparable, CSTRING, FRAGMENTS, FRAMING, HEADER, LANE, LINKED, TRIM, PACKAGES, run, validate
 from package_certificates_target import FORMAT, queries_sent, traced_z3
 
 HERE = Path(__file__).resolve().parent
@@ -28,8 +28,7 @@ def compare(root):
             cold = rows[4]
             for row in rows:
                 if "projection" in row:
-                    semantics.add((rows[3]["version"], row["projection"], row["checks"],
-                                   row["status"], tuple(row["queries"])))
+                    semantics.add((rows[3]["version"], comparable(row)))
             solved, hits = set(cold["solved"]), set(cold["proofs"])
             assert len(solved | hits) == 52 and not solved & hits
             assert (HEADER in hits) == (mode == "consume")
@@ -53,7 +52,7 @@ def compare(root):
             other = result[f"{mode}-{store}"]
             # The earlier reader also solved selected provider queries across
             # the two imports. The damaged-word run uses today's provider replay.
-            extra = LINKED | {TRIM, LANE} if mode == "previous" else set()
+            extra = LINKED | {TRIM, LANE, CSTRING} if mode == "previous" else set()
             assert set(other["starts"]) == set(ok["starts"]) | {HEADER} | extra
             assert set(other["rechecked"]) == set(ok["rechecked"]) - {HEADER} - (extra & {LANE})
     (root / "words.json").write_text(json.dumps(result, indent=2, sort_keys=True) + "\n")

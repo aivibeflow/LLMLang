@@ -55,7 +55,7 @@ def compare(root):
             assert [r["refused"] for r in rows[2:4]] == ([2, 1] if mode == "previous" else [0, 0])
             if mode == "consume":
                 for row in rows[4:]:
-                    check_reuse(dict(row, events={"solver/Z3": [row["direct"]]}), FRAMING_PACKAGE_HITS)
+                    check_reuse(dict(row, events={"solver/Z3": [row["direct"]]}), FRAMING_PACKAGE_HITS, cstring=False)
             semantics.add((rows[3]["version"], rows[4]["projection"], rows[4]["checks"],
                            tuple(rows[4]["queries"])))
             normalized = [dict(row, store=None) for row in rows]

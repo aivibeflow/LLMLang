@@ -3200,10 +3200,14 @@ pub(super) fn solve(
         let query = check.as_object_mut().expect("sequence check object")
             .remove("conditions").expect("sequence check query");
         let wire = query.as_str().expect("sequence query text");
-        // These provider dependencies are discharged by attach after the solver
-        // reports are assembled. Leave them on the ordinary proof path.
+        // Only the local CString sequence equation is replayable. Bind the
+        // provider pair in sequence_context and still require both live proofs
+        // in attach, including after a hit. Other compositions stay off history.
+        let c_string = check.get("c_string_providers").is_some();
         let history_key = (check["kind"] == "body_conformance"
-            && check.get("framing_providers").is_none() && check.get("c_string_providers").is_none()
+            && check.get("framing_providers").is_none()
+            && (!c_string || (check["c_string_providers"].as_array().is_some_and(|p| p.len() == 2)
+                && check["predicate"].as_str().is_some_and(|p| p.starts_with(super::c_string_proof::PREDICATE))))
             && check.get("join_providers").is_none() && check.get("byte_update_provider").is_none())
             .then(|| boolean::key(manifest, wire)).flatten();
         let history_candidate = history.zip(history_key.as_deref());
@@ -3251,7 +3255,7 @@ pub(super) fn solve(
                         }
                         return false;
                     }
-                    receipt.as_ref().is_some_and(|(_, proof_key)| history.verdict_hit(check, run, proof_key))
+                    !c_string && receipt.as_ref().is_some_and(|(_, proof_key)| history.verdict_hit(check, run, proof_key))
                 })
             });
             let discharged = cache_hit || receipt.as_ref().is_some_and(|(cache, key)| {
@@ -3357,6 +3361,14 @@ pub(super) fn attach(reply: &mut Value, mut checks: Vec<Value>) {
         checks[index]["reason"] = if checks[index].get("join_providers").is_some() {
             json!("byte join lacks the exact append body proof")
         } else {
+            // A proof of the equation alone must not appear as evidence
+            // for the composed result if a selected provider failed.
+            if let Some(row) = checks[index].as_object_mut() {
+                for key in ["checked_certificate", "certificate_evidence",
+                            "verification_run_reuse", "local_run_proof_key"] {
+                    row.remove(key);
+                }
+            }
             json!("a required C-string provider lacks an exact body proof")
         };
     }

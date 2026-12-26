@@ -4258,6 +4258,7 @@ impl Server {
             }));
         }
         let uses_run_history = !plan.sequence_checks.is_empty()
+            || plan.request["record_result_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty())
             || plan.request["state_construction_jobs"].as_array().is_some_and(|jobs| !jobs.is_empty());
         let history = history_program.filter(|_| uses_run_history)
             .map(|program| verification_runs::History::open(self, program, package, &plan.sequence_checks)).transpose()?;

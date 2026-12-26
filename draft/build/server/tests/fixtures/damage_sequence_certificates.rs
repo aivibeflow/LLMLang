@@ -13,7 +13,9 @@ fn main() {
     let search = flag.as_deref() == Some(std::path::Path::new("--search"));
     let trim = flag.as_deref() == Some(std::path::Path::new("--trim"));
     let lane = flag.as_deref() == Some(std::path::Path::new("--lane"));
-    let single = words || search || trim || lane;
+    let wrong_key = flag.as_deref() == Some(std::path::Path::new("--cstring-key"));
+    let cstring = wrong_key || flag.as_deref() == Some(std::path::Path::new("--cstring"));
+    let single = words || search || trim || lane || cstring;
     assert!(flag.is_none() || ground || single);
     assert!(!out.exists() && args.next().is_none());
     let mut package = load(&source, &["2.5.8.1.1"], LoadOptions::default()).unwrap();
@@ -30,7 +32,9 @@ fn main() {
                     .unwrap()
             };
             let selector = (digit(85) & 15) << 4 | digit(86) >> 2;
-            if lane {
+            if cstring {
+                selector == 9
+            } else if lane {
                 selector == 8
             } else if trim {
                 selector == 7
@@ -87,7 +91,13 @@ fn main() {
         // For trim this invalidates the partition tags. Otherwise
         // the first branch starts at byte 65. Base64 positions 87 and 88
         // cover its low 6 and high 6 bits, leaving the prefix intact.
-        encoded.replace_range(87..89, "//");
+        if wrong_key {
+            // Change just the first hex digit of the key from f to b.
+            assert!(encoded.starts_with("Zm"));
+            encoded.replace_range(..2, "Ym");
+        } else {
+            encoded.replace_range(87..89, "//");
+        }
         *payload = encoded.into();
     }
     save(&out, &package, SaveOptions::default()).unwrap();
