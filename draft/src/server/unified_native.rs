@@ -15,6 +15,8 @@
 //! resolved, so a build never requires the artifacts or the SDK of another
 //! target, and every resolution is recorded for the build receipt (054).
 
+pub(super) mod inventory;
+
 use super::{native, validation, Package, Result, ServerError};
 use llmlang_spg::abi_contract::{foreign_layouts, function_abi_contract, FunctionAbiContract};
 use llmlang_spg::structure_layout::{ExactLayout, TargetAbiProfile};
@@ -66,10 +68,12 @@ pub(super) struct ResolvedNativeImport {
     pub path: PathBuf,
     /// Where the build environment obtained the selected artifact.
     pub provenance: ArtifactProvenance,
-    /// The artifact version when the environment reported one. Production
-    /// discovery reports no versions in this increment, so a pinned
-    /// native-library slot fails closed on the empty eligible set.
+    /// Exact version reported by the environment, never inferred.
     pub version: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub metadata_sha256: Option<String>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub shared_inventory: Option<inventory::Inventory>,
     /// The Function ABI Contract of the emitted call (plan item 051): the
     /// target profile's argument and result passing rules the lowering was
     /// admitted against.
@@ -227,7 +231,7 @@ pub(super) fn resolve_scoped_declaration(
     .map_err(validation)?;
     llmlang_spg::native_candidates::validate_discovery_name(abi, &slot.library)
         .map_err(|error| resolution_failure(&declaration, abi, error))?;
-    let (available, paths) = discover_artifacts(state_root, target, abi, &slot.library);
+    let (available, paths, metadata) = discover_artifacts(state_root, target, abi, slot)?;
     let candidates = llmlang_spg::native_candidates::eligible_candidates(slot, abi, &available)
         .map_err(|error| resolution_failure(&declaration, abi, error))?;
     let resolved = candidates
@@ -283,6 +287,10 @@ pub(super) fn resolve_scoped_declaration(
         path: paths[&resolved.artifact.identity].clone(),
         provenance: resolved.artifact.provenance,
         version: resolved.artifact.version.clone(),
+        metadata_sha256: metadata.get(&resolved.artifact.identity).cloned(),
+        shared_inventory: if linkage == CImportLinkage::StagedShared {
+            Some(inventory::discover(&paths[&resolved.artifact.identity], &resolved.artifact.identity)?)
+        } else { None },
         contract,
         layouts: layouts.exact,
         classified: layouts.classified,
@@ -311,8 +319,10 @@ fn discover_artifacts(
     state_root: Option<&Path>,
     target: native::Target<'_>,
     abi: &str,
-    library: &str,
-) -> (Vec<llmlang_spg::native_candidates::NativeArtifact>, BTreeMap<String, PathBuf>) {
+    slot: &unified_imports::Import,
+) -> Result<(Vec<llmlang_spg::native_candidates::NativeArtifact>, BTreeMap<String, PathBuf>, BTreeMap<String,String>)> {
+    let library = &slot.library;
+    let mut metadata = BTreeMap::new();
     let (arch, os) = target;
     let staged_forms = [
         (format!("lib{library}.a"), ArtifactForm::StaticArchive),
@@ -370,14 +380,26 @@ fn discover_artifacts(
             let identity = format!("{:x}", Sha256::digest(&content));
             // Report every form. Deduplicating by digest here would hide
             // an archive masquerading as a preferred shared provider.
-            artifacts.push(llmlang_spg::native_candidates::NativeArtifact {
+            let mut artifact = llmlang_spg::native_candidates::NativeArtifact {
                 library: library.to_owned(),
                 abi: abi.to_owned(),
                 form: *form,
                 provenance: ArtifactProvenance::Staged,
                 version: None,
                 identity: identity.clone(),
-            });
+            };
+            if target == native::LINUX_X86_64 && state_root.is_some_and(|root|
+                path == root.join("native-libraries/linux-x86_64").join(filename))
+                && !matches!((slot.kind, *form),
+                    (ImportType::StaticLibraryOnly, ArtifactForm::SharedLibrary)
+                    | (ImportType::SharedLibraryOnly, ArtifactForm::StaticArchive))
+            {
+                if let Some((version, digest)) = inventory::metadata(&path, &artifact)? {
+                    artifact.version = Some(version);
+                    metadata.insert(identity.clone(), digest);
+                }
+            }
+            artifacts.push(artifact);
             paths.entry(identity).or_insert(path);
         }
     }
@@ -412,7 +434,7 @@ fn discover_artifacts(
             }
         }
     }
-    (artifacts, paths)
+    Ok((artifacts, paths, metadata))
 }
 
 /// The mandatory machine-level validation of the selected artifact (plan
@@ -501,7 +523,7 @@ pub(super) fn shared_filename(identity: &str) -> String {
 /// Check the exact copy the wrapper will load. A dependency's symbol, an
 /// undefined reference, a data export or a non-default symbol version cannot
 /// satisfy a function declaration. Never execute the provider during a build.
-fn dynamic_exports(path: &Path) -> Result<std::collections::BTreeSet<String>> {
+fn dynamic_exports(path: &Path, dependencies: &[PathBuf]) -> Result<std::collections::BTreeSet<String>> {
     let result = std::process::Command::new("readelf")
         .env("LC_ALL", "C")
         .args(["--wide", "--dynamic", "--dyn-syms"]).arg(path).output()
@@ -528,7 +550,7 @@ fn dynamic_exports(path: &Path) -> Result<std::collections::BTreeSet<String>> {
     fs::write(&source, "int main(void) { return 0; }\n")?;
     let linked = std::process::Command::new("cc")
         .arg(&source).arg("-Wl,--no-as-needed,--no-allow-shlib-undefined")
-        .arg(path).arg("-o").arg(probe.path().join("probe")).output()
+        .arg(path).args(dependencies).arg("-o").arg(probe.path().join("probe")).output()
         .map_err(|error| ServerError::new("BuildFailed", format!("cannot run shared provider linker: {error}")))?;
     if !linked.status.success() {
         return Err(ServerError::new("BuildFailed", format!(
@@ -548,16 +570,25 @@ pub(super) fn stage_selected_shared(
     resolutions: &BTreeMap<String, ResolvedNativeImport>, directory: &Path,
 ) -> Result<Vec<PathBuf>> {
     let mut providers = BTreeMap::new();
+    let mut companions = std::collections::BTreeSet::new();
     for resolution in resolutions.values().filter(|r|
         r.linkage == "shared" && r.provenance == ArtifactProvenance::Staged
     ) {
+        inventory::recheck_metadata(resolution)?;
+        let inventory = resolution.shared_inventory.as_ref()
+            .ok_or_else(|| ServerError::new("BuildFailed", "missing shared provider inventory"))?;
+        let dependencies = inventory.stage(&resolution.path, directory)?;
+        companions.extend(dependencies.iter().cloned());
         let staged = directory.join(shared_filename(&resolution.identity));
         if !providers.contains_key(&staged) {
             fs::copy(&resolution.path, &staged)?;
             if super::verification_runs::file_digest(&staged)? != resolution.identity {
                 return Err(ServerError::new("BuildFailed", "staged shared native artifact changed after selection"));
             }
-            providers.insert(staged.clone(), dynamic_exports(&staged)?);
+            providers.insert(staged.clone(), dynamic_exports(&staged, &dependencies)?);
+        }
+        if inventory::discover(&staged, &resolution.identity)? != *inventory {
+            return Err(ServerError::new("BuildFailed", "staged native inventory changed after selection"));
         }
         if !providers[&staged].contains(&resolution.symbol) {
             return Err(ServerError::new("BuildFailed", format!(
@@ -566,7 +597,8 @@ pub(super) fn stage_selected_shared(
             )));
         }
     }
-    Ok(providers.into_keys().collect())
+    companions.extend(providers.into_keys());
+    Ok(companions.into_iter().collect())
 }
 
 #[cfg(test)]

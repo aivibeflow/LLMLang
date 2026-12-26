@@ -1,0 +1,52 @@
+{
+  "boogie": "f2d7e0fc6857f40fad818844abd27df6ae03cbfd36adc68b367572165d6992c6",
+  "roles": {
+    "libc.can_claim": [
+      "3560e142fb29fc9958337e0da27818e6fead3d4bb47ad1a94c8d9c7c889b78aa",
+      "975060f0f6ff6a8360bcb0dee4d9b9384981b096b0b12e1c19a4b16bbcc02ef5"
+    ],
+    "libc.can_discard": [
+      "b700e6305eba484a21252e5b3eaee2a6b7eb950ec2665567d75884d240ed18fb",
+      "03d5e5dea95725b0e55ed8037166a29cd9d04a0e862e136abbe569ff7736e4b5"
+    ],
+    "libc.can_expose": [
+      "fa4e5d42b00f5f20dbcb0df1277385d97baef81b40e20d7f8f823e5be4bf9a79",
+      "27a11eb520a5ff141aaae394b65ecde39c75d61814a223c41f2ccaf328171c31"
+    ],
+    "libc.can_finish": [
+      "7e9f6e1ebf2fbfa0be529c08f68c506f33a4ca7b7b272bb2bf024a1abd06f5d4",
+      "f260ebad1ad56d4c26d93c5f68ca336729a0526a59e476e110279b1a192630d2"
+    ],
+    "libc.can_publish": [
+      "cb8dd3f11cdd54fed373d86f544b330c6143fa7e9dd8d0940f5aad072cc50e3f",
+      "e8999026e322ded0a0fedd45e6af1ea29d996da26c2e55a8bf43cca8c077c570"
+    ],
+    "libc.can_register": [
+      "d2e1a2c855d8b599e661e75c6064f0bb93bada22fa2d64540130ef097aee3536",
+      "46af5e8914163833e2b1c43788178a30816c774086f2c0b0c0f82eded21f85eb"
+    ],
+    "libc.can_start": [
+      "54a73f699e91300d763f0cacd7ea02cb3900584d64237b6c85429c796d80ebaa",
+      "6945c0dfc630467327c55416822c60b709b744788ff892f783ff219a9ad78d32"
+    ],
+    "libc.probe_create": [
+      "463e753baf78670b1ecc5e1118196f0eee7e4a615144d929c78d51373e35a943",
+      "dd68274c677e97feefb24002279d701fffdfd5bbd332e4ba5076973980cc3017"
+    ],
+    "libc.probe_join": [
+      "66195ac55dfc3efedd3d738e5c3069e3aa604c7155e178710560750c557d9f2f",
+      "1970e582b51666af6e4e523a12c677a6fe67443d9b8bed875fa80bcca2655fd8"
+    ],
+    "libc.probe_output": [
+      "6c40184a85f11e7c14578713f86d0e7a94bb797b9e6f1d7db0f66c3cebbdd07d",
+      "49c248a72ff77b4ba03f3145f657e98c7b3c4768e1be590860212c031848725b"
+    ]
+  },
+  "tables": {
+    "bindings": "68628475df27bfc053a67330fbf8a8f0e966a6bd4b1774f58b8e403837394544",
+    "functions": "906b75d438880c3b6fb2067543f5ea17e4435d4b0ec31898c017955706fbd6b0",
+    "verification_obligations": "aa6b2f3ff3dd729a71dfa77bdb0430df71aef33f9ddf51c7305ad043d1e5e4cd"
+  },
+  "target": "linux-x86_64",
+  "version": "dbfbe77e6362d60fc9df774dd86b1788e3274f5faf22dd3559ccabefcbb5fcc0"
+}

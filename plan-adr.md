@@ -1831,8 +1831,8 @@ do not block regeneration of current development packages.
 | 129 | **Integration testing.** Add an end-to-end Linux/macOS test for one stdlib consumer. Check open, read, write, close, cleanup and error handling. Remove the other platform's backend from each test environment. | Each target build runs without dependencies from the other platform. | PARTIAL | Linux omits the unavailable macOS slot. A [Rust consumer of the cold Linux stdio library](#regeneration-of-the-reviewed-linux-package-closure) checks acquisition and cleanup of a real descriptor. The full LLMLang file lifecycle remains open. The reciprocal native run follows the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [lib.rs](draft/src/server/lib.rs) `unified_linux_build_ignores_an_unavailable_macos_only_dependency` | 055,106,128 | integration, adversarial, performance and historical regression tests |
 | 130 | Test compatible and incompatible dependency updates end to end. Check the caller ImplHash, importing VersionHash, exact build inputs, caller proof and provider evidence independently. | Compatible updates are accepted and incompatible ones are blocked. Identities change exactly as specified by the ADRs. | PARTIAL | [The scalar caller keeps its modular query while the selected proof receipt changes](#target-specific-refinement-replay). The [lifecycle replay](#lifecycle-checks-on-dependency-replacement) tests a transitive scalar upgrade and effect refusal. The [callback repin test](draft/src/server/dependency_upgrade.rs) checks changed public contracts with a stable caller. The [HTTP replacement test](draft/build/server/tests/unified_rebind.py) and [scalar gate](draft/src/server/dependency_upgrade.rs) check reuse and rollback. The [balance-transfer replay](#balance-transfer-provider-replacement-127-130) checks a shipped caller and its dependent provider. The [ByteSlice/Option probe](#exact-f80-call-with-distinct-contracts-018-130) stops at authoring the provider and at the unavailable unified import. General non-scalar replacement remains open. | 129 | integration, adversarial, performance and historical regression tests |
 | 131 | Cover identical publication, replacement at the same or a new VersionHash, stale replay and concurrent publication end to end. | Successful replacement leaves only the current contents. Failure and recovery preserve a consistent catalog and live path. | DONE | Tests confirm exact reuse, competing writes, replacement at equal and changed versions, stale replay refusal, state-write rollback and recovery across directory exchange. [lib.rs](draft/src/server/lib.rs) `concurrent_unified_publications_are_atomic` [lib.rs](draft/src/server/lib.rs) `unified_recovery_handles_both_sides_of_the_directory_exchange` | 130 | integration, adversarial, performance and historical regression tests |
-| 132 | Add end-to-end MCP tests for AST identity and duplicate discovery across different syntax, local names, contracts, target scopes and visibility. | Every ADR-074 scenario works through the production API. | PARTIAL | HTTP tests cover renaming, visibility, rollback, false contracts, partial and exact scopes, direct-call restrictions and separate verified Linux and macOS caller obligations. Full target-dependent proof reuse across the supported matrix remains open. [unified_duplicates_e2e.py](draft/build/server/tests/unified_duplicates_e2e.py) [lib.rs](draft/src/server/lib.rs) `body_index_staged_change_set_duplicates` | 131 | integration, adversarial, performance and historical regression tests |
-| 133 | Validate the full native dependency lifecycle: static/shared policies, provider selection, cross-target ABI, callbacks, receipts, missing artifacts and no fallback after verification fails. | Integration tests confirm every ADR-073 scenario involving native libraries. | PARTIAL | Real static and shared Linux calls, selection, receipts, missing symbols, unresolved linkage and no fallback are covered. Unified callback lowering and native cross-target lifecycle coverage remain open. [unified_native.rs](draft/src/server/unified_native.rs) [lib.rs](draft/src/server/lib.rs) [c_abi.rs](draft/src/server/c_abi.rs) | 132 | integration, adversarial, performance and historical regression tests |
+| 132 | Add end-to-end MCP tests for AST identity and duplicate discovery across different syntax, local names, contracts, target scopes and visibility. | Every ADR-074 scenario works through the production API. | PARTIAL | HTTP tests cover renaming, visibility, rollback, false contracts, partial and exact scopes, direct-call restrictions and separate verified Linux and macOS caller obligations. [Local reuse and independent display conflicts](draft/reports/implementation-074-workspace-reuse.md) cover retained names and exact diagnostics after cold import. Full target-dependent proof reuse across the supported matrix remains open. [unified_duplicates_e2e.py](draft/build/server/tests/unified_duplicates_e2e.py) [lib.rs](draft/src/server/lib.rs) `body_index_staged_change_set_duplicates` | 131 | integration, adversarial, performance and historical regression tests |
+| 133 | Validate the full native dependency lifecycle: static/shared policies, provider selection, cross-target ABI, callbacks, receipts, missing artifacts and no fallback after verification fails. | Integration tests confirm every ADR-073 scenario involving native libraries. | PARTIAL | Real static and shared Linux calls, selection, receipts, missing symbols, unresolved linkage and no fallback are covered. [File and SQLite replay](draft/reports/implementation-133-native-lifecycle.md) covers both Linux policies, scalar and checked record callbacks, relay proofs and failed retries. [Staged version and dependency inventory](draft/reports/implementation-133-native-inventory.md) checks exact metadata and the Linux private shared closure. General loader selection, callback and native cross-target coverage remain open. [unified_native.rs](draft/src/server/unified_native.rs) [lib.rs](draft/src/server/lib.rs) [c_abi.rs](draft/src/server/c_abi.rs) | 132 | integration, adversarial, performance and historical regression tests |
 | 134 | Test the new profile with adversarial inputs. Cover tampered hashes, corrupted records, invalid keys, unknown AST nodes, missing references, invalid receipts, cache poisoning and attempts to bypass the verification gate. | Invalid data and attempts to bypass mandatory checks are rejected. | PARTIAL | Negative controls cover stored identity substitution, malformed records, catalog collisions and stale receipts. End-to-end evidence is incomplete for native artifact selection and reuse. [unified_profile.rs](draft/build/library/tests/unified_profile.rs) [lib.rs](draft/src/server/lib.rs) `unified_publication_fails_closed_on_a_version_hash_collision` | 133 | integration, adversarial, performance and historical regression tests |
 | 135 | Test large SPGs: building and rebuilding BodyIndex, computing VersionHash, dependency closure, migration and publication resolution. Measure time and memory use. | No unjustified full rescans or substantial unexplained scalability regressions. Results are saved. | PARTIAL | The library and migration harnesses cover large chains. Indexed matching of bindings, exports and structure bindings avoids a full graph scan. Five trials per revision check 100, 1,000 and 5,000 interfaces. Small cases cost more. Binary snapshot operations now defer text projection until export. Three trials per size preserved storage checks while sampled timing ranges overlapped. A separate opt-in migration subject adds one shared `result >= -1` rule. A four-body functional smoke case produced real Boogie/Z3 checks and four exact migrated body obligations. The new subject distinguishes stored body obligations from backend refinement outcomes and retains the proof report in both arms. A separately registered matched observation is still required. [Migration subject](draft/build/server/tests/large_spg_migration.rs) [Independent package audit](draft/build/library/tests/large_spg_package_audit.rs) [Binary snapshot measurements](research/semantic-representation/spg-and-identity/ADR-073-075-LARGE-SPG-SCALE-2026-12-15.md#binary-snapshot-text-projection-follow-up) [Wide publications](review/2026-12-15-plan-adr-audit.md#wide-publications) [graph_membership.rs](draft/src/library/graph_membership.rs) [large_spg_scale.rs](draft/build/library/tests/large_spg_scale.rs) `version_record_boundary` [results](review/2026-12-15-plan-adr-audit.md#version-record-boundary) | 134 | integration, adversarial, performance and historical regression tests |
 | 136 | Audit compatibility for supported releases and the current Toolchain, MCP, bootstrap, package resolution and verification fixtures. | Applicable release transitions and current regression cases pass independently. | PARTIAL | Current component checks pass but the clean unified bootstrap remains unconfirmed. No identified release pair applies to this development run. [unified_profile_gate.py](tools/bootstrap/unified_profile_gate.py) [079-release-only-package-migration.md](draft/adr/079-release-only-package-migration.md) | 135 | integration, adversarial, performance and historical regression tests |
@@ -1849,7 +1849,7 @@ do not block regeneration of current development packages.
 | 147 | Perform the final readiness check for PR #1069. Mark the PR ready for review only after full implementation of ADR-073/074/075, successful Required CI, updated active packages, applicable release migrations and resolution of blocking findings. Do not merge the PR yourself outside the project's prescribed process. | The PR is ready for review and subsequent merge under repository rules. | NOT VERIFIED | Keep PR 1069 in draft until canonical equivalence, proof coverage, active package regeneration, canonical text restore, clean bootstrap and final audits are complete. Native Darwin validation is separately deferred under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). [plan-adr.md](plan-adr.md) [2026-12-15-pr-1069-follow-up.md](review/2026-12-15-pr-1069-follow-up.md) | 146,150 | independent audit, traceability, remediation, rebase, final report and review |
 | 148 | Implement the target ABI word integers `IWord` and `UWord` from ADR-080. | Every supporting ABI profile explicitly defines word width. Target layout and numeric limits agree on 32-bit and 64-bit profiles including cross-builds. Canonical names keep distinct host-independent identities. Target-dependent receipts and proof inputs retain the ABI and resolved width. Unknown targets or widths and implicit conversions fail closed. Tests cover explicit conversions and fixed 64-bit `USize`. | DONE | The [ordinary unified scalar implementation and evidence](draft/reports/implementation-080-word-integers.md) cover named MCP publication, cold Git restore, both ABI layouts, checked casts, target-bound proof and build replay. Linux x86-64 ran natively and Linux i686 under QEMU. The i686 target is scoped to closed scalar word functions. See the [MCP test](draft/build/server/tests/unified_target_word_e2e.py) and [earlier detached comparison](research/compiler-and-translation/RT-09/WORD-LOCAL-I686-01/REPORT.md). | 048,051 | type identity, ABI profiles, layout, code generation, build receipts, verification and conversion tests |
 | 149 | Migrate active LLMLang source, publishers, packages, examples and tests to `USize` and any established signed size spelling to `ISize`. | Authoring and rendering use the canonical source spelling. Regenerate changed preimages and the full exact import and publication closure twice from clean inputs. Replay builds, proofs and receipts under new identities, and reject stale pins without fallback. Historical archives retain exact readability, scalar wire `usize` and fixed 64-bit size semantics. `ISize` remains reserved pending its own type design. | PARTIAL | The active Linux raw builtin and its exact comparison closure use the [accepted spelling](draft/adr/080-target-abi-word-integers.md). The source spelling remains in other signatures and some composite canonical descriptors. The [guarded range](#bounded-shared-byte-comparison-in-unified-builds-038-149) and [bounded append](#active-bounded-append-from-stdlib-126-149) have exact cold receipts. Package publishers and examples require dependency-ordered replay with exact edition handling. The full-graph guard still applies under the [Darwin review scope](#darwin-native-evidence-deferred-for-pr-1069-055-125-126-129-147-149). | 023 | source parser, signature rendering, identity preimages, exact imports, package publishers and replay |
-| 150 | Generate and restore versioned canonical LLMLang text in unified Protobuf FUNCTIONS records, preserving variable and parameter names and including reversible foreign declarations. | Round-trip from clean Git without an AST cache. The reconstructed canonical AST bytes, BodyHash and ImplHash match the authoring path. The same named AST prints byte-identically regardless of input trivia. Local renames appear in text and may preserve BodyHash and ImplHash. Existing rows stay immutable. Display and cross-catalog conflict handling for independently generated same-identity texts remain open. Type, operator, evaluation order and exact reference changes stay distinct. Reject unsupported formats, missing pins and forged identities. Preserve historical bytes. | PARTIAL | The [accepted amendment](draft/adr/074-bodyhash-and-duplicate-discovery.md) defines storage separately from unchanged identity. The [text codec](draft/src/library/named_function_text.rs) covers the original stdlib byte search and update, the compiler signed-offset reader, the registered Linux raw syscall tail and authored foreign declarations. The [byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py) restores stored text through a clean Git checkout without a canonical AST field on wire. The [guarded-reader replay](draft/build/server/tests/unified_guarded_byte_read_e2e.py) loads the compiler reader through Stage 0. The [builtin wrapper replay](draft/build/server/tests/unified_named_syscall_e2e.py) restores all four exact registrations, checks real Linux read, write, EOF and errno, and observes the trap abort in a child process. The [bootstrap operand guard](draft/build/server/tests/unified_bootstrap_token_e2e.py) restores named text with eleven exact direct-call sites and checks their resolved obligation. The [calculator replay](draft/build/server/tests/unified_ordinary_scalar_e2e.py) stores four shipped checked arithmetic bodies and one named local, checks byte-stable formatting and immutable rename refusal, and compares File/SQLite O0/O3 against the previous profile. The [balance-transfer replay](draft/build/server/tests/unified_balance_rebind_e2e.py) reconstructs the same four ordered arguments for exact direct and qualified package calls, restores both from clean Git under File/SQLite at O0/O3, and preserves the named package requirement while switching compatible providers. The [compound replay](draft/build/server/tests/unified_compound_text_e2e.py) uses one formatter and reader for first_byte, append_byte and the admitted owned Result branch. It checks both Result outcomes and the exact layouts and fields of DecimalDigits and TransferError through cold File and SQLite O0/O3. The same replay covers the shipped generic result_ok and a scalar field read of the exact DecimalDigits layout. It checks both Result outcomes with a non-Copy payload and exact destruction, independently derives the BodyHashes, and runs the two forms from cold File and SQLite at O0/O3. The [decimal writer replay](draft/build/server/tests/unified_decimal_suffix_e2e.py) preserves the shipped exclusive slice, exact DecimalDigits layout, and suffix contract. Publication and native build require the same body proof. Cold File and SQLite at O0/O3 compare the full buffer against independent decimal formatting. The [local byte-copy replay](draft/build/server/tests/unified_owned_byte_vec_e2e.py) stores the checked allocation, traversal and consuming return as named text and verifies exact hashes and independent ownership across cold Git restores. Consuming ByteVec moves, shipped bounded append, guarded window returns and ordinary typed scalar conversions also retain names and reconstruct the previous BodyHashes. Pin-free ordinary scalar offline fixtures use the same named text and retain prior logical identities. The [framing byte-vector callers](#exact-u8-vector-calls-in-framing-012-126-150) restore named locals with the original generic call requirements and reconstruct the ordered U8 AST. The [owned Text replay](#independent-first-block-integration-012-026-128-150) restores the named copy, exclusive append, scalar append and consuming UTF-8 conversion under File and SQLite at O0/O3. The [standalone UTF-8 replay](draft/build/server/tests/unified_utf8_transfer_e2e.py) preserves named owner moves and variant forwarding with the complete Result and no AST cache. The [remaining writers](#canonical-function-text-150) record the authoring and conversion fallbacks. Active package regeneration and the complete text transition remain open. | 008,014 | body text printer/parser, Protobuf schema, SPG save/load and cold restore, Stage 0, migration and regression tests |
+| 150 | Generate and restore versioned canonical LLMLang text in unified Protobuf FUNCTIONS records, preserving variable and parameter names and including reversible foreign declarations. | Round-trip from clean Git without an AST cache. The reconstructed canonical AST bytes, BodyHash and ImplHash match the authoring path. The same named AST prints byte-identically regardless of input trivia. Local renames appear in text and may preserve BodyHash and ImplHash. Existing rows stay immutable. Display and cross-catalog conflict handling for independently generated same-identity texts remain open. Type, operator, evaluation order and exact reference changes stay distinct. Reject unsupported formats, missing pins and forged identities. Preserve historical bytes. | PARTIAL | The [accepted amendment](draft/adr/074-bodyhash-and-duplicate-discovery.md) defines storage separately from unchanged identity. The [text codec](draft/src/library/named_function_text.rs) covers the original stdlib byte search and update, the compiler signed-offset reader, the registered Linux raw syscall tail and authored foreign declarations. The [byte-sequence replay](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py) restores stored text through a clean Git checkout without a canonical AST field on wire. The [guarded-reader replay](draft/build/server/tests/unified_guarded_byte_read_e2e.py) loads the compiler reader through Stage 0. The [builtin wrapper replay](draft/build/server/tests/unified_named_syscall_e2e.py) restores all four exact registrations, checks real Linux read, write, EOF and errno, and observes the trap abort in a child process. The [bootstrap operand guard](draft/build/server/tests/unified_bootstrap_token_e2e.py) restores named text with eleven exact direct-call sites and checks their resolved obligation. The [calculator replay](draft/build/server/tests/unified_ordinary_scalar_e2e.py) stores four shipped checked arithmetic bodies and one named local, checks byte-stable formatting and immutable row reuse after local renames, and compares File/SQLite O0/O3 against the previous profile. The [balance-transfer replay](draft/build/server/tests/unified_balance_rebind_e2e.py) reconstructs the same four ordered arguments for exact direct and qualified package calls, restores both from clean Git under File/SQLite at O0/O3, and preserves the named package requirement while switching compatible providers. The [compound replay](draft/build/server/tests/unified_compound_text_e2e.py) uses one formatter and reader for first_byte, append_byte and the admitted owned Result branch. It checks both Result outcomes and the exact layouts and fields of DecimalDigits and TransferError through cold File and SQLite O0/O3. The same replay covers the shipped generic result_ok and a scalar field read of the exact DecimalDigits layout. It checks both Result outcomes with a non-Copy payload and exact destruction, independently derives the BodyHashes, and runs the two forms from cold File and SQLite at O0/O3. The [decimal writer replay](draft/build/server/tests/unified_decimal_suffix_e2e.py) preserves the shipped exclusive slice, exact DecimalDigits layout, and suffix contract. Publication and native build require the same body proof. Cold File and SQLite at O0/O3 compare the full buffer against independent decimal formatting. The [local byte-copy replay](draft/build/server/tests/unified_owned_byte_vec_e2e.py) stores the checked allocation, traversal and consuming return as named text and verifies exact hashes and independent ownership across cold Git restores. Consuming ByteVec moves, shipped bounded append, guarded window returns and ordinary typed scalar conversions also retain names and reconstruct the previous BodyHashes. Pin-free ordinary scalar offline fixtures use the same named text and retain prior logical identities. The [framing byte-vector callers](#exact-u8-vector-calls-in-framing-012-126-150) restore named locals with the original generic call requirements and reconstruct the ordered U8 AST. The [owned Text replay](#independent-first-block-integration-012-026-128-150) restores the named copy, exclusive append, scalar append and consuming UTF-8 conversion under File and SQLite at O0/O3. The [standalone UTF-8 replay](draft/build/server/tests/unified_utf8_transfer_e2e.py) preserves named owner moves and variant forwarding with the complete Result and no AST cache. The [remaining writers](#canonical-function-text-150) record the authoring and conversion fallbacks. Active package regeneration and the complete text transition remain open. | 008,014 | body text printer/parser, Protobuf schema, SPG save/load and cold restore, Stage 0, migration and regression tests |
 
 ## Frontend inventory (004)
 
@@ -2315,6 +2315,420 @@ is how a signature binds the exact activation provider and its input and
 outcome contracts, owns or borrows each capture through settlement and
 bounds activation and cancellation cleanup. No general factory signature,
 public scheduling mask, new executor policy or platform authority is added.
+
+### Counted async work and selected activation paths (005, 018)
+
+Following the hosted move checkpoint at
+`93468afee1e284854d55eb5dd760fc4e56c248b5`, ordinary scalar async bodies
+can construct, move and explicitly await a fresh pinned computation on
+each trip. The existing `.await` syntax polls a cold computation. It
+does not claim a submitted task result or replace ADR-053's explicit
+`WaitFor` operation on result sources. The stored typed AST retains
+its measured loop. Validation
+compares live owners on continuing branches, backedges, break and
+continue against the corresponding join or loop entry. An early return
+must settle its own outstanding work. A poll in a guard is refused.
+The scheduling graph, proof and native projection use the same exact
+expansion with fresh bindings per trip. They validate the original
+measure and the expanded body. A final break guard still evaluates
+even when there is no next trip.
+
+The projection handles one top-level zero-based U32 counter with a
+literal exclusive bound in 1..=8, an initial unit increment in the body
+and optionally a leading continue guard or a trailing break guard.
+This is a projection budget. It never truncates execution. Dynamic or
+nested loops, mixed guards, reading a path-dependent counter after
+break and transferring different owners around a backedge remain
+outside this projection. The hosted submission check conservatively
+refuses consuming an outer cold local inside repeated code or capturing
+it through a closure. Fresh inner jobs can transfer on separate exiting
+and continuing arms. A cold construction does not activate its body.
+Polling a pinned or named body and submitting a known named job follow
+the selected implementation and its inline callees for thread blocking.
+The exact callback forwarder retains its concrete activation check.
+Implicit disposal uses the owner map at native build. The scheduling
+test follows a private awaited implementation through named discard,
+selected disposal and a helper to `builtin::thread_join_i64` and refuses
+the build. Earlier authoring lacks that disposal map. Foreign boundaries
+retain their existing assumptions. This adds no general future signature,
+capture lifetime or cancellation policy. The escaping-provider decision
+above remains open.
+
+From `draft/build/server`, build the locked server with
+`--features unified-conformance` and run each command against that binary.
+
+```sh
+PYTHONPATH=.:tests python tests/unified_affine_loop_e2e.py target/debug/llmlang-server --evidence /tmp/loops.json
+PYTHONPATH=.:tests python tests/affine_submission_e2e.py target/debug/llmlang-server --evidence /tmp/submission.json
+```
+
+File and SQLite matched after restart on version
+`1785e1d534f0b20d7a7338113c3d242ee5576267961fad36a65a02d231bd0096`,
+the six implementation rows, full proof report and both build input
+sets. Boogie source
+`87c6229e6cf4165590e8213059a30da24d221366d33933e222d51de70fad2ab9`
+verified six bodies and six refinements with four pinned call edges.
+Reducing the bound to one confirmed a source postcondition failure
+(input 1, result 0) and blocked commit. Each store refused 14 body
+mutations without changing the revision, plus stale version, caller,
+provider and target build requests. Linux x86_64 O0 and O3 generated
+source SHA-256
+`62d864f1ae4a6dc72a7d91725ae7ab26f04da21fc9443eb64d25e3789dc09ae9`
+ran with signed extremes, checked overflow, cancellation before polling,
+peer completion wait and spent-control rejection. Native observations
+are `unchecked`.
+
+The separate hosted submission application
+`4bad4b2d71beb9337861ba8c7573709f6e5197dfccc3bef29a5964588c418ca2`
+matched on both stores with 28 refusals each and seven assumed primitive
+boundaries. Its cancellable pair runtime digest was
+`sha256:fc76b9feecc9eff348979e304f8bad14c7cf9f04d3fb4cdf85ea5b797a3b4f03`,
+call obligation
+`9a404f985125039b8bc8d415b892315e5d3637c31867b9241f48dc0d8c2803a2`
+and verification context
+`546213c3a68099f0b6c6642b813a04fe4eeb99bf74fea6195d708207524b6d4a`.
+This report records assumptions only. Native execution is `unchecked`.
+
+### Dynamic trips and cleanup before publication (005, 018)
+
+The descendant of `b2b1f89ab6f898cfc0bfeae74c8d6c7235f01a09`
+checks hosted cold task ownership on dynamic `for`, `while` and nested
+loops. Each instance has a fixed selected provider. Every continuing
+backedge, including explicit continue, must restore the availability
+of every outer instance. Fresh locals belong to one iteration.
+Break contributes its remaining owners to the loop exit, alongside
+the possible zero-trip path. Return contributes no successor. A later
+transfer requires availability on every reaching path, including
+match alternatives and failed guards. Dropping unsubmitted cold work
+does not invoke its body. Submission tracks both named jobs and concrete
+callbacks even in exiting arms. The hosted checker refuses labelled
+cold exits, implicit closure captures and replacement of a carried task
+with a different instance. It does not infer a general future signature.
+
+The ordinary MCP candidate graph now supplies cleanup owner attribution
+before deriving call obligations. Verification and commit replay the same
+membership check, independently of the call projection cache. Native
+build checks the selected target again. A selected cleanup must satisfy
+the existing exact owner, signature and contract rules. The thread-block
+walk follows its implementation, nested records and inline helpers.
+It includes direct record initializers, exact returned records discarded
+or stored after a poll, including block, if and match results, and
+by-value record parameters. A use of the
+owner alone cannot discharge cleanup. Straight-line return and move
+chains can transfer it out. Earlier exits and suspension before transfer
+retain the cleanup check because cancellation can destroy the frame.
+More complex transfers conservatively require safe disposal. This does
+not classify arbitrary aggregate expressions or add public effect masks,
+a new result claim, capture policy or scheduler. The hosted runtime and
+foreign boundaries retain their existing authority.
+
+The scalar proof projection also accepts nested counted loops and a
+dynamic U32 limit immediately guarded by `if limit > K { return value; }`
+before zero initialization. The measured AST independently checks the
+unit stride and stability of the limit. Trip n executes only under
+`limit >= n`, including the zero-trip case. The counter after normal
+completion equals the limit. Reading a path-dependent counter after a
+break is refused. Limits above eight and more than sixteen total
+expanded trips are refused without truncation. General unguarded scalar
+loops still need inductive value and error invariants. Hosted range
+iteration does not supply a typed scalar iterator proof. The hosted
+ownership check does not depend on finite expansion.
+
+Focused reproduction from `draft/build/server` uses the locked
+`unified-conformance` server and the following public MCP scripts.
+
+```sh
+for case in unified_affine_loop affine_submission affine_cleanup
+do
+  PYTHONPATH=.:tests python "tests/${case}_e2e.py" target/debug/llmlang-server --evidence "/tmp/${case}.json"
+done
+```
+
+File and SQLite agreed on the typed version
+`117a112a509913c30408614806b7aefd44b1196e0ea57dfe96f34b01e5178991`,
+stored rows, proof and O0/O3 build inputs. Boogie source
+`2c34c5cbf38e68ef278dbfd280e2b9673c5085f47f87e57d83f988c82e2c1f6d`
+verified eight bodies and eight refinements with six pinned edges.
+The nested caller was
+`24eb330d2e4f1dd237af76c3a4a2a1b5a160de243bfda66a6f09d340e3c65235`.
+Changing its exit comparison from greater to greater-or-equal produced
+a confirmed source failure at limit 1 and value 1, returning 0. Shortening
+the literal loop also returned 0 for value 1. Both failed commit.
+Each store rejected twenty invalid bodies and seven stale requests
+covering version, caller, provider, target, rustc, capability graph
+and generated source. The run used rustc 1.85.1 (4eb161250),
+Boogie 3.5.5.0 executable SHA-256
+`f12bb65978acce5285020d3bfa1d187a3818a84cdfc76b104d658cbb866ceea9`,
+Z3 4.13.3
+`1cc0766515f49af2b79d2243685f496814b0feb9ceab28744cfecdbf7c5f5d9c`
+and generated source
+`0e3603407a1bc6ec086a3f458a405e7e163b0b1b31366f44e750bc82665b0fc9`.
+
+The hosted submission application
+`20abcd5bce65789b5ecf2a201c1769fbdd634d8895d99933f9acf7bade5fd4ac`
+had 38 refusals and seven assumptions per store. Cleanup application
+`5f33c464925db02238696b6de5b7d2a8737bead9ef515763e91bac51a55396f6`
+had 22 refusals and eleven assumptions, including cancellable pair
+call obligation
+`f0d6c3f79aa7807175a9c27a832fb330ec4898d29664bd2513f16357d0be61bd`
+in context
+`8e50366a1dd8735b19cd91bad6ed07d813c88b00452a91529a709992f5461d51`.
+Both used cancellable pair runtime digest
+`sha256:9544b61ec16ee67c9ba420c8531090ae48799ae0f440a64ad2a143b3f514e9a0`.
+The reports record assumptions only. Linux x86_64 O0/O3 executions,
+including cancellation during nested work, peer completion observation
+and stale requests, are `unchecked`. They do not prove cleanup counts.
+
+### Settling work on loop exits and the induction boundary (005, 018)
+
+The descendant of `26ebddf1ffee63df0540fcd55f2aa30a7037497c`
+admits a conditional arm that moves and explicitly polls an already
+constructed computation before a break or continue. The other arm can
+take the same instance independently. In the exact expansion, the
+remainder of the trip follows the non-exiting arm. Only that arm reaches
+later trips after a break. Both paths rejoin at the next trip after a
+continue. The original live-owner check runs before expansion, including
+inner and outer backedges, break, continue and return. The stored AST
+keeps the loop and its measure. Previous empty guards keep their
+existing projection. Multiple independent conditional exits in one trip
+and path-dependent counters after break remain outside this projection.
+
+There is no adopted way to attach an explicit scalar or affine loop
+invariant to an ordinary MCP body in this profile. [ADR-018](draft/adr/018-formal-verification-backends.md)
+requires declared invariants where relevant and selects native VCG with
+direct SMT for that extension. The [function rule schema](draft/src/server/changes.rs)
+has no loop rule. [State contracts](draft/src/library/state_contract.rs)
+bind invariants to write, operation exit or transaction commit. The
+[typed while node](draft/src/library/canonical_ast.rs) binds condition,
+body and a termination measure identifying counter, bound and direction.
+A measure alone supplies no assertion at a loop head. The private cursor
+invariant in [sequence traversal](draft/src/server/sequence_proof.rs)
+is specific to its traversal model. It cannot authorize a scalar async
+loop. An owner decision is needed on the source and typed binding of
+invariants to a loop and its entry state, the allowed frame and affine
+facts, and their identity in the body and proof context. An admitted
+generator must then cover initialization, every continuing edge,
+normal exit, break, return, error and cancellation under exact providers.
+Unguarded inner and outer loops still fail closed. There is no general
+inductive loop proof or hosted cleanup certificate here.
+
+From `draft/build/server` after building the locked server with
+`--features unified-conformance`, run the focused MCP test with
+
+```sh
+PYTHONPATH=.:tests python tests/unified_affine_steps_e2e.py target/debug/llmlang-server --evidence /tmp/steps.json
+```
+
+The test uses ordinary function preconditions and postconditions over
+U32 inputs. Entry returns zero within the limit. Given index below the
+limit, step and its exact forwarder return index plus one, strictly
+larger and within the limit. At an exit satisfying both bounds, the
+result equals the limit. Each property is verified on its full declared
+domain. Two **guarded** callers compose the exact providers. One carries
+a saved computation across nested loops and consumes it on each return.
+The other settles the same local on either a break or the continuing
+path. These callers use the preceding finite projection budget.
+
+File and SQLite produced version
+`527506c43cd81f4a90fb0aa6f1baddaeffa71a360497c731701d1ed4ba20d302`
+with Boogie source
+`2e4691c5069ea00556cc4cffb01b9dfd1edf0211912d5bef9f20d29f42fba70b`
+and nine pinned call edges. Seven body and seven public refinement
+checks verified. All four expected input-domain probes found witnesses.
+After restart each store restored all eighteen procedures twice with
+the same tool, query, domain and provider evidence. Eleven rejected
+changes left the revision unchanged. Five further changes produced
+confirmed source violations and failed commit, covering initial value,
+lost progress, incorrect exit, continue and break. Linux x86_64 O0/O3
+witnesses exercised the composed callers and direct steps at the U32
+boundary. An external Rust guard observed one drop on successful return
+and one on cancellation with a pending computation before peer completion
+observation. Spent controls could not be reused. Native status remains
+`unchecked`. The guard is test instrumentation only.
+
+### Scheduling at checked source calls (005, 018, ADR-070)
+
+The [source scheduling check](draft/src/server/native/scheduling.rs)
+runs in ordinary workspace verification and again during commit. It
+reuses the [typed scalar computation edges](draft/src/library/graph/scheduling/computations.rs)
+and the hosted resolver's selected implementations. It propagates
+known and unresolved bits to a fixed point across inline calls, polls,
+concrete callback activations and selected cleanup. Constructing cold
+work does not invoke its provider. A submitted task or offloaded helper
+has its own interval. Captures, submission, waiting and result handling
+stay with the caller. The hosted projection groups calls by exact
+target. Its cold list identifies unpolled targets, not a count of
+individual constructions.
+
+The response field `scheduling_projection` reports local and transitive
+masks, exact pins, invocation edges and the result of each individual
+`forbids` check. Unknown bits cannot establish an exclusion. A canonical
+allowed mask uses ordinary set inclusion, without expanding its
+complement as another list of exclusions. Every coroutine interval has
+the intrinsic thread-block exclusion, including movable and pinned
+stackful functions. A synchronous caller may join an OS thread. An
+activated opaque callback cannot discharge the exclusion. An unused
+generic forwarder retains unresolved evidence until a concrete
+activation supplies its exact callback.
+
+The projection context covers target, server digest, dependencies,
+resolved providers, contracts, call obligations and effect summaries.
+Replaying a changed successful projection requires fresh verification.
+The published package and behavioral proof identities are unchanged.
+A source summary describes the modeled calls only. Hosted adapters
+retain unresolved platform effects. There is no registered independent
+OS-yield operation in this set. Worker placement changes count as task
+switches. Native execution remains `unchecked`. Named foreign and
+hosted boundaries retain their existing assumption gates. No stored
+`scheduling_effects` rule is enabled. A language edition and repository
+profile must adopt that arm before a user can publish a scheduling bound
+or use one in an imported contract.
+
+From `draft/build/server` with the locked unified-conformance binary,
+the focused replay commands are
+
+```sh
+for case in affine_submission affine_cleanup unified_affine_steps unified_affine_loop
+do
+    PYTHONPATH=.:tests python "tests/${case}_e2e.py" target/debug/llmlang-server --evidence "/tmp/${case}.json"
+done
+```
+
+File and SQLite agreed on each of the following source contexts with
+the same Linux x86_64 debug server, SHA-256
+`7872f155fc2bf226d105338ba0789aa8e0789b93b8d54d4706f22fc1d6e67cda`.
+These observations are specific to that executable.
+
+| Fixture | Scheduling context | After compatible provider change |
+| --- | --- | --- |
+| Selected callback | `921e0c88ffd01c802e020cdb7a34c0af38846a7b2a7b61400b97f9771657355a` | `cbc1302f6a45f0dcb7371e2f4afe2d0b535a28c379598ea45558d565f3ca5678` |
+| Implicit cleanup | `3cab23390f3783400b9e2af7e531e8879f3aec7c3a8ae9461065b28a55a41e45` | `14085d3b3e63d44b5cc100377b412f192913eff7c1a1bede6ec6319e6987d1f3` |
+| Imported caller | `07931aacd7cd3b1a43b54a48bda7972169f03c2081f3e87e6ee979be3691769f` | Original pinned snapshot |
+| Guarded scalar steps | `5091eff9252f6614504a64d096e41231547e40b5f3fa515e1db1f11cc576a210` | Original pinned graph |
+
+Each store reproduced 38 submission and 22 cleanup refusals. The
+imported caller published snapshot
+`84faf3ab24896ec226c918fec476f56375e033de58f05c6b8246875be7be6337`.
+Its synchronous bridge inherited kernel entry and thread blocking.
+Calling that bridge from an async body by name or from a suspending
+body by direct pin failed with the path through the imported provider
+to the thread join. An offloading coroutine inherited task wait and
+switch only among known effects. The cleanup loop with a cooperative
+yield inherited switch without wait. Replacing its cleanup helper
+with a scalar constant removed both unresolved platform bits.
+The two hosted fixtures and both guarded scalar fixtures ran after
+restart at O0 and O3. The guarded steps retained their fourteen verified
+procedures and four input-domain probes under Boogie 3.5.5.0 and
+Z3 4.13.3. No hosted or native behavioral certificate was issued.
+
+### Live completion workers and hosted providers (005, 018, ADR-052, ADR-053, ADR-070)
+
+[Completion work](draft/build/server/tests/fixtures/completion_work) is a
+current unified SPG publication with no package imports. It reuses the
+actual `local_tasks.leaf` and `scoped_movable_join.child` bodies from
+[the local executor suite](draft/build/server/tests/local_tasks_target.py).
+The other exports check the ordered return decisions of `waits.observe`
+and `waits.cancel_waiter` given the observed Booleans, and the affine
+transfer and poll of one exact child in `consume`. These two decision
+functions take event observations as inputs. No handle is represented
+by a scalar. The executor still owns completion views, cancellation
+and settlement.
+
+[Ordinary MCP replay](draft/build/server/tests/unified_completion_work_e2e.py)
+re-authors VersionHash
+`b6dc3f5a547145c20d260246c09a3dfe641d4551a5d9a1c098a4228a06e4878f`.
+A final value expression in a scalar async body now reconstructs its
+typed return. A negated Boolean guard survives in named text and the
+typed AST, then lowers to a single comparison with false before
+proof and native generation. Signed I64 literals are range checked,
+including negative error results. Both polls of the transferred or
+original local resolve to implementation
+`f8866d791349f7302472405c04a1148ee270212a4c6d9a8eb61d4bbb5627c48b`
+under contract
+`be73740db53a1408d44e3ca50ef811ce490082e414070116f573acac176b9308`.
+There is one compatibility edge and two alternative activation sites.
+
+File and SQLite independently reproduced all selected definitions and
+obligations, restored the Git package into an empty service, reopened
+it after restart and reused ten checked procedures. The five body and
+five public refinement checks used Boogie 3.5.5.0 and Z3 4.13.3 with
+source SHA-256
+`ff08f961d3bd65189fad67c4747bf92bd779fc129fe352e5aedf20c247df2a77`.
+Inverting the readiness guard produced a confirmed source counterexample
+and refused commit. Other controls cover stale child, contract and
+build pins, lost and spent work, illegal host types and changed stored
+text. Linux x86_64 O0 and O3 ran all 32 observation inputs and eight
+cancellation inputs. The native witness used the local executor for
+pending timeout, untimed completion, ready fast and forced-yield waits,
+two results, duplicate cancellation and spent controls. A Rust guard
+counted one destruction before terminal observation on both normal and
+cancelled paths. This observation is outside the scalar proof. Native
+status remains `unchecked`.
+
+#### Maintained concurrency roots
+
+These are the checked-in example and the principal generated applications
+in the native concurrency and MCP scheduling suites at this checkpoint.
+Binding numbers below are scoped to the generated v15 `builtin` package.
+[The publisher](draft/build/server/atomic_builtins.py) derives them from
+the enabled operations. They are independent of the library catalog's
+`builtin` binding `0.4.32`.
+
+| Application roots | Selected dependencies |
+| --- | --- |
+| [Atomic publication 0011](draft/build/server/tests/fixtures/0011-atomic-publication/README.md), [thread_check and thread_summary](draft/build/server/tests/host_threads_target.py), [waits](draft/build/server/tests/completion_wait_e2e.py) | `builtin` 1.2 |
+| [atomic_check](draft/build/server/tests/atomic_target.py) | `builtin` 1 |
+| [local_tasks](draft/build/server/tests/local_tasks_target.py) | `builtin` 1.15427 and scoped errno 2.5.8.1.1-scoped-errno.3ba5db00a9d31f63 |
+| scoped_movable_join and movable_scope_unwind | `builtin` 1.194 and explicit binding 3 respectively |
+| [pinned_fiber](draft/build/server/tests/pinned_fiber_target.py) | `builtin` 1.251 and scoped errno 2.5.8.1.1-scoped-errno.f27a178845c47a54 |
+| [handoff](draft/build/server/tests/stackless_handoff_target.py) | `builtin` 1.451 and scoped errno 2.5.8.1.1-scoped-errno.cb6fc218717bfc28 |
+| [semaphore_case](draft/build/server/tests/local_semaphore_target.py) | `builtin` 1.8258 and [local_semaphore](draft/build/server/local_semaphore_package.py) 1.1.8258 |
+| [serialized_executor](draft/build/server/tests/serialized_executor_target.py) | `builtin` 1.2 and `syscalls` 39 |
+| [host_blocking, cleanup_effects and task_callback](draft/build/server/tests/blocking_offload_target.py) | `builtin` 1.6 in the scheduling suite. [Extended callback replay](draft/build/server/tests/affine_submission_e2e.py) uses 1.238 and `scheduling_client` pins `task_callback` 1 |
+| blocking_offload | `builtin` 1.7 and the existing libc catalog and C archive |
+| [Pinned loop controls](draft/build/server/tests/pinned_heavy_loop_target.py) including checked_loop, cancel_parked_loop, ascending_loop and phases | `builtin` 1.10 |
+| [task_process](draft/build/server/tests/task_process_cases_target.py) | `builtin` 1.2 and `stdlib` 0.9.42 |
+
+[Task 0012](examples/0012-scheduler-cancellation.md) is a proposed
+queue problem. No queue implementation or progress proof is claimed.
+
+The [hosted replay](draft/build/server/tests/completion_wait_e2e.py)
+published `waits` snapshot
+`479e6580e64edaeab488493cf8b6aee8e6826e9352a81b18bc0b93913ece4177`
+and restored it with the original 0011 snapshot
+`a7d5c06f78fa38395ca9779847e7a8b9092661fa15183cbfcbc051b5ca0092b5`.
+Both require the same generated 1.2 wrappers. The selected functions
+dump SHA-256 was
+`35076f87c2e193460586a3aa9903c62b9b435d9bbdb092c267eb6407c83b0deb`
+and the primitive runtime digest was
+`sha256:a5756a08a5b8de3b39d3dbe591e8235cbad05a322119dba3b6982c12c86dbb94`.
+Timestamped runtime snapshots differed between stores. Replaying the
+Git copies on both stores checked exact identities, nine assumed
+completion boundaries, separate submission and activation, and
+five hosted refusals including direct and indirect blocking from both
+coroutine kinds. Both 0011 bounded checks returned the domain
+`[-1, 0, 1, 3]`. Relaxing the flag accesses admitted stale result 2
+and prevented publication. The two native builds per store exercised
+the worker probe and injected thread startup failure.
+
+The test also tries all four original `waits` bodies and the 0011
+probe through unified authoring. The observer and cancellation bodies
+lack typed completion and control references. The producer and driver
+lack a retained unified provider for yield and the cancellable pair.
+The scoped atomic probe lacks its atomic and thread providers.
+Independent authoring of the thirteen actual Linux wrappers confirms
+the gap in task and atomic types, async Unit operations, scoped thread
+results and the hosted computation operand. No historical source
+fallback, new future factory or implicit capture is enabled. The
+runtime's scheduling and foreign assumptions remain in force.
+
+Run the two focused checks from `draft/build/server` with the locked
+unified-conformance server.
+
+```sh
+PYTHONPATH=.:tests python tests/unified_completion_work_e2e.py target/debug/llmlang-server --evidence /tmp/work.json
+PYTHONPATH=.:tests python tests/completion_wait_e2e.py target/debug/llmlang-server --evidence /tmp/waits.json
+```
 
 ## Imported records, projected loans and partial initialization (005, 008, 009, 011, 012, 014, 018)
 
@@ -6308,10 +6722,10 @@ remain open.
 The [named-text reuse control](draft/build/server/tests/unified_stdlib_byte_sequence_e2e.py)
 independently publishes `capacity` and `limit` in empty catalogs. The
 two rows keep the same BodyHash and ImplHash and retain their respective
-names. Whitespace reuses the same bytes. Existing staging refuses the
-other spelling with `conflicting immutable implementation`; import
-refuses it with `stale unified publication`. Each order preserves the
-first inspected row. Separate left/right shift bodies with the same
+names. Whitespace reuses the same bytes. A [workspace reproposal](draft/reports/implementation-074-workspace-reuse.md)
+reuses the original row after independent replay. An independent import
+without current pins still fails with `stale unified publication`. Both
+orders preserve the first inspected row. Separate left/right shift bodies with the same
 signature have different BodyHashes.
 
 ```sh
@@ -10557,8 +10971,12 @@ separate receipt for this implication. The [build check](draft/src/server/depend
 replays the changed scalar requirement and provider conformance, using
 only dependencies of the selected provider body. The optional
 `build_inputs.refinement_contexts` binds the resulting proofs to the
-target, selected graph, caller, requirement and actual binding. Unchanged
-public contracts need no extra implication receipt. Publication still
+target, selected graph, caller, requirement and actual binding. Ordinary scalar calls with unchanged
+public contracts need no extra implication receipt. For checked package
+callbacks the [callback replacement replay](draft/reports/implementation-080-callback-replacement.md)
+also binds the selected implementation and retained premises on equal
+public contracts. It covers rows 080–082, 090 and 130 for the tested
+scalar, unsafe pointer identity and Linux by-value record forms. Publication still
 checks all declared pins. The Linux leaf change from 7 to 11 preserves
 the router's modular queries and changes the client's proof receipt.
 Omitted, corrupted and old receipts fail exact replay.

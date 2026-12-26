@@ -34,12 +34,15 @@ fn render_body(value: &Value, packages: bool, words: bool) -> Result<String> {
                 syn::parse_str::<syn::Ident>(name).map_err(|error| invalid(error.to_string()))?;
                 Ok(name.to_owned())
             }
+            Some([tag, operand]) if packages && tag == "not" => {
+                Ok(format!("(!{})", expr(operand, packages)?))
+            }
             Some([tag, op, left, right])
                 if tag == "bin"
-                    && matches!(
+                    && ((packages && matches!(op.as_str(), Some("&&" | "||"))) || matches!(
                         op.as_str(),
                         Some("+" | "-" | "*" | "/" | "==" | "!=" | "<" | "<=" | ">" | ">=")
-                    ) =>
+                    )) =>
             {
                 Ok(format!(
                     "({} {} {})",
@@ -262,8 +265,23 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
 pub(super) type PackagePaths<'a> = BTreeMap<String, &'a PackageCall>;
 
 pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<Value>> {
+    statement_ir(block, paths, false)
+}
+
+pub(super) fn statement_ir(block: &Block, paths: &PackagePaths<'_>, counted: bool) -> Result<Vec<Value>> {
     block.stmts.iter().map(|statement| {
         match statement {
+            Stmt::Expr(Expr::While(w), None) if counted =>
+                Ok(json!(["while", expression(&w.cond, paths)?, statement_ir(&w.body, paths, true)?])),
+            Stmt::Expr(Expr::Assign(update), Some(_)) if counted => {
+                let Expr::Path(path) = update.left.as_ref() else { return Err(invalid("expected counter")); };
+                let name = path.path.get_ident().ok_or_else(|| invalid("expected local counter"))?;
+                Ok(json!(["assign", name.to_string(), expression(&update.right, paths)?]))
+            }
+            Stmt::Expr(Expr::Break(b), Some(_)) if counted && b.label.is_none() && b.expr.is_none() =>
+                Ok(json!(["break"])),
+            Stmt::Expr(Expr::Continue(c), Some(_)) if counted && c.label.is_none() =>
+                Ok(json!(["continue"])),
             Stmt::Local(local) => {
                 let (pattern, target) = match &local.pat {
                     Pat::Type(pat) => {
@@ -308,10 +326,10 @@ pub(super) fn statements(block: &Block, paths: &PackagePaths<'_>) -> Result<Vec<
             Stmt::Expr(Expr::If(branch), None) => {
                 let otherwise = match branch.else_branch.as_ref().map(|(_, value)| value.as_ref()) {
                     None => Vec::new(),
-                    Some(Expr::Block(block)) => statements(&block.block, paths)?,
+                    Some(Expr::Block(block)) => statement_ir(&block.block, paths, counted)?,
                     _ => return Err(invalid("expected a formatted scalar else block")),
                 };
-                Ok(json!(["if", expression(&branch.cond, paths)?, statements(&branch.then_branch, paths)?, otherwise]))
+                Ok(json!(["if", expression(&branch.cond, paths)?, statement_ir(&branch.then_branch, paths, counted)?, otherwise]))
             }
             _ => Err(invalid("unsupported named scalar statement")),
         }
@@ -380,6 +398,8 @@ fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
             Lit::Int(literal) => integer(literal, false),
             _ => Err(invalid("unsupported named scalar literal")),
         },
+        Expr::Unary(value) if matches!(value.op, UnOp::Not(_)) =>
+            Ok(json!(["not", expression(&value.expr, paths)?])),
         Expr::Unary(value) if matches!(value.op, UnOp::Neg(_)) => {
             if let Expr::Lit(syn::ExprLit { lit: Lit::Int(literal), .. }) = value.expr.as_ref() {
                 return integer(literal, true);
@@ -398,6 +418,8 @@ fn expression(value: &Expr, paths: &PackagePaths<'_>) -> Result<Value> {
                 BinOp::Le(_) => "<=",
                 BinOp::Gt(_) => ">",
                 BinOp::Ge(_) => ">=",
+                BinOp::And(_) => "&&",
+                BinOp::Or(_) => "||",
                 _ => return Err(invalid("unsupported named scalar operator")),
             };
             Ok(json!(["bin", operator, expression(&value.left, paths)?, expression(&value.right, paths)?]))

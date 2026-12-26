@@ -144,7 +144,7 @@ pub(super) fn project_prefix_rewrite(
     project_body(package, signature, source, imports, true, "USize")
 }
 
-fn project_body(
+pub(super) fn project_body(
     package: &Package,
     signature: llmlang_spg::FunctionSignature,
     source: &str,
@@ -308,7 +308,7 @@ fn project_body_with_syntax(
         archived_simd_words,
         package, imports, bootstrap_comparison, size_cast, callable_kind: kind, closure_depth: 0, owner_context: None,
         slots: vec![slots], records, result: result.clone(), error: None,
-        callable_effects, type_parameters, parametric_sum,
+        callable_effects, type_parameters, parametric_sum, sum_guard_seen: false,
     };
     let mut returns = Vec::new();
     let statements = lower.statements(&syntax.stmts, true, &mut returns)?;
@@ -502,6 +502,7 @@ struct Lower<'a> {
     /// and a use outside them fails closed.
     type_parameters: Vec<String>,
     parametric_sum: bool,
+    sum_guard_seen: bool,
     error: Option<super::ServerError>,
     /// Whether the body belongs to the callable-effects fragment: awaits,
     /// callback calls, closures, direct pins and the trap boundary admit
@@ -1021,17 +1022,26 @@ impl Lower<'_> {
         Ok((AuthoredExpression::ValueMatch { ty: ty.clone(), scrutinee: Box::new(scrutinee), arms }, ty))
     }
 
-    /// Two exhaustive, unguarded sum constructors. Each bound payload
+    /// Two exhaustive constructors optionally preceded by a Boolean guard. Each bound payload
     /// lives only in its own arm.
     fn tail_sum_match(
         &mut self, branch: &syn::ExprMatch, returns: &mut Vec<BodyType>,
     ) -> Result<AuthoredStatement> {
         let unsupported = || diagnostic(branch.span(),
             "expected a tail match with Some(item)/None or Ok(item)/Err(_) arms");
-        let [hit, miss] = branch.arms.as_slice() else { return Err(unsupported()); };
-        if !branch.attrs.is_empty() || branch.arms.iter().any(|arm| {
-            !arm.attrs.is_empty() || arm.guard.is_some()
-        }) {
+        let (guarded, hit, miss) = match branch.arms.as_slice() {
+            [hit, miss] => (None, hit, miss),
+            [first, hit, miss] if self.parametric_sum && self.type_parameters.is_empty()
+                && first.guard.is_some() && !self.sum_guard_seen => {
+                // v1 duplicates the suffix for fallthrough. Bound it before normalization.
+                self.sum_guard_seen = true;
+                (Some(first), hit, miss)
+            }
+            _ => return Err(unsupported()),
+        };
+        if !branch.attrs.is_empty() || branch.arms.iter().any(|arm| !arm.attrs.is_empty())
+            || hit.guard.is_some() || miss.guard.is_some()
+        {
             return Err(unsupported());
         }
         let (scrutinee, ty) = self.expr(&branch.expr)?;
@@ -1064,33 +1074,47 @@ impl Lower<'_> {
                 self.sum_pattern(&miss.pat)?,
             _ => return Err(unsupported()),
         };
-        let (name, bound) = Self::pattern_binding_type(&pattern, &ty).ok_or_else(unsupported)?;
-        self.slots.push(BTreeMap::new());
-        self.declare(&name, Slot { ty: bound, mutable: false, callback: None });
-        let result = self.result.clone();
-        let mut lower_arm = |lower: &mut Self, expr: &Expr| -> Result<Vec<AuthoredStatement>> {
-            if let Expr::Block(block) = expr {
-                if lower.parametric_sum && block.attrs.is_empty() && block.label.is_none() {
-                    return lower.statements(&block.block.stmts, true, returns);
-                }
-            }
-            let (value, ty) = lower.expr_in(expr, Some(&result))?;
-            returns.push(ty);
-            Ok(vec![AuthoredStatement::Return(value)])
-        };
-        let success = lower_arm(self, &hit.body)?;
-        self.slots.pop();
-        self.slots.push(BTreeMap::new());
-        if let Some((name, bound)) = Self::pattern_binding_type(&fallback, &ty) {
-            self.declare(&name, Slot { ty: bound, mutable: false, callback: None });
+        let mut arms = Vec::new();
+        if let Some(first) = guarded {
+            arms.push(self.sum_arm(first, self.sum_pattern(&first.pat)?, &ty, returns)?);
         }
-        let failure = lower_arm(self, &miss.body)?;
+        arms.push(self.sum_arm(hit, pattern, &ty, returns)?);
+        arms.push(self.sum_arm(miss, fallback, &ty, returns)?);
+        Ok(AuthoredStatement::Match { scrutinee, arms })
+    }
+
+    fn sum_arm(&mut self, arm: &syn::Arm, pattern: AuthoredPattern, ty: &BodyType,
+        returns: &mut Vec<BodyType>) -> Result<AuthoredMatchArm> {
+        self.slots.push(BTreeMap::new());
+        let binding = Self::pattern_binding_type(&pattern, ty);
+        if let Some((name, bound)) = &binding {
+            self.declare(name, Slot { ty: bound.clone(), mutable: false, callback: None });
+        }
+        let guard = if let Some((_, test)) = &arm.guard {
+            let bad = || diagnostic(test.span(), "expected a Boolean success payload guard");
+            let Some((name, BodyType::Scalar(ScalarType::Bool))) = binding else { return Err(bad()) };
+            let (value, _) = self.expr(test)?;
+            if !matches!(&pattern, AuthoredPattern::Some(_) | AuthoredPattern::Ok(_))
+                || !matches!(&value, AuthoredExpression::Name(id) if *id == name)
+            {
+                return Err(bad());
+            }
+            Some(value)
+        } else { None };
+        let statements = match arm.body.as_ref() {
+            Expr::Block(block) if self.parametric_sum && block.attrs.is_empty() && block.label.is_none() =>
+                self.statements(&block.block.stmts, true, returns)?,
+            Expr::Match(nested) if self.parametric_sum => vec![self.tail_sum_match(nested, returns)?],
+            expr @ Expr::Return(_) if self.parametric_sum =>
+                self.statements(&[Stmt::Expr(expr.clone(), None)], true, returns)?,
+            expr => {
+                let (value, ty) = self.expr_in(expr, Some(&self.result.clone()))?;
+                returns.push(ty);
+                vec![AuthoredStatement::Return(value)]
+            }
+        };
         self.slots.pop();
-        let arm = |pattern, statements| AuthoredMatchArm { pattern, guard: None, statements };
-        Ok(AuthoredStatement::Match {
-            scrutinee,
-            arms: vec![arm(pattern, success), arm(fallback, failure)],
-        })
+        Ok(AuthoredMatchArm { pattern, guard, statements })
     }
 
     /// Lower one `if let` over a closed sum: the constructor match whose
@@ -2367,6 +2391,27 @@ impl Lower<'_> {
         // reader we may only select one unambiguous portable binding.
         let mut interfaces = self.package.tables["interfaces"].iter()
             .filter(|(_, row)| row["name"].as_str() == Some(qualified));
+        if self.parametric_sum && self.type_parameters.is_empty() {
+            let reference = self.imports.get(qualified)
+                .ok_or_else(|| validation("missing exact sum package requirement"))?.clone();
+            let signature = canonical::scalar_signature_from_row(&self.package.manifest,
+                &reference.function_signature_hash, &self.package.tables["function_signatures"]).map_err(validation)?;
+            if call.args.len() != signature.parameters.len() {
+                return Err(validation("sum package argument count mismatch"));
+            }
+            let mut arguments = Vec::new();
+            for (arg, expected) in call.args.iter().zip(&signature.parameters) {
+                let (value, ty) = self.expr(arg)?;
+                if ty != BodyType::Scalar(*expected) {
+                    return Err(validation("sum package argument type mismatch"));
+                }
+                arguments.push(value);
+            }
+            let result = BodyType::Scalar(signature.result);
+            return Ok((AuthoredExpression::PackageCall {
+                reference, signature: canonical::PackageCallSignature::Scalar(signature), arguments,
+            }, result));
+        }
         if let Some(reference) = self.imports.get(qualified) {
             let declared = if self.package.is_unified_profile() {
                 matches!((interfaces.next(), interfaces.next()), (Some((key, _)), None)
@@ -2988,6 +3033,20 @@ impl Lower<'_> {
     }
 
     fn unary(&mut self, unary: &syn::ExprUnary) -> Result<(AuthoredExpression, BodyType)> {
+        // A signed literal is one I64 value, including MIN, whose
+        // positive magnitude is not representable as an I64.
+        if self.package.is_unified_profile() && self.callable_kind == ScalarCallableKind::Async
+            && unary.attrs.is_empty() && matches!(unary.op, UnOp::Neg(_))
+        {
+            if let Expr::Lit(syn::ExprLit { attrs, lit: Lit::Int(number) }) = unary.expr.as_ref() {
+                if attrs.is_empty() && matches!(number.suffix(), "" | "i64") {
+                    let magnitude = number.base10_parse::<u64>().map_err(validation)?;
+                    let value = i64::try_from(-i128::from(magnitude))
+                        .map_err(|_| diagnostic(unary.span(), "signed scalar literal out of range"))?;
+                    return Ok((AuthoredExpression::I64(value), BodyType::Scalar(ScalarType::I64)));
+                }
+            }
+        }
         let (operand, ty) = self.expr(&unary.expr)?;
         match unary.op {
             UnOp::Not(_) => {

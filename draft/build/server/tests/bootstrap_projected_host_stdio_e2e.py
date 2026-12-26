@@ -197,6 +197,20 @@ def observe(executable):
             "inner_and_frame_cases":8}
 
 
+def frame_sources(archived_bytes):
+    archived = {row["implHash"]:row for row in json.loads(archived_bytes)}
+    original, rules = extract(archived)
+    prepared, legacy = lower(original, rules, True)
+    legacy_body, independently_legacy = lower(original, rules, False)
+    assert legacy == independently_legacy
+    def function(name, body, result):
+        return (f"fn {name}(io: &mut impl Stdio, mut validate: impl FnMut(&[u8], u8) -> bool,"
+                f" mut emit: impl FnMut(&[u8], bool, u8) -> Vec<u8>) -> {result} {body}")
+    detached = function("active_frame", prepared, "Result<u8, LlmlangError>")
+    benchmark = function("archived_frame", legacy_body, "u8")
+    return original, legacy, detached, benchmark
+
+
 def exercise(daemon, catalog, stdio, output):
     assert output is None or not output.exists(), output
     input_receipt = json.loads((catalog / "replay.json").read_bytes())
@@ -209,16 +223,7 @@ def exercise(daemon, catalog, stdio, output):
     assert published["imports"] == {"stdlib:native_package":STDLIB}
     archive_file = COMPILER / "functions.json"
     archived_bytes = archive_file.read_bytes()
-    archived = {row["implHash"]:row for row in json.loads(archived_bytes)}
-    original, rules = extract(archived)
-    prepared, legacy = lower(original, rules, True)
-    legacy_body, independently_legacy = lower(original, rules, False)
-    assert legacy == independently_legacy
-    def function(name, body, result):
-        return (f"fn {name}(io: &mut impl Stdio, mut validate: impl FnMut(&[u8], u8) -> bool,"
-                f" mut emit: impl FnMut(&[u8], bool, u8) -> Vec<u8>) -> {result} {body}")
-    detached = function("active_frame", prepared, "Result<u8, LlmlangError>")
-    benchmark = function("archived_frame", legacy_body, "u8")
+    original, legacy, detached, benchmark = frame_sources(archived_bytes)
     fixture = FIXTURE.read_text()
     rustc = shutil.which(os.environ.get("RUSTC", "rustc"))
     assert rustc

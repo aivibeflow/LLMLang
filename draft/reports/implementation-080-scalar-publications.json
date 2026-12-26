@@ -5,32 +5,32 @@
       "builtin:native_package": "6938aa721b85c7d28a5e7a09fea7a98f5081b1408ee8bae421b02128010878dc",
       "syscalls:native_package": "dcecb5001e22b5c8fb927ef3f2d7534e9821c000b38639c1a5ad29eb9a0ad008"
     },
-    "obligations": "1d04832c81a6ae724aa3e4b28e662e985b627bafb06d172736619984e57d0581",
+    "obligations": "d513a53f8b91c624cedfb6b2b60793e72abb2d234c1fd0c761590870ecc41de9",
     "operations": {
       "dup": {
         "implementation": "94553f8ae0f3f497c9c0c531d5cfa3dcc42cfd3f287d0211296e845e9dde68ec",
         "interface": "97993c66b7648e2734d49fcd1a76c3f4b1a7a288455d2c3599aec7e150efbea0",
-        "query": "fc6aba63cc3db065358816ad3711bc205816900d958a5c2d129645279003dbf6"
+        "query": "8543cafeeb95216ba20364edb03f2ed0f9d2657c5d16f343e3705d4f40168f2b"
       },
       "dup3": {
         "implementation": "892434279e1cc2be372c4d87a0ed005b4d06fc715b052776f8cf2b59709dc4f7",
         "interface": "5d02e6d25d1f8f17366d6cbe954d16c57db543a42ce595b364ce4d51b35b45ef",
-        "query": "e5138880eec2d2064f2b75fdccccd72497a9c47b178cbca2e0bebebabc08ff7c"
+        "query": "efd9365d176b0ef109b595ccc250cb13178b14686c0a36fc4f3e7c7ccbb81cb0"
       },
       "fchmod": {
         "implementation": "2aa1d6c9ed29eb428e0c6ab9984002f697efec27e0f9f68ee564614d8ff7f581",
         "interface": "8a8beaddbf6858b3ae4bb365c3975d40c8273cda000667de7e6c38eaa761b6cb",
-        "query": "2b11edda5de765d210ba530b563c21209b11f8997b0558a4041172160b806a5c"
+        "query": "bb3445c4bc7820b7690ba3b3e24586b3fd4bdeab1d0572e593ffde75e1841bfb"
       },
       "fsync": {
         "implementation": "0e5df0cb14c5899df86f83db6150a5d481ed9988396bcf2b02b7ffe0a85253c6",
         "interface": "b5f25a6648f8b55d10f4a7f257ccb37a30f94eca45ab208a15875a4e557edfc7",
-        "query": "d21e253b9b9252482459f1a27ae04c9e958c440038216cdf6d688f6e50f94328"
+        "query": "e52cb53d52867f0ecceed81a1a2e4ace4711283042c5ad19be88610de5ad6f8b"
       },
       "ftruncate": {
         "implementation": "1728b49b5da0f132a48334bbab9e4d798c9a84958c27922d75df21a87015ddce",
         "interface": "56474b8b40f156ff4528267d4497c6552573af2cf5d0e58cdf3cf53d9ea2b18a",
-        "query": "5211e066819c6ff9549746281a94d9e61ebb36c442c87c1b6155b50a55b43205"
+        "query": "376310252cc401481186534c1e0c6931bbeb5e95077a786e3a7e93966eddeb62"
       }
     },
     "version": "9c96324d8d3f5cb204f570ffbf51f8025ea8bb2f4c00663c63b6f26515b02c34"
@@ -45,27 +45,27 @@
       "dup": {
         "implementation": "50936240791d74927d6c2c484cd6caff37f40a53db5858f38495d543c8fae794",
         "interface": "6981c87d525e4645a095573e95d32bcbacd1d645cec49e9b965c99caf9151be8",
-        "query": "b03f4e2296afe4adeced9f18d84e74eadc274705c75941251ac49f0c8f660c1f"
+        "query": "3760f729b7cbb451aa8ff41be6253bf6175c50d1854d6984326e49fb65d83201"
       },
       "dup3": {
         "implementation": "379b0a330e864d361d1500685d0c0c35f4b2a46925950891edf8c52de8ae53bb",
         "interface": "1817d7888d357c933bd6135fa41819d65bff4f586619be34483ed9ea29f23779",
-        "query": "c7cb0fc5b938374decc1d79bbe3654fefe8fa3b98b3872b4bdd0782de7b9cc4f"
+        "query": "d138d6cfefadbc3f36ba69b1a73a5a9af04eb7ac937ec844eabd9a25475b7861"
       },
       "fchmod": {
         "implementation": "cdb9e78d14b69780582bbdd9072174515c276ec339c5d1221514e93d566bf8c8",
         "interface": "011459195b21aa95402af221ce4133afa9237b31bce8abab233a1a3629957c88",
-        "query": "51d970a6b0a26cb36f438224938568aae95580c5719cda7aee91377975404ee6"
+        "query": "0b4369ccd1ee390664cd193d992cdd55a7b9e7f43db293c91dc268d0dff780ef"
       },
       "fsync": {
         "implementation": "02409564876fd6fb4599afef1130769fa4e8f88c6b4dd88289e2273e9badb26d",
         "interface": "68e46090d67c1b76d6898272bc87337cbf844498c8d89a8e3b585d6ad13e8bb1",
-        "query": "3584e9e936a3f6079af8bb107b5433eb20bda34d6ca66a13b3f896fb931ad57d"
+        "query": "cf2610c327f2faf931b6b413039b14d88d1eb77ae54e46870ca2895763f6f2cc"
       },
       "ftruncate": {
         "implementation": "33d59a2b0937ba0be6034f57222a4ae006e309677094cd2c57f91e75624ccbe3",
         "interface": "29776ea515d5afd05e0a5392ab72cc972b319e61c15ad87689090d32f5f60620",
-        "query": "8a0b32a5cc386abe516b64dfe459abab1623ab96e0e6c0f5fc3b1725912cd600"
+        "query": "7a08c875f800dc91ea455af4f518f74449bb91a899364cfdcdcad5f1be6454e3"
       }
     },
     "version": "dcecb5001e22b5c8fb927ef3f2d7534e9821c000b38639c1a5ad29eb9a0ad008"

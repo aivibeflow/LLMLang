@@ -57,7 +57,8 @@ def exercise(client):
         assert storage["extent"] == bounds[1] - bounds[0] and storage["uses"] == 1
         assert storage["exclusive"] == (role == "read")
         if role == "openat":
-            assert storage["origin"] == dict(nul_index=3, padding=7, utf8_component_bytes=2)
+            assert storage["origin"] == dict(nul_index=3, padding=7, utf8_component_bytes=2,
+                                             dirfd=-100, flags=0o2000000, mode=0)
         observed[role] = proof
         for i, (old, new) in enumerate(mutations):
             assert old in source
@@ -69,15 +70,26 @@ def exercise(client):
     # Empty terminal ranges consume no bytes. The pathname limit is measured
     # in bytes before the first NUL, independent of owner length.
     read, write, path = [row[1] for row in cases()]
-    for role, source, extent in [
+    create = path.replace("0o2000000i32, 0u16", "0o2000301i32, 0o600u16")
+    def entire(n):
+        return (read.replace("8192usize", f"{n}usize").replace("1usize..8191usize", f"0usize..{n}usize")
+                .replace("8190usize", f"{n}usize"))
+    for sequence, (role, source, extent) in enumerate([
+        ("read", entire(16384), 16384),
+        ("read", entire(16385), None),
+        ("openat", create, 10),
+        ("openat", create.replace("0o600u16", "0u16"), None),
+        ("openat", create.replace("0o600u16", "0o666u16"), None),
+        ("openat", create.replace("0o2000301", "0o2000101"), None),
+        ("openat", create.replace("-100i32", "0i32"), None),
         ("read", read.replace("1usize..8191usize", "8192usize..8192usize").replace("8190usize", "0usize"), 0),
         ("write", write.replace("2usize..", "5usize..").replace("3usize", "0usize"), 0),
         ("openat", path.replace(r"\xc3\xa9", "a" * 255).replace("11usize", "264usize"), 263),
         ("openat", path.replace(r"\xc3\xa9", "a" * 256).replace("11usize", "265usize"), None),
-    ]:
+    ]):
         signature = "safe () -> I64" if role == "openat" else "safe (fd: U32) -> I64"
         fn, _, _ = io.linux_function("libc", role, signature, source)
-        key = f"{role}-boundary-{extent}"
+        key = f"{role}-boundary-{sequence}-{extent}"
         error = io.apply(client, ws, key, [io.PLAIN, fn], succeeds=False)
         if extent is None:
             assert error["code"] == "ValidationFailed" and "verification" not in error, error
@@ -87,6 +99,9 @@ def exercise(client):
         check_digest("linux-local-storage/v1", site)
         assert site["storage"]["extent"] == extent and site["pending"]
         assert site["query_hash"] != observed[role]["local_storage"]["query_hash"]
+        if source == create:
+            assert site["storage"]["origin"] == dict(nul_index=3, padding=7, utf8_component_bytes=2,
+                                                     dirfd=-100, flags=0o2000301, mode=0o600)
         observed[key] = site
     return observed
 

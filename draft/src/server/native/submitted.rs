@@ -5,11 +5,15 @@ use super::*;
 type Callback = (String, String);
 #[derive(Clone)]
 enum Work {
-    Plain,
+    Plain(String),
     Invoke(Callback),
 }
 
-type Submissions = BTreeMap<String, BTreeSet<Callback>>;
+#[derive(Default)]
+pub(super) struct Submissions {
+    pub tasks: BTreeMap<String, BTreeSet<String>>,
+    pub callbacks: BTreeMap<String, BTreeSet<Callback>>,
+}
 
 fn slots(name: &str) -> &'static [usize] {
     match name {
@@ -30,7 +34,7 @@ pub(super) fn collect(
 ) -> Result<Submissions> {
     let mut scan = Scan {
         package, catalog, target, locals: BTreeMap::new(), instances: Vec::new(),
-        submissions: BTreeMap::new(), error: None,
+        submissions: Submissions::default(), error: None, closure_base: 0, loops: vec![], reachable: true,
     };
     scan.visit_block_mut(body);
     match scan.error {
@@ -48,6 +52,9 @@ struct Scan<'a> {
     instances: Vec<Option<Work>>,
     submissions: Submissions,
     error: Option<ServerError>,
+    closure_base: usize,
+    loops: Vec<LoopFrame>,
+    reachable: bool,
 }
 
 impl Scan<'_> {
@@ -56,6 +63,10 @@ impl Scan<'_> {
             Expr::Paren(p) => self.take(&mut p.expr),
             Expr::Path(path) => {
                 let id = self.locals.get(&path.path.get_ident()?.to_string())?;
+                if *id < self.closure_base {
+                    self.error.get_or_insert_with(|| validation("implicit closure capture of cold computation"));
+                    return None;
+                }
                 let work = self.instances[*id].take();
                 if work.is_none() {
                     self.error.get_or_insert_with(|| validation("cold computation already moved or submitted"));
@@ -75,7 +86,7 @@ impl Scan<'_> {
                     return None;
                 }
                 let work = if callable_parameters(&signature.typed).is_empty() {
-                    Work::Plain
+                    Work::Plain(name)
                 } else {
                     let callback = literal_callback_argument(call.args.first()).filter(|_| {
                         invokes_first_task_parameter(self.package, row).unwrap_or(false)
@@ -96,27 +107,167 @@ impl Scan<'_> {
     }
 }
 
+// Instance IDs never change provider. A join can keep a task available only
+// if every path reaching the join retains that very instance.
+type State = Vec<Option<Work>>;
+
+fn intersect(available: &mut State, other: &[Option<Work>]) {
+    for (slot, alternative) in available.iter_mut().zip(other) {
+        if alternative.is_none() {
+            *slot = None;
+        }
+    }
+}
+
+struct LoopFrame {
+    entry: State,
+    after: State,
+    can_exit: bool,
+}
+
+impl Scan<'_> {
+    fn backedge(&mut self) {
+        if let Some(frame) = self.loops.last() {
+            if frame.entry.iter().zip(&self.instances).any(|(a, b)| a.is_some() != b.is_some()) {
+                self.error.get_or_insert_with(|| validation("outer cold computation consumed on loop backedge"));
+            }
+        }
+    }
+
+    fn repeated(&mut self, condition: Option<&mut Expr>, body: &mut syn::Block, can_skip: bool) {
+        self.loops.push(LoopFrame {
+            entry: self.instances.clone(), after: self.instances.clone(), can_exit: can_skip,
+        });
+        if let Some(condition) = condition {
+            self.visit_expr_mut(condition);
+            // Every condition evaluation can exit the loop. The condition
+            // must itself preserve ownership for the next evaluation.
+            self.backedge();
+        }
+        self.visit_block_mut(body);
+        if self.reachable {
+            self.backedge();
+        }
+        let frame = self.loops.pop().unwrap();
+        self.instances = frame.after;
+        self.reachable = frame.can_exit;
+    }
+}
+
 impl VisitMut for Scan<'_> {
     fn visit_block_mut(&mut self, block: &mut syn::Block) {
         let outer = self.locals.clone();
+        let base = self.instances.len();
         visit_mut::visit_block_mut(self, block);
         self.locals = outer;
+        // Unsubmitted cold jobs are dropped in this scope, never activated.
+        self.instances.truncate(base);
     }
 
     fn visit_expr_if_mut(&mut self, expr: &mut syn::ExprIf) {
         self.visit_expr_mut(&mut expr.cond);
         let before = self.instances.clone();
+        let entered = self.reachable;
         self.visit_block_mut(&mut expr.then_branch);
         let yes = std::mem::replace(&mut self.instances, before);
+        let yes_reaches = std::mem::replace(&mut self.reachable, entered);
         if let Some((_, no)) = &mut expr.else_branch {
             self.visit_expr_mut(no);
         }
-        // A later use requires ownership on both paths.
-        for &id in self.locals.values() {
-            if yes[id].is_none() {
-                self.instances[id] = None;
+        if yes_reaches {
+            if self.reachable {
+                intersect(&mut self.instances, &yes);
+            } else {
+                self.instances = yes;
+            }
+            self.reachable = true;
+        }
+    }
+
+    fn visit_expr_match_mut(&mut self, expr: &mut syn::ExprMatch) {
+        self.visit_expr_mut(&mut expr.expr);
+        let mut before = self.instances.clone();
+        let entered = self.reachable;
+        let mut after = before.clone();
+        let mut reaches = false;
+        for arm in &mut expr.arms {
+            self.instances.clone_from(&before);
+            self.reachable = entered;
+            if let Some((_, guard)) = &mut arm.guard {
+                self.visit_expr_mut(guard);
+                // A failed guard may have consumed work before a later arm.
+                intersect(&mut before, &self.instances);
+            }
+            self.visit_expr_mut(&mut arm.body);
+            if self.reachable {
+                reaches = true;
+                intersect(&mut after, &self.instances);
             }
         }
+        self.instances = after;
+        self.reachable = reaches;
+    }
+
+    fn visit_expr_binary_mut(&mut self, expr: &mut syn::ExprBinary) {
+        self.visit_expr_mut(&mut expr.left);
+        let entered = self.reachable;
+        self.visit_expr_mut(&mut expr.right);
+        if matches!(expr.op, syn::BinOp::And(_) | syn::BinOp::Or(_)) {
+            // The right operand might not run. Keep any possible moves.
+            self.reachable = entered;
+        }
+    }
+
+    fn visit_expr_while_mut(&mut self, expr: &mut syn::ExprWhile) {
+        self.repeated(Some(&mut expr.cond), &mut expr.body, true);
+    }
+
+    fn visit_expr_loop_mut(&mut self, expr: &mut syn::ExprLoop) {
+        self.repeated(None, &mut expr.body, false);
+    }
+
+    fn visit_expr_for_loop_mut(&mut self, expr: &mut syn::ExprForLoop) {
+        self.visit_expr_mut(&mut expr.expr);
+        self.repeated(None, &mut expr.body, true);
+    }
+
+    fn visit_expr_return_mut(&mut self, expr: &mut syn::ExprReturn) {
+        visit_mut::visit_expr_return_mut(self, expr);
+        self.reachable = false;
+    }
+
+    fn visit_expr_break_mut(&mut self, expr: &mut syn::ExprBreak) {
+        visit_mut::visit_expr_break_mut(self, expr);
+        if expr.label.is_some() && !self.locals.is_empty() {
+            self.error.get_or_insert_with(|| validation("labelled cold task exit is unsupported"));
+        }
+        if let Some(frame) = self.loops.last_mut() {
+            if self.reachable {
+                intersect(&mut frame.after, &self.instances);
+                frame.can_exit = true;
+            }
+        }
+        self.reachable = false;
+    }
+
+    fn visit_expr_continue_mut(&mut self, expr: &mut syn::ExprContinue) {
+        if expr.label.is_some() && !self.locals.is_empty() {
+            self.error.get_or_insert_with(|| validation("labelled cold task exit is unsupported"));
+        }
+        if self.reachable {
+            self.backedge();
+        }
+        self.reachable = false;
+    }
+
+    fn visit_expr_closure_mut(&mut self, expr: &mut syn::ExprClosure) {
+        let outer = std::mem::replace(&mut self.closure_base, self.instances.len());
+        let loops = std::mem::take(&mut self.loops);
+        let reachable = std::mem::replace(&mut self.reachable, true);
+        visit_mut::visit_expr_closure_mut(self, expr);
+        self.reachable = reachable;
+        self.loops = loops;
+        self.closure_base = outer;
     }
 
     fn visit_expr_await_mut(&mut self, expr: &mut syn::ExprAwait) {
@@ -185,8 +336,13 @@ impl VisitMut for Scan<'_> {
         for (i, arg) in call.args.iter_mut().enumerate() {
             if positions.contains(&i) {
                 if let Some(work) = self.take(arg) {
-                    if let Work::Invoke(callback) = work {
-                        self.submissions.entry(name.clone()).or_default().insert(callback);
+                    match work {
+                        Work::Invoke(callback) => {
+                            self.submissions.callbacks.entry(name.clone()).or_default().insert(callback);
+                        }
+                        Work::Plain(task) => {
+                            self.submissions.tasks.entry(name.clone()).or_default().insert(task);
+                        }
                     }
                     continue;
                 }

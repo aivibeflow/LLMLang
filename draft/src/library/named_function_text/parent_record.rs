@@ -7,6 +7,42 @@ use std::collections::BTreeSet;
 use syn::{Expr, Stmt};
 
 pub const KIND: &str = "parent_record";
+/// Fixed suffixes and the exact literal conversion forms admitted here.
+/// Word values retain their source sign and are range checked at selection.
+#[derive(Clone, Debug, Serialize, Deserialize)]
+#[serde(rename_all="snake_case", deny_unknown_fields)]
+pub enum Pod {
+    I8(i8), U8(u8), I16(i16), U16(u16), I32(i32), U32(u32), U64(u64),
+    I64AsIWord(i64), U64AsUWord(u64),
+}
+
+impl Pod {
+    pub fn typed(&self, abi: &crate::structure_layout::TargetAbiProfile) -> Result<(&'static str, Value)> {
+        Ok(match self {
+            Self::I8(x) => ("I8", json!(x)), Self::U8(x) => ("U8", json!(x)),
+            Self::I16(x) => ("I16", json!(x)), Self::U16(x) => ("U16", json!(x)),
+            Self::I32(x) => ("I32", json!(x)), Self::U32(x) => ("U32", json!(x)),
+            Self::U64(x) => ("U64", json!(x)),
+            Self::I64AsIWord(x) => {
+                if crate::target_word::record_scalar(abi,"IWord")? == "I32" && i32::try_from(*x).is_err() {
+                    return Err(invalid("signed initializer exceeds selected ABI word"));
+                }
+                ("IWord",json!(x))
+            }
+            Self::U64AsUWord(x) => {
+                if crate::target_word::record_scalar(abi,"UWord")? == "U32" && u32::try_from(*x).is_err() {
+                    return Err(invalid("unsigned initializer exceeds selected ABI word"));
+                }
+                ("UWord",json!(x))
+            }
+        })
+    }
+
+    pub fn is_word(&self) -> bool {
+        matches!(self,Self::I64AsIWord(_) | Self::U64AsUWord(_))
+    }
+}
+
 #[derive(Debug, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Initializer {
@@ -15,6 +51,8 @@ pub enum Initializer {
         members: Vec<(String, Initializer)>,
     },
     I64(i64),
+    Pod(Pod),
+    Bool(bool),
     Factory {
         kind: String,
         reference: crate::canonical_ast::DirectCall,
@@ -36,7 +74,7 @@ impl Initializer {
         Self::parse_root(expr, None)
     }
     fn parse_root(expr: &Expr, mut factory: Option<(usize, Self)>) -> Result<Self> {
-        let bad = || invalid("expected explicit parent record or I64 initializer");
+        let bad = || invalid("expected explicit parent record or exact scalar initializer");
         match expr {
             Expr::Struct(s)
                 if s.attrs.is_empty()
@@ -69,6 +107,14 @@ impl Initializer {
                 })
             }
             _ => {
+                let (expr, cast) = match expr {
+                    Expr::Cast(c) if c.attrs.is_empty() => {
+                        let syn::Type::Path(p) = c.ty.as_ref() else { return Err(bad()) };
+                        if p.qself.is_some() { return Err(bad()); }
+                        (c.expr.as_ref(), Some(p.path.get_ident().ok_or_else(bad)?.to_string()))
+                    }
+                    _ => (expr,None),
+                };
                 let (negative, x) = match expr {
                     Expr::Unary(u) if matches!(u.op, syn::UnOp::Neg(_)) && u.attrs.is_empty() => {
                         (true, &*u.expr)
@@ -76,16 +122,28 @@ impl Initializer {
                     _ => (false, expr),
                 };
                 let Expr::Lit(l) = x else { return Err(bad()) };
-                let syn::Lit::Int(i) = &l.lit else {
-                    return Err(bad());
-                };
-                if !l.attrs.is_empty() || i.suffix() != "i64" {
-                    return Err(bad());
+                if !l.attrs.is_empty() { return Err(bad()); }
+                if let syn::Lit::Bool(v) = &l.lit {
+                    if negative || cast.is_some() { return Err(bad()); }
+                    return Ok(Self::Bool(v.value));
                 }
+                let syn::Lit::Int(i) = &l.lit else { return Err(bad()) };
+                if negative && !i.suffix().starts_with('i') { return Err(bad()); }
                 let n = i128::from(i.base10_parse::<u64>().map_err(|_| bad())?);
-                Ok(Self::I64(
-                    i64::try_from(if negative { -n } else { n }).map_err(|_| bad())?,
-                ))
+                let n = if negative { -n } else { n };
+                Ok(Self::Pod(match (i.suffix(),cast.as_deref()) {
+                    ("i8",None) => Pod::I8(n.try_into().map_err(|_| bad())?),
+                    ("u8",None) => Pod::U8(n.try_into().map_err(|_| bad())?),
+                    ("i16",None) => Pod::I16(n.try_into().map_err(|_| bad())?),
+                    ("u16",None) => Pod::U16(n.try_into().map_err(|_| bad())?),
+                    ("i32",None) => Pod::I32(n.try_into().map_err(|_| bad())?),
+                    ("u32",None) => Pod::U32(n.try_into().map_err(|_| bad())?),
+                    ("i64",None) => return Ok(Self::I64(n.try_into().map_err(|_| bad())?)),
+                    ("u64",None) => Pod::U64(n.try_into().map_err(|_| bad())?),
+                    ("i64",Some("IWord")) => Pod::I64AsIWord(n.try_into().map_err(|_| bad())?),
+                    ("u64",Some("UWord")) => Pod::U64AsUWord(n.try_into().map_err(|_| bad())?),
+                    _ => return Err(bad()),
+                }))
             }
         }
     }
@@ -530,6 +588,25 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
 mod tests {
     use super::*;
     use crate::canonical_ast::{decode_body, encode_body};
+
+    #[test]
+    fn typed_record_literals_preserve_source_and_check_word_limits() -> Result<()> {
+        use crate::structure_layout::TargetAbiProfile;
+        let small = TargetAbiProfile::for_word_target(("i686","linux"))?;
+        let large = TargetAbiProfile::for_word_target(("x86_64","linux"))?;
+        let unknown = TargetAbiProfile { version: 7, ..large.clone() };
+        for (expr, fits) in [("-2147483648i64 as IWord",true),("4294967295u64 as UWord",true),
+            ("-2147483649i64 as IWord",false),("4294967296u64 as UWord",false)] {
+            let Initializer::Pod(n) = Initializer::parse(&syn::parse_str(expr).unwrap())? else { panic!() };
+            assert_eq!(n.typed(&small).is_ok(),fits);
+            assert!(n.typed(&large).is_ok());
+            assert!(n.typed(&unknown).is_err());
+        }
+        for expr in ["256u8","-129i8","32768i16","-0u32","1i64 as UWord","1u64 as IWord","1usize"] {
+            assert!(Initializer::parse(&syn::parse_str(expr).unwrap()).is_err(),"{expr}");
+        }
+        Ok(())
+    }
 
     #[test]
     fn parent_occurrences_preserve_names_order_and_revisions() -> Result<()> {

@@ -93,7 +93,13 @@ def author(binary, work, variable, trivia=False):
         # cannot use the prior verdict.
         opened = client.call("open_workspace", {"package_name": NAME})
         verify(client, opened)
-        bad = stage(client, opened, "wrong-result",
+        alias = source.replace(variable, "incoming")
+        replay = stage(client, opened, "rename-closure", function("again", signature, alias, plain))
+        assert replay["identities"]["again"] == app
+        assert replay["diagnostics"][0]["candidates"][0]["exact_identity"]
+        assert client.call("inspect_spg", {"workspace_id": opened["workspace_id"], "mode": "raw"})["tables"]["functions"] == functions
+        verify(client, replay)
+        bad = stage(client, replay, "wrong-result",
                     function("wrong", "() -> I32", "{ return 8i32; }", initial["seven"]),
                     {"op": "bind", "interface": initial["proof_api"],
                      "implementation": local("wrong"), "expected_implementation": initial["proof"]})

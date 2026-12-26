@@ -164,3 +164,33 @@ fn nonblocking_partial_progress_reborrows_only_the_suffix() {
     assert_eq!(&received[3..count + 3], &owner[3..count + 3]);
     assert_eq!(&received[count + 3..], &[0xcc; 3]);
 }
+
+// Exercise the proposed flags without mode truncation. The host filesystem
+// and kernel are observations only. No descriptor class follows from this.
+#[test]
+fn bounded_regular_file_round_trip() {
+    const N: usize = 16384;
+    let name = b"bounded.data\0abcdefg";
+    let source = std::array::from_fn::<_, N, _>(|i| (i ^ (i >> 8)) as u8);
+    errno_set(713).unwrap();
+    let out = openat(-100, name.as_ptr(), 0o2000301, 0o600, name, 0).unwrap();
+    assert!(out >= 0);
+    assert_eq!(write(out, source.as_ptr(), N as u64, &source, 0), Ok(N as i64));
+    assert_eq!(close(out).unwrap(), 0);
+    let input = openat(-100, name.as_ptr(), 0o2000000, 0, name, 0).unwrap();
+    assert!(input >= 0);
+    let mut dst = [0xa5; N + 2];
+    let mut progress = 0;
+    while progress < N {
+        let start = 1 + progress;
+        let count = (N - progress) as u64;
+        let k = read(input, dst[start..].as_mut_ptr(), count, &mut dst, start).unwrap();
+        assert!(k > 0 && k as u64 <= count);
+        progress += k as usize;
+        assert_eq!(&dst[1..1 + progress], &source[..progress]);
+        assert_eq!(dst[0], 0xa5);
+        assert!(dst[1 + progress..].iter().all(|&b| b == 0xa5));
+    }
+    assert_eq!(close(input).unwrap(), 0);
+    assert_eq!(errno_get().unwrap(), 713);
+}

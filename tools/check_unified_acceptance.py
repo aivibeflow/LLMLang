@@ -94,12 +94,15 @@ def inventory(files, read):
     roots = sorted({path.rsplit("/", 1)[0] for path in files
                     if re.fullmatch(r"draft/(packages|examples)/[^/]+/(manifest|package|functions)\.json", path)})
     # Keep the historical ledger and current binary package disjoint.
-    archived = "draft/build/server/tests/fixtures/bootstrap_spg_framing"
-    current = "draft/packages/bootstrap_spg_framing"
-    if archived + "/package.json" in files:
-        plan.require(current not in roots and current + "/manifest.pb" in files,
-                     "missing or ambiguous active framing publication")
-        roots.append(archived)
+    labels = {}
+    for owner in ("bootstrap_spg_framing", "bootstrap_scalar_stdio"):
+        archived = "draft/build/server/tests/fixtures/" + owner
+        current = "draft/packages/" + owner
+        if archived + "/package.json" in files:
+            plan.require(current not in roots and current + "/manifest.pb" in files,
+                         "missing or ambiguous active publication " + owner)
+            roots.append(archived)
+            labels[archived] = current
     packages, functions = {}, []
     for root in roots:
         metadata = json.loads(read(root + "/package.json"))
@@ -110,7 +113,7 @@ def inventory(files, read):
         selected, = [v for v in json.loads(read(root + "/versions.json")) if v["version"] == version]
         packages[name] = dict(path=root, version=version, version_hash=selected["versionHash"],
                               snapshot=metadata["snapshot_id"], **manifest)
-        label = current if root == archived else root
+        label = labels.get(root, root)
         functions.extend((label[6:], fn) for fn in json.loads(read(root + "/functions.json")))
     for name, pkg in packages.items():
         for key in ("snapshot", "version_hash", "language_component_registry_digest"):
@@ -275,6 +278,9 @@ def report(args):
         live_named += [TESTS + "current_framing_catalog_e2e.py", TESTS + "framing_contract_pins.py"]
         live_named += sorted(path for path in files if path.startswith((
             "draft/packages/bootstrap_spg_framing/", "draft/packages/profiles/linux-framing/")))
+    if TESTS + "fixtures/bootstrap_scalar_stdio/package.json" in files:
+        live_named += [TESTS + "current_stdio_catalog_e2e.py", TESTS + "fixtures/stdio_proofs.json"]
+        live_named += sorted(path for path in files if path.startswith("draft/packages/bootstrap_scalar_stdio/"))
     sums = ["draft/reports/implementation-073-075-parametric-sums.md",
             "draft/reports/implementation-073-075-sum-calls.md",
             "draft/reports/implementation-073-075-sum-calls.json",

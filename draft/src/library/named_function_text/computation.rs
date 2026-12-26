@@ -38,6 +38,16 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
     let (parameters, result) = ordinary_scalar::parse_signature(&format!("({prototype}"))?;
     let mut syntax = compound::parse(text)?;
     compound::check_canonical(&syntax, text)?;
+    // Only the outer result position may contain an implicit return.
+    // Retain the original spelling in named text. The typed body stores
+    // the same return statement as the callable source checker.
+    if let Some(last @ Stmt::Expr(_, None)) = syntax.stmts.last_mut() {
+        if let Stmt::Expr(value, None) = last {
+            if !matches!(value, Expr::If(_) | Expr::While(_) | Expr::Return(_)) {
+                *last = syn::parse_quote!(return #value;);
+            }
+        }
+    }
     let mut positions = Vec::new();
     strip(&mut syntax, &mut positions)?;
     let mut catalog = BTreeMap::new();
@@ -58,9 +68,9 @@ pub(super) fn replay(signature: &str, text: &str, retained: &[ScalarReference]) 
             signature.clone(),
         );
     }
-    let ir = json!(ordinary_scalar::statements(&syntax, &BTreeMap::new())?);
+    let ir = json!(ordinary_scalar::statement_ir(&syntax, &BTreeMap::new(), true)?);
     let mut body =
-        crate::canonical_ast::project_scalar_ir_with_calls(&parameters, result, &ir, &catalog)?;
+        crate::canonical_ast::project_named_scalar(&parameters, result, &ir, &catalog, &BTreeMap::new(), &BTreeMap::new(), true)?;
     body.callable_kind = ScalarCallableKind::Async;
     let mut stored = std::collections::BTreeSet::new();
     let mut positions = positions.into_iter();
@@ -92,7 +102,21 @@ use std::collections::BTreeSet;
 fn strip(block: &mut syn::Block, sites: &mut Vec<bool>) -> Result<()> {
     for step in &mut block.stmts {
         let value = match step {
+            Stmt::Expr(Expr::While(w), None) => {
+                strip(&mut w.body, sites)?;
+                continue;
+            }
+            Stmt::Expr(Expr::Break(_) | Expr::Continue(_) | Expr::Assign(_), Some(_)) => continue,
             Stmt::Expr(Expr::If(branch), None) => {
+                // Preserve a single Boolean guard negation independently of
+                // the branch poll positions. Restore it before typing.
+                let negated = matches!(branch.cond.as_ref(), Expr::Unary(op)
+                    if op.attrs.is_empty() && matches!(op.op, syn::UnOp::Not(_)));
+                sites.push(negated);
+                if negated {
+                    let Expr::Unary(op) = branch.cond.as_ref() else { unreachable!() };
+                    branch.cond = op.expr.clone();
+                }
                 strip(&mut branch.then_branch, sites)?;
                 if let Some((_, other)) = &mut branch.else_branch {
                     let Expr::Block(other) = other.as_mut() else {
@@ -132,11 +156,19 @@ fn restore(
 ) -> Result<()> {
     for step in steps {
         let value = match step {
+            Statement::While { body, .. } => {
+                restore(body, sites, stored)?;
+                continue;
+            }
+            Statement::Break | Statement::Continue | Statement::Assign { .. } => continue,
             Statement::If {
                 then_branch,
                 else_branch,
-                ..
+                condition,
             } => {
+                if sites.next().ok_or_else(|| invalid("missing computation guard"))? {
+                    *condition = Expression::LogicalNot { operand: Box::new(condition.clone()) };
+                }
                 restore(then_branch, sites, stored)?;
                 restore(else_branch, sites, stored)?;
                 continue;
@@ -164,6 +196,7 @@ fn restore(
 fn infer_moves(steps: &mut [Statement], stored: &mut BTreeSet<u32>) -> Result<()> {
     for step in steps.iter_mut().rev() {
         match step {
+            Statement::While { body, .. } => infer_moves(body, stored)?,
             Statement::If {
                 then_branch,
                 else_branch,

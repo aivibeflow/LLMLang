@@ -536,6 +536,8 @@ pub(super) fn native_resolutions() -> Value {
             ("linkage", string()),
             ("identity", digest()),
             ("provenance", string()),
+            ("metadata_sha256", digest()),
+            ("shared_inventory", json!({"type":"object"})),
             ("version", nullable(string())),
             ("contract", json!({"type":"object"})),
             ("layouts", dictionary(json!({"type":"object"}))),
@@ -543,7 +545,7 @@ pub(super) fn native_resolutions() -> Value {
             ("impl_hash", digest()),
             ("assumed_contract_hash", digest()),
         ],
-        &["layouts"],
+        &["layouts", "metadata_sha256", "shared_inventory"],
         true,
     ));
     receipt["description"] = json!("To check only native resolutions, supply native_resolutions as expected_native_resolutions. Use [] to require no native artifacts.");

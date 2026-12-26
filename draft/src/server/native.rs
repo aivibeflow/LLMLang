@@ -11,6 +11,7 @@ use super::{
     validation, Package, Path, Result, ServerError, BUILTIN,
 };
 mod direct_await;
+pub(super) mod scheduling;
 mod submitted;
 mod checked_callback;
 pub(super) mod dependent_tail;
@@ -286,7 +287,7 @@ impl InterfaceBinding {
     }
 }
 
-fn require_function_target(row: &Value, target: Target<'_>) -> Result<()> {
+pub(super) fn require_function_target(row: &Value, target: Target<'_>) -> Result<()> {
     let scope = llmlang_spg::target_scope(row).map_err(validation)?;
     if !llmlang_spg::target_matches(scope, target) {
         return Err(ServerError::new("IncompatibleFunctionTarget", format!(
@@ -460,6 +461,8 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
 
 #[derive(Default)]
 pub(super) struct CallBindings {
+    // Authoring and replay use the same owner attribution as native emission.
+    pub cleanup_owners: BTreeMap<String, Option<String>>,
     pub callbacks: super::publication::CallbackSelections,
     pub statics: super::native_static::Plan,
     pub foreign: Option<BTreeMap<String, super::unified_native::ForeignSlot>>,
@@ -525,8 +528,10 @@ struct SourceCalls<'a> {
     ordinary_names: BTreeSet<String>,
     ordinary_direct: BTreeSet<ResolvedCall>,
     thread_block: ThreadBlockSummary,
+    block_depth: usize,
+    owned_parameters: BTreeMap<String, String>,
     local_cleanup_records: BTreeSet<String>,
-    submitted_callbacks: BTreeMap<String, BTreeSet<(String, String)>>,
+    submissions: submitted::Submissions,
     unsafe_depth: usize,
     safe_names: BTreeSet<String>,
     safe_direct: BTreeSet<ResolvedCall>,
@@ -728,6 +733,69 @@ pub(super) fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
 }
 
 impl SourceCalls<'_> {
+    // An initializer can transfer one of several branch results into
+    // this scope. Check every potential result, not just the first arm.
+    fn owned_results(&self, expr: &Expr) -> BTreeSet<String> {
+        fn tail(block: &syn::Block) -> Option<&Expr> {
+            match block.stmts.last()? {
+                syn::Stmt::Expr(value, None) => Some(value),
+                _ => None,
+            }
+        }
+        let mut records = BTreeSet::new();
+        let mut pending = vec![expr];
+        while let Some(value) = pending.pop() {
+            match value {
+                Expr::Paren(p) => pending.push(&p.expr),
+                Expr::Block(b) => pending.extend(tail(&b.block)),
+                Expr::If(branch) => {
+                    pending.extend(tail(&branch.then_branch));
+                    if let Some((_, other)) = &branch.else_branch {
+                        pending.push(other);
+                    }
+                }
+                Expr::Match(branch) => pending.extend(branch.arms.iter().map(|arm| arm.body.as_ref())),
+                _ => records.extend(self.owned_initializer(value)),
+            }
+        }
+        records
+    }
+
+    // This only identifies already selected record results. Normal source
+    // resolution still validates each call, signature, target and contract.
+    fn owned_initializer(&self, expr: &Expr) -> Option<String> {
+        if let Some(hash) = native_record::exact_record_literal(expr) {
+            return Some(hash);
+        }
+        let package = self.package?;
+        if package.tables["structures"].is_empty() {
+            return None;
+        }
+        let mut operand = expr;
+        while let Expr::Paren(p) = operand { operand = &p.expr; }
+        let polled = matches!(operand, Expr::Await(_));
+        if let Expr::Await(poll) = operand {
+            operand = &poll.base;
+            while let Expr::Paren(p) = operand { operand = &p.expr; }
+        }
+        let Expr::Call(call) = operand else { return None };
+        let Expr::Path(path) = call.func.as_ref() else { return None };
+        let functions = &package.tables["functions"];
+        let name = call_spelling(&path.path);
+        let row = if name == "call" {
+            functions.get(&direct_pin(call).ok()?.callee_impl_hash)?
+        } else {
+            let binding = interface_call(&name, self.catalog?).ok()?;
+            let (_, implementation) = binding.select(self.target?, functions).ok()?;
+            functions.get(implementation)?
+        };
+        let signature = package.function_signature(row).ok()?;
+        if polled != (signature.callable_kind() == llmlang_spg::CallableKind::Async) {
+            return None;
+        }
+        signature.typed["result"]["struct_impl_hash"].as_str().map(str::to_owned)
+    }
+
     fn visit_fiber_entry(&mut self, argument: &mut Expr, movable: bool) {
         if let Expr::Closure(closure) = argument {
             if closure.inputs.is_empty() && closure.asyncness.is_none()
@@ -909,13 +977,17 @@ impl VisitMut for SourceCalls<'_> {
     fn visit_block_mut(&mut self, block: &mut syn::Block) {
         if self.closure_depth == 0 {
             if let Some(package) = self.package {
-                match native_record::scope_owned_records(package, block) {
+                match native_record::scope_owned_records(
+                    package, block, self.block_depth == 0, &self.owned_parameters, |value| self.owned_results(value),
+                ) {
                     Ok(records) => self.local_cleanup_records.extend(records),
                     Err(error) => { self.error.get_or_insert(error); }
                 }
             }
         }
+        self.block_depth += 1;
         visit_mut::visit_block_mut(self, block);
+        self.block_depth -= 1;
     }
 
     fn visit_stmt_mut(&mut self, statement: &mut syn::Stmt) {
@@ -927,7 +999,9 @@ impl VisitMut for SourceCalls<'_> {
                 }
                 _ => None,
             };
-            self.local_cleanup_records.extend(discarded.and_then(native_record::exact_record_literal));
+            if let Some(value) = discarded {
+                self.local_cleanup_records.extend(self.owned_results(value));
+            }
             self.discarded_callback = discarded.and_then(literal_task_callback).is_some();
         }
         visit_mut::visit_stmt_mut(self, statement);
@@ -1420,10 +1494,14 @@ impl VisitMut for SourceCalls<'_> {
                     }
                 }
             }
-            // A proven discarded computation never invokes its literal callback.
-            // Preserve ordinary treatment in contexts that may poll it.
-            let deferred_callback = discarded_callback
-                && self.callable_kind == llmlang_spg::CallableKind::Async
+            // The exact one-call forwarder cannot invoke its literal callback
+            // at construction. Direct awaits and selected submissions add their
+            // own activation edges. Preserve conservative treatment elsewhere.
+            let deferred_callback = literal_callback_argument(call.args.first()).is_some_and(|callback| {
+                self.callable_kind == llmlang_spg::CallableKind::Synchronous
+                    || discarded_callback && self.callable_kind == llmlang_spg::CallableKind::Async
+                    || self.awaited_callbacks.contains(&(name.clone(), callback))
+            })
                 && self.package.zip(self.catalog).zip(self.target)
                     .is_some_and(|((package, catalog), target)| {
                         exact_callback_factory(package, catalog, target, &name).unwrap_or(false)
@@ -1757,6 +1835,9 @@ fn source_calls<'a>(
     let signature = package.function_signature(row).map_err(validation)?;
     let mut calls = SourceCalls {
         archived_copy_storage: archived_copy_storage(&package.manifest.language_version, source, catalog),
+        owned_parameters: signature.typed["parameters"].as_array().into_iter().flatten()
+            .filter_map(|p| Some((p["name"].as_str()?.into(), p["type"]["struct_impl_hash"].as_str()?.into())))
+            .collect(),
         callable_parameters: callable_parameters(&signature.typed),
         catalog: Some(catalog),
         target: Some(target),
@@ -1793,7 +1874,7 @@ fn source_calls<'a>(
             })?;
         }
         if calls.package.is_some() {
-            calls.submitted_callbacks = submitted::collect(package, catalog, target, &mut body)?;
+            calls.submissions = submitted::collect(package, catalog, target, &mut body)?;
         }
         calls.visit_block_mut(&mut body);
     }
@@ -2148,6 +2229,10 @@ fn exact_callback_edges(
 }
 
 struct SourceResolution {
+    cold: Vec<(String, String)>,
+    submitted_callback_count: usize,
+    offloaded: Vec<(String, String)>,
+    effects: scheduling::Local,
     direct_await: Option<direct_await::WrapperOccurrence>,
     calls: BTreeMap<String, Call>,
     resolved: BTreeSet<ResolvedCall>,
@@ -2155,6 +2240,7 @@ struct SourceResolution {
     thread_block: ThreadBlockSummary,
     local_cleanup_records: BTreeSet<String>,
     activated_callbacks: Vec<(String, String)>,
+    submitted_tasks: Vec<(String, String)>,
 }
 
 fn resolve_source_body(
@@ -2179,6 +2265,9 @@ fn resolve_source_body(
     let movable = package.function_signature(row).map_err(validation)?.is_movable_fiber();
     let mut resolved = source.direct;
     let mut inline = Vec::new();
+    let mut cold = Vec::new();
+    let mut offloaded = Vec::new();
+    let mut effects = scheduling::Local::new(&source.thread_block);
     let mut thread_block = source.thread_block;
     for pin in &resolved {
         let callee = package.tables["functions"]
@@ -2197,6 +2286,7 @@ fn resolve_source_body(
         }
         if source.offload_direct.contains(pin) {
             check_offload_target(&signature)?;
+            offloaded.push((pin.callee_impl_hash.clone(), pin.callee_impl_hash.clone()));
         }
         let fiber_entry = source.fiber_entry_direct.get(pin);
         let delegated = source.offload_direct.contains(pin) && !source.ordinary_direct.contains(pin);
@@ -2220,7 +2310,14 @@ fn resolve_source_body(
         if let Some(entries) = fiber_entry {
             check_fiber_entry_signature(&signature, entries)?;
         }
-        if source.ordinary_direct.contains(pin) && signature.callable_kind() != llmlang_spg::CallableKind::Async {
+        if source.awaited_direct.contains(pin) {
+            effects.poll();
+        } else if signature.callable_kind() == llmlang_spg::CallableKind::Async {
+            cold.push((pin.callee_impl_hash.clone(), pin.callee_impl_hash.clone()));
+        }
+        if source.awaited_direct.contains(pin)
+            || source.ordinary_direct.contains(pin) && signature.callable_kind() != llmlang_spg::CallableKind::Async
+        {
             inline.push((pin.callee_impl_hash.clone(), pin.callee_impl_hash.clone()));
         }
         let required = package.tables["contracts"]
@@ -2290,6 +2387,7 @@ fn resolve_source_body(
         let signature = package.function_signature(callee).map_err(validation)?;
         if source.offload_names.contains(&source_name) {
             check_offload_target(&signature)?;
+            offloaded.push((source_name.clone(), implementation.into()));
         }
         let fiber_entry = source.fiber_entry_names.get(&source_name);
         let movable_entry = fiber_entry.is_some_and(|entries| entries.contains(&FiberEntryKind::Movable));
@@ -2343,8 +2441,17 @@ fn resolve_source_body(
         if let Some(entries) = fiber_entry {
             check_fiber_entry_signature(&signature, entries)?;
         }
-        let executes_inline = source.ordinary_names.contains(&source_name)
-            && signature.callable_kind() != llmlang_spg::CallableKind::Async;
+        // Construction is cold. A poll runs the selected body inline. For
+        // the exact generic forwarder the concrete callback edge replaces
+        // the unresolved parameter invocation in that body.
+        let executes_inline = if signature.callable_kind() == llmlang_spg::CallableKind::Async {
+            if !source.awaited_names.contains(&source_name) {
+                cold.push((source_name.clone(), implementation.into()));
+            }
+            source.awaited_names.contains(&source_name) && !invokes_first_task_parameter(package, callee)?
+        } else {
+            source.ordinary_names.contains(&source_name)
+        };
         let suspending = signature.callable_kind() == llmlang_spg::CallableKind::Suspending;
         let signature = signature.typed;
         let call = if package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
@@ -2427,7 +2534,12 @@ fn resolve_source_body(
                 suspending,
             }
         };
+        let polled = source.awaited_names.contains(&source_name);
+        if polled && matches!(call, Call::Source { .. }) {
+            effects.poll();
+        }
         if executes_inline {
+            effects.call(&call, polled);
             match &call {
                 Call::HostThread(primitive) => {
                     let effect = match primitive.thread_block() {
@@ -2458,7 +2570,25 @@ fn resolve_source_body(
         return Err(validation("resource operations require a selected interface binding"));
     }
     let mut activated_callbacks = Vec::new();
-    for (executor, candidates) in source.submitted_callbacks {
+    let mut submitted_tasks = Vec::new();
+    for (executor, tasks) in source.submissions.tasks {
+        if !matches!(calls.get(&executor), Some(Call::HostThread(primitive))
+            if executor.strip_prefix("builtin::") == Some(primitive.name))
+        {
+            return Err(validation("task submission requires the exact hosted executor"));
+        }
+        for name in tasks {
+            match calls.get(&name) {
+                Some(Call::Source { implementation, .. }) => {
+                    submitted_tasks.push((format!("{executor} task -> {name}"), implementation.clone()));
+                }
+                Some(Call::HostThread(primitive))
+                    if matches!(primitive.thread_block(), host_thread::ThreadBlock::Excludes) => (),
+                _ => return Err(validation("unresolved submitted task thread_block boundary")),
+            }
+        }
+    }
+    for (executor, candidates) in source.submissions.callbacks {
         if matches!(calls.get(&executor), Some(Call::HostThread(primitive))
             if executor.strip_prefix("builtin::") == Some(primitive.name))
         {
@@ -2472,6 +2602,7 @@ fn resolve_source_body(
             return Err(validation("task submission requires the exact hosted executor"));
         }
     }
+    let submitted_callback_count = activated_callbacks.len();
     activated_callbacks.extend(exact_callback_edges(package, &calls, source.awaited_callbacks, "awaited ")?);
     // Call compatibility links collapse occurrences. Keep this separate and
     // corroborate it with the native resolver's direct-await observation.
@@ -2496,9 +2627,11 @@ fn resolve_source_body(
         None
     };
     Ok(SourceResolution {
+        submitted_callback_count, cold, offloaded,
+        effects,
         direct_await,
         calls, resolved, inline, thread_block, local_cleanup_records: source.local_cleanup_records,
-        activated_callbacks,
+        activated_callbacks, submitted_tasks,
     })
 }
 
@@ -2510,7 +2643,7 @@ fn resolve_source(
     let coroutine = package.manifest.language_version == llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
         && package.function_signature(row).map_err(validation)?.callable_kind()
             != llmlang_spg::CallableKind::Synchronous;
-    if coroutine || !resolution.activated_callbacks.is_empty() {
+    if coroutine || !resolution.activated_callbacks.is_empty() || !resolution.submitted_tasks.is_empty() {
         let summary = summarize_inline_thread_block(
             package, bindings, target, cleanup_owners, &resolution, coroutine,
         )?;
@@ -2556,6 +2689,7 @@ fn summarize_inline_thread_block(
     }
     // Visit the concrete activation before any duplicate ordinary edge so a
     // shared implementation retains its callback and selected-provider witness.
+    pending.extend(root.submitted_tasks.iter().rev().map(root_edge));
     pending.extend(root.activated_callbacks.iter().rev().map(root_edge));
     while let Some((implementation, path)) = pending.pop() {
         if !visited.insert(implementation.clone()) {
@@ -2581,6 +2715,7 @@ fn summarize_inline_thread_block(
                 return Ok(summary);
             }
             resolution.inline.extend(resolution.activated_callbacks);
+            resolution.inline.extend(resolution.submitted_tasks);
             if let Some(owners) = cleanup_owners {
                 resolution.inline.extend(local_cleanup_calls(
                     package, bindings, owners, target, &resolution.local_cleanup_records,
@@ -2605,7 +2740,7 @@ fn authoring_resolution(
     for target in llmlang_spg::BUILD_TARGETS.iter().copied()
         .filter(|&target| llmlang_spg::target_matches(scope, target))
     {
-        match resolve_source(owner, package, row, bindings, target, None) {
+        match resolve_source(owner, package, row, bindings, target, Some(&bindings.cleanup_owners)) {
             Ok(resolution) => return Ok((target, resolution.resolved)),
             Err(error) if error.code == "MissingImplementation" => {
                 missing.get_or_insert(error);
@@ -3942,6 +4077,11 @@ fn lower_body_inner(
                 }) {
                     return Err(validation("record suffix requires the intrinsic slice::len"));
                 }
+            }
+            if super::structural_result::covers_sum_try(&signature.typed) && super::structural_result::calls::present(row) {
+                let (body, calls) = super::structural_result::calls::link(package, row, bindings, target, outcome.body)?;
+                pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
+                return Ok((body, calls));
             }
             let calls = super::structural_result::selected_calls(package, row, bindings, target)?;
             pending.extend(calls.iter().map(|call| call.callee_impl_hash.clone()));
@@ -5448,6 +5588,16 @@ pub(super) fn lower(
         }
         let outcome = super::structural_result::checked_row(package, row)?;
         if let Some(outcome) = &outcome {
+            if outcome.layouts.keys().any(|pin| super::parent_record::word_fields(&package.tables["structures"][pin])) {
+                let abi = llmlang_spg::structure_layout::TargetAbiProfile::for_native_target(target).map_err(validation)?;
+                if outcome.layouts.values().any(|layout| layout.target_abi_profile() != &abi) {
+                    return Err(validation("record ABI differs from native target"));
+                }
+                let pins = outcome.layouts.iter().map(|(pin,layout)| (pin.clone(),layout.layout_hash().into())).collect();
+                let receipt = llmlang_spg::target_word::WordReceipt::record(
+                    &implementation,&row["canonical_body"],&abi,pins).map_err(validation)?;
+                requirements.words.insert(implementation.clone(),receipt);
+            }
             records.add_foreign_layouts(&outcome.layouts)?;
         }
         if exact_layouts {
@@ -5553,6 +5703,9 @@ pub(super) fn lower(
             }
             if outcome.is_some() && super::structural_result::covers_sum_try(&signature) {
                 return match kind.as_str() {
+                    Some("ByteVec") => Ok(parse_quote!(Vec<u8>)),
+                    Some("Bool") => Ok(parse_quote!(bool)),
+                    Some("I32") => Ok(parse_quote!(i32)),
                     Some("Option<Bool>") => Ok(parse_quote!(Option<bool>)),
                     Some("Result<Bool, I32>") => Ok(parse_quote!(Result<bool, i32>)),
                     _ => Err(invalid("unsupported exact sum propagation type")),
@@ -5638,7 +5791,8 @@ pub(super) fn lower(
                 && super::unified_source::SequenceProfile::decode(&row["canonical_body"]).is_none()
                 && !super::unified_source::is_empty_sequence(row)
                 && !utf8_transfer
-                && outcome.is_none()
+                && (outcome.is_none() || (super::structural_result::covers_sum_try(&signature)
+                    && super::structural_result::calls::present(row)))
                 && !super::unified_source::is_vector_extend(row)
                 && row["canonical_body"]["body"]["kind"] != llmlang_spg::named_function_text::parametric_move::KIND
                 && !super::unified_source::is_vector_push(row)
@@ -6509,12 +6663,15 @@ mod tests {
         });
         functions.insert(leaf.clone(), scalar_leaf.clone());
         let root = SourceResolution {
+            submitted_callback_count: 0, cold: Vec::new(), offloaded: Vec::new(),
+            effects: Default::default(),
             direct_await: None,
             calls: BTreeMap::new(),
             resolved: BTreeSet::new(),
             inline: Vec::new(),
             thread_block: ThreadBlockSummary::Excludes,
             local_cleanup_records: BTreeSet::new(),
+            submitted_tasks: Vec::new(),
             activated_callbacks: vec![("submitted callback".into(), outer)],
         };
         let bindings = CallBindings::default();

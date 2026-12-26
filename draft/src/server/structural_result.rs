@@ -1,5 +1,7 @@
 //! Verify named value projections and prepare their native lowering.
 mod propagation;
+pub(super) mod calls;
+pub(super) mod proof;
 use super::{changes, native, native_constant, native_record, validation, Package, Result};
 use llmlang_spg::{
     canonical_ast::{self, AstEnvelope, BodyType},
@@ -13,23 +15,27 @@ use std::collections::BTreeMap;
 
 pub(super) fn covers_sum_try(typed: &Value) -> bool {
     let Some(inputs) = typed["parameters"].as_array() else { return false; };
-    matches!(typed["result"].as_str(), Some("Option<Bool>" | "Result<Bool, I32>"))
-        && !inputs.is_empty() && inputs.iter().all(|p| p["type"] == typed["result"])
+    let supported = |kind: &Value| matches!(kind.as_str(), Some("Bool" | "I32" | "Option<Bool>" | "Result<Bool, I32>"));
+    supported(&typed["result"]) && inputs.iter().all(|p| p["type"] == "ByteVec" || supported(&p["type"]))
+        && inputs.iter().any(|p| matches!(p["type"].as_str(), Some("Option<Bool>" | "Result<Bool, I32>")))
         && ["type_parameters", "callable_kind", "safety"].iter().all(|key| typed.get(key).is_none())
 }
 
 pub(super) fn project_sum_try(
     package: &Package, signature: &FunctionSignature, provided: &str, source: &str,
+    retained: Option<&NamedFunctionText>,
 ) -> Result<(NamedFunctionText, AstEnvelope)> {
     changes::check_exact_function_contract(package, provided)?;
-    if package.tables["contract_rules"].values().any(|rule| rule["contract_hash"] == provided) {
-        return Err(validation("pure sum propagation requires an empty provided contract"));
-    }
-    let body = super::callable_source::project_callable_source(package, signature.clone(), source)?;
+    let rules = package.tables["contract_rules"].values()
+        .filter(|rule| rule["contract_hash"] == provided).collect::<Vec<_>>();
+    proof::check_clauses(&signature.typed, &rules)?;
+    let imports = calls::imports(package, source, retained)?;
+    let body = super::callable_source::project_body(package, signature.clone(), source, &imports, false, "USize")?;
     let envelope = AstEnvelope { encoding_version: canonical_ast::AST_ENCODING_VERSION, body };
     let text = NamedFunctionText::from_typed_compound(source, signature, &envelope)
         .map_err(validation)?
         .ok_or_else(|| validation("expected one by-value propagation and return of its success payload"))?;
+    calls::check(package, &text)?;
     Ok((text, envelope))
 }
 
@@ -509,7 +515,7 @@ pub(super) fn checked_row(package: &Package, row: &Value) -> Result<Option<Check
         let text: NamedFunctionText = serde_json::from_value(row["named_text"].clone()).map_err(validation)?;
         let provided = row["provided_contract_hash"].as_str()
             .ok_or_else(|| validation("missing pure sum propagation contract"))?;
-        let (checked_text, body) = project_sum_try(package, &signature, provided, &text.text)?;
+        let (checked_text, body) = project_sum_try(package, &signature, provided, &text.text, Some(&text))?;
         if text != checked_text || row["canonical_body"] != serde_json::to_value(&body)? {
             return Err(validation("stored sum propagation does not match its exact typed body"));
         }

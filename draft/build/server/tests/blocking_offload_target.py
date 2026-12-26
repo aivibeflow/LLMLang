@@ -12,6 +12,37 @@ from mcp_e2e import apply_request, local, scope, server
 from run_timing import step
 
 
+def check_effect_reselection(client, opened, ids, scheduling, *, cleanup):
+    provider, caller, signature, body = (
+        ("release_value", "ordinary_dispose", "() -> I64", "{ return 11; }") if cleanup else
+        ("selected", "forward", "(value: I64) -> I64", "{ return value; }")
+    )
+    original = ids[provider]
+    changed = client.call("apply_change_set", apply_request(
+        opened["workspace_id"], opened["revision"], "safe-reselection", [
+            {"op": "set_version", "version": "safe-reselection", "expected_version": "1"},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            function("replacement", signature, body),
+            {"op": "bind", "interface": ids[provider + "_api"], "implementation": local("replacement"),
+             "expected_implementation": original},
+        ],
+    ))
+    replacement = changed["identities"]["replacement"]
+    assert replacement != original
+    response = client.call("verify_workspace", scope(changed))
+    assert response["report"]["ok"], response["report"]
+    fresh = response["scheduling_projection"]
+    assert fresh["context"] != scheduling["context"]
+    row = fresh["functions"][ids[caller]]
+    assert [pin for _, pin in row["inline"]] == [replacement]
+    assert row["known_may_mask"] == row["unknown_mask"] == 0
+    assert scheduling["functions"][ids[caller]]["pins"] != row["pins"]
+    if cleanup:
+        assert fresh["functions"][ids["clean"]]["unknown_mask"] == 0
+        assert scheduling["functions"][ids["clean"]]["unknown_mask"] == 9
+    return fresh["context"]
+
+
 def check_submitted_callback_blocking(client, builtin, *, extended=False):
     workspace = client.call("create_package", {"name": "task_callback", "language_version": EDITION})
     workspace_id = workspace["workspace_id"]
@@ -76,6 +107,65 @@ def check_submitted_callback_blocking(client, builtin, *, extended=False):
             ) {
                 Some(pair) if pair.first == None && pair.second == Some(31i64) => (),
                 _ => return 5,
+            }
+            if builtin::task_cancel(&sibling) { return 6; }
+            let mut iteration = 0u32;
+            while iteration < 2u32 {
+                let next = task_callback::apply(move |v| task_callback::ordinary(v), 41i64);
+                let peer = task_callback::offloaded();
+                if iteration == 1u32 {
+                    let moved_next = next;
+                    match builtin::task_run_pair_i64(moved_next, peer) {
+                        Some(pair) if pair.first == 41i64 && pair.second == 31i64 => (),
+                        _ => return 7,
+                    }
+                    break;
+                }
+                match builtin::task_run_pair_i64(next, peer) {
+                    Some(pair) if pair.first == 41i64 && pair.second == 31i64 => (),
+                    _ => return 8,
+                }
+                iteration = iteration + 1u32;
+            }
+            let bound = task_callback::ordinary(3i64);
+            let mut visits = 0i64;
+            for outer in 0i64..bound {
+                let pending = task_callback::apply(move |v| task_callback::ordinary(v), outer);
+                let mut inner = 0i64;
+                while inner < bound {
+                    inner = inner + 1i64;
+                    if inner == 1i64 { continue; }
+                    let partner = task_callback::offloaded();
+                    match outer {
+                        0i64 => {
+                            let first = pending;
+                            match builtin::task_run_pair_i64(first, partner) {
+                                Some(pair) if pair.first == outer && pair.second == 31i64 => (),
+                                _ => return 9,
+                            }
+                            visits = visits + 1i64;
+                            break;
+                        }
+                        _ => (),
+                    }
+                    let last = pending;
+                    match builtin::task_run_pair_i64(last, partner) {
+                        Some(pair) if pair.first == outer && pair.second == 31i64 => (),
+                        _ => return 10,
+                    }
+                    visits = visits + 1i64;
+                    break;
+                }
+            }
+            if visits != bound { return 11; }
+            let once = task_callback::offloaded();
+            for index in 0i64..bound {
+                if index < 2i64 { continue; }
+                match builtin::task_run_pair_i64(once, task_callback::offloaded()) {
+                    Some(pair) if pair.first == 31i64 && pair.second == 31i64 => (),
+                    _ => return 12,
+                }
+                break;
             }
             let again = moved;
             match builtin::task_run_cancellable_pair_i64(
@@ -190,6 +280,39 @@ def check_submitted_callback_blocking(client, builtin, *, extended=False):
     ]:
         refuse("opaque-" + mode, "let result = callback(value); result",
                "cannot establish the effect bound", signature)
+    refuse("loop-reuse", prefix.replace("::blocking", "::ordinary")
+           + "let mut i = 0u32; while i < 2u32 { builtin::task_run_pair_i64(moved, peer); i = i + 1u32; }",
+           "loop backedge")
+    refuse("loop-blocking", "let mut i = 0u32; while i < 2u32 { " + prefix
+           + "builtin::task_run_pair_i64(moved, peer); i = i + 1u32; }",
+           "task_callback::apply callback -> task_callback::blocking -> builtin::thread_join_i64")
+    refuse("loop-capture", prefix.replace("::blocking", "::ordinary")
+           + "builtin::thread_spawn_i64(move || { builtin::task_run_pair_i64(moved, peer); 0i64 });",
+           "implicit closure capture")
+    live = prefix.replace("::blocking", "::ordinary")
+    submit = "builtin::task_run_pair_i64(moved, peer); "
+    dynamic = "(bound: I64) -> Unit"
+    refuse("dynamic-continue", live + "for i in 0i64..bound { if i > 1i64 { " + submit
+           + "continue; } }", "loop backedge", dynamic)
+    refuse("dynamic-break-reuse", live + "for i in 0i64..bound { " + submit + "break; } " + submit,
+           "already moved", dynamic)
+    refuse("nested-backedge", live + "for i in 0i64..bound { while i > 0i64 { " + submit
+           + "break; } }", "loop backedge", dynamic)
+    refuse("match-reuse", live + "match bound { 1i64 => { " + submit + "}, _ => (), } " + submit,
+           "already moved", dynamic)
+    refuse("guard-move", live + "match bound { 1i64 if { " + submit + "false } => (), _ => { " + submit
+           + "} }", "already moved", dynamic)
+    refuse("nested-block", "for i in 0i64..bound { while i > 0i64 { " + prefix + submit
+           + "break; } }", "task_callback::apply callback -> task_callback::blocking", dynamic)
+    refuse("early-double", live + "while bound > 0i64 { " + submit + submit + "return; }",
+           "already moved", dynamic)
+    refuse("reawait", "let cold = task_callback::offloaded(); let first = cold.await; cold.await",
+           "already moved", "async () -> I64")
+    refuse("loop-suspend", "for i in 0i64..bound { builtin::task_yield().await; }",
+           "await", dynamic)
+    refuse("nested-thread-block", "for i in 0i64..bound { while i > 0i64 { "
+           "task_callback::forward(i); task_callback::blocking(i); break; } }",
+           "thread_block", "async (bound: I64) -> Unit")
     if extended:
         for operation, arguments in [
             ("run_movable", "moved"),
@@ -234,7 +357,9 @@ def check_submitted_callback_blocking(client, builtin, *, extended=False):
             " -> task_callback::blocking -> builtin::thread_join_i64") in rebound["message"], rebound
     assert client.call("inspect_workspace", {"workspace_id": workspace_id})["revision"] == edited["revision"]
 
-    verified = client.call("verify_workspace", scope(edited))["report"]
+    response = client.call("verify_workspace", scope(edited))
+    scheduling = response["scheduling_projection"]
+    verified = response["report"]
     assert verified["ok"], verified
     report = verified["report"]
     assert report["status"] == "ASSUMPTIONS_RECORDED" and not report["checks"], report
@@ -266,7 +391,7 @@ def check_submitted_callback_blocking(client, builtin, *, extended=False):
         "snapshot_id": published["snapshot_id"], "target": "linux-x86_64",
     })
     subprocess.run([artifact["artifact"]], check=True, timeout=10)
-    return published, report, refusals
+    return published, report, refusals, scheduling, identities
 
 
 def check_coroutine_host_blocking(executable, root):
@@ -337,10 +462,12 @@ def check_coroutine_host_blocking(executable, root):
         return builtin
 
 
-def check_coroutine_cleanup_blocking(executable, root, builtin=None):
+def check_coroutine_cleanup_blocking(executable, root, builtin=None, *, store=None):
     from atomic_builtins import publish
 
-    with server(executable, root) as client:
+    from unified_duplicates_e2e import session
+    refusals = {}
+    with (session(executable, root, store) if store else server(executable, root)) as client:
         if builtin is None:
             builtin = publish(client.call, host_threads=True, blocking_offload=True)
         package = client.call("create_package", {"name": "cleanup_effects", "language_version": EDITION})
@@ -388,8 +515,9 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
                      "{ self.value = cleanup_effects::join_worker(); }"),
             *publish_as("blocking_dispose", "cleanup_effects.Blocking.dispose"),
             function("ordinary_dispose", f"safe (self: {borrow('Structure<cleanup_effects.Ordinary>', 'exclusive')}) -> Unit",
-                     "{ self.value = 0i64; }"),
+                     "{ self.value = cleanup_effects::release_value(); }"),
             *publish_as("ordinary_dispose", "cleanup_effects.Ordinary.dispose"),
+            function("release_value", "() -> I64", "{ let _ = builtin::task_cancel_new(); 0i64 }"), *bind("release_value"),
             function("join_worker", "() -> I64", """{
                 match builtin::thread_spawn_i64(move || 23i64) {
                     Ok(worker) => match builtin::thread_join_i64(worker) {
@@ -421,7 +549,46 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
                     None => -3i64,
                 }
             }"""), *bind("offloaded"),
+            function("iterations", "async (bound: I64) -> I64", """{
+                let mut seen = 0i64;
+                for outer in 0i64..bound {
+                    let mut i = 0i64;
+                    while i < bound {
+                        i = i + 1i64;
+                        let guard = record::cleanup_effects::Ordinary { value: 17i64 };
+                        let moved = guard;
+                        if i == 1i64 { continue; }
+                        builtin::task_yield().await;
+                        if outer == 1i64 { return seen; }
+                        seen = seen + 1i64;
+                        break;
+                    }
+                }
+                seen
+            }"""), *bind("iterations"),
+            function("cancel", "async (peer: TaskCancelRef) -> I64", """{
+                if !builtin::task_cancel(peer) || builtin::task_cancel(peer) { return -1i64; }
+                let view = match builtin::task_completion(peer) {
+                    Some(view) => view,
+                    None => return -2i64,
+                };
+                builtin::task_completion_wait(&view).await;
+                if builtin::task_completion_is_ready(&view) { 1i64 } else { -3i64 }
+            }"""), *bind("cancel"),
             function("main", "() -> ExitStatus", """{
+                match builtin::task_run_pair_i64(cleanup_effects::iterations(0i64), cleanup_effects::iterations(3i64)) {
+                    Some(pair) if pair.first == 0i64 && pair.second == 1i64 => (),
+                    _ => return 3,
+                }
+                let first = builtin::task_cancel_new();
+                let second = builtin::task_cancel_new();
+                match builtin::task_run_cancellable_pair_i64(
+                    &first, cleanup_effects::iterations(4i64), &second, cleanup_effects::cancel(&first)
+                ) {
+                    Some(pair) if pair.first == None && pair.second == Some(1i64) => (),
+                    _ => return 4,
+                }
+                if builtin::task_cancel(&first) || builtin::task_cancel(&second) { return 5; }
                 if cleanup_effects::named_discard() != 23i64
                     || cleanup_effects::borrowed_discard() != 1i64
                     || cleanup_effects::exclusive_discard() != 13i64 {
@@ -433,12 +600,43 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
                 }
             }"""), *bind("main"),
         ]))
+        response = client.call("verify_workspace", scope(setup))
+        scheduling = response["scheduling_projection"]
+        verified = response["report"]
+        assert verified["ok"], verified
         control = client.call("commit_workspace", scope(setup))
-        build = {"target": "linux-x86_64"}
-        artifact = client.call("build_package", dict(build, snapshot_id=control["snapshot_id"]))
+        build = {"target": "linux-x86_64", "snapshot_id": control["snapshot_id"]}
+        artifact = client.call("build_package", build)
+        assert artifact["verification_status"] == "unchecked"
         subprocess.run([artifact["artifact"]], check=True, timeout=10)
 
+        # A private coroutine must be safe even before an exported poll exists.
+        opened = client.call("open_workspace", {"snapshot_id": control["snapshot_id"]})
+        private = client.call("apply_change_set", apply_request(opened["workspace_id"], opened["revision"],
+                              "private-cleanup", [
+            {"op": "set_version", "version": "private-1", "expected_version": "1"},
+            {"op": "put_contract", "id": "plain", "rules": []},
+            function("private_job", "async () -> I64", "{ cleanup_effects::named_discard() }"),
+        ]), succeeds=False)
+        suffix = "cleanup cleanup_effects.Blocking.dispose -> cleanup_effects::join_worker -> builtin::thread_join_i64"
+        assert "thread_block" in private["message"] and "cleanup_effects::named_discard -> " + suffix in private["message"], private
+        refusals["private"] = private
+
         for label, signature, body, prefix in [
+            ("moved", "async () -> I64", f"{{ let owned = {blocking}; let moved = owned; 1i64 }}", ""),
+            ("exit-before-move", "async (stop: Bool) -> Structure<cleanup_effects.Blocking>",
+             f"{{ let guard = {blocking}; if stop {{ return {blocking}; }} guard }}", ""),
+            ("cancel-before-move", "async () -> Structure<cleanup_effects.Blocking>",
+             f"{{ let guard = {blocking}; builtin::task_yield().await; guard }}", ""),
+            ("branch-result", "async (stop: Bool) -> I64",
+             "{ let owner = if stop { cleanup_effects::move_out().await } else { " + blocking + " }; 1i64 }", ""),
+            ("match-result", "async (stop: Bool) -> I64",
+             "{ let _ = match stop { true => return 0i64, false => { cleanup_effects::move_out().await } }; 1i64 }", ""),
+            ("poll-discard", "async () -> I64", "{ let _ = cleanup_effects::move_out().await; 1i64 }", ""),
+            ("poll-local", "async () -> I64", "{ let owned = cleanup_effects::move_out().await; 1i64 }", ""),
+            ("nested-continue", "async (bound: I64) -> I64",
+             " { for i in 0i64..bound { while i < bound { let guard = " + nested
+             + "; if i == 1i64 { continue; } break; } } 1i64 }", ""),
             ("submitted-cleanup", "() -> Unit", """{
                 let cold = cleanup_effects::apply(move |v| cleanup_effects::cleanup_callback(v), 1i64);
                 let moved = cold;
@@ -460,15 +658,34 @@ def check_coroutine_cleanup_blocking(executable, root, builtin=None):
              "cleanup_effects::discard -> "),
         ]:
             opened = client.call("open_workspace", {"snapshot_id": control["snapshot_id"]})
-            changed = client.call("apply_change_set", apply_request(opened["workspace_id"], opened["revision"], label, [
+            error = client.call("apply_change_set", apply_request(opened["workspace_id"], opened["revision"], label, [
                 {"op": "set_version", "version": label + "-1", "expected_version": "1"},
                 {"op": "put_contract", "id": "plain", "rules": []},
                 function("bad", signature, body), *bind("bad"),
-            ]))
-            candidate = client.call("commit_workspace", scope(changed))
-            error = client.call("build_package", dict(build, snapshot_id=candidate["snapshot_id"]), succeeds=False)
-            path = prefix + "cleanup cleanup_effects.Blocking.dispose -> cleanup_effects::join_worker -> builtin::thread_join_i64"
-            assert "thread_block" in error["message"] and path in error["message"], error
+            ]), succeeds=False)
+            assert "thread_block" in error["message"] and prefix + suffix in error["message"], (label, error)
+            assert client.call("inspect_workspace", {"workspace_id": opened["workspace_id"]})["revision"] == opened["revision"]
+            refusals[label] = error
+        ids = setup["identities"]
+        for label, operations, reason in [
+            ("cleanup-rebind", [
+                {"op": "bind", "interface": ids["release_value_api"], "implementation": ids["join_worker"],
+                 "expected_implementation": ids["release_value"]},
+            ], "cleanup cleanup_effects.Ordinary.dispose -> cleanup_effects::release_value -> builtin::thread_join_i64"),
+            ("missing-dispose", [
+                *record("Missing", "dispose"),
+                function("lost", "async () -> I64",
+                         "{ let guard = record::cleanup_effects::Missing { value: 0i64 }; 1i64 }"),
+            ], "no selected structure cleanup cleanup_effects.Missing.dispose"),
+        ]:
+            error = client.call("apply_change_set", apply_request(opened["workspace_id"], opened["revision"], label, [
+                {"op": "set_version", "version": label + "-1", "expected_version": "1"},
+                {"op": "put_contract", "id": "plain", "rules": []}, *operations,
+            ]), succeeds=False)
+            assert reason in error["message"], (label, error)
+            refusals[label] = error
+        return {"snapshot": control["snapshot_id"], "report": verified["report"], "refusals": refusals,
+                "identities": setup["identities"], "scheduling": scheduling}
 
 
 def check_blocking_offload(executable, root):

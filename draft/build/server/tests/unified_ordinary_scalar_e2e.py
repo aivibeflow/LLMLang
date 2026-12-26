@@ -218,8 +218,11 @@ def exercise(executable, work):
             assert dump.read_bytes() == initial and inspect(client, restaged, stock) == rows
 
             reopened = client.call("open_workspace", {"package_name": PACKAGE})
-            refused = apply(client, reopened, "immutable-local-rename", operations(stock, renamed=not renamed, restage=True), succeeds=False)
-            assert "conflicting immutable implementation" in refused["message"], refused
+            alias = apply(client, reopened, "immutable-local-rename", operations(stock, renamed=not renamed, restage=True))
+            assert alias["identities"]["named_local"] == staged["identities"]["named_local"]
+            assert len(alias["diagnostics"]) == len(rows)
+            verify(client, alias)
+            assert publish(client, alias)["version_hash"] == published["version_hash"]
             assert dump.read_bytes() == initial and inspect(client, staged, stock) == rows
             checkout = clean_git_package(work / f"git-{index}", published)
             saved.append((published, staged, rows, checkout))

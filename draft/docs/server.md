@@ -639,7 +639,7 @@ unchanged.
 | `open_workspace` | `package_name` or historical `snapshot_id` | Open an isolated working revision from the selected package. |
 | `inspect_workspace` | `workspace_id` | Read the revision, binding version, manifest, exports, and entry point. |
 | `inspect_spg` | Optional `package_name`, historical `snapshot_id` or `workspace_id`, plus `mode`, `table` and `key` | List publications or inspect SPG tables and calls in one scope. |
-| `apply_change_set` | `workspace_id`, `expected_revision`, `idempotency_key`, `operations` | Resolve the batch and derive call compatibility obligations. Validate the complete candidate SPG before advancing the workspace revision. Returns the new revision, local-to-canonical identity mappings, affected function identities, and non-blocking `diagnostics` — currently `DuplicateFunctionBody` recommendations for staged duplicate bodies, with candidate hashes and a compatibility status (`proven`, `incompatible`, or `not_checked`) established from immutable identities only; they never reject the change set and require no waiver. On a unified candidate the same operations author unified IMPORTS rows (`put_import`, `remove_import`) and lower braced `put_function` source bodies into stored canonical-AST bodies. |
+| `apply_change_set` | `workspace_id`, `expected_revision`, `idempotency_key`, `operations` | Resolve the batch and derive call compatibility obligations. Validate the complete candidate SPG before advancing the workspace revision. Returns the new revision, local-to-canonical identity mappings, affected function identities, and non-blocking `diagnostics` — currently `DuplicateFunctionBody` recommendations for staged duplicate bodies, with candidate hashes and a compatibility status (`proven`, `incompatible`, or `not_checked`) established from immutable identities only; they never reject the change set and require no waiver. On a unified candidate the same operations author unified IMPORTS rows (`put_import`, `remove_import`) and generate canonical named text and a separate semantic AST projection from braced `put_function` bodies. |
 | `verify_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Verify the exact open revision. The outer `report` has `ok` and a nested verifier `report` with proof, native assumption and process evidence. When the report produces package rows, `run_ids` lists their keys. Unified verification checks publication membership and dependency compatibility. Its response includes `publication_projection`, `dependency_upgrade` and `changed_package_pins`. |
 | `commit_workspace` | `workspace_id`, `expected_revision`; optional `run_process_cases` | Recheck the exact revision. Publish the source-backed package with its verification records when it meets the evidence policy. A unified publication is content-addressed: no manual binding-version label is required, the response includes `package_name`, `version_hash` and `imports`, republishing identical content reuses the published package, and the response reports `changed_package_pins` for a unified candidate. |
 | `build_package` | `package_name` or historical `snapshot_id`, `target`, optional `expected_build_inputs` for full unified replay, or individual `expected_version_hash`, `expected_imports`, `expected_dependencies` and `expected_native_resolutions` checks | Build a committed or imported package for `linux-x86_64`. Returns an `artifact` path, `verification_status`, and an `exports` map of public names to Rust symbols. Executables also return `debug_artifact`, an adjacent file with the extracted debug information. |
@@ -1034,6 +1034,22 @@ uncommitted proposals stay private.
 | Exact ImplHash | `proven` | Reuse the immutable row. Multiple eligible bindings may refer to it. |
 | Same body with another signature or contract | `incompatible` | Keep the requested implementation. Direct substitution would change its contract or signature. |
 | Only the declared target differs | `not_checked` | Check scope, binding and applicable verification evidence before reuse. |
+
+For a local rename, inspect the retained row with `inspect_spg` in
+`raw` mode. Its `canonicalBody` preserves the original binding names
+and `semanticBody` shows the projection used for BodyHash. Reauthoring
+an implementation in the same workspace can reuse it when both named
+bodies replay and every field except the rendered text agrees. This
+includes exact call references and signature context. Parameter names
+remain part of the signature. Within a batch, dependency resolution
+stages objects before diagnostics run. The first staged row stays in
+place even if another local ID occurs earlier in the request.
+
+An independent publication with a competing spelling cannot override
+that row. Cross-catalog display selection remains open under
+[ADR-074](../adr/074-bodyhash-and-duplicate-discovery.md). The
+[HTTP identity replay](../build/server/tests/unified_local_identity_e2e.py)
+checks both storage backends and both import orders.
 
 A new proposal for the same ImplHash still receives the recommendation.
 Retrying the identical request with its original idempotency key returns

@@ -1,4 +1,4 @@
-//! Straight-line updates of disjoint record arguments. Slots, never local
+//! Updates of disjoint record arguments and qualified exits. Slots, never local
 //! spellings, identify the owner of a place and the source of each read.
 use super::{compound, NamedFunctionText, TEXT_VERSION};
 use crate::{
@@ -25,6 +25,8 @@ pub struct Body {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Step {
     Bind(Read),
+    WritePath { path: Vec<String>, value: Read },
+    ReturnIf { condition: usize, value: Read },
     ParentWrite {
         path: Vec<String>,
         value: i64,
@@ -39,9 +41,14 @@ pub enum Step {
 #[serde(rename_all = "snake_case", deny_unknown_fields)]
 pub enum Read {
     Slot(usize),
+    OkOwner(usize),
+    Error(i32),
+    // Always rooted at the sole concrete record in slot zero.
+    Path(Vec<String>),
     Field { slot: usize, field: String },
     Bool(bool),
     I64(i64),
+    Pod(super::parent_record::Pod),
     Unit,
 }
 pub fn scalar(t: &Value) -> bool {
@@ -52,6 +59,61 @@ pub fn scalar(t: &Value) -> bool {
 }
 
 impl Body {
+    pub fn qualified(&self) -> bool {
+        matches!(self.result.as_str(), Some("IWord" | "UWord"))
+            || self.steps.iter().any(|step| matches!(step, Step::Write {value:Read::Pod(n),..} if n.is_word()))
+            || matches!(self.returned, Read::Path(_)) || self.steps.iter().any(|s| matches!(s,
+            Step::ParentWrite { .. } | Step::WritePath { .. } | Step::ReturnIf { .. }
+            | Step::Bind(Read::Path(_)) | Step::Write { value: Read::Path(_), .. }))
+    }
+
+    fn validate_qualified(&self, valid: impl Fn(&str) -> bool) -> Result<()> {
+        let bad = || invalid("expected one concrete record with qualified scalar places and checked exits");
+        let (_, mode) = self.parameters.first().and_then(receiver_type).ok_or_else(bad)?;
+        let guard = self.parameters.len() == 2 && self.parameters[1] == "Bool";
+        if self.kind != KIND || (!guard && self.parameters.len() != 1) { return Err(bad()); }
+        let nested = |path: &[String]| path.len() >= 2 && path.iter().all(|s| valid(s));
+        let leaf_result = scalar(&self.result) || matches!(self.result.as_str(), Some("IWord"|"UWord"));
+        let scalar = |v: &Read, n: usize| match v {
+            Read::Path(p) => nested(p),
+            Read::Field {slot:0, field} => valid(field),
+            Read::Slot(i) => (self.parameters.len()..n).contains(i),
+            Read::I64(_) | Read::Pod(_) | Read::Bool(_) => true,
+            _ => false,
+        };
+        let exit = |v: &Read, n| match &self.result {
+            _ if leaf_result => scalar(v,n),
+            t if t == "Unit" => matches!(v, Read::Unit),
+            t => mode == ReceiverMode::Owned && *t == self.parameters[0] && matches!(v, Read::Slot(0)),
+        };
+        let fallible = mode == ReceiverMode::Owned && guard
+            && self.result == json!({"result":[self.parameters[0],"I32"]});
+        let mut n = self.parameters.len();
+        let mut early = false;
+        let mut writes = 0;
+        for step in &self.steps {
+            match step {
+                Step::Bind(v) if scalar(v,n) => { n += 1; continue; }
+                Step::ReturnIf {condition:1, value} if guard && !early && writes > 0
+                    && (if fallible { matches!(value, Read::Error(_)) } else { exit(value,n) }) => {
+                    early = true;
+                    continue;
+                }
+                Step::ParentWrite {path,..} if nested(path) => (),
+                Step::WritePath {path,value} if nested(path) && !matches!(value,Read::I64(_)) && scalar(value,n) => (),
+                Step::Write {slot:0,field,value} if valid(field) && scalar(value,n) => (),
+                _ => return Err(bad()),
+            }
+            if mode == ReceiverMode::Shared { return Err(bad()); }
+            writes += 1;
+        }
+        let valid_tail = if fallible { matches!(self.returned, Read::OkOwner(0)) } else { exit(&self.returned,n) };
+        if guard != early || !valid_tail || (writes == 0 && !leaf_result) {
+            return Err(bad());
+        }
+        Ok(())
+    }
+
     fn validate(&self) -> Result<()> {
         let mut owned = None;
         for (i, t) in self.parameters.iter().enumerate() {
@@ -75,34 +137,11 @@ impl Body {
                 valid(field) && self.parameters.get(*slot).and_then(receiver_type).is_some()
             }
             Read::Slot(i) => *i < n && self.parameters.get(*i).is_none_or(scalar),
-            Read::Unit => false,
+            Read::Unit | Read::Path(_) | Read::OkOwner(_) | Read::Error(_) => false,
             _ => true,
         };
-        if matches!(self.steps.first(), Some(Step::ParentWrite { .. })) {
-            if self.kind != KIND
-                || self.result != "Unit"
-                || !matches!(self.returned, Read::Unit)
-                || self.parameters.len() != 1
-                || !matches!(
-                    receiver_type(&self.parameters[0]),
-                    Some((_, ReceiverMode::Exclusive))
-                )
-                || self.steps.len() > 2
-                || !self.steps.iter().all(|step| {
-                    let Step::ParentWrite { path, .. } = step else {
-                        return false;
-                    };
-                    if path.len() < 2 || !path.iter().all(|name| valid(name)) {
-                        return false;
-                    }
-                    true
-                })
-            {
-                return Err(invalid(
-                    "expected one exclusive argument and explicit parent writes",
-                ));
-            }
-            return Ok(());
+        if self.qualified() {
+            return self.validate_qualified(valid);
         }
         for step in &self.steps {
             match step {
@@ -151,7 +190,7 @@ pub(crate) fn canonical(ast: &Value) -> Result<Value> {
 }
 
 fn read(e: &Expr, names: &[String]) -> Result<Read> {
-    let bad = || invalid("expected a direct record field, scalar binding, Bool or I64 literal");
+    let bad = || invalid("expected a direct record field, scalar binding or typed scalar literal");
     match e {
         Expr::Path(p) if p.qself.is_none() && p.attrs.is_empty() => {
             let name = p.path.get_ident().ok_or_else(bad)?.to_string();
@@ -163,21 +202,37 @@ fn read(e: &Expr, names: &[String]) -> Result<Read> {
             let syn::Member::Named(id) = &f.member else {
                 return Err(bad());
             };
-            let Read::Slot(slot) = read(&f.base, names)? else {
-                return Err(bad());
-            };
-            Ok(Read::Field {
-                slot,
-                field: id.to_string(),
-            })
-        }
-        Expr::Lit(l) if l.attrs.is_empty() => match &l.lit {
-            syn::Lit::Bool(b) => Ok(Read::Bool(b.value)),
-            syn::Lit::Int(i) if i.suffix() == "i64" => {
-                Ok(Read::I64(i.base10_parse().map_err(|_| bad())?))
+            match read(&f.base, names)? {
+                Read::Slot(slot) => Ok(Read::Field {slot, field:id.to_string()}),
+                Read::Field {slot:0, field} => Ok(Read::Path(vec![field,id.to_string()])),
+                Read::Path(mut path) => { path.push(id.to_string()); Ok(Read::Path(path)) }
+                _ => Err(bad()),
             }
-            _ => Err(bad()),
-        },
+        }
+        Expr::Call(call) if call.attrs.is_empty() && call.args.len() == 1 => {
+            let Expr::Path(p) = call.func.as_ref() else { return Err(bad()) };
+            if p.qself.is_some() || !p.attrs.is_empty() { return Err(bad()); }
+            let arg = &call.args[0];
+            if p.path.is_ident("Ok") {
+                let Read::Slot(slot) = read(arg,names)? else { return Err(bad()) };
+                Ok(Read::OkOwner(slot))
+            } else if p.path.is_ident("Err") {
+                let Expr::Lit(syn::ExprLit {attrs,lit:syn::Lit::Int(code),..}) = arg else { return Err(bad()) };
+                if !attrs.is_empty() || code.suffix() != "i32" { return Err(bad()); }
+                Ok(Read::Error(code.base10_parse().map_err(|_| bad())?))
+            } else {
+                Err(bad())
+            }
+        }
+        Expr::Lit(_) | Expr::Unary(_) | Expr::Cast(_) => {
+            use super::parent_record::Initializer;
+            match Initializer::parse(e)? {
+                Initializer::Bool(v) => Ok(Read::Bool(v)),
+                Initializer::I64(v) => Ok(Read::I64(v)),
+                Initializer::Pod(v) => Ok(Read::Pod(v)),
+                _ => Err(bad()),
+            }
+        }
         _ => Err(bad()),
     }
 }
@@ -187,7 +242,14 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
         .as_array()
         .is_some_and(|args| args.iter().any(|a| receiver_type(&a["type"]).is_some()))
         && compound::parse(source).is_ok_and(|b| {
-            b.stmts.iter().any(
+            let word = matches!(sig["result"].as_str(), Some("IWord" | "UWord"));
+            let nested = |expr: &Expr| matches!(expr, Expr::Field(f) if word || matches!(*f.base, Expr::Field(_)));
+            b.stmts.iter().any(|stmt| match stmt {
+                Stmt::Local(l) => l.init.as_ref().is_some_and(|init| nested(&init.expr)),
+                Stmt::Expr(Expr::Return(ret),_) => ret.expr.as_deref().is_some_and(nested),
+                Stmt::Expr(e,None) => nested(e),
+                _ => false,
+            }) || b.stmts.iter().any(
                 |s| matches!(s,Stmt::Expr(Expr::Assign(a),_) if matches!(*a.left,Expr::Field(_))),
             )
         })
@@ -245,39 +307,25 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
                 push(&mut names, id.ident.to_string())?;
                 Step::Bind(value)
             }
+            Stmt::Expr(Expr::If(branch), None) if branch.attrs.is_empty() && branch.else_branch.is_none() => {
+                let Read::Slot(condition) = read(&branch.cond, &names)? else { return Err(bad()) };
+                let [Stmt::Expr(Expr::Return(ret),Some(_))] = branch.then_branch.stmts.as_slice() else { return Err(bad()) };
+                if !ret.attrs.is_empty() { return Err(bad()); }
+                Step::ReturnIf {condition, value:read(ret.expr.as_deref().ok_or_else(bad)?, &names)?}
+            }
             Stmt::Expr(Expr::Assign(a), Some(_)) if a.attrs.is_empty() => {
-                if matches!(&*a.left,Expr::Field(f) if matches!(*f.base,Expr::Field(_))) {
-                    let mut path = Vec::new();
-                    let mut base = &*a.left;
-                    while let Expr::Field(f) = base {
-                        if !f.attrs.is_empty() {
-                            return Err(bad());
+                match read(&a.left, &names)? {
+                    Read::Path(path) => {
+                        // Preserve the existing encoding, including negative literals.
+                        if let Ok(super::parent_record::Initializer::I64(value)) =
+                            super::parent_record::Initializer::parse(&a.right) {
+                            Step::ParentWrite {path,value}
+                        } else {
+                            Step::WritePath {path,value:read(&a.right, &names)?}
                         }
-                        let syn::Member::Named(field) = &f.member else {
-                            return Err(bad());
-                        };
-                        path.push(field.to_string());
-                        base = &f.base;
                     }
-                    path.reverse();
-                    if !matches!(read(base, &names)?, Read::Slot(0)) {
-                        return Err(bad());
-                    }
-                    let super::parent_record::Initializer::I64(value) =
-                        super::parent_record::Initializer::parse(&a.right)?
-                    else {
-                        return Err(bad());
-                    };
-                    Step::ParentWrite { path, value }
-                } else {
-                    let Read::Field { slot, field } = read(&a.left, &names)? else {
-                        return Err(bad());
-                    };
-                    Step::Write {
-                        slot,
-                        field,
-                        value: read(&a.right, &names)?,
-                    }
+                    Read::Field {slot,field} => Step::Write {slot,field,value:read(&a.right,&names)?},
+                    _ => return Err(bad()),
                 }
             }
             _ => return Err(bad()),
@@ -295,6 +343,9 @@ pub fn project(sig: &Value, source: &str) -> Result<(NamedFunctionText, Body)> {
         };
         read(tail, &names)?
     };
+    if matches!(returned, Read::OkOwner(_)) && names.iter().any(|n| matches!(n.as_str(), "Ok" | "Err")) {
+        return Err(bad());
+    }
     let body = Body {
         kind: KIND.into(),
         parameters,
@@ -324,7 +375,7 @@ pub(super) fn replay(named: &NamedFunctionText) -> Result<Option<Value>> {
     let Some(text) = named
         .scalar_signature
         .as_deref()
-        .filter(|t| t.contains("struct_impl_hash") && named.text.contains('='))
+        .filter(|t| t.contains("struct_impl_hash") && (named.text.contains('=') || named.text.contains('.')))
     else {
         return Ok(None);
     };
@@ -384,6 +435,28 @@ mod tests {
             .is_err());
         named.text = source.into();
         assert!(named.project(&"b".repeat(64)).is_err());
+        Ok(())
+    }
+
+    #[test]
+    fn qualified_exits_pin_path_snapshot_and_owner() -> Result<()> {
+        let owner = json!({"struct_impl_hash":"a".repeat(64)});
+        let sig = json!({"parameters":[{"name":"p","type":owner},{"name":"stop","type":"Bool"}],
+            "result":{"result":[owner,"I32"]}});
+        let source = "{ let old = p.left.n; p.left.n = p.right.n; if stop { return Err(7i32); } p.right.n = old; Ok(p) }";
+        let (text, body) = project(&sig, source)?;
+        let ast = body.ast()?;
+        assert_eq!(text.project(&"b".repeat(64))?, ast);
+        assert_eq!(decode_body(&encode_body(&ast)?)?, ast);
+        assert_eq!(project(&sig, &source.replace("old","saved"))?.1.ast()?, ast);
+        for changed in [source.replace("7i32","8i32"), source.replace("left","other")] {
+            assert_ne!(body_hash(&project(&sig,&changed)?.1.ast()?)?, body_hash(&ast)?);
+        }
+        for invalid in [source.replace("Ok(p)","Ok(p.left)"),source.replace("Ok(p)","Ok(old)"),
+            source.replace("7i32","7i64"),source.replace("if stop","if old"),
+            source.replace("let old","let duplicate = p; let old")] {
+            assert!(project(&sig,&invalid).is_err(), "{invalid}");
+        }
         Ok(())
     }
 
