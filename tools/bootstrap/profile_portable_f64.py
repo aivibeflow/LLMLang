@@ -89,16 +89,112 @@ def rounding_counterexamples(c):
     assert c.call("commit_workspace", scope(edited), succeeds=False)["code"] == "VerificationFailed"
 
 
+def sqrt_masks():
+    """Check the actual maintained guards independently of the solver."""
+    import re
+    from check_portable_float_calls import lib
+    ops, _, _, _, _, functions, providers, _ = lib.active.numerical_plan()
+    key = functions[providers["sqrt_f64"]]["provided_contract"]["local"]
+    rules = next(op["rules"] for op in ops if op.get("id") == key)
+    pairs = re.compile(r"\(bits\(value\) & (0x[\da-f]+)\) == (0x[\da-f]+)")
+    masks = []
+    for rule in rules:
+        text = rule["predicate"]
+        if "canonical_bits(sqrt(" in text and "exact(result, sqrt(value))" in text:
+            (mask, value), = pairs.findall(text)
+            masks.append((int(mask, 16), int(value, 16)))
+    assert len(rules) == 88 and len(masks) == 83
+    coverage, = [r["predicate"] for r in rules if r["predicate"].startswith("not (0 < bits(value)")]
+    assert set(masks) == {(int(m, 16), int(v, 16)) for m, v in pairs.findall(coverage)}
+    total = 0
+    for i, (mask, value) in enumerate(masks):
+        assert 0 <= mask < 1 << 64 and value & mask == value
+        assert 0 < value <= (value | ((1 << 64) - 1 - mask)) < 0x7ff0000000000000
+        assert all((value ^ other) & mask & common for common, other in masks[:i])
+        total += 1 << (64 - mask.bit_count())
+    assert total == 0x7ff0000000000000 - 1
+    print("disjoint positive finite guards", len(masks), hex(total), flush=True)
+
+
+def sqrt_evidence(checks, observed):
+    from check_portable_float_calls import PINS
+    provider, public = PINS["sqrt_f64"]
+    bodies = {r["implementation_hash"]: r for r in checks if r["kind"] == "body_conformance"}
+    caller = bodies[observed["sqrt_f64"]]
+    direct = bodies[provider]
+    contract = direct["provided_contract_hash"]
+    assert caller["provided_contract_hash"] == contract and public != contract
+    assert len(direct["direct_summaries"]) == 4 and not direct.get("bound_premises")
+    for pin, provided in direct["direct_summaries"].items():
+        assert bodies[pin]["provided_contract_hash"] == provided
+    assert caller["bound_premises"] == [[provider, contract, public]]
+    assert not caller.get("direct_summaries")
+
+
+def sqrt_counterexamples(c):
+    """A true canonical root conjunct cannot establish a false exact result."""
+    from check_portable_float_calls import PINS
+    ws, _, pins = stage(c, ["trunc_f64"])
+    provider = PINS["trunc_f64"][0]
+    assert provider in pins.values()
+    contract = "9bd0c82be7f1aaa5bfe9665ed2942ea440cbd2127f404ce23816b4e76ed385f2"
+    # All expected bits are exact powers of two or special encodings.
+    sign, one, inf, nan = 1 << 63, 1023 << 52, 2047 << 52, 0x7ff8000000000000
+    cases = [
+        # input, canonical sqrt, trunc result, exact finite match
+        (0, 0, 0, True), (sign, sign, sign, True), (one, one, one, True),
+        (1025 << 52, 1024 << 52, 1025 << 52, False),
+        (1, (1023 - 537) << 52, 0, False), (one | sign, nan, one | sign, False),
+        (inf, inf, inf, False), (inf | sign, nan, inf | sign, False),
+        (nan | 42, nan, nan | 42, False), (inf | 1, nan, inf | 1, False),
+    ]
+    # Exercise the dense path with 63 further genuine guarded guarantees on
+    # integral inputs. Neither the failing input nor an unguarded claim is assumed.
+    common = [dict(kind="ensures", predicate=(
+        f"not (bits(value) == {e << 52:#x}) or (bits(result) == bits(value))"
+    )) for e in range(1026, 1089)]
+    ops = []
+    for i, (bits, root, _, _) in enumerate(cases):
+        predicate = (f"not (bits(value) == {bits:#x}) or "
+                     f"((canonical_bits(sqrt(value)) == {root:#x}) and (exact(result, sqrt(value))))")
+        ops.extend([
+            dict(op="put_contract", id=f"claim{i}", rules=common + [dict(kind="ensures", predicate=predicate)]),
+            dict(op="put_function", id=f"root{i}", provided_contract={"local": f"claim{i}"},
+                 signature="(value: F64) -> F64",
+                 canonical_body=f'{{ call("{provider}", "{contract}", value) }}'),
+        ])
+    edited = apply(c, ws, "badroot", ops)
+    result = c.call("verify_workspace", scope(edited))["report"]
+    assert not result["ok"] and result["report"]["status"] == "REJECTED"
+    bodies = {r["implementation_hash"]: r for r in result["report"]["floating_checks"]
+              if r["kind"] == "body_conformance"}
+    assert all(bodies[pin]["status"] == "VERIFIED" for pin in pins.values())
+    for i, (bits, _, actual, valid) in enumerate(cases):
+        row = bodies[edited["identities"][f"root{i}"]]
+        if valid:
+            assert row["status"] == "VERIFIED", row
+            continue
+        assert row["status"] == "REJECTED" and row["failed"] == "body-postcondition", row
+        model = row["counterexample"]
+        assert int(model["value"]["bits"], 16) == bits and int(model["result"]["bits"], 16) == actual
+        print(hex(bits), hex(actual), flush=True)
+    assert c.call("commit_workspace", scope(edited), succeeds=False)["code"] == "VerificationFailed"
+
+
 def measure(binary, root, store, group):
     root.mkdir(parents=True)
     journal = root / "journal"
     journal.touch()
     os.environ["LLMLANG_TIMING_JOURNAL"] = str(journal)
     with session(binary, root / "state", store) as (c, cpu):
+        if group == "sqrtmodels":
+            return sqrt_counterexamples(c)
         if group == "badround":
             return rounding_counterexamples(c)
         if group == "models":
             return counterexamples(c)
+        if group == "sqrt64":
+            sqrt_masks()
         names = GROUPS["round64"] + GROUPS["sqrt64"] if group == "combined" else GROUPS[group]
         ws, ops, pins = stage(c, names)
         edited = apply(c, ws, "named", ops)
@@ -126,6 +222,8 @@ def measure(binary, root, store, group):
         bodies = {r["implementation_hash"] for r in checks if r["kind"] == "body_conformance"}
         assert bodies == set(pins.values()) | set(observed.values())
         assert all(r["status"] == "VERIFIED" for r in checks)
+        if group == "sqrt64":
+            sqrt_evidence(checks, observed)
 
 
 if __name__ == "__main__":
@@ -133,7 +231,7 @@ if __name__ == "__main__":
     parser.add_argument("binary", type=Path)
     parser.add_argument("root", type=Path)
     parser.add_argument("store", choices=("file", "sqlite"))
-    parser.add_argument("group", choices=("round64", "round_basic64", "round_ties64", "sqrt64", "combined", "models", "badround"))
+    parser.add_argument("group", choices=("round64", "round_basic64", "round_ties64", "sqrt64", "combined", "models", "badround", "sqrtmodels"))
     args = parser.parse_args()
     if not __debug__:
         parser.error("assertions required")
