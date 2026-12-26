@@ -543,6 +543,22 @@ mod tests {
     }
 
     #[test]
+    fn capture_domains_require_the_reviewed_pair_attachment_and_order() {
+        for changed in [
+            edit("std::ptr::eq(first_control, second_control)", "false"),
+            edit("second_control.target.get().is_some()", "false"),
+            edit("[first_control, second_control].into_iter().enumerate()",
+                 "[second_control, first_control].into_iter().enumerate()"),
+            edit("queue: Arc::clone(&queue),\n                    task\n",
+                 "queue: Arc::clone(&queue), task: 0\n"),
+            edit("let queue = cancellable_pair(first_control, second_control)?;",
+                 "let queue = cancellable_pair(second_control, first_control)?;"),
+        ] {
+            assert!(review(&changed).is_err());
+        }
+    }
+
+    #[test]
     fn retained_views_require_actual_drop_impls_and_matching_keys() {
         for changed in [
             edit(

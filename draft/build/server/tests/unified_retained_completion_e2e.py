@@ -161,7 +161,8 @@ def inspect(report, ids):
         assert first["pattern"] == [None, 31] and first["may_match"]
         assert second["pattern"] == [0, 19] and not second["may_match"]
         assert second["slots"][0] == {"worker":"retained.read", "capture":0, "moves":[4,5,7],
-                                     "control":2, "retained_from":first["site"], "token":2}
+                                     "control":2, "retained_from":first["site"], "token":2,
+                                     "capture_kind":"retained", "if_admitted_results":[7]}
         assert [s["token"] for p in (first, second) for s in p["slots"]] == list(range(4))
         worker = c["completion"]["workers"]["retained.read"]
         assert worker["implementation_hash"] == ids["read"]
