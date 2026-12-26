@@ -35,6 +35,10 @@ The compiler ledger matched across stores at 327cc089e8e77f3b7dc99d466f92eb601c4
 
 File and SQLite produced byte-identical receipts for six roots at O0 and O3 (24 builds, all unchecked). Each store and optimization level passed 14 balance-transfer and 27 calculator cold process cases. The receipt SHA-256 is `1cdd84074fc1a5ecd402d05171671d821b10c78de7e91e9e15c6c5da8e8bb710`. Only seven proof digests and the obligation and semantic digests for five packages changed. The syscall hello-world receipt was unchanged.
 
+## Descriptor executables
+
+A fresh SQLite replay restored all seven selected packages and matched the combined provider inventory. Its executable receipt matched the saved File result byte for byte (SHA-256 `4cc10fac2a4cd18157c040a71ea865d5d6596b502f878c9a1f9a6fc7d148c901`). The O0 framing and compiler builds retained 73 and 49 bindings respectively. Both native builds remain unchecked. The framing receipt was unchanged. Only the compiler source hash, input hash and linked receipts for `main` and `run_frame` changed.
+
 ## Remaining work
 
-Complete the descriptor executable SQLite comparison against File, the 44-row application replay and the selected graph audit before publication to any shared branch. Linked record and SQLite certificate controls, managed transfer, scalar slots, stackful effects, staged read and I/O emission controls remain incomplete. No new dispatch, cleanup order, platform or proof authority is implied.
+Complete the 44-row application replay and the selected graph audit before publication to any shared branch. Linked record and SQLite certificate controls, managed transfer, scalar slots, stackful effects, staged read and I/O emission controls remain incomplete. No new dispatch, cleanup order, platform or proof authority is implied.
