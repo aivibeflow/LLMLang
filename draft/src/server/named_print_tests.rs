@@ -219,3 +219,40 @@ fn labeled_trials() {
     let digest = Sha256::digest(serde_json::to_vec(&results).unwrap());
     assert_eq!(format!("{digest:x}"), "a8cc212cef3775d2e62cc97f318e6957b9f29e48ee8b929f2d1ff03a8f589202");
 }
+
+// The four public sqrt aliases in the exception roster select two distinct
+// nonempty contract pairs. Check only their implications, never body proofs.
+#[test]
+#[ignore = "requires Z3 and the wave 9 libm selection"]
+fn wave9_selected_sqrt_refinements() {
+    let path = std::path::Path::new(env!("CARGO_MANIFEST_DIR"))
+        .join("../../packages/profiles/linux-core/libm");
+    let package = crate::Server::load_snapshot(&path).unwrap().0.package();
+    let mut solver = crate::z3_solver::Solver::spawn().unwrap();
+    for (pin, public, provided) in [
+        (
+            "2dc8e188e8b3c10a4e00f626dc74197230518c06200a76e8f5db998aacf36408",
+            "5da180de7856e0752a7492c05ff9e703e911b7becb17c24a725b7ff200a35af5",
+            "b08a5d3f7fa1ac7c632759008aedcbae875f42d2fc0c98b9083435177e8c111f",
+        ),
+        (
+            "f90f7f390fcb960b10ace69420f8a072a933a1a6d34b8dd7af6264b966e02a20",
+            "2dd95ba8e0fe04433a58c2826d3116fd6b4ad1134eff542dbb9714de89b4daaa",
+            "bb0af53b5351270ec65d0c4da05547ae02d64e492693d02476471920db9802f4",
+        ),
+    ] {
+        let row = &package.tables["functions"][pin];
+        let signature = crate::float_verification::signature(&package, row).unwrap();
+        let check = json!({"kind":"public_refinement", "contract_hash":public});
+        let job = crate::float_verification::job(&package, pin, signature, &check, None).unwrap();
+        assert_eq!(job["provided_contract_hash"], provided);
+        assert!(!job["required_rules"].as_array().unwrap().is_empty());
+        assert!(!job["provided_rules"].as_array().unwrap().is_empty());
+        let output = crate::floating_native::run(
+            &json!({"floating_jobs":[job]}), Some(&mut solver), &Default::default(),
+        ).unwrap();
+        let result = &output["floating_checks"][0];
+        assert_eq!(result["status"], "VERIFIED", "{output}");
+        println!("public refinement {pin} {provided} -> {public} {}", output["floating_solver"]);
+    }
+}
