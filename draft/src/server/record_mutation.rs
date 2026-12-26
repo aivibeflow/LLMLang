@@ -89,18 +89,19 @@ pub(super) fn project(
         .values()
         .filter(|r| r["contract_hash"] == provided)
         .collect::<Vec<_>>();
-    if !claims.is_empty()
+    let scheduled = matches!(claims.as_slice(), [rule] if rule["kind"] == "scheduling_effects");
+    if !scheduled && !claims.is_empty()
         && !matches!(claims.as_slice(),[rule] if super::record_result::is_record_result(rule) && sig.typed["result"]["struct_impl_hash"].is_string())
     {
         return Err(validation(
-            "record mutation requires an empty or record_result function contract",
+            "record mutation requires an empty, record_result or supported scheduling-only function contract",
         ));
     }
     let (text, body) = record_mutation::project(&sig.typed, source).map_err(validation)?;
-    if (body.qualified() || immutable::applies(package,&body)?) && !claims.is_empty() {
+    if ((body.qualified() && !scheduled) || immutable::applies(package,&body)?) && !claims.is_empty() {
         return Err(validation("qualified record paths require an empty function contract"));
     }
-    if !claims.is_empty() {
+    if !scheduled && !claims.is_empty() {
         result_fields(&body, &sig.typed, package)?;
     }
     if super::record_call::multiple_values(sig) {
@@ -123,6 +124,8 @@ pub(super) fn project(
     )?;
     if cleanup {
         job["cleanup_provider"] = json!(true);
+    } else if scheduled && !job["selected_cleanups"].is_array() {
+        return Err(validation("bounded mutation requires a checked cleanup plan"));
     }
     Ok((text, body.ast().map_err(validation)?, checked, job))
 }

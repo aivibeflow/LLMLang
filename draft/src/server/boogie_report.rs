@@ -380,7 +380,7 @@ impl Replayer<'_> {
                     return Ok(());
                 }
                 if !completed.is_empty() { return Err("missing explicit forwarded input".into()); }
-                return replay_forwarded_precondition(function, callee, identity, public, &arguments, row);
+                return replay_forwarded_precondition(function, callee, identity, declaration, &arguments, row);
             }
         }
         let observed =
@@ -437,9 +437,10 @@ fn mentions(term: &Value, slot: &str) -> bool {
 // The entry assumptions and the typed input were checked by Replayer. This
 // shape reaches the call immediately, so there is no provider execution to replay.
 fn replay_forwarded_precondition(
-    function: &Value, callee: &str, identity: &str, public: &Value,
+    function: &Value, callee: &str, identity: &str, declaration: &Value,
     arguments: &Map<String, Value>, row: &mut Value,
 ) -> WitnessResult<()> {
+    let public = &declaration["public"]["ir"];
     let Some(name) = arguments.keys().next() else {
         return Err("missing forwarded argument".into());
     };
@@ -454,7 +455,13 @@ fn replay_forwarded_precondition(
     }
     row["kind"] = json!("callee-precondition");
     if !holds(&public["requires"], arguments)? {
-        row["invalid_call"] = json!({"callee": callee, "arguments": arguments});
+        // Like branch replay, identify the retained bodyless interface.
+        // There is no local callee implementation in the caller's report.
+        row["invalid_call"] = json!({
+            "callee": callee, "arguments": arguments,
+            "interface_hash": declaration["interface_hash"],
+            "required_contract_hash": declaration["required_contract_hash"],
+        });
         row["status"] = json!("confirmed-contract");
     }
     Ok(())
@@ -641,6 +648,8 @@ mod tests {
         assert_eq!(checked["status"], "confirmed-contract", "{checked}");
         assert_eq!(checked["kind"], "callee-precondition");
         assert_eq!(checked["invalid_call"]["arguments"], json!({"value": 0}));
+        assert_eq!(checked["invalid_call"]["interface_hash"], "interface");
+        assert_eq!(checked["invalid_call"]["required_contract_hash"], "required");
         assert!(checked.get("observed_outcome").is_none());
 
         // A plural disposition must keep diagnostics local to each

@@ -3743,6 +3743,11 @@ impl Server {
                     forwarded.insert(hash);
                     continue;
                 }
+                if program.unified && state_checks.contains(hash)
+                    && dependency_upgrade::effects::cleanup::behavioral(self, program, hash, row, checks)?
+                {
+                    continue;
+                }
                 if errno_adapter::covers(row) {
                     let mut owners = std::iter::once(program).chain(dependencies.values().copied())
                         .filter(|owner| owner.tables["functions"].contains_key(hash));
@@ -5502,7 +5507,7 @@ impl Server {
         )?;
         let package_entry = bootstrap_package_entry::attach(self, program, &mut output)?;
         if !feature_contexts.is_empty() {
-            dependency_upgrade::effects::check_runtime(&output, program.selection.entry_point.is_some())?;
+            dependency_upgrade::effects::check_runtime(program, &output, target, program.selection.entry_point.is_some())?;
         }
         let native_receipt = unified_native::receipt(&output)?;
         // Only the final linked executable identifies backend-introduced

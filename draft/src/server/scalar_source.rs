@@ -380,6 +380,22 @@ pub(super) fn proof_signature(
         if row["canonical_body"]["body"]["callable_kind"] == "async" {
             return super::unified_computation::result_signature(signature);
         }
+        if signature.callable_kind() == llmlang_spg::CallableKind::Suspending {
+            use llmlang_spg::canonical_ast::AstEnvelope;
+            // The graph checks exact prototypes. Project only this no-checkpoint,
+            // Copy-only tail for ordinary scalar VCs. The scheduling gate still
+            // checks the original callable identity and selected implementation.
+            let tail: AstEnvelope = serde_json::from_value(row["canonical_body"].clone())?;
+            tail.validate()?;
+            let declared = package.tables["contract_rules"].values().any(|rule|
+                rule["kind"] == "scheduling_effects" && rule["contract_hash"] == row["provided_contract_hash"]);
+            if !declared || signature.is_movable_fiber() || !tail.scalar_package_tail() {
+                return Err(llmlang_spg::Error::Invalid("missing bounded stackful package tail".into()));
+            }
+            let mut signature = signature;
+            signature.typed.as_object_mut().unwrap().remove("callable_kind");
+            return signature.into_scalar();
+        }
         // The selected entry and its startup are checked separately by
         // check_limits. Preserve the normal body/refinement VCs here.
         if signature.typed["result"] == "ExitStatus"

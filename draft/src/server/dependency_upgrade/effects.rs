@@ -2,6 +2,7 @@
 //! Resolve source facts independently of allowlists. The separate static
 //! gate also replays lowering and compiles each restricted scalar closure.
 mod concrete;
+pub(crate) mod cleanup;
 pub(super) mod scheduling;
 use super::*;
 use llmlang_spg::scheduling::{
@@ -26,7 +27,7 @@ pub(crate) struct SourceEffects {
     inline_calls: BTreeMap<String, BTreeSet<String>>,
     publication_inputs: BTreeMap<String, Value>,
     scheduling_scope: &'static str,
-    excluded_source_effects: [&'static str; 5],
+    excluded_source_effects: Vec<&'static str>,
 }
 
 fn identity(program: &Program, id: &str) -> String {
@@ -221,7 +222,21 @@ fn resolve_subject<'a>(
             }
             continue;
         } else {
-            let signature = direct_types(&package, row, &id, features)?;
+            let signature = if program.name == owner.name && id == root
+                && package.function_signature(row).map_err(validation)?.callable_kind()
+                    == llmlang_spg::CallableKind::Suspending
+            {
+                let typed = crate::scalar_source::proof_signature(&package, row).map_err(validation)?.typed;
+                if native::requires_unsafe_call(&package.manifest.language_version, &typed, row)
+                    || unified_source::is_foreign_row(&package, row)
+                {
+                    return Err(validation("unsafe stackful package tail"));
+                }
+                scalar_types(&typed, features)?;
+                typed
+            } else {
+                direct_types(&package, row, &id, features)?
+            };
             let provided = row["provided_contract_hash"]
                 .as_str()
                 .ok_or_else(|| validation("missing callback helper contract"))?;
@@ -399,10 +414,12 @@ fn resolve_subject<'a>(
         publication_inputs,
         scheduling_scope: if concrete.is_some() {
             "typed_concrete_source"
+        } else if signature.callable_kind() == llmlang_spg::CallableKind::Suspending {
+            "typed_stackful_tail"
         } else {
             "typed_scalar_source"
         },
-        excluded_source_effects: [
+        excluded_source_effects: vec![
             "kernel_entry",
             "coroutine_switch",
             "coroutine_wait",
@@ -489,7 +506,10 @@ pub(super) fn limit<'a>(owner: &'a Program, pin: &str) -> Option<&'a Value> {
 
 // Check the emitted artifact as well as the subject compiled in isolation.
 // Additional exports can introduce runtime dependencies into a shared unit.
-pub(crate) fn check_runtime(output: &native::Output, executable: bool) -> Result<()> {
+pub(crate) fn check_runtime(program: &Program, output: &native::Output, target: native::Target<'_>, executable: bool) -> Result<()> {
+    if output.requires_state_verification && !executable {
+        return cleanup::artifact(program, output, target);
+    }
     closed_runtime(output, executable, false)
 }
 
@@ -592,12 +612,23 @@ impl SourceEffects {
         }
         let owned = matches!(selected, Some((concrete::Subject::Owned { .. }, _)));
         let integral = matches!(selected, Some((concrete::Subject::CheckedInteger, _)));
-        let mut profile = native_profile(target, &self.features, executable, owned, integral)?;
-        if let Some(bound) = scheduling::bound(owner, pin)? {
+        let bound = scheduling::bound(owner, pin)?;
+        let callback = bound.is_some() && self.features.contains("lang.indirect_call");
+        let mut profile = native_profile(target, &self.features, executable, owned, integral, callback)?;
+        if let Some(bound) = bound {
             // Bind the checker revision and normalized premise to the
             // existing selected-closure receipt. Never cache a verdict.
+            let checker = if self.scheduling_scope == "typed_scalar_computation" {
+                "adr-070/closed-poll/v1"
+            } else if self.scheduling_scope == "typed_stackful_tail" {
+                "adr-070/stackful-tail/v1"
+            } else if callback {
+                "adr-070/checked-application/v1"
+            } else {
+                "adr-070/closed-scalar/v1"
+            };
             profile["scheduling_effects"] = json!({
-                "checker": "adr-070/closed-scalar/v1",
+                "checker": checker,
                 "allowed_mask": bound.allowed_mask(),
             });
         }
@@ -607,6 +638,11 @@ impl SourceEffects {
         bindings.package_links = self.links.clone();
         if let Some((concrete::Subject::Forward(_) | concrete::Subject::NominalPackage(_), members)) = selected {
             bindings.dependent_bindings = members.dependent_bindings.clone();
+        }
+        if callback {
+            let members = publication::target_members_in(server, program, target, false, replacement)?;
+            bindings.dependent_bindings = members.dependent_bindings;
+            bindings.callbacks = members.callbacks;
         }
         bindings.foreign = Some(BTreeMap::new());
         let owners = Server::selected_owners(program, &package, &deps)?;
@@ -670,10 +706,26 @@ impl SourceEffects {
         let mut expected = BTreeMap::new();
         for (parent, children) in &self.inline_calls {
             let id = parent.rsplit_once('@').unwrap().1;
-            let calls = children
-                .iter()
-                .map(|c| c.rsplit_once('@').unwrap().1)
-                .collect::<BTreeSet<_>>();
+            // Source occurrences separate each invocation of a shared
+            // consumer. Lowering passes the target at the wrapper, and
+            // emits one forwarding consumer with no direct call edges.
+            if callback && id.contains(':') {
+                continue;
+            }
+            let mut calls = BTreeSet::new();
+            for child in children {
+                let key = child.rsplit_once('@').unwrap().1;
+                if let Some((consumer, wrapper)) = key.split_once(':') {
+                    if !callback || wrapper != id {
+                        return Err(validation("unexpected callback occurrence"));
+                    }
+                    calls.insert(consumer);
+                    expected.entry(consumer).or_insert_with(BTreeSet::new);
+                    calls.extend(self.inline_calls[child].iter().map(|c| c.rsplit_once('@').unwrap().1));
+                } else {
+                    calls.insert(key);
+                }
+            }
             if expected.insert(id, calls).is_some() {
                 return Err(validation("ambiguous feature subject ownership"));
             }
@@ -810,6 +862,8 @@ pub(super) fn check_limits_in(
         }
         let row = &owner.tables["functions"][id];
         let scope = llmlang_spg::target_scope(row).map_err(validation)?;
+        let application = llmlang_spg::checked_callback::Application::from_body(&row["canonical_body"])
+            .map_err(validation)?;
         for &target in llmlang_spg::BUILD_TARGETS {
             if build.is_some_and(|(t, _)| t != target)
                 || !llmlang_spg::target_matches(scope, target)
@@ -824,6 +878,19 @@ pub(super) fn check_limits_in(
                     .as_str()
                     .ok_or_else(|| validation("missing feature subject contract"))?,
             ));
+            // A callable type can require a bound even when the wrapper
+            // itself is unbounded. Check the target at that exact premise.
+            if let Some(llmlang_spg::checked_callback::Target::DirectCall(edge)) =
+                application.as_ref().map(|a| &a.target)
+            {
+                if scheduling::bound(owner, &edge.required_contract_hash)?.is_some() {
+                    let child = owner.tables["functions"].get_key_value(&edge.impl_hash)
+                        .ok_or_else(|| validation("missing local callback target"))?;
+                    let contract = owner.tables["contracts"].get_key_value(&edge.required_contract_hash)
+                        .ok_or_else(|| validation("missing local callback requirement"))?;
+                    jobs.insert((child.0.as_str(), target, contract.0.as_str()));
+                }
+            }
             for (callee, contract) in caller.call_references() {
                 jobs.insert((
                     callee.object().storage_key.as_str(),
@@ -854,6 +921,22 @@ pub(super) fn check_limits_in(
     }
     for (root, target, pin) in jobs {
         if restricted(owner, pin) {
+            if cleanup::covers(&owner.tables["functions"][root]) {
+                contexts.insert(cleanup::check(server, owner, root, target, pin)?);
+                continue;
+            }
+            match view.function_signature(&owner.tables["functions"][root]).map_err(validation)?.callable_kind() {
+                llmlang_spg::CallableKind::Async => {
+                    contexts.insert(scheduling::computation(server, owner, root, target, pin, &graph, replacement)?);
+                    continue;
+                }
+                llmlang_spg::CallableKind::Suspending => {
+                    if scheduling::bound(owner, pin)?.is_none() {
+                        return Err(validation(format!("missing stackful caller scheduling bound at {root}")));
+                    }
+                }
+                llmlang_spg::CallableKind::Synchronous => {}
+            }
             contexts.extend(
                 resolve_in(server, owner, root, target, replacement)?.enforce_in(
                     server,
@@ -923,7 +1006,12 @@ fn direct_types(
     let signature = crate::scalar_source::scalar_body_signature(typed)
         .map_err(validation)?
         .typed;
-    let (params, result) = scalar_backend::signature(&signature)?;
+    scalar_types(&signature, features)?;
+    Ok(signature)
+}
+
+fn scalar_types(signature: &Value, features: &mut BTreeSet<&'static str>) -> Result<()> {
+    let (params, result) = scalar_backend::signature(signature)?;
     for kind in params.iter().map(|(_, ty)| *ty).chain([result]) {
         match kind {
             "i64" => {
@@ -940,7 +1028,7 @@ fn direct_types(
             }
         }
     }
-    Ok(signature)
+    Ok(())
 }
 
 // Reconstructible projection in the workspace revision receipt. A draft
@@ -1025,7 +1113,7 @@ pub(crate) fn scalar_profile(
     target: native::Target<'_>,
     features: &BTreeSet<&str>,
 ) -> Result<Value> {
-    native_profile(target, features, false, false, false)
+    native_profile(target, features, false, false, false, false)
 }
 
 fn native_profile(
@@ -1034,6 +1122,7 @@ fn native_profile(
     hosted: bool,
     owned: bool,
     integral: bool,
+    closed_callback: bool,
 ) -> Result<Value> {
     let names = features.iter().map(|s| s.to_string()).collect::<Vec<_>>();
     llmlang_spg::capabilities::validate(&names).map_err(validation)?;
@@ -1065,6 +1154,12 @@ fn native_profile(
         _ => return Err(unavailable()),
     };
     let mut available = vec!["lang.type.i64", "lang.type.u64"];
+    if closed_callback {
+        if target != native::LINUX_X86_64 || hosted || owned || integral {
+            return Err(unavailable());
+        }
+        available.insert(0, "lang.indirect_call");
+    }
     if integral {
         if target != native::LINUX_X86_64 || hosted || owned {
             return Err(unavailable());
@@ -1331,7 +1426,7 @@ pub(crate) fn eligible(
         }
     }
     let integral = matches!(subject, Some(concrete::Subject::CheckedInteger));
-    if let Err(error) = native_profile(target, &facts.features, false, owned, integral) {
+    if let Err(error) = native_profile(target, &facts.features, false, owned, integral, false) {
         if error.code == "UnsupportedProfile" {
             return Ok(None);
         }

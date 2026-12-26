@@ -208,6 +208,14 @@ pub(super) fn state_context(check: &Value) -> Value {
             }
         }
     }
+    // A bounded transfer retains the release selection even on a path
+    // that returns the owner without running its destructor.
+    if check["selected_cleanups"].as_array().is_some_and(|ops|
+        ops.iter().any(|op| op["interface_hash"].is_string())) {
+        context["selected_cleanups"] = check["selected_cleanups"].clone();
+        context["owner_exit"] = check["owner_exit"].clone();
+        context["exit"] = check["exit"].clone();
+    }
     for key in ["loan_update", "immutable_exits", "projected_input_digest", "initializer_call", "partial_initialization", "cleanup_sequence", "guard_value", "shared_arguments", "argument_paths", "argument_slots", "parameter_index", "type_hash", "layout_hash", "root_type_hash", "root_layout_hash", "required_contract_hash",
                 "parent_projection", "component_projection", "callee_step", "certificate_query_digest",
                 "observation_call_chain"] {
