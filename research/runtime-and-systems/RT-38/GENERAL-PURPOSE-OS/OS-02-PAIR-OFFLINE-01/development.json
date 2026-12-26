@@ -1,0 +1,118 @@
+{
+  "scope": "post-observation development only",
+  "registered": "inconclusive",
+  "serial_sha256": "56a95d922a4746c466e8364fcce03920bfe78150f11fb4c028c2f2c1f280c5cf",
+  "manifest_sha256": "ca5b8e18802724941eb6af76789129c9e7136526b1f507b548110bf1d948ab1d",
+  "baseline": "accepted by frozen verify",
+  "selectors": [
+    {
+      "operation": "central",
+      "line": 236,
+      "destination": 10,
+      "rejected_match_counts": [
+        0,
+        2
+      ]
+    },
+    {
+      "operation": "local",
+      "line": 298,
+      "destination": 11,
+      "rejected_match_counts": [
+        0,
+        2
+      ]
+    }
+  ],
+  "diagnostics": [
+    {
+      "edit": "omit",
+      "lines": [
+        243
+      ],
+      "sha256": "75461387cf39f8ffd1a032cad8776d8078716103fbe7628fde86806bf2cce670",
+      "rejection": "(18, (0, 2, 'cancel', 2073, 8, 0, 0), (0, 2, 'cancel', 2073, 9, 0, 0))"
+    },
+    {
+      "edit": "duplicate",
+      "lines": [
+        243
+      ],
+      "sha256": "f557a2253aa2e558a2def5009dc29227f564dfb0f95b2dbf47b34c32358b044e",
+      "rejection": "(19, (0, 2, 'cancel', 2073, 9, 0, 0), (0, 2, 'cancel', 2073, 8, 0, 0))"
+    },
+    {
+      "edit": "order",
+      "lines": [
+        243,
+        244
+      ],
+      "sha256": "09ca5b36b06469aba2be0b5490e9b9527dfc2b33ca623c8118711b4ce5710bbb",
+      "rejection": "(18, (0, 2, 'cancel', 2073, 8, 0, 0), (0, 2, 'cancel', 2073, 9, 0, 0))"
+    },
+    {
+      "edit": "policy",
+      "lines": [
+        279
+      ],
+      "sha256": "6c16a5b8c94ab7d0b0fd6f751aa58248df16eb95954b4d0e901c4828e23586d6",
+      "rejection": "(53, (1, 0, 'begin', None, 114, 0, 5147712), (0, 0, 'begin', 1, 114, 0, 5147712))"
+    },
+    {
+      "edit": "pressure",
+      "lines": [
+        236
+      ],
+      "sha256": "7ff3b3c5819b5bae1843b121c6c7e34207fda234feafa625b45efa52773dd153",
+      "rejection": "0"
+    },
+    {
+      "edit": "revoke",
+      "lines": [
+        303
+      ],
+      "sha256": "325600cf7bd262beb997c7ad096ead4333166ab6d982bc3aa18faaeae9918c2e",
+      "rejection": "(76, (1, 2, 'revoke', 5350, 6516, 0, 2), (1, 2, 'revoke', 5351, 6516, 0, 2))"
+    },
+    {
+      "edit": "owner",
+      "lines": [
+        305
+      ],
+      "sha256": "ef74867a1d1c85a0aa040e658f17630b692d21a2bd7b061ca2c43a453674bac7",
+      "rejection": "(78, (1, 3, 'open', None, None, 0, 1), (1, 2, 'open', 8165, 8, 0, 1))"
+    },
+    {
+      "edit": "sibling",
+      "lines": [
+        314
+      ],
+      "sha256": "92f47dcac9641de07012056c6ba4252018611f1059ccb4799f83ae5742422c9d",
+      "rejection": "(87, (1, 1, 'reread', 5331, 9, 0, 14925824), (1, 1, 'reread', 5331, 9, 0, 14929920))"
+    },
+    {
+      "edit": "reuse",
+      "lines": [
+        260
+      ],
+      "sha256": "71d9df41388db409272f1bc9a879eb44404e3aff6a1e2d4276c26b87e58f171c",
+      "rejection": "(34, (0, 0, 'reuse', 1, 5351, 0, 14925824), (0, 0, 'reuse', 1, 5351, 0, 14929920))"
+    },
+    {
+      "edit": "cookie",
+      "lines": [
+        346
+      ],
+      "sha256": "93e41f6fd642f535e727093438f7a875c7d726e76cc37a53d991dbe0c8d30b1f",
+      "rejection": "(119, (1, 0, 'return', 114, 0, 0, 5147712), (1, 0, 'return', 114, 0, 0, 5147713))"
+    },
+    {
+      "edit": "summary",
+      "lines": [
+        349
+      ],
+      "sha256": "d157688ce98cfa65619fbcee2e2b974c878e679a233d220beb80d567735bdbf2",
+      "rejection": "['Starting test 0: Test that there are tests', 'Starting test 1: DOMAINPAIR0001', 'Starting test 3: Test all tests ran', 'Test suite failed. 3 tests passed. 0 tests disabled.', 'All is well in the universe']"
+    }
+  ]
+}

@@ -403,6 +403,7 @@ The [Boolean wire study](formal-verification/RT-33/BOOL-WIRE-REFINEMENT-01/REPOR
 - [OS-03 single-slot completion model](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-01/REPORT.md) — six paired schedules and five injected faults.
 - [OS-03 repeated waits](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-ARM-02/REPORT.md) — delayed signals and cancellation across two generations.
 - [OS-03 Linux eventfd ring](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md) — one successful read covered 100 shared records after producer exit.
+- [OS-02 paired replacement](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-PAIR-01/REPORT.md) — both arms finished, but the audit stopped before the fifth mutation. No policy was selected.
 - [OS-02 VKA frame loans](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-VKA/REPORT.md) — one PC99 boot recorded 26 receipts and a successful sibling frame lookup after the first helper’s cleanup. Both criteria remain open.
 - [OS-02 PC99 allocator attempt](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-ALLOC-01/REPORT.md) — the guest reached user entry, but the deadline left all 20,000 transaction rows unavailable.
 - [OS-02 and OS-03 Linux descriptor transfers](runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md) — each policy settled 20,002 loans including two after peer exit.

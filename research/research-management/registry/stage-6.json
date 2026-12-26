@@ -760,6 +760,7 @@
       "goal": "Can independently replaceable LLMLang components confine authority and account for all delegated resources?",
       "status": "partial",
       "reports": {
+        "pair1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-PAIR-01/REPORT.md",
         "vka-protocol": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-VKA/protocol.md",
         "vka1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-VKA/REPORT.md",
         "alloc1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-02-ALLOC-01/REPORT.md",
@@ -773,6 +774,7 @@
           "test": "Run identical allocation and teardown traces under both policies. Independently reconcile untyped regions, kernel objects, slots, frames and outstanding leases after cancellation, quota exhaustion and partial construction.",
           "status": "open",
           "evidence": [
+            "pair1",
             "vka1",
             "alloc1",
             "lease1",
