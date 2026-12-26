@@ -542,9 +542,25 @@ fn project<'a>(
         // exactly the premises used to build its Boogie query. Its
         // applicability to the selected providers is a separate check in
         // dependency_upgrade. Other checks keep the full resolution input.
-        let premise = check.evidence["modular_query_hash"].as_str()
-            .filter(|_| program.unified && check.evidence["function"].is_string())
-            .unwrap_or(&input);
+        let premise = if let Some(forward) = check.evidence.get("public_forward") {
+            // Only the checked identity tail is modular. Never reuse a provider
+            // verdict, promote an assumed run or drop the binding context.
+            let caller = row["caller_impl_hash"].as_str().unwrap_or_default();
+            let function = program.tables["functions"].get(caller)
+                .ok_or_else(|| super::validation("missing public forwarding caller"))?;
+            if !program.unified || check.status != "PROVED_UNDER_ASSUMPTION"
+                || !matches!(row["kind"].as_str(), Some("body_conformance" | "public_refinement"))
+                || check.evidence["contract_hash"] != function["provided_contract_hash"]
+                || super::errno_adapter::forward::proof(&program.package(), function)?.as_ref() != Some(forward)
+            {
+                return Err(super::validation("changed public forwarding evidence"));
+            }
+            forward["query_hash"].as_str().ok_or_else(|| super::validation("missing public forwarding query"))?
+        } else {
+            check.evidence["modular_query_hash"].as_str()
+                .filter(|_| program.unified && check.evidence["function"].is_string())
+                .unwrap_or(&input)
+        };
         let id = obligation(&mut row, &context, premise)?;
         let certificate = if check.status == "VERIFIED"
             && (row["kind"] == "structure_contract_check" || context.get("certificate_query_digest").is_some()) {

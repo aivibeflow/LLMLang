@@ -3699,11 +3699,29 @@ impl Server {
             }
             let mut proof_scope = BTreeSet::new();
             let mut pending = Vec::new();
+            let mut forwarded = BTreeSet::new();
             for (&hash, checks) in &obligations {
                 if generic_providers.contains(hash) {
                     continue;
                 }
                 let row = &package.tables["functions"][hash];
+                if let Some(proof) = errno_adapter::forward::proof(package, row)? {
+                    for mut check in checks.iter().cloned() {
+                        if check["contract_hash"] != row["provided_contract_hash"]
+                            || !matches!(check["kind"].as_str(), Some("body_conformance" | "public_refinement" | "call_refinement")) {
+                            unsupported.push(check);
+                            continue;
+                        }
+                        check["implementation_hash"] = json!(hash);
+                        check["status"] = json!("PROVED_UNDER_ASSUMPTION");
+                        check["predicate"] = proof["predicate"].clone();
+                        check["rule_hash"] = proof["rule_hash"].clone();
+                        check["public_forward"] = proof.clone();
+                        syscall_checks.push(check);
+                    }
+                    forwarded.insert(hash);
+                    continue;
+                }
                 if errno_adapter::covers(row) {
                     let mut owners = std::iter::once(program).chain(dependencies.values().copied())
                         .filter(|owner| owner.tables["functions"].contains_key(hash));
@@ -3867,6 +3885,7 @@ impl Server {
                 } else {
                     scalar_source::body(package, row)?.into_owned()
                 };
+                if forwarded.contains(hash) { continue; }
                 let kind = if (structural_result::calls::present(row) || structural_result::nominal::external(row)?.is_some())
                     && structural_result::proof::signature(package, row)?.is_some() {
                     "sum_call"
@@ -3981,6 +4000,14 @@ impl Server {
             .retain(|id, _| checked.contains(id.as_str()));
         for hash in checked {
             let row = &package.tables["functions"][hash];
+            if action == "validate" && errno_adapter::forward::proof(package, row)?.is_some() {
+                if obligations.get(hash).is_none_or(|checks| checks.iter().any(|check|
+                    check["contract_hash"] != row["provided_contract_hash"])) {
+                    return Err(validation("errno forwarding requires identical public promises"));
+                }
+                tables.get_mut("functions").unwrap().remove(hash);
+                continue;
+            }
             // Keep the source signature and immutable pins. Only the private
             // proof view expands concrete sums into scalar components.
             if let Some(signature) = structural_result::proof::signature(package, row)? {

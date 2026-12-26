@@ -28,12 +28,21 @@ pub(super) fn covers(row: &Value) -> bool {
     row["canonical_body"]["body"]["kind"] == KIND
 }
 
+pub(super) mod forward;
+
 pub(super) fn contract(
     package: &Package,
     op: Op,
     provided: &str,
     target: native::Target<'_>,
 ) -> Result<Value> {
+    if target != TARGET {
+        return Err(validation("expected exact Linux errno postcondition"));
+    }
+    public_rule(package, op, provided)
+}
+
+fn public_rule(package: &Package, op: Op, provided: &str) -> Result<Value> {
     changes::check_exact_function_contract(package, provided)?;
     let mut rules = package.tables["contract_rules"]
         .values()
@@ -41,8 +50,7 @@ pub(super) fn contract(
     let rule = rules
         .next()
         .ok_or_else(|| validation("missing errno postcondition"))?;
-    if target != TARGET
-        || rules.next().is_some()
+    if rules.next().is_some()
         || rule["kind"] != "ensures"
         || rule["predicate"] != op.predicate()
         || !rule["check_boundary"].is_null()
