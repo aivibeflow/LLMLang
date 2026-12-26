@@ -20,6 +20,8 @@ The register is textual because its primary purpose is to locate evidence by wor
 
 ## Current compatibility evidence
 
+The [practical execution review](research/research-management/registry/PRACTICAL-EXECUTION.md) classifies all unfinished studies by the next material implementation, independently checked proof or required prerequisite. It is a work-selection policy, not new experimental evidence or a change to criterion verdicts.
+
 The [evidence review](research/research-management/planning-and-synthesis/PLAN-RECONCILIATION.md) records the scope of the work. The [live plan](PLAN.md) and [study registry](research/research-management/registry/README.md) list remaining criteria. The [architecture recommendations](research/research-management/planning-and-synthesis/ARCHITECTURE-RECOMMENDATIONS.md) cover all 29 numbered LL questions while leaving them open for separate project decisions.
 
 The [scenario adjacency audit](research/research-management/RT-00/RT-00-SCENARIO-ADJACENCY.md) adjudicates 83 scenario-bearing pairs from the frozen adjacency queue and replays the pinned contrast fixtures.

@@ -6,6 +6,10 @@ These repository-wide instructions apply to agents working on LLMLang. Follow ex
 
 Before making any project change, including adding or modifying functionality, read the relevant materials in `research/`. Start with the [research index](research/README.md) and follow the relevant studies, prototypes, and evidence. Use what applies to the proposed change and distinguish accepted decisions from research proposals and experimental results.
 
+## Research execution priorities
+
+Apply the [practical research execution plan](research/research-management/registry/PRACTICAL-EXECUTION.md) before proposing, scheduling, or continuing any research, including previously published protocols. A study MUST identify a concrete reusable implementation, integrated acceptance test, independently checked theorem tied to actual semantics, or a decision that materially affects a planned product deliverable. State the unresolved question, prior evidence, consuming code or decision, required artifacts, independent controls and bounded cost before measurement. Prefer real compiler, verifier, package, runtime, kernel and toolchain routes over stand-alone simulations. A minimal model or fixture is justified only as a necessary and reusable step tied to that route, a checked abstraction, or a discriminating regression. Do not repeatedly expand toy models, disconnected microbenchmarks, synthetic trials or proxy observations to consume quota or close checklist rows. If a prerequisite is unavailable, implement it when authorized and feasible, or record the blocker and defer; keep all original criteria and evidence intact. No research status, available quota or prior protocol authorizes a new run after the owner has stopped work. These execution priorities do not change language decisions or grant permission to release artifacts.
+
 ## Research handoff and completion
 
 Before running a study, read [the completion rules](PLAN.md#autonomous-research)
