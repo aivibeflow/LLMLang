@@ -148,6 +148,10 @@ def author(client):
         assert err["code"] in ("InvalidArguments", "ValidationFailed")
         assert client.call("inspect_workspace", dict(workspace_id=ws["workspace_id"]))["revision"] == ws["revision"]
     original_scoped = CASES["scoped"][0].replace("COPY", call)
+    grouped = original_scoped.replace("return if", "return ((if").replace("};", "}));")
+    edit = {**function("grouped", BYTE, grouped), "provided_contract": ids["scoped_rule"]}
+    ws = apply(client, ws, "grouped_scoped", [edit])
+    assert ws["identities"]["grouped"] == ids["scoped"]
     for name, source in {
         "sibling": original_scoped.replace("let saved = " + call, "let saved = fallback"),
         "tail_type": original_scoped.replace("23u8", "23u16"),
