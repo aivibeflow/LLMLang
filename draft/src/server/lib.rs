@@ -5854,9 +5854,7 @@ impl Server {
         Ok(providers)
     }
 
-    /// Recheck content identities before using restored catalog rows. This
-    /// does not require the other packages of a stale caller to be active.
-    fn revalidate_catalog(&self, state: &State) -> Result<()> {
+    fn revalidate_workspaces(&self, state: &State) -> Result<()> {
         for (id, workspace) in &state.workspaces {
             if !workspace.program.unified {
                 continue;
@@ -5876,6 +5874,13 @@ impl Server {
                 }
             }
         }
+        Ok(())
+    }
+
+    /// Recheck content identities before using restored catalog rows. This
+    /// does not require the other packages of a stale caller to be active.
+    fn revalidate_catalog(&self, state: &State) -> Result<()> {
+        self.revalidate_workspaces(state)?;
         for (id, program) in &state.snapshots {
             let check = || -> Result<()> {
                 if catalog_key(program)? != *id {
