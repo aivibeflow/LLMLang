@@ -111,11 +111,23 @@ native selection and the ABI adapter required new context checks.
   ledger `d7e87fe7b0d5941236cca229df812414e5b3042c1b2d28ab2b4f5e27a8f84cd7`
   and composition
   `b2c5ce12b6f90f739bac2a3e75d2cf598a401e420c920f69f51d9d2cf035b5b`.
-* The first isolated push still awaits the paired 44-row application
-  comparison, the final linked SQLite certificate restart and the read
-  restart control. The initial read driver reached both native levels
-  and exceeded its daemon startup allowance on reopen. The follow-up
-  extends only process startup time. No verification deadline was changed.
+* After checkpoint `819617c32bb6cf6feb02e59ac22d45b065908eb9`, all
+  outstanding checks finished. The 44-row stdlib application replay
+  produced identical File and SQLite evidence, including both stale
+  selections and 14 balance and 27 calculator observations per store
+  and optimization level. O0 and O3 are unchecked native observations.
+* Eight certificate cases passed across File and SQLite. They covered
+  cold and warm reuse, restart, corruption and wrong-key controls.
+  Each linked restart rechecked 56 package certificates with 76 history
+  hits, zero misses, zero direct solver starts and 55 distinct solver checks avoided.
+* The first read driver completed the native observations and exceeded
+  the daemon readiness window on restart. The paired run passed with
+  the startup wait increased from 10 to 360 seconds. Solver limits were
+  unchanged. The conditional frame summary and both application ownership
+  and pipe lowering receipts matched exactly. The [read context changes](implementation-073-075-integration-wave17-read.json) record the ten
+  changed digests against the earlier read-caller and read-interval
+  reports. Other fields of those two reports matched. The process scope
+  remains conditional and the generic read edit remains refused.
 * The compiler and managed protocol are conditional. Native observations
   remain unchecked. Neither the general File route nor U147 is closed.
   No release matrix, Darwin execution or shared CI result is claimed.
