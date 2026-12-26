@@ -1,0 +1,12 @@
+{
+  "command": [
+    "timeout",
+    "120",
+    "python3",
+    "-B",
+    "/workspace/audit.py",
+    "/workspace/seq-out"
+  ],
+  "exit": 0,
+  "elapsed_ns": 439927833
+}

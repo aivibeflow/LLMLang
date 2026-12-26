@@ -1,0 +1,14 @@
+{
+  "command": [
+    "timeout",
+    "900",
+    "python3",
+    "-B",
+    "research/formal-verification/RT-33/SEQUENCE-REPLAY-01/collect.py",
+    "f81f7050a68262db0080f5e768888965b66d078e",
+    "/workspace/seq/draft/build/server/target/debug/llmlang-server",
+    "/workspace/seq-out/raw.jsonl.gz"
+  ],
+  "exit": 0,
+  "elapsed_ns": 42625206135
+}

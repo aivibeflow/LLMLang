@@ -1,0 +1,19 @@
+{"subject": "first", "solver": ["/workspace/solver/bin/z3", "-in", "-smt2"], "ns": 18848025, "stdout": "unsat\n", "stderr": "", "exit": 0}
+{"name": "first", "route": "typed", "case": "exact", "status": "unsat", "polls": 5, "ns": 6095435276}
+{"name": "first", "route": "typed", "case": "short", "status": "refused", "polls": 2, "ns": 24189412}
+{"name": "first", "route": "typed", "case": "cancel", "status": "cancelled", "polls": 4, "ns": 4990384781}
+{"name": "first", "route": "typed", "case": "stale", "status": "refused", "polls": 2, "ns": 25758564}
+{"name": "first", "route": "wire", "case": "exact", "status": "unsat", "polls": 5, "ns": 5597061829}
+{"name": "first", "route": "wire", "case": "short", "status": "refused", "polls": 2, "ns": 90864319}
+{"name": "first", "route": "wire", "case": "cancel", "status": "cancelled", "polls": 4, "ns": 4626988099}
+{"name": "first", "route": "wire", "case": "stale", "status": "refused", "polls": 2, "ns": 44806642}
+{"subject": "zip", "solver": ["/workspace/solver/bin/z3", "-in", "-smt2"], "ns": 12733331, "stdout": "unsat\n", "stderr": "", "exit": 0}
+{"name": "zip", "route": "typed", "case": "exact", "status": "unsat", "polls": 7, "ns": 4025711496}
+{"name": "zip", "route": "typed", "case": "short", "status": "refused", "polls": 2, "ns": 19902208}
+{"name": "zip", "route": "typed", "case": "cancel", "status": "cancelled", "polls": 4, "ns": 2901802250}
+{"name": "zip", "route": "typed", "case": "stale", "status": "refused", "polls": 2, "ns": 23483655}
+{"name": "zip", "route": "wire", "case": "exact", "status": "unsat", "polls": 7, "ns": 3124055304}
+{"name": "zip", "route": "wire", "case": "short", "status": "refused", "polls": 2, "ns": 22825476}
+{"name": "zip", "route": "wire", "case": "cancel", "status": "cancelled", "polls": 4, "ns": 3684684051}
+{"name": "zip", "route": "wire", "case": "stale", "status": "refused", "polls": 2, "ns": 219486488}
+{"rpc_ns": {"setup": 5908081196, "capabilities": 388453776, "exact": 18611637165, "short": 18726948, "cancel": 15972579684, "stale": 120895170}, "jobs": 16, "rejected_mutations": 8, "disagreements": 0, "false_admissions": 0}
