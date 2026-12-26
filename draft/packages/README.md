@@ -20,6 +20,11 @@ The [Linux framing publication](bootstrap_spg_framing/README.md) and
 with exact content-addressed pins. Import that closure into its own
 catalog. The table above describes the historical labeled selections.
 
+The [Linux examples](../examples/profiles/linux-x86_64/README.md)
+reuse those unified builtin and syscall roots. They select their own
+[extended stdlib and arithmetic packages](profiles/linux-examples)
+in a separate catalog.
+
 Import dependencies before their consumers. Follow the
 [MCP bootstrap guide](../docs/bootstrap.md) for the import steps.
 Superseded historical snapshots remain recoverable from Git history.
@@ -28,9 +33,9 @@ Superseded historical snapshots remain recoverable from Git history.
 
 [Check the roster](../../tools/check_unified_coverage.py) from the
 repository root with `python3 -B tools/check_unified_coverage.py`.
-Count stored rows per selection. The 23 product directories contain
-732 function rows before and after the stdio replacement at `42effe3e`.
-Each has a single version. The historical comparison still covers 694
+Count stored rows per selection. The 31 product directories contain
+788 function rows, including 56 in the Linux example selection added
+after the stdio replacement. Each has a single version. The historical comparison still covers 694
 rows including 55 framing and four stdio inputs now held in test fixtures.
 
 | Live selection | Rows | Retention reason |
@@ -40,6 +45,8 @@ rows including 55 framing and four stdio inputs now held in test fixtures.
 | Hosted bootstrap compiler | 33 | Two public roots, 30 reachable helpers and one authenticated rewrite input |
 | Ten labeled examples | 18 | Default native build and process contracts, including eight private helpers |
 | Unified Linux providers | 38 | Independent builtin, syscall and stdlib selections of 4, 9 and 25 rows |
+| Unified example providers | 51 | 43 stdlib rows plus four each for calculator and balance |
+| Unified example programs | 5 | One Linux entry per program |
 | Unified framing and stdio | 59 | 55 current framing implementations and four replacement forwards |
 
 Across the 635 labeled rows, 582 distinct implementations have selected

@@ -1,7 +1,12 @@
 # Candidate Example Implementations
 
-The packages below build and run through the native MCP server. Each function
-body is available as `canonicalBody` in the package's `functions.json` debug dump.
+Use the [current Linux x86-64 selection](profiles/linux-x86_64/README.md)
+for both greetings, Echo, Calculator and Balance Transfer with the unified
+MCP server. It includes the import order and clean restore checks.
+
+The original labeled programs below remain in use by the native MCP
+build suite and archival comparisons. Their `functions.json` debug dumps
+include each function's `canonicalBody`.
 
 ## Rules
 
