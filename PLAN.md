@@ -855,7 +855,7 @@ The [RT-38 research plan](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/
   [Study `os-kernel-boundary`](research/research-management/registry/stage-6.json)
 - [ ] [OS-02 Components and resources](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-02-components-and-resources) — Compare hierarchical delegation with central allocation under pressure, revocation and service replacement.
   [Study `os-resource-domains`](research/research-management/registry/stage-6.json)
-- [ ] [OS-03 Asynchronous IPC](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-03-asynchronous-ipc) — Compare synchronous calls, readiness events and queued completions under load, cancellation and peer failure.
+- [ ] [OS-03 Asynchronous IPC](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-03-asynchronous-ipc) — Compare synchronous calls, readiness events and queued completions under load, cancellation and peer failure. The [completion review](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REVIEW.md) closes c1 for the registered Linux schedules. Keep c2 open for matched measurements of all three transports on named hardware.
   [Study `os-async-ipc`](research/research-management/registry/stage-6.json)
 - [ ] [OS-04 CPU policy and scaling](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/README.md#os-04-cpu-policy-and-scaling) — Test interactive, periodic and background work under competing schedulers and per-core queues.
   [Study `os-scheduling`](research/research-management/registry/stage-6.json)

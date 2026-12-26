@@ -791,20 +791,22 @@
         "eventfd1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-EVENTFD-01/REPORT.md",
         "cqlease1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md",
         "cqwake1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-WAKE-01/REPORT.md",
-        "cqcut1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REPORT.md"
+        "cqcut1": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REPORT.md",
+        "cqcut1-review": "research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REVIEW.md"
       },
       "criteria": [
         {
           "id": "c1",
           "test": "Replay reordered replies, coalesced notifications, wraparound, queue saturation, cancellation and peer death against a separate operation model. Check terminal outcomes, authority transfer and buffer lifetime.",
-          "status": "open",
+          "status": "met",
           "evidence": [
             "cq1",
             "cq2",
             "eventfd1",
             "cqlease1",
             "cqwake1",
-            "cqcut1"
+            "cqcut1",
+            "cqcut1-review"
           ]
         },
         {

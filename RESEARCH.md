@@ -4596,6 +4596,7 @@ The [registry guide](research/research-management/registry/README.md) explains t
   - [CQ-LEASE-01 — Linux descriptor transfer through wrap and peer exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-LEASE-01/REPORT.md)
   - [CQ-WAKE-01 — Linux poll across arming, sleep and rearming](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-WAKE-01/REPORT.md)
   - [RT-38 OS-03 · Recovery after publishing replies without signalling](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REPORT.md)
+  - [RT-38 OS-03 · Review of completion delivery after peer exit](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/CQ-CUT-01/REVIEW.md)
 - **os-namespace-routing** (completed) — Can applications customize resource lookup without changing the authority or identity of existing open objects?
   - [RT-38 OS-05 · os-namespace-routing/c1 · protocol 1](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/protocol.md)
   - [RT-38 OS-05 · Two client roots and translator launches](research/runtime-and-systems/RT-38/GENERAL-PURPOSE-OS/OS-05-C1/REPORT.md)

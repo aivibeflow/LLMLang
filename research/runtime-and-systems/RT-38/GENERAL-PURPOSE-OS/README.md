@@ -123,7 +123,7 @@ The [Linux lease and completion run](CQ-LEASE-01/REPORT.md) checked reversed rep
 
 The [Linux wake experiment](CQ-WAKE-01/REPORT.md) observed a sleeping waiter drain 100 records from 128 slots after one signal. Omitting the recheck stranded both records in the paired gap control.
 
-The [interrupted publication study](CQ-CUT-01/REPORT.md) recovered 65 committed replies and retired the remaining 63 requests after a producer exited before signalling. The [protocol](CQ-CUT-01/protocol.md) covers c1 pending independent review.
+The [interrupted publication study](CQ-CUT-01/REPORT.md) recovered 65 committed replies and retired the remaining 63 requests after a producer exited before signalling. The [independent review](CQ-CUT-01/REVIEW.md) closes c1 for the [registered Linux schedules](CQ-CUT-01/protocol.md). The c2 comparison of three transports on named hardware remains open.
 
 ## OS-04 CPU policy and scaling
 
