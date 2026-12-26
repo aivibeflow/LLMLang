@@ -1,8 +1,10 @@
 """Read the current named wire roster without re-running the publication matrix."""
 
+import argparse
 from collections import Counter
 from hashlib import sha256
 import json
+from pathlib import Path
 
 from bootstrap_current_unified_boundary_e2e import varint
 from labeled_named_roster import DRAFT, archived_function_rows, independent_decoder, records
@@ -49,8 +51,8 @@ def manifest(path, decode, bindings, reachable):
     assert sorted(mapped) == sorted(bindings), path
 
 
-def audit():
-    wave = json.loads((DRAFT / "reports/implementation-073-075-integration-wave11.json").read_bytes())
+def read_selection(draft):
+    wave = json.loads((draft / "reports/implementation-073-075-integration-wave11.json").read_bytes())
     wave["unified"]["examples/profiles/managed/managed_balance_transfer"] = dict(
         rows=3, pins="aa313b564d3cd7e05aa2debe8522d5d67d4a2dc4e23773c182bf16a2685d7d2a"
     )
@@ -61,7 +63,7 @@ def audit():
     providers = {}
     dependencies = {}
     for path, selection in wave["unified"].items():
-        p = DRAFT / path
+        p = draft / path
         rows = archived_function_rows(p)
         assert selection == dict(rows=len(rows), pins=digest(sorted(rows)))
         interfaces = {i: (n, c, s) for i, n, c, s in records(p, "interfaces", (2, 3, 4, 5))}
@@ -179,9 +181,38 @@ def audit():
             ("bootstrap_rust_compiller", 9),
         )
     }
-    assert digest(selected) == "03d1a8f9cb3af6caffbf28f4cd251d37d078cf57638e3b0c3ea24a670ab51da4"
+    return selected, counts
+
+
+def compare_contexts(previous, current):
+    """Allow reordered calls and changed contexts, preserving edge multiplicity."""
+    assert previous.keys() == current.keys()
+    changes = {}
+    for path, selection in current.items():
+        before, after = previous[path].copy(), selection.copy()
+        old_edges, new_edges = before.pop("edges"), after.pop("edges")
+        assert before == after, path
+        assert Counter(e[:3] for e in old_edges) == Counter(e[:3] for e in new_edges), path
+        changed = sum((Counter(new_edges) - Counter(old_edges)).values())
+        if changed:
+            changes[path] = changed
+    return changes
+
+
+def audit(previous_draft=None):
+    selected, counts = read_selection(DRAFT)
+    assert digest(selected) == "142df9fd83bc6dba89499e46e444bbe255e5e37ad6f18803b6765768d260db05"
+    if previous_draft is not None:
+        previous, _ = read_selection(previous_draft)
+        assert digest(previous) == "03d1a8f9cb3af6caffbf28f4cd251d37d078cf57638e3b0c3ea24a670ab51da4"
+        changes = compare_contexts(previous, selected)
+        print("Changed call contexts", sum(changes.values()), changes)
     print(len(selected), dict(counts), digest(selected))
 
 
 if __name__ == "__main__":
-    audit()
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--previous-draft", type=Path, help="compare with the Wave 17 draft directory")
+    if not __debug__:
+        parser.error("audit requires assertions")
+    audit(parser.parse_args().previous_draft)

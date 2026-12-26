@@ -40,6 +40,16 @@ with ordinary MCP changes, verification and commit. It first recreates
 the prior 43-row selection, then updates the four stdlib imports. Use
 `--author-store sqlite` for SQLite authoring. It compares every
 package file except the two run-specific verification history files.
+
+If caller imports fail because their call obligations have gone stale,
+use `--refresh-consumers` in place of `--regenerate`. This mode imports
+the active providers into an empty store and reissues Hello, Echo,
+Balance Transfer and Calculator through MCP. It rejects changes outside
+the verification obligations, run histories and their indexes. It keeps
+the generated packages under `WORK/generated` and replays clean Git
+copies of those packages. The checked-in directories stay untouched.
+Use a separate work directory for each author store.
+
 Replay clones each package with Git, checks all files, restores the
 ten selections in fresh File and SQLite stores, and writes build
 inputs to `file.json` and `sqlite.json` in the output directory. The SQLite
