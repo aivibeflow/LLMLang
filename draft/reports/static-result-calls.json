@@ -1,0 +1,50 @@
+{
+  "current": "14c71715155ed9098797b7cb1e88ed47ef93fabbbd2fd36dc8e5edfe46181472",
+  "previous": "7f627eb73503b755eac60d805f665d98110ce34667bef3b85dcff167a8247db2",
+  "projections": [
+    {
+      "claim": "28e4e55966f8583e5062695b02529dd5df7224379913104cce27df67b3528a2b",
+      "contract": "9eada0f22b42241f5a5556fe7867a32b6ba395e945ff0b673d55f096c72e5e3b",
+      "implementation": "1c3c88fbda884969a8cc2276c6171a7badcb65865e675532e04c306ccf6bc346",
+      "payload_bytes": 304,
+      "payload_sha256": "2abd578af8898da5b442584087dcd5d51d2c45eab8a2b8aebe2d4562e7cc19f3",
+      "query": "e412136a85856885c25cc8dab8ad30564c991edd2de8d3264c7293d580e38b6d",
+      "rule": "266bbbfa92f0a028dcd1dc1c0812bc6e8693d7698340d4cedd24b8c7c53aaf0d",
+      "semantics": [
+        "2.5.8.1.1",
+        "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+      ],
+      "slot": "[\"statics\",\"counter\",\"f38a6d3cd7e0a35caba26335015fa133050a66760f35e104d996bea78d0b494d\"]",
+      "structure": "4259cf844784d64616fb3748a58557a01e895f2e3f9e03ed5e5b2bd81527471f",
+      "tools": {
+        "checker_executable": "fcd06852931d36b13e6d3f7965c81a068f5cfe2f3c5e7da2d91af500f8f1bfda",
+        "configured_producer_executable": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+        "format": "alethe/carcara-qf-lia-v1"
+      },
+      "wire_bytes": 491,
+      "wire_sha256": "017ca57e1eaf006ad475f3dbeea75d90c17bba951136f8c27a8a2fe71df14c17"
+    },
+    {
+      "claim": "aef2d02167ef102854b41ddbed11b49819bcbb36c5b78aac569741179a86ba9d",
+      "contract": "9eada0f22b42241f5a5556fe7867a32b6ba395e945ff0b673d55f096c72e5e3b",
+      "implementation": "44bcfb466873a0d4659fb83e08e33b487e29980e0016e9af6ff0024ba8d3069c",
+      "payload_bytes": 304,
+      "payload_sha256": "1e17d2c32bb20c084ba5e79e8b52a177957e0c949594533067e0a59726ff1e37",
+      "query": "4fd38f619ed9da5eb435f96e73b0d97fc96d31b9f34efc54dc696e7a554a2c49",
+      "rule": "266bbbfa92f0a028dcd1dc1c0812bc6e8693d7698340d4cedd24b8c7c53aaf0d",
+      "semantics": [
+        "2.5.8.1.1",
+        "455f7cd2d2d7a113645df451b5b3bed3ddfe1d98099b71eabae516d4060c11e6"
+      ],
+      "slot": "[\"statics\",\"counter\",\"f241ca2fbcfa0049838319fe08cc043f9ed9ea4ec65f9be6b47e5e1bb2e9ebbb\"]",
+      "structure": "4259cf844784d64616fb3748a58557a01e895f2e3f9e03ed5e5b2bd81527471f",
+      "tools": {
+        "checker_executable": "fcd06852931d36b13e6d3f7965c81a068f5cfe2f3c5e7da2d91af500f8f1bfda",
+        "configured_producer_executable": "6aecddf466552b83bb5883756c7955e0c9d5ddcc6d7f45b48c2f6e06a741b102",
+        "format": "alethe/carcara-qf-lia-v1"
+      },
+      "wire_bytes": 491,
+      "wire_sha256": "63a5196424e9b33c12a414da417e1a9698b2ff8e5d3fce85fcbbb9f280d1c5a6"
+    }
+  ]
+}

@@ -80,8 +80,23 @@ existing `parent_record` tree and the selected layout chain, including a
 record with structure fields and no parents. Require an explicit record
 at each occurrence. No call, partial completion, move, enum conversion,
 word cast, cleanup or resource can enter the static value. The profile
-currently requires Linux x86-64, copyable declarations and an empty
-function contract. All applicable construction obligations belong to
+currently requires Linux x86-64 and copyable declarations. The function
+contract may be empty. A flat unsigned direct return also supports identical
+provided and required pins for one unconditional `ensures` rule, exactly
+`record_result(n = 42, other = 5)` for these two fields and values.
+Construct the complete mapping in declaration order from the checked
+values and compare it to the stored predicate during graph admission.
+The ordinary result verifier checks the original body separately.
+
+For flat unsigned fields, retain the original expression AST. Evaluate
+literal leaves, same-width checked addition, subtraction, multiplication,
+division by a nonzero value and proof-mode unsigned conversions by
+structural recursion. Check each node against its own declared width.
+The two operands are smaller closed trees. Neither a binding nor a call,
+loop, state observation, effect or allocation is a leaf. This establishes
+termination independently of the postcondition. A failed intermediate
+rejects the expression before a parent can discard its value.
+All applicable construction obligations belong to
 the exact function. This adds no `record_result` inference.
 
 ### Flat record mutation with static contracts (005, 008, 009, 011, 012, 014, 018)

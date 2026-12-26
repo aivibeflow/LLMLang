@@ -19,7 +19,6 @@ def digest(value):
 
 
 def validate(client, work, ids, manifest, other, generated, package=False, cold=False):
-    owner, name = OWNER, "counter"
     response = verify(client, work)
     stats = response["cache_stats"]
     report = response["report"]["report"]
@@ -34,21 +33,26 @@ def validate(client, work, ids, manifest, other, generated, package=False, cold=
     assert (row.get("verification_run_reuse", {}).get("source") == "package") == package
     assert "static_revision" not in row and row["status"] == "VERIFIED"
     assert row["solver_check"] is generated
+    return check_construction(ids, manifest, row, generated, 0, other)
+
+
+def check_construction(ids, manifest, row, generated, n, other):
+    owner, name = OWNER, "counter"
     key = json.dumps([owner, name], separators=(",", ":"))
     content = dict(name=name, struct_impl_hash=ids["state"],
                    canonical_initializer=slot(ids, ids["init"])["canonical_initializer"])
     revision = canonical_row_digest(key, content).hex()
     assert json.loads(ids[name]) == [owner, name, revision]
     subject = ids["init"]
-    assert row["state"] == dict(n=0, other=other)
+    assert row["state"] == dict(n=n, other=other)
     premise = digest(["closed-record-construction/v1", subject, ids["state"], ids["bound"],
                       ids["type"], ids["layout"]])
     # Independently spell the entire typed query, including the unconstrained-by-rule
     # second field. A stale proof of the first projection must still miss.
     wire = "(set-logic QF_LIA)\n"
-    for i, value in enumerate((0, other)):
+    for i, value in enumerate((n, other)):
         wire += f"(declare-const slot_{premise}_{i} Int)\n(assert (= slot_{premise}_{i} {value}))\n"
-    wire += f"(assert (not (= slot_{premise}_0 0)))\n(check-sat)\n(exit)\n"
+    wire += f"(assert (not (= slot_{premise}_0 {n})))\n(check-sat)\n(exit)\n"
     fmt = "alethe/carcara-qf-lia-v1"
     semantics = [manifest["language_version"], manifest["language_component_registry_digest"]]
     query = digest(["llmlang-certificate-query/v1", fmt, semantics, wire])
@@ -77,6 +81,19 @@ def validate(client, work, ids, manifest, other, generated, package=False, cold=
 
 def tables(client):
     return client.call("inspect_spg", {"package_name": OWNER, "mode": "raw"})["tables"]
+
+
+def git_recovery(root, updated):
+    repo = root / "git"
+    shutil.copytree(updated["package_path"], repo / OWNER)
+    def git(*args):
+        subprocess.run(["git", "-C", repo, *args], check=True)
+    git("init", "-q")
+    git("add", OWNER)
+    git("-c", "user.name=MCP", "-c", "user.email=test@example.invalid", "commit", "-qm", "Export")
+    clean = root / "clean"
+    git("clone", "-q", "--no-local", ".", str(clean))
+    return clean
 
 
 def exercise(binary, root, store, damage):
@@ -115,15 +132,7 @@ def exercise(binary, root, store, damage):
         assert all("certificate" in r for r in after["verification_runs"].values())
         assert len(after["versions"]) == 1 and len(after["static_variables"]) == 2
         assert ids["counter"] not in after["static_variables"]
-        repo = root / "git"
-        shutil.copytree(updated["package_path"], repo / OWNER)
-        def git(*args):
-            subprocess.run(["git", "-C", repo, *args], check=True)
-        git("init", "-q")
-        git("add", OWNER)
-        git("-c", "user.name=MCP", "-c", "user.email=test@example.invalid", "commit", "-qm", "Export")
-        clean = root / "clean"
-        git("clone", "-q", "--no-local", ".", str(clean))
+        clean = git_recovery(root, updated)
     for restart in (False, True):
         with session(binary, target, store) as client:
             if not restart:

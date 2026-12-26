@@ -3531,6 +3531,13 @@ and affected selection through ordinary publication.
 
 The current toolchain admits the empty function contract for these
 closed constructors, including records without structure contracts.
+For a flat unsigned record the provided and required pins may also select
+the same single unconditional `record_result` guarantee. Spell every field
+in declaration order with its exact decimal result, as in
+`record_result(n = 42, other = 5)`. A direct record literal can use
+closed checked unsigned field expressions. Check the range at each
+operation, the divisor at each division and the destination width of
+each proof-mode conversion. Reject all other initializer calls.
 The supported Linux x86-64 profile checks one direct typed record
 return or a closed nested record tail expression. Require exact layout
 pins and copyable records without resources or cleanup. Verify the

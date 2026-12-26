@@ -100,7 +100,7 @@ impl Plan {
 mod tests {
     use super::*;
     use crate::{native, publication, RuntimeProfile, Server};
-    use serde_json::json;
+    use serde_json::{json, Value};
     use std::{fs, process::Command};
 
     fn publish(
@@ -193,6 +193,63 @@ mod tests {
             snapshot["version_hash"].as_str().unwrap().into(),
             llmlang_spg::semantic_identity::static_revision(staged["identities"]["slot"].as_str().unwrap()).unwrap().1.content_hash,
         ))
+    }
+
+    #[test]
+    fn native_static_closed_arithmetic_matches_checked_projection() -> Result<()> {
+        use crate::changes::initializer_fixture as init;
+        for store in [crate::StateStore::File, crate::StateStore::Sqlite] {
+            let dir = crate::tests::private_state_directory();
+            let mut server = Server::open_with_store(dir.path(), store)?;
+            let workspace = server.call("create_package", json!({
+                "name":"arithmetic", "unified":true,
+                "language_version":llmlang_spg::CALLABLE_EFFECTS_LANGUAGE_VERSION
+            }))?;
+            let mut stage = |key: &str, revision: Value, operations: Value| {
+                server.call("apply_change_set", json!({"workspace_id":workspace["workspace_id"],
+                    "expected_revision":revision,"idempotency_key":key,"operations":operations}))
+            };
+            let mut ops = init::declarations();
+            ops.extend([
+                json!({"op":"put_structure","id":"state","name":"arithmetic.State","parents":[],
+                    "copy_policy":"copyable","fields":[{"name":"n","type":"U8"}]}),
+                json!({"op":"put_contract","id":"claim","rules":[{"kind":"ensures",
+                    "predicate":"record_result(n = 42)"}]}),
+                json!({"op":"put_function","id":"main","signature":"() -> ExitStatus",
+                    "arch":"x86_64","os":"linux","provided_contract":{"local":"empty"},
+                    "canonical_body":"{ return 9i32; }"}),
+                json!({"op":"put_interface","id":"entry","name":"arithmetic.main",
+                    "signature":"() -> ExitStatus","public_contract":{"local":"empty"}}),
+                json!({"op":"bind","interface":{"local":"entry"},"implementation":{"local":"main"},
+                    "arch":"x86_64","os":"linux","expected_implementation":null}),
+                json!({"op":"set_entry_point","implementation":{"local":"main"},"expected_implementation":null}),
+            ]);
+            let types = stage("types", json!(0), json!(ops))?;
+            let pin = types["identities"]["state"].as_str().unwrap();
+            let claim = types["identities"]["claim"].as_str().unwrap();
+            let body = stage("body", types["revision"].clone(),
+                json!([init::constructor(pin, "n: (6u8 * 8u8) - 6u8", claim)]))?;
+            let selected = stage("slot", body["revision"].clone(),
+                json!([init::slot(pin, body["identities"]["init"].as_str().unwrap(), claim)]))?;
+            server.call("commit_workspace", json!({"workspace_id":workspace["workspace_id"],
+                "expected_revision":selected["revision"]}))?;
+            let program = server.active_unified("arithmetic")?.unwrap().1;
+            let plan = publication::target_members(&server, program, native::LINUX_X86_64, false)?.static_plan()?;
+            assert_eq!(plan.0.len(), 1);
+            let symbol = format!("llmlang_slot_{}", plan.0[0].0);
+            let source = plan.definitions(true)? + &plan.startup("fn main(){ hook(); }", "main")?
+                + &format!("fn hook(){{unsafe {{let s=(&*core::ptr::addr_of!({symbol})).assume_init_ref(); assert_eq!(s.0,42u8);}}}}");
+            let path = dir.path().join("arithmetic.rs");
+            let exe = dir.path().join("probe");
+            fs::write(&path, source)?;
+            for level in ["opt-level=0", "opt-level=3"] {
+                let build = Command::new("rustc").args(["--edition=2021", "-C", level])
+                    .arg(&path).arg("-o").arg(&exe).output()?;
+                assert!(build.status.success(), "{}", String::from_utf8_lossy(&build.stderr));
+                assert!(Command::new(&exe).status()?.success());
+            }
+        }
+        Ok(())
     }
 
     #[test]

@@ -358,10 +358,10 @@ impl crate::Graph {
             let Row::ExactStructureType(t) = &type_node.object().row else { return Err(unsupported()) };
             let layout = self.get("structure_layouts", &[&t.layout_hash]).ok_or_else(unsupported)?;
             let Row::ExactStructureLayout(l) = &layout.object().row else { return Err(unsupported()) };
-            // Only the existing empty function contract. The AST itself must
-            // prove purity, totality and infallibility independently.
-            if required != "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509"
-                || f.provided_contract_hash != required || f.arch != "x86_64" || f.os != "linux"
+            // Equality discharges refinement. Both admitted contract shapes
+            // have no preconditions. Never use the guarantee to evaluate a field.
+            let empty = required == "64c403697f350a26eb0975dfcc435f150dc1d4912fc338804b7edb936caa2509";
+            if f.provided_contract_hash != required || f.arch != "x86_64" || f.os != "linux"
                 || l.target_abi_profile.abi != "linux-x86_64-sysv" || l.target_abi_profile.version != 1
                 || &l.struct_impl_hash != pin
                 || sig.function_signature_content != format!(r#"() -> {{"struct_impl_hash":"{pin}"}}"#)
@@ -381,10 +381,72 @@ impl crate::Graph {
             } else {
                 closed_record_return(&declaration, pin, ty, &f.canonical_body)?
             };
+            if !empty {
+                let mut rules = self.objects_in_tables(&["contract_rules"]).filter_map(|node| {
+                    let Row::ContractRule(rule) = &node.object().row else { return None };
+                    (rule.contract_hash == required).then_some(rule)
+                });
+                let rule = rules.next().ok_or_else(unsupported)?;
+                if rules.next().is_some() || rule.kind != "ensures"
+                    || !declaration.parents.is_empty() || declaration.fields.is_empty()
+                    || parts.len() != declaration.fields.len() + 1
+                {
+                    return Err(unsupported());
+                }
+                // Cold admission checks the complete constant projection too.
+                // Normal verification separately proves record_result from source.
+                let mut fields = Vec::new();
+                for (field, part) in declaration.fields.iter().zip(&parts) {
+                    let StaticPart::Scalar { kind, literal } = part else { return Err(unsupported()) };
+                    if !matches!(kind.as_str(), "U8" | "U16" | "U32" | "U64") {
+                        return Err(unsupported());
+                    }
+                    fields.push(format!("{} = {literal}", field.name));
+                }
+                let expected = format!("record_result({})", fields.join(", "));
+                if rule.predicate.as_ref().and_then(Value::as_str) != Some(expected.as_str()) {
+                    return Err(invalid("static initializer requires the exact unsigned record_result"));
+                }
+            }
             result.insert(node.object().storage_key.clone(), parts);
         }
         Ok(result)
     }
+}
+
+/// Interpret only closed, fixed-width unsigned constructor expressions.
+/// Check every intermediate before its parent, even when later operations
+/// would mask overflow. Recursion strictly decreases the finite AST.
+pub fn closed_unsigned(expr: &crate::canonical_ast::Expression) -> Option<(crate::canonical_ast::ScalarType, u64)> {
+    use crate::canonical_ast::{CheckedArithmetic as Op, ConversionMode, Expression as E, ScalarType as T};
+    let (ty, result) = match expr {
+        E::Integer { ty, value } => {
+            let n = value.parse::<u64>().ok()?;
+            if n.to_string() != *value { return None; }
+            (*ty, n)
+        }
+        E::CheckedArithmetic { operator, left, right } => {
+            let (ty, a) = closed_unsigned(left)?;
+            let (other, b) = closed_unsigned(right)?;
+            if ty != other { return None; }
+            let n = match operator {
+                Op::Add => a.checked_add(b)?,
+                Op::Subtract => a.checked_sub(b)?,
+                Op::Multiply => a.checked_mul(b)?,
+                Op::Divide => a.checked_div(b)?,
+                Op::Remainder => return None,
+            };
+            (ty, n)
+        }
+        E::IntegerConversion { source, target, mode: ConversionMode::Proof, operand } => {
+            let (ty, n) = closed_unsigned(operand)?;
+            if ty != *source { return None; }
+            (*target, n)
+        }
+        _ => return None,
+    };
+    (matches!(ty, T::U8 | T::U16 | T::U32 | T::U64) && ty.integer_contains(i128::from(result)))
+        .then_some((ty, result))
 }
 
 /// A direct, total constructor for ADR-062. Callers supply the resolved
@@ -403,6 +465,14 @@ pub fn closed_record_return(declaration: &Declaration, pin: &str, ty: &str, ast:
     for (field, actual) in declaration.fields.iter().zip(fields) {
         let MemberType::Scalar(kind) = &field.kind else { return Err(unsupported()) };
         let scalar = kind.to_ascii_lowercase();
+        if matches!(kind.as_str(), "U8" | "U16" | "U32" | "U64") {
+            let expr = serde_json::from_value(actual["value"].clone())?;
+            let (ty, n) = closed_unsigned(&expr).ok_or_else(unsupported)?;
+            if serde_json::to_value(ty)? != scalar { return Err(unsupported()); }
+            expected.push(json!({"name":field.name,"ty":scalar,"value":expr}));
+            parts.push(StaticPart::Scalar { kind: kind.clone(), literal: n.to_string() });
+            continue;
+        }
         let literal = &actual["value"]["value"];
         // I64 has its original numeric AST variant. Other fixed
         // integers carry canonical decimal strings and a width.
@@ -411,7 +481,7 @@ pub fn closed_record_return(declaration: &Declaration, pin: &str, ty: &str, ast:
             "Bool" => (json!({"kind":"bool","value":literal}), literal.to_string()),
             "I64" => (json!({"kind":"i64","value":literal}),
                       literal.as_i64().ok_or_else(unsupported)?.to_string()),
-            "I8" | "I16" | "I32" | "U8" | "U16" | "U32" | "U64" =>
+            "I8" | "I16" | "I32" =>
                 (json!({"kind":"integer","ty":scalar,"value":literal}),
                  literal.as_str().ok_or_else(unsupported)?.to_owned()),
             _ => return Err(unsupported()),

@@ -14,14 +14,15 @@ def layouts(structure=local("state")):
 
 def constructor(ids, fields, **changes):
     pin = ids["state"]
-    return dict({"op": "put_function", "id": "init", "provided_contract": ids["empty"],
+    return dict({"op": "put_function", "id": "init", "provided_contract": ids.get("claim", ids["empty"]),
                  "signature": '() -> {"struct_impl_hash":"' + pin + '"}',
                  "arch": "x86_64", "os": "linux",
                  "canonical_body": "{ return Record_" + pin + " { " + fields + " }; }"}, **changes)
 
 
 def slot(ids, implementation, name="counter", previous=None):
-    call = f'call("{implementation}", "{ids["empty"]}")'
+    required = ids.get("claim", ids["empty"])
+    call = f'call("{implementation}", "{required}")'
     op = {"op": "put_static_variable", "structure": ids["state"], "name": name,
           "canonical_initializer": call, "id": name}
     if previous:
