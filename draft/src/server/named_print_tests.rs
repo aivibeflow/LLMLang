@@ -60,6 +60,7 @@ fn corpus() {
     let mut implementations = BTreeSet::new();
     assert_eq!(inventory["unified"].as_object().unwrap().len(), 39);
     let (mut rows, mut foreign) = (0, 0);
+    let mut historical_literals = 0;
     for (path, selection) in inventory["unified"].as_object().unwrap() {
         let (program, _) = crate::Server::load_snapshot(&root.join(path)).unwrap();
         let mut package = program.package();
@@ -78,7 +79,17 @@ fn corpus() {
             );
             // The alternate spelling comes from the original token tree. Never
             // reconstruct presentation names from normalized binding IDs.
-            let tokens = source.parse::<TokenStream>().unwrap().to_string();
+            let stream = source.parse::<TokenStream>().unwrap();
+            // Wave 11 inventory only. Quoted bootstrap protocol bytes are
+            // opaque to the source type checker. Never edit them by spelling.
+            if source.contains("Usize") || source.contains("ISize") {
+                assert!(path.ends_with("/bootstrap_rust_compiller"), "{path} {pin}");
+                let mut names = Vec::new();
+                identifiers(stream.clone(), &mut names);
+                assert!(!names.iter().any(|n| n == "Usize" || n == "ISize"), "{path} {pin}");
+                historical_literals += 1;
+            }
+            let tokens = stream.to_string();
             let mut trial = format!("/* calculator_ops write_all total_scalar try_arithmetic */\r\n{tokens}\t");
             if source.starts_with("// stdlib ") {
                 // The provider receipt selects the graph. TokenStream omits comments.
@@ -110,6 +121,7 @@ fn corpus() {
             }
         }
     }
+    assert_eq!(historical_literals, 16);
     assert_eq!((rows, foreign, implementations.len()), (625, 10, 358));
     assert!(failures.is_empty(), "{}", failures.join("\n"));
 }
