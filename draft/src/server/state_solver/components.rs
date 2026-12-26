@@ -99,6 +99,38 @@ pub(super) fn values(
         .collect()
 }
 
+fn operand(v: &Value, symbols: &BTreeMap<String, String>, call: &Value) -> Result<String> {
+    let actuals = list(&call["arguments"])?;
+    if let Some(op) = v.get("arithmetic") {
+        let op = text(op)?;
+        if !matches!(op, "+" | "-") {
+            return Err(invalid("invalid projected scalar arithmetic"));
+        }
+        return Ok(format!(
+            "({op} {} {})",
+            operand(&v["left"], symbols, call)?,
+            operand(&v["right"], symbols, call)?
+        ));
+    }
+    if let Some(n) = v.get("constant") {
+        return constant(n);
+    }
+    if let Some(i) = v["formal"].as_u64() {
+        return value_at(
+            symbols,
+            text(
+                actuals
+                    .get(i as usize)
+                    .ok_or_else(|| invalid("missing projected actual"))?,
+            )?,
+        );
+    }
+    if v["result"] == true {
+        return value_at(symbols, text(&call["result"])?);
+    }
+    Err(invalid("invalid projected call predicate operand"))
+}
+
 // Weakest precondition for the executed call sequence. Fresh, bounded
 // results are universally quantified by the outer counterexample query.
 // A call's guarantee may only discharge goals after its own precondition.
@@ -109,26 +141,6 @@ pub(super) fn call_conditions(
     mut goal: String,
 ) -> Result<String> {
     for call in list(calls)?.iter().rev() {
-        let actuals = list(&call["arguments"])?;
-        let operand = |v: &Value| -> Result<String> {
-            if let Some(n) = v.get("constant") {
-                return constant(n);
-            }
-            if let Some(i) = v["formal"].as_u64() {
-                return value_at(
-                    symbols,
-                    text(
-                        actuals
-                            .get(i as usize)
-                            .ok_or_else(|| invalid("missing projected actual"))?,
-                    )?,
-                );
-            }
-            if v["result"] == true {
-                return value_at(symbols, text(&call["result"])?);
-            }
-            Err(invalid("invalid projected call predicate operand"))
-        };
         let mut guard = String::from("true");
         for flag in list(&call["guards"])? {
             let symbol = value_at(symbols, text(&construction["component_inputs"][1])?)?;
@@ -150,8 +162,8 @@ pub(super) fn call_conditions(
             };
             let term = format!(
                 "({op} {} {})",
-                operand(&rule["left"])?,
-                operand(&rule["right"])?
+                operand(&rule["left"], symbols, call)?,
+                operand(&rule["right"], symbols, call)?
             );
             let out = if rule["post"] == true {
                 &mut post

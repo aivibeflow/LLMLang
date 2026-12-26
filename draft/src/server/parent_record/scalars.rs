@@ -31,6 +31,59 @@ pub(crate) fn calls(row: &Value) -> Result<Vec<ResolvedCall>> {
         .collect()
 }
 
+// A finite expression tree cannot loop, suspend or call out. Checked
+// arithmetic can still fail. The independent body VC must exclude every
+// intermediate overflow under the exact, error-free public contract.
+fn pure(value: &ast::Expression) -> bool {
+    use ast::{
+        CheckedArithmetic::{Add, Subtract},
+        Expression::*,
+    };
+    match value {
+        Binding { .. } | I64 { .. } | Integer { .. } => true,
+        CheckedArithmetic {
+            operator: Add | Subtract,
+            left,
+            right,
+        } => pure(left) && pure(right),
+        _ => false,
+    }
+}
+
+// Use the same typed contract frontend as the provider proof. Bind names
+// to ordered formal slots before instantiating a particular occurrence.
+fn term(expr: &Value, names: &[&str]) -> Result<Value> {
+    let bad = || validation("expected a linear I64 public contract operand");
+    match expr["op"].as_str() {
+        // The shared frontend only binds result in a postcondition.
+        Some("variable") if expr["name"] == "result" => Ok(json!({"result":true})),
+        Some("variable") => {
+            let i = names
+                .iter()
+                .position(|name| expr["name"] == *name)
+                .ok_or_else(bad)?;
+            Ok(json!({"formal":i}))
+        }
+        Some("literal") => {
+            let n = expr["value"]
+                .as_str()
+                .and_then(|s| s.parse::<i64>().ok())
+                .ok_or_else(bad)?;
+            Ok(json!({"constant":n}))
+        }
+        Some("negate") if expr["args"][0]["op"] == "literal" => {
+            let n = format!("-{}", expr["args"][0]["value"].as_str().ok_or_else(bad)?)
+                .parse::<i64>()
+                .map_err(|_| bad())?;
+            Ok(json!({"constant":n}))
+        }
+        Some(op @ ("+" | "-")) => Ok(
+            json!({"arithmetic":op,"left":term(&expr["args"][0],names)?,"right":term(&expr["args"][1],names)?}),
+        ),
+        _ => Err(bad()),
+    }
+}
+
 pub(super) fn provider(
     package: &Package,
     reference: &ast::DirectCall,
@@ -55,11 +108,7 @@ pub(super) fn provider(
         || body.callable_kind != ast::ScalarCallableKind::Synchronous
         || !matches!(
             body.statements.as_slice(),
-            [ast::Statement::Return {
-                value: ast::Expression::Binding { .. }
-                    | ast::Expression::I64 { .. }
-                    | ast::Expression::Integer { .. }
-            }]
+            [ast::Statement::Return {value}] if pure(value)
         )
     {
         return Err(validation("expected an ordinary pure I64 scalar leaf"));
@@ -76,41 +125,38 @@ pub(super) fn provider(
                 .ok_or_else(|| validation("invalid scalar formal"))
         })
         .collect::<Result<Vec<_>>>()?;
+    let params = names.iter().map(|&name| (name, "i64")).collect::<Vec<_>>();
     let mut rules = Vec::new();
     for rule in package.tables["contract_rules"]
         .values()
         .filter(|r| r["contract_hash"] == *contract)
     {
-        let bad = || validation("expected one direct I64 comparison per scalar contract rule");
-        let tokens = rule["predicate"]
-            .as_str()
-            .ok_or_else(bad)?
-            .split_ascii_whitespace()
-            .collect::<Vec<_>>();
-        let [lhs, op, rhs] = tokens.as_slice() else {
-            return Err(bad());
-        };
+        let bad = || validation("expected a direct I64 comparison and no error outcomes");
         let post = rule["kind"] == "ensures";
-        let operand = |s: &str| -> Result<Value> {
-            if post && s == "result" {
-                return Ok(json!({"result":true}));
-            }
-            if let Some(i) = names.iter().position(|n| *n == s) {
-                return Ok(json!({"formal":i}));
-            }
-            let n = s.parse::<i64>().map_err(|_| bad())?;
-            if n.to_string() != s {
-                return Err(bad());
-            }
-            Ok(json!({"constant":n}))
-        };
-        if (!post && rule["kind"] != "requires")
-            || !matches!(*op, "==" | "!=" | "<" | "<=" | ">" | ">=")
-            || (post && *lhs != "result")
-        {
+        if !post && rule["kind"] != "requires" {
             return Err(bad());
         }
-        rules.push(json!({"rule_hash":rule["rule_hash"],"post":post,"left":operand(lhs)?,"op":op,"right":operand(rhs)?}));
+        let clauses = crate::scalar_backend::clauses(&[rule], &params, "i64")?;
+        let ir = crate::contract_frontend::compile(&clauses)?.ir;
+        let [expr] = ir[if post { "ensures" } else { "requires" }]
+            .as_array()
+            .ok_or_else(bad)?
+            .as_slice()
+        else {
+            return Err(bad());
+        };
+        let op = expr["op"].as_str().ok_or_else(bad)?;
+        if !matches!(op, "==" | "!=" | "<" | "<=" | ">" | ">=") {
+            return Err(bad());
+        }
+        let left = term(&expr["args"][0], &names)?;
+        if post && left["result"] != true {
+            return Err(bad());
+        }
+        rules.push(json!({
+            "rule_hash":rule["rule_hash"], "post":post, "op":op,
+            "left":left, "right":term(&expr["args"][1],&names)?
+        }));
     }
     if !rules.iter().any(|r| r["post"] == true) {
         return Err(validation(
@@ -148,8 +194,8 @@ pub(super) fn lower(block: &mut syn::Block, calls: &[Value]) -> Result<()> {
             }
             let symbol = native::source_symbol(expected["callee_impl_hash"].as_str().unwrap());
             // The ordinary scalar ABI wraps even an unconditional return
-            // in Result. The provider gate admits only a parameter or
-            // literal return, with no failure operation or checked arithmetic.
+            // in Result. The no-error body VC excludes overflow on the
+            // domain established independently by each guarded call VC.
             *expr = syn::parse_quote!(#symbol(#(#args),*).unwrap());
             self.index += 1;
         }

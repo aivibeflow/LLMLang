@@ -12029,3 +12029,9 @@ adds ordered, guarded I64 result places to explicit copyable ancestor
 literals. Caller preconditions and destination invariants use the exact
 public comparisons. Provider bodies must independently prove those
 guarantees. Fallible, effectful and owning calls remain outside this path.
+
+U147 [checked I64 arithmetic providers](draft/reports/implementation-074-projected-arithmetic.md)
+extends qualified ancestor construction to finite addition and subtraction
+expressions. Public comparisons use the scalar contract frontend. Each
+provider must independently exclude intermediate overflow on its entire
+declared domain, including inputs the constructor never supplies.
