@@ -460,6 +460,8 @@ fn collection_operation(name: &str) -> Option<(&'static str, usize)> {
 
 #[derive(Default)]
 pub(super) struct CallBindings {
+    // Authoring and replay use the same owner attribution as native emission.
+    pub cleanup_owners: BTreeMap<String, Option<String>>,
     pub callbacks: super::publication::CallbackSelections,
     pub statics: super::native_static::Plan,
     pub foreign: Option<BTreeMap<String, super::unified_native::ForeignSlot>>,
@@ -525,6 +527,8 @@ struct SourceCalls<'a> {
     ordinary_names: BTreeSet<String>,
     ordinary_direct: BTreeSet<ResolvedCall>,
     thread_block: ThreadBlockSummary,
+    block_depth: usize,
+    owned_parameters: BTreeMap<String, String>,
     local_cleanup_records: BTreeSet<String>,
     submissions: submitted::Submissions,
     unsafe_depth: usize,
@@ -728,6 +732,69 @@ pub(super) fn direct_pin(call: &syn::ExprCall) -> Result<ResolvedCall> {
 }
 
 impl SourceCalls<'_> {
+    // An initializer can transfer one of several branch results into
+    // this scope. Check every potential result, not just the first arm.
+    fn owned_results(&self, expr: &Expr) -> BTreeSet<String> {
+        fn tail(block: &syn::Block) -> Option<&Expr> {
+            match block.stmts.last()? {
+                syn::Stmt::Expr(value, None) => Some(value),
+                _ => None,
+            }
+        }
+        let mut records = BTreeSet::new();
+        let mut pending = vec![expr];
+        while let Some(value) = pending.pop() {
+            match value {
+                Expr::Paren(p) => pending.push(&p.expr),
+                Expr::Block(b) => pending.extend(tail(&b.block)),
+                Expr::If(branch) => {
+                    pending.extend(tail(&branch.then_branch));
+                    if let Some((_, other)) = &branch.else_branch {
+                        pending.push(other);
+                    }
+                }
+                Expr::Match(branch) => pending.extend(branch.arms.iter().map(|arm| arm.body.as_ref())),
+                _ => records.extend(self.owned_initializer(value)),
+            }
+        }
+        records
+    }
+
+    // This only identifies already selected record results. Normal source
+    // resolution still validates each call, signature, target and contract.
+    fn owned_initializer(&self, expr: &Expr) -> Option<String> {
+        if let Some(hash) = native_record::exact_record_literal(expr) {
+            return Some(hash);
+        }
+        let package = self.package?;
+        if package.tables["structures"].is_empty() {
+            return None;
+        }
+        let mut operand = expr;
+        while let Expr::Paren(p) = operand { operand = &p.expr; }
+        let polled = matches!(operand, Expr::Await(_));
+        if let Expr::Await(poll) = operand {
+            operand = &poll.base;
+            while let Expr::Paren(p) = operand { operand = &p.expr; }
+        }
+        let Expr::Call(call) = operand else { return None };
+        let Expr::Path(path) = call.func.as_ref() else { return None };
+        let functions = &package.tables["functions"];
+        let name = call_spelling(&path.path);
+        let row = if name == "call" {
+            functions.get(&direct_pin(call).ok()?.callee_impl_hash)?
+        } else {
+            let binding = interface_call(&name, self.catalog?).ok()?;
+            let (_, implementation) = binding.select(self.target?, functions).ok()?;
+            functions.get(implementation)?
+        };
+        let signature = package.function_signature(row).ok()?;
+        if polled != (signature.callable_kind() == llmlang_spg::CallableKind::Async) {
+            return None;
+        }
+        signature.typed["result"]["struct_impl_hash"].as_str().map(str::to_owned)
+    }
+
     fn visit_fiber_entry(&mut self, argument: &mut Expr, movable: bool) {
         if let Expr::Closure(closure) = argument {
             if closure.inputs.is_empty() && closure.asyncness.is_none()
@@ -909,13 +976,17 @@ impl VisitMut for SourceCalls<'_> {
     fn visit_block_mut(&mut self, block: &mut syn::Block) {
         if self.closure_depth == 0 {
             if let Some(package) = self.package {
-                match native_record::scope_owned_records(package, block) {
+                match native_record::scope_owned_records(
+                    package, block, self.block_depth == 0, &self.owned_parameters, |value| self.owned_results(value),
+                ) {
                     Ok(records) => self.local_cleanup_records.extend(records),
                     Err(error) => { self.error.get_or_insert(error); }
                 }
             }
         }
+        self.block_depth += 1;
         visit_mut::visit_block_mut(self, block);
+        self.block_depth -= 1;
     }
 
     fn visit_stmt_mut(&mut self, statement: &mut syn::Stmt) {
@@ -927,7 +998,9 @@ impl VisitMut for SourceCalls<'_> {
                 }
                 _ => None,
             };
-            self.local_cleanup_records.extend(discarded.and_then(native_record::exact_record_literal));
+            if let Some(value) = discarded {
+                self.local_cleanup_records.extend(self.owned_results(value));
+            }
             self.discarded_callback = discarded.and_then(literal_task_callback).is_some();
         }
         visit_mut::visit_stmt_mut(self, statement);
@@ -1757,6 +1830,9 @@ fn source_calls<'a>(
     let signature = package.function_signature(row).map_err(validation)?;
     let mut calls = SourceCalls {
         archived_copy_storage: archived_copy_storage(&package.manifest.language_version, source, catalog),
+        owned_parameters: signature.typed["parameters"].as_array().into_iter().flatten()
+            .filter_map(|p| Some((p["name"].as_str()?.into(), p["type"]["struct_impl_hash"].as_str()?.into())))
+            .collect(),
         callable_parameters: callable_parameters(&signature.typed),
         catalog: Some(catalog),
         target: Some(target),
@@ -2634,7 +2710,7 @@ fn authoring_resolution(
     for target in llmlang_spg::BUILD_TARGETS.iter().copied()
         .filter(|&target| llmlang_spg::target_matches(scope, target))
     {
-        match resolve_source(owner, package, row, bindings, target, None) {
+        match resolve_source(owner, package, row, bindings, target, Some(&bindings.cleanup_owners)) {
             Ok(resolution) => return Ok((target, resolution.resolved)),
             Err(error) if error.code == "MissingImplementation" => {
                 missing.get_or_insert(error);

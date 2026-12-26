@@ -40,8 +40,18 @@ def author(client):
                    + "if index == 2u32 { if value < 0i64 { let done = saved.await; return 0i64; } } "
                    + "if value < 0i64 { break; } } return saved.await; }",
     }
+    dynamic = "async (value: I64, limit: U32) -> I64"
+    guard = "if limit > 3u32 { return value; } "
+    dynamic_header = header.replace("3u32", "limit")
+    inner = "let mut j = 0u32; while j < 2u32 { j = j + 1u32; if j == 1u32 { continue; } "
+    cases["dynamic"] = ("{ " + guard + dynamic_header + work
+                        + "if index > limit { return 0i64; } if index == 2u32 { return answer; } } "
+                        + "if index != limit { return 0i64; } return value; }")
+    cases["nested"] = ("{ " + guard + dynamic_header + inner + work
+                       + "if index > limit { return 0i64; } if j == 1u32 { return 0i64; } "
+                       + "if index == 2u32 { return answer; } } if value < 0i64 { break; } } return value; }")
     for name, body in cases.items():
-        w = apply(client, w, name, definitions(name, ASYNC, body, same))
+        w = apply(client, w, name, definitions(name, dynamic if name in ("dynamic", "nested") else ASYNC, body, same))
         pins[name] = w["identities"][name]
     w = apply(client, w, "increment", definitions("increment", ASYNC, "{ return value + 1i64; }", add))
     pins["increment"] = w["identities"]["increment"]
@@ -72,6 +82,18 @@ def author(client):
         assert diagnostic in error["message"], (label, error)
         assert client.call("inspect_workspace", {"workspace_id": w["workspace_id"]})["revision"] == w["revision"]
         refusals[label] = error
+    for label, body, diagnostic in [
+        ("unguarded", cases["dynamic"].replace(guard, ""), "bound guard"),
+        ("wrong_guard", cases["dynamic"].replace("limit >", "limit <"), "bound guard"),
+        ("nested_cost", cases["nested"].replace("j < 2u32", "j < 8u32"), "budget"),
+        ("nested_lost", cases["nested"].replace("let moved", "if j > 0u32 { continue; } let moved"), "loop exit"),
+        ("nested_twice", cases["nested"].replace("return answer;", "return moved.await;"), "already consumed"),
+        ("path_counter", cases["nested"].replace("} return value; }", "} if index > 1u32 { return value; } return value; }"), "unavailable"),
+    ]:
+        error = apply(client, w, label, definitions("invalid", dynamic, body, same), succeeds=False)
+        assert diagnostic in error["message"], (label, error)
+        assert client.call("inspect_workspace", {"workspace_id": w["workspace_id"]})["revision"] == w["revision"]
+        refusals[label] = error
     verified = client.call("verify_workspace", scope(w))
     assert verified["report"]["ok"], verified
     report = verified["report"]["report"]
@@ -93,19 +115,33 @@ def author(client):
     assert witness["kind"] == "body-postcondition" and witness["status"] == "confirmed-source", witness
     assert witness["arguments"]["value"] != 0 and witness["observed_outcome"]["value"] == 0
     assert client.call("commit_workspace", scope(changed), succeeds=False)["code"] == "VerificationFailed"
+    fresh = client.call("open_workspace", {"package_name": NAME})
+    broken = cases["nested"].replace("index > limit", "index >= limit")
+    invalid = apply(client, fresh, "nested_exit", definitions("nested_exit", dynamic, broken, same))
+    failed = client.call("verify_workspace", scope(invalid))
+    assert not failed["report"]["ok"] and failed["failures"], failed
+    nested_witness = failed["failures"][0]["evidence"]
+    assert nested_witness["kind"] == "body-postcondition" and nested_witness["status"] == "confirmed-source", nested_witness
+    assert nested_witness["arguments"]["value"] != 0 and 1 <= nested_witness["arguments"]["limit"] <= 3
+    assert nested_witness["observed_outcome"]["value"] == 0
+    assert client.call("commit_workspace", scope(invalid), succeeds=False)["code"] == "VerificationFailed"
     return {"proof": report, "version": published["version_hash"], "pins": pins, "refusals": refusals,
-            "wrong_bound": witness}
+            "wrong_bound": witness, "wrong_nested_exit": nested_witness}
 
 
 def execute(work, built, level):
     runtime = Path(__file__).resolve().parents[3] / "src/server/native_local_tasks.rs"
     imports = ", ".join(built["exports"][NAME + "." + k] + " as " + k
-                        for k in ("counted", "skipped", "stopped", "checked"))
+                        for k in ("counted", "skipped", "stopped", "checked", "dynamic", "nested"))
     program = f'include!("{runtime}");\nuse llmlang_native::{{{imports}}};\n' + r"""
 use __llmlang_local_tasks::*;
 fn main() {
     let pair = task_run_pair_i64(async {
         for x in [i64::MIN, -1, 0, 1, i64::MAX] {
+            for limit in [0u32, 1, 2, 3, 4, u32::MAX] {
+                assert_eq!(dynamic(x, limit).await.unwrap(), x);
+                assert_eq!(nested(x, limit).await.unwrap(), x);
+            }
             assert_eq!(counted(x).await.unwrap(), x);
             assert_eq!(skipped(x).await.unwrap(), x);
             assert_eq!(stopped(x).await.unwrap(), x);
@@ -142,10 +178,14 @@ def exercise(binary, work, store):
     with session(binary, work / "state", store) as client:
         rows = client.call("inspect_spg", {"package_name": NAME, "mode": "raw"})["tables"]["functions"]
         assert set(rows) == set(evidence["pins"].values())
-        for name in ("counted", "skipped", "stopped", "checked"):
+        for name in ("counted", "skipped", "stopped", "checked", "dynamic", "nested"):
             row = rows[evidence["pins"][name]]
-            assert "while index < 3u32" in row["canonicalBody"]
+            assert "while index < " in row["canonicalBody"]
             loop, = [s for s in row["semanticBody"]["body"]["statements"] if s["kind"] == "while"]
+            if name in ("dynamic", "nested"):
+                assert loop["measure"]["bound"]["kind"] == "binding"
+                assert any(s["kind"] == "while" for s in loop["body"]) == (name == "nested")
+                continue
             assert loop["measure"]["bound"] == {"kind": "integer", "ty": "u32", "value": "3"}
         evidence["rows"] = rows
         request = {"target": "linux-x86_64", "package_name": NAME, "expected_version_hash": evidence["version"]}
@@ -163,10 +203,14 @@ def exercise(binary, work, store):
             execute(work, built, level)
             if level == 0:
                 client.call("build_package", {**request, "expected_build_inputs": inputs})
-                for mutation in ("cold", "counted", "target"):
+                for mutation in ("cold", "counted", "target", "rustc", "capability_graph_digest", "generated_source_sha256"):
                     stale = deepcopy(inputs)
                     if mutation == "target":
                         stale["target"] = "linux-i686"
+                    elif mutation == "rustc":
+                        stale["rustc"] += "-other-toolchain"
+                    elif mutation in ("capability_graph_digest", "generated_source_sha256"):
+                        stale[mutation] = "0" * 64
                     else:
                         selected, = [b for b in stale["bindings"] if b["impl_hash"] == evidence["pins"][mutation]]
                         selected["impl_hash"] = evidence["pins"]["skipped"]

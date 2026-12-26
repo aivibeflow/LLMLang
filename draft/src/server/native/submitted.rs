@@ -34,7 +34,7 @@ pub(super) fn collect(
 ) -> Result<Submissions> {
     let mut scan = Scan {
         package, catalog, target, locals: BTreeMap::new(), instances: Vec::new(),
-        submissions: Submissions::default(), error: None, closure_base: 0, loop_base: 0,
+        submissions: Submissions::default(), error: None, closure_base: 0, loops: vec![], reachable: true,
     };
     scan.visit_block_mut(body);
     match scan.error {
@@ -53,7 +53,8 @@ struct Scan<'a> {
     submissions: Submissions,
     error: Option<ServerError>,
     closure_base: usize,
-    loop_base: usize,
+    loops: Vec<LoopFrame>,
+    reachable: bool,
 }
 
 impl Scan<'_> {
@@ -64,10 +65,6 @@ impl Scan<'_> {
                 let id = self.locals.get(&path.path.get_ident()?.to_string())?;
                 if *id < self.closure_base {
                     self.error.get_or_insert_with(|| validation("implicit closure capture of cold computation"));
-                    return None;
-                }
-                if *id < self.loop_base {
-                    self.error.get_or_insert_with(|| validation("outer cold computation may cross a loop backedge"));
                     return None;
                 }
                 let work = self.instances[*id].take();
@@ -110,76 +107,166 @@ impl Scan<'_> {
     }
 }
 
-// Only a definite exit removes an arm at the immediate join. A loop
-// boundary independently protects every instance from the outer scope.
-fn exits(expr: &Expr) -> bool {
-    match expr {
-        Expr::Return(_) | Expr::Break(_) | Expr::Continue(_) => true,
-        Expr::Block(block) => block_exits(&block.block),
-        Expr::If(branch) => block_exits(&branch.then_branch)
-            && branch.else_branch.as_ref().is_some_and(|(_, other)| exits(other)),
-        _ => false,
+// Instance IDs never change provider. A join can keep a task available only
+// if every path reaching the join retains that very instance.
+type State = Vec<Option<Work>>;
+
+fn intersect(available: &mut State, other: &[Option<Work>]) {
+    for (slot, alternative) in available.iter_mut().zip(other) {
+        if alternative.is_none() {
+            *slot = None;
+        }
     }
 }
 
-fn block_exits(block: &syn::Block) -> bool {
-    matches!(block.stmts.last(), Some(syn::Stmt::Expr(expr, _)) if exits(expr))
+struct LoopFrame {
+    entry: State,
+    after: State,
+    can_exit: bool,
 }
 
 impl Scan<'_> {
-    // A stored outer task cannot be transferred into a repeated invocation.
-    // Locals constructed inside it have fresh lifetimes on each iteration.
-    fn repeated(&mut self, visit: impl FnOnce(&mut Self)) {
-        let outer = std::mem::replace(&mut self.loop_base, self.instances.len());
-        visit(self);
-        self.instances.truncate(self.loop_base);
-        self.loop_base = outer;
+    fn backedge(&mut self) {
+        if let Some(frame) = self.loops.last() {
+            if frame.entry.iter().zip(&self.instances).any(|(a, b)| a.is_some() != b.is_some()) {
+                self.error.get_or_insert_with(|| validation("outer cold computation consumed on loop backedge"));
+            }
+        }
+    }
+
+    fn repeated(&mut self, condition: Option<&mut Expr>, body: &mut syn::Block, can_skip: bool) {
+        self.loops.push(LoopFrame {
+            entry: self.instances.clone(), after: self.instances.clone(), can_exit: can_skip,
+        });
+        if let Some(condition) = condition {
+            self.visit_expr_mut(condition);
+            // Every condition evaluation can exit the loop. The condition
+            // must itself preserve ownership for the next evaluation.
+            self.backedge();
+        }
+        self.visit_block_mut(body);
+        if self.reachable {
+            self.backedge();
+        }
+        let frame = self.loops.pop().unwrap();
+        self.instances = frame.after;
+        self.reachable = frame.can_exit;
     }
 }
 
 impl VisitMut for Scan<'_> {
     fn visit_block_mut(&mut self, block: &mut syn::Block) {
         let outer = self.locals.clone();
+        let base = self.instances.len();
         visit_mut::visit_block_mut(self, block);
         self.locals = outer;
+        // Unsubmitted cold jobs are dropped in this scope, never activated.
+        self.instances.truncate(base);
     }
 
     fn visit_expr_if_mut(&mut self, expr: &mut syn::ExprIf) {
         self.visit_expr_mut(&mut expr.cond);
         let before = self.instances.clone();
+        let entered = self.reachable;
         self.visit_block_mut(&mut expr.then_branch);
         let yes = std::mem::replace(&mut self.instances, before);
+        let yes_reaches = std::mem::replace(&mut self.reachable, entered);
         if let Some((_, no)) = &mut expr.else_branch {
             self.visit_expr_mut(no);
         }
-        // An exiting arm cannot invalidate a transfer on the only path
-        // reaching the next statement. Activation edges from both arms remain.
-        if expr.else_branch.as_ref().is_some_and(|(_, other)| exits(other)) {
-            self.instances = yes;
-        } else if !block_exits(&expr.then_branch) {
-            for &id in self.locals.values() {
-                if yes[id].is_none() {
-                    self.instances[id] = None;
-                }
+        if yes_reaches {
+            if self.reachable {
+                intersect(&mut self.instances, &yes);
+            } else {
+                self.instances = yes;
             }
+            self.reachable = true;
+        }
+    }
+
+    fn visit_expr_match_mut(&mut self, expr: &mut syn::ExprMatch) {
+        self.visit_expr_mut(&mut expr.expr);
+        let mut before = self.instances.clone();
+        let entered = self.reachable;
+        let mut after = before.clone();
+        let mut reaches = false;
+        for arm in &mut expr.arms {
+            self.instances.clone_from(&before);
+            self.reachable = entered;
+            if let Some((_, guard)) = &mut arm.guard {
+                self.visit_expr_mut(guard);
+                // A failed guard may have consumed work before a later arm.
+                intersect(&mut before, &self.instances);
+            }
+            self.visit_expr_mut(&mut arm.body);
+            if self.reachable {
+                reaches = true;
+                intersect(&mut after, &self.instances);
+            }
+        }
+        self.instances = after;
+        self.reachable = reaches;
+    }
+
+    fn visit_expr_binary_mut(&mut self, expr: &mut syn::ExprBinary) {
+        self.visit_expr_mut(&mut expr.left);
+        let entered = self.reachable;
+        self.visit_expr_mut(&mut expr.right);
+        if matches!(expr.op, syn::BinOp::And(_) | syn::BinOp::Or(_)) {
+            // The right operand might not run. Keep any possible moves.
+            self.reachable = entered;
         }
     }
 
     fn visit_expr_while_mut(&mut self, expr: &mut syn::ExprWhile) {
-        self.repeated(|scan| visit_mut::visit_expr_while_mut(scan, expr));
+        self.repeated(Some(&mut expr.cond), &mut expr.body, true);
     }
 
     fn visit_expr_loop_mut(&mut self, expr: &mut syn::ExprLoop) {
-        self.repeated(|scan| visit_mut::visit_expr_loop_mut(scan, expr));
+        self.repeated(None, &mut expr.body, false);
     }
 
     fn visit_expr_for_loop_mut(&mut self, expr: &mut syn::ExprForLoop) {
-        self.repeated(|scan| visit_mut::visit_expr_for_loop_mut(scan, expr));
+        self.visit_expr_mut(&mut expr.expr);
+        self.repeated(None, &mut expr.body, true);
+    }
+
+    fn visit_expr_return_mut(&mut self, expr: &mut syn::ExprReturn) {
+        visit_mut::visit_expr_return_mut(self, expr);
+        self.reachable = false;
+    }
+
+    fn visit_expr_break_mut(&mut self, expr: &mut syn::ExprBreak) {
+        visit_mut::visit_expr_break_mut(self, expr);
+        if expr.label.is_some() && !self.locals.is_empty() {
+            self.error.get_or_insert_with(|| validation("labelled cold task exit is unsupported"));
+        }
+        if let Some(frame) = self.loops.last_mut() {
+            if self.reachable {
+                intersect(&mut frame.after, &self.instances);
+                frame.can_exit = true;
+            }
+        }
+        self.reachable = false;
+    }
+
+    fn visit_expr_continue_mut(&mut self, expr: &mut syn::ExprContinue) {
+        if expr.label.is_some() && !self.locals.is_empty() {
+            self.error.get_or_insert_with(|| validation("labelled cold task exit is unsupported"));
+        }
+        if self.reachable {
+            self.backedge();
+        }
+        self.reachable = false;
     }
 
     fn visit_expr_closure_mut(&mut self, expr: &mut syn::ExprClosure) {
         let outer = std::mem::replace(&mut self.closure_base, self.instances.len());
+        let loops = std::mem::take(&mut self.loops);
+        let reachable = std::mem::replace(&mut self.reachable, true);
         visit_mut::visit_expr_closure_mut(self, expr);
+        self.reachable = reachable;
+        self.loops = loops;
         self.closure_base = outer;
     }
 
