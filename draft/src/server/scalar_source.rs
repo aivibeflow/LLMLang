@@ -550,23 +550,30 @@ impl RequirementContext {
 }
 
 pub(super) fn has_qualified_calls(source: &str) -> bool {
+    !qualified_calls(source).is_empty()
+}
+
+fn qualified_calls(source: &str) -> BTreeSet<String> {
     use syn::visit_mut::VisitMut;
     if !source.contains("::") {
-        return false;
+        return BTreeSet::new();
     }
-    struct Qualified(bool);
+    struct Qualified(BTreeSet<String>);
     impl VisitMut for Qualified {
         fn visit_expr_call_mut(&mut self, call: &mut ExprCall) {
             if let Expr::Path(path) = call.func.as_ref() {
-                self.0 |= path.qself.is_none() && path.path.segments.len() >= 2;
+                if path.qself.is_none() && path.path.segments.len() >= 2 {
+                    self.0.insert(path.path.segments.iter()
+                        .map(|segment| segment.ident.to_string()).collect::<Vec<_>>().join("."));
+                }
             }
             visit_mut::visit_expr_call_mut(self, call);
         }
     }
     let Ok(mut block) = syn::parse_str::<Block>(source) else {
-        return false;
+        return BTreeSet::new();
     };
-    let mut visit = Qualified(false);
+    let mut visit = Qualified(BTreeSet::new());
     visit.visit_block_mut(&mut block);
     visit.0
 }
@@ -574,7 +581,7 @@ pub(super) fn has_qualified_calls(source: &str) -> bool {
 /// Build the retained requirement catalog from the adopting profile's own
 /// native-package imports and declared interface prototypes. Neither an
 /// edition nor the spelling of a historical source call opts into ADR-073.
-pub(super) fn unified_requirement_context(package: &Package) -> Result<Option<RequirementContext>> {
+pub(super) fn unified_requirement_context(package: &Package, source: &str) -> Result<Option<RequirementContext>> {
     if !package.is_unified_profile() {
         return Ok(None);
     }
@@ -601,6 +608,11 @@ pub(super) fn unified_requirement_context(package: &Package) -> Result<Option<Re
     if requirements.is_empty() {
         return Ok(None);
     }
+    // A package may also retain record mutations or foreign prototypes.
+    // Project only referenced names into the scalar catalog, retaining
+    // every slot and revision for those names so ambiguity still fails.
+    let names = qualified_calls(source);
+    requirements.retain(|r| names.contains(&r.qualified_interface.replace("::", ".")));
     let packages = llmlang_spg::canonical_ast::build_unified_scalar_package_catalog(
         package, &imports, &requirements.into_iter().collect::<Vec<_>>(),
         super::changes::exact_package_requirement_admission(package),

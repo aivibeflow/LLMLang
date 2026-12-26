@@ -1078,3 +1078,49 @@ all-return obligations. The native directory and socket runs supply no
 such approval. The other eleven unadmitted libc roles, read_exact, 0004
 and 0005 remain gated as above. No shared branch, historical identity,
 broader matrix or U128 replay is part of this checkpoint.
+
+## Mixed nominal and scalar dependency update (U074–U082, U130)
+
+The [HTTP MCP test](../build/server/tests/unified_record_target_repin.py)
+publishes one nominal `points.Range` declaration with distinct Linux x86-64
+and Apple arm64 layout and type hashes. The provider exports a Linux
+record mutation and two target bindings for a scalar function. The
+importer retains both interfaces. Scalar authoring resolves only the
+names used by the body and keeps every matching revision and slot.
+Linux mutation authoring still requires the exact Linux layout. Withdrawing
+just that binding blocks the import update even when the Apple binding
+and the nominal declaration remain available.
+
+A single `put_import` updates three concrete checks. The caller ImplHashes
+and importing VersionHash
+`7c061450b872c23b62d5038115d724b801fdbfcd5f62f5d7589ca0ce0a9097f5`
+stay fixed. The replacement provider has VersionHash
+`fbe8de27b6a4a39c67d5ced24b0e8708512fa4911d134011a904fd85c7992982`.
+The Linux build selects two provider implementations and excludes the
+Apple scalar body with the additional I64 feature. The selected build
+reconstructs the record obligation from the caller's own table and
+binds the projected writes to the selected provider and target. Both
+Linux refinement contexts change. Substituting a stale context fails.
+The Linux witness observes the old destination value 42 before the
+update and the new value 99 afterwards. Both versions copy the source
+fields and preserve its invariant. The scalar result changes from 7 to 11.
+Cold imports reproduce the exact build inputs and dependency checks.
+
+A second importer requires a result of at least 1 and excludes additional
+features. Replacing the guarantee with a lower bound of 0 fails even
+though the chosen body returns 7. A separate replacement introducing
+I64 fails the feature check. Restoring the provider recovers the original
+import and feature contexts after each refusal. Raising the lower bound
+to 2 preserves the caller's modular queries and reuses the checked
+procedures while the selected implementation proof query changes.
+
+Run both cases on File and SQLite with the conformance daemon.
+
+```sh
+python3 -B draft/build/server/tests/unified_record_target_repin.py draft/build/server/target/debug/llmlang-server
+```
+
+Apple arm64 coverage comprises local data layout metadata and scalar
+verification. Native Darwin execution, record mutation on Darwin, resource
+cleanup, foreign loans and general stateful contract variance remain
+outside this evidence. The release gate remains unchanged.

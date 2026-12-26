@@ -724,6 +724,15 @@ fn exports(package: &Package) -> Result<Exports> {
     Ok(exports)
 }
 
+// The structure catalog carries target scopes, never a host default.
+fn exact_structure_target(abi: &Value) -> Result<native::Target<'static>> {
+    match (abi["abi"].as_str(), abi["version"].as_u64()) {
+        (Some(llmlang_spg::LINUX_X86_64_C_ABI), Some(1)) => Ok(native::LINUX_X86_64),
+        (Some(llmlang_spg::MACOS_AARCH64_C_ABI), Some(1)) => Ok(native::MACOS_AARCH64),
+        _ => Err(invalid("unsupported exact structure binding target")),
+    }
+}
+
 pub(super) fn structure_selections(package: &Package) -> Result<StructureSelections> {
     let mut selections = StructureSelections::new();
     if package.is_unified_profile() {
@@ -731,13 +740,11 @@ pub(super) fn structure_selections(package: &Package) -> Result<StructureSelecti
         // compare-and-swap and named discovery need its logical revision.
         for binding in package.tables["structure_bindings"].values() {
             let abi = &binding["target_abi_profile"];
-            if abi["abi"] != llmlang_spg::LINUX_X86_64_C_ABI || abi["version"] != 1 {
-                continue;
-            }
+            let (arch, os) = exact_structure_target(abi)?;
             let selected = row(package, Table::StructureTypes, string(binding, "type_hash")?)?;
             let layout = row(package, Table::StructureLayouts, string(selected, "layout_hash")?)?;
             let name = string(binding, "structure_name")?;
-            let key = (name.into(), "x86_64".into(), "linux".into());
+            let key = (name.into(), arch.into(), os.into());
             if layout["target_abi_profile"] != *abi
                 || selections.insert(key, string(layout, "struct_impl_hash")?.into()).is_some()
             {
@@ -799,7 +806,10 @@ fn authoring_catalog(
                 let layout = tables["structure_layouts"].get(string(selected, "layout_hash")?)
                     .ok_or_else(|| missing("missing imported exact structure layout"))?;
                 let declaration = string(layout, "struct_impl_hash")?;
-                (string(binding, "structure_name")?, declaration, native::LINUX_X86_64)
+                if layout["target_abi_profile"] != binding["target_abi_profile"] {
+                    return Err(invalid("imported exact structure target differs from layout"));
+                }
+                (string(binding, "structure_name")?, declaration, exact_structure_target(&binding["target_abi_profile"])?)
             } else {
                 (string(binding, "name")?, string(binding, "struct_impl_hash")?,
                  llmlang_spg::structure::binding_scope(binding).map_err(crate::validation)?)
@@ -2468,7 +2478,7 @@ fn put_scalar_function(
     // requirement revisions fail closed here.
     let requirement = if super::scalar_source::has_qualified_calls(source) {
         Some(
-            super::scalar_source::unified_requirement_context(package)?.ok_or_else(|| {
+            super::scalar_source::unified_requirement_context(package, source)?.ok_or_else(|| {
                 invalid(
                     "the qualified package calls do not resolve against the candidate's retained package requirements",
                 )
@@ -3654,12 +3664,10 @@ fn select_declaration(
     owner: &str, package: &mut Package, key: &(String, String, String), revision: Option<&str>,
 ) -> Result<()> {
     let (name, arch, os) = key;
-    if (arch.as_str(), os.as_str()) != native::LINUX_X86_64
-        || name.rsplit_once('.').map(|(module, _)| module) != Some(owner)
-    {
-        return Err(invalid("unified declaration selection requires a local Linux x86-64 target"));
+    if name.rsplit_once('.').map(|(module, _)| module) != Some(owner) {
+        return Err(invalid("unified declaration selection requires a local record"));
     }
-    let profile = TargetAbiProfile { abi: llmlang_spg::LINUX_X86_64_C_ABI.into(), version: 1 };
+    let profile = TargetAbiProfile::for_native_target((arch, os)).map_err(crate::validation)?;
     let abi = serde_json::to_value(&profile)?;
     let current = package.tables["structure_bindings"].iter().find(|(_, row)| {
         row["structure_name"] == *name && row["target_abi_profile"] == abi
@@ -3705,6 +3713,13 @@ fn stage_unified_structure_type(
             checked_sockaddr_layout(record, declaration, layout, pin, profile)?;
             "SockaddrIn type selection"
         }
+        // Only local, data-only Apple arm64 representation metadata.
+        // This does not authorize a mutation, cleanup or foreign call.
+        _ if profile.abi == llmlang_spg::MACOS_AARCH64_C_ABI && profile.version == 1
+            && layout["target_abi_profile"] == target && declaration["name"] == name
+            && name.rsplit_once('.').map(|(module, _)| module) == Some(owner)
+            && declaration["cleanup"].is_null() && declaration["resource"].is_null()
+            && declaration["variants"].is_null() => "local record type selection",
         _ if linux_sysv && name.rsplit_once('.').map(|(module, _)| module) == Some(owner)
             && declaration["resource"].is_null()
             && declaration["variants"].is_null() => "local record type selection",

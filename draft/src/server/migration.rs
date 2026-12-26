@@ -1894,7 +1894,7 @@ fn convert_local_source_body(
         })
         .collect::<Result<Vec<_>>>()?;
     let requirement = if scalar_source::has_qualified_calls(&rewritten) {
-        Some(scalar_source::unified_requirement_context(projection_view)?.ok_or_else(|| {
+        Some(scalar_source::unified_requirement_context(projection_view, &rewritten)?.ok_or_else(|| {
             unadmitted(old_impl, "a qualified package call")
         })?)
     } else {
