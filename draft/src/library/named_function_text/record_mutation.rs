@@ -287,8 +287,16 @@ pub fn candidate(sig: &Value, source: &str) -> bool {
         .is_some_and(|args| args.iter().any(|a| receiver_type(&a["type"]).is_some()))
         && compound::parse(source).is_ok_and(|b| {
             let word = matches!(sig["result"].as_str(), Some("IWord" | "UWord"));
+            // Arithmetic and word casts belong to the qualified receiver
+            // profile only. A slice length cast in File.write_all or flags
+            // computed in File.open must reach the exact provider adapter.
+            let qualified = sig["parameters"].as_array().is_some_and(|args| match args.as_slice() {
+                [root] => receiver_type(&root["type"]).is_some(),
+                [root, guard] => receiver_type(&root["type"]).is_some() && guard["type"] == "Bool",
+                _ => false,
+            });
             let nested = |expr: &Expr| matches!(expr, Expr::Field(f) if word || matches!(*f.base, Expr::Field(_)))
-                || matches!(expr, Expr::Binary(_) | Expr::Cast(_) | Expr::Paren(_));
+                || (qualified && matches!(expr, Expr::Binary(_) | Expr::Cast(_) | Expr::Paren(_)));
             b.stmts.iter().any(|stmt| match stmt {
                 Stmt::Local(l) => l.init.as_ref().is_some_and(|init| nested(&init.expr)),
                 Stmt::Expr(Expr::Return(ret),_) => ret.expr.as_deref().is_some_and(nested),
@@ -447,6 +455,20 @@ mod tests {
         let pin = json!({"struct_impl_hash":"a".repeat(64)});
         json!({"parameters":[{"name":"a","type":{"borrow":"shared","type":pin}},
                              {"name":"b","type":{"borrow":"exclusive","type":pin}}],"result":"I64"})
+    }
+
+    #[test]
+    fn arithmetic_dispatch_respects_the_qualified_receiver_profile() {
+        let receiver = signature()["parameters"][1].clone();
+        let slice = json!({"name":"src","type":{"slice":"U8"}});
+        let write = json!({"parameters":[receiver, slice],"result":"U64"});
+        assert!(!candidate(&write, "{ let length = slice::len(src) as U64; return length; }"));
+        let open = json!({"parameters":[slice, receiver],"result":"I64"});
+        assert!(!candidate(&open, "{ let flags = 1i64 + 2i64; return flags; }"));
+        let one = json!({"parameters":[receiver],"result":"I64"});
+        assert!(candidate(&one, "{ return b.x + 1i64; }"));
+        let guarded = json!({"parameters":[receiver,{"name":"stop","type":"Bool"}],"result":"I64"});
+        assert!(candidate(&guarded, "{ return b.x as I64; }"));
     }
 
     #[test]

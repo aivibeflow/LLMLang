@@ -191,7 +191,8 @@ jobs:
           --job llmlang-server/abi=ci-cache-journals/llmlang-cache-statistics-llmlang-server-abi/ci-cache-stats.jsonl
           --job llmlang-server/io=ci-cache-journals/llmlang-cache-statistics-llmlang-server-io/ci-cache-stats.jsonl
           --job llmlang-server/scheduling=ci-cache-journals/llmlang-cache-statistics-llmlang-server-scheduling/ci-cache-stats.jsonl
-          --job llmlang-linux-syscalls/rust=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls-rust/ci-cache-stats.jsonl
+          --job llmlang-linux-syscalls/rust-general=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls-rust-general/ci-cache-stats.jsonl
+          --job llmlang-linux-syscalls/rust-callbacks=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls-rust-callbacks/ci-cache-stats.jsonl
           --job llmlang-linux-syscalls/packages=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls-packages/ci-cache-stats.jsonl
           --job llmlang-linux-syscalls/migrations=ci-cache-journals/llmlang-cache-statistics-llmlang-linux-syscalls-migrations/ci-cache-stats.jsonl
           --job llmlang-native-concurrency=ci-cache-journals/llmlang-cache-statistics-llmlang-native-concurrency/ci-cache-stats.jsonl

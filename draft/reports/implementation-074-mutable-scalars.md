@@ -45,7 +45,7 @@ python3 -B draft/build/server/tests/unified_scalar_predicates_e2e.py "$server"
 
 The [mutable run](../build/server/tests/unified_mutable_scalars_e2e.py)
 extracts the quoted and token-end flag updates from the maintained
-[framing body](../packages/bootstrap_spg_framing/functions.json) at
+[framing body](../build/server/tests/fixtures/bootstrap_spg_framing/functions.json) at
 `3c7d8a242c587b1f459453af53ba31654cf4b4e4831f6639eb3ea019d4b92f1d`
 and the U8 index declaration and increment from the
 [iterator test](../build/server/tests/owned_iterator_filter.py).

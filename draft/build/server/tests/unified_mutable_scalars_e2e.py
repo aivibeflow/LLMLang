@@ -21,7 +21,7 @@ WIDE = "(value: U16) -> U8"
 def examples():
     # Extract existing scalar statements only. Neither the surrounding byte
     # loop nor the iterator or closure is part of this scalar proof.
-    rows = json.loads((DRAFT / "packages/bootstrap_spg_framing/functions.json").read_bytes())
+    rows = json.loads((DRAFT / "build/server/tests/fixtures/bootstrap_spg_framing/functions.json").read_bytes())
     source, = [r["canonicalBody"] for r in rows if r["implHash"] ==
                "3c7d8a242c587b1f459453af53ba31654cf4b4e4831f6639eb3ea019d4b92f1d"]
     fragments = [s.strip() for s in source.splitlines() if s.strip() in {

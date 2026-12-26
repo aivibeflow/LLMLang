@@ -166,7 +166,9 @@ def replay(server, stage0, source, work, authored, store):
     root = authored["publication"] if authored else expected
     version = root["version_hash"] if authored else root["version"]
     index, bundle, selection, bindings = bundle_inputs(work, paths, version, root["imports"], wire)
-    with ThreadPoolExecutor(1) as pool, session(server, work / "cold", store) as client:
+    # Revalidating all 35 pinned compiler rows can exceed the small
+    # launcher fixture's HTTP deadline on a shared builder.
+    with ThreadPoolExecutor(1) as pool, session(server, work / "cold", store, request_timeout=1800) as client:
         emitted = pool.submit(subprocess.run, [stage0, bundle, "--binding-selection", bindings],
                               capture_output=True, timeout=900)
         graph = providers(client, paths)
